@@ -1684,3 +1684,239 @@
     - **$x^3$:** the left side has $2ad + 2bc$, and the right side has 0. With $a = 1$ and $b = 0$, this says that $2d = 0$, so $d = 0$.
 
     So $P(x) = x^3$. We know that it has the property, so it is the only cubic that does.
+
+# Rating: sees that adding or subtracting two values removes half of the terms; nearest anchor: tape vowels together (1450).
+- id: meth.functions.polynomials.what-opposite-inputs-tell
+  title: "What Two Opposite Inputs Tell You"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { k: 2, U: 22, V: 10, d: 4, a: 2, b: 3, c: -5, kk: 4, kkk: 8, S: 32, D: 12, e: '8b + 8 = 32', f: '16a + 4c = 12', g: '32 + 4c = 12' }
+    - { k: 3, U: 26, V: -52, d: 5, a: 1, b: -2, c: 4, kk: 9, kkk: 27, S: -26, D: 78, e: '18b + 10 = -26', f: '54a + 6c = 78', g: '54 + 6c = 78' }
+    - { k: 2, U: 8, V: 12, d: -6, a: -1, b: 4, c: 3, kk: 4, kkk: 8, S: 20, D: -4, e: '8b - 12 = 20', f: '16a + 4c = -4', g: '-16 + 4c = -4' }
+    - { k: 3, U: 4, V: 34, d: 1, a: -1, b: 2, c: 4, kk: 9, kkk: 27, S: 38, D: -30, e: '18b + 2 = 38', f: '54a + 6c = -30', g: '-54 + 6c = -30' }
+  stem: |
+    $P(x) = ax^3 + bx^2 + cx + d$, and
+    $$P({{k}}) = {{U}}, \qquad P(-{{k}}) = {{V}}, \qquad P(0) = {{d}}.$$
+  parts:
+    - id: a
+      prompt: |
+        This is enough to find one of the coefficients $a$, $b$ and $c$. Find $b$.
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        You are also told that $a = {{a}}$. Find $c$.
+      rating: 1420
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** $P(0) = {{d}}$ gives $d = {{d}}$. Now compare the other two values. Changing the sign of $x$ changes the sign of $ax^3$ and $cx$, but not of $bx^2$ or $d$. So when the two values are added, the terms with $a$ and $c$ cancel:
+    $$P({{k}}) + P(-{{k}}) = 2b \times {{kk}} + 2d.$$
+    The sum is {{S}}, so ${{e}}$, and $b = {{b}}$.
+
+    **(b)** Now subtract. This time the terms with $b$ and $d$ cancel:
+    $$P({{k}}) - P(-{{k}}) = 2a \times {{kkk}} + 2c \times {{k}}.$$
+    The difference is {{D}}, so ${{f}}$. With $a = {{a}}$, ${{g}}$, and $c = {{c}}$.
+  verify: |
+    def answers(k, U, V, d, a, **rest):
+        A, B, C = symbols("A B C")
+        P = lambda x: A*x**3 + B*x**2 + C*x + d
+        s = solve([P(k) - U, P(-k) - V], [B, C], dict=True)[0]
+        assert not s[B].free_symbols
+        return {"a": s[B], "b": s[C].subs(A, a)}
+
+# Rating: subtracts the equations to leave the quadratic they share; nearest anchor: an unfamiliar use of two standard steps (1500).
+- id: meth.functions.polynomials.two-solutions-in-common
+  title: "Two Cubics With Two Solutions in Common"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { P: 'x^3 - 8x - 8', Q: 'x^3 - 3x^2 - 2x + 4', D: '3x^2 - 6x - 12', n: 3, q: 'x^2 - 2x - 4', u: '1 + \sqrt{5}', v: '1 - \sqrt{5}', F: '(x + 2)', r: -2, z: -8, y: -4 }
+    - { P: 'x^3 - 3x^2 - 3x + 1', Q: 'x^3 - 7x^2 + 13x - 3', D: '4x^2 - 16x + 4', n: 4, q: 'x^2 - 4x + 1', u: '2 + \sqrt{3}', v: '2 - \sqrt{3}', F: '(x + 1)', r: -1, z: 1, y: 1 }
+    - { P: 'x^3 + 5x^2 + 5x - 3', Q: 'x^3 - 5x + 2', D: '5x^2 + 10x - 5', n: 5, q: 'x^2 + 2x - 1', u: '-1 + \sqrt{2}', v: '-1 - \sqrt{2}', F: '(x + 3)', r: -3, z: -3, y: -1 }
+  stem: |
+    The equations
+    $${{P}} = 0 \qquad\text{and}\qquad {{Q}} = 0$$
+    have exactly two solutions in common.
+  parts:
+    - id: a
+      prompt: |
+        Find the two solutions that they share. Give exact answers. $x =$
+      rating: 1500
+      answer: { type: set, key: ['{{u}}', '{{v}}'], form: [exact] }
+    - id: b
+      prompt: |
+        Find the other solution of ${{P}} = 0$. $x =$
+      rating: 1410
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** If $x$ is a solution of both equations, both left-hand sides are 0. So their difference is 0 too, and the $x^3$ terms cancel:
+    $${{D}} = 0.$$
+    Divide by {{n}}: ${{q}} = 0$. Both shared solutions satisfy this quadratic equation, and it has only two solutions, so they are the shared ones. By the quadratic formula,
+    $$x = {{u}} \quad\text{or}\quad x = {{v}}.$$
+
+    **(b)** The two shared solutions are the zeros of ${{q}}$, so this quadratic is a factor of ${{P}}$. The constant terms are ${{z}}$ and ${{y}}$, and the leading coefficients are both 1, so
+    $${{P}} = {{F}}({{q}}).$$
+    You can check this by expanding. The other solution is $x = {{r}}$.
+  verify: |
+    def answers(P, Q, **rest):
+        x = symbols("x")
+        read = lambda s: sympify(s.replace("^", "**").replace("x", "*x").replace("+ *", "+ ").replace("- *", "- ").lstrip("*"))
+        p, q = read(P), read(Q)
+        rp, rq = set(solve(p, x)), set(solve(q, x))
+        same = [r for r in rp if any(simplify(r - s) == 0 for s in rq)]
+        other = [r for r in rp if r not in same]
+        assert len(same) == 2 and len(other) == 1
+        return {"a": same, "b": other[0]}
+
+# Rating: multiplies by one more bracket to make a chain collapse, or tracks how the powers fill in; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.polynomials.brackets-that-double-their-powers
+  title: "Brackets That Double Their Powers"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1580
+  responseSkills: { calculation: 1500, reasoning: 1570, proof: 1570 }
+  stem: |
+    Look at the products
+    $$(1 + x), \qquad (1 + x)(1 + x^2), \qquad (1 + x)(1 + x^2)(1 + x^4), \qquad \ldots$$
+    The power of $x$ doubles from each bracket to the next.
+  parts:
+    - id: a
+      prompt: |
+        Expand $(1 + x)(1 + x^2)(1 + x^4)$.
+      rating: 1330
+      answer: { type: expression, key: '1 + x + x^2 + x^3 + x^4 + x^5 + x^6 + x^7', form: [expanded] }
+    - id: b
+      prompt: |
+        A longer product ends with the bracket $(1 + x^{64})$. What is its degree?
+      rating: 1450
+      answer: { type: numeric, key: '127' }
+    - id: c
+      prompt: |
+        Multiply $(1 + x)(1 + x^2)(1 + x^4)(1 + x^8)$ by $(1 - x)$. Use the result to prove that
+        $$3 \times 5 \times 17 \times 257 = 2^{16} - 1.$$
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: collapse, description: "Uses the difference of two squares again and again, starting with (1 − x)(1 + x) = 1 − x²", points: 1, dimension: reasoning }
+          - { id: result, description: "Reaches 1 − x¹⁶", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Puts x = 2 and deals with the factor 1 − x = −1 to reach the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** Multiply the first two brackets: $(1 + x)(1 + x^2) = 1 + x + x^2 + x^3$. Multiplying by $(1 + x^4)$ keeps these four terms and adds $x^4$ times each of them:
+    $$1 + x + x^2 + x^3 + x^4 + x^5 + x^6 + x^7.$$
+
+    **(b)** The highest power comes from taking the power of $x$ from every bracket. The degree is $1 + 2 + 4 + 8 + 16 + 32 + 64 = 127$.
+
+    **(c)** Start with the two smallest brackets and use $(1 - a)(1 + a) = 1 - a^2$ each time:
+    $$\begin{aligned} (1 - x)(1 + x) &= 1 - x^2 \\ (1 - x^2)(1 + x^2) &= 1 - x^4 \\ (1 - x^4)(1 + x^4) &= 1 - x^8 \\ (1 - x^8)(1 + x^8) &= 1 - x^{16} \end{aligned}$$
+    So $(1 - x)(1 + x)(1 + x^2)(1 + x^4)(1 + x^8) = 1 - x^{16}$ for every $x$.
+
+    Now put $x = 2$. The brackets become $-1$, 3, 5, 17 and 257:
+    $$-1 \times 3 \times 5 \times 17 \times 257 = 1 - 2^{16}.$$
+    Change the sign of both sides: $3 \times 5 \times 17 \times 257 = 2^{16} - 1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        assert 3*5*17*257 == 2**16 - 1
+        assert expand((1 - x)*(1 + x)*(1 + x**2)*(1 + x**4)*(1 + x**8)) == 1 - x**16
+        big = Integer(1)
+        for k in range(7):
+            big = expand(big*(1 + x**(2**k)))
+        return {"a": expand((1 + x)*(1 + x**2)*(1 + x**4)), "b": degree(big, x)}
+
+# Rating: a difference with more zeros than its degree allows, then a neat use of it; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.functions.polynomials.three-checks-are-a-proof
+  title: "When Three Checks Are a Proof"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    Checking an identity at a few values of $x$ doesn't usually prove it. But for polynomials it can.
+  parts:
+    - id: a
+      prompt: |
+        $P(x)$ and $Q(x)$ are polynomials, and neither has a degree greater than 2. They have the same value at three different values of $x$. Prove that $P(x) = Q(x)$ for every $x$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: difference, description: "Looks at the difference P(x) − Q(x), which has no power above x²", points: 1, dimension: proof }
+          - { id: zeros, description: "Says that the difference is 0 at three different values of x", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the fact that a quadratic has at most two zeros and a line that isn't y = 0 at most one, so the difference is always 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Without expanding, prove that for every $x$,
+        $$\frac{(x - 2)(x - 3)}{2} - (x - 1)(x - 3) + \frac{(x - 1)(x - 2)}{2} = 1.$$
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: check, description: "Checks that the left-hand side is 1 at three values of x (e.g. 1, 2 and 3)", points: 1, dimension: reasoning }
+          - { id: apply, description: "Says that neither side has a degree greater than 2, and uses part (a)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $D(x) = P(x) - Q(x)$. Neither polynomial has a power of $x$ above $x^2$, so $D(x) = ax^2 + bx + c$ for some numbers $a$, $b$ and $c$. Where $P$ and $Q$ have the same value, $D$ is 0. So $D(x) = 0$ at three different values of $x$.
+
+    - If $a \ne 0$, $D(x) = 0$ is a quadratic equation, which has at most two solutions. So $a = 0$.
+    - If $a = 0$ but $b \ne 0$, $D(x) = 0$ is a linear equation, which has only one solution. So $b = 0$ too.
+    - Now $D(x) = c$ for every $x$. It is 0 somewhere, so $c = 0$.
+
+    So $D(x) = 0$ for every $x$, and $P(x) = Q(x)$ for every $x$.
+
+    **(b)** Both sides are polynomials with no power above $x^2$. The right-hand side is always 1. Check the left-hand side at three values where most of the terms are 0:
+
+    - $x = 1$: $\dfrac{(-1)(-2)}{2} - 0 + 0 = 1$
+    - $x = 2$: $0 - (1)(-1) + 0 = 1$
+    - $x = 3$: $0 - 0 + \dfrac{(2)(1)}{2} = 1$
+
+    The two sides agree at three different values of $x$. By part (a), they agree for every $x$.
+
+# Rating: one idea, take out the common bracket and look for a perfect square, with an example first; nearest: Specialist questions near 1650.
+- id: meth.functions.polynomials.touching-halfway-between-zeros
+  title: "The Line That Touches Halfway Between Two Zeros"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Suppose that $f(x)$ is a cubic and $y = mx + c$ is a straight line. If the difference $f(x) - (mx + c)$ has the factor $(x - h)^2$, then the line *touches* the graph of $y = f(x)$ at $x = h$. You may use this.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x(x - 4)(x - 6)$. Prove that the line $y = -4(x - 6)$ touches the graph of $y = f(x)$ at $x = 2$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: common, description: "Forms the difference and takes out the common factor (x − 6), or expands it and factorizes", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that the difference has the factor (x − 2)², and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        In part (a), the line goes through the zero at 6 and touches the graph halfway between the other two zeros. Prove that this works for every cubic $f(x) = (x - p)(x - q)(x - r)$ with $p \ne q$: some line through $(r, 0)$ touches the graph at $x = \dfrac{p + q}{2}$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: line, description: "Writes a line through (r, 0) as y = m(x − r)", points: 1, dimension: reasoning }
+          - { id: common, description: "Takes out the common factor (x − r) from the difference", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses m so that the quadratic factor is a perfect square (m = −(p − q)²/4, or equal)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the square is of (x − (p + q)/2), and concludes that the line touches there", points: 1, dimension: proof }
+  solution: |
+    **(a)** Both $f(x)$ and $-4(x - 6)$ have the factor $(x - 6)$. Take it out of the difference:
+    $$x(x - 4)(x - 6) + 4(x - 6) = (x - 6)\left(x(x - 4) + 4\right) = (x - 6)(x^2 - 4x + 4) = (x - 6)(x - 2)^2.$$
+    The difference has the factor $(x - 2)^2$, so the line touches the graph at $x = 2$.
+
+    **(b)** A line through $(r, 0)$ with gradient $m$ is $y = m(x - r)$. Take the common factor out of the difference, as before:
+    $$(x - p)(x - q)(x - r) - m(x - r) = (x - r)\left((x - p)(x - q) - m\right).$$
+    We want the second bracket to be a perfect square. Expand it and complete the square:
+    $$x^2 - (p + q)x + pq - m = \left(x - \frac{p + q}{2}\right)^2 - \frac{(p + q)^2}{4} + pq - m.$$
+    It is exactly the square if we choose
+    $$m = pq - \frac{(p + q)^2}{4} = -\frac{(p - q)^2}{4}.$$
+    With this gradient, the difference is $(x - r)\left(x - \dfrac{p + q}{2}\right)^2$. It has the square factor we need, so the line through $(r, 0)$ with this gradient touches the graph at $x = \dfrac{p + q}{2}$.
+
+    (In part (a), $p = 0$ and $q = 4$, which gives $m = -4$.)

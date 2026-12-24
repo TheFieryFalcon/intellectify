@@ -1787,3 +1787,236 @@
         s = [f for f in roots((2, 1, 4, 3)) if f[0] == 3]
         assert len(s) == 1
         return {"b": list(s[0][1:])}
+
+# Rating: lists a relation, then counts choices of one output for each input; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.factors-as-a-relation
+  title: "Cutting a Relation Down to a Function"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { N: 6, L: '1, 2, 3, 4, 5, 6', d: '1, 2, 2, 3, 2, 4', S: '1 + 2 + 2 + 3 + 2 + 4', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4', n: 14, r: 8, c: 96 }
+    - { N: 5, L: '1, 2, 3, 4, 5', d: '1, 2, 2, 3, 2', S: '1 + 2 + 2 + 3 + 2', P: '1 \times 2 \times 2 \times 3 \times 2', n: 10, r: 5, c: 24 }
+    - { N: 7, L: '1, 2, 3, 4, 5, 6, 7', d: '1, 2, 2, 3, 2, 4, 2', S: '1 + 2 + 2 + 3 + 2 + 4 + 2', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4 \times 2', n: 16, r: 9, c: 192 }
+    - { N: 8, L: '1, 2, 3, 4, 5, 6, 7, 8', d: '1, 2, 2, 3, 2, 4, 2, 4', S: '1 + 2 + 2 + 3 + 2 + 4 + 2 + 4', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4 \times 2 \times 4', n: 20, r: 12, c: 768 }
+  stem: |
+    A relation is the set of all the ordered pairs $(x, y)$ for which $x$ and $y$ are positive whole numbers, $x$ is at most {{N}}, and $y$ is a factor of $x$. For example, $(4, 2)$ is in the relation, but $(2, 4)$ isn't.
+  parts:
+    - id: a
+      prompt: |
+        How many ordered pairs are in the relation?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        What is the least number of pairs that can be taken out, so that the pairs left make a function?
+      rating: 1430
+      answer: { type: numeric, key: '{{r}}' }
+    - id: c
+      prompt: |
+        How many different functions can be left when this least number of pairs is taken out?
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Count the factors of each value of $x$. The numbers ${{L}}$ have ${{d}}$ factors, in that order. So there are ${{S}} = {{n}}$ pairs.
+
+    **(b)** In a function, each input has only one output. So at most one pair can stay for each value of $x$, which is {{N}} pairs altogether. The least number to take out is ${{n}} - {{N}} = {{r}}$.
+
+    **(c)** Exactly one pair stays for each value of $x$, and any of its pairs will do. The choices for different inputs don't affect each other, so multiply:
+    $${{P}} = {{c}}.$$
+  verify: |
+    def answers(N, **rest):
+        from itertools import combinations
+        pairs = [(x, y) for x in range(1, N + 1) for y in range(1, N + 1) if x % y == 0]
+        keep = max(len({p[0] for p in pairs}), 0)
+        count = 1
+        for x in range(1, N + 1):
+            count *= len([p for p in pairs if p[0] == x])
+        if N <= 5:
+            # try every way of keeping that many pairs
+            assert count == sum(1 for s in combinations(pairs, keep) if len({p[0] for p in s}) == keep)
+        return {"a": len(pairs), "b": len(pairs) - keep, "c": count}
+
+# Rating: writes two rules for a tent graph and matches heights a fixed distance apart; nearest anchor: tape vowels together (1450).
+- id: meth.functions.functions.same-height-a-step-later
+  title: "The Same Height a Few Steps Later"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { p: 2, H: 6, w: 8, d: 4, u: '3x', R: '8 - x', t: '4 - x', x: 1, h: 3 }
+    - { p: 3, H: 6, w: 9, d: 6, u: '2x', R: '9 - x', t: '3 - x', x: 1, h: 2 }
+    - { p: 2, H: 8, w: 10, d: 5, u: '4x', R: '10 - x', t: '5 - x', x: 1, h: 4 }
+    - { p: 3, H: 9, w: 12, d: 4, u: '3x', R: '12 - x', t: '8 - x', x: 2, h: 6 }
+  stem: |
+    The graph of $y = f(x)$ goes straight up from $(0, 0)$ to $({{p}}, {{H}})$, and then straight down to $({{w}}, 0)$. The domain of $f$ is $0 \le x \le {{w}}$.
+  parts:
+    - id: a
+      prompt: |
+        Solve $f(x) = f(x + {{d}})$. $x =$
+      rating: 1480
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        For which positive values of $d$ does $f(x) = f(x + d)$ have a solution?
+      rating: 1490
+      answer: { type: interval, key: '(0, {{w}}]', variable: d }
+  solution: |
+    **(a)** The graph is at the same height at two different inputs only if one is on the way up and the other is on the way down. So $x$ is on the first piece and $x + {{d}}$ is on the second.
+
+    The first piece is $y = {{u}}$. The second goes down from $({{p}}, {{H}})$ to $({{w}}, 0)$ with gradient $-1$, so it is $y = {{R}}$. At $x + {{d}}$ its height is ${{t}}$. So
+    $${{u}} = {{t}} \quad\Rightarrow\quad x = {{x}}.$$
+    Check: $f({{x}}) = {{h}}$, and $f({{x}} + {{d}}) = {{h}}$ too.
+
+    **(b)** Draw a horizontal line across the graph. Two points of the graph at the same height are $d$ apart, where $d$ is the distance between the places where the line cuts the two pieces. At height 0 this distance is {{w}}. As the line moves up, it shrinks steadily, and it gets as close to 0 as you like near the top point. At the top the two points are the same, so $d$ isn't 0 there.
+
+    So there is a solution for every $d$ with $0 < d \le {{w}}$.
+  verify: |
+    def answers(p, H, w, d, **rest):
+        x, D = symbols("x D", real=True)
+        up = Rational(H, p)*x
+        down = Rational(H, w - p)*(w - x)
+        s = solve(up - down.subs(x, x + d), x)
+        assert len(s) == 1 and 0 <= s[0] <= p <= s[0] + d <= w
+        # x for a general step D must be on the first piece, with x + D on the second
+        g = solve(up - down.subs(x, x + D), x)[0]
+        ok = [k for k in range(1, 4*w + 5) if 0 <= g.subs(D, Rational(k, 4)) <= p <= g.subs(D, Rational(k, 4)) + Rational(k, 4) <= w]
+        assert ok == list(range(1, 4*w + 1))
+        return {"a": s[0], "b": Interval.Lopen(0, w)}
+
+# Rating: an inequality where the usual division loses one number; nearest anchor: an extraneous root to reject (Tier 4).
+- id: meth.functions.functions.number-on-its-own-in-the-domain
+  title: "A Number on Its Own in the Domain"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: 3, s: 9, c: 93, m: 92 }
+    - { k: 4, s: 16, c: 86, m: 85 }
+    - { k: 5, s: 25, c: 77, m: 76 }
+    - { k: 6, s: 36, c: 66, m: 65 }
+  stem: |
+    The function $f(x) = \sqrt{x - {{k}}\sqrt{x}}$ has the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find the least positive number in the domain.
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        How many of the whole numbers $0, 1, 2, \ldots, 100$ are in the domain?
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The inner square root needs $x \ge 0$. The outer one needs $x - {{k}}\sqrt{x} \ge 0$. Write $x$ as $\sqrt{x} \times \sqrt{x}$ and factorize:
+    $$\sqrt{x}\left(\sqrt{x} - {{k}}\right) \ge 0.$$
+    If $x$ is positive, $\sqrt{x}$ is positive, so the bracket can't be negative: $\sqrt{x} \ge {{k}}$, which gives $x \ge {{s}}$. The least positive number in the domain is {{s}}.
+
+    **(b)** Don't forget $x = 0$. There $\sqrt{x} = 0$, so the product is 0, and $f(0) = 0$. So 0 is in the domain as well, on its own.
+
+    The whole numbers from {{s}} to 100 give $100 - {{s}} + 1 = {{m}}$, and 0 makes {{c}}.
+  verify: |
+    def answers(k, **rest):
+        # exact test, by comparing squares of numbers that aren't negative
+        inside = [n for n in range(0, 101) if n*n >= k*k*n]
+        x = symbols("x", positive=True)
+        r = solve(x - k*sqrt(x), x)
+        assert len(r) == 1 and min(n for n in inside if n > 0) == r[0]
+        return {"a": r[0], "b": len(inside)}
+
+# Rating: finds that a number and its reciprocal pair up, then uses it on a long sum; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.functions.partners-in-a-long-sum
+  title: "Partners in a Long Sum"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: 3, r: '\frac{9}{10}', s: '\frac{1}{10}', N: 50, M: 49, v: '49.5' }
+    - { k: 2, r: '\frac{4}{5}', s: '\frac{1}{5}', N: 80, M: 79, v: '79.5' }
+    - { k: 4, r: '\frac{16}{17}', s: '\frac{1}{17}', N: 100, M: 99, v: '99.5' }
+    - { k: 5, r: '\frac{25}{26}', s: '\frac{1}{26}', N: 60, M: 59, v: '59.5' }
+  stem: |
+    $$f(x) = \frac{x^2}{1 + x^2}$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f({{k}}) + f\left(\dfrac{1}{ {{k}} }\right)$.
+      rating: 1400
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: |
+        Find the exact value of
+        $$f(1) + f(2) + f(3) + \cdots + f({{N}}) + f\left(\frac{1}{2}\right) + f\left(\frac{1}{3}\right) + \cdots + f\left(\frac{1}{ {{N}} }\right).$$
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** $f({{k}}) = {{r}}$. Also,
+    $$f\left(\frac{1}{ {{k}} }\right) = \frac{\frac{1}{ {{k}}^2} }{1 + \frac{1}{ {{k}}^2} } = \frac{1}{ {{k}}^2 + 1} = {{s}},$$
+    after multiplying the top and the bottom by ${{k}}^2$. The sum is 1.
+
+    **(b)** The same thing happens for every $x$ that isn't 0. Multiply the top and the bottom of $f\left(\dfrac{1}{x}\right)$ by $x^2$:
+    $$f\left(\frac{1}{x}\right) = \frac{1}{x^2 + 1}, \qquad\text{so}\qquad f(x) + f\left(\frac{1}{x}\right) = \frac{x^2 + 1}{1 + x^2} = 1.$$
+    So put the terms in pairs: $f(2)$ with $f\left(\frac{1}{2}\right)$, $f(3)$ with $f\left(\frac{1}{3}\right)$, and so on up to {{N}}. That is {{M}} pairs, each adding to 1.
+
+    Only $f(1) = \dfrac{1}{2}$ is left without a partner. The total is ${{M}} + \dfrac{1}{2} = {{v}}$.
+  verify: |
+    def answers(k, N, **rest):
+        f = lambda x: Rational(x)**2/(1 + Rational(x)**2)
+        total = sum(f(n) for n in range(1, N + 1)) + sum(f(Rational(1, n)) for n in range(2, N + 1))
+        return {"a": f(k) + f(Rational(1, k)), "b": total}
+
+# Rating: one idea, that the two choices of sign can't be mixed, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.functions.functions.functions-that-keep-distances
+  title: "Functions That Keep Distances the Same"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    A function $f$ is defined for every real number. Two outputs are always the same distance apart as their inputs. In other words, for all real $x$ and $y$,
+    $$\left(f(x) - f(y)\right)^2 = (x - y)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        Suppose first that $f(0) = 0$. Prove that for each $x$, $f(x)$ is either $x$ or $-x$.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: zero, description: "Puts y = 0 (or x = 0) to get f(x)² = x², and concludes", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Part (a) leaves open that $f(x)$ is $x$ for some inputs and $-x$ for others. Still with $f(0) = 0$, prove that this can't happen: either $f(x) = x$ for every $x$, or $f(x) = -x$ for every $x$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that f(a) = a and f(b) = −b for two numbers a and b that aren't 0", points: 1, dimension: proof }
+          - { id: use, description: "Uses the rule for the pair a, b to get (a + b)² = (a − b)²", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Deduces ab = 0, which is a contradiction, and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now $f(0)$ can be any number. Find every function that keeps distances the same, and explain why there are no others.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: shift, description: "Looks at g(x) = f(x) − f(0) and shows that it keeps distances the same and has g(0) = 0", points: 1, dimension: reasoning }
+          - { id: list, description: "Concludes that f(x) = x + c or f(x) = −x + c, where c is any number", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that all of these functions do keep distances the same", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Put $y = 0$. Since $f(0) = 0$, the rule becomes $\left(f(x)\right)^2 = x^2$. Two numbers with the same square are equal or opposite, so $f(x) = x$ or $f(x) = -x$.
+
+    **(b)** For $x = 0$, the two choices are the same. So suppose that there are two numbers $a$ and $b$, neither of them 0, with $f(a) = a$ and $f(b) = -b$. Put $x = a$ and $y = b$ in the rule:
+    $$\left(a - (-b)\right)^2 = (a - b)^2 \quad\Rightarrow\quad a^2 + 2ab + b^2 = a^2 - 2ab + b^2 \quad\Rightarrow\quad 4ab = 0.$$
+    But neither $a$ nor $b$ is 0, so $ab$ can't be 0. This is a contradiction. So the choice of sign is the same for every $x$ that isn't 0, and $f(x) = x$ for every $x$, or $f(x) = -x$ for every $x$.
+
+    **(c)** Let $c = f(0)$ and $g(x) = f(x) - c$. Then $g(0) = 0$. Also $g(x) - g(y) = f(x) - f(y)$, because the $c$ cancels, so $g$ keeps distances the same as well. By part (b), $g(x) = x$ for every $x$, or $g(x) = -x$ for every $x$. So
+    $$f(x) = x + c \qquad\text{or}\qquad f(x) = -x + c.$$
+
+    These all work, for every number $c$: in the first, $f(x) - f(y) = x - y$, and in the second, $f(x) - f(y) = -(x - y)$. Both have the square $(x - y)^2$. So these are exactly the functions that keep distances the same.

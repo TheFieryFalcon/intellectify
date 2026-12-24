@@ -1595,3 +1595,224 @@
         s = solve(diff(y, k), k)
         assert len(s) == 1 and simplify(y.subs(k, s[0]) - (10 - x**2/40)) == 0
         return {"a": y.subs(k, s[0]).subs(x, 10)}
+
+# Rating: turns an area into a depth and then into a coefficient; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.triangle-under-the-axis
+  title: "A Triangle of Known Area in a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 1, q: 5, S: 16, w: 4, d: 8, m: 3, a: 2, F: '(x - 1)(x - 5)', e: '2(x - 1)(x - 5)', M: '(3 - 1)(3 - 5)', v: -4 }
+    - { p: -2, q: 4, S: 54, w: 6, d: 18, m: 1, a: 2, F: '(x + 2)(x - 4)', e: '2(x + 2)(x - 4)', M: '(1 + 2)(1 - 4)', v: -9 }
+    - { p: 3, q: 5, S: 3, w: 2, d: 3, m: 4, a: 3, F: '(x - 3)(x - 5)', e: '3(x - 3)(x - 5)', M: '(4 - 3)(4 - 5)', v: -1 }
+    - { p: -1, q: 3, S: 4, w: 4, d: 2, m: 1, a: '\frac{1}{2}', F: '(x + 1)(x - 3)', e: '\frac{1}{2}(x + 1)(x - 3)', M: '(1 + 1)(1 - 3)', v: -4 }
+  stem: |
+    A parabola $y = f(x)$ opens upward. It crosses the $x$-axis at $A({{p}}, 0)$ and $B({{q}}, 0)$, and its turning point is $T$. The area of the triangle $ABT$ is {{S}} square units.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(x)$.
+      answer: { type: expression, key: '{{e}}' }
+  solution: |
+    The base $AB$ is {{w}} units long. The area is {{S}}, so the height of the triangle is
+    $$2 \times {{S}} \div {{w}} = {{d}}.$$
+    The parabola opens upward and crosses the axis, so $T$ is below the axis. It is halfway between $A$ and $B$, at $x = {{m}}$. So $T$ is $({{m}}, -{{d}})$.
+
+    From the two intercepts, $f(x) = a{{F}}$ for some $a$. At $T$,
+    $$a{{M}} = -{{d}} \quad\Rightarrow\quad {{v}}a = -{{d}} \quad\Rightarrow\quad a = {{a}}.$$
+    So $f(x) = {{e}}$.
+  verify: |
+    def answers(p, q, S, **rest):
+        x, a = symbols("x a", positive=True)
+        f = a*(x - p)*(x - q)
+        T = f.subs(x, Rational(p + q, 2))
+        s = solve(Rational(q - p, 2)*(-T) - S, a)
+        assert len(s) == 1
+        X = symbols("x")
+        return {"a": s[0]*(X - p)*(X - q)}
+
+# Rating: sees that the parabola minus the line has two known zeros; nearest anchor: a projection used to find a distance (1500).
+- id: meth.functions.quadratic-graphs.parabola-built-on-a-line
+  title: "A Parabola Built on a Line"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { a: 3, u: 1, v: 4, m: 2, n: 1, l: '2x + 1', F: '(x - 1)(x - 4)', q: 'x^2 - 5x + 4', e: '3x^2 - 13x + 13' }
+    - { a: 2, u: -1, v: 3, m: -1, n: 4, l: '-x + 4', F: '(x + 1)(x - 3)', q: 'x^2 - 2x - 3', e: '2x^2 - 5x - 2' }
+    - { a: -1, u: 2, v: 5, m: 3, n: -2, l: '3x - 2', F: '(x - 2)(x - 5)', q: 'x^2 - 7x + 10', e: '-x^2 + 10x - 12' }
+    - { a: -2, u: -3, v: 1, m: 1, n: 5, l: 'x + 5', F: '(x + 3)(x - 1)', q: 'x^2 + 2x - 3', e: '-2x^2 - 3x + 11' }
+  stem: |
+    The graph of a quadratic function $y = f(x)$ has the leading coefficient ${{a}}$. It meets the line $y = {{l}}$ where $x = {{u}}$ and where $x = {{v}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(x)$ in expanded form.
+      answer: { type: expression, key: '{{e}}', form: [expanded] }
+  solution: |
+    Look at the difference $f(x) - ({{l}})$. It is a quadratic with the leading coefficient ${{a}}$, because taking away a line doesn't change the $x^2$ term. It is 0 where the graphs meet, at $x = {{u}}$ and $x = {{v}}$. So its factored form is
+    $$f(x) - ({{l}}) = {{a}}{{F}}.$$
+    Add the line back and expand:
+    $$f(x) = {{a}}({{q}}) + ({{l}}) = {{e}}.$$
+
+    (You can also find the two meeting points from the line, and solve for $b$ and $c$ in $f(x) = {{a}}x^2 + bx + c$.)
+  verify: |
+    def answers(a, u, v, m, n, **rest):
+        x, b, c = symbols("x b c")
+        f = a*x**2 + b*x + c
+        s = solve([f.subs(x, u) - (m*u + n), f.subs(x, v) - (m*v + n)], [b, c], dict=True)[0]
+        return {"a": f.subs(s)}
+
+# Rating: two copies of one graph a fixed time apart, set equal; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.two-balls-one-after-the-other
+  title: "Two Balls, One After the Other"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  variants:
+    - { V: 20, d: 1, T: 4, t: '2.5', b: '1.5', h: '18.75', w: second }
+    - { V: 30, d: 2, T: 6, t: '4', b: '2', h: '40', w: seconds }
+    - { V: 25, d: 1, T: 5, t: '3', b: '2', h: '30', w: second }
+    - { V: 30, d: 1, T: 6, t: '3.5', b: '2.5', h: '43.75', w: second }
+  stem: |
+    A machine throws balls straight up from the ground. Each ball is $h = {{V}}t - 5t^2$ meters above the ground, $t$ seconds after it is thrown, until it lands. A second ball is thrown {{d}} {{w}} after the first.
+  parts:
+    - id: a
+      prompt: |
+        How many seconds after the *first* ball is thrown are the two balls at the same height above the ground, while both are in the air?
+      rating: 1480
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How high are they then, in meters?
+      rating: 1400
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Factorize: $h = 5t({{T}} - t)$. So each ball is in the air for {{T}} seconds, and its height is the same at two times that are equally far from the middle of its flight. These two times add to {{T}}.
+
+    Suppose that the first ball has been in the air for $t$ seconds. Then the second has been in the air for $t - {{d}}$ seconds. The heights are equal, and the times are different, so the times add to {{T}}:
+    $$t + (t - {{d}}) = {{T}} \quad\Rightarrow\quad t = {{t}}.$$
+
+    (Solving ${{V}}t - 5t^2 = {{V}}(t - {{d}}) - 5(t - {{d}})^2$ gives the same answer, because the $t^2$ terms cancel.)
+
+    **(b)** The first ball is at $5 \times {{t}} \times ({{T}} - {{t}}) = {{h}}$ meters. The second has been in the air for {{b}} seconds, and is at the same height.
+  verify: |
+    def answers(V, d, **rest):
+        t = symbols("t", real=True)
+        h = lambda s: V*s - 5*s**2
+        s = solve(h(t) - h(t - d), t)
+        assert len(s) == 1 and d < s[0] < Rational(V, 5)
+        return {"a": s[0], "b": h(s[0])}
+
+# Rating: factorizes the difference of two graphs with letters and reads its sign; nearest anchor: a lemma proved on the way (Tier 4, near 1560).
+- id: meth.functions.quadratic-graphs.meetings-that-never-move
+  title: "Two Meeting Points That Never Move"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1560
+  responseSkills: { calculation: 1450, reasoning: 1550, proof: 1550 }
+  variants:
+    - { a: 2, b: -7, c: 3, e: '2x^2 - 7x + 3', f: '3x^2 - 7x + 2' }
+    - { a: 5, b: 4, c: -1, e: '5x^2 + 4x - 1', f: '-x^2 + 4x + 5' }
+    - { a: 4, b: -9, c: 2, e: '4x^2 - 9x + 2', f: '2x^2 - 9x + 4' }
+  stem: |
+    Swapping the first and last coefficients of $y = {{e}}$ gives $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the points where these two graphs meet.
+      rating: 1400
+      answer: { type: set, key: ['-1', '1'] }
+    - id: b
+      prompt: |
+        Now let $a$, $b$ and $c$ be any numbers with $a \ne c$, where $a$ and $c$ aren't 0. Prove that the graphs of $y = ax^2 + bx + c$ and $y = cx^2 + bx + a$ always meet at exactly two points, with the same $x$-coordinates as in part (a).
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: equate, description: "Sets the two expressions equal and collects terms, to get (a − c)x² = a − c or an equal equation", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by a − c, saying that it isn't 0, and concludes that x = 1 or x = −1 only", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose also that $a > c$. For which values of $x$ is the graph of $y = ax^2 + bx + c$ below the graph of $y = cx^2 + bx + a$? Prove your answer.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: difference, description: "Factorizes the difference of the heights as (a − c)(x² − 1), or an equal form", points: 1, dimension: reasoning }
+          - { id: sign, description: "Uses a − c > 0 to say that the sign depends only on x² − 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is below exactly when −1 < x < 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** Set the heights equal: ${{e}} = {{f}}$. The terms with $x$ are the same on both sides and cancel. This leaves
+    $$({{a}}) x^2 + ({{c}}) = ({{c}}) x^2 + ({{a}}),$$
+    so $x^2 = 1$, and $x = -1$ or $x = 1$.
+
+    **(b)** The graphs meet where
+    $$ax^2 + bx + c = cx^2 + bx + a \quad\Rightarrow\quad (a - c)x^2 = a - c.$$
+    Since $a \ne c$, $a - c$ isn't 0, and we can divide by it: $x^2 = 1$. So the graphs meet where $x = 1$ and where $x = -1$, and nowhere else.
+
+    **(c)** Take the second height away from the first:
+    $$(ax^2 + bx + c) - (cx^2 + bx + a) = (a - c)x^2 - (a - c) = (a - c)(x^2 - 1).$$
+    Since $a > c$, the number $a - c$ is positive. So the difference is negative exactly when $x^2 - 1$ is negative, which means $x^2 < 1$. The first graph is below the second for $-1 < x < 1$, and nowhere else.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x", real=True)
+        first, second = a*x**2 + b*x + c, c*x**2 + b*x + a
+        assert factor(first - second - (a - c)*(x**2 - 1)) == 0
+        return {"a": solve(first - second, x)}
+
+# Rating: one idea, that parallel chords have midpoints in one vertical line, with parts leading to it; nearest: Specialist questions near 1660.
+- id: meth.functions.quadratic-graphs.no-parallelogram-on-a-parabola
+  title: "No Parallelogram on a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    The straight line segment between two points of a parabola is called a *chord*. This question is about the parabola $y = ax^2 + bx + c$, where $a \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the chord from the point where $x = p$ to the point where $x = q$ has gradient $a(p + q) + b$, for $p \ne q$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: difference, description: "Writes the difference of the heights over q − p, and c cancels", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes q² − p² and divides by q − p to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that if two chords are parallel, the line through their midpoints is vertical, or the midpoints are the same point.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets the gradients equal and deduces p + q = r + s, because a isn't 0", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Says that the midpoints have the x-coordinates (p + q)/2 and (r + s)/2, which are equal", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that there is no parallelogram with all four of its corners on the parabola.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes there is one, and uses a pair of opposite sides that are parallel and equal in length", points: 1, dimension: proof }
+          - { id: width, description: "Deduces that the two chords cover the same horizontal distance, as well as having the same middle", points: 1, dimension: reasoning }
+          - { id: same, description: "Concludes that they would be the same chord, which is impossible", points: 1, dimension: proof }
+  solution: |
+    **(a)** The difference of the heights is $(aq^2 + bq + c) - (ap^2 + bp + c) = a(q^2 - p^2) + b(q - p)$. So the gradient is
+    $$\frac{a(q - p)(q + p) + b(q - p)}{q - p} = a(p + q) + b.$$
+
+    **(b)** Let one chord go from $x = p$ to $x = q$, and the other from $x = r$ to $x = s$. If they are parallel, their gradients are equal:
+    $$a(p + q) + b = a(r + s) + b \quad\Rightarrow\quad p + q = r + s,$$
+    because $a \ne 0$. The midpoints of the chords have the $x$-coordinates $\dfrac{p + q}{2}$ and $\dfrac{r + s}{2}$, and these are equal. So the midpoints are on the same vertical line, or they are the same point.
+
+    **(c)** Suppose that there is such a parallelogram. Take two opposite sides. They are chords of the parabola, and they are parallel and equal in length. Let them go from $x = p$ to $x = q$ and from $x = r$ to $x = s$, with $p < q$ and $r < s$. (No side is vertical, because the parabola has only one point for each value of $x$.)
+
+    Two segments with the same gradient and the same length cover the same horizontal distance, so $q - p = s - r$. By part (b), also $q + p = s + r$. Add the two equations: $2q = 2s$, so $q = s$. Then $p = r$ too.
+
+    So the two sides are the same chord. But opposite sides of a parallelogram are different. This is a contradiction, so there is no such parallelogram.

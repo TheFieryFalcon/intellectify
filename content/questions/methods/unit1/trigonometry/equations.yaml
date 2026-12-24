@@ -2592,3 +2592,287 @@
             if h(p)*h(q) < 0:
                 count += 1
         return {"a": count}
+
+# Rating: turns two waves into one tangent, then reads sine and cosine from a triangle; nearest anchor: A + B exactly from two tangents (1450).
+- id: meth.trigonometry.equations.crossings-at-two-heights
+  title: "Every Crossing Is at One of Two Heights"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { a: 3, b: 4, k: '\frac{4}{3}', h: 5, s: '\frac{4}{5}', y: '\frac{12}{5}' }
+    - { a: 5, b: 12, k: '\frac{12}{5}', h: 13, s: '\frac{12}{13}', y: '\frac{60}{13}' }
+    - { a: 15, b: 8, k: '\frac{8}{15}', h: 17, s: '\frac{8}{17}', y: '\frac{120}{17}' }
+    - { a: 4, b: 3, k: '\frac{3}{4}', h: 5, s: '\frac{3}{5}', y: '\frac{12}{5}' }
+  stem: |
+    The graphs of $y = {{a}}\sin x$ and $y = {{b}}\cos x$ cross again and again, forever in both directions.
+  parts:
+    - id: a
+      prompt: |
+        At every crossing, $\tan x$ has the same value. Find it as a fraction.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        The crossings have only two different $y$-coordinates. Find both. Give exact answers.
+      rating: 1470
+      answer: { type: set, key: ['{{y}}', '-{{y}}'], form: [exact] }
+  solution: |
+    **(a)** At a crossing, ${{a}}\sin x = {{b}}\cos x$. Here $\cos x$ can't be 0, because $\sin x$ would then be 0 too, and they are never both 0. So divide by ${{a}}\cos x$:
+    $$\tan x = {{k}}.$$
+
+    **(b)** First take a solution in the first quadrant. Draw a right-angled triangle with the angle $x$, opposite side {{b}} and adjacent side {{a}}. Its longest side is $\sqrt{ {{a}}^2 + {{b}}^2} = {{h}}$. So $\sin x = {{s}}$, and the height of the crossing is
+    $$y = {{a}} \times {{s}} = {{y}}.$$
+
+    The solutions of $\tan x = {{k}}$ are $\pi$ apart. Adding $\pi$ to $x$ changes the sign of $\sin x$. So the next crossing is at height $-{{y}}$, the one after that is at ${{y}}$ again, and so on.
+
+    The two heights are ${{y}}$ and $-{{y}}$.
+  verify: |
+    def answers(a, b, **rest):
+        s, c = symbols("s c", real=True)
+        pts = solve([a*s - b*c, s**2 + c**2 - 1], [s, c], dict=True)
+        assert len(pts) == 2
+        t = {simplify(p[s]/p[c]) for p in pts}
+        assert len(t) == 1
+        return {"a": t.pop(), "b": [a*p[s] for p in pts]}
+
+# Rating: sees that evenly spaced solutions make a regular polygon; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.trigonometry.equations.solutions-around-the-unit-circle
+  title: "Solutions Marked Around the Unit Circle"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { m: 3, k: 5, n: 6, g: '\frac{\pi}{3}', s: '\frac{\sqrt{3} }{2}', A: '\frac{3\sqrt{3} }{2}' }
+    - { m: 2, k: 7, n: 4, g: '\frac{\pi}{2}', s: '1', A: '2' }
+    - { m: 4, k: 3, n: 8, g: '\frac{\pi}{4}', s: '\frac{\sqrt{2} }{2}', A: '2\sqrt{2}' }
+    - { m: 6, k: 2, n: 12, g: '\frac{\pi}{6}', s: '\frac{1}{2}', A: '3' }
+  stem: |
+    For each solution $x$ of
+    $$\tan {{m}}x = {{k}}, \qquad 0 \le x < 2\pi,$$
+    the point $(\cos x, \sin x)$ is marked on the unit circle. Then the marked points are joined in order around the circle to make a polygon.
+  parts:
+    - id: a
+      prompt: |
+        How many points are marked?
+      rating: 1430
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find the exact area of the polygon.
+      rating: 1530
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+  solution: |
+    **(a)** As $x$ goes once around the circle, the angle ${{m}}x$ goes around {{m}} times. A tangent takes each value twice in every turn, so there are $2 \times {{m}} = {{n}}$ solutions. They are all in one turn, so they give {{n}} different points.
+
+    **(b)** The solutions of $\tan {{m}}x = {{k}}$ have ${{m}}x$ going up in steps of $\pi$, so $x$ goes up in steps of ${{g}}$. The {{n}} points are therefore evenly spaced around the circle, and the polygon is regular. (The number {{k}} only decides how far the polygon is turned.)
+
+    Join each corner to the center. This cuts the polygon into {{n}} triangles. Each has two sides of length 1 with an angle of ${{g}}$ between them, so its area is $\frac{1}{2} \times 1 \times 1 \times \sin {{g}} = \frac{1}{2} \times {{s}}$. The total area is
+    $${{n}} \times \frac{1}{2} \times {{s}} = {{A}}.$$
+  verify: |
+    def answers(m, k, **rest):
+        a = atan(Integer(k))/m
+        xs = [a + pi*j/m for j in range(0, 4*m) if N(a + pi*j/m) < N(2*pi)]
+        assert all(abs(N(tan(m*x)) - k) < 1e-9 for x in xs)
+        # the area between two neighboring corners and the center, for every gap
+        gaps = [xs[i + 1] - xs[i] for i in range(len(xs) - 1)] + [xs[0] + 2*pi - xs[-1]]
+        return {"a": len(xs), "b": simplify(sum(sin(simplify(g)) for g in gaps)/2)}
+
+# Rating: sets up a length from two tangents and an arc, then solves with technology; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.equations.loop-around-a-drum
+  title: "A Loop Pulled Tight Around a Drum"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1540 }
+  variants:
+    - { r: 50, e: 20, q: '0.2', x: '0.770352497535', X: '0.77', v: '19.6703661802', V: '19.67' }
+    - { r: 40, e: 40, q: '0.5', x: '0.975017193264', X: '0.98', v: '31.2817027903', V: '31.28' }
+    - { r: 30, e: 15, q: '0.25', x: '0.818503470789', X: '0.82', v: '13.9036410834', V: '13.90' }
+    - { r: 60, e: 12, q: '0.1', x: '0.631659472661', X: '0.63', v: '14.3449534411', V: '14.34' }
+  stem: |
+    A loop of string is {{e}} cm longer than the distance around a drum. The end of the drum is a circle with center $O$ and a radius of {{r}} cm. The loop is put around the drum and pulled away from it at one point $P$ until it is tight.
+
+    ```diagram
+    view: [-1.4, 1.4, -1.2, 1.9]
+    width: 260
+    alt: "A circle with center O and a point P above it. Two straight pieces of string go from P and touch the circle at A on the right and B on the left. The angle AOP is x"
+    points: { O: [0, 0], P: [0, 1.6], A: [0.7806, 0.625], B: [-0.7806, 0.625] }
+    draw:
+      - { type: circle, center: O, radius: 1, color: accent }
+      - { type: segment, from: P, to: A, color: accent }
+      - { type: segment, from: P, to: B, color: accent }
+      - { type: segment, from: O, to: A, dashed: true }
+      - { type: segment, from: O, to: P, dashed: true }
+      - { type: angle, at: O, from: A, to: P, label: 'x', radius: 18 }
+      - { type: point, at: O, label: O, pos: s }
+      - { type: point, at: P, label: P, pos: n }
+      - { type: point, at: A, label: A, pos: e }
+      - { type: point, at: B, label: B, pos: w }
+    ```
+
+    The string leaves the drum at $A$ and $B$, and the angle $AOP$ is $x$ radians. (The diagram isn't to scale.)
+  parts:
+    - id: a
+      prompt: |
+        Find $x$, correct to 2 decimal places.
+      rating: 1590
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        How far is $P$ from the nearest point of the drum? Answer in centimeters, correct to 2 decimal places.
+      rating: 1500
+      answer: { type: numeric, key: '{{v}}', unit: cm }
+  solution: |
+    **(a)** The string is straight from $P$ to $A$ and touches the circle there, so the angle $OAP$ is $90°$. In the triangle $OAP$, $PA = {{r}}\tan x$, and $PB$ is the same length.
+
+    The rest of the string lies on the circle. The angle $AOB$ on the side of $P$ is $2x$, so the string covers an angle of $2\pi - 2x$, and its length there is ${{r}}(2\pi - 2x)$.
+
+    The whole loop is {{e}} cm longer than the circumference $2\pi \times {{r}}$:
+    $$2 \times {{r}}\tan x + {{r}}(2\pi - 2x) = 2\pi \times {{r}} + {{e}}.$$
+    The terms with $\pi$ cancel. Divide the rest by $2 \times {{r}}$:
+    $$\tan x - x = {{q}}.$$
+    The angle $x$ is between 0 and $\dfrac{\pi}{2}$. A calculator gives one solution there, $x \approx {{X}}$.
+
+    **(b)** In the triangle $OAP$, $OP = \dfrac{ {{r}} }{\cos x}$. The nearest point of the drum is on the line $OP$, {{r}} cm from $O$. So the distance is
+    $$\frac{ {{r}} }{\cos x} - {{r}} \approx {{V}} \text{ cm},$$
+    using the unrounded value of $x$.
+  verify: |
+    def answers(r, e, **rest):
+        t = symbols("t")
+        L = 2*r*tan(t) + r*(2*pi - 2*t) - (2*pi*r + e)
+        x = nsolve(L, t, (0.1, 1.5), solver="bisect", prec=20)
+        return {"a": x, "b": sqrt(r**2 + (r*tan(x))**2) - r}
+
+# Rating: expands two shifts, then sees every pair of waves as one shift; nearest anchor: derangements of 5 (1600).
+- id: meth.trigonometry.equations.three-waves-in-turn
+  title: "Three Waves That Take Turns"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a phase shift"
+  rating: 1610
+  responseSkills: { calculation: 1500, reasoning: 1600, proof: 1600 }
+  stem: |
+    Power stations send out electricity as three waves, each a third of a cycle ahead of the one before:
+    $$y = \sin x, \qquad y = \sin\left(x + \frac{2\pi}{3}\right), \qquad y = \sin\left(x + \frac{4\pi}{3}\right).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that at every value of $x$, the three heights add to 0.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands both shifted waves with the angle sum identity and exact values", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that the sine terms and the cosine terms both cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Solve $\sin x = \sin\left(x + \dfrac{2\pi}{3}\right)$ for $0 \le x \le 2\pi$. Give exact answers. $x =$
+      rating: 1530
+      answer: { type: set, key: ['\frac{\pi}{6}', '\frac{7\pi}{6}'], form: [exact] }
+    - id: c
+      prompt: |
+        Prove that wherever any two of the three waves cross, the crossing is at a height of $\dfrac{1}{2}$ or $-\dfrac{1}{2}$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: first, description: "Finds the height at the crossings of the first two waves, for all real x", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Shows that every other pair is the same case (e.g. each wave is the one before it, one third of a cycle ahead), or solves the other two equations", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for all three pairs", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand with the angle sum identity:
+    $$\sin\left(x + \frac{2\pi}{3}\right) = -\frac{1}{2}\sin x + \frac{\sqrt{3}}{2}\cos x, \qquad \sin\left(x + \frac{4\pi}{3}\right) = -\frac{1}{2}\sin x - \frac{\sqrt{3}}{2}\cos x.$$
+    Add these to $\sin x$. The sine terms give $1 - \frac{1}{2} - \frac{1}{2} = 0$, and the cosine terms cancel. So the sum is 0.
+
+    **(b)** Use the expansion from part (a):
+    $$\sin x = -\frac{1}{2}\sin x + \frac{\sqrt{3}}{2}\cos x \quad\Rightarrow\quad \frac{3}{2}\sin x = \frac{\sqrt{3}}{2}\cos x \quad\Rightarrow\quad \tan x = \frac{1}{\sqrt{3}}.$$
+    (If $\cos x$ were 0, $\sin x$ would be 0 as well, which is impossible, so dividing is safe.) So $x = \dfrac{\pi}{6}$ or $x = \dfrac{7\pi}{6}$.
+
+    **(c)** *The first and second waves.* By part (b), they cross where $x$ is $\dfrac{\pi}{6}$ or $\dfrac{7\pi}{6}$, plus any number of full turns. The height there is $\sin x$, which is $\dfrac{1}{2}$ or $-\dfrac{1}{2}$.
+
+    *The second and third waves.* Let $u = x + \dfrac{2\pi}{3}$. The two heights are $\sin u$ and $\sin\left(u + \dfrac{2\pi}{3}\right)$. This is the same equation, with $u$ in place of $x$. So the height at a crossing, $\sin u$, is again $\dfrac{1}{2}$ or $-\dfrac{1}{2}$.
+
+    *The third and first waves.* Let $u = x + \dfrac{4\pi}{3}$. Then $u + \dfrac{2\pi}{3} = x + 2\pi$, so the first wave is $\sin x = \sin\left(u + \dfrac{2\pi}{3}\right)$. The equation is the same once more, and so are the heights.
+
+    So every crossing is at a height of $\dfrac{1}{2}$ or $-\dfrac{1}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        w = [sin(x), sin(x + 2*pi/3), sin(x + 4*pi/3)]
+        assert simplify(expand_trig(sum(w))) == 0
+        # sin A = sin B where A + B is an odd multiple of pi (A - B is never a multiple of 2 pi here)
+        sols = [(pi*(2*n + 1) - 2*pi/3)/2 for n in range(-3, 4)]
+        assert all(simplify(w[0].subs(x, s) - w[1].subs(x, s)) == 0 for s in sols)
+        for i, j in [(0, 1), (1, 2), (0, 2)]:
+            f = lambdify(x, w[i] - w[j])
+            for k in range(12):
+                s = pi*k/6
+                if simplify(w[i].subs(x, s) - w[j].subs(x, s)) == 0:
+                    assert abs(w[i].subs(x, s)) == Rational(1, 2)
+            grid = [0.01 + 2*3.14159265358979*n/2000 for n in range(2001)]
+            assert sum(1 for p, q in zip(grid, grid[1:]) if f(p)*f(q) < 0) == 2
+        return {"b": [s for s in sols if 0 <= s <= 2*pi]}
+
+# Rating: a cubic solved through a cosine, with the substitution given; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.trigonometry.equations.cubic-solved-with-cosines
+  title: "A Cubic Equation Solved With Cosines"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, proof: 1690 }
+  stem: |
+    The equation $t^3 - 3t = 1$ has no solutions that are whole numbers or fractions, so factorizing doesn't help. Trigonometry does.
+  parts:
+    - id: a
+      prompt: |
+        Write $3x$ as $2x + x$, and prove that $\cos 3x = 4\cos^3 x - 3\cos x$.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: split, description: "Expands cos(2x + x) with the angle sum identity", points: 1, dimension: reasoning }
+          - { id: double, description: "Writes cos 2x and sin 2x in terms of sin x and cos x", points: 1, dimension: reasoning }
+          - { id: finish, description: "Replaces sin² x by 1 − cos² x and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $t = 2\cos x$, where $0 \le x \le \pi$. Find all the values of $x$ for which $t^3 - 3t = 1$. Give exact answers. $x =$
+      rating: 1710
+      answer: { type: set, key: ['\frac{\pi}{9}', '\frac{5\pi}{9}', '\frac{7\pi}{9}'], form: [exact] }
+    - id: c
+      prompt: |
+        Explain why part (b) gives every real solution $t$ of the equation, even though $2\cos x$ is only ever between $-2$ and $2$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: distinct, description: "Says that the three values of x give three different values of t (e.g. because cosine keeps falling from 0 to π)", points: 1, dimension: reasoning }
+          - { id: most, description: "Says that a cubic equation has at most three real solutions, so there are no others", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** From the angle sum identities, $\cos 2x = \cos^2 x - \sin^2 x$ and $\sin 2x = 2\sin x\cos x$. So
+    $$\begin{aligned} \cos 3x &= \cos 2x\cos x - \sin 2x\sin x \\ &= \left(\cos^2 x - \sin^2 x\right)\cos x - 2\sin^2 x\cos x \\ &= \cos^3 x - 3\sin^2 x\cos x \\ &= \cos^3 x - 3\left(1 - \cos^2 x\right)\cos x \\ &= 4\cos^3 x - 3\cos x. \end{aligned}$$
+
+    **(b)** Put $t = 2\cos x$ into the left-hand side:
+    $$t^3 - 3t = 8\cos^3 x - 6\cos x = 2\left(4\cos^3 x - 3\cos x\right) = 2\cos 3x.$$
+    So the equation becomes $2\cos 3x = 1$, or $\cos 3x = \dfrac{1}{2}$.
+
+    Since $0 \le x \le \pi$, the angle $3x$ is between 0 and $3\pi$. So
+    $$3x = \frac{\pi}{3}, \frac{5\pi}{3}, \frac{7\pi}{3}, \qquad x = \frac{\pi}{9}, \frac{5\pi}{9}, \frac{7\pi}{9}.$$
+
+    **(c)** From $x = 0$ to $x = \pi$, $\cos x$ falls all the way, so different values of $x$ give different values of $t$. The three values in part (b) therefore give three different solutions:
+    $$t = 2\cos\frac{\pi}{9}, \quad 2\cos\frac{5\pi}{9}, \quad 2\cos\frac{7\pi}{9}.$$
+    These are about 1.88, $-0.35$ and $-1.53$. A cubic equation has at most three real solutions, so there can't be another one, inside or outside the interval from $-2$ to $2$.
+  verify: |
+    def answers():
+        t = symbols("t")
+        roots = [N(r, 30) for r in real_roots(Poly(t**3 - 3*t - 1, t))]
+        assert len(roots) == 3
+        out = []
+        for r in roots:
+            x = acos(r/2)
+            k = nsimplify(N(x/pi, 25), rational=True, tolerance=1e-15)
+            assert abs(N(2*cos(k*pi), 25) - r) < 1e-15
+            out.append(k*pi)
+        return {"b": out}

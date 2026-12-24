@@ -1764,3 +1764,244 @@
         for _ in range(N):
             a, b = b, b - a
         return {"a": a}
+
+# Rating: sees a curved region as a rectangle, and a slanted strip as a triangle problem; nearest anchor: a projection used to find a distance (1500).
+- id: meth.functions.transformations.area-of-a-winding-path
+  title: "The Area of a Winding Path"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical translations"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1490, reading: 1460 }
+  variants:
+    - { a: 5, w: 80, A: 400, m: '\frac{3}{4}', u: 4, v: 3, h: 5, k: 4 }
+    - { a: 10, w: 60, A: 600, m: '\frac{4}{3}', u: 3, v: 4, h: 5, k: 6 }
+    - { a: 13, w: 90, A: 1170, m: '\frac{5}{12}', u: 12, v: 5, h: 13, k: 12 }
+    - { a: 5, w: 70, A: 350, m: '\frac{4}{3}', u: 3, v: 4, h: 5, k: 3 }
+  stem: |
+    A path winds across a park, from $x = 0$ to $x = {{w}}$. One edge of the path is the curve $y = f(x)$, and the other edge is $y = f(x) + {{a}}$. All lengths are in meters.
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the path in square meters.
+      rating: 1470
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        On one part of the path, both edges are straight lines with gradient ${{m}}$. How wide is the path there, in meters, measured straight across at a right angle to the edges?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The second edge is the first one moved up {{a}} units. So at every $x$, the path is {{a}} m high from bottom to top.
+
+    Imagine cutting the path into very thin vertical strips. Slide each strip up or down until its bottom is on the $x$-axis. The areas of the strips don't change, and together they now make a rectangle {{w}} m long and {{a}} m high. The area is ${{w}} \times {{a}} = {{A}}$ square meters.
+
+    **(b)** Start at a point $P$ on the lower edge. Let $Q$ be the point of the upper edge straight above it, so $PQ = {{a}}$. Let $R$ be the nearest point of the upper edge to $P$. The triangle $PQR$ has a right angle at $R$, and $PQ$ is its longest side.
+
+    A line with gradient ${{m}}$ goes up {{v}} for every {{u}} across, which makes a right-angled triangle with sides {{u}}, {{v}} and {{h}}. The line $PQ$ is vertical and $PR$ is at a right angle to the edge. So the angle between them is the same as the angle between the edge and the horizontal, and the two triangles are similar. In the {{u}}, {{v}}, {{h}} triangle, the side next to this angle is ${{u}}$. So
+    $$PR = {{a}} \times \frac{ {{u}} }{ {{h}} } = {{k}} \text{ m}.$$
+  verify: |
+    def answers(a, w, u, v, **rest):
+        x = symbols("x", real=True)
+        m = Rational(v, u)
+        # the least distance from the origin to the line y = mx + a
+        d2 = x**2 + (m*x + a)**2
+        x0 = solve(diff(d2, x), x)[0]
+        f = sin(x) + x/7
+        return {"a": simplify(integrate(f + a, (x, 0, w)) - integrate(f, (x, 0, w))), "b": sqrt(d2.subs(x, x0))}
+
+# Rating: a dilation and a translation of time, then the moment that stays the same; nearest anchor: tape vowels together (1450).
+- id: meth.functions.transformations.fast-playback-catches-up
+  title: "A Fast Recording Catches Up"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal dilations"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1430 }
+  variants:
+    - { K: '3/2', k: '1.5', s: 10, p: 24, L: 60, a: 26, b: 50, c: 30, pp: 16, LL: 40, o: '0.5', z: 15 }
+    - { K: '2', k: '2', s: 20, p: 36, L: 80, a: 38, b: 60, c: 40, pp: 18, LL: 40, o: '', z: 40 }
+    - { K: '5/4', k: '1.25', s: 6, p: 20, L: 45, a: 22, b: 42, c: 30, pp: 16, LL: 36, o: '0.25', z: '7.5' }
+    - { K: '3/2', k: '1.5', s: 12, p: 30, L: 75, a: 32, b: 62, c: 36, pp: 20, LL: 50, o: '0.5', z: 18 }
+  stem: |
+    A recording is {{L}} seconds long. Played at its normal speed, its loudness after $t$ seconds is $f(t)$, for $0 \le t \le {{L}}$. It is loudest at $t = {{p}}$.
+
+    Two phones play the recording. The first starts at $t = 0$, at the normal speed. The second starts {{s}} seconds later, at {{k}} times the normal speed. So the loudness from the second phone at time $t$ is $f\left({{k}}(t - {{s}})\right)$.
+  parts:
+    - id: a
+      prompt: |
+        At what value of $t$ is the second phone loudest?
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        At what value of $t$ does the second phone finish the recording?
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        At what value of $t$ are the two phones playing the same moment of the recording?
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The second graph is the first one after a horizontal dilation by a factor of $\dfrac{1}{ {{k}} }$ and then a translation of {{s}} to the right. So each time is divided by {{k}}, and then {{s}} is added.
+
+    **(a)** The loudest moment moves from {{p}} to ${{p}} \div {{k}} + {{s}} = {{pp}} + {{s}} = {{a}}$.
+
+    **(b)** The end moves from {{L}} to ${{L}} \div {{k}} + {{s}} = {{LL}} + {{s}} = {{b}}$.
+
+    **(c)** At time $t$, the first phone is $t$ seconds into the recording, and the second is ${{k}}(t - {{s}})$ seconds into it. These are equal when
+    $${{k}}(t - {{s}}) = t \quad\Rightarrow\quad {{o}}t = {{z}} \quad\Rightarrow\quad t = {{c}}.$$
+  verify: |
+    def answers(K, s, p, L, **rest):
+        t = symbols("t")
+        K = Rational(K)
+        place = K*(t - s)
+        a, b, c = solve(place - p, t)[0], solve(place - L, t)[0], solve(place - t, t)[0]
+        assert s < c < b
+        return {"a": a, "b": b, "c": c}
+
+# Rating: uses the fixed intercept and the product of the gradients; nearest anchor: tape vowels together (1450).
+- id: meth.functions.transformations.line-at-right-angles-to-its-copy
+  title: "A Line at Right Angles to Its Own Copy"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical dilations"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { m: '2', M: '2', e: '2x - 6', x: 3, c: '-\frac{1}{4}', q: '4', y1: -6, y2: '\frac{3}{2}', b: '\frac{15}{2}', A: '\frac{45}{4}' }
+    - { m: '1/2', M: '\frac{1}{2}', e: '\frac{1}{2}x - 2', x: 4, c: '-4', q: '\frac{1}{4}', y1: -2, y2: '8', b: '10', A: '20' }
+    - { m: '3', M: '3', e: '3x - 9', x: 3, c: '-\frac{1}{9}', q: '9', y1: -9, y2: '1', b: '10', A: '15' }
+    - { m: '2', M: '2', e: '2x - 8', x: 4, c: '-\frac{1}{4}', q: '4', y1: -8, y2: '2', b: '10', A: '20' }
+  stem: |
+    Let $f(x) = {{e}}$. The graph of $y = cf(x)$ is a line that is perpendicular to the line $y = f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $c$. $c =$
+      rating: 1410
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the area of the triangle enclosed by the two lines and the $y$-axis.
+      rating: 1470
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** The line $y = f(x)$ has gradient ${{M}}$. A vertical dilation by a factor of $c$ multiplies every height by $c$, so the new line has gradient ${{M}}c$. The lines are perpendicular, so the gradients multiply to $-1$:
+    $${{M}} \times {{M}}c = -1 \quad\Rightarrow\quad {{q}}c = -1 \quad\Rightarrow\quad c = {{c}}.$$
+    (Since $c$ is negative, the line is also reflected in the $x$-axis.)
+
+    **(b)** A vertical dilation doesn't move points on the $x$-axis. The first line crosses the $x$-axis at $({{x}}, 0)$, so the second one does too, and the lines meet there.
+
+    On the $y$-axis, the first line is at height ${{y1}}$ and the second at ${{y1}} \times \left({{c}}\right) = {{y2}}$. So the side of the triangle on the $y$-axis has length ${{b}}$. The opposite corner is {{x}} units from the $y$-axis. The area is
+    $$\frac{1}{2} \times {{b}} \times {{x}} = {{A}}.$$
+  verify: |
+    def answers(m, x, **rest):
+        c = symbols("c", real=True)
+        m = Rational(m)
+        s = solve(m*(c*m) + 1, c)
+        assert len(s) == 1
+        P, Q, R = Point(x, 0), Point(0, -m*x), Point(0, -m*x*s[0])
+        assert (P - Q).dot(P - R) == 0
+        return {"a": s[0], "b": abs(Triangle(P, Q, R).area)}
+
+# Rating: writes the average with letters and sees the middle terms cancel; nearest anchor: a lemma proved on the way (Tier 4, near 1560).
+- id: meth.functions.transformations.average-of-two-shifts
+  title: "Halfway Between Two Shifted Copies"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical translations"
+  rating: 1560
+  responseSkills: { calculation: 1450, reasoning: 1550, proof: 1550 }
+  variants:
+    - { b: -6, c: 10, h: 3, e: 'x^2 - 6x + 10', L: 'x^2 - 12x + 37', R: 'x^2 + 1', s: '2x^2 - 12x + 38', g: 'x^2 - 6x + 19' }
+    - { b: 4, c: 1, h: 2, e: 'x^2 + 4x + 1', L: 'x^2 - 3', R: 'x^2 + 8x + 13', s: '2x^2 + 8x + 10', g: 'x^2 + 4x + 5' }
+    - { b: -2, c: 5, h: 4, e: 'x^2 - 2x + 5', L: 'x^2 - 10x + 29', R: 'x^2 + 6x + 13', s: '2x^2 - 4x + 42', g: 'x^2 - 2x + 21' }
+  stem: |
+    One copy of the graph of $y = f(x)$ is moved $h$ units to the right, and another copy is moved $h$ units to the left. A third graph, $y = g(x)$, is drawn exactly halfway between them. At every $x$, its height is the average of the heights of the two copies.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = {{e}}$ and $h = {{h}}$. Find $g(x)$ in expanded form.
+      rating: 1440
+      answer: { type: expression, key: '{{g}}', form: [expanded] }
+    - id: b
+      prompt: |
+        Now let $f(x) = ax^2 + bx + c$ be any quadratic and $h$ any positive number. Prove that the graph of $y = g(x)$ is a vertical translation of the graph of $y = f(x)$. How far does it move, and in which direction?
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: average, description: "Writes g(x) as half of f(x − h) + f(x + h)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Expands, and shows that the terms with xh and bh cancel", points: 1, dimension: reasoning }
+          - { id: shift, description: "Reaches g(x) = f(x) + ah² and says that this is a vertical translation", points: 1, dimension: proof }
+          - { id: direction, description: "Gives the direction: up if a is positive, down if a is negative (or a translation of ah² up, which may be negative)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The copy moved to the right is $y = f(x - {{h}})$, which expands to ${{L}}$. The copy moved to the left is $y = f(x + {{h}})$, which expands to ${{R}}$. They add to ${{s}}$, and half of this is
+    $$g(x) = {{g}}.$$
+
+    **(b)** In the same way, $g(x)$ is half of $f(x - h) + f(x + h)$. The two copies are
+    $$\begin{aligned} f(x - h) &= a(x^2 - 2xh + h^2) + b(x - h) + c \\ f(x + h) &= a(x^2 + 2xh + h^2) + b(x + h) + c. \end{aligned}$$
+    When they are added, $-2axh$ and $2axh$ cancel, and so do $-bh$ and $bh$:
+    $$f(x - h) + f(x + h) = 2ax^2 + 2ah^2 + 2bx + 2c.$$
+    Halve it:
+    $$g(x) = ax^2 + bx + c + ah^2 = f(x) + ah^2.$$
+    The number $ah^2$ doesn't depend on $x$, so every point moves by the same amount. The graph moves up $ah^2$ units if $a > 0$. If $a < 0$, it moves down, by $-ah^2$ units.
+  verify: |
+    def answers(b, c, h, **rest):
+        x = symbols("x")
+        f = lambda t: t**2 + b*t + c
+        g = expand((f(x - h) + f(x + h))/2)
+        assert expand(g - f(x)) == h**2
+        return {"a": g}
+
+# Rating: one idea, the difference with a shifted copy changes sign, with a part leading to it; nearest: Specialist questions near 1650.
+- id: meth.functions.transformations.same-height-an-hour-apart
+  title: "Two Moments an Hour Apart"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal translations"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, reading: 1690 }
+  stem: |
+    A hiker goes for a walk in the hills that takes exactly 2 hours. The walk ends at the same height above sea level as it started. Let $f(t)$ be the height, in meters, after $t$ hours, for $0 \le t \le 2$. The graph of $f$ has no breaks.
+
+    You may use this fact: if a graph has no breaks, and it isn't below the $x$-axis at one point and isn't above it at another, then it meets the $x$-axis at one of these points or somewhere between them.
+  parts:
+    - id: a
+      prompt: |
+        Let $g(t) = f(t + 1) - f(t)$ for $0 \le t \le 1$. Prove that $g(0) + g(1) = 0$.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: sum, description: "Writes out g(0) + g(1), and uses f(0) = f(2)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The graph of $y = f(t)$ is moved 1 unit to the left. Prove that the new graph must meet the old one. What does this say about the walk?
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: signs, description: "Deduces from part (a) that g(0) and g(1) have opposite signs or are both 0", points: 1, dimension: reasoning }
+          - { id: meet, description: "Uses the given fact to find a value of t with g(t) = 0, so f(t + 1) = f(t) and the graphs meet", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that there are two moments exactly one hour apart when the hiker is at the same height", points: 1, dimension: reading }
+    - id: c
+      prompt: |
+        Show that the same isn't true for one and a half hours. Describe or sketch the graph of a walk like this where no two moments exactly 1.5 hours apart are at the same height.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a graph with no breaks and equal heights at t = 0 and t = 2 (e.g. up, then down below the starting height, then back up)", points: 1, dimension: reasoning }
+          - { id: check, description: "Explains why f(t) and f(t + 1.5) are never equal for t from 0 to 0.5", points: 1, dimension: proof }
+  solution: |
+    **(a)** $g(0) = f(1) - f(0)$ and $g(1) = f(2) - f(1)$. Add them: $f(1)$ cancels, and
+    $$g(0) + g(1) = f(2) - f(0) = 0,$$
+    because the walk ends at the height where it started.
+
+    **(b)** Moving the graph 1 unit to the left gives $y = f(t + 1)$. It meets the old graph where $f(t + 1) = f(t)$, which means $g(t) = 0$.
+
+    By part (a), $g(1) = -g(0)$. So one of $g(0)$ and $g(1)$ is at least 0, and the other is at most 0. The graph of $f$ has no breaks, so the graph of $g$ has none either. By the given fact, there is a value of $t$ from 0 to 1 where $g(t) = 0$. The two graphs meet there.
+
+    So on any walk like this, there are two moments exactly one hour apart when the hiker is at the same height.
+
+    **(c)** Here is one example, with heights measured from the starting point. The hiker climbs steadily for 0.5 hours to a height of 100 m, then goes down steadily for 1 hour to 100 m *below* the start. Then the hiker climbs back to the start in the last 0.5 hours.
+
+    Two moments 1.5 hours apart are $t$ and $t + 1.5$ with $0 \le t \le 0.5$. At time $t$ the hiker is on the first climb, at a height of $200t$ meters, which is at least 0. At time $t + 1.5$ the hiker is on the last climb, at $-100 + 200t$ meters. That is always 100 m lower. So the two heights are never equal.
