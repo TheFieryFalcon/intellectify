@@ -609,3 +609,204 @@
     **The gradient of $MN$.** In the same way, it is the average of $2^m, 2^{m+1}, \ldots, 2^{n-1}$. The smallest of these is $2^m$, so the gradient of $MN$ is at least $2^m$.
 
     Since $2^{m-1} < 2^m$, the gradient of $LM$ is less than the gradient of $MN$. So $L$, $M$ and $N$ are not on a straight line.
+
+# ─────────────── Extra questions ───────────────
+# Rating: uses the symmetry of a growth graph and its reflection; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.exponential-graphs.line-across-both-curves
+  title: "One Line Across a Growth Curve and Its Reflection"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420 }
+  variants:
+    - { a: 2, D: 6, d: 3, h: 8 }
+    - { a: 3, D: 4, d: 2, h: 9 }
+    - { a: 2, D: 10, d: 5, h: 32 }
+    - { a: 5, D: 4, d: 2, h: 25 }
+    - { a: 4, D: 6, d: 3, h: 64 }
+  stem: |
+    A horizontal line above the point $(0, 1)$ meets the graph of $y = {{a}}^x$ at $P$ and the graph of $y = \left(\dfrac{1}{ {{a}} }\right)^x$ at $Q$. The length of $PQ$ is {{D}} units. How high is the line above the $x$-axis?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    Since $\left(\dfrac{1}{ {{a}} }\right)^x = {{a}}^{-x}$, each graph is the reflection of the other in the $y$-axis. So $P$ and $Q$ are the same distance from the $y$-axis, on opposite sides. That distance is ${{D}} \div 2 = {{d}}$.
+
+    The line is above $(0, 1)$, so $P$ is on the right, where the growth graph is higher than 1. So $P$ has $x$-coordinate {{d}}, and its height is ${{a}}^{ {{d}} } = {{h}}$.
+  verify: |
+    def answers(a, D, **rest):
+        x = symbols("x", positive=True)
+        # P is at x and Q is at x - D, at equal heights
+        s = solve(x + (x - D), x)[0]
+        assert Integer(a)**s == Rational(1, a)**(s - D) and s > 0
+        return {"a": Integer(a)**s}
+
+# Rating: equal steps multiply, so a halfway height is found from a product; nearest anchor: solve XA = X + B (1480).
+- id: meth.exponentials.exponential-graphs.halfway-across
+  title: "Halfway Across, but Not Halfway Up"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { p: 4, q: 25, s: 100, m: 10, r: 40, h: '2\sqrt{10}' }
+    - { p: 9, q: 16, s: 144, m: 12, r: 108, h: '6\sqrt{3}' }
+    - { p: 4, q: 9, s: 36, m: 6, r: 24, h: '2\sqrt{6}' }
+    - { p: 2, q: 18, s: 36, m: 6, r: 12, h: '2\sqrt{3}' }
+  stem: |
+    $P$ and $Q$ are two points on the graph of $y = k \times a^x$, where $k$ and $a$ are positive. The height of $P$ is {{p}} and the height of $Q$ is {{q}}. You don't know $k$, $a$ or the $x$-coordinates.
+  parts:
+    - id: a
+      prompt: $M$ is the point on the graph whose $x$-coordinate is halfway between those of $P$ and $Q$. Find the height of $M$.
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the exact height of the point on the graph whose $x$-coordinate is halfway between those of $P$ and $M$.
+      rating: 1480
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+  solution: |
+    On an exponential graph, equal steps across multiply the height by equal numbers.
+
+    **(a)** Let the height of $M$ be $m$. The step from $P$ to $M$ is as long as the step from $M$ to $Q$, so both multiply the height by the same number:
+    $$\frac{m}{ {{p}} } = \frac{ {{q}} }{m}, \qquad m^2 = {{p}} \times {{q}} = {{s}}, \qquad m = {{m}}.$$
+
+    The height is positive, so the negative root doesn't count.
+
+    **(b)** The same argument works for $P$ and $M$. If the height is $h$, then
+    $$h^2 = {{p}} \times {{m}} = {{r}}, \qquad \text{so} \qquad h = \sqrt{ {{r}} } = {{h}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        # put P at x = 0 and Q at x = 1: y = p (q/p)^x
+        f = lambda x: Integer(p)*Rational(q, p)**x
+        return {"a": simplify(f(Rational(1, 2))), "b": sqrt(simplify(f(Rational(1, 4))**2))}
+
+# Rating: reads a horizontal dilation as a change of base; nearest anchor: solve XA = X + B (1480).
+- id: meth.exponentials.exponential-graphs.dilated-into-another-base
+  title: "Stretching One Base Into Another"
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.functions.transformations] }
+  subsection: "Graphs of y = aˣ"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490, synthesis: 1490 }
+  variants:
+    - { a: 4, b: 8, g: 2, i: 2, j: 3, S: '\frac{2}{3}', c: 27, T: '\frac{3}{2}', t: 3/2, w: '27^{\frac{2}{3}}', k: 9 }
+    - { a: 9, b: 27, g: 3, i: 2, j: 3, S: '\frac{2}{3}', c: 8, T: '3', t: 3, w: '8^{\frac{1}{3}}', k: 2 }
+    - { a: 8, b: 4, g: 2, i: 3, j: 2, S: '\frac{3}{2}', c: 25, T: '2', t: 2, w: '25^{\frac{1}{2}}', k: 5 }
+    - { a: 16, b: 8, g: 2, i: 4, j: 3, S: '\frac{4}{3}', c: 81, T: '\frac{4}{3}', t: 4/3, w: '81^{\frac{3}{4}}', k: 27 }
+  stem: |
+    A horizontal dilation by a factor of $s$ multiplies the $x$-coordinate of every point of a graph by $s$ and keeps its height the same.
+  parts:
+    - id: a
+      prompt: A horizontal dilation turns the graph of $y = {{a}}^x$ into the graph of $y = {{b}}^x$. Find the exact factor.
+      rating: 1500
+      answer: { type: numeric, key: '{{S}}', form: [exact] }
+    - id: b
+      prompt: |
+        The graph of $y = {{c}}^x$ is dilated horizontally by a factor of ${{T}}$. The new graph is $y = b^x$. Find $b$.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    After a horizontal dilation by a factor of $s$, the point that was at $\dfrac{x}{s}$ is at $x$. So $y = a^x$ becomes $y = a^{\frac{x}{s}}$.
+
+    **(a)** We need ${{a}}^{\frac{x}{s}} = {{b}}^x$ for every $x$. Write both with base {{g}}: ${{a}} = {{g}}^{ {{i}} }$ and ${{b}} = {{g}}^{ {{j}} }$. So
+    $$\frac{ {{i}}x}{s} = {{j}}x, \qquad s = {{S}}.$$
+
+    **(b)** The new graph has $y = {{c}}^{\frac{x}{s}}$ with $s = {{T}}$. So the new base is
+    $$b = {{c}}^{\frac{1}{s}} = {{w}} = {{k}}.$$
+
+    In the same way, any growth graph $y = a^x$ can be stretched or squashed sideways into any other.
+  verify: |
+    def answers(a, b, c, t, **rest):
+        # equal heights: a^p = b^q at q = s p, so use p = 1
+        g = igcd(a, b)
+        while g > 1 and not (g**round(log(a, g)) == a and g**round(log(b, g)) == b): g -= 1
+        s = Rational(round(log(a, g)), round(log(b, g)))
+        assert Integer(b)**s == a
+        # the point (1, c) moves to (t, c), so b^t = c
+        return {"a": s, "b": Integer(c)**(1/Rational(str(t)))}
+
+# Rating: a reflection in a line that isn't an axis, then index laws; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.exponentials.exponential-graphs.mirror-away-from-the-axis
+  title: "A Mirror That Isn't the y-Axis"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { A: 3, a: 2, c: 2, d: 4, w: '3 \times 2^4', k: '48' }
+    - { A: 5, a: 3, c: 1, d: 2, w: '5 \times 3^2', k: '45' }
+    - { A: 2, a: 4, c: -1, d: -2, w: '2 \times 4^{-2}', k: '\frac{1}{8}' }
+    - { A: 6, a: 2, c: 3, d: 6, w: '6 \times 2^6', k: '384' }
+  stem: |
+    The graph of $y = {{A}} \times {{a}}^x$ is reflected in the vertical line $x = {{c}}$. The new graph has equation $y = k \times b^x$, where $b > 0$. Find the exact values of $k$ and $b$.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: $b =$
+      rating: 1450
+      answer: { type: numeric, key: '\frac{1}{ {{a}} }', form: [exact] }
+  solution: |
+    A point and its reflection are the same distance from the line $x = {{c}}$, on opposite sides. So the point halfway between $x$ and its reflection $x'$ is at ${{c}}$:
+    $$\frac{x + x'}{2} = {{c}}, \qquad \text{so} \qquad x' = {{d}} - x.$$
+
+    The new graph has the same height at $x$ as the old graph has at ${{d}} - x$. So
+    $$y = {{A}} \times {{a}}^{ {{d}} - x} = {{A}} \times {{a}}^{ {{d}} } \times {{a}}^{-x} = {{k}} \times \left(\frac{1}{ {{a}} }\right)^x.$$
+
+    So $k = {{w}} = {{k}}$ and $b = \dfrac{1}{ {{a}} }$. The growth graph has become a decay graph.
+  verify: |
+    def answers(A, a, c, **rest):
+        # reflect the points at x = 0 and x = 1, then fit k b^x to them
+        pts = [(2*c - x, Integer(A)*Integer(a)**x) for x in (0, 1)]
+        (x0, y0), (x1, y1) = pts
+        b = (y1/y0)**Rational(1, x1 - x0)
+        return {"a": simplify(y0/b**x0), "b": b}
+
+# Rating: part (a) shows the danger; part (b) needs one idea, comparing p(x + 1) with 2p(x) or the two ends of the graph; nearest anchor: Specialist proofs near 1640.
+- id: meth.exponentials.exponential-graphs.not-a-polynomial
+  title: "Could 2ˣ Be a Polynomial in Disguise?"
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.functions.polynomials] }
+  subsection: "Properties of exponential functions"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720, synthesis: 1720 }
+  stem: |
+    The values of $2^x$ at $x = 0, 1, 2$ are $1, 2, 4$.
+  parts:
+    - id: a
+      prompt: |
+        Find the quadratic function $q$ with $q(0) = 1$, $q(1) = 2$ and $q(2) = 4$. $q(x) =$
+      marks: 2
+      rating: 1400
+      answer: { type: expression, key: '\frac{1}{2}x^2 + \frac{1}{2}x + 1', vars: { x: { domain: [-4, 4] } } }
+    - id: b
+      prompt: |
+        $q(3) = 7$ but $2^3 = 8$, so this quadratic isn't $2^x$. Prove that no polynomial $p$, of any degree, has $p(x) = 2^x$ for every real number $x$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that a polynomial p equals 2ˣ for every x, aiming for a contradiction", points: 1, dimension: proof }
+          - { id: property, description: "Uses a property of 2ˣ that a polynomial can't have, such as 2ˣ⁺¹ = 2 × 2ˣ, or getting close to 0 on the left without being constant", points: 1, dimension: synthesis }
+          - { id: justify, description: "Justifies that a polynomial can't have it, for every degree (e.g. compares the coefficients of the highest power in p(x + 1) and 2p(x))", points: 1, dimension: reasoning }
+          - { id: constant, description: "Deals with constant polynomials as well, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $q(x) = ax^2 + bx + c$. From $q(0) = 1$, $c = 1$. Then $a + b + 1 = 2$ and $4a + 2b + 1 = 4$. Take twice the first equation from the second: $2a - 1 = 0$, so $a = \dfrac{1}{2}$ and $b = \dfrac{1}{2}$. So
+    $$q(x) = \frac{1}{2}x^2 + \frac{1}{2}x + 1.$$
+
+    **(b)** Suppose that there is a polynomial $p$ with $p(x) = 2^x$ for every $x$.
+
+    The function $2^x$ doubles whenever $x$ goes up by 1, so $p$ must do so too:
+    $$p(x + 1) = 2p(x) \quad \text{for every } x.$$
+
+    **If $p$ isn't constant,** let its highest power be $ax^n$, where $a \ne 0$ and $n \ge 1$. In $p(x + 1)$, this term becomes $a(x + 1)^n = ax^n + \cdots$, and every other term of $p$ gives only lower powers. So the coefficient of $x^n$ in $p(x + 1)$ is $a$. In $2p(x)$ it is $2a$. The two polynomials are equal for every $x$, so their coefficients are equal: $a = 2a$. This gives $a = 0$, which is a contradiction.
+
+    **If $p$ is constant,** then $p(0) = p(1)$. But $2^0 = 1$ and $2^1 = 2$, which is also a contradiction.
+
+    So no polynomial equals $2^x$ for every $x$.
+
+    **Another way, from the graph.** As $x$ becomes large and negative, $2^x$ gets close to 0. The size of a polynomial that isn't constant grows without limit there, because its highest power takes over. So the two can't be equal.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": interpolate([(0, 1), (1, 2), (2, 4)], x)}

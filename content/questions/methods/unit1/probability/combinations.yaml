@@ -518,3 +518,209 @@
             return False
         assert go()
         return {"a": len(plan), "b": sum(1 for b in plan if 0 not in b and 1 not in b)}
+
+# ─────────────── Extra questions ───────────────
+# Rating: a group fixed by its largest or middle member; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.combinations.largest-and-middle
+  title: "The Largest Number and the Middle Number"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { N: 20, L: 15, l: 14, a: 1001, M: 8, u: 7, w: 12, p: 21, q: 66, b: 1386 }
+    - { N: 30, L: 12, l: 11, a: 330, M: 10, u: 9, w: 20, p: 36, q: 190, b: 6840 }
+    - { N: 25, L: 16, l: 15, a: 1365, M: 9, u: 8, w: 16, p: 28, q: 120, b: 3360 }
+    - { N: 18, L: 11, l: 10, a: 210, M: 6, u: 5, w: 12, p: 10, q: 66, b: 660 }
+  stem: |
+    Five different numbers are chosen from the whole numbers $1$ to ${{N}}$. The order they are chosen in doesn't matter.
+  parts:
+    - id: a
+      prompt: In how many of the possible groups is ${{L}}$ the largest number?
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: The five numbers are written from smallest to largest. In how many of the possible groups is ${{M}}$ in the middle?
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The number {{L}} must be chosen, and so must 4 numbers smaller than it. There are {{l}} smaller numbers, so the number of groups is
+    $$\binom{ {{l}} }{4} = {{a}}.$$
+
+    **(b)** The number {{M}} must be chosen. For it to be in the middle, 2 of the others must be smaller and 2 must be larger.
+
+    - There are {{u}} smaller numbers, which gives $\dbinom{ {{u}} }{2} = {{p}}$ choices.
+    - There are ${{N}} - {{M}} = {{w}}$ larger numbers, which gives $\dbinom{ {{w}} }{2} = {{q}}$ choices.
+
+    Any choice of smaller numbers can go with any choice of larger ones, so the number of groups is ${{p}} \times {{q}} = {{b}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(N, L, M, **rest):
+        a = b = 0
+        for g in combos(range(1, N + 1), 5):
+            a += g[4] == L
+            b += g[2] == M
+        return {"a": a, "b": b}
+
+# Rating: sees that only odd numbers matter, then adds three cases; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.combinations.even-total
+  title: "Groups of Numbers With an Even Total"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { N: 9, o: 5, e: 4, a: 1, b: 10, c: 6, d: 60, f: 5, t: 66 }
+    - { N: 11, o: 6, e: 5, a: 5, b: 15, c: 10, d: 150, f: 15, t: 170 }
+    - { N: 12, o: 6, e: 6, a: 15, b: 15, c: 15, d: 225, f: 15, t: 255 }
+    - { N: 15, o: 8, e: 7, a: 35, b: 28, c: 21, d: 588, f: 70, t: 693 }
+  stem: |
+    Four different numbers are chosen from the whole numbers $1$ to ${{N}}$. In how many of the possible groups of four is the total of the numbers even?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Even numbers never change whether a total is odd or even, and two odd numbers add to an even number. So the total is even exactly when the group has 0, 2 or 4 odd numbers.
+
+    From 1 to {{N}} there are {{o}} odd numbers and {{e}} even numbers.
+
+    - **0 odd, 4 even:** $\dbinom{ {{e}} }{4} = {{a}}$ groups.
+    - **2 odd, 2 even:** $\dbinom{ {{o}} }{2} \times \dbinom{ {{e}} }{2} = {{b}} \times {{c}} = {{d}}$ groups.
+    - **4 odd, 0 even:** $\dbinom{ {{o}} }{4} = {{f}}$ groups.
+
+    The number of groups is ${{a}} + {{d}} + {{f}} = {{t}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(N, **rest):
+        return {"a": sum(1 for g in combos(range(1, N + 1), 4) if sum(g) % 2 == 0)}
+
+# Rating: sees a route as a choice of which moves go east, then counts through a point; nearest anchor: Tier 4 setups that have to be seen (1550 to 1600).
+- id: meth.probability.combinations.routes-past-a-closed-crossing
+  title: "Walking Around a Closed Crossing"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, reading: 1530 }
+  words: { who: person }
+  variants:
+    - { E: 6, N: 4, n: 10, T: 210, p: 2, q: 3, s: 5, a: 10, r: 4, y: 1, m: 5, b: 5, c: 50, k: 160 }
+    - { E: 5, N: 5, n: 10, T: 252, p: 2, q: 2, s: 4, a: 6, r: 3, y: 3, m: 6, b: 20, c: 120, k: 132 }
+    - { E: 7, N: 3, n: 10, T: 120, p: 3, q: 1, s: 4, a: 4, r: 4, y: 2, m: 6, b: 15, c: 60, k: 60 }
+    - { E: 6, N: 3, n: 9, T: 84, p: 4, q: 1, s: 5, a: 5, r: 2, y: 2, m: 4, b: 6, c: 30, k: 54 }
+  stem: |
+    The streets of a town make a grid of square blocks. The library is {{E}} blocks east and {{N}} blocks north of the school. {{who}} walks from the school to the library along the streets, and every block that {{who}} walks is either to the east or to the north.
+  parts:
+    - id: a
+      prompt: How many different routes are there?
+      rating: 1500
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: The crossing that is {{p}} blocks east and {{q}} blocks north of the school is closed, so no route can go through it. How many routes are left?
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Every route is ${{E}} + {{N}} = {{n}}$ blocks long, and {{E}} of these blocks go east. Once we choose which {{E}} of the {{n}} blocks go east, the others must go north and the route is settled. So there is one route for each choice, and the number of routes is
+    $$\binom{ {{n}} }{ {{E}} } = {{T}}.$$
+
+    **(b)** Count the routes that go through the closed crossing, in two stages.
+
+    - **From the school to the crossing:** {{s}} blocks, of which {{p}} go east. There are $\dbinom{ {{s}} }{ {{p}} } = {{a}}$ ways.
+    - **From the crossing to the library:** {{r}} blocks east and {{y}} north, which is {{m}} blocks. There are $\dbinom{ {{m}} }{ {{r}} } = {{b}}$ ways.
+
+    So ${{a}} \times {{b}} = {{c}}$ routes go through the crossing, and ${{T}} - {{c}} = {{k}}$ routes are left.
+  verify: |
+    def answers(E, N, p, q, **rest):
+        def count(closed):
+            w = {}
+            for i in range(E + 1):
+                for j in range(N + 1):
+                    if (i, j) == closed: w[i, j] = 0
+                    elif i == j == 0: w[i, j] = 1
+                    else: w[i, j] = w.get((i - 1, j), 0) + w.get((i, j - 1), 0)
+            return w[E, N]
+        return {"a": count(None), "b": count((p, q))}
+
+# Rating: pairs each group with the people left out, or finds a factor of 2 in the formula; nearest anchor: Tier 4 proofs with a step to be seen (1600).
+- id: meth.probability.combinations.half-of-a-group-is-even
+  title: "Why Choosing Exactly Half Is Always Even"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600 }
+  stem: |
+    The number of ways to choose exactly half of a group seems to be even every time: $\dbinom{4}{2} = 6$, $\dbinom{6}{3} = 20$ and $\dbinom{10}{5} = 252$.
+
+    Prove that $\dbinom{2m}{m}$ is even for every positive whole number $m$.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to show a factor of 2, such as pairing each group of m with the m people left out, or writing the formula as 2 times another number", points: 1, dimension: reasoning }
+          - { id: justify, description: "Justifies it: e.g. a group is never its own partner and each group has exactly one partner, or the other number is a whole number because it is a value of nCr", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the number is even for every positive whole number m", points: 1, dimension: proof }
+  solution: |
+    Think of $\dbinom{2m}{m}$ as the number of groups of $m$ people that can be chosen from $2m$ people.
+
+    Choosing a group of $m$ leaves out the other $m$ people, who are a group of $m$ as well. Call each of these two groups the partner of the other.
+
+    - Every group has exactly one partner, the people it leaves out.
+    - The partner of a group's partner is the group itself.
+    - A group is never its own partner, because nobody is both in a group and left out of it.
+
+    So all the groups of $m$ can be put into pairs with none left over. Therefore the number of groups, $\dbinom{2m}{m}$, is even.
+
+    **Another way, from the formula.** Take one factor out of $(2m)!$ and one out of $m!$:
+    $$\binom{2m}{m} = \frac{(2m)!}{m!\,m!} = \frac{2m \times (2m - 1)!}{m \times (m - 1)!\,m!} = 2 \times \frac{(2m - 1)!}{(m - 1)!\,m!} = 2\binom{2m - 1}{m - 1}.$$
+
+    $\dbinom{2m - 1}{m - 1}$ counts groups, so it is a whole number. Twice a whole number is even.
+
+# Rating: compares neighboring probabilities to find the greatest, with a long simplification; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.combinations.most-likely-number-of-fish
+  title: "Which Number of Fish Explains the Catch Best?"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750 }
+  requiresCalculator: true
+  variants:
+    - { T: 40, c: 30, k: 7, j: 23, L: 150, u: 110, P: '0.1688', z: 63, A: 1200, Q: '171.4', R: 171, V: 172 }
+    - { T: 50, c: 20, k: 3, j: 17, L: 200, u: 150, P: '0.1312', z: 67, A: 1000, Q: '333.3', R: 333, V: 334 }
+    - { T: 30, c: 25, k: 4, j: 21, L: 150, u: 120, P: '0.1965', z: 51, A: 750, Q: '187.5', R: 187, V: 188 }
+    - { T: 60, c: 40, k: 7, j: 33, L: 300, u: 240, P: '0.1594', z: 93, A: 2400, Q: '342.9', R: 342, V: 343 }
+  stem: |
+    Scientists catch {{T}} fish in a lake, tag them and put them back. When the fish have mixed, they catch {{c}} fish at random, all together, and exactly {{k}} of these have tags.
+  parts:
+    - id: a
+      prompt: Suppose that there are {{L}} fish in the lake. Find the probability that exactly {{k}} of the {{c}} fish have tags, to 4 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '\frac{\binom{ {{T}} }{ {{k}} } \times \binom{ {{u}} }{ {{j}} }}{\binom{ {{L}} }{ {{c}} }}', rounding: probability }
+    - id: b
+      prompt: Which number of fish in the lake makes the probability of this result as large as possible?
+      rating: 1750
+      answer: { type: numeric, key: '{{R}}' }
+  solution: |
+    **(a)** Of the {{L}} fish, {{T}} have tags and {{u}} don't. All groups of {{c}} fish are equally likely, and the result needs {{k}} with tags and {{j}} without:
+    $$\frac{\binom{ {{T}} }{ {{k}} }\binom{ {{u}} }{ {{j}} }}{\binom{ {{L}} }{ {{c}} }} \approx {{P}}.$$
+
+    **(b)** Let $P(N)$ be the probability of this result when there are $N$ fish. Then
+    $$P(N) = \frac{\binom{ {{T}} }{ {{k}} }\binom{N - {{T}} }{ {{j}} }}{\binom{N}{ {{c}} }}.$$
+
+    To see whether one more fish makes the result more likely, divide $P(N)$ by $P(N - 1)$. Write each combination with factorials. Nearly everything cancels:
+    $$\frac{\binom{N - {{T}} }{ {{j}} }}{\binom{N - 1 - {{T}} }{ {{j}} }} = \frac{N - {{T}} }{N - {{z}} } \qquad \text{and} \qquad \frac{\binom{N - 1}{ {{c}} }}{\binom{N}{ {{c}} }} = \frac{N - {{c}} }{N}.$$
+
+    So
+    $$\frac{P(N)}{P(N - 1)} = \frac{(N - {{T}})(N - {{c}})}{N(N - {{z}})}.$$
+
+    The probability goes up when this is more than 1, which means that the top is larger than the bottom:
+    $$N^2 - ({{T}} + {{c}})N + {{A}} > N^2 - {{z}}N, \qquad \text{so} \qquad {{A}} > {{k}}N, \qquad N < {{Q}}\ldots$$
+
+    So the probability rises with each extra fish up to $N = {{R}}$, and falls from $N = {{V}}$ on. The result is most likely when there are {{R}} fish.
+
+    This is close to a simple estimate: if the share of tagged fish in the lake is $\dfrac{ {{k}} }{ {{c}} }$, then $N = {{T}} \times \dfrac{ {{c}} }{ {{k}} } \approx {{Q}}$.
+  verify: |
+    def answers(T, c, k, L, **rest):
+        P = lambda n: Rational(binomial(T, k)*binomial(n - T, c - k), binomial(n, c))
+        best = max(range(T + c - k, 1200), key=P)
+        assert sum(1 for n in range(T + c - k, 1200) if P(n) == P(best)) == 1
+        return {"a": P(L), "b": best}

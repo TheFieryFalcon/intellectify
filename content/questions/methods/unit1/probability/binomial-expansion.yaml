@@ -504,3 +504,197 @@
     $$N - 0.0000001 < \left(3 + \sqrt{8}\right)^{10} < N.$$
 
     The number on the left is $(N - 1) + 0.9999999$. So $\left(3 + \sqrt{8}\right)^{10}$ lies between $(N-1) + 0.9999999$ and $N$, and its first seven digits after the decimal point are all 9.
+
+# ─────────────── Extra questions ───────────────
+# Rating: a standard expansion used for a number close to 1; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.binomial-expansion.power-close-to-one
+  title: "A Power of a Number Close to 1"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { n: 8, b: 28, s: '1.02', x: '0.02', p: '0.16', q: '0.0112', v: '1.1712', t: '1.17166' }
+    - { n: 10, b: 45, s: '1.01', x: '0.01', p: '0.1', q: '0.0045', v: '1.1045', t: '1.10462' }
+    - { n: 6, b: 15, s: '1.03', x: '0.03', p: '0.18', q: '0.0135', v: '1.1935', t: '1.19405' }
+    - { n: 12, b: 66, s: '1.01', x: '0.01', p: '0.12', q: '0.0066', v: '1.1266', t: '1.12683' }
+  stem: |
+    When $x$ is small, the later terms in the expansion of $(1 + x)^{ {{n}} }$ are tiny. So its first three terms give a good estimate of its value.
+  parts:
+    - id: a
+      prompt: Write down the first three terms, starting with the constant term.
+      rating: 1300
+      answer: { type: expression, key: '1 + {{n}}x + {{b}}x^2', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Without a calculator, use these three terms to estimate ${{s}}^{ {{n}} }$. Give all the decimal places of your estimate.
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: Is this estimate more or less than the true value?
+      rating: 1400
+      options:
+        - { id: a, text: More than the true value }
+        - { id: b, text: Less than the true value }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** The coefficients are $\dbinom{ {{n}} }{0} = 1$, $\dbinom{ {{n}} }{1} = {{n}}$ and $\dbinom{ {{n}} }{2} = {{b}}$. So the first three terms are $1 + {{n}}x + {{b}}x^2$.
+
+    **(b)** Since ${{s}} = 1 + {{x}}$, put $x = {{x}}$:
+    $${{s}}^{ {{n}} } \approx 1 + {{n}} \times {{x}} + {{b}} \times {{x}}^2 = 1 + {{p}} + {{q}} = {{v}}.$$
+
+    **(c)** Every term that was left out is positive, because $x$ is positive. So the estimate is less than the true value, which is about ${{t}}$.
+  verify: |
+    def answers(n, s, **rest):
+        x = symbols("x")
+        c = Poly(expand((1 + x)**n), x)
+        e = sum(c.coeff_monomial(x**i)*x**i for i in range(3))
+        est = e.subs(x, Rational(s) - 1)
+        return {"a": e, "b": est, "c": "b" if est < Rational(s)**n else "a"}
+
+# Rating: sees that x = 1 adds the coefficients, then two values for an even power; nearest anchor: factor out X on the correct side (1480).
+- id: meth.probability.binomial-expansion.coefficients-with-a-known-sum
+  title: "When All the Coefficients Add to a Given Number"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { c: 2, n: 6, S: 729, r: 3, k1: 1, k2: -5 }
+    - { c: 3, n: 4, S: 16, r: 2, k1: -1, k2: -5 }
+    - { c: 1, n: 4, S: 256, r: 4, k1: 3, k2: -5 }
+    - { c: 5, n: 6, S: 64, r: 2, k1: -3, k2: -7 }
+  stem: |
+    The expression $({{c}} + kx)^{ {{n}} }$, where $k$ is a constant, is expanded. The constant term and all the coefficients of the powers of $x$ add to ${{S}}$. Find both possible values of $k$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k1}}', '{{k2}}'] }
+  solution: |
+    The expansion is $a_0 + a_1x + a_2x^2 + \cdots + a_{ {{n}} }x^{ {{n}} }$ for some numbers $a_0, a_1, \ldots$ When $x = 1$, every power of $x$ is 1, so the expansion becomes $a_0 + a_1 + a_2 + \cdots + a_{ {{n}} }$. This is the total we know.
+
+    So put $x = 1$ into the bracket as well:
+    $$({{c}} + k)^{ {{n}} } = {{S}}.$$
+
+    Since ${{r}}^{ {{n}} } = {{S}}$ and the index is even, ${{c}} + k = {{r}}$ or ${{c}} + k = -{{r}}$. So $k = {{k1}}$ or $k = {{k2}}$.
+  verify: |
+    def answers(c, n, S, **rest):
+        k, x = symbols("k x")
+        total = sum(Poly(expand((c + k*x)**n), x).all_coeffs())
+        return {"a": [r for r in Poly(total - S, k).all_roots() if r.is_real]}
+
+# Rating: rewrites each number as a difference of two entries so that a long sum collapses; nearest anchor: Tier 4 proofs near 1550 to 1600.
+- id: meth.probability.binomial-expansion.stack-of-oranges
+  title: "Counting a Pyramid of Oranges"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1580
+  responseSkills: { calculation: 1450, reasoning: 1570, proof: 1580 }
+  variants:
+    - { m: 12, t: 78, n: 13, k: 364, N: 14 }
+    - { m: 15, t: 120, n: 16, k: 680, N: 17 }
+    - { m: 20, t: 210, n: 21, k: 1540, N: 22 }
+  stem: |
+    The numbers $\dbinom{2}{2} = 1$, $\dbinom{3}{2} = 3$, $\dbinom{4}{2} = 6$, $\dbinom{5}{2} = 10, \ldots$ go down a diagonal of Pascal's triangle.
+
+    Remember that each entry inside the triangle is the sum of the two above it. For example, $\dbinom{5}{3} = \dbinom{4}{2} + \dbinom{4}{3}$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that for every whole number $n \ge 2$,
+        $$\binom{2}{2} + \binom{3}{2} + \binom{4}{2} + \cdots + \binom{n}{2} = \binom{n + 1}{3}.$$
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: rule, description: "Uses the adding rule to link an entry on the diagonal with two entries on the next one (e.g. kC2 = (k+1)C3 − kC3)", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Applies it all the way along the sum, so that the terms cancel or combine one after another", points: 1, dimension: reasoning }
+          - { id: ends, description: "Deals with the start of the sum (2C2 = 3C3 = 1) and reaches (n+1)C3", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Oranges are stacked in a pyramid with {{m}} layers. The top layer has 1 orange, and the layers below it have $3, 6, 10, \ldots$ oranges. How many oranges are there altogether?
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** By the adding rule, $\dbinom{k + 1}{3} = \dbinom{k}{2} + \dbinom{k}{3}$ for $k \ge 3$. So
+    $$\binom{k}{2} = \binom{k + 1}{3} - \binom{k}{3}.$$
+
+    Also, $\dbinom{2}{2} = 1 = \dbinom{3}{3}$. Replace each term of the sum:
+    $$\binom{3}{3} + \left[\binom{4}{3} - \binom{3}{3}\right] + \left[\binom{5}{3} - \binom{4}{3}\right] + \cdots + \left[\binom{n + 1}{3} - \binom{n}{3}\right].$$
+
+    Each entry is added once and taken away once, except the last one. So the sum is $\dbinom{n + 1}{3}$. (For $n = 2$ the sum is just $\dbinom{3}{3}$, which fits.)
+
+    **(b)** Layer 1 has $\dbinom{2}{2}$ oranges, layer 2 has $\dbinom{3}{2}$, and layer {{m}} has $\dbinom{ {{n}} }{2} = {{t}}$. So by part (a) with $n = {{n}}$, the total is
+    $$\binom{ {{N}} }{3} = {{k}}.$$
+  verify: |
+    def answers(m, **rest):
+        total = layer = 0
+        for i in range(1, m + 1):
+            layer += i
+            total += layer
+        return {"b": total}
+
+# Rating: two ratios of neighboring entries give two equations in n and r; nearest anchor: Tier 4 setups that have to be seen (1600).
+- id: meth.probability.binomial-expansion.three-entries-in-a-ratio
+  title: "Three Neighbors in a Given Ratio"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { p: 1, q: 2, s: 3, f: '2', g: '\frac{3}{2}', e: 'n = 3r + 2', h: '2n = 5r + 8', w: '6r + 4 = 5r + 8', r: 4, n: 14 }
+    - { p: 2, q: 3, s: 4, f: '\frac{3}{2}', g: '\frac{4}{3}', e: '2n = 5r + 3', h: '3n = 7r + 11', w: '15r + 9 = 14r + 22', r: 13, n: 34 }
+    - { p: 3, q: 4, s: 5, f: '\frac{4}{3}', g: '\frac{5}{4}', e: '3n = 7r + 4', h: '4n = 9r + 14', w: '28r + 16 = 27r + 42', r: 26, n: 62 }
+  stem: |
+    Three entries next to each other in one row of Pascal's triangle are in the ratio ${{p}} : {{q}} : {{s}}$. The row begins $1, n, \ldots$ Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Let the three entries be $\dbinom{n}{r}$, $\dbinom{n}{r + 1}$ and $\dbinom{n}{r + 2}$.
+
+    First find the ratio of two neighbors from the formula. Since $(r + 1)! = (r + 1) \times r!$ and $(n - r)! = (n - r) \times (n - r - 1)!$,
+    $$\frac{\binom{n}{r + 1}}{\binom{n}{r}} = \frac{r!\,(n - r)!}{(r + 1)!\,(n - r - 1)!} = \frac{n - r}{r + 1}.$$
+
+    Replacing $r$ with $r + 1$ gives the next ratio, $\dfrac{n - r - 1}{r + 2}$. So
+    $$\frac{n - r}{r + 1} = {{f}} \qquad \text{and} \qquad \frac{n - r - 1}{r + 2} = {{g}}.$$
+
+    These simplify to ${{e}}$ and ${{h}}$. Eliminate $n$:
+    $${{w}}, \qquad \text{so} \qquad r = {{r}} \quad \text{and} \quad n = {{n}}.$$
+  verify: |
+    def answers(p, q, s, **rest):
+        found = [n for n in range(2, 200) for r in range(n - 1)
+                 if binomial(n, r)*q == binomial(n, r + 1)*p and binomial(n, r + 1)*s == binomial(n, r + 2)*q]
+        assert len(found) == 1
+        return {"a": found[0]}
+
+# Rating: the hint gives the way in; the idea left is to subtract the two expansions; nearest anchor: Tier 4 proofs near 1620.
+- id: meth.probability.binomial-expansion.one-power-against-two
+  title: "One Large Power Against the Sum of Two"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Expanding (x + y)ⁿ"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Without a calculator, decide which is larger, $101^{50}$ or $100^{50} + 99^{50}$, and prove your answer.
+
+    (Hint: write 101 and 99 in terms of 100.)
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands 101⁵⁰ and 99⁵⁰ as (100 + 1)⁵⁰ and (100 − 1)⁵⁰, with the correct signs", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Compares them by subtracting, so that every second term cancels and the others double", points: 1, dimension: reasoning }
+          - { id: term, description: "Shows that one of the terms left is exactly 100⁵⁰", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Notes that the other terms left are positive, and concludes that 101⁵⁰ is larger", points: 1, dimension: proof }
+  solution: |
+    We compare $101^{50} - 99^{50}$ with $100^{50}$. Expand both powers:
+    $$(100 + 1)^{50} = 100^{50} + \binom{50}{1}100^{49} + \binom{50}{2}100^{48} + \binom{50}{3}100^{47} + \cdots$$
+    $$(100 - 1)^{50} = 100^{50} - \binom{50}{1}100^{49} + \binom{50}{2}100^{48} - \binom{50}{3}100^{47} + \cdots$$
+
+    Subtract the second from the first. The terms with the same sign cancel, and the others double:
+    $$101^{50} - 99^{50} = 2\binom{50}{1}100^{49} + 2\binom{50}{3}100^{47} + \cdots$$
+
+    The first term is $2 \times 50 \times 100^{49} = 100 \times 100^{49} = 100^{50}$. All the terms after it are positive. So
+    $$101^{50} - 99^{50} > 100^{50},$$
+    which means that $101^{50} > 100^{50} + 99^{50}$. The single power is larger.

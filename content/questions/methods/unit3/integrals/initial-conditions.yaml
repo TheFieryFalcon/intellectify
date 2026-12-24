@@ -580,3 +580,193 @@
     $$x^2 - x = \left(x - \frac{1}{2}\right)^2 - \frac{1}{4} \ge -\frac{1}{4}.$$
 
     So $f(x) \ge -\dfrac{1}{4}$ for $0 \le x \le 1$.
+
+# ─────────────── Extra questions ───────────────
+# Rating: an equation between two values of the function fixes the constant; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.initial-conditions.several-times-as-high
+  title: "One Height Is a Multiple of Another"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { d: '6x^2', D: '6*x**2', F: '2x^3', p: 2, q: 1, m: 3, a: 16, b: 2, e: '6 + 3c', c: 5 }
+    - { d: '4x^3', D: '4*x**3', F: 'x^4', p: 2, q: 1, m: 4, a: 16, b: 1, e: '4 + 4c', c: 4 }
+    - { d: '4x', D: '4*x', F: '2x^2', p: 3, q: 1, m: 5, a: 18, b: 2, e: '10 + 5c', c: 2 }
+    - { d: '3x^2', D: '3*x**2', F: 'x^3', p: 3, q: 1, m: 3, a: 27, b: 1, e: '3 + 3c', c: 12 }
+  stem: |
+    A function has $f'(x) = {{d}}$ for every real $x$, and $f({{p}}) = {{m}}f({{q}})$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{F}} + {{c}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Integrate: $f(x) = {{F}} + c$. So $f({{p}}) = {{a}} + c$ and $f({{q}}) = {{b}} + c$.
+
+    We don't know either height, but we know how they are related:
+    $${{a}} + c = {{m}}({{b}} + c) = {{e}}, \qquad \text{so} \qquad c = {{c}}.$$
+
+    So $f(x) = {{F}} + {{c}}$. Check: $f({{p}}) = {{a}} + {{c}}$ is {{m}} times $f({{q}}) = {{b}} + {{c}}$.
+  verify: |
+    def answers(D, p, q, m, **rest):
+        x, c = symbols("x c")
+        f = integrate(sympify(D, locals={"x": x}), x) + c
+        s = solve(f.subs(x, p) - m*f.subs(x, q), c)
+        return {"a": f.subs(c, s[0])}
+
+# Rating: links the starting height with the range of a wave, with two cases; nearest anchor: a projection used to find a distance (1500).
+- id: meth.integrals.initial-conditions.members-that-miss-the-axis
+  title: "Curves in a Family That Never Reach the x-Axis"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510 }
+  variants:
+    - { A: 4, n: 2, a: 2, d: 4 }
+    - { A: 6, n: 2, a: 3, d: 6 }
+    - { A: 12, n: 3, a: 4, d: 8 }
+    - { A: 15, n: 3, a: 5, d: 10 }
+  stem: |
+    A family of curves has $\dfrac{dy}{dx} = {{A}}\sin {{n}}x$. One curve in the family crosses the $y$-axis at $(0, k)$. For which values of $k$ does this curve never meet the $x$-axis?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, -{{d}}) \cup (0, \infty)' }
+  solution: |
+    Integrate: $y = -{{a}}\cos {{n}}x + c$. At $x = 0$ the cosine is 1, so $k = -{{a}} + c$ and $c = k + {{a}}$. The curve is
+    $$y = -{{a}}\cos {{n}}x + k + {{a}}.$$
+
+    The cosine takes every value from $-1$ to 1. So the least height is $-{{a}} + k + {{a}} = k$, and the greatest height is ${{a}} + k + {{a}} = k + {{d}}$. The curve crosses the $y$-axis at one of its lowest points.
+
+    The curve misses the $x$-axis in two cases:
+
+    - it is always above the axis, when the least height is positive: $k > 0$;
+    - it is always below the axis, when the greatest height is negative: $k + {{d}} < 0$, so $k < -{{d}}$.
+
+    So $k < -{{d}}$ or $k > 0$.
+  verify: |
+    def answers(A, n, **rest):
+        x, u = symbols("x u", real=True)
+        g = integrate(A*sin(n*x), (x, 0, u))     # height above the starting point
+        turn = [g.subs(u, r) for r in (0, pi/n, 2*pi/n)]
+        lo, hi = min(turn), max(turn)
+        # k + g is never 0 when k > -lo or k < -hi
+        return {"a": Union(Interval.open(-oo, -hi), Interval.open(-lo, oo))}
+
+# Rating: a condition on the tangent becomes an equation for the constant; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.integrals.initial-conditions.tangent-through-the-origin
+  title: "A Tangent That Goes Back Through the Origin"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { d: '3x^2 - 4x', D: '3*x**2 - 4*x', F: 'x^3 - 2x^2', p: 2, g: 4, h: 8, v: 0, c: 8 }
+    - { d: '3x^2 - 2x', D: '3*x**2 - 2*x', F: 'x^3 - x^2', p: 2, g: 8, h: 16, v: 4, c: 12 }
+    - { d: '4x + 1', D: '4*x + 1', F: '2x^2 + x', p: 3, g: 13, h: 39, v: 21, c: 18 }
+    - { d: '6x^2 - 2', D: '6*x**2 - 2', F: '2x^3 - 2x', p: 2, g: 22, h: 44, v: 12, c: 32 }
+  stem: |
+    A curve $y = f(x)$ has $f'(x) = {{d}}$. The tangent to the curve at the point where $x = {{p}}$ passes through the origin. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{F}} + {{c}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    **The tangent.** Its gradient is $f'({{p}}) = {{g}}$, and it passes through the origin. So its equation is $y = {{g}}x$.
+
+    **The point of contact.** The tangent and the curve have the same height at $x = {{p}}$. So
+    $$f({{p}}) = {{g}} \times {{p}} = {{h}}.$$
+
+    **The constant.** Integrate: $f(x) = {{F}} + c$. At $x = {{p}}$ this is ${{v}} + c$. So ${{v}} + c = {{h}}$, which gives $c = {{c}}$, and
+    $$f(x) = {{F}} + {{c}}.$$
+  verify: |
+    def answers(D, p, **rest):
+        x, c = symbols("x c")
+        d = sympify(D, locals={"x": x})
+        f = integrate(d, x) + c
+        tangent = f.subs(x, p) + d.subs(x, p)*(x - p)
+        return {"a": f.subs(c, solve(tangent.subs(x, 0), c)[0])}
+
+# Rating: decides which pairs of facts give two independent equations; nearest anchor: Tier 4 case splits (1560).
+- id: meth.integrals.initial-conditions.enough-to-fix-the-curve
+  title: "Do These Two Facts Fix the Curve?"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1570
+  responseSkills: { reasoning: 1570 }
+  stem: |
+    A curve $y = f(x)$ has $f''(x) = 6x$ for every real $x$. Select every pair of facts that is true for exactly one such curve.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$f(0) = 1$ and $f(1) = 3$' }
+        - { id: b, text: '$f''(0) = 2$ and $f''(1) = 5$' }
+        - { id: c, text: '$f''(2) = 1$ and $f(5) = 0$' }
+        - { id: d, text: '$f''(0) = 2$ and $f''(1) = 4$' }
+        - { id: e, text: 'The curve has a stationary point at $(1, 4)$' }
+        - { id: f, text: 'The curve has stationary points where $x = -1$ and where $x = 1$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    Integrate twice:
+    $$f'(x) = 3x^2 + c, \qquad f(x) = x^3 + cx + d.$$
+
+    The facts must give exactly one value for each of $c$ and $d$.
+
+    - **$f(0) = 1$ and $f(1) = 3$:** $d = 1$, and then $1 + c + 1 = 3$ gives $c = 1$. Exactly one curve.
+    - **$f'(0) = 2$ and $f'(1) = 5$:** the first gives $c = 2$. The second gives $3 + c = 5$, which is $c = 2$ again. It is no new information, and $d$ can be anything. There are infinitely many curves.
+    - **$f'(2) = 1$ and $f(5) = 0$:** the first gives $12 + c = 1$, so $c = -11$. The second then gives $d$. Exactly one curve.
+    - **$f'(0) = 2$ and $f'(1) = 4$:** the first gives $c = 2$ and the second gives $c = 1$. No curve fits both.
+    - **A stationary point at $(1, 4)$:** this is two facts, $f'(1) = 0$ and $f(1) = 4$. They give $c = -3$ and then $d = 6$. Exactly one curve.
+    - **Stationary points where $x = -1$ and $x = 1$:** both give $3 + c = 0$, so $c = -3$, but $d$ can be anything. There are infinitely many curves.
+
+    Two facts about $f'$ never fix the curve, because moving it up or down doesn't change $f'$. At least one fact must be about the height.
+
+# Rating: part (a) names the function to differentiate; part (b) needs the student to use the same idea on a new equation; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.initial-conditions.only-functions-equal-to-their-derivative
+  title: "Which Functions Equal Their Own Derivative?"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Families of curves"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1600, synthesis: 1710 }
+  stem: |
+    For every constant $A$, the function $Ae^x$ is equal to its own derivative. Are there any others?
+  parts:
+    - id: a
+      prompt: |
+        A function $f$ has $f'(x) = f(x)$ for every real $x$. Differentiate $f(x)e^{-x}$, and use the result to prove that $f(x) = Ae^x$ for some constant $A$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates f(x)e⁻ˣ with the product rule to get f′(x)e⁻ˣ − f(x)e⁻ˣ", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses f′(x) = f(x) to show that this is 0 for every x", points: 1, dimension: reasoning }
+          - { id: constant, description: "Concludes that f(x)e⁻ˣ is a constant A, and multiplies by eˣ to finish", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A function $g$ has $g'(x) = g(x) + e^x$ for every real $x$, and $g(0) = 2$. Find $g(x)$.
+      marks: 3
+      rating: 1710
+      answer: { type: expression, key: '(x + 2)e^x', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    **(a)** By the product rule, the derivative of $f(x)e^{-x}$ is
+    $$f'(x)e^{-x} - f(x)e^{-x}.$$
+
+    Since $f'(x) = f(x)$, this is 0 for every $x$. A function whose derivative is 0 everywhere is constant. So $f(x)e^{-x} = A$ for some constant $A$. Multiply both sides by $e^x$:
+    $$f(x) = Ae^x.$$
+
+    So there are no others.
+
+    **(b)** Use the same idea. The derivative of $g(x)e^{-x}$ is
+    $$g'(x)e^{-x} - g(x)e^{-x} = \left(g'(x) - g(x)\right)e^{-x}.$$
+
+    This time $g'(x) - g(x) = e^x$, so the derivative is $e^x \times e^{-x} = 1$. Integrate:
+    $$g(x)e^{-x} = x + c.$$
+
+    At $x = 0$ the left side is $2 \times 1 = 2$, so $c = 2$. Therefore
+    $$g(x) = (x + 2)e^x.$$
+
+    Check: $g'(x) = e^x + (x + 2)e^x = e^x + g(x)$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        g = Function("g")
+        return {"b": dsolve(g(x).diff(x) - g(x) - exp(x), g(x), ics={g(0): 2}).rhs}

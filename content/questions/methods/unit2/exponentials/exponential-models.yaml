@@ -572,3 +572,221 @@
     $$(20 + 53r) - (17 + 56r) = 3 - 3r = 3(1 - r).$$
 
     Since $r < 1$, this is positive. So adding the milk now always gives the warmer drink.
+
+# ─────────────── Extra questions ───────────────
+# Rating: a linear and an exponential model through the same two points; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.exponential-models.two-models-two-surveys
+  title: "Two Models That Agree Twice"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  words: { p1: person, p2: person }
+  variants:
+    - { A: 160, B: 810, r: '\frac{81}{16}', b: '1.5', s: '2.25', e: 360, l: 485, x: '1822.5', y: 1135 }
+    - { A: 1250, B: 2592, r: '\frac{1296}{625}', b: '1.2', s: '1.44', e: 1800, l: 1921, x: '3732.48', y: 3263 }
+    - { A: 160, B: 2560, r: '16', b: '2', s: '4', e: 640, l: 1360, x: '10240', y: 3760 }
+    - { A: 320, B: 1620, r: '\frac{81}{16}', b: '1.5', s: '2.25', e: 720, l: 970, x: '3645', y: 2270 }
+  stem: |
+    A survey found {{A}} turtles in a lake. Four years later there were {{B}}. {{p1}} uses an exponential model, and {{p2}} uses a linear model. Both models fit the two surveys exactly.
+  parts:
+    - id: a
+      prompt: What does {{p1}}'s model give for the number of turtles 2 years after the first survey?
+      rating: 1420
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: What does {{p2}}'s model give for the same time?
+      rating: 1250
+      answer: { type: numeric, key: '{{l}}' }
+    - id: c
+      prompt: Whose model gives more turtles 6 years after the first survey?
+      rating: 1390
+      options:
+        - { id: a, text: '{{p1}}''s exponential model' }
+        - { id: b, text: '{{p2}}''s linear model' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** The model is $N = {{A}} \times b^t$. After 4 years, ${{A}}b^4 = {{B}}$, so $b^4 = {{r}}$. For 2 years we only need $b^2$, the positive square root of this: $b^2 = {{s}}$. So the number is ${{A}} \times {{s}} = {{e}}$.
+
+    **(b)** A linear model adds the same number each year, so after half of the time it has added half of the increase. It gives the number halfway between {{A}} and {{B}}:
+    $$\frac{ {{A}} + {{B}} }{2} = {{l}}.$$
+
+    **(c)** After 6 years, the exponential model gives ${{A}} \times b^6 = {{A}} \times {{s}}^3 = {{x}}$, and the linear model gives {{y}}. The exponential model gives more. Between the two surveys it is below the linear model, and after the second survey it is above it.
+  verify: |
+    def answers(A, B, **rest):
+        b = symbols("b", positive=True)
+        g = solve(A*b**4 - B, b)
+        assert len(g) == 1
+        f = lambda t: simplify(A*g[0]**t)
+        h = lambda t: A + Rational(B - A, 4)*t
+        return {"a": f(2), "b": h(2), "c": "a" if f(6) > h(6) else "b"}
+
+# Rating: multiplies two growth factors, then solves for a doubling time; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.exponentials.exponential-models.more-people-less-water
+  title: "More People, Each Using Less Water"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  requiresCalculator: true
+  variants:
+    - { p: 4, w: 2, g: '1.04', h: '0.98', f: '1.0192', k: '1.92', T: '36.45', i: 26/25, j: 49/50 }
+    - { p: 5, w: 3, g: '1.05', h: '0.97', f: '1.0185', k: '1.85', T: '37.81', i: 21/20, j: 97/100 }
+    - { p: 3, w: 1, g: '1.03', h: '0.99', f: '1.0197', k: '1.97', T: '35.53', i: 103/100, j: 99/100 }
+    - { p: 6, w: 4, g: '1.06', h: '0.96', f: '1.0176', k: '1.76', T: '39.73', i: 53/50, j: 24/25 }
+  stem: |
+    The population of a town grows by {{p}}% each year. The amount of water that each person uses falls by {{w}}% each year.
+  parts:
+    - id: a
+      prompt: By what percentage does the total amount of water used by the town grow each year?
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: How many years does the total take to double? Give your answer correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{\ln(2)}{\ln({{f}})}' }
+  solution: |
+    **(a)** The total is the number of people times the amount each person uses. Each year the first is multiplied by {{g}} and the second by {{h}}. So the total is multiplied by
+    $${{g}} \times {{h}} = {{f}}.$$
+    This is growth of {{k}}% each year. It isn't exactly ${{p}} - {{w}} = 2$%, because the {{w}}% is taken from the larger population.
+
+    **(b)** The total has doubled when ${{f}}^t = 2$. A calculator gives $t \approx {{T}}$ years.
+  verify: |
+    def answers(i, j, **rest):
+        f = Rational(i)*Rational(j)
+        t = symbols("t")
+        return {"a": 100*(f - 1), "b": nsolve(N(f, 40)**t - 2, t, 30, prec=30)}
+
+# Rating: matches the number of doublings with the number of halvings; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.exponentials.exponential-models.back-to-the-start
+  title: "When Was the Antibiotic Added?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { d: 60, h: 20, H: 6, m: 360, r: 3, s: 4, T: '4.5', c: '10:30 am', e: 'noon' }
+    - { d: 60, h: 30, H: 6, m: 360, r: 2, s: 3, T: '4', c: '10:00 am', e: 'noon' }
+    - { d: 45, h: 15, H: 8, m: 480, r: 3, s: 4, T: '6', c: 'noon', e: '2:00 pm' }
+    - { d: 80, h: 20, H: 10, m: 600, r: 4, s: 5, T: '8', c: '2:00 pm', e: '4:00 pm' }
+  stem: |
+    The number of bacteria in a dish doubles every {{d}} minutes. At some moment an antibiotic is added, and from then on the number halves every {{h}} minutes.
+
+    At {{e}} there are exactly as many bacteria as there were at 6:00 am. How many hours after 6:00 am was the antibiotic added?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{T}}', unit: h }
+  solution: |
+    Let the antibiotic be added $T$ minutes after 6:00 am. The whole time is {{H}} hours, or {{m}} minutes.
+
+    - Before the antibiotic there are $\dfrac{T}{ {{d}} }$ doublings.
+    - After it there are $\dfrac{ {{m}} - T}{ {{h}} }$ halvings.
+
+    If there are $N$ bacteria at the start, the number at the end is
+    $$N \times 2^{\frac{T}{ {{d}} }} \times 2^{-\frac{ {{m}} - T}{ {{h}} }}.$$
+
+    This equals $N$ when the total index of 2 is 0, so the number of halvings equals the number of doublings:
+    $$\frac{T}{ {{d}} } = \frac{ {{m}} - T}{ {{h}} }, \qquad T = {{r}}({{m}} - T), \qquad {{s}}T = {{r}} \times {{m}}.$$
+
+    So $T = \dfrac{ {{r}} \times {{m}} }{ {{s}} }$ minutes, which is {{T}} hours. The antibiotic was added at {{c}}.
+  verify: |
+    def answers(d, h, H, **rest):
+        T = symbols("T", positive=True)
+        t = solve(T/d - (60*H - T)/h, T)[0]
+        assert Integer(2)**(t/d)*Rational(1, 2)**((60*H - t)/h) == 1
+        return {"a": t/60}
+
+# Rating: a mixture of old and modern carbon, then a limit on the age; nearest anchor: Tier 4 setups that have to be seen (1600).
+- id: meth.exponentials.exponential-models.a-little-modern-carbon
+  title: "A Fossil With a Little Modern Carbon"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1600, reading: 1580 }
+  requiresCalculator: true
+  variants:
+    - { P: 1, A: '40\,000', T: 40000, o: '0.99', m: '0.01', f: '0.00792', F: '0.01784', g: 33285, G: 38069, i: 100 }
+    - { P: 2, A: '30\,000', T: 30000, o: '0.98', m: '0.02', f: '0.02654', F: '0.04601', g: 25452, G: 32339, i: 50 }
+    - { P: 1, A: '50\,000', T: 50000, o: '0.99', m: '0.01', f: '0.00236', F: '0.01234', g: 36332, G: 38069, i: 100 }
+    - { P: 4, A: '35\,000', T: 35000, o: '0.96', m: '0.04', f: '0.01450', F: '0.05392', g: 24141, G: 26609, i: 25 }
+  stem: |
+    Living things all have the same amount of carbon-14 in each gram of carbon. After death, the carbon-14 decays with a half-life of 5730 years. A lab finds the age of a fossil from the fraction of this amount that is left.
+
+    Some modern material has got into a fossil, so {{P}}% of the carbon in it is modern. The modern carbon still has the full amount of carbon-14. The other {{o}} of the carbon is from the fossil itself. The lab doesn't know about the modern carbon.
+  parts:
+    - id: a
+      prompt: The fossil is really ${{A}}$ years old. What age does the lab find, to the nearest year?
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '-5730 \times \frac{\ln({{o}} \times 0.5^{\frac{ {{T}} }{5730}} + {{m}})}{\ln(2)}', places: 0 }
+    - id: b
+      prompt: |
+        Another fossil also has {{P}}% modern carbon. However old it is, the lab finds an age of less than $L$ years. Find the smallest such $L$, to the nearest year.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '5730 \times \frac{\ln({{i}})}{\ln(2)}', places: 0 }
+  solution: |
+    **(a)** In ${{A}}$ years there are $\dfrac{ {{T}} }{5730}$ half-lives, so the fossil's own carbon has kept $\left(\dfrac{1}{2}\right)^{\frac{ {{T}} }{5730}} \approx {{f}}$ of its carbon-14. This is a share of {{o}} of all the carbon. The other {{m}} still has the full amount. So the lab measures a fraction of
+    $${{o}} \times \left(\frac{1}{2}\right)^{\frac{ {{T}} }{5730}} + {{m}} \approx {{F}}.$$
+
+    The lab then solves $\left(\dfrac{1}{2}\right)^{\frac{t}{5730}} = {{F}}\ldots$ A calculator gives $t \approx {{g}}$ years, which is much too young.
+
+    **(b)** The fossil's own carbon-14 gets closer and closer to 0 but never reaches it. So the fraction that the lab measures is always more than {{m}}, and gets as close to {{m}} as you like for very old fossils. A larger fraction means a younger age. So the age that the lab finds is always less than the solution of
+    $$\left(\frac{1}{2}\right)^{\frac{t}{5730}} = {{m}},$$
+    and gets as close to it as you like. A calculator gives $L \approx {{G}}$ years.
+  verify: |
+    def answers(P, T, **rest):
+        t = symbols("t")
+        half = lambda u: Rational(1, 2)**(u/Integer(5730))
+        seen = N(Rational(100 - P, 100)*half(Integer(T)) + Rational(P, 100), 40)
+        age = lambda frac: nsolve(t*log(2)/5730 + log(frac), t, 30000, prec=30)
+        return {"a": age(seen), "b": age(N(Rational(P, 100), 40))}
+
+# Rating: part (a) is a routine inequality; part (b) needs the idea of using it on pairs, then again on the results; nearest anchor: Specialist proofs near 1640.
+- id: meth.exponentials.exponential-models.steady-beats-uneven
+  title: "Steady Growth Beats Uneven Growth"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1720
+  responseSkills: { reasoning: 1700, proof: 1720 }
+  stem: |
+    A population is multiplied by a growth factor each year. The growth factors are positive, but they can be different from year to year. A second population starts at the same size, and its growth factor every year is the average of the growth factors of the first population.
+  parts:
+    - id: a
+      prompt: |
+        Over 2 years, the first population has growth factors $a$ and $b$. Prove that it is never larger than the second population at the end of the 2 years.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares ab with ((a + b)/2)², for example by subtracting", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that the difference is a square, ((a − b)/2)², so it is never negative", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Over 4 years, the first population has growth factors $a$, $b$, $c$ and $d$. Prove that it is never larger than the second population at the end of the 4 years.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: pairs, description: "Uses part (a) on two pairs of years, such as ab and cd", points: 1, dimension: reasoning }
+          - { id: again, description: "Uses part (a) again on the two averages, and sees that their average is the average of all four growth factors", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the inequalities correctly (all the numbers are positive) to get abcd ≤ m⁴", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let both populations start at $P$. After 2 years the first is $Pab$, and the second is $P\left(\dfrac{a + b}{2}\right)^2$. Compare the two factors:
+    $$\left(\frac{a + b}{2}\right)^2 - ab = \frac{a^2 + 2ab + b^2 - 4ab}{4} = \frac{a^2 - 2ab + b^2}{4} = \left(\frac{a - b}{2}\right)^2.$$
+
+    A square is never negative, so $ab \le \left(\dfrac{a + b}{2}\right)^2$. The first population is never larger. (They are equal only when $a = b$.)
+
+    **(b)** The average of the four growth factors is $m = \dfrac{a + b + c + d}{4}$. We need to prove that $abcd \le m^4$.
+
+    **Take the years in pairs.** Let $p = \dfrac{a + b}{2}$ and $q = \dfrac{c + d}{2}$. By part (a),
+    $$ab \le p^2 \qquad \text{and} \qquad cd \le q^2.$$
+    All the numbers are positive, so we can multiply these: $abcd \le p^2q^2 = (pq)^2$.
+
+    **Use part (a) again, for $p$ and $q$.** It gives $pq \le \left(\dfrac{p + q}{2}\right)^2$. The average of $p$ and $q$ is
+    $$\frac{p + q}{2} = \frac{1}{2}\left(\frac{a + b}{2} + \frac{c + d}{2}\right) = \frac{a + b + c + d}{4} = m.$$
+
+    So $pq \le m^2$. Both sides are positive, so $(pq)^2 \le m^4$. Together,
+    $$abcd \le (pq)^2 \le m^4.$$
+
+    So the first population is never larger than the second after 4 years. Uneven growth with the same average never does better than steady growth.
