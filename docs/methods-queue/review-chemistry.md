@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 22:40 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -56,6 +56,10 @@ Claim: 2026-12-24 22:40 UTC
 | Intermolecular forces and gases: Section Challenge | 2026-12-24 21:42 | 10 | 2: part (b) of `gas-that-triples` left out the steam, which is a gas under the stated conditions, so 60 mL would remain and not 20 mL, and the prompt now says that the water is removed; `sorting-uranium-atoms` said that no chemical reaction can separate uranium's isotopes, which is false, as in `separating-uranium` |
 | Aqueous solutions and acidity: section quiz | 2026-12-24 21:42 | 16 | 1: `iodine-chooses-a-solvent` was the practice question `purple-in-one-layer` in `chem.gases.intermolecular-forces`, and the tutorial gives its answer (it wasn't wrong), so `fertilizer-and-mothballs` (1380) replaces it (written in this review, so nobody has checked it) |
 | Aqueous solutions and acidity: Section Challenge | 2026-12-24 21:42 | 10 | 0 |
+| Rates of chemical reactions: section quiz | 2026-12-24 22:43 | 16 | 1: `why-the-start-is-best` asks for any practical problem, but its rubric accepted only the hard-to-see end, so it now accepts others, such as the longer trials. No answers were wrong |
+| Rates of chemical reactions: Section Challenge | 2026-12-24 22:43 | 10 | 0 |
+| Unit 2 quiz | 2026-12-24 22:43 | 30 | 0 |
+| `chem.equilibrium.dynamic-equilibrium` | 2026-12-24 22:43 | 11 of 16 and the tutorial | 3: `brown-gas-in-numbers` (1430, now 1380) uses the tutorial's Example 2 with a table, and `four-claims-about-ammonia` (1460, now 1390) asks for what the tutorial says almost word for word, so both are now Tier 2; the title of `reading-the-two-graphs` asked which substance was there first, but two were, and no part asks it. No answers were wrong. The keys of the first 5 questions in the file were seen before they were solved, so they aren't counted |
 
 ## Needs the Owner
 
@@ -101,3 +105,7 @@ Claim: 2026-12-24 22:40 UTC
 - Solutions Section Challenge (`conductivity-falls-to-zero`, 1885): part (b) uses the same reaction and reason as the practice question `nothing-left-in-solution` in `chem.solutions.acid-reactions`. It was left alone because parts (c) and (d) are new. Decide whether the overlap is fine for a Challenge.
 - Solutions section quiz (`fertilizer-and-mothballs`, 1380): written during a review, so nobody else has solved it. Check the question and its rating.
 - The 4 items from the gases section quiz to the solutions Section Challenge, logged last on 2026-12-24, took under 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, by hand and without a script, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them.
+- Rates Section Challenge (`one-chlorine-atom`, 1750): part (a) uses the same calculation as part (a) of the practice question `ten-times-for-each-step` (1750) in `chem.rates.activation-energy`, a power of 10 from the difference between two activation energies. It was left alone because the concentrations and parts (b) and (c) are new. Decide whether the overlap is fine for a Challenge.
+- Unit 2 quiz (`silver-in-a-coin`, 1580): one precipitate, a factor of 10 for the sample and a percentage by mass. The practice questions `sulfate-in-a-fertilizer` (1470) and `how-salty-is-the-estuary` (1490) are close to it, so it may be Tier 3 (about 1500). Decide the rating.
+- Unit 2 quiz (`solid-that-formed-in-water`, 1600): the practice question `powder-with-clues` (1760) in `chem.solutions.identifying-ions` also has a powder that may contain barium chloride and sodium sulfate. Decide whether that is different enough for a quiz.
+- The 4 items from the rates section quiz to dynamic equilibrium, logged last on 2026-12-24, took under 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, by hand with a short script for some values, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them, and whether to review the 5 uncounted questions in `chem.equilibrium.dynamic-equilibrium` again.
