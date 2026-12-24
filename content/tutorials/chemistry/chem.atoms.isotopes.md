@@ -45,7 +45,7 @@ The isotopes of hydrogen have their own names.
 
 The differences are usually small, because the masses are close. They are largest for hydrogen, because deuterium has twice the mass of the common isotope. Water made with deuterium, called heavy water, is about 11% denser than ordinary water, and boils at 101.4°C.
 
-Some isotopes also have an unstable nucleus, which breaks down and gives out radiation. This is a property of the nucleus, not of the electrons.
+Some isotopes also have an unstable nucleus, which decays and emits radiation. This is a property of the nucleus, not of the electrons.
 
 ## Method
 
