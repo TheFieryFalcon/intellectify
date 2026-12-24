@@ -1107,3 +1107,275 @@
     $$g(0) = f(T) - f(0) = 0.$$
 
     So $g(x) = 0$ for every $x$, which means that $f(x + T) = f(x)$ for every $x$. So $f$ repeats every $T$.
+
+# Rating: two changes of unit, one inside and one outside; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.changing-the-units
+  title: "The Same Gradient in Different Units"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1410, reasoning: 1390 }
+  variants:
+    - { g: '-6.5', a: '-10.4', b: '-18.72' }
+    - { g: '-6', a: '-9.6', b: '-17.28' }
+    - { g: '-7', a: '-11.2', b: '-20.16' }
+    - { g: '-5.5', a: '-8.8', b: '-15.84' }
+  stem: |
+    The temperature $x$ kilometers above a town is $f(x)$ °C, and $f'(2) = {{g}}$. A pilot measures heights in miles, and 1 mile is $1.6$ km. Let $T(m)$ be the temperature in °C at a height of $m$ miles, so $T(m) = f(1.6m)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $T'(1.25)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        A temperature of $C$ °C is $1.8C + 32$ in degrees Fahrenheit. Let $F(m)$ be the temperature in degrees Fahrenheit at a height of $m$ miles. Find $F'(1.25)$.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The inside function is $1.6m$, with derivative $1.6$. By the chain rule,
+    $$T'(m) = f'(1.6m) \times 1.6.$$
+
+    When $m = 1.25$, the height is $1.6 \times 1.25 = 2$ km. So
+    $$T'(1.25) = f'(2) \times 1.6 = {{g}} \times 1.6 = {{a}}.$$
+
+    The temperature changes by ${{g}}$ °C per kilometer, and a mile is $1.6$ times as long, so the change per mile is $1.6$ times as large.
+
+    **(b)** $F(m) = 1.8T(m) + 32$, so $F'(m) = 1.8T'(m)$. The 32 disappears, because it is a constant. So
+    $$F'(1.25) = 1.8 \times ({{a}}) = {{b}}.$$
+  verify: |
+    def answers(g, **rest):
+        x, m, c = symbols("x m c")
+        # any function with the right gradient at x = 2 will do
+        f = c*(x - 2)**2 + Rational(str(g))*(x - 2) + 7
+        T = f.subs(x, Rational(8, 5)*m)
+        F = Rational(9, 5)*T + 32
+        at = Rational(5, 4)
+        return {"a": diff(T, m).subs(m, at), "b": diff(F, m).subs(m, at)}
+
+# Rating: the sign of a product of two functions read from one graph; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.chain-rule.squaring-a-graph
+  title: "Where Does the Square of a Function Increase?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1520
+  responseSkills: { calculation: 1450, reasoning: 1510, reading: 1470 }
+  stem: |
+    The graph of a function $f$ is a parabola. It crosses the $x$-axis at $x = 1$ and $x = 5$, and its lowest point is at $x = 3$.
+
+    ```diagram
+    view: [-0.9, 6.9, -2.9, 3.6]
+    width: 320
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A parabola that opens upward, crosses the x-axis at 1 and 5, and has its lowest point at (3, −2)"
+    points: { A: [1, 0], B: [5, 0], C: [3, -2] }
+    draw:
+      - { type: function, fn: '0.5(x - 1)(x - 5)', color: accent, label: 'f', labelAt: 6 }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C }
+    ```
+
+    Let $y = (f(x))^2$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y$.
+      rating: 1440
+      answer: { type: set, key: ['1', '3', '5'] }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\dfrac{dy}{dx} > 0$?
+      rating: 1520
+      answer: { type: interval, variable: x, key: '(1, 3) \cup (5, \infty)' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 2f(x) \times f'(x)$.
+
+    **(a)** This is 0 when $f(x) = 0$, at $x = 1$ and $x = 5$, or when $f'(x) = 0$, at $x = 3$.
+
+    **(b)** $\dfrac{dy}{dx}$ is positive when $f(x)$ and $f'(x)$ have the same sign. Read the signs from the graph.
+
+    | | $x < 1$ | $1 < x < 3$ | $3 < x < 5$ | $x > 5$ |
+    |---|---|---|---|---|
+    | $f(x)$ | $+$ | $-$ | $-$ | $+$ |
+    | $f'(x)$ | $-$ | $-$ | $+$ | $+$ |
+    | $\frac{dy}{dx}$ | $-$ | $+$ | $-$ | $+$ |
+
+    So $\dfrac{dy}{dx} > 0$ for $1 < x < 3$ and for $x > 5$. Between 1 and 3 the graph of $f$ is falling, but it is falling *away* from 0, so its square is growing.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = ((x - 1)*(x - 5)/2)**2
+        d = diff(y, x)
+        S = solveset(d > 0, x, Reals)
+        return {"a": sorted(solve(d, x)), "b": r" \cup ".join("(%s, %s)" % (latex(i.start), latex(i.end)) for i in S.args)}
+
+# Rating: sees that the square root of a square has two different gradients at a zero; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.chain-rule.root-of-a-square
+  title: "A Square Root That Doesn't Quite Undo a Square"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { c: 4, r: 2, p: 3, P: 5, q: 1, Q: -3, a: 6, b: -2, m: 4 }
+    - { c: 9, r: 3, p: 4, P: 7, q: 2, Q: -5, a: 8, b: -4, m: 6 }
+    - { c: 16, r: 4, p: 5, P: 9, q: 3, Q: -7, a: 10, b: -6, m: 8 }
+    - { c: 25, r: 5, p: 6, P: 11, q: 2, Q: -21, a: 12, b: -4, m: 10 }
+  stem: |
+    Let $y = \sqrt{\left(x^2 - {{c}}\right)^2}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\dfrac{dy}{dx}$ when $x = {{p}}$.
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $\dfrac{dy}{dx}$ when $x = {{q}}$.
+      rating: 1490
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Find every value of $x$ for which $y$ has no derivative.
+      rating: 1560
+      answer: { type: set, key: ['{{r}}', '-{{r}}'] }
+  solution: |
+    Write $u = x^2 - {{c}}$, so $y = \sqrt{u^2}$. A square root is never negative. So $y = u$ when $u$ is positive, but $y = -u$ when $u$ is negative.
+
+    The chain rule says the same thing:
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{u^2}} \times 2u \times 2x = \frac{u}{\sqrt{u^2}} \times 2x.$$
+    The fraction is 1 when $u > 0$ and $-1$ when $u < 0$.
+
+    **(a)** When $x = {{p}}$, $u = {{P}}$ is positive. So $\dfrac{dy}{dx} = 2 \times {{p}} = {{a}}$.
+
+    **(b)** When $x = {{q}}$, $u = {{Q}}$ is negative. So $\dfrac{dy}{dx} = -2 \times {{q}} = {{b}}$.
+
+    **(c)** The formula fails when $u = 0$, at $x = {{r}}$ and $x = -{{r}}$. This isn't only a problem with the formula. Just to the left of $x = {{r}}$, $y = -u$ and the gradient is close to $-{{m}}$. Just to the right, $y = u$ and the gradient is close to ${{m}}$. The graph has a sharp corner there, so there is no derivative. The same happens at $x = -{{r}}$, by symmetry.
+  verify: |
+    def answers(c, p, q, **rest):
+        x = symbols("x", real=True)
+        u = x**2 - c
+        # the size of u has gradient 2x just beside any point where u > 0, and -2x where u < 0
+        slope = lambda a, s: 2*a*sign(u.subs(x, a + s*Rational(1, 10**6)))
+        no = [a for a in solve(u, x) if slope(a, 1) != slope(a, -1)]
+        for a in (p, q):
+            assert slope(Integer(a), 1) == slope(Integer(a), -1)
+        return {"a": slope(Integer(p), 1), "b": slope(Integer(q), 1), "c": no}
+
+# Rating: compares two tangents in letters, then uses the result with a fractional power; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.tangent-of-a-power
+  title: "How a Power Pulls the Tangent In"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1580 }
+  variants:
+    - { a: 5, c: 2, d: 3, D: 6, k: -1 }
+    - { a: 7, c: 3, d: 4, D: 8, k: -1 }
+    - { a: 4, c: 3, d: 1, D: 2, k: 2 }
+    - { a: 9, c: 4, d: 5, D: 10, k: -1 }
+  stem: |
+    A function $f$ is differentiable, with $f(a) > 0$ and $f'(a) > 0$. The tangent to $y = f(x)$ at $x = a$ crosses the $x$-axis at a horizontal distance $d$ to the left of $x = a$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $d = \dfrac{f(a)}{f'(a)}$.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: gradient, description: "Uses the gradient of the tangent, a rise of f(a) over a run of d (or finds where the equation of the tangent gives y = 0)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $n$ be a positive number. Prove that the tangent to $y = (f(x))^n$ at $x = a$ crosses the $x$-axis at a distance $\dfrac{d}{n}$ to the left of $x = a$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates (f(x))ⁿ with the chain rule", points: 1, dimension: reasoning }
+          - { id: apply, description: "Applies part (a) to the new function, dividing its value by its gradient at x = a", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels the powers of f(a) to get d/n", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For one function $f$, the tangent to $y = f(x)$ at $x = {{a}}$ crosses the $x$-axis at $x = {{c}}$. Where does the tangent to $y = \sqrt{f(x)}$ at $x = {{a}}$ cross the $x$-axis?
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The tangent goes from $(a - d, 0)$ up to $(a, f(a))$. Its gradient is $\dfrac{f(a)}{d}$, and it is also $f'(a)$. So $d = \dfrac{f(a)}{f'(a)}$.
+
+    **(b)** Let $g(x) = (f(x))^n$. By the chain rule, $g'(x) = n(f(x))^{n - 1}f'(x)$. Both $g(a)$ and $g'(a)$ are positive, so part (a) works for $g$ too. The distance is
+    $$\frac{g(a)}{g'(a)} = \frac{(f(a))^n}{n(f(a))^{n - 1}f'(a)} = \frac{1}{n} \times \frac{f(a)}{f'(a)} = \frac{d}{n}.$$
+
+    **(c)** Here $d = {{a}} - {{c}} = {{d}}$. A square root is the power $n = \dfrac{1}{2}$, so the new distance is
+    $${{d}} \div \frac{1}{2} = {{D}}.$$
+    This is farther away, not closer. The tangent crosses at $x = {{a}} - {{D}} = {{k}}$.
+  verify: |
+    def answers(a, c, **rest):
+        x = symbols("x")
+        out = set()
+        # two different functions whose tangent at x = a passes through (c, 0)
+        for f in (3*(x - c), 2*(x - c) + (x - a)**2):
+            y = sqrt(f)
+            line = y.subs(x, a) + diff(y, x).subs(x, a)*(x - a)
+            out.add(simplify(solve(line, x)[0]))
+        assert len(out) == 1
+        return {"c": out.pop()}
+
+# Rating: one idea, that a product equal to 1 can never pass through 0; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.chain-rule.undoing-itself-must-fall
+  title: "A Function That Undoes Itself Must Fall"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1730
+  responseSkills: { calculation: 1560, reasoning: 1720, proof: 1720 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and the graph of $f'$ has no breaks. Using $f$ twice brings every number back to itself:
+    $$f(f(x)) = x \qquad \text{for every real } x.$$
+    Also, $f(1) = 3$ and $f'(1) = -2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f'(3)$.
+      rating: 1560
+      answer: { type: numeric, key: '-\frac{1}{2}' }
+    - id: b
+      prompt: |
+        Prove that $f'(x) < 0$ for every real $x$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates f(f(x)) = x to get f′(f(x)) × f′(x) = 1", points: 1, dimension: reasoning }
+          - { id: never, description: "Deduces that f′(x) is never 0", points: 1, dimension: reasoning }
+          - { id: sign, description: "Uses f′(1) < 0 and the graph having no breaks to show that f′ can't be positive anywhere", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose that $f(p) = p$ for some number $p$. Prove that $f'(p) = -1$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: square, description: "Puts x = p into the product to get (f′(p))² = 1", points: 1, dimension: reasoning }
+          - { id: choose, description: "Uses part (b) to reject f′(p) = 1", points: 1, dimension: proof }
+  solution: |
+    Differentiate both sides of $f(f(x)) = x$. By the chain rule,
+    $$f'(f(x)) \times f'(x) = 1 \qquad \text{for every } x.$$
+
+    **(a)** Put $x = 1$. Since $f(1) = 3$, this gives $f'(3) \times f'(1) = 1$, so $f'(3) \times (-2) = 1$ and $f'(3) = -\dfrac{1}{2}$.
+
+    **(b)** The product above is 1 for every $x$, so $f'(x)$ is never 0. We know that $f'(1) = -2$, which is negative. Suppose that $f'$ were positive for some other value of $x$. Its graph has no breaks, so to get from below the $x$-axis to above it, it would have to cross the axis somewhere between. There $f'$ would be 0, which is impossible. So $f'(x) < 0$ for every real $x$.
+
+    **(c)** Put $x = p$. Since $f(p) = p$,
+    $$f'(p) \times f'(p) = 1, \qquad (f'(p))^2 = 1.$$
+
+    So $f'(p)$ is 1 or $-1$. By part (b) it is negative, so $f'(p) = -1$.
+  verify: |
+    def answers():
+        a = symbols("a")
+        # near x = 1, f(x) = 3 - 2(x - 1); near x = 3, f(x) = 1 + a(x - 3); the composite must have gradient 1
+        x = symbols("x")
+        inner = 3 - 2*(x - 1)
+        return {"a": solve(diff(1 + a*(inner - 3), x) - 1, a)[0]}

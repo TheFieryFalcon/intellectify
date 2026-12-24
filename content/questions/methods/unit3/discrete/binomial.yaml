@@ -1927,3 +1927,244 @@
             mean = sum(k*q for k, q in dist.items())
             return sum((k - mean)**2*q for k, q in dist.items())
         return {"a": var([Rational(9, 10)]*10 + [Rational(1, 2)]*10), "b": var([Rational(7, 10)]*20)}
+
+# Rating: a binomial probability becomes p for a second binomial; nearest anchor: solve XA = X + B (1480).
+- id: meth.discrete.binomial.good-weeks-and-bad-weeks
+  title: "A Binomial Count of Bad Weeks"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1450 }
+  variants:
+    - { p: '0.2', q: '0.8', w: 10, a: '0.26272', ar: '0.2627', b: '0.512243679384294', br: '0.5122' }
+    - { p: '0.3', q: '0.7', w: 6, a: '0.47178', ar: '0.4718', b: '0.601961320917175', br: '0.6020' }
+    - { p: '0.1', q: '0.9', w: 12, a: '0.08146', ar: '0.0815', b: '0.068140135238113', br: '0.0681' }
+    - { p: '0.25', q: '0.75', w: 8, a: '0.3671875', ar: '0.3672', b: '0.612483233513982', br: '0.6125' }
+  stem: |
+    A train is late with probability ${{p}}$ each day, independently of the other days. {{who}} takes it 5 days a week. A week is *bad* if the train is late on at least 2 of its 5 days.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a week is bad.
+      rating: 1310
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that at least 3 of the next {{w}} weeks are bad.
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the number of late days in a week, so $X \sim \text{Bin}(5, {{p}})$. Use the complement:
+    $$P(X \ge 2) = 1 - {{q}}^5 - 5 \times {{p}} \times {{q}}^4 = {{a}} \approx {{ar}}.$$
+
+    **(b)** Now each *week* is a trial, and a success is a bad week. The weeks are independent, and each is bad with the probability from part (a). So the number of bad weeks is $Y \sim \text{Bin}({{w}}, {{a}})$, and
+    $$P(Y \ge 3) \approx {{br}}.$$
+
+    Use the full value from part (a), not the rounded one.
+  verify: |
+    def answers(p, w, **rest):
+        p = Rational(p)
+        at_least = lambda n, r, k: sum(binomial(n, j)*r**j*(1 - r)**(n - j) for j in range(k, n + 1))
+        a = at_least(5, p, 2)
+        return {"a": a, "b": N(at_least(w, a, 3), 25)}
+
+# Rating: follows a rule with two stages, then a mean number of tests; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.discrete.binomial.a-second-chance-sample
+  title: "A Second Sample When the First Is Unclear"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1500, reading: 1480 }
+  variants:
+    - { P: 5, p: '0.05', q: '0.95', z: '0.5987', o: '0.3151', a: '0.787413740506', ar: '0.7874', b: '13.1512470486', br: '13.15' }
+    - { P: 2, p: '0.02', q: '0.98', z: '0.8171', o: '0.1667', a: '0.953319331736', ar: '0.9533', b: '11.6674955243', br: '11.67' }
+    - { P: 10, p: '0.1', q: '0.9', z: '0.3487', o: '0.3874', a: '0.483763611867', ar: '0.4838', b: '13.87420489', br: '13.87' }
+    - { P: 4, p: '0.04', q: '0.96', z: '0.6648', o: '0.2770', a: '0.849000316775', ar: '0.8490', b: '12.7701359833', br: '12.77' }
+  stem: |
+    A buyer checks a very large delivery of light switches by testing 10 of them, chosen at random.
+
+    - If none are faulty, the delivery is accepted.
+    - If 2 or more are faulty, it is rejected.
+    - If exactly 1 is faulty, the buyer tests another 10. The delivery is accepted only if none of these are faulty.
+
+    In fact, {{P}}% of the switches are faulty.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the delivery is accepted.
+      rating: 1510
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the expected number of switches that the buyer tests.
+      rating: 1480
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Let $X$ be the number of faulty switches among 10. The delivery is very large, so $X \sim \text{Bin}(10, {{p}})$. The two probabilities we need are
+    $$P(X = 0) = {{q}}^{10} \approx {{z}}, \qquad P(X = 1) = 10 \times {{p}} \times {{q}}^9 \approx {{o}}.$$
+
+    **(a)** There are two ways to be accepted: none faulty at first, or exactly 1 faulty and then none in the second 10. The second sample is independent of the first, so
+    $${{z}} + {{o}} \times {{z}} \approx {{ar}}.$$
+
+    **(b)** The buyer always tests 10, and tests 10 more only when $X = 1$. So the expected number is
+    $$10 + 10 \times {{o}} \approx {{br}}.$$
+  verify: |
+    def answers(p, **rest):
+        p = Rational(p)
+        f = [binomial(10, k)*p**k*(1 - p)**(10 - k) for k in range(11)]
+        tests = {0: 10, 1: 20}
+        return {"a": N(f[0]*1 + f[1]*f[0], 25), "b": N(sum(f[k]*tests.get(k, 10) for k in range(11)), 25)}
+
+# Rating: finds the best number of trials from the ratio of neighboring values; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.binomial.how-many-spins-for-exactly-one
+  title: "How Many Spins to Land on Red Exactly Once?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600 }
+  variants:
+    - { s: 6, m: 5 }
+    - { s: 5, m: 4 }
+    - { s: 8, m: 7 }
+    - { s: 10, m: 9 }
+  stem: |
+    A spinner has {{s}} equal sectors, and one of them is red. In a game, you first choose a number $n$, and then spin the spinner $n$ times. You win if it lands on red **exactly** once. Let $W(n)$ be the probability that you win.
+  parts:
+    - id: a
+      prompt: |
+        Find $\dfrac{W(n + 1)}{W(n)}$ in terms of $n$, in its simplest form.
+      rating: 1540
+      answer: { type: expression, key: '\frac{ {{m}}(n + 1)}{ {{s}}n}', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: |
+        Two choices of $n$ are equally good, and better than all the others. Find both.
+      rating: 1600
+      answer: { type: set, key: ['{{m}}', '{{s}}'] }
+    - id: c
+      prompt: |
+        Find the exact probability of winning with one of these choices.
+      rating: 1500
+      answer: { type: numeric, key: '\left(\frac{ {{m}} }{ {{s}} }\right)^{ {{m}} }', form: [exact] }
+  solution: |
+    The number of reds is $\text{Bin}\left(n, \dfrac{1}{ {{s}} }\right)$, so
+    $$W(n) = n \times \frac{1}{ {{s}} } \times \left(\frac{ {{m}} }{ {{s}} }\right)^{n - 1}.$$
+
+    **(a)** Divide. The factor $\dfrac{1}{ {{s}} }$ cancels, and so do all but one of the factors $\dfrac{ {{m}} }{ {{s}} }$:
+    $$\frac{W(n + 1)}{W(n)} = \frac{n + 1}{n} \times \frac{ {{m}} }{ {{s}} } = \frac{ {{m}}(n + 1)}{ {{s}}n}.$$
+
+    **(b)** An extra spin helps when this ratio is more than 1:
+    $${{m}}(n + 1) > {{s}}n, \qquad n < {{m}}.$$
+
+    So $W(n)$ increases up to $n = {{m}}$. When $n = {{m}}$ the ratio is exactly 1, so $W({{s}}) = W({{m}})$. After that, every extra spin makes winning less likely. The two best choices are {{m}} and {{s}}.
+
+    **(c)** With $n = {{s}}$, the factor $n \times \dfrac{1}{ {{s}} }$ is 1, so
+    $$W({{s}}) = \left(\frac{ {{m}} }{ {{s}} }\right)^{ {{m}} }.$$
+  verify: |
+    def answers(s, **rest):
+        n = symbols("n", positive=True)
+        p = Rational(1, s)
+        W = lambda k: binomial(k, 1)*p*(1 - p)**(k - 1)
+        best = max(W(k) for k in range(1, 100))
+        ratio = simplify(((n + 1)*(1 - p)**n)/(n*(1 - p)**(n - 1)))
+        return {"a": ratio, "b": [k for k in range(1, 100) if W(k) == best], "c": best}
+
+# Rating: finds that neighboring trials share a result, by comparing one probability with a product; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.discrete.binomial.beating-the-roll-before
+  title: "How Often Does a Roll Beat the One Before It?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1570
+  responseSkills: { calculation: 1500, reasoning: 1570 }
+  stem: |
+    A fair die is rolled 6 times. Let $X$ be the number of times that a roll is higher than the roll just before it. For example, 2, 5, 5, 1, 3, 6 gives $X = 3$.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the second roll is higher than the first.
+      rating: 1300
+      answer: { type: numeric, key: '\frac{5}{12}' }
+    - id: b
+      prompt: |
+        Find the probability that the second roll is higher than the first *and* the third roll is higher than the second.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5}{54}' }
+    - id: c
+      prompt: |
+        {{who}} says, "There are 5 comparisons, and each one is a success with the same probability, so $X$ is binomial with $n = 5$." Is this right? Use parts (a) and (b) to explain.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the answer to (b) with the square of the answer to (a), and says that they are different", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the comparisons aren't independent, so X isn't binomial", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** The two rolls are equal in 6 of the 36 outcomes. The other 30 are split equally between "higher" and "lower", by symmetry. So the probability is $\dfrac{15}{36} = \dfrac{5}{12}$.
+
+    **(b)** The three rolls must be different and in increasing order. Any 3 different numbers can be put in increasing order in only one way, so there are $\dbinom{6}{3} = 20$ such outcomes out of $6^3 = 216$. The probability is $\dfrac{20}{216} = \dfrac{5}{54}$.
+
+    **(c)** No. If the first two comparisons were independent, the answer to (b) would be
+    $$\left(\frac{5}{12}\right)^2 = \frac{25}{144} \approx 0.174.$$
+
+    It is really $\dfrac{5}{54} \approx 0.093$, which is much smaller. So the comparisons aren't independent, and $X$ isn't binomial, although each comparison does have the same probability.
+
+    The reason is that neighboring comparisons share a roll. If the second roll beat the first, it is probably a high number, so it is harder for the third roll to beat it.
+  verify: |
+    def answers():
+        from itertools import product as every
+        two = [r for r in every(range(1, 7), repeat=2) if r[1] > r[0]]
+        three = [r for r in every(range(1, 7), repeat=3) if r[2] > r[1] > r[0]]
+        return {"a": Rational(len(two), 36), "b": Rational(len(three), 216)}
+
+# Rating: one idea, comparing two neighboring even splits by their ratio; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.binomial.even-splits-get-rarer
+  title: "The More Tosses, the Rarer an Even Split"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Binomial probabilities"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    A fair coin is tossed $2n$ times, where $n$ is a positive whole number. Let $H(n)$ be the probability of getting exactly $n$ heads.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{H(n + 1)}{H(n)} = \dfrac{2n + 1}{2n + 2}$. What does this say about even splits as the number of tosses increases?
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes H(n) as the number of orders divided by 2 to the power 2n (or 4 to the power n)", points: 1, dimension: reasoning }
+          - { id: next, description: "Writes H(n + 1) correctly, with 2n + 2 tosses", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Cancels the factorials to reach (2n + 1)/(2n + 2)", points: 1, dimension: proof }
+          - { id: falls, description: "Says that the ratio is less than 1, so an even split gets less likely every time two tosses are added", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $L(n)$ be the probability that **at least** half of the $2n$ tosses are heads. Prove that $L(n)$ also gets smaller as $n$ increases, but is always more than $\dfrac{1}{2}$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Uses symmetry: more heads than tails is as likely as more tails than heads", points: 1, dimension: reasoning }
+          - { id: link, description: "Shows that L(n) = 1/2 + H(n)/2", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses part (a) and H(n) > 0 to reach both conclusions", points: 1, dimension: proof }
+  solution: |
+    **(a)** The number of heads is $\text{Bin}\left(2n, \dfrac{1}{2}\right)$, so
+    $$H(n) = \binom{2n}{n}\left(\frac{1}{2}\right)^{2n} = \frac{(2n)!}{n!\,n!} \times \frac{1}{4^n}.$$
+
+    With two more tosses,
+    $$H(n + 1) = \frac{(2n + 2)!}{(n + 1)!\,(n + 1)!} \times \frac{1}{4^{n + 1}}.$$
+
+    Divide. Use $(2n + 2)! = (2n + 2)(2n + 1)(2n)!$ and $(n + 1)! = (n + 1)\,n!$:
+    $$\frac{H(n + 1)}{H(n)} = \frac{(2n + 2)(2n + 1)}{(n + 1)^2} \times \frac{1}{4} = \frac{2(2n + 1)}{4(n + 1)} = \frac{2n + 1}{2n + 2}.$$
+
+    The top is 1 less than the bottom, so the ratio is less than 1. Every time two tosses are added, an exactly even split becomes less likely.
+
+    **(b)** There are three possibilities: more heads than tails, more tails than heads, or an even split. The coin is fair, so the first two are equally likely. Each has probability $\dfrac{1 - H(n)}{2}$.
+
+    "At least half heads" means more heads than tails, or an even split. So
+    $$L(n) = \frac{1 - H(n)}{2} + H(n) = \frac{1}{2} + \frac{H(n)}{2}.$$
+
+    By part (a), $H(n)$ gets smaller as $n$ increases, so $L(n)$ does too. But $H(n)$ is a probability that is never 0, so $L(n)$ is always more than $\dfrac{1}{2}$.

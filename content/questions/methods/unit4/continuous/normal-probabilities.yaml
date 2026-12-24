@@ -1720,3 +1720,225 @@
     **(b)** When $w$ is very close to 0, the curve is almost flat from $\mu$ to $\mu + 2w$. The two strips have almost the same area, so the ratio is close to 2.
 
     When $w$ is very large, both intervals hold almost all of the area. Both $A(w)$ and $A(2w)$ are close to 1, so the ratio is close to 1.
+
+# Rating: finds a standard score without a mean or a spread, then doubles it; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.twice-as-far-out
+  title: "Twice as Far From an Unknown Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { p: '0.3', b: '0.8', z: '0.8416', w: '1.6832', k: '0.0461640814345347', r: '0.0462' }
+    - { p: '0.2', b: '0.7', z: '0.5244', w: '1.0488', k: '0.147134852720614', r: '0.1471' }
+    - { p: '0.4', b: '0.9', z: '1.2816', w: '2.5631', k: '0.00518706140366997', r: '0.0052' }
+    - { p: '0.25', b: '0.75', z: '0.6745', w: '1.3490', k: '0.088671775326176', r: '0.0887' }
+  stem: |
+    $X$ is normally distributed with mean $\mu$. The mean and standard deviation aren't given. For a certain number $a > 0$, $P(\mu < X < \mu + a) = {{p}}$. Find $P(X > \mu + 2a)$.
+  parts:
+    - id: a
+      marks: 2
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Half of the area is below the mean, so the area to the left of $\mu + a$ is $0.5 + {{p}} = {{b}}$. The standard score with this area to its left is about ${{z}}$. So $a$ is about ${{z}}$ standard deviations.
+
+    Then $2a$ is about $2 \times {{z}} \approx {{w}}$ standard deviations, and
+    $$P(X > \mu + 2a) \approx P(Z > {{w}}) \approx {{r}}.$$
+
+    We never need $\mu$ or $\sigma$. (Doubling the distance doubles the standard score, but it doesn't double the area.)
+  verify: |
+    def answers(p, **rest):
+        z = sqrt(2)*erfinv(2*Rational(p))
+        return {"a": N((1 - erf(2*z/sqrt(2)))/2, 25)}
+
+# Rating: changes a statement about an area into one about a length, in both directions; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.areas-of-square-tiles
+  title: "From the Sides of Square Tiles to Their Areas"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1420 }
+  variants:
+    - { m: 10, s: '0.2', A: 104, r: '10.198', k: '0.161039374779378', kr: '0.1610', c: '10.3290', q: '106.687636246', qr: '106.69' }
+    - { m: 20, s: '0.3', A: 412, r: '20.298', k: '0.160449919011451', kr: '0.1604', c: '20.4935', q: '419.981742434', qr: '419.98' }
+    - { m: 15, s: '0.2', A: 230, r: '15.166', k: '0.20362168660266', kr: '0.2036', c: '15.3290', q: '234.977343500', qr: '234.98' }
+    - { m: 30, s: '0.4', A: 930, r: '30.496', k: '0.107533307752465', kr: '0.1075', c: '30.6579', q: '939.909373999', qr: '939.91' }
+  stem: |
+    A machine cuts square tiles. The side of a tile is normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the area of a tile is more than {{A}} cm².
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        5% of the tiles have an area of more than $k$ cm². Find $k$.
+      rating: 1450
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    Let the side be $X$ cm, so the area is $X^2$ cm². The *side* is normally distributed, not the area, so change each statement into one about the side.
+
+    **(a)** $X^2 > {{A}}$ means that $X > \sqrt{ {{A}} } \approx {{r}}$. (A side can't be negative.) So the probability is $P(X > \sqrt{ {{A}} }) \approx {{kr}}$.
+
+    **(b)** The longest 5% of the sides give the largest 5% of the areas. The side with 95% of the area under the curve to its left is about ${{c}}$ cm. Its square is
+    $$k \approx {{c}}^2 \approx {{qr}}.$$
+    (Use the full calculator value of the side.)
+  verify: |
+    def answers(m, s, A, **rest):
+        s = Rational(s)
+        z = (sqrt(Integer(A)) - m)/s
+        c = m + s*sqrt(2)*erfinv(Rational(9, 10))
+        return {"a": N((1 - erf(z/sqrt(2)))/2, 25), "b": N(c**2, 25)}
+
+# Rating: a quantile gives the greatest mean, then a moving mean reaches it; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.continuous.normal-probabilities.machine-that-creeps-up
+  title: "When Must the Machine Be Reset?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1480 }
+  variants:
+    - { m: 500, d: '0.4', s: 3, L: 510, M: '503.020956378', Mr: '503.02', t: '7.55', k: 7, n: 8 }
+    - { m: 250, d: '0.3', s: 2, L: 256, M: '251.347304252', Mr: '251.35', t: '4.49', k: 4, n: 5 }
+    - { m: 750, d: '0.5', s: 4, L: 762, M: '752.694608504', Mr: '752.69', t: '5.39', k: 5, n: 6 }
+    - { m: 330, d: '0.2', s: '1.5', L: 336, M: '332.510478189', Mr: '332.51', t: '12.55', k: 12, n: 13 }
+  stem: |
+    A machine fills bottles. The volume in a bottle is normally distributed with standard deviation ${{s}}$ mL. Just after the machine is reset, the mean is {{m}} mL. On each day after that, the mean is ${{d}}$ mL higher than on the day before. A bottle overflows if it gets more than {{L}} mL.
+
+    The machine may run only while at most 1% of the bottles overflow.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest mean, in milliliters, for which at most 1% of the bottles overflow.
+      rating: 1440
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        The mean is {{m}} mL on day 0, when the machine is reset. What is the last day on which it may run before it must be reset again?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** When exactly 1% of the bottles overflow, 99% of the area is to the left of {{L}}. The standard score of {{L}} is then about $2.3263$, so
+    $$\frac{ {{L}} - \mu}{ {{s}} } \approx 2.3263, \qquad \mu \approx {{L}} - 2.3263 \times {{s}} \approx {{Mr}}.$$
+
+    With a larger mean, more bottles overflow. So the greatest mean is about ${{Mr}}$ mL.
+
+    **(b)** On day $t$ the mean is ${{m}} + {{d}}t$. It must be at most ${{Mr}}$:
+    $${{m}} + {{d}}t \le {{Mr}}, \qquad t \le {{t}} \text{ (to 2 decimal places)}.$$
+
+    The day must be a whole number, so the last day is day {{k}}. On day {{n}} the mean is already too high.
+  verify: |
+    def answers(m, d, s, L, **rest):
+        d, s = Rational(str(d)), Rational(str(s))
+        over = lambda mu: N((1 - erf((L - mu)/(s*sqrt(2))))/2, 25)
+        M = N(L - s*sqrt(2)*erfinv(Rational(98, 100)), 25)
+        day = max(t for t in range(0, 100) if over(m + d*t) <= Rational(1, 100))
+        return {"a": M, "b": day}
+
+# Rating: compares two tails at two distances and explains the pattern; nearest anchor: solve XA = X + B (1480).
+- id: meth.continuous.normal-probabilities.small-shift-far-out
+  title: "A Small Rise in the Mean, a Large Rise in Extremes"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1490, reading: 1450 }
+  variants:
+    - { m: 28, g: 1, M: 29, s: 4, c: 32, C: 40, p: '0.1587', q: '0.2266', a: '1.42842639472', ar: '1.43', u: '0.00135', v: '0.00298', b: '2.20739875549', br: '2.21', z1: 1, z2: '0.75', Z1: 3, Z2: '2.75' }
+    - { m: 25, g: 2, M: 27, s: 5, c: 30, C: 40, p: '0.1587', q: '0.2743', a: '1.72861037346', ar: '1.73', u: '0.00135', v: '0.00466', b: '3.4529926813', br: '3.45', z1: 1, z2: '0.6', Z1: 3, Z2: '2.6' }
+    - { m: 30, g: '1.5', M: '31.5', s: 3, c: 33, C: 39, p: '0.1587', q: '0.3085', a: '1.94470420034', ar: '1.94', u: '0.00135', v: '0.00621', b: '4.60009954847', br: '4.60', z1: 1, z2: '0.5', Z1: 3, Z2: '2.5' }
+  stem: |
+    The highest temperatures on summer days in a town used to be normally distributed with mean {{m}} °C and standard deviation {{s}} °C. Now the mean is ${{g}}$ °C higher, and the standard deviation is the same.
+  parts:
+    - id: a
+      prompt: |
+        How many times as likely as before is a day above {{c}} °C?
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How many times as likely as before is a day above {{C}} °C?
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        {{who}} says, "The mean rose by the same amount for every kind of day, so all hot days became more likely by the same factor." Use your answers to explain why this is wrong.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: differ, description: "Says that the factors in (a) and (b) are different, and that the factor is larger for the more extreme temperature", points: 1, dimension: reasoning }
+          - { id: why, description: "Gives a reason, e.g. moving the curve adds only a small part to a large area near the mean, but far out the curve drops so quickly that the same move multiplies a tiny area by much more", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    Before, the temperature was $N({{m}}, {{s}}^2)$. Now it is $N({{M}}, {{s}}^2)$.
+
+    **(a)** The probability of a day above {{c}} °C was ${{p}}$ and is now ${{q}}$. Divide, with the full calculator values: $\dfrac{ {{q}} }{ {{p}} } \approx {{ar}}$.
+
+    **(b)** The probability of a day above {{C}} °C was ${{u}}$ and is now ${{v}}$. The ratio is about ${{br}}$.
+
+    **(c)** The two factors are different: about ${{ar}}$ above {{c}} °C, but about ${{br}}$ above {{C}} °C. So the more extreme days became more likely by a larger factor.
+
+    In both cases the curve moved by the same distance, which lowers the standard score by the same amount (from {{z1}} to ${{z2}}$, and from {{Z1}} to ${{Z2}}$). But far from the mean the area is tiny and the curve drops very quickly. There, the same move multiplies the area by much more.
+  verify: |
+    def answers(m, g, s, c, C, **rest):
+        g = Rational(str(g))
+        up = lambda x, mu: N((1 - erf((x - mu)/(s*sqrt(2))))/2, 40)
+        return {"a": N(up(c, m + g)/up(c, m), 25), "b": N(up(C, m + g)/up(C, m), 25)}
+
+# Rating: one idea, comparing two areas strip by strip after sliding one onto the other; nearest anchor: Specialist questions near 1660.
+- id: meth.continuous.normal-probabilities.how-fast-the-area-runs-out
+  title: "How Fast Does the Area Run Out?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    The density function of the standard normal distribution $Z$ is
+    $$\phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Show that $\phi(z + 1) = e^{-z - \frac{1}{2}} \times \phi(z)$.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands (z + 1)² in the index", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits the power into a product and recognizes φ(z)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $c$ be any real number. Prove that
+        $$P(Z > c + 1) < e^{-c - \frac{1}{2}} \times P(Z > c).$$
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: slide, description: "Writes P(Z > c + 1) as the area under y = φ(z + 1) to the right of z = c (sliding the curve 1 to the left)", points: 1, dimension: proof }
+          - { id: factor, description: "Uses part (a), and says that the factor is less than its value at z = c for every z > c", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the two curves at every z > c, and so the two areas, to reach the result", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Deduce that of all the values of $Z$ above 2, less than 10% are above 3. Don't use the normal functions of a calculator.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: deduce, description: "Uses part (b) with c = 2 to get a fraction less than e^(−2.5) ≈ 0.082, which is less than 0.1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Expand the square: $-\dfrac{(z + 1)^2}{2} = -\dfrac{z^2}{2} - z - \dfrac{1}{2}$. So
+    $$\phi(z + 1) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}} \times e^{-z - \frac{1}{2}} = e^{-z - \frac{1}{2}} \times \phi(z).$$
+
+    **(b)** $P(Z > c + 1)$ is the area under $y = \phi(z)$ to the right of $z = c + 1$. Slide the curve 1 to the left. It becomes $y = \phi(z + 1)$, and the same area is now to the right of $z = c$.
+
+    By part (a), the height of the new curve is $e^{-z - \frac{1}{2}} \times \phi(z)$. When $z > c$, $e^{-z - \frac{1}{2}} < e^{-c - \frac{1}{2}}$, because $e$ to a smaller power is smaller. So for every $z > c$,
+    $$\phi(z + 1) < e^{-c - \frac{1}{2}} \times \phi(z).$$
+
+    The right side is $\phi(z)$ times a constant, so the area under it to the right of $c$ is $e^{-c - \frac{1}{2}} \times P(Z > c)$. The new curve is below it everywhere to the right of $c$, so its area is less:
+    $$P(Z > c + 1) < e^{-c - \frac{1}{2}} \times P(Z > c).$$
+
+    **(c)** The proportion of the values above 2 that are also above 3 is $\dfrac{P(Z > 3)}{P(Z > 2)}$. By part (b) with $c = 2$, this is less than $e^{-2.5} \approx 0.082$, which is less than 10%.
