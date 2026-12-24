@@ -1038,3 +1038,228 @@
                     out.append((p, q))
         assert len(set(out)) == 1
         return {"a": out[0][0], "b": out[0][1]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns the definition of a function around, for pairs and for a parabola; nearest anchor: a three-set count (1420).
+- id: meth.functions.functions.reversed-pairs
+  title: "Turning Every Pair Around"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { P: '(1, 7), (2, 3), (5, k), (6, 4)', R: '(7, 1), (3, 2), (k, 5), (4, 6)', u: 3, v: 4, w: 7, e: 'x^2 - 6x + 2', b: -6, c: 2, m: 3, T: '(x - 3)^2 - 7' }
+    - { P: '(0, 5), (3, 9), (4, k), (8, 2)', R: '(5, 0), (9, 3), (k, 4), (2, 8)', u: 2, v: 5, w: 9, e: 'x^2 - 10x + 1', b: -10, c: 1, m: 5, T: '(x - 5)^2 - 24' }
+    - { P: '(-1, 6), (2, 1), (3, k), (7, 8)', R: '(6, -1), (1, 2), (k, 3), (8, 7)', u: 1, v: 6, w: 8, e: 'x^2 + 4x + 3', b: 4, c: 3, m: -2, T: '(x + 2)^2 - 1' }
+  stem: |
+    A function is a set of ordered pairs $(x, y)$. Swapping the two numbers in every pair gives a new relation, the set of pairs $(y, x)$. It may or may not be a function.
+  parts:
+    - id: a
+      prompt: |
+        The function is $\{ {{P}} \}$. For which values of $k$ is the new relation **not** a function?
+      rating: 1390
+      answer: { type: set, key: ['{{u}}', '{{v}}', '{{w}}'] }
+    - id: b
+      prompt: |
+        The function is $f(x) = {{e}}$ with domain $x \ge m$. Find the least value of $m$ for which the new relation is a function.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The new relation is $\{ {{R}} \}$. It isn't a function if one input has two different outputs. All the second numbers are different, so this happens when $k$ is the same as one of the other first numbers: $k = {{u}}$, ${{v}}$ or ${{w}}$.
+
+    **(b)** The new relation is a function when no two different values of $x$ give the same $y$. In turning point form, $f(x) = {{T}}$, so the axis of symmetry is $x = {{m}}$.
+
+    If the domain starts to the left of $x = {{m}}$, some heights are reached twice, once on each side of the axis. If it starts at $x = {{m}}$ or later, the graph only rises, so each height is reached once. The least value is $m = {{m}}$.
+  verify: |
+    def answers(P, b, c, **rest):
+        import re
+        pairs = [(int(p), q.strip()) for p, q in re.findall(r"\(([^,]+),([^)]+)\)", P)]
+        bad = []
+        for k in range(-50, 51):
+            rev = {}
+            for p, q in pairs:
+                rev.setdefault(k if q == "k" else int(q), set()).add(p)
+            if any(len(s) > 1 for s in rev.values()):
+                bad.append(k)
+        f = lambda v: v**2 + b*v + c
+        once = []
+        for j in range(-40, 41):
+            pts = [Rational(j + i, 4) for i in range(200)]
+            if len({f(v) for v in pts}) == len(pts):
+                once.append(Rational(j, 4))
+        return {"a": bad, "b": min(once)}
+
+# Rating: reads a graph with steps, minding which ends are included; nearest anchor: a three-set count (1420).
+- id: meth.functions.functions.parking-by-the-hour
+  title: "A Parking Fee That Goes Up in Steps"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390, reading: 1400 }
+  variants:
+    - { F: 3, r: 4, t: '2.25', n: 3, A: 15, r1: 7, r2: 11, r3: 15, r4: 19, C: 23, N: 5, M: 4, K: '(4, 5]' }
+    - { F: 2, r: 5, t: '3.5', n: 4, A: 22, r1: 7, r2: 12, r3: 17, r4: 22, C: 32, N: 6, M: 5, K: '(5, 6]' }
+    - { F: 5, r: 3, t: '1.75', n: 2, A: 11, r1: 8, r2: 11, r3: 14, r4: 17, C: 26, N: 7, M: 6, K: '(6, 7]' }
+  stem: |
+    A car park charges \${{F}} to enter, plus \${{r}} for each hour. Part of an hour is charged as a whole hour. Let $C(t)$ be the cost in dollars of parking for $t$ hours, where $t > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find $C({{t}})$.
+      rating: 1290
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the range of $C$ if the domain is $0 < t \le 4$.
+      rating: 1390
+      answer: { type: set, key: ['{{r1}}', '{{r2}}', '{{r3}}', '{{r4}}'] }
+    - id: c
+      prompt: |
+        For which values of $t$ is $C(t) = {{C}}$?
+      rating: 1410
+      answer: { type: interval, variable: t, key: '{{K}}' }
+  solution: |
+    **(a)** {{t}} hours is charged as {{n}} hours. The cost is ${{F}} + {{n}} \times {{r}} = {{A}}$.
+
+    **(b)** Up to 4 hours, the number of hours charged is 1, 2, 3 or 4. So the only possible costs are {{r1}}, {{r2}}, {{r3}} and {{r4}}. The range is $\{ {{r1}}, {{r2}}, {{r3}}, {{r4}} \}$, not an interval. The graph is made of separate horizontal steps.
+
+    **(c)** ${{F}} + {{r}}n = {{C}}$ gives $n = {{N}}$ hours charged. This happens for any time that is more than {{M}} hours, up to and including {{N}} hours. Exactly {{M}} hours is charged as {{M}}, so that end isn't included: ${{M}} < t \le {{N}}$.
+  verify: |
+    def answers(F, r, t, C, **rest):
+        f = lambda s: F + r*ceiling(s)
+        ts = [Rational(j, 20) for j in range(1, 201)]
+        hit = [s for s in ts if f(s) == C]
+        lo = hit[0] - Rational(1, 20)
+        assert f(lo) != C and f(hit[-1] + Rational(1, 1000)) != C and f(lo + Rational(1, 1000)) == C
+        return {"a": f(Rational(t)), "b": sorted({f(s) for s in ts if s <= 4}), "c": Interval(lo, hit[-1], True, False)}
+
+# Rating: makes the new input fit the old domain, which gives two intervals; nearest anchor: a projection used for a distance (1500).
+- id: meth.functions.functions.input-must-fit
+  title: "The Input Has to Fit the Domain"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510 }
+  variants:
+    - { l: 1, h: 9, a: 5, b: 2, e: '5 - 2x', i: '-4 \le -2x \le 4', u: -2, v: 2, K: '[-2, 2]', p: 1, q: 3, J: '[-3, -1] \cup [1, 3]' }
+    - { l: 4, h: 25, a: 10, b: 3, e: '10 - 3x', i: '-6 \le -3x \le 15', u: -5, v: 2, K: '[-5, 2]', p: 2, q: 5, J: '[-5, -2] \cup [2, 5]' }
+    - { l: 1, h: 16, a: 6, b: 5, e: '6 - 5x', i: '-5 \le -5x \le 10', u: -2, v: 1, K: '[-2, 1]', p: 1, q: 4, J: '[-4, -1] \cup [1, 4]' }
+  stem: |
+    A function $f$ has the domain ${{l}} \le x \le {{h}}$. You aren't told its rule. Find the largest possible domain of each new function.
+  parts:
+    - id: a
+      prompt: |
+        $g(x) = f({{e}})$
+      marks: 2
+      rating: 1440
+      answer: { type: interval, variable: x, key: '{{K}}' }
+    - id: b
+      prompt: |
+        $h(x) = f(x^2)$
+      marks: 2
+      rating: 1510
+      answer: { type: interval, variable: x, key: '{{J}}' }
+  solution: |
+    Whatever is in the brackets is the input of $f$. So it must be between {{l}} and {{h}}.
+
+    **(a)** We need ${{l}} \le {{e}} \le {{h}}$. Subtract {{a}} from each part: ${{i}}$. Now divide by $-{{b}}$. This turns the inequality signs around, so ${{u}} \le x \le {{v}}$.
+
+    **(b)** We need ${{l}} \le x^2 \le {{h}}$. For positive $x$, this gives ${{p}} \le x \le {{q}}$. A negative number has the same square as the matching positive one, so $-{{q}} \le x \le -{{p}}$ works too. Numbers between $-{{p}}$ and ${{p}}$ don't work, because their squares are less than {{l}}.
+
+    The domain is $-{{q}} \le x \le -{{p}}$ or ${{p}} \le x \le {{q}}$.
+  verify: |
+    def answers(l, h, a, b, **rest):
+        x = symbols("x", real=True)
+        inside = lambda e: solveset(e >= l, x, Reals).intersect(solveset(e <= h, x, Reals))
+        return {"a": inside(a - b*x), "b": inside(x**2)}
+
+# Rating: rewrites the output in terms of the unusual input; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.functions.rule-from-a-strange-input
+  title: "A Rule Hidden in a Strange Input"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  stem: |
+    The domain of $f$ is all the numbers that are at least 2. For every $x > 0$,
+    $$f\left(x + \frac{1}{x}\right) = x^2 + \frac{1}{x^2}.$$
+    (For $x > 0$, $x + \dfrac{1}{x}$ takes every value that is at least 2, and no others.)
+  parts:
+    - id: a
+      prompt: |
+        Find $f(t)$ in terms of $t$, for $t \ge 2$.
+      marks: 3
+      rating: 1580
+      answer: { type: expression, key: 't^2 - 2', vars: { t: { domain: [2, 9] } } }
+    - id: b
+      prompt: |
+        Solve $f(t) = 3t + 8$.
+      marks: 2
+      rating: 1500
+      answer: { type: set, key: ['5'] }
+  solution: |
+    **(a)** Let $t = x + \dfrac{1}{x}$. We want the output in terms of $t$. Squaring $t$ makes the right terms appear:
+    $$t^2 = \left(x + \frac{1}{x}\right)^2 = x^2 + 2 \times x \times \frac{1}{x} + \frac{1}{x^2} = x^2 + 2 + \frac{1}{x^2}.$$
+
+    So $x^2 + \dfrac{1}{x^2} = t^2 - 2$, and $f(t) = t^2 - 2$. Every $t \ge 2$ is equal to $x + \dfrac{1}{x}$ for some $x > 0$, so this gives $f(t)$ on the whole domain.
+
+    **(b)** $t^2 - 2 = 3t + 8$ gives $t^2 - 3t - 10 = 0$, so $(t - 5)(t + 2) = 0$. The number $-2$ isn't in the domain. So the only solution is $t = 5$.
+  verify: |
+    def answers():
+        x, t = symbols("x t", positive=True)
+        # The output differs from the square of the input by a constant, for every x.
+        c = simplify((x + 1/x)**2 - (x**2 + 1/x**2))
+        assert c.is_number
+        f = t**2 - c
+        T = symbols("T", real=True)
+        return {"a": f, "b": [r for r in solve(f.subs(t, T) - 3*T - 8, T) if r >= 2]}
+
+# Rating: uses the rule at x and at −x to get two equations; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.functions.split-into-two-symmetries
+  title: "Splitting a Function Into Two Symmetrical Parts"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    All the functions in this question are defined for every real number. A function $g$ is **even** if $g(-x) = g(x)$ for every $x$. A function $h$ is **odd** if $h(-x) = -h(x)$ for every $x$. For example, $x^2$ is even and $x^3$ is odd.
+  parts:
+    - id: a
+      prompt: |
+        Write $(x + 1)^3$ as the sum of an even function and an odd function.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: split, description: "Expands and separates the terms into 3x² + 1 (even) and x³ + 3x (odd)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $f$ be any function. Prove that there is exactly one way to write $f(x) = g(x) + h(x)$ for every $x$, where $g$ is even and $h$ is odd.
+      marks: 5
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: replace, description: "Replaces x by −x to get a second equation, f(−x) = g(x) − h(x)", points: 1, dimension: proof }
+          - { id: solve, description: "Solves the two equations to find g(x) and h(x) in terms of f(x) and f(−x)", points: 1, dimension: reasoning }
+          - { id: one, description: "Explains that this leaves only one possible choice for g and h", points: 1, dimension: proof }
+          - { id: symmetry, description: "Checks that the g found is even and the h found is odd", points: 1, dimension: reasoning }
+          - { id: sum, description: "Checks that they add to f(x), so there really is a way", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand: $(x + 1)^3 = x^3 + 3x^2 + 3x + 1$. Put the even powers together and the odd powers together:
+    $$(x + 1)^3 = (3x^2 + 1) + (x^3 + 3x).$$
+    The first bracket doesn't change when $x$ becomes $-x$, so it is even. The second changes sign, so it is odd.
+
+    **(b)** **At most one way.** Suppose that $f(x) = g(x) + h(x)$ for every $x$, with $g$ even and $h$ odd. This is true for $-x$ as well:
+    $$f(-x) = g(-x) + h(-x) = g(x) - h(x).$$
+
+    Add the two equations, and then subtract them:
+    $$g(x) = \frac{f(x) + f(-x)}{2}, \qquad h(x) = \frac{f(x) - f(-x)}{2}.$$
+    So $f$ decides what $g$ and $h$ must be. There can't be a second way.
+
+    **This way works.** Take $g$ and $h$ to be the functions above. Replace $x$ by $-x$ in each:
+    $$g(-x) = \frac{f(-x) + f(x)}{2} = g(x), \qquad h(-x) = \frac{f(-x) - f(x)}{2} = -h(x).$$
+    So $g$ is even and $h$ is odd. Their sum is
+    $$g(x) + h(x) = \frac{f(x) + f(-x) + f(x) - f(-x)}{2} = f(x).$$
+
+    So there is exactly one way.

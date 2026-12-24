@@ -536,3 +536,225 @@
         # x1 fixes the rest: x, 60 - x, x, 60 - x, x. Finer patterns obey the same limit for each half hour (0 to 60).
         best = max(sum([x, 60 - x, x, 60 - x, x]) for x in range(0, 61))
         return {"a": best, "b": Rational(best)/Rational(5, 2)}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: averages a speed over a distance, where the two halves take different times; nearest anchor: a three-set count (1420).
+- id: meth.differentiation.rates-of-change.average-speed-camera
+  title: "Two Cameras and an Average Speed"
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Average rate of change"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1400 }
+  words: { who: person }
+  variants:
+    - { L: 60, V: 75, d: 9, T: 9, h: '4.5', s: '3.6', r: '5.4', w: 50 }
+    - { L: 80, V: 120, d: 12, T: 9, h: '6', s: '3', r: '6', w: 60 }
+    - { L: 40, V: 60, d: 8, T: 12, h: '4', s: '4', r: '8', w: 30 }
+    - { L: 60, V: 90, d: 12, T: 12, h: '6', s: '4', r: '8', w: 45 }
+  stem: |
+    Two cameras are {{d}} km apart on a road. They record when each car passes. A driver is fined if the average speed between the cameras is more than {{L}} km/h.
+  parts:
+    - id: a
+      prompt: |
+        What is the shortest time a car can take between the cameras without a fine, in minutes?
+      rating: 1290
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        {{who}} drives the first half of the *distance* at an average of {{V}} km/h. What is the highest average speed for the second half of the distance that avoids a fine, in km/h?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** At exactly {{L}} km/h, the time is ${{d}} \div {{L}}$ hours. In minutes this is $\dfrac{ {{d}} }{ {{L}} } \times 60 = {{T}}$.
+
+    **(b)** Each half is {{h}} km. The first half takes $\dfrac{ {{h}} }{ {{V}} } \times 60 = {{s}}$ minutes.
+
+    The whole trip must take at least {{T}} minutes, so the second half must take at least ${{T}} - {{s}} = {{r}}$ minutes. The highest average speed is
+    $$\frac{ {{h}} }{ {{r}} } \times 60 = {{w}} \text{ km/h}.$$
+
+    It isn't as far below {{L}} as {{V}} is above it. The driver spends less time on the fast half, so the average of the two speeds isn't the average speed for the trip.
+  verify: |
+    def answers(L, V, d, **rest):
+        w = symbols("w", positive=True)
+        half = Rational(d, 2)
+        return {"a": Rational(d, L)*60, "b": solve(d/(half/V + half/w) - L, w)[0]}
+
+# Rating: two increments give the change in the radius, then the radius; nearest anchor: the angle between vectors from |a − b| (1450), but shorter.
+- id: meth.differentiation.rates-of-change.disc-from-its-increments
+  title: "The Radius of a Disc From Two Changes"
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Increments δx and δy"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  variants:
+    - { d: 3, r: 6, C: 6, A: 45, dd: 9, t: 6 }
+    - { d: 2, r: 7, C: 4, A: 32, dd: 4, t: 4 }
+    - { d: 4, r: 5, C: 8, A: 56, dd: 16, t: 8 }
+    - { d: 5, r: 4, C: 10, A: 65, dd: 25, t: 10 }
+  stem: |
+    A metal disc is replaced by a larger one. The radius goes from $r$ cm to $r + \delta r$ cm. The circumference increases by ${{C}}\pi$ cm and the area increases by ${{A}}\pi$ cm².
+  parts:
+    - id: a
+      prompt: $\delta r =$
+      rating: 1330
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: $r =$
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** The increase in the circumference $C = 2\pi r$ is
+    $$\delta C = 2\pi(r + \delta r) - 2\pi r = 2\pi\,\delta r.$$
+    It doesn't depend on $r$. So $2\pi\,\delta r = {{C}}\pi$ and $\delta r = {{d}}$.
+
+    **(b)** The increase in the area is
+    $$\delta A = \pi(r + {{d}})^2 - \pi r^2 = \pi({{t}}r + {{dd}}).$$
+
+    So ${{t}}r + {{dd}} = {{A}}$, which gives $r = {{r}}$.
+  verify: |
+    def answers(C, A, **rest):
+        r, d = symbols("r d", positive=True)
+        s = solve([2*pi*(r + d) - 2*pi*r - C*pi, pi*(r + d)**2 - pi*r**2 - A*pi], [r, d], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][d], "b": s[0][r]}
+
+# Rating: slides a one-hour window over stretches of different speed; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.rates-of-change.best-hour-of-the-ride
+  title: "The Fastest Hour of a Bike Ride"
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Rates from tables and graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  words: { who: person }
+  variants:
+    - { a: 12, b: 24, c: 42, d: 50, v1: 12, v2: 24, v3: 18, v4: 8, f: 12, n: 'after', m: 18, h: 9, k: 21, s: '1', e: '2' }
+    - { a: 16, b: 31, c: 43, d: 63, v1: 16, v2: 30, v3: 12, v4: 20, f: 15, n: 'before', m: 16, h: 8, k: 23, s: '0.5', e: '1.5' }
+    - { a: 15, b: 29, c: 49, d: 59, v1: 15, v2: 28, v3: 20, v4: 10, f: 14, n: 'after', m: 20, h: 10, k: 24, s: '1', e: '2' }
+    - { a: 18, b: 34, c: 48, d: 60, v1: 18, v2: 32, v3: 14, v4: 12, f: 16, n: 'before', m: 18, h: 9, k: 25, s: '0.5', e: '1.5' }
+  stem: |
+    The table shows how far {{who}} has ridden $t$ hours after setting out. Between one time in the table and the next, the speed is constant.
+
+    | $t$ (h) | 0 | 1 | 1.5 | 2.5 | 3.5 |
+    |---|---|---|---|---|---|
+    | Distance (km) | 0 | {{a}} | {{b}} | {{c}} | {{d}} |
+
+    Look at every period of exactly 1 hour during the ride, not only those that start at a time in the table.
+  parts:
+    - id: a
+      prompt: Find the greatest average speed over such a period, in km/h.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: At what value of $t$ does this period start?
+      rating: 1440
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Find the speed on each stretch. Divide by the time, because the stretches aren't equally long.
+
+    | Stretch | 0 to 1 | 1 to 1.5 | 1.5 to 2.5 | 2.5 to 3.5 |
+    |---|---|---|---|---|
+    | Speed (km/h) | {{v1}} | {{v2}} | {{v3}} | {{v4}} |
+
+    The fastest stretch, at {{v2}} km/h, lasts only half an hour. The best hour contains all of it, together with the other half hour from the stretches next to it. The faster of those is the one just {{n}}, at {{m}} km/h.
+
+    So the best hour goes from $t = {{s}}$ to $t = {{e}}$. The distance is ${{f}} + {{h}} = {{k}}$ km, so the average speed is {{k}} km/h. This is more than the speed on any stretch that lasts a full hour.
+
+    **(a)** {{k}} km/h
+
+    **(b)** $t = {{s}}$
+  verify: |
+    def answers(a, b, c, d, **rest):
+        pts = [(0, 0), (1, a), (Rational(3, 2), b), (Rational(5, 2), c), (Rational(7, 2), d)]
+        def s(t):
+            for (p, u), (q, v) in zip(pts, pts[1:]):
+                if p <= t <= q:
+                    return u + (v - u)*(t - p)/(q - p)
+        starts = [Rational(n, 40) for n in range(0, 101)]
+        best = max(s(t + 1) - s(t) for t in starts)
+        at = [t for t in starts if s(t + 1) - s(t) == best]
+        assert len(at) == 1
+        return {"a": best, "b": at[0]}
+
+# Rating: writes a whole family of chords in one form and sees what stays fixed; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.rates-of-change.chords-through-one-point
+  title: "Chords That All Pass Through One Point"
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Gradient of a chord"
+  rating: 1590
+  responseSkills: { proof: 1580, reasoning: 1580 }
+  stem: |
+    $A$ and $B$ are two different points on the parabola $y = x^2$, with $x$-coordinates $a$ and $b$.
+  parts:
+    - id: a
+      prompt: |
+        Show that the gradient of the chord $AB$ is $a + b$.
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: gradient, description: "Writes the gradient as a difference quotient and simplifies it to a + b (e.g. by factorizing b² − a²)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Many chords are drawn, all with $ab = -4$. Prove that they all pass through the same point, and find it.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: equation, description: "Finds the equation of the chord in terms of a and b (e.g. y = (a + b)x − ab)", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses ab = −4 in it", points: 1, dimension: reasoning }
+          - { id: point, description: "Identifies the point (0, 4) and makes clear that it is on the chord whatever a and b are", points: 1, dimension: proof }
+  solution: |
+    **(a)** The points are $(a, a^2)$ and $(b, b^2)$, so the gradient is
+    $$\frac{b^2 - a^2}{b - a} = \frac{(b - a)(b + a)}{b - a} = a + b.$$
+    We can cancel because $a \ne b$.
+
+    **(b)** The chord passes through $(a, a^2)$ with gradient $a + b$:
+    $$y = (a + b)(x - a) + a^2 = (a + b)x - a^2 - ab + a^2 = (a + b)x - ab.$$
+
+    If $ab = -4$, the chord is $y = (a + b)x + 4$. The gradient changes from chord to chord, but the $y$-intercept is always 4. So every chord passes through $(0, 4)$.
+
+# Rating: cuts an interval into many pieces, after one cut is done in part (a); nearest anchor: Specialist proofs near 1650.
+- id: meth.differentiation.rates-of-change.rate-smaller-than-the-gap
+  title: "Rates That Shrink With the Interval"
+  skills: { primary: meth.differentiation.rates-of-change }
+  subsection: "Average rate of change"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    A function $f$ is defined for every real number. For every two numbers $a < b$, the average rate of change of $f$ from $x = a$ to $x = b$ is between $-(b - a)$ and $b - a$. (It can equal either of these.)
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(1) - f(0)$ is between $-1$ and $1$. Then use the point $x = \dfrac{1}{2}$ to prove that it is between $-\dfrac{1}{2}$ and $\dfrac{1}{2}$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: whole, description: "Uses the interval from 0 to 1 to bound f(1) − f(0) by −1 and 1", points: 1, dimension: reasoning }
+          - { id: halves, description: "Bounds the change over each half by −1/4 and 1/4 (rate times width) and adds the two changes", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $f(1) = f(0)$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the interval from 0 to 1 into n equal parts, or halves it again and again", points: 1, dimension: proof }
+          - { id: bound, description: "Shows that f(1) − f(0) is between −1/n and 1/n (or a similar bound that shrinks towards 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains that this is true for every n, so the difference can't be any number except 0", points: 1, dimension: proof }
+  solution: |
+    The change in $f$ over an interval is the average rate times the width $b - a$. The rate is between $-(b - a)$ and $b - a$, so
+    $$f(b) - f(a) \text{ is between } -(b - a)^2 \text{ and } (b - a)^2.$$
+
+    **(a)** With $a = 0$ and $b = 1$, $f(1) - f(0)$ is between $-1$ and $1$.
+
+    Now cut the interval at $\dfrac{1}{2}$. Each half has width $\dfrac{1}{2}$, so the change over it is between $-\dfrac{1}{4}$ and $\dfrac{1}{4}$. The total change is the sum of the two:
+    $$f(1) - f(0) = \left(f(1) - f\left(\tfrac{1}{2}\right)\right) + \left(f\left(\tfrac{1}{2}\right) - f(0)\right).$$
+    So it is between $-\dfrac{1}{2}$ and $\dfrac{1}{2}$.
+
+    **(b)** Cutting the interval once made the limits half as large. Cut it into $n$ equal parts instead, where $n$ is any positive integer. Each part has width $\dfrac{1}{n}$, so the change over it is between $-\dfrac{1}{n^2}$ and $\dfrac{1}{n^2}$. There are $n$ parts, and their changes add up to $f(1) - f(0)$. So $f(1) - f(0)$ is between
+    $$-n \times \frac{1}{n^2} = -\frac{1}{n} \qquad \text{and} \qquad n \times \frac{1}{n^2} = \frac{1}{n}.$$
+
+    This is true for every positive integer $n$. If $f(1) - f(0)$ were a number $d$ other than 0, we could choose $n$ so large that $\dfrac{1}{n}$ is less than the size of $d$, which contradicts this. So $f(1) - f(0) = 0$, and $f(1) = f(0)$.

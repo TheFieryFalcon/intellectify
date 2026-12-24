@@ -992,3 +992,221 @@
         assert r**3 + 3 * p * r - 2 * h == 0
         ab = nsimplify(N(cbrt(sqrt(m) + h) * cbrt(sqrt(m) - h), 40), rational=True, tolerance=Rational(1, 10**20))
         return {"a": ab, "b": r}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: factorizes and reads the sign from the graph, with squared factors in some versions; nearest anchor: a three-set count (1420).
+- id: meth.functions.polynomials.when-a-cubic-is-positive
+  title: "Where Is the Cubic Above the Axis?"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { f: 'x^3 - x^2 - 6x', a: 1, b: -1, c: -6, d: 0, F: 'x(x - 3)(x + 2)', z: 'crosses the $x$-axis at $-2$, $0$ and $3$', w: 'The leading coefficient is positive, so the graph comes from below on the left. It is above the axis between $-2$ and $0$, below it between $0$ and $3$, and above it after $3$.', K: '(-2, 0) \cup (3, \infty)', s: '-2 < x < 0 \quad \text{or} \quad x > 3' }
+    - { f: 'x^3 - 3x^2 + 4', a: 1, b: -3, c: 0, d: 4, F: '(x + 1)(x - 2)^2', z: 'crosses the $x$-axis at $-1$ and touches it at $2$', w: 'The leading coefficient is positive, so the graph comes from below on the left. After $-1$ it is above the axis, except at $x = 2$, where it touches the axis and turns back.', K: '(-1, 2) \cup (2, \infty)', s: '-1 < x < 2 \quad \text{or} \quad x > 2' }
+    - { f: '4x - x^3', a: -1, b: 0, c: 4, d: 0, F: '-x(x - 2)(x + 2)', z: 'crosses the $x$-axis at $-2$, $0$ and $2$', w: 'The leading coefficient is negative, so the graph comes from above on the left. It is above the axis before $-2$, below it between $-2$ and $0$, above it between $0$ and $2$, and below it after $2$.', K: '(-\infty, -2) \cup (0, 2)', s: 'x < -2 \quad \text{or} \quad 0 < x < 2' }
+    - { f: 'x^3 - 5x^2', a: 1, b: -5, c: 0, d: 0, F: 'x^2(x - 5)', z: 'touches the $x$-axis at $0$ and crosses it at $5$', w: 'The leading coefficient is positive, so the graph comes from below on the left. At $x = 0$ it touches the axis and goes back down. It is above the axis only after $5$.', K: '(5, \infty)', s: 'x > 5' }
+  stem: |
+    Find all the real values of $x$ for which ${{f}} > 0$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: interval, variable: x, key: '{{K}}' }
+  solution: |
+    Factorize: ${{f}} = {{F}}$. So the graph of $y = {{f}}$ {{z}}.
+
+    {{w}}
+
+    So the answer is ${{s}}$.
+
+    Dividing the inequality by $x$ or by a bracket isn't safe, because it may be negative or 0.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        x = symbols("x", real=True)
+        return {"a": solveset(a*x**3 + b*x**2 + c*x + d > 0, x, Reals)}
+
+# Rating: compares coefficients in P(x + 1) − P(x) for an unknown cubic; nearest anchor: a projection used for a distance (1500).
+- id: meth.functions.polynomials.cubic-from-its-steps
+  title: "A Cubic From the Size of Its Steps"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { s2: 3, s1: 7, s0: 5, r: 4, D: '3x^2 + 7x + 5', p: 2, q: 2, e1: '3 + 2p = 7', e0: '1 + p + q = 5', P: 'x^3 + 2x^2 + 2x + 4' }
+    - { s2: 3, s1: 1, s0: 3, r: 1, D: '3x^2 + x + 3', p: -1, q: 3, e1: '3 + 2p = 1', e0: '1 + p + q = 3', P: 'x^3 - x^2 + 3x + 1' }
+    - { s2: 3, s1: 9, s0: 2, r: 7, D: '3x^2 + 9x + 2', p: 3, q: -2, e1: '3 + 2p = 9', e0: '1 + p + q = 2', P: 'x^3 + 3x^2 - 2x + 7' }
+  stem: |
+    $P(x)$ is a cubic polynomial with $P(0) = {{r}}$. For every real number $x$,
+    $$P(x + 1) - P(x) = {{D}}.$$
+    Find $P(x)$.
+  parts:
+    - id: a
+      prompt: $P(x) =$
+      marks: 4
+      answer: { type: expression, key: '{{P}}', vars: { x: {} } }
+  solution: |
+    Let $P(x) = ax^3 + px^2 + qx + {{r}}$. The constant term is $P(0) = {{r}}$. Expand each part of $P(x + 1) - P(x)$:
+    $$\begin{aligned} a(x + 1)^3 - ax^3 &= 3ax^2 + 3ax + a \\ p(x + 1)^2 - px^2 &= 2px + p \\ q(x + 1) - qx &= q. \end{aligned}$$
+
+    These add to $3ax^2 + (3a + 2p)x + (a + p + q)$. This equals ${{D}}$ for every $x$, so compare the coefficients.
+
+    - $x^2$: $3a = 3$, so $a = 1$.
+    - $x$: ${{e1}}$, so $p = {{p}}$.
+    - Constant: ${{e0}}$, so $q = {{q}}$.
+
+    So $P(x) = {{P}}$.
+  verify: |
+    def answers(s2, s1, s0, r, **rest):
+        # Build the values from the steps, then fit the cubic through four of them and check others.
+        x = symbols("x")
+        vals = [Integer(r)]
+        for n in range(8):
+            vals.append(vals[-1] + s2*n**2 + s1*n + s0)
+        P = interpolate([(n, vals[n]) for n in range(4)], x)
+        assert all(P.subs(x, n) == vals[n] for n in range(9))
+        return {"a": expand(P)}
+
+# Rating: spots a factor that doesn't depend on k, then excludes a repeat; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.polynomials.root-that-never-moves
+  title: "One Solution That Never Moves"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600 }
+  variants:
+    - { e: 'x^3 - (k + 1)x + k', G: 'x^3 - x', M: '1 - x', r: 1, B: '(x - 1)', q: 'x^2 + x - k', p: 1, dd: '1 + 4k', l: '-\frac{1}{4}', s: '1 + 1 - k = 0', n: 2, K: '(-\frac{1}{4}, 2) \cup (2, \infty)' }
+    - { e: 'x^3 - (k + 4)x + 2k', G: 'x^3 - 4x', M: '2 - x', r: 2, B: '(x - 2)', q: 'x^2 + 2x - k', p: 2, dd: '4 + 4k', l: '-1', s: '4 + 4 - k = 0', n: 8, K: '(-1, 8) \cup (8, \infty)' }
+    - { e: 'x^3 + 2x^2 - (k + 3)x + k', G: 'x^3 + 2x^2 - 3x', M: '1 - x', r: 1, B: '(x - 1)', q: 'x^2 + 3x - k', p: 3, dd: '9 + 4k', l: '-\frac{9}{4}', s: '1 + 3 - k = 0', n: 4, K: '(-\frac{9}{4}, 4) \cup (4, \infty)' }
+    - { e: 'x^3 + 2x^2 + (1 - k)x - k', G: 'x^3 + 2x^2 + x', M: '-x - 1', r: -1, B: '(x + 1)', q: 'x^2 + x - k', p: 1, dd: '1 + 4k', l: '-\frac{1}{4}', s: '1 - 1 - k = 0', n: 0, K: '(-\frac{1}{4}, 0) \cup (0, \infty)' }
+  stem: |
+    In the equation ${{e}} = 0$, $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        One value of $x$ is a solution whatever $k$ is. Find it.
+      rating: 1480
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Find all the values of $k$ for which the equation has three different real solutions.
+      marks: 4
+      rating: 1600
+      answer: { type: interval, variable: k, key: '{{K}}' }
+  solution: |
+    **(a)** Collect the terms with $k$: the left side is $({{G}}) + k({{M}})$. For the value of $k$ to make no difference, ${{M}}$ must be 0, so $x = {{r}}$. This also makes ${{G}}$ equal to 0. So $x = {{r}}$ is always a solution.
+
+    **(b)** So ${{B}}$ is a factor. Comparing coefficients,
+    $${{e}} = {{B}}({{q}}).$$
+
+    The quadratic must give two more solutions, different from each other and from ${{r}}$.
+
+    - **Two different solutions:** the discriminant is ${{dd}}$, which must be positive. So $k > {{l}}$.
+    - **Neither is ${{r}}$:** $x = {{r}}$ is a zero of ${{q}}$ when ${{s}}$, so when $k = {{n}}$. Leave this value out.
+
+    So $k > {{l}}$ but $k \ne {{n}}$.
+  verify: |
+    def answers(r, p, **rest):
+        x, k = symbols("x k", real=True)
+        P = expand((x - r)*(x**2 + p*x - k))
+        given = sympify(rest["e"].replace("^", "**").replace("2x", "2*x").replace(")x", ")*x").replace("2k", "2*k"), locals={"x": x, "k": k})
+        assert expand(P - given) == 0
+        fixed = [n for n in range(-9, 10) if expand(given.subs(x, n)) == 0]
+        assert len(fixed) == 1
+        D = factor(discriminant(given, x))
+        return {"a": fixed[0], "b": solveset(D > 0, k, Reals)}
+
+# Rating: reads a product of sums as a value of the cubic, with no way to find a, b and c; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.functions.polynomials.added-in-pairs-then-multiplied
+  title: "Added in Pairs, Then Multiplied"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Expanding brackets"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1630 }
+  variants:
+    - { s: 6, t: 9, p: 3, P: 'x^3 + 6x^2 + 9x + 3', c1: '-216 + 216 - 54 + 3', c2: '-51', k: 51 }
+    - { s: 9, t: 24, p: 19, P: 'x^3 + 9x^2 + 24x + 19', c1: '-729 + 729 - 216 + 19', c2: '-197', k: 197 }
+    - { s: 12, t: 45, p: 53, P: 'x^3 + 12x^2 + 45x + 53', c1: '-1728 + 1728 - 540 + 53', c2: '-487', k: 487 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers, and for every $x$,
+    $$(x + a)(x + b)(x + c) = {{P}}.$$
+    They aren't whole numbers, and you don't need to find them. Find the exact value of $(a + b)(b + c)(c + a)$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Compare the $x^2$ terms. On the left the coefficient is $a + b + c$, so $a + b + c = {{s}}$.
+
+    This turns each sum of two into something with only one letter:
+    $$a + b = {{s}} - c, \qquad b + c = {{s}} - a, \qquad c + a = {{s}} - b.$$
+
+    So we want $({{s}} - a)({{s}} - b)({{s}} - c)$. The given product has the same shape when $x = -{{s}}$:
+    $$(-{{s}} + a)(-{{s}} + b)(-{{s}} + c) = -({{s}} - a)({{s}} - b)({{s}} - c),$$
+    because three signs change.
+
+    Put $x = -{{s}}$ into the right side: ${{c1}} = {{c2}}$. So $(a + b)(b + c)(c + a) = {{k}}$.
+  verify: |
+    def answers(s, t, p, **rest):
+        x = symbols("x")
+        z = Poly(x**3 + s*x**2 + t*x + p, x).nroots(n=40)
+        assert all(abs(im(v)) < 1e-30 for v in z)
+        a, b, c = [-re(v) for v in z]
+        v = (a + b)*(b + c)*(c + a)
+        assert abs(v - round(v)) < 1e-25
+        return {"a": int(round(v))}
+
+# Rating: makes the three facts into the coefficients of a cubic and checks its sign; nearest anchor: Specialist proofs near 1650.
+- id: meth.functions.polynomials.three-positive-clues
+  title: "Three Clues That Make Three Numbers Positive"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1750
+  responseSkills: { proof: 1750, reasoning: 1720 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers.
+  parts:
+    - id: a
+      prompt: |
+        Expand $(x - a)(x - b)(x - c)$, and write the result in the form $x^3 - Sx^2 + Tx - U$. Say what $S$, $T$ and $U$ are in terms of $a$, $b$ and $c$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the three brackets correctly and collects the powers of x", points: 1, dimension: reasoning }
+          - { id: name, description: "Gives S = a + b + c, T = ab + bc + ca and U = abc", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        You are told that $a + b + c$, $ab + bc + ca$ and $abc$ are all positive. Prove that $a$, $b$ and $c$ are all positive.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: zeros, description: "Uses the fact that a, b and c are the zeros of the cubic in (a), or sets up another valid argument", points: 1, dimension: proof }
+          - { id: negative, description: "Shows that the cubic is negative for every x ≤ 0, by finding the sign of each term", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that no zero can be 0 or negative, so all three numbers are positive", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Show with an example that knowing only that $a + b + c$ and $abc$ are positive isn't enough.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: example, description: "Gives three numbers with a positive sum and product, two of them negative (e.g. 5, −1 and −1)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Multiply the first two brackets, then the third:
+    $$\begin{aligned} (x - a)(x - b)(x - c) &= (x^2 - (a + b)x + ab)(x - c) \\ &= x^3 - (a + b + c)x^2 + (ab + bc + ca)x - abc. \end{aligned}$$
+    So $S = a + b + c$, $T = ab + bc + ca$ and $U = abc$.
+
+    **(b)** Let $P(x) = x^3 - Sx^2 + Tx - U$, where $S$, $T$ and $U$ are all positive. From (a), $P(x) = (x - a)(x - b)(x - c)$, so $P(a) = P(b) = P(c) = 0$.
+
+    Now take any number $x \le 0$ and look at each term of $P(x)$.
+
+    - $x^3 \le 0$.
+    - $-Sx^2 \le 0$, because $S > 0$ and $x^2 \ge 0$.
+    - $Tx \le 0$, because $T > 0$.
+    - $-U < 0$.
+
+    So $P(x) < 0$ for every $x \le 0$. In particular, $P(x)$ is never 0 there. But $P$ is 0 at $a$, $b$ and $c$, so none of them can be 0 or negative. All three are positive.
+
+    **(c)** Take $5$, $-1$ and $-1$. The sum is 3 and the product is 5, both positive, but two of the numbers are negative. (Here $ab + bc + ca = -5 + 1 - 5 = -9$.)

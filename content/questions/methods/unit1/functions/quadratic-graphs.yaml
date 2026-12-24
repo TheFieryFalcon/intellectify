@@ -919,3 +919,201 @@
     So $c = -1$. From $f(1) = f(-1)$, $b = 0$. The only possibility is $f(x) = 2x^2 - 1$.
 
     It does work. When $-1 \le x \le 1$, $x^2$ is between 0 and 1, so $2x^2 - 1$ is between $-1$ and $1$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: subtracts two parabolas with the same zeros and uses the shared axis; nearest anchor: a three-set count (1420).
+- id: meth.functions.quadratic-graphs.lens-between-two-parabolas
+  title: "The Widest Gap Between Two Parabolas"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { f: '(x - 1)(x - 5)', g: '-2(x - 1)(x - 5)', p: 1, q: 5, A: 1, B: -2, h: 3, y1: -4, y2: 8, k: 12 }
+    - { f: '(x - 2)(x - 8)', g: '-(x - 2)(x - 8)', p: 2, q: 8, A: 1, B: -1, h: 5, y1: -9, y2: 9, k: 18 }
+    - { f: '2(x + 1)(x - 3)', g: '-(x + 1)(x - 3)', p: -1, q: 3, A: 2, B: -1, h: 1, y1: -8, y2: 4, k: 12 }
+    - { f: '(x + 2)(x - 4)', g: '-3(x + 2)(x - 4)', p: -2, q: 4, A: 1, B: -3, h: 1, y1: -9, y2: 27, k: 36 }
+  stem: |
+    The parabolas $y = {{f}}$ and $y = {{g}}$ enclose a region between them. A vertical line segment is drawn across the region, from one parabola to the other. Find the greatest length it can have.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Both parabolas cross the $x$-axis at $x = {{p}}$ and $x = {{q}}$, so these are the two points where they meet. They have the same axis of symmetry, halfway between: $x = {{h}}$.
+
+    One opens upward and the other opens downward. Between ${{p}}$ and ${{q}}$, the first is below the $x$-axis and the second is above it. Each is furthest from the $x$-axis at its turning point, and both turning points are on the line $x = {{h}}$. So the longest segment is there.
+
+    At $x = {{h}}$, the first parabola has $y = {{y1}}$ and the second has $y = {{y2}}$. The length is ${{y2}} - ({{y1}}) = {{k}}$.
+  verify: |
+    def answers(p, q, A, B, **rest):
+        x = symbols("x", real=True)
+        gap = (B - A)*(x - p)*(x - q)
+        s = solve(diff(gap, x), x)[0]
+        assert all(gap.subs(x, Rational(p) + Rational((q - p)*j, 50)) <= gap.subs(x, s) for j in range(51))
+        return {"a": gap.subs(x, s)}
+
+# Rating: finds a two-coefficient rule from two facts and rejects the straight-line guess; nearest anchor: a three-set count (1420).
+- id: meth.functions.quadratic-graphs.stopping-distance
+  title: "How Far Does a Car Travel Before It Stops?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400, reading: 1390 }
+  variants:
+    - { u: 50, U: 25, v: 100, V: 80, w: 80, e: '50a + 2500b = 25', f: '100a + 10000b = 80', g: '100a + 5000b = 50', h: '5000b = 30', a: '0.2', b: '0.006', s: '16 + 38.4', k: '54.4' }
+    - { u: 40, U: 20, v: 80, V: 64, w: 60, e: '40a + 1600b = 20', f: '80a + 6400b = 64', g: '80a + 3200b = 40', h: '3200b = 24', a: '0.2', b: '0.0075', s: '12 + 27', k: '39' }
+    - { u: 40, U: 16, v: 80, V: 48, w: 100, e: '40a + 1600b = 16', f: '80a + 6400b = 48', g: '80a + 3200b = 32', h: '3200b = 16', a: '0.2', b: '0.005', s: '20 + 50', k: '70' }
+  stem: |
+    A driver sees a danger ahead and stops the car. At a speed of $v$ km/h, the car travels $d = av + bv^2$ meters before it stops, where $a$ and $b$ are constants. The first term is for the time the driver takes to react, and the second is for the braking.
+
+    The distance is {{U}} m at {{u}} km/h and {{V}} m at {{v}} km/h.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 2
+      rating: 1410
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        Find the distance at {{w}} km/h.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    **(a)** Substitute the two facts:
+    $${{e}} \qquad \text{and} \qquad {{f}}.$$
+
+    Double the first equation to get ${{g}}$. Subtract it from the second: ${{h}}$, so $b = {{b}}$. Then the first equation gives $a = {{a}}$.
+
+    **(b)** At ${{w}}$ km/h,
+    $$d = {{a}} \times {{w}} + {{b}} \times {{w}}^2 = {{s}} = {{k}} \text{ m}.$$
+
+    The relationship is quadratic, not linear, so reading a value from the straight line through the two known points would be wrong.
+  verify: |
+    def answers(u, U, v, V, w, **rest):
+        a, b = symbols("a b")
+        s = solve([a*u + b*u**2 - U, a*v + b*v**2 - V], [a, b])
+        return {"a": [s[a], s[b]], "b": s[a]*w + s[b]*w**2}
+
+# Rating: places axes, finds the equation and adds heights in pairs; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.functions.quadratic-graphs.hangers-under-a-cable
+  title: "The Hangers of a Suspension Bridge"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  variants:
+    - { w: 40, H: 12, m: 2, g: 5, r: 20, rr: 400, D: 10, a: '\frac{1}{40}', xs: '5, 10 and 15', hs: '2.625 + 4.5 + 7.625', q: '14.75', n: 7, k: '31.5' }
+    - { w: 60, H: 20, m: 2, g: 10, r: 30, rr: 900, D: 18, a: '\frac{1}{50}', xs: '10 and 20', hs: '4 + 10', q: '14', n: 5, k: '30' }
+    - { w: 80, H: 19, m: 3, g: 10, r: 40, rr: 1600, D: 16, a: '\frac{1}{100}', xs: '10, 20 and 30', hs: '4 + 7 + 12', q: '23', n: 7, k: '49' }
+  stem: |
+    The cable of a bridge hangs in the shape of a parabola between two towers that are {{w}} m apart. The cable is {{H}} m above the flat road at each tower, and {{m}} m above it at its lowest point, halfway between them.
+
+    Vertical rods join the cable to the road every {{g}} m, with one at the lowest point. There are none at the towers.
+  parts:
+    - id: a
+      prompt: Find the total length of the rods.
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Let $x$ be the distance in meters to the right of the lowest point, and $y$ the height above the road. The turning point is $(0, {{m}})$, so $y = ax^2 + {{m}}$.
+
+    The towers are at $x = \pm {{r}}$, where $y = {{H}}$. So ${{rr}}a = {{D}}$ and $a = {{a}}$.
+
+    There are {{n}} rods: one in the middle, and pairs on the two sides at distances of {{xs}} m. By symmetry, the two rods in a pair have the same length. The lengths on one side add to
+    $${{hs}} = {{q}}.$$
+
+    The middle rod is {{m}} m long, so the total length is ${{m}} + 2 \times {{q}} = {{k}}$ m.
+  verify: |
+    def answers(w, H, m, g, **rest):
+        x = symbols("x")
+        half = Rational(w, 2)
+        y = interpolate([(-half, H), (0, m), (half, H)], x)
+        n = int(half/g)
+        xs = [g*j for j in range(-n, n + 1) if abs(g*j) < half]
+        assert xs[-1] + g == half
+        return {"a": sum(y.subs(x, v) for v in xs)}
+
+# Rating: a moving interval that must miss the turning point, with two cases; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.window-on-a-parabola
+  title: "The Lowest Point in a Moving Window"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  variants:
+    - { e: 'x^2 - 6x + 11', T: '(x - 3)^2 + 2', b: -6, c: 11, h: 3, k: 2, m: 3, w: 2, x1: 2, x2: 4, t1: 0, t2: 4 }
+    - { e: 'x^2 - 8x + 17', T: '(x - 4)^2 + 1', b: -8, c: 17, h: 4, k: 1, m: 5, w: 3, x1: 2, x2: 6, t1: -1, t2: 6 }
+    - { e: 'x^2 + 2x - 3', T: '(x + 1)^2 - 4', b: 2, c: -3, h: -1, k: -4, m: 5, w: 4, x1: -4, x2: 2, t1: -8, t2: 2 }
+    - { e: 'x^2 - 10x + 28', T: '(x - 5)^2 + 3', b: -10, c: 28, h: 5, k: 3, m: 12, w: 1, x1: 2, x2: 8, t1: 1, t2: 8 }
+  stem: |
+    Look only at the part of the parabola $y = {{e}}$ with $t \le x \le t + {{w}}$, where $t$ is a constant. The least value of $y$ on this part is ${{m}}$. Find all the possible values of $t$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, key: ['{{t1}}', '{{t2}}'] }
+  solution: |
+    In turning point form, $y = {{T}}$. The lowest point of the whole parabola is at $x = {{h}}$, where $y = {{k}}$.
+
+    If ${{h}}$ is between $t$ and $t + {{w}}$, the least value is ${{k}}$, not ${{m}}$. So the part we are looking at must be completely to one side of the turning point. Its lowest point is then the end nearer to the turning point.
+
+    The parabola has $y = {{m}}$ at $x = {{x1}}$ and $x = {{x2}}$.
+
+    - **The part is on the left.** The curve is falling, so the lowest point is the right end. Then $t + {{w}} = {{x1}}$, and $t = {{t1}}$.
+    - **The part is on the right.** The curve is rising, so the lowest point is the left end, and $t = {{t2}}$.
+
+    So $t = {{t1}}$ or $t = {{t2}}$.
+  verify: |
+    def answers(b, c, m, w, **rest):
+        f = lambda v: v**2 + b*v + c
+        h = Rational(-b, 2)
+        def least(t):
+            return f(h) if t <= h <= t + w else min(f(t), f(t + w))
+        return {"a": [Rational(n, 4) for n in range(-80, 81) if least(Rational(n, 4)) == m]}
+
+# Rating: sees that no solutions means the graph is all on one side of y = x, then uses it twice; nearest anchor: Specialist proofs near 1650.
+- id: meth.functions.quadratic-graphs.never-back-to-the-start
+  title: "Never Back Where It Started"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Start with a number $x$ and use a quadratic function $f$ twice. The result is $f(f(x))$.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^2 - x + 2$. Show that $f(x) > x$ for every real $x$. Deduce that $f(f(x))$ is never equal to $x$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: above, description: "Shows that f(x) − x is always positive (e.g. x² − 2x + 2 = (x − 1)² + 1)", points: 1, dimension: reasoning }
+          - { id: again, description: "Uses the same fact with f(x) as the input, to get f(f(x)) > f(x)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Joins the two inequalities to get f(f(x)) > x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now let $f(x) = ax^2 + bx + c$ be any quadratic for which the equation $f(x) = x$ has no real solutions. Prove that the equation $f(f(x)) = x$ has no real solutions.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: side, description: "Explains that f(x) − x is a quadratic that is never 0, so its graph is always above or always below the x-axis", points: 1, dimension: proof }
+          - { id: above, description: "Completes the case where f(x) > x for every x", points: 1, dimension: reasoning }
+          - { id: below, description: "Completes the case where f(x) < x for every x", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at the difference and complete the square:
+    $$f(x) - x = x^2 - 2x + 2 = (x - 1)^2 + 1.$$
+    This is at least 1, so $f(x) > x$ for every real $x$.
+
+    That is true for every input, and $f(x)$ is itself a real number. So we can use it as the input: $f(f(x)) > f(x)$. Together,
+    $$f(f(x)) > f(x) > x.$$
+    So $f(f(x))$ is always greater than $x$, and never equal to it.
+
+    **(b)** Let $g(x) = f(x) - x = ax^2 + (b - 1)x + c$. Since $a \ne 0$, this is a quadratic, and its graph is a parabola. The equation $f(x) = x$ has no real solutions, so $g(x)$ is never 0 and the parabola never meets the $x$-axis. So it is completely above the axis or completely below it.
+
+    - **Above:** $f(x) > x$ for every real $x$. Using $f(x)$ as the input, $f(f(x)) > f(x)$. So $f(f(x)) > f(x) > x$.
+    - **Below:** $f(x) < x$ for every real $x$. In the same way, $f(f(x)) < f(x) < x$.
+
+    In both cases $f(f(x))$ is never equal to $x$, so the equation has no real solutions.

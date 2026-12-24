@@ -604,3 +604,245 @@
     $$P(X = x) = \frac{1}{6}(p_1 + p_2 + p_3 + p_4 + p_5 + p_6) = \frac{1}{6} \times 1 = \frac{1}{6}.$$
 
     This is the same for every $x$ from 1 to 6. So $X$ is uniform, and we never needed to know how the first die is biased.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: lists the values two new variables can take, without repeats; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.what-values-are-possible
+  title: "Which Values Are Possible?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410, reading: 1380 }
+  stem: |
+    A random variable can only take certain values.
+  parts:
+    - id: a
+      prompt: |
+        A fair coin is tossed 5 times. $X$ is the number of heads minus the number of tails. Find every possible value of $X$.
+      rating: 1370
+      answer: { type: set, key: ['-5', '-3', '-1', '1', '3', '5'] }
+    - id: b
+      prompt: |
+        Find $P(X = 1)$ for the variable in (a), as a fraction.
+      rating: 1390
+      answer: { type: numeric, key: '\frac{5}{16}' }
+    - id: c
+      prompt: |
+        Two ordinary dice are rolled. $Y$ is the product of the two numbers. How many different values can $Y$ take?
+      rating: 1420
+      answer: { type: numeric, key: '18' }
+  solution: |
+    **(a)** With $h$ heads there are $5 - h$ tails, so $X = h - (5 - h) = 2h - 5$. As $h$ goes from 0 to 5, $X$ is $-5, -3, -1, 1, 3, 5$. It can't be 0 or any other even number, because 5 is odd.
+
+    **(b)** $X = 1$ means that $2h - 5 = 1$, so $h = 3$. There are $\binom{5}{3} = 10$ ways to choose which tosses are heads, out of $2^5 = 32$ equally likely results. So $P(X = 1) = \dfrac{10}{32} = \dfrac{5}{16}$.
+
+    **(c)** Go through the larger number on the two dice, and list only the products that are new.
+
+    | Larger number | New products |
+    |---|---|
+    | 1 | 1 |
+    | 2 | 2, 4 |
+    | 3 | 3, 6, 9 |
+    | 4 | 8, 12, 16 |
+    | 5 | 5, 10, 15, 20, 25 |
+    | 6 | 18, 24, 30, 36 |
+
+    With 4, the product 4 is already in the list. With 6, the products 6 and 12 are too. That gives $1 + 2 + 3 + 3 + 5 + 4 = 18$ values.
+  verify: |
+    def answers():
+        from itertools import product
+        xs = [2*sum(t) - 5 for t in product((0, 1), repeat=5)]
+        return {"a": sorted(set(xs)), "b": Rational(xs.count(1), len(xs)),
+                "c": len({i*j for i in range(1, 7) for j in range(1, 7)})}
+
+# Rating: joins values that a new variable makes equal, then conditions; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.two-values-become-one
+  title: "Two Values Become One"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { p1: '0.1', p2: '0.25', p3: '0.3', p4: '0.2', p5: '0.15', u: '0.45', v: '0.25', w: '0.7', f: '\frac{5}{14}' }
+    - { p1: '0.2', p2: '0.1', p3: '0.25', p4: '0.3', p5: '0.15', u: '0.4', v: '0.35', w: '0.75', f: '\frac{7}{15}' }
+    - { p1: '0.05', p2: '0.3', p3: '0.2', p4: '0.25', p5: '0.2', u: '0.55', v: '0.25', w: '0.8', f: '\frac{5}{16}' }
+  stem: |
+    The table shows the probability distribution of $X$.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $P(X = x)$ | {{p1}} | {{p2}} | {{p3}} | {{p4}} | {{p5}} |
+
+    A new random variable is $Y = (X - 3)^2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(Y = 1)$.
+      rating: 1340
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        Find $P(Y = 4 \mid Y > 0)$, as a fraction.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{f}}' }
+  solution: |
+    Find the value of $Y$ for each value of $X$.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $y = (x - 3)^2$ | 4 | 1 | 0 | 1 | 4 |
+
+    **(a)** $Y = 1$ when $X$ is 2 or 4. So $P(Y = 1) = {{p2}} + {{p4}} = {{u}}$.
+
+    **(b)** $Y = 4$ when $X$ is 1 or 5, so $P(Y = 4) = {{p1}} + {{p5}} = {{v}}$. $Y > 0$ unless $X = 3$, so $P(Y > 0) = 1 - {{p3}} = {{w}}$. If $Y = 4$, then $Y > 0$ too, so
+    $$P(Y = 4 \mid Y > 0) = \frac{ {{v}} }{ {{w}} } = {{f}}.$$
+  verify: |
+    def answers(p1, p2, p3, p4, p5, **rest):
+        p = dict(zip(range(1, 6), map(Rational, (p1, p2, p3, p4, p5))))
+        assert sum(p.values()) == 1
+        q = lambda c: sum(v for x, v in p.items() if c((x - 3)**2))
+        return {"a": q(lambda y: y == 1), "b": q(lambda y: y == 4)/q(lambda y: y > 0)}
+
+# Rating: weighs two samples by their sizes, then plans a third; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.combining-two-samples
+  title: "One Estimate From Two Samples"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410, reading: 1390 }
+  variants:
+    - { a: 12, b: 40, c: 60, d: 160, r: '0.3', s: '0.375', m: '0.3375', S: 72, T: 200, e: '0.36', f: 100, F: 300, g: '0.4', G: 120, k: 48 }
+    - { a: 33, b: 60, c: 75, d: 140, r: '0.55', s: '0.536', m: '0.543', S: 108, T: 200, e: '0.54', f: 50, F: 250, g: '0.6', G: 150, k: 42 }
+    - { a: 15, b: 50, c: 60, d: 250, r: '0.3', s: '0.24', m: '0.27', S: 75, T: 300, e: '0.25', f: 100, F: 400, g: '0.3', G: 120, k: 45 }
+  stem: |
+    Seeds of one kind are planted in trays, all in the same conditions. In the first test, {{a}} of {{b}} seeds grew. In the second test, {{c}} of {{d}} seeds grew.
+  parts:
+    - id: a
+      prompt: |
+        Use all of the data to estimate the probability that a seed of this kind grows. Give the exact value as a decimal.
+      rating: 1390
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        A third test will use {{f}} more seeds. How many of them must grow for the estimate from all three tests to be exactly {{g}}?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Every seed counts equally, so put the two tests together. ${{a}} + {{c}} = {{S}}$ seeds grew out of ${{b}} + {{d}} = {{T}}$. The estimate is ${{S}} \div {{T}} = {{e}}$.
+
+    Taking the average of the two relative frequencies, about {{r}} and {{s}}, would give about {{m}}. That counts the smaller test as much as the larger one, although it has less data.
+
+    **(b)** There will be ${{T}} + {{f}} = {{F}}$ seeds in total. For an estimate of {{g}}, the number that grow must be ${{g}} \times {{F}} = {{G}}$. So far {{S}} have grown, so ${{G}} - {{S}} = {{k}}$ more are needed.
+  verify: |
+    def answers(a, b, c, d, f, g, **rest):
+        k = symbols("k")
+        return {"a": Rational(a + c, b + d), "b": solve((a + c + k)/(b + d + f) - Rational(g), k)[0]}
+
+# Rating: the sum rule gives nothing, so the other rule limits the unknown; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.random-variables.table-that-always-adds-to-one
+  title: "A Table That Always Adds to 1"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { a: '0.3', b: '0.5', c: '0.2', l: '-0.2', h: '0.25', na: '-0.3', K: '[-0.2, 0.25]', s: '0.7', g: '0.9', P: '0.1, 0.9 and 0' }
+    - { a: '0.4', b: '0.5', c: '0.1', l: '-0.1', h: '0.25', na: '-0.4', K: '[-0.1, 0.25]', s: '0.6', g: '0.7', P: '0.3, 0.7 and 0' }
+    - { a: '0.25', b: '0.6', c: '0.15', l: '-0.15', h: '0.3', na: '-0.25', K: '[-0.15, 0.3]', s: '0.75', g: '0.9', P: '0.1, 0.9 and 0' }
+  stem: |
+    The table shows the probability distribution of $X$, where $t$ is a constant.
+
+    | $x$ | 0 | 1 | 2 |
+    |---|---|---|---|
+    | $P(X = x)$ | ${{a}} + t$ | ${{b}} - 2t$ | ${{c}} + t$ |
+  parts:
+    - id: a
+      prompt: Find all the possible values of $t$.
+      marks: 3
+      rating: 1550
+      answer: { type: interval, variable: t, key: '{{K}}' }
+    - id: b
+      prompt: |
+        Find the greatest possible value of $P(X \ge 1)$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** The probabilities add to ${{a}} + {{b}} + {{c}} + t - 2t + t = 1$ for every $t$, so that rule doesn't tell us anything about $t$. But no probability can be negative:
+
+    - ${{a}} + t \ge 0$ gives $t \ge {{na}}$.
+    - ${{b}} - 2t \ge 0$ gives $t \le {{h}}$.
+    - ${{c}} + t \ge 0$ gives $t \ge {{l}}$.
+
+    All three must be true, so ${{l}} \le t \le {{h}}$. When none of them is negative and they add to 1, none can be more than 1. So there are no other conditions.
+
+    **(b)** $P(X \ge 1) = 1 - P(X = 0) = {{s}} - t$. This is greatest when $t$ is as low as possible, at $t = {{l}}$. The value is ${{s}} - ({{l}}) = {{g}}$.
+
+    As a check, the probabilities are then {{P}}.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", real=True)
+        p = [Rational(a) + t, Rational(b) - 2*t, Rational(c) + t]
+        assert simplify(sum(p)) == 1
+        s = Reals
+        for q in p:
+            s = s.intersect(solveset(q >= 0, t, Reals)).intersect(solveset(q <= 1, t, Reals))
+        return {"a": s, "b": max((p[1] + p[2]).subs(t, e) for e in (s.start, s.end))}
+
+# Rating: compares the players one round at a time in place of adding an endless list; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.random-variables.fair-race-to-a-head
+  title: "A Fair Race to the First Head"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    Two players take turns to toss their own coins, and the first to get a head wins. Player 1 goes first, with a coin that shows heads with probability $p$. Player 2's coin shows heads with probability $q$. Here $0 < p < 1$ and $0 < q \le 1$, and all the tosses are independent. $X$ is the total number of tosses until the game ends.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 1)$, $P(X = 2)$, $P(X = 3)$ and $P(X = 4)$ in terms of $p$ and $q$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: first, description: "Finds P(X = 1) = p and P(X = 2) = (1 − p)q", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds P(X = 3) and P(X = 4), as the first two multiplied by (1 − p)(1 − q)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the two players are equally likely to win exactly when $q = \dfrac{p}{1 - p}$. (You may assume that the game ends, with probability 1.)
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: rounds, description: "Compares the players' chances of winning in the same round (one toss each), or adds the two geometric series", points: 1, dimension: proof }
+          - { id: ratio, description: "Shows that the comparison is the same in every round, so it depends only on p and (1 − p)q", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes in both directions: equal chances if p = (1 − p)q, and unequal chances if not", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For which values of $p$ is there no coin that Player 2 can use to make the game fair? Explain.
+      marks: 1
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: limit, description: "Uses q ≤ 1 to find that the game can't be fair when p > 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The game ends on toss $x$ if every toss before it is a tail and toss $x$ is a head. Player 1 has the odd tosses.
+    $$\begin{aligned} P(X = 1) &= p \\ P(X = 2) &= (1 - p)q \\ P(X = 3) &= (1 - p)(1 - q)p \\ P(X = 4) &= (1 - p)(1 - q)(1 - p)q \end{aligned}$$
+
+    **(b)** Call one toss by each player a round. Round $n$ is reached only if all the earlier rounds had two tails, which has probability $r^{n-1}$, where $r = (1 - p)(1 - q)$. So
+
+    - Player 1 wins in round $n$ with probability $r^{n-1} \times p$.
+    - Player 2 wins in round $n$ with probability $r^{n-1} \times (1 - p)q$.
+
+    Compare these in each round.
+
+    - If $p = (1 - p)q$, the two chances are equal in every round. So the players are equally likely to win.
+    - If $p > (1 - p)q$, Player 1 has the greater chance in round 1, and at least as great a chance in every other round. So Player 1 is more likely to win.
+    - If $p < (1 - p)q$, Player 2 is more likely to win, for the same reason.
+
+    So the game is fair exactly when $p = (1 - p)q$. Since $1 - p \ne 0$, this is $q = \dfrac{p}{1 - p}$.
+
+    **(c)** $q$ is a probability, so it can't be more than 1. We need $\dfrac{p}{1 - p} \le 1$, so $p \le 1 - p$ and $p \le \dfrac{1}{2}$. If $p > \dfrac{1}{2}$, no coin makes the game fair: Player 1 wins on the very first toss more than half of the time.

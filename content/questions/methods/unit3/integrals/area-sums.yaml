@@ -566,3 +566,212 @@
     As the number of strips grows, $h \to 0$, so $\theta \to 0$. Then $\dfrac{\sin\theta}{\theta} \to 1$, and so does its reciprocal. So $M \to \sin a$.
 
     The total area of the rectangles approaches the area under the curve, so the area is $\sin a$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: chooses the ends of strips with different widths; nearest anchor: at least one of a group (1380).
+- id: meth.integrals.area-sums.readings-at-uneven-times
+  title: "Water Flow Read at Uneven Times"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1400
+  responseSkills: { calculation: 1360, reading: 1370, reasoning: 1370 }
+  variants:
+    - { t1: 2, t2: 5, t3: 10, a: 4, b: 6, c: 9, d: 13, w1: 2, w2: 3, w3: 5, L: 71, U: 104 }
+    - { t1: 3, t2: 5, t3: 9, a: 10, b: 14, c: 15, d: 20, w1: 3, w2: 2, w3: 4, L: 118, U: 152 }
+    - { t1: 1, t2: 4, t3: 10, a: 2, b: 5, c: 8, d: 11, w1: 1, w2: 3, w3: 6, L: 65, U: 95 }
+  stem: |
+    Water runs into an empty pool, and the rate of flow increases the whole time. The rate is read four times.
+
+    | Time (min) | 0 | {{t1}} | {{t2}} | {{t3}} |
+    |---|---|---|---|---|
+    | Rate (liters per minute) | {{a}} | {{b}} | {{c}} | {{d}} |
+
+    Use all four readings to find two numbers, as close together as you can, that the volume of water in the pool after {{t3}} minutes must be between.
+  parts:
+    - id: a
+      prompt: The smaller number, in liters
+      rating: 1390
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: The larger number, in liters
+      rating: 1400
+      answer: { type: numeric, key: '{{U}}' }
+  solution: |
+    The volume is the area under the graph of the rate against time. The readings split it into strips with widths of {{w1}}, {{w2}} and {{w3}} minutes. The strips aren't equally wide, so multiply each height by its own width.
+
+    **(a)** The rate is increasing, so in each strip it is lowest at the left end:
+    $${{a}} \times {{w1}} + {{b}} \times {{w2}} + {{c}} \times {{w3}} = {{L}}.$$
+
+    **(b)** It is highest at the right end:
+    $${{b}} \times {{w1}} + {{c}} \times {{w2}} + {{d}} \times {{w3}} = {{U}}.$$
+
+    So the volume is between {{L}} and {{U}} liters.
+  verify: |
+    def answers(t1, t2, t3, a, b, c, d, **rest):
+        t, r = [0, t1, t2, t3], [a, b, c, d]
+        lo = sum(min(r[i], r[i + 1])*(t[i + 1] - t[i]) for i in range(3))
+        hi = sum(max(r[i], r[i + 1])*(t[i + 1] - t[i]) for i in range(3))
+        return {"a": lo, "b": hi}
+
+# Rating: sees that the two sums share all but one rectangle each; nearest anchor: a three-set count (1420).
+- id: meth.integrals.area-sums.last-height-from-two-estimates
+  title: "The Last Height From Two Estimates"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { b: 10, n: 5, w: 2, L: 46, R: 70, p: 3, D: 24, q: 12, k: 15 }
+    - { b: 12, n: 4, w: 3, L: 72, R: 105, p: 5, D: 33, q: 11, k: 16 }
+    - { b: 12, n: 6, w: 2, L: 50, R: 76, p: 1, D: 26, q: 13, k: 14 }
+  stem: |
+    The area under $y = f(x)$ from $x = 0$ to $x = {{b}}$ is estimated with {{n}} rectangles of equal width. With heights taken at the left ends of the strips, the estimate is {{L}}. With heights taken at the right ends, it is {{R}}. Also, $f(0) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f({{b}})$.
+      marks: 2
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Each strip is ${{b}} \div {{n}} = {{w}}$ wide.
+
+    The right end of one strip is the left end of the next. So the two estimates use the same heights, except for two. Only the left-end estimate uses $f(0)$, and only the right-end estimate uses $f({{b}})$. When we subtract, everything else cancels:
+    $${{R}} - {{L}} = {{w}} \times f({{b}}) - {{w}} \times f(0).$$
+
+    So ${{D}} = {{w}}\left(f({{b}}) - {{p}}\right)$. This gives $f({{b}}) - {{p}} = {{q}}$, and $f({{b}}) = {{k}}$.
+  verify: |
+    def answers(b, n, L, R, p, **rest):
+        h = symbols("h0:%d" % (n + 1))
+        w = Rational(b, n)
+        s = solve([w*sum(h[:-1]) - L, w*sum(h[1:]) - R, h[0] - p], [h[0], h[1], h[n]], dict=True)[0]
+        return {"a": s[h[n]]}
+
+# Rating: compares one rectangle with the two that replace it, then a sum that collapses; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.area-sums.cutting-every-strip-in-half
+  title: "Cutting Every Strip in Half"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1570
+  responseSkills: { proof: 1560, reasoning: 1560 }
+  stem: |
+    A function $f$ is positive and always increasing. The area under its graph from $x = a$ to $x = b$ is estimated with $n$ strips of equal width $w$. The left ends give an underestimate, $L$, and the right ends give an overestimate, $R$. Then every strip is cut in half, and the two estimates are found again.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the new underestimate is greater than $L$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: replace, description: "Compares the rectangle on one strip with the two half-width rectangles that replace it", points: 1, dimension: reasoning }
+          - { id: larger, description: "Uses the fact that f is increasing to show that the two together are larger, in every strip", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the difference between the overestimate and the underestimate becomes exactly half of what it was.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: difference, description: "Writes R − L in terms of the heights at the ends of the strips", points: 1, dimension: reasoning }
+          - { id: collapse, description: "Shows that it equals w(f(b) − f(a)), because the other heights cancel", points: 1, dimension: reasoning }
+          - { id: half, description: "Concludes that halving w halves the difference, because f(b) − f(a) doesn't change", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at one strip, from $x = p$ to $x = p + w$. Its left rectangle has area $wf(p)$. After the cut, two rectangles of width $\dfrac{w}{2}$ replace it, with heights $f(p)$ and $f\left(p + \dfrac{w}{2}\right)$. Their total area is
+    $$\frac{w}{2}f(p) + \frac{w}{2}f\left(p + \frac{w}{2}\right).$$
+
+    $f$ is increasing, so $f\left(p + \dfrac{w}{2}\right) > f(p)$. So the total is greater than $\dfrac{w}{2}f(p) + \dfrac{w}{2}f(p) = wf(p)$. This happens in every strip, so the new underestimate is greater than $L$.
+
+    **(b)** Let the ends of the strips be $x_0 = a, x_1, x_2, \ldots, x_n = b$. Then
+    $$\begin{aligned} L &= w\left(f(x_0) + f(x_1) + \cdots + f(x_{n-1})\right), \\ R &= w\left(f(x_1) + f(x_2) + \cdots + f(x_n)\right). \end{aligned}$$
+
+    Every height except the first and the last is in both sums. So they cancel, and
+    $$R - L = w\left(f(x_n) - f(x_0)\right) = w\left(f(b) - f(a)\right).$$
+
+    This is true for strips of any equal width. After the cut, the width is $\dfrac{w}{2}$, and $f(b) - f(a)$ is the same number as before. So the difference is exactly half of what it was.
+
+# Rating: puts rectangles under a curve to trap a sum, then saves the terms that lose most; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.area-sums.squares-that-never-reach-two
+  title: "A Sum That Never Reaches 2"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1670
+  responseSkills: { proof: 1660, reasoning: 1660 }
+  stem: |
+    Let $S = 1 + \dfrac{1}{2^2} + \dfrac{1}{3^2} + \cdots + \dfrac{1}{n^2}$, where $n$ is an integer and $n \ge 3$. You may use the fact that the area under $y = \dfrac{1}{x^2}$ from $x = p$ to $x = q$ is $\dfrac{1}{p} - \dfrac{1}{q}$, for $0 < p < q$.
+  parts:
+    - id: a
+      prompt: |
+        By drawing rectangles of width 1, prove that $S < 2$, however large $n$ is.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: rectangles, description: "Matches each term from 1/2² on with a rectangle of width 1 whose height is that term", points: 1, dimension: reasoning }
+          - { id: under, description: "Explains why the rectangles are under the curve (e.g. the curve is falling and the heights are taken at right ends)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares with the area from 1 to n and adds the first term to get S < 2 − 1/n < 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $S < 1.75$, however large $n$ is.
+      marks: 2
+      rating: 1670
+      rubric:
+        criteria:
+          - { id: start, description: "Keeps the first two terms exactly and uses rectangles only for the rest", points: 1, dimension: proof }
+          - { id: bound, description: "Compares the rest with the area from 2 to n to get S < 1 + 1/4 + 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The curve $y = \dfrac{1}{x^2}$ falls from left to right for $x > 0$. Split the interval from $x = 1$ to $x = n$ into strips of width 1, and take each height at the *right* end of its strip. These are the lowest points of the strips, so the rectangles are completely under the curve.
+
+    The right ends are $2, 3, \ldots, n$, so the rectangles have areas $\dfrac{1}{2^2}, \dfrac{1}{3^2}, \ldots, \dfrac{1}{n^2}$. Their total is less than the area under the curve:
+    $$\frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{n^2} < 1 - \frac{1}{n} < 1.$$
+
+    Add the first term, 1, to both sides: $S < 2$.
+
+    **(b)** The curve is steepest at the start, so the first rectangle wastes the most area. Leave it out of the estimate. Keep $\dfrac{1}{2^2}$ exactly, and use only the strips from $x = 2$ to $x = n$:
+    $$\frac{1}{3^2} + \cdots + \frac{1}{n^2} < \frac{1}{2} - \frac{1}{n} < \frac{1}{2}.$$
+
+    So $S < 1 + \dfrac{1}{4} + \dfrac{1}{2} = 1.75$.
+
+# Rating: matches each rectangle in one region with one of equal area in another; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.area-sums.same-area-further-along
+  title: "Equal Areas Further Along a Hyperbola"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Let $c > 0$ and $k > 1$. Region $P$ is under $y = \dfrac{1}{x}$ from $x = 1$ to $x = k$. Region $Q$ is under the same curve from $x = c$ to $x = ck$. Each region is split into $n$ strips of equal width, and rectangles are drawn with their heights taken at the right ends of the strips.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the rectangles for $P$ and the rectangles for $Q$ have the same total area. Then explain why the areas of $P$ and $Q$ are equal.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: strips, description: "Finds the widths of the strips and shows that those for Q are c times as wide", points: 1, dimension: reasoning }
+          - { id: heights, description: "Shows that the right end of each strip for Q is c times the matching one for P, so the height is 1/c times as large", points: 1, dimension: reasoning }
+          - { id: equal, description: "Concludes that matching rectangles have equal areas, so the totals are equal for every n", points: 1, dimension: proof }
+          - { id: limit, description: "Uses the limit as n increases to conclude that the two regions have equal areas", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $A(k)$ be the area under $y = \dfrac{1}{x}$ from $x = 1$ to $x = k$. Prove that $A(ab) = A(a) + A(b)$ for all numbers $a$ and $b$ that are greater than 1.
+      marks: 2
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the region from 1 to ab at x = a (or at x = b)", points: 1, dimension: proof }
+          - { id: use, description: "Uses part (a) to show that the piece from a to ab has the area A(b)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The strips for $P$ have width $w = \dfrac{k - 1}{n}$. The strips for $Q$ have width $\dfrac{ck - c}{n} = cw$, which is $c$ times as wide.
+
+    The right end of strip number $i$ is $1 + iw$ for $P$. For $Q$ it is $c + i(cw) = c(1 + iw)$, which is $c$ times as far from the origin. So the rectangles on strip number $i$ have these areas:
+    $$P: \ w \times \frac{1}{1 + iw}, \qquad\qquad Q: \ cw \times \frac{1}{c(1 + iw)} = w \times \frac{1}{1 + iw}.$$
+
+    The second rectangle is $c$ times as wide, but its height is divided by $c$. So the areas are equal. This is true for every strip, so the totals are equal, for every $n$.
+
+    As $n$ increases, each total approaches the area of its region. The totals are always the same as each other, so they approach the same number. So $P$ and $Q$ have equal areas.
+
+    **(b)** The region from $x = 1$ to $x = ab$ can be cut at $x = a$, which is between 1 and $ab$ because $b > 1$. The left piece, from 1 to $a$, has area $A(a)$.
+
+    The right piece goes from $x = a$ to $x = ab$. This is region $Q$ with $c = a$ and $k = b$. By part (a), its area is the same as the area from 1 to $b$, which is $A(b)$. So
+    $$A(ab) = A(a) + A(b).$$

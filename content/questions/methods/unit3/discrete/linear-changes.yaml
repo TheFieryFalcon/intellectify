@@ -612,3 +612,243 @@
         var = (20 - m)**2*(1 - p) + (70 - m)**2*p
         s = [m.subs(p, r) for r in solve(expand(var - 400), p) if 0 <= r <= 1]
         return {"c": [z for z in s if z > 45][0]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: writes two orders of the same steps as two linear changes; nearest anchor: a three-set count (1420).
+- id: meth.discrete.linear-changes.voucher-before-or-after-tax
+  title: "Is the Voucher Used Before or After Tax?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1380 }
+  variants:
+    - { m: 200, s: 30, b: 20, c: 22, A: 198, B: 200, k: 33 }
+    - { m: 150, s: 40, b: 10, c: 11, A: 154, B: 155, k: 44 }
+    - { m: 300, s: 50, b: 30, c: 33, A: 297, B: 300, k: 55 }
+  stem: |
+    Before tax, the bills at a shop have a mean of \${{m}} and a standard deviation of \${{s}}. A tax of 10% is added to each bill. Every customer also has a voucher that takes \${{b}} off, and every bill is more than \${{b}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean amount paid, in dollars, if the voucher is taken off first and then the tax is added.
+      rating: 1370
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the mean amount paid, in dollars, if the tax is added first and then the voucher is taken off.
+      rating: 1350
+      answer: { type: numeric, key: '{{B}}' }
+    - id: c
+      prompt: |
+        The standard deviation of the amount paid is the same either way. Find it, in dollars.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the bill before tax. Adding 10% multiplies an amount by $1.1$.
+
+    **(a)** The amount paid is $1.1(X - {{b}}) = 1.1X - {{c}}$. Its mean is $1.1 \times {{m}} - {{c}} = {{A}}$, so \${{A}}.
+
+    **(b)** The amount paid is $1.1X - {{b}}$. Its mean is $1.1 \times {{m}} - {{b}} = {{B}}$, so \${{B}}.
+
+    **(c)** Both are $1.1X$ minus a constant. The constant doesn't affect the spread, so the standard deviation is $1.1 \times {{s}} = {{k}}$, or \${{k}}.
+  verify: |
+    def answers(m, s, b, **rest):
+        # Two equally likely bills, m - s and m + s, have this mean and standard deviation.
+        t = Rational(11, 10)
+        bills = [m - s, m + s]
+        mean = lambda v: sum(v)/Integer(2)
+        sd = lambda v: sqrt(sum((w - mean(v))**2 for w in v)/2)
+        first = [t*(v - b) for v in bills]
+        last = [t*v - b for v in bills]
+        assert sd(first) == sd(last)
+        return {"a": mean(first), "b": mean(last), "c": sd(first)}
+
+# Rating: a ratio that scaling keeps and adding changes; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.discrete.linear-changes.spread-as-a-share-of-the-mean
+  title: "What a Bonus Does to the Percentage Spread"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  variants:
+    - { r: 40, R: '0.4', q: 25, Q: '0.25', b: 30, a: 3, d: '0.15', e: '7.5', m: 50 }
+    - { r: 30, R: '0.3', q: 20, Q: '0.2', b: 20, a: 4, d: '0.1', e: '4', m: 40 }
+    - { r: 50, R: '0.5', q: 30, Q: '0.3', b: 40, a: 2, d: '0.2', e: '12', m: 60 }
+  stem: |
+    $X$ is the number of dollars that a waiter gets in tips in one shift. The standard deviation of $X$ is {{r}}% of its mean, and the mean is positive.
+  parts:
+    - id: a
+      prompt: |
+        If every tip were {{a}} times as large, the standard deviation of the new total would be what percentage of the new mean? Give a number.
+      rating: 1390
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Instead, \${{b}} is added to every shift's total. Now the standard deviation is {{q}}% of the mean. Find the mean of $X$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Let the mean of $X$ be $\mu$. Then the standard deviation is ${{R}}\mu$.
+
+    **(a)** The total becomes ${{a}}X$. The mean and the standard deviation are both multiplied by {{a}}, so the percentage is still {{r}}.
+
+    **(b)** The total becomes $X + {{b}}$. The mean is $\mu + {{b}}$, but the standard deviation is still ${{R}}\mu$. So
+    $${{R}}\mu = {{Q}}(\mu + {{b}}), \qquad {{d}}\mu = {{e}}, \qquad \mu = {{m}}.$$
+  verify: |
+    def answers(r, q, b, a, **rest):
+        m = symbols("m", positive=True)
+        s = Rational(r, 100)*m
+        return {"a": simplify(100*(a*s)/(a*m)), "b": solve(s - Rational(q, 100)*(m + b), m)[0]}
+
+# Rating: writes two mean squares with the same variance and subtracts them; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.linear-changes.two-mean-squares
+  title: "The Mean and Spread From Two Mean Squares"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Adding a constant"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { p: 4, q: 10, P: 13, Q: 25, p2: 8, p3: 16, q2: 20, q3: 100, l: '12\mu - 84 = -12', m: 6, s: 3, v: 9, w: '6 - 4', w2: 4 }
+    - { p: 2, q: 9, P: 13, Q: 20, p2: 4, p3: 4, q2: 18, q3: 81, l: '14\mu - 77 = -7', m: 5, s: 2, v: 4, w: '5 - 2', w2: 9 }
+    - { p: 7, q: 12, P: 25, Q: 20, p2: 14, p3: 49, q2: 24, q3: 144, l: '10\mu - 95 = 5', m: 10, s: 4, v: 16, w: '10 - 7', w2: 9 }
+  stem: |
+    A random variable $X$ has
+    $$E\left((X - {{p}})^2\right) = {{P}} \qquad \text{and} \qquad E\left((X - {{q}})^2\right) = {{Q}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $E(X)$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $X$.
+      marks: 1
+      rating: 1530
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Let $\mu$ and $\sigma$ be the mean and standard deviation of $X$. For any random variable $Y$, $\text{Var}(Y) = E(Y^2) - \left(E(Y)\right)^2$, so
+    $$E(Y^2) = \text{Var}(Y) + \left(E(Y)\right)^2.$$
+
+    Use this with $Y = X - {{p}}$ and then with $Y = X - {{q}}$. Subtracting a constant changes the mean but not the variance:
+    $$\sigma^2 + (\mu - {{p}})^2 = {{P}}, \qquad \sigma^2 + (\mu - {{q}})^2 = {{Q}}.$$
+
+    **(a)** Subtract the second equation from the first. The variance and $\mu^2$ both cancel:
+    $$(-{{p2}}\mu + {{p3}}) - (-{{q2}}\mu + {{q3}}) = {{P}} - {{Q}}, \qquad {{l}}.$$
+    So $\mu = {{m}}$.
+
+    **(b)** From the first equation, $\sigma^2 = {{P}} - ({{w}})^2 = {{P}} - {{w2}} = {{v}}$. So $\sigma = {{s}}$.
+  verify: |
+    def answers(p, q, P, Q, **rest):
+        m, s2 = symbols("m s2", real=True)
+        # Expand E((X - c)^2) = E(X^2) - 2c E(X) + c^2 with E(X^2) = s2 + m^2.
+        f = lambda c: s2 + m**2 - 2*c*m + c**2
+        r = solve([f(p) - P, f(q) - Q], [m, s2], dict=True)
+        assert len(r) == 1
+        return {"a": r[0][m], "b": sqrt(r[0][s2])}
+
+# Rating: compares standard deviations, then means, of two equal distributions; nearest anchor: Specialist questions near 1580.
+- id: meth.discrete.linear-changes.multiplied-but-unchanged
+  title: "Multiplied but Unchanged"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1570 }
+  stem: |
+    A random variable $X$ has mean $\mu$ and standard deviation $\sigma$, where $\sigma > 0$. For a certain number $a$, the random variable $aX$ has exactly the same probability distribution as $X$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $a = 1$ or $a = -1$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: equal, description: "States that the two standard deviations (or variances) must be equal, and writes this in terms of a and σ", points: 1, dimension: proof }
+          - { id: solve, description: "Uses σ > 0 to deduce that |a| = 1 (or a² = 1)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Suppose that $a = -1$. Prove that $\mu = 0$, and give an example of a random variable like this.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: mean, description: "Uses the equal means to get −μ = μ, so μ = 0", points: 1, dimension: proof }
+          - { id: example, description: "Gives a variable with positive standard deviation for which −X has the same distribution (e.g. −1 and 1, each with probability 1/2)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Where does the proof in part (a) fail if $\sigma = 0$? Give an example with $a = 5$.
+      marks: 1
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: zero, description: "Explains that |a|σ = σ is then true for every a, and gives the variable that is always 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two random variables with the same distribution have the same standard deviation. The standard deviation of $aX$ is $|a|\sigma$, so
+    $$|a|\sigma = \sigma.$$
+
+    Since $\sigma > 0$, we can divide by it: $|a| = 1$. So $a = 1$ or $a = -1$.
+
+    **(b)** They have the same mean too. The mean of $-X$ is $-\mu$, so $-\mu = \mu$, which gives $2\mu = 0$ and $\mu = 0$.
+
+    For an example, let $X$ be $1$ or $-1$, each with probability $\dfrac{1}{2}$. Then $-X$ is $-1$ or $1$, each with probability $\dfrac{1}{2}$, which is the same distribution. Its standard deviation is 1, which is positive.
+
+    **(c)** If $\sigma = 0$, the equation $|a|\sigma = \sigma$ says that $0 = 0$. It is true for every $a$, and we can't divide by $\sigma$. For example, let $X$ always be 0. Then $5X$ is always 0 as well, so it has the same distribution as $X$.
+
+# Rating: changes to a variable with mean 0, then bounds one value by the other two; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.linear-changes.how-far-out-can-one-card-be
+  title: "How Far Above the Mean Can One Card Be?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Three cards have numbers on them, and the numbers aren't all the same. One card is chosen at random, and $X$ is its number. $X$ has mean $\mu$ and standard deviation $\sigma$. Let $Z = \dfrac{X - \mu}{\sigma}$, and let $u$, $v$ and $w$ be the values of $Z$ for the three cards.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $u + v + w = 0$ and $u^2 + v^2 + w^2 = 3$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: standard, description: "Uses the rules for a linear change to show that Z has mean 0 and standard deviation 1", points: 1, dimension: reasoning }
+          - { id: sum, description: "Writes the mean as (u + v + w)/3 to get the first equation", points: 1, dimension: reasoning }
+          - { id: squares, description: "Writes the variance as (u² + v² + w²)/3, since the mean is 0, to get the second equation", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that no card's number is more than $\sqrt{2}$ standard deviations above the mean. You may use the fact that $(u - v)^2 \ge 0$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: express, description: "Writes u + v and u² + v² in terms of w", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Links them with a true inequality (e.g. (u + v)² ≤ 2(u² + v²), from (u − v)² ≥ 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets w² ≤ 2 and explains what this says about the number on the card", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Give three numbers for which one card is exactly $\sqrt{2}$ standard deviations above the mean, and show that they work.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: example, description: "Gives numbers with the two lower ones equal (e.g. 0, 0 and 3) and checks the mean and standard deviation", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $Z = \dfrac{1}{\sigma}X - \dfrac{\mu}{\sigma}$ is a linear change of $X$. Its mean is $\dfrac{\mu}{\sigma} - \dfrac{\mu}{\sigma} = 0$, and its standard deviation is $\dfrac{1}{\sigma} \times \sigma = 1$.
+
+    Each card has probability $\dfrac{1}{3}$. So the mean is $\dfrac{u + v + w}{3} = 0$, which gives $u + v + w = 0$. The mean is 0, so the variance is just the mean of the squares: $\dfrac{u^2 + v^2 + w^2}{3} = 1$, which gives $u^2 + v^2 + w^2 = 3$.
+
+    **(b)** Let $w$ be the value for any one of the cards. From (a),
+    $$u + v = -w \qquad \text{and} \qquad u^2 + v^2 = 3 - w^2.$$
+
+    Expand $(u - v)^2 \ge 0$ to get $2uv \le u^2 + v^2$. So
+    $$(u + v)^2 = u^2 + v^2 + 2uv \le 2(u^2 + v^2).$$
+
+    Put in the two results:
+    $$w^2 \le 2(3 - w^2), \qquad 3w^2 \le 6, \qquad w^2 \le 2.$$
+
+    So $w \le \sqrt{2}$. The number on the card is $x = \mu + w\sigma$, so it is at most $\sqrt{2}$ standard deviations above the mean.
+
+    **(c)** For $w^2 = 2$ we need $(u - v)^2 = 0$, so the other two cards must be equal. Try 0, 0 and 3. The mean is 1. The variance is $\dfrac{1 + 1 + 4}{3} = 2$, so $\sigma = \sqrt{2}$. The card with 3 is 2 above the mean, and $2 = \sqrt{2} \times \sqrt{2}$, so it is exactly $\sqrt{2}$ standard deviations above.

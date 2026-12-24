@@ -569,3 +569,229 @@
 
     Raise both sides to the power $n + 1$:
     $$e < \left(1 + \frac{1}{n}\right)^{n + 1}.$$
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: tells a rate at each moment from the growth over a year; nearest anchor: a three-set count (1420).
+- id: meth.further-differentiation.exponential-derivatives.percent-at-every-moment
+  title: "Growing by a Percentage at Every Moment"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1400 }
+  variants:
+    - { r: 3, k: '0.03', n: 6000, R: 180, v: '3.05' }
+    - { r: 5, k: '0.05', n: 4000, R: 200, v: '5.13' }
+    - { r: 8, k: '0.08', n: 2500, R: 200, v: '8.33' }
+    - { r: 2, k: '0.02', n: 9000, R: 180, v: '2.02' }
+  stem: |
+    The population of a town after $t$ years is $P = Ae^{kt}$, where $A$ and $k$ are constants. At every moment, it is growing at a rate per year equal to {{r}}% of the population at that moment.
+  parts:
+    - id: a
+      prompt: |
+        How fast is the population growing, in people per year, when it is {{n}}?
+      rating: 1290
+      answer: { type: numeric, key: '{{R}}' }
+    - id: b
+      prompt: |
+        By what percentage does the population grow in one whole year? Give a number, correct to 2 decimal places.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '100(e^{ {{k}} } - 1)' }
+  solution: |
+    **(a)** The rate is {{r}}% of the population at that moment: ${{k}} \times {{n}} = {{R}}$ people per year.
+
+    **(b)** Differentiate: $\dfrac{dP}{dt} = kAe^{kt} = kP$. The rate is ${{k}}P$ at every moment, so $k = {{k}}$ and $P = Ae^{ {{k}}t}$.
+
+    One year later, the population is
+    $$Ae^{ {{k}}(t + 1)} = Ae^{ {{k}}t} \times e^{ {{k}} }.$$
+    So each year it is multiplied by $e^{ {{k}} }$. The percentage growth is $100\left(e^{ {{k}} } - 1\right) \approx {{v}}$.
+
+    This is a little more than {{r}}. As the population grows during the year, {{r}}% of it grows too, so the rate at the end of the year is higher than at the start.
+  verify: |
+    def answers(r, n, **rest):
+        t, k = symbols("t k", positive=True)
+        P = exp(k*t)
+        kk = solve(diff(P, t)/P - Rational(r, 100), k)[0]
+        return {"a": kk*n, "b": 100*(P.subs({k: kk, t: 5})/P.subs({k: kk, t: 4}) - 1)}
+
+# Rating: reads three limits as gradients, the last by splitting it; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.further-differentiation.exponential-derivatives.three-limits-near-zero
+  title: "Three Limits That Are Really Gradients"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 5, p: 2, m: 4, n: 1, n1: '', d: 3, s: '4 - 1' }
+    - { a: 3, p: 4, m: 7, n: 2, n1: '2', d: 5, s: '7 - 2' }
+    - { a: 6, p: 3, m: 3, n: -2, n1: '-2', d: 5, s: '3 - (-2)' }
+  stem: |
+    Find the exact value of each limit.
+  parts:
+    - id: a
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{e^{ {{a}}h} - 1}{h}$
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{e^{ {{p}} + h} - e^{ {{p}} }}{h}$
+      rating: 1410
+      answer: { type: numeric, key: 'e^{ {{p}} }', form: [exact] }
+    - id: c
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{e^{ {{m}}h} - e^{ {{n1}}h}}{h}$
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    The derivative of $f$ at $x = a$ is $\displaystyle\lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$. Look for this pattern.
+
+    **(a)** Let $f(x) = e^{ {{a}}x}$. Then $f(0) = 1$, so the limit is $f'(0)$. Since $f'(x) = {{a}}e^{ {{a}}x}$, the limit is {{a}}.
+
+    **(b)** Let $f(x) = e^x$. The limit is $f'({{p}}) = e^{ {{p}} }$.
+
+    **(c)** Subtract 1 and add 1 on the top:
+    $$\frac{e^{ {{m}}h} - e^{ {{n1}}h}}{h} = \frac{e^{ {{m}}h} - 1}{h} - \frac{e^{ {{n1}}h} - 1}{h}.$$
+    As in (a), these two fractions approach {{m}} and {{n}}. So the limit is ${{s}} = {{d}}$.
+  verify: |
+    def answers(a, p, m, n, **rest):
+        h = symbols("h")
+        return {
+            "a": limit((exp(a*h) - 1)/h, h, 0),
+            "b": limit((exp(p + h) - exp(p))/h, h, 0),
+            "c": limit((exp(m*h) - exp(n*h))/h, h, 0),
+        }
+
+# Rating: sees that the gap is greatest when the rates are equal, not the amounts; nearest anchor: a projection used for a distance (1500).
+- id: meth.further-differentiation.exponential-derivatives.gap-before-it-closes
+  title: "A Gap That Widens Before It Closes"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1480 }
+  variants:
+    - { A: 200, a: '0.05', B: 800, b: '0.02', Ra: 10, Rb: 16, q: '1.6', d: '0.03', r: 4, u: '15.6667876415', U: '15.67', v: '46.2098120373', V: '46.21' }
+    - { A: 300, a: '0.06', B: 900, b: '0.04', Ra: 18, Rb: 36, q: '2', d: '0.02', r: 3, u: '34.6573590280', U: '34.66', v: '54.9306144334', V: '54.93' }
+    - { A: 100, a: '0.08', B: 500, b: '0.03', Ra: 8, Rb: 15, q: '1.875', d: '0.05', r: 5, u: '12.5721731884', U: '12.57', v: '32.1887582487', V: '32.19' }
+  stem: |
+    After $t$ days there are $X = {{A}}e^{ {{a}}t}$ bees in one hive and $Y = {{B}}e^{ {{b}}t}$ bees in another. At first the difference $Y - X$ increases. Later it decreases, until the first hive catches up. Give both answers correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: For what value of $t$ is the difference $Y - X$ greatest?
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: For what value of $t$ do the hives have the same number of bees?
+      marks: 1
+      rating: 1400
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The difference grows while $Y$ is growing faster than $X$, and shrinks when $X$ is growing faster. So it is greatest when the two *rates* are equal:
+    $$\frac{dX}{dt} = {{Ra}}e^{ {{a}}t}, \qquad \frac{dY}{dt} = {{Rb}}e^{ {{b}}t}.$$
+
+    Set them equal and divide both sides by ${{Ra}}e^{ {{b}}t}$, which is never 0:
+    $$e^{ {{d}}t} = \frac{ {{Rb}} }{ {{Ra}} } = {{q}}.$$
+
+    A calculator gives $t \approx {{U}}$.
+
+    **(b)** Now set the *amounts* equal: ${{A}}e^{ {{a}}t} = {{B}}e^{ {{b}}t}$, so $e^{ {{d}}t} = {{r}}$. A calculator gives $t \approx {{V}}$.
+
+    The first hive starts to catch up long before it draws level.
+  verify: |
+    def answers(A, a, B, b, **rest):
+        t = symbols("t")
+        X, Y = A*exp(Rational(a)*t), B*exp(Rational(b)*t)
+        u, v = nsolve(diff(Y - X, t), t, 20), nsolve(Y - X, t, 40)
+        g = lambda s: N((Y - X).subs(t, s))
+        assert g(u) > g(u - 0.1) and g(u) > g(u + 0.1) and g(0) > 0
+        return {"a": u, "b": v}
+
+# Rating: uses the half-turn symmetry of two curves, or matches two tangents; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.further-differentiation.exponential-derivatives.line-touching-both-curves
+  title: "One Line That Touches Two Exponential Curves"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { k: '1', f: 'e^x', g: '-e^{-x}', d: 'e^p', q: 'e^{-q}', P: 'e^p', i: 'e^p - pe^p', j: '-e^p + pe^p', s: 'p = 1', v: 'e' }
+    - { k: '2', f: 'e^{2x}', g: '-e^{-2x}', d: '2e^{2p}', q: '2e^{-2q}', P: 'e^{2p}', i: 'e^{2p} - 2pe^{2p}', j: '-e^{2p} + 2pe^{2p}', s: 'p = \frac{1}{2}', v: '2e' }
+    - { k: '3', f: 'e^{3x}', g: '-e^{-3x}', d: '3e^{3p}', q: '3e^{-3q}', P: 'e^{3p}', i: 'e^{3p} - 3pe^{3p}', j: '-e^{3p} + 3pe^{3p}', s: 'p = \frac{1}{3}', v: '3e' }
+    - { k: '1/2', f: 'e^{\frac{x}{2}}', g: '-e^{-\frac{x}{2}}', d: '\frac{1}{2}e^{\frac{p}{2}}', q: '\frac{1}{2}e^{-\frac{q}{2}}', P: 'e^{\frac{p}{2}}', i: 'e^{\frac{p}{2}} - \frac{p}{2}e^{\frac{p}{2}}', j: '-e^{\frac{p}{2}} + \frac{p}{2}e^{\frac{p}{2}}', s: 'p = 2', v: '\frac{e}{2}' }
+  stem: |
+    One line is a tangent to both of the curves $y = {{f}}$ and $y = {{g}}$. Find its exact gradient.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Let the line touch $y = {{f}}$ at $x = p$ and $y = {{g}}$ at $x = q$.
+
+    **Equal gradients.** The derivatives are ${{d}}$ at $x = p$ and ${{q}}$ at $x = q$. An exponential takes each value only once, so these are equal only when $q = -p$. The two points are $(p, {{P}})$ and $(-p, -{{P}})$.
+
+    **The same line.** Find the $y$-intercept from each point, using the gradient ${{d}}$.
+
+    - From the first point it is ${{i}}$.
+    - From the second it is ${{j}}$.
+
+    These are the negatives of each other, and they must be equal, so both are 0. That gives ${{s}}$, and the gradient is ${{d}} = {{v}}$.
+
+    **A quicker way to see it.** Turning the first curve through $180°$ about the origin gives the second. So the points $(p, {{P}})$ and $(-p, -{{P}})$ are at opposite ends of a line through the origin. We only need the tangent to $y = {{f}}$ that passes through the origin.
+  verify: |
+    def answers(k, **rest):
+        k = Rational(k)
+        p = symbols("p", real=True)
+        x = symbols("x", real=True)
+        f, g = exp(k*x), -exp(-k*x)
+        q = -p
+        assert simplify(diff(f, x).subs(x, p) - diff(g, x).subs(x, q)) == 0
+        m = diff(f, x).subs(x, p)
+        s = solve(simplify((f.subs(x, p) - m*p - g.subs(x, q) + m*q)*exp(-k*p)), p)
+        assert len(s) == 1
+        return {"a": m.subs(p, s[0])}
+
+# Rating: differentiates a difference to reuse a given inequality, then chooses how to use it; nearest anchor: Specialist proofs near 1620.
+- id: meth.further-differentiation.exponential-derivatives.outgrowing-any-line
+  title: "eˣ Outgrows Every Straight Line"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1690 }
+  stem: |
+    You may use the fact that $e^x > 1 + x$ for every $x > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $e^x > 1 + x + \dfrac{x^2}{2}$ for every $x > 0$.
+      marks: 3
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference between the two sides (e.g. f(x) = eˣ − 1 − x − x²/2) and differentiates it", points: 1, dimension: proof }
+          - { id: positive, description: "Uses the given fact to show that the derivative is positive for x > 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the value 0 at x = 0 to conclude that the difference is positive for every x > 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The line $y = 1000x$ is very steep, but $e^x$ overtakes it. Let $M$ be any positive number. Prove that $e^x > Mx$ for every $x > 2M$.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: keep, description: "Keeps only a useful part of the inequality in (a) (e.g. eˣ > x²/2)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Uses x > 2M to show that x²/2 is greater than Mx, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at the difference between the two sides:
+    $$f(x) = e^x - 1 - x - \frac{x^2}{2}, \qquad f'(x) = e^x - 1 - x.$$
+
+    The given fact says that $f'(x) > 0$ for every $x > 0$. So $f$ is increasing for $x \ge 0$. It starts at $f(0) = 1 - 1 - 0 - 0 = 0$. So $f(x) > 0$ for every $x > 0$, which is the result.
+
+    **(b)** If $x > 2M$, then $x$ is positive, so part (a) applies. The terms $1$ and $x$ are positive, so leaving them out makes the right side smaller:
+    $$e^x > 1 + x + \frac{x^2}{2} > \frac{x^2}{2} = \frac{x}{2} \times x.$$
+
+    Since $x > 2M$, $\dfrac{x}{2} > M$. So $e^x > Mx$.
+
+    For $y = 1000x$, this shows that $e^x$ is above the line for every $x > 2000$. In fact it overtakes the line much earlier, but the proof only needs some point after which it stays above.

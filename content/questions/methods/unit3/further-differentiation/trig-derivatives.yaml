@@ -560,3 +560,232 @@
         assert N(v - sin(v), 40) < Rational(1, 10**8)
         assert N(10*v - sin(10*v), 40) > Rational(1, 10**8)
         return {"b": v}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: finds cos from sin with the Pythagorean identity in place of finding the time; nearest anchor: a projection used for a distance (1500).
+- id: meth.further-differentiation.trig-derivatives.speed-from-the-position
+  title: "The Speed of a Weight on a Spring"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Rates of change in periodic models"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { A: 5, k: 2, p: 3, m: 10, s: '\frac{3}{5}', c: '\frac{4}{5}', v: 8 }
+    - { A: 13, k: 3, p: 5, m: 39, s: '\frac{5}{13}', c: '\frac{12}{13}', v: 36 }
+    - { A: 10, k: 2, p: 6, m: 20, s: '\frac{3}{5}', c: '\frac{4}{5}', v: 16 }
+    - { A: 17, k: 4, p: 8, m: 68, s: '\frac{8}{17}', c: '\frac{15}{17}', v: 60 }
+  stem: |
+    A weight on a spring moves up and down. After $t$ seconds it is $x = {{A}}\sin {{k}}t$ cm above its middle position. Its speed is the size of $\dfrac{dx}{dt}$.
+  parts:
+    - id: a
+      prompt: Find its greatest speed, in centimeters per second.
+      rating: 1350
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find its exact speed when it is {{p}} cm above its middle position, in centimeters per second.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Differentiate: $\dfrac{dx}{dt} = {{m}}\cos {{k}}t$.
+
+    **(a)** The cosine is between $-1$ and $1$, so the greatest speed is {{m}} cm/s.
+
+    **(b)** There is no need to find the time. When $x = {{p}}$, $\sin {{k}}t = {{s}}$. Use $\sin^2\theta + \cos^2\theta = 1$:
+    $$\cos^2 {{k}}t = 1 - \left({{s}}\right)^2, \qquad \cos {{k}}t = \pm{{c}}.$$
+
+    So $\dfrac{dx}{dt} = \pm {{m}} \times {{c}} = \pm {{v}}$. It is positive on the way up and negative on the way down. The speed is {{v}} cm/s both times.
+  verify: |
+    def answers(A, k, p, **rest):
+        t = symbols("t", real=True)
+        x = A*sin(k*t)
+        t1 = asin(Rational(p, A))/k
+        t2 = (pi - asin(Rational(p, A)))/k
+        v = {simplify(Abs(diff(x, t).subs(t, s))) for s in (t1, t2)}
+        assert len(v) == 1
+        return {"a": Abs(diff(x, t).subs(t, 0)), "b": v.pop()}
+
+# Rating: rewrites each fraction so that sin h over h appears; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.further-differentiation.trig-derivatives.building-sine-over-its-angle
+  title: "Making a Sine Over Its Own Angle"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Why sin x differentiates to cos x"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { a: 3, p: 5, q: 2, m: 4, r: '\frac{5}{2}' }
+    - { a: 4, p: 3, q: 7, m: 5, r: '\frac{3}{7}' }
+    - { a: 6, p: 2, q: 9, m: 3, r: '\frac{2}{9}' }
+  stem: |
+    Use $\displaystyle\lim_{\theta \to 0} \frac{\sin\theta}{\theta} = 1$ to find the exact value of each limit.
+  parts:
+    - id: a
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{\sin {{a}}h}{h}$
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{\sin {{p}}h}{\sin {{q}}h}$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+    - id: c
+      prompt: |
+        $\displaystyle\lim_{h \to 0} \frac{\tan {{m}}h}{h}$
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    The limit needs the same angle under the sine as inside it.
+
+    **(a)** Multiply top and bottom by {{a}}:
+    $$\frac{\sin {{a}}h}{h} = {{a}} \times \frac{\sin {{a}}h}{ {{a}}h}.$$
+    As $h \to 0$, ${{a}}h \to 0$ too, so the fraction approaches 1 and the limit is {{a}}.
+
+    **(b)** Divide the top and the bottom by $h$. As in (a), the top approaches {{p}} and the bottom approaches {{q}}:
+    $$\frac{\sin {{p}}h}{\sin {{q}}h} = \frac{\sin {{p}}h}{h} \div \frac{\sin {{q}}h}{h} \to {{p}} \div {{q}} = {{r}}.$$
+
+    **(c)** Write the tangent as a sine over a cosine:
+    $$\frac{\tan {{m}}h}{h} = \frac{\sin {{m}}h}{h} \times \frac{1}{\cos {{m}}h}.$$
+    The first fraction approaches {{m}}. The cosine approaches $\cos 0 = 1$. So the limit is {{m}}.
+  verify: |
+    def answers(a, p, q, m, **rest):
+        h = symbols("h")
+        return {"a": limit(sin(a*h)/h, h, 0), "b": limit(sin(p*h)/sin(q*h), h, 0), "c": limit(tan(m*h)/h, h, 0)}
+
+# Rating: turns a condition on a rate into an inequality for cos and measures how long it is true; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.trig-derivatives.time-spent-rising-fast
+  title: "How Long Does the Tide Rise Quickly?"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Rates of change in periodic models"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540, reading: 1510 }
+  variants:
+    - { P: 12, c: 5, a: 2, B: '\frac{\pi t}{6}', r: '\frac{1}{2}', R: '1/2', g: '\frac{\pi}{3}', f: '\frac{1}{3}', T: 4 }
+    - { P: 12, c: 6, a: 3, B: '\frac{\pi t}{6}', r: '\frac{\sqrt{3}}{2}', R: 'sqrt(3)/2', g: '\frac{\pi}{6}', f: '\frac{1}{6}', T: 2 }
+    - { P: 16, c: 7, a: 4, B: '\frac{\pi t}{8}', r: '\frac{\sqrt{2}}{2}', R: 'sqrt(2)/2', g: '\frac{\pi}{4}', f: '\frac{1}{4}', T: 4 }
+    - { P: 18, c: 4, a: 1, B: '\frac{\pi t}{9}', r: '\frac{1}{2}', R: '1/2', g: '\frac{\pi}{3}', f: '\frac{1}{3}', T: 6 }
+  stem: |
+    The depth of water in a tank that copies the tide is $D = {{c}} + {{a}}\sin\left({{B}}\right)$ meters after $t$ hours. It repeats every {{P}} hours.
+
+    In each period, for how many hours is the depth rising at more than ${{r}}$ times its greatest rate?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    The rate $\dfrac{dD}{dt}$ is a positive constant times $\cos\left({{B}}\right)$. It is greatest when the cosine is 1. So the rate is more than ${{r}}$ times the greatest rate exactly when
+    $$\cos\left({{B}}\right) > {{r}}.$$
+
+    Let $\theta = {{B}}$. In one period $\theta$ goes through one full turn. On the unit circle, $\cos\theta > {{r}}$ for the angles between $-{{g}}$ and ${{g}}$. That is an angle of $2 \times {{g}}$ out of $2\pi$, which is ${{f}}$ of a turn.
+
+    $\theta$ grows steadily with time, so this takes ${{f}}$ of the period: ${{P}} \times {{f}} = {{T}}$ hours. The numbers {{c}} and {{a}} make no difference.
+  verify: |
+    def answers(P, c, a, R, **rest):
+        t = symbols("t", real=True)
+        D = c + a*sin(2*pi*t/P)
+        rate = diff(D, t)
+        top = rate.subs(t, 0)
+        edge = P*acos(sympify(R))/(2*pi)
+        for j in range(-49, 50):
+            s = Rational(P*j, 100)
+            assert bool(N(rate.subs(t, s)) > N(sympify(R)*top) + 1e-9) == bool(Abs(s) < edge)
+        return {"a": 2*edge}
+
+# Rating: finds contact points from the gradient, then the right one of many; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.trig-derivatives.line-that-just-touches-a-wave
+  title: "Sliding a Line Until It Touches a Wave"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin(kx) and cos(kx)"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { A: 1, k: 2, m: 1, f: '\sin 2x', l: 'x', d: '2\cos 2x', T: '2x', c1: '\frac{\sqrt{3}}{2} - \frac{\pi}{6}', c2: '-\frac{\sqrt{3}}{2} + \frac{\pi}{6}', y: '\frac{\sqrt{3}}{2}', x0: '\frac{\pi}{6}', e: '\pi' }
+    - { A: 2, k: 1, m: 1, f: '2\sin x', l: 'x', d: '2\cos x', T: 'x', c1: '\sqrt{3} - \frac{\pi}{3}', c2: '-\sqrt{3} + \frac{\pi}{3}', y: '\sqrt{3}', x0: '\frac{\pi}{3}', e: '2\pi' }
+    - { A: 2, k: 3, m: 3, f: '2\sin 3x', l: '3x', d: '6\cos 3x', T: '3x', c1: '\sqrt{3} - \frac{\pi}{3}', c2: '-\sqrt{3} + \frac{\pi}{3}', y: '\sqrt{3}', x0: '\frac{\pi}{9}', e: '2\pi' }
+    - { A: 4, k: 1, m: 2, f: '4\sin x', l: '2x', d: '4\cos x', T: 'x', c1: '2\sqrt{3} - \frac{2\pi}{3}', c2: '-2\sqrt{3} + \frac{2\pi}{3}', y: '2\sqrt{3}', x0: '\frac{\pi}{3}', e: '4\pi' }
+  stem: |
+    The line $y = {{l}} + c$ is a tangent to the curve $y = {{f}}$. Find the smallest positive value of $c$, exactly.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{c1}}', form: [exact] }
+  solution: |
+    The gradient of the line is {{m}}, so at a point of contact ${{d}} = {{m}}$. This gives $\cos {{T}} = \dfrac{1}{2}$, so
+    $${{T}} = \frac{\pi}{3} + 2\pi n \quad \text{or} \quad {{T}} = -\frac{\pi}{3} + 2\pi n, \qquad n \text{ an integer}.$$
+
+    At each of these points, $c$ is the height of the curve minus the value of ${{l}}$.
+
+    - For ${{T}} = \dfrac{\pi}{3}$, the point is $\left({{x0}}, {{y}}\right)$, and $c = {{c1}}$. This is positive.
+    - For ${{T}} = -\dfrac{\pi}{3}$, both signs change, and $c = {{c2}}$. This is negative.
+
+    Moving one period to the left doesn't change the height, but it lowers ${{l}}$ by ${{e}}$. So $c$ goes up by ${{e}}$. Moving to the right lowers $c$ by the same amount. So the positive values of $c$ are ${{c1}}$ and ${{c2}} + {{e}}$, and then larger ones. The first of these is the smaller, so
+    $$c = {{c1}}.$$
+  verify: |
+    def answers(A, k, m, **rest):
+        x = symbols("x", real=True)
+        f = A*sin(k*x)
+        cs = []
+        for n in range(-6, 7):
+            for s in (1, -1):
+                p = (s*acos(Rational(m, A*k)) + 2*pi*n)/k
+                assert simplify(diff(f, x).subs(x, p) - m) == 0
+                cs.append(simplify(f.subs(x, p) - m*p))
+        return {"a": min([c for c in cs if N(c) > 0], key=N)}
+
+# Rating: follows the sign of a derivative on an interval where the function is 0 at both ends; nearest anchor: Specialist proofs near 1650.
+- id: meth.further-differentiation.trig-derivatives.sine-above-its-chord
+  title: "The Sine Curve Stays Above Its Chord"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    The chord from $(0, 0)$ to $\left(\dfrac{\pi}{2}, 1\right)$ on the graph of $y = \sin x$ is part of the line $y = \dfrac{2x}{\pi}$.
+
+    ```diagram
+    view: [-0.25, 1.95, -0.25, 1.3]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "The graph of y = sin x from the origin up to its highest point, with the straight chord joining the same two points below it"
+    points: { O: [0, 0], T: ['pi/2', 1] }
+    draw:
+      - { type: function, fn: 'sin(x)', domain: [0, 1.5708], color: accent }
+      - { type: segment, from: O, to: T, color: ink }
+      - { type: point, at: O }
+      - { type: point, at: T, label: '\left(\frac{\pi}{2}, 1\right)', pos: n }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Without relying on the diagram, prove that $\sin x > \dfrac{2x}{\pi}$ for $0 < x < \dfrac{\pi}{2}$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference g(x) = sin x − 2x/π, and finds that it is 0 at both ends", points: 1, dimension: proof }
+          - { id: derivative, description: "Differentiates it to get cos x − 2/π", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that the derivative is positive at first, then 0 once, then negative (e.g. because cos x decreases from 1 to 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g rises from 0 and then falls to 0, so it is positive in between", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Deduce that $\cos x > 1 - \dfrac{2x}{\pi}$ for $0 < x < \dfrac{\pi}{2}$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: swap, description: "Replaces x by π/2 − x, which is also between 0 and π/2 (or repeats the argument for cos x)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Uses sin(π/2 − x) = cos x and simplifies the right side to 1 − 2x/π", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $g(x) = \sin x - \dfrac{2x}{\pi}$ for $0 \le x \le \dfrac{\pi}{2}$. At the ends,
+    $$g(0) = 0 \qquad \text{and} \qquad g\left(\frac{\pi}{2}\right) = 1 - 1 = 0.$$
+
+    Its derivative is $g'(x) = \cos x - \dfrac{2}{\pi}$. As $x$ goes from $0$ to $\dfrac{\pi}{2}$, $\cos x$ decreases all the way from 1 to 0. The number $\dfrac{2}{\pi} \approx 0.64$ is between these. So there is exactly one value $x = k$ where $\cos x = \dfrac{2}{\pi}$. Before it, $g'(x) > 0$, and after it, $g'(x) < 0$.
+
+    So $g$ increases from 0 until $x = k$, and then decreases until it is 0 again at $x = \dfrac{\pi}{2}$. On the first part it is above its starting value, 0. On the second part it is above its final value, 0. So $g(x) > 0$ for $0 < x < \dfrac{\pi}{2}$, and $\sin x > \dfrac{2x}{\pi}$.
+
+    **(b)** If $x$ is between $0$ and $\dfrac{\pi}{2}$, so is $\dfrac{\pi}{2} - x$. Put this in place of $x$ in part (a):
+    $$\sin\left(\frac{\pi}{2} - x\right) > \frac{2}{\pi}\left(\frac{\pi}{2} - x\right).$$
+
+    The left side is $\cos x$ and the right side is $1 - \dfrac{2x}{\pi}$. So $\cos x > 1 - \dfrac{2x}{\pi}$.

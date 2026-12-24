@@ -1448,3 +1448,232 @@
             return mp.quad(lambda x: 2 * mp.sqrt(2 * x - x * x), [0, x0]) + mp.quad(lambda x: 2 * mp.sqrt(l * l - x * x), [x0, l])
         s = mp.findroot(lambda l: area(l) - mp.pi / 2, (mp.mpf("1.1"), mp.mpf("1.2")), solver="anderson", tol=1e-18)
         return {"a": Float(str(R * s), 20)}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: two solutions of a double angle, then the symmetry between them; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420).
+- id: meth.trigonometry.equations.two-angles-one-target
+  title: "Two Angles That Hit the Same Target"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1390 }
+  variants:
+    - { R: 40, d: 25, q: '\frac{25}{40}', a: '38.6822', b: '141.3178', u: '19.3410937267', v: '70.6589062733', U: '19.3', V: '70.7', p: 23, w: 67 }
+    - { R: 60, d: 45, q: '\frac{45}{60}', a: '48.5904', b: '131.4096', u: '24.2951889455', v: '65.7048110545', U: '24.3', V: '65.7', p: 31, w: 59 }
+    - { R: 35, d: 20, q: '\frac{20}{35}', a: '34.8499', b: '145.1501', u: '17.4249524465', v: '72.5750475535', U: '17.4', V: '72.6', p: 38, w: 52 }
+    - { R: 50, d: 30, q: '\frac{30}{50}', a: '36.8699', b: '143.1301', u: '18.4349488229', v: '71.5650511771', U: '18.4', V: '71.6', p: 27, w: 63 }
+  stem: |
+    A ball is kicked from flat ground at an angle of $\theta$ above the horizontal, always at the same speed. It lands $D = {{R}}\sin 2\theta$ meters away, where $0° < \theta < 90°$.
+  parts:
+    - id: a
+      prompt: |
+        The ball must land {{d}} m away. Find the smaller possible value of $\theta$, in degrees, correct to 1 decimal place.
+      rating: 1390
+      answer: { type: numeric, key: '{{u}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        Find the larger possible value of $\theta$, in degrees, correct to 1 decimal place.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}', places: 1, unit: '°' }
+    - id: c
+      prompt: |
+        A second target is at a different distance. The ball hits it when $\theta = {{p}}°$. Which other value of $\theta$ would hit it too?
+      rating: 1430
+      answer: { type: numeric, key: '{{w}}', unit: '°' }
+  solution: |
+    **(a)** and **(b)** We need $\sin 2\theta = {{q}}$. As $\theta$ goes from $0°$ to $90°$, the angle $2\theta$ goes from $0°$ to $180°$. The sine is positive in quadrants 1 and 2, so there are two values:
+    $$2\theta \approx {{a}}° \qquad \text{or} \qquad 2\theta \approx 180° - {{a}}° = {{b}}°.$$
+
+    Divide by 2: $\theta \approx {{U}}°$ or $\theta \approx {{V}}°$.
+
+    **(c)** There is no need to find the distance. The two values of $2\theta$ have the same sine, so they add to $180°$. So the two values of $\theta$ add to $90°$, and the other angle is $90° - {{p}}° = {{w}}°$.
+  verify: |
+    def answers(R, d, p, **rest):
+        t = N(asin(Rational(d, R))*180/pi, 20)
+        f = lambda deg: N(R*sin(2*deg*pi/180), 20)
+        others = [k for k in range(1, 90) if k != p and abs(f(k) - f(p)) < 1e-12]
+        assert len(others) == 1 and abs(f(t/2) - d) < 1e-12 and abs(f((180 - t)/2) - d) < 1e-12
+        return {"a": N(t/2, 13), "b": N((180 - t)/2, 13), "c": others[0]}
+
+# Rating: matches the gap between two solutions to the right pair of angles; nearest anchor: tape vowels and arrange (1450) to a projection used for a distance (1500).
+- id: meth.trigonometry.equations.shift-from-two-solutions
+  title: "Finding the Shift From Two Solutions"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a phase shift"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  variants:
+    - { f: '\sin(x + c)', F: sin, g: '\sin', P: '7/12', R: '23/12', p: '\frac{7\pi}{12}', q: '\frac{23\pi}{12}', d: '\frac{4\pi}{3}', L: '\frac{\pi}{6}, \frac{5\pi}{6}, \frac{13\pi}{6}, \frac{17\pi}{6}, \ldots', s: '\frac{5\pi}{6}', e: '\frac{13\pi}{6}', c: '\frac{\pi}{4}', w: 'This is between 0 and $2\pi$.' }
+    - { f: '\sin(x + c)', F: sin, g: '\sin', P: '2/3', R: '4/3', p: '\frac{2\pi}{3}', q: '\frac{4\pi}{3}', d: '\frac{2\pi}{3}', L: '\frac{\pi}{6}, \frac{5\pi}{6}, \frac{13\pi}{6}, \frac{17\pi}{6}, \ldots', s: '\frac{\pi}{6}', e: '\frac{5\pi}{6}', c: '\frac{3\pi}{2}', w: 'This is $-\frac{\pi}{2}$, which isn''t between 0 and $2\pi$. Add a full turn.' }
+    - { f: '\cos(x + c)', F: cos, g: '\cos', P: '7/6', R: '11/6', p: '\frac{7\pi}{6}', q: '\frac{11\pi}{6}', d: '\frac{2\pi}{3}', L: '\frac{\pi}{3}, \frac{5\pi}{3}, \frac{7\pi}{3}, \frac{11\pi}{3}, \ldots', s: '\frac{5\pi}{3}', e: '\frac{7\pi}{3}', c: '\frac{\pi}{2}', w: 'This is between 0 and $2\pi$.' }
+    - { f: '\cos(x + c)', F: cos, g: '\cos', P: '1/6', R: '3/2', p: '\frac{\pi}{6}', q: '\frac{3\pi}{2}', d: '\frac{4\pi}{3}', L: '\frac{\pi}{3}, \frac{5\pi}{3}, \frac{7\pi}{3}, \frac{11\pi}{3}, \ldots', s: '\frac{\pi}{3}', e: '\frac{5\pi}{3}', c: '\frac{\pi}{6}', w: 'This is between 0 and $2\pi$.' }
+  stem: |
+    For $0 \le x \le 2\pi$, the only solutions of ${{f}} = \dfrac{1}{2}$ are $x = {{p}}$ and $x = {{q}}$. Find $c$, where $0 < c < 2\pi$.
+  parts:
+    - id: a
+      prompt: $c =$
+      marks: 3
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    The angles whose ${{g}}$ is $\dfrac{1}{2}$ are
+    $${{L}}$$
+    The gaps between them are $\dfrac{2\pi}{3}$ and $\dfrac{4\pi}{3}$ in turn.
+
+    From $x = {{p}}$ to $x = {{q}}$, the angle $x + c$ goes up by ${{q}} - {{p}} = {{d}}$. So $x + c$ goes from ${{s}}$ to ${{e}}$, or both of these with the same number of full turns added.
+
+    The first solution gives ${{p}} + c = {{s}}$, so $c = {{s}} - {{p}}$. {{w}} So $c = {{c}}$.
+
+    The other solution agrees with this. Matching the solutions the other way round would give the wrong gap.
+  verify: |
+    def answers(F, P, R, **rest):
+        f = {"sin": sin, "cos": cos}[F]
+        P, R = Rational(P), Rational(R)
+        good = [Rational(n, 24) for n in range(1, 48)
+                if all(simplify(f((v + Rational(n, 24))*pi) - Rational(1, 2)) == 0 for v in (P, R))]
+        assert len(good) == 1
+        return {"a": good[0]*pi}
+
+# Rating: an inequality where dividing by cos x would fail, so the regions must be tested; nearest anchor: a projection used for a distance (1500).
+- id: meth.trigonometry.equations.when-is-sine-less-than-cosine
+  title: "Which Is Greater, Sine or Cosine?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { l: '\sin x', o: '<', r: '\cos x', A: 1, B: 1, G: 0, k: '1', u: '\frac{\pi}{4}', v: '\frac{5\pi}{4}', K: '[0, \frac{\pi}{4}) \cup (\frac{5\pi}{4}, 2\pi]', t0: '$0 < 1$ is true', t1: '$0 < -1$ is false', t2: '$0 < 1$ is true', w: '0 \le x < \frac{\pi}{4} \quad \text{or} \quad \frac{5\pi}{4} < x \le 2\pi' }
+    - { l: '\sin x', o: '>', r: '\sqrt{3}\cos x', A: 1, B: 'sqrt(3)', G: 1, k: '\sqrt{3}', u: '\frac{\pi}{3}', v: '\frac{4\pi}{3}', K: '(\frac{\pi}{3}, \frac{4\pi}{3})', t0: '$0 > \sqrt{3}$ is false', t1: '$0 > -\sqrt{3}$ is true', t2: '$0 > \sqrt{3}$ is false', w: '\frac{\pi}{3} < x < \frac{4\pi}{3}' }
+    - { l: '\sqrt{3}\sin x', o: '<', r: '\cos x', A: 'sqrt(3)', B: 1, G: 0, k: '\frac{1}{\sqrt{3}}', u: '\frac{\pi}{6}', v: '\frac{7\pi}{6}', K: '[0, \frac{\pi}{6}) \cup (\frac{7\pi}{6}, 2\pi]', t0: '$0 < 1$ is true', t1: '$0 < -1$ is false', t2: '$0 < 1$ is true', w: '0 \le x < \frac{\pi}{6} \quad \text{or} \quad \frac{7\pi}{6} < x \le 2\pi' }
+    - { l: '\sin x', o: '>', r: '-\cos x', A: 1, B: -1, G: 1, k: '-1', u: '\frac{3\pi}{4}', v: '\frac{7\pi}{4}', K: '[0, \frac{3\pi}{4}) \cup (\frac{7\pi}{4}, 2\pi]', t0: '$0 > -1$ is true', t1: '$0 > 1$ is false', t2: '$0 > -1$ is true', w: '0 \le x < \frac{3\pi}{4} \quad \text{or} \quad \frac{7\pi}{4} < x \le 2\pi' }
+  stem: |
+    Find all the values of $x$ with $0 \le x \le 2\pi$ for which ${{l}} {{o}} {{r}}$. Give an exact answer.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: interval, variable: x, key: '{{K}}' }
+  solution: |
+    First find where the two sides are equal. Then $\cos x$ can't be 0, because $\sin x$ would have to be 0 too. So we can divide by it, which gives $\tan x = {{k}}$ and
+    $$x = {{u}} \quad \text{or} \quad x = {{v}}.$$
+
+    The graphs of the two sides are smooth curves, so which side is greater can change only at these values. They split the domain into three pieces, and $0$, $\pi$ and $2\pi$ are in different pieces. Test the inequality there.
+
+    - At $x = 0$: {{t0}}.
+    - At $x = \pi$: {{t1}}.
+    - At $x = 2\pi$: {{t2}}.
+
+    So the answer is ${{w}}$.
+
+    Dividing the inequality itself by $\cos x$ doesn't work. Where $\cos x$ is negative, the direction of the inequality changes.
+  verify: |
+    def answers(A, B, G, **rest):
+        A, B = sympify(A), sympify(B)
+        d = lambda t: (A*sin(t) - B*cos(t))*(1 if G else -1)
+        cuts = sorted([Rational(n, 24)*pi for n in range(0, 49) if simplify(d(Rational(n, 24)*pi)) == 0])
+        ends = [Integer(0)] + cuts + [2*pi]
+        out = EmptySet
+        for a, b in zip(ends, ends[1:]):
+            signs = {bool(N(d(a + (b - a)*Rational(j, 20))) > 0) for j in range(1, 20)}
+            assert len(signs) == 1
+            if signs == {True}:
+                out = Union(out, Interval(a, b, a != 0, b != 2*pi))
+        return {"a": out}
+
+# Rating: counts one meeting point on each branch of tan and handles the last branch with care; nearest anchor: Specialist questions near 1580.
+- id: meth.trigonometry.equations.tan-meets-the-diagonal
+  title: "Where Does tan x Equal x?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { B: 100, n: 31, a: '98.96', nx: '32\pi \approx 100.53', c: 32 }
+    - { B: 50, n: 15, a: '48.69', nx: '16\pi \approx 50.27', c: 16 }
+    - { B: 200, n: 63, a: '199.49', nx: '64\pi \approx 201.06', c: 64 }
+  stem: |
+    Consider the equation $\tan x = x$, where $x$ is in radians. You may use the fact that $\tan x > x$ for $0 < x < \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      prompt: Find the smallest positive solution, correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '4.4934094579' }
+    - id: b
+      prompt: |
+        How many solutions are there with $0 \le x \le {{B}}$?
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Sketch $y = \tan x$ and the line $y = x$. The graph of $\tan x$ has a separate branch between each asymptote and the next, and each branch rises from far below the $x$-axis to far above it.
+
+    **(a)** On the first branch, for $0 < x < \dfrac{\pi}{2}$, the curve is above the line. So the only solution there is $x = 0$. The next branch goes from $\dfrac{\pi}{2}$ to $\dfrac{3\pi}{2} \approx 4.71$. It crosses the line once, close to its right end. A calculator, told to look between 4 and 4.7, gives $x \approx 4.49$.
+
+    **(b)** Each branch after the first crosses the $x$-axis at $x = n\pi$, for $n = 1, 2, 3, \ldots$ To the left of this point, $\tan x$ is negative and the line is positive, so they can't meet. To the right, the curve climbs from 0 past every height before the asymptote at $x = n\pi + \dfrac{\pi}{2}$, so it crosses the line, and only once.
+
+    So there is one solution between $n\pi$ and $n\pi + \dfrac{\pi}{2}$ for each $n$.
+
+    - For $n = {{n}}$, the asymptote is at $x = {{n}}\pi + \dfrac{\pi}{2} \approx {{a}}$. This is less than {{B}}, so this solution counts.
+    - For $n = {{n}} + 1$, the solution is greater than ${{nx}}$, which is more than {{B}}. It doesn't count.
+
+    That gives {{n}} positive solutions. With $x = 0$, there are {{c}}.
+  verify: |
+    def answers(B, **rest):
+        import math
+        g = lambda t: math.sin(t) - t*math.cos(t)
+        count, h, t = 1, 0.001, 0.05
+        first = None
+        while t < B:
+            if g(t)*g(min(t + h, B)) < 0:
+                count += 1
+                first = first or t
+            t += h
+        x = symbols("x")
+        return {"a": nsolve(sin(x) - x*cos(x), x, first), "b": count}
+
+# Rating: turns a cosine into a sine, then compares a sum of two waves with π/2; nearest anchor: Specialist proofs near 1650.
+- id: meth.trigonometry.equations.never-equal-inside-out
+  title: "The Sine of a Cosine and the Cosine of a Sine"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730 }
+  stem: |
+    All angles are in radians. This question is about the equation $\sin(\cos x) = \cos(\sin x)$.
+  parts:
+    - id: a
+      prompt: |
+        By expanding $\sqrt{2}\sin\left(x + \dfrac{\pi}{4}\right)$, prove that $\sin x + \cos x$ is always between $-\sqrt{2}$ and $\sqrt{2}$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands with the angle sum identity to show that the expression equals sin x + cos x", points: 1, dimension: reasoning }
+          - { id: range, description: "Uses the fact that a sine is between −1 and 1 to finish", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        You may use the fact that $\cos x - \sin x$ is also always between $-\sqrt{2}$ and $\sqrt{2}$. Prove that $\sin(\cos x) = \cos(\sin x)$ has no real solutions.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: same, description: "Writes both sides with the same ratio (e.g. cos(sin x) = sin(π/2 − sin x))", points: 1, dimension: reasoning }
+          - { id: cases, description: "Finds every way the two sides can be equal, including both cases and the added full turns (e.g. cos x + sin x = π/2 + 2πn or cos x − sin x = π/2 + 2πn)", points: 2, dimension: proof }
+          - { id: impossible, description: "Shows that every one of these numbers is outside the range from −√2 to √2, for all integers n, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the angle sum identity,
+    $$\sqrt{2}\sin\left(x + \frac{\pi}{4}\right) = \sqrt{2}\left(\sin x \times \frac{1}{\sqrt{2}} + \cos x \times \frac{1}{\sqrt{2}}\right) = \sin x + \cos x.$$
+
+    A sine is always between $-1$ and $1$. So $\sin x + \cos x$ is always between $-\sqrt{2}$ and $\sqrt{2}$.
+
+    **(b)** Suppose that $x$ is a solution. Write the right side as a sine, using $\cos\theta = \sin\left(\dfrac{\pi}{2} - \theta\right)$:
+    $$\sin(\cos x) = \sin\left(\frac{\pi}{2} - \sin x\right).$$
+
+    Two angles have the same sine only if they are equal, or add to $\pi$, or differ from one of these by full turns. So for some integer $n$, one of these is true.
+
+    - **Equal angles:** $\cos x = \dfrac{\pi}{2} - \sin x + 2\pi n$, so $\cos x + \sin x = \dfrac{\pi}{2} + 2\pi n$.
+    - **Angles that add to $\pi$:** $\cos x + \dfrac{\pi}{2} - \sin x = \pi + 2\pi n$, so $\cos x - \sin x = \dfrac{\pi}{2} + 2\pi n$.
+
+    Now compare sizes. For $n = 0$, the right side is $\dfrac{\pi}{2} \approx 1.57$, which is more than $\sqrt{2} \approx 1.41$. For $n \ge 1$ it is larger still. For $n = -1$ it is $-\dfrac{3\pi}{2} \approx -4.71$, which is less than $-\sqrt{2}$, and for $n \le -2$ it is lower still.
+
+    But $\cos x + \sin x$ and $\cos x - \sin x$ are both always between $-\sqrt{2}$ and $\sqrt{2}$. So neither case is possible, and the equation has no real solutions.
