@@ -795,3 +795,238 @@
     Since $x > 2M$, $\dfrac{x}{2} > M$. So $e^x > Mx$.
 
     For $y = 1000x$, this shows that $e^x$ is above the line for every $x > 2000$. In fact it overtakes the line much earlier, but the proof only needs some point after which it stays above.
+
+# Rating: compares a rate with an amount at two moments, for four quantities; nearest anchor: a three-set count (1420), but shorter.
+- id: meth.further-differentiation.exponential-derivatives.which-one-fits-the-model
+  title: "Which Quantity Can Follow the Model?"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1410
+  responseSkills: { calculation: 1350, reasoning: 1410, reading: 1380 }
+  stem: |
+    Each quantity below is measured at two moments. Its rate of change is measured at the same two moments.
+
+    | Quantity | First amount | First rate, per day | Second amount | Second rate, per day |
+    |---|---|---|---|---|
+    | $W$ | 40 | 6 | 100 | 16 |
+    | $X$ | 50 | 10 | 80 | 40 |
+    | $Y$ | 60 | 9 | 140 | 21 |
+    | $Z$ | 30 | 12 | 120 | 24 |
+
+    Only one of the quantities can be modeled by $Q = Ae^{kt}$, where $t$ is the time in days.
+  parts:
+    - id: a
+      prompt: Which one is it?
+      marks: 2
+      rating: 1410
+      options:
+        - { id: w, text: "$W$" }
+        - { id: x, text: "$X$" }
+        - { id: y, text: "$Y$" }
+        - { id: z, text: "$Z$" }
+      answer: { type: mcq, key: y }
+    - id: b
+      prompt: How fast is this quantity growing, per day, when the amount is 500?
+      rating: 1340
+      answer: { type: numeric, key: '75' }
+  solution: |
+    **(a)** If $Q = Ae^{kt}$, then $\dfrac{dQ}{dt} = kAe^{kt} = kQ$. So the rate divided by the amount is the same number, $k$, at every moment.
+
+    | Quantity | First rate ÷ amount | Second rate ÷ amount |
+    |---|---|---|
+    | $W$ | $0.15$ | $0.16$ |
+    | $X$ | $0.2$ | $0.5$ |
+    | $Y$ | $0.15$ | $0.15$ |
+    | $Z$ | $0.4$ | $0.2$ |
+
+    Only $Y$ gives the same number twice.
+
+    **(b)** For $Y$, $k = 0.15$. When the amount is 500, the rate is $0.15 \times 500 = 75$ per day.
+  verify: |
+    def answers():
+        data = {"w": (40, 6, 100, 16), "x": (50, 10, 80, 40), "y": (60, 9, 140, 21), "z": (30, 12, 120, 24)}
+        fits = [n for n, (p, a, q, b) in data.items() if Rational(a, p) == Rational(b, q)]
+        assert len(fits) == 1
+        p, a, q, b = data[fits[0]]
+        return {"a": fits[0], "b": Rational(a, p)*500}
+
+# Rating: turns "how long it would last" into amount ÷ rate, which doesn't depend on the time; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.further-differentiation.exponential-derivatives.battery-that-never-changes-its-mind
+  title: "The Battery That Never Changes Its Mind"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1460 }
+  variants:
+    - { k: '0.2', t: 3, h: 5 }
+    - { k: '0.1', t: 7, h: 10 }
+    - { k: '0.25', t: 6, h: 4 }
+    - { k: '0.125', t: 5, h: 8 }
+  stem: |
+    A battery is full at $t = 0$. After $t$ hours of use, the charge left in it is $Q = Ae^{-{{k}}t}$, where $A$ is a positive constant. At every moment, the screen shows how many more hours the battery would last if the charge kept falling at exactly the rate it is falling at that moment.
+  parts:
+    - id: a
+      prompt: What number does the screen show at $t = {{t}}$?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: What percentage of the full charge is really left at $t = {{h}}$? Give a number, correct to 2 decimal places.
+      rating: 1380
+      answer: { type: numeric, key: '\frac{100}{e}' }
+  solution: |
+    **(a)** Differentiate: $\dfrac{dQ}{dt} = -{{k}}Ae^{-{{k}}t} = -{{k}}Q$. So the charge is falling at ${{k}}Q$ per hour.
+
+    At that steady rate, a charge of $Q$ would last
+    $$\frac{Q}{ {{k}}Q} = \frac{1}{ {{k}} } = {{h}} \text{ hours}.$$
+
+    The $Q$ cancels, so the screen shows {{h}} at $t = {{t}}$, and at every other time too.
+
+    **(b)** At $t = {{h}}$ the charge is $Ae^{-{{k}} \times {{h}} } = Ae^{-1}$. As a percentage of $A$, this is $\dfrac{100}{e} \approx 36.79$.
+
+    The screen says at the start that the battery will be empty by now. It isn't, because the charge falls more and more slowly.
+  verify: |
+    def answers(k, t, **rest):
+        s = symbols("s", positive=True)
+        A = symbols("A", positive=True)
+        Q = A*exp(-Rational(k)*s)
+        shown = simplify(-Q/diff(Q, s))
+        return {"a": shown.subs(s, t), "b": simplify(100*Q.subs(s, shown.subs(s, 0))/A)}
+
+# Rating: links a height to a gradient by squaring a sum and a difference; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.exponential-derivatives.height-and-gradient-of-a-cable
+  title: "The Height and Gradient of a Hanging Cable"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of Ae^(kx)"
+  rating: 1580
+  responseSkills: { proof: 1570, reasoning: 1560, calculation: 1480 }
+  stem: |
+    A cable hangs between two poles. Its height above the ground is
+    $$y = 10\left(e^{\frac{x}{20}} + e^{-\frac{x}{20}}\right)$$
+    meters, where $x$ is the horizontal distance in meters from its lowest point.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $y^2 - 400\left(\dfrac{dy}{dx}\right)^2 = 400$ at every point of the cable.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds the derivative (e.g. dy/dx = ½(e^(x/20) − e^(−x/20)))", points: 1, dimension: reasoning }
+          - { id: squares, description: "Expands both squares, using the fact that the product of the two exponentials is 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that every term with x cancels and that 400 is left", points: 1, dimension: proof }
+    - id: b
+      prompt: The gradient of the cable where it meets the right pole is $\dfrac{3}{4}$. How high is this point above the ground, in meters?
+      rating: 1480
+      answer: { type: numeric, key: '25' }
+  solution: |
+    **(a)** Differentiate each term:
+    $$\frac{dy}{dx} = 10\left(\frac{1}{20}e^{\frac{x}{20}} - \frac{1}{20}e^{-\frac{x}{20}}\right) = \frac{1}{2}\left(e^{\frac{x}{20}} - e^{-\frac{x}{20}}\right).$$
+
+    Now square both. In each expansion, the middle term has $e^{\frac{x}{20}} \times e^{-\frac{x}{20}} = e^0 = 1$:
+    $$\begin{aligned} y^2 &= 100\left(e^{\frac{x}{10}} + 2 + e^{-\frac{x}{10}}\right), \\ 400\left(\frac{dy}{dx}\right)^2 &= 100\left(e^{\frac{x}{10}} - 2 + e^{-\frac{x}{10}}\right). \end{aligned}$$
+
+    Subtract. The terms with $x$ cancel, and what is left is $100 \times 2 + 100 \times 2 = 400$.
+
+    **(b)** Put the gradient into the result from (a):
+    $$y^2 = 400 + 400 \times \frac{9}{16} = 625.$$
+    The height is positive, so $y = 25$. There is no need to find $x$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = 10*(exp(x/20) + exp(-x/20))
+        assert simplify(expand(y**2 - 400*diff(y, x)**2)) == 400
+        X = nsolve(diff(y, x) - Rational(3, 4), x, 10)
+        h = N(y.subs(x, X))
+        assert abs(h - 25) < 1e-9
+        return {"b": Integer(round(h))}
+
+# Rating: sees repeated square roots as the index h in (aʰ − 1)/h; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.exponential-derivatives.pressing-the-square-root-key
+  title: "Pressing the Square Root Key Again and Again"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1600, reading: 1560 }
+  variants:
+    - { k: 3, B: '1000', m: 3, s: '10^3', v: '6.907755279', V: '6.91' }
+    - { k: 2, B: '100', m: 2, s: '10^2', v: '4.605170186', V: '4.61' }
+    - { k: 5, B: '10\,000', m: 4, s: '10^4', v: '9.210340372', V: '9.21' }
+    - { k: 4, B: '0.1', m: -1, s: '10^{-1}', v: '-2.302585093', V: '-2.30' }
+  stem: |
+    Type a positive number into a calculator and press the square root key $n$ times. Subtract 1 from the result, and then multiply by $2^n$. The final result depends on $n$.
+  parts:
+    - id: a
+      prompt: The starting number is $e^{{k}}$. What number do the final results approach as $n$ increases?
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: When the starting number is 10, the final results approach $2.302585$, correct to 6 decimal places. What number do they approach when the starting number is ${{B}}$? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Each square root halves the index. So after $n$ square roots, a starting number $a$ becomes $a^h$, where $h = \dfrac{1}{2^n}$. Multiplying by $2^n$ is the same as dividing by $h$. The final result is
+    $$\frac{a^h - 1}{h}, \qquad \text{and } h \to 0 \text{ as } n \text{ increases}.$$
+    This is the limit that gives the gradient of $y = a^x$ at $x = 0$.
+
+    **(a)** Here $a^x = \left(e^{{k}}\right)^x = e^{ {{k}}x}$. Its derivative is ${{k}}e^{ {{k}}x}$, which is {{k}} at $x = 0$. So the results approach {{k}}.
+
+    **(b)** Let $10 = e^c$. By the same steps as (a), a start of 10 gives a limit of $c$, so $c \approx 2.302585$.
+
+    Now ${{B}} = {{s}} = e^{ {{m}}c}$. So the results approach ${{m}}c \approx {{V}}$.
+  verify: |
+    def answers(k, m, **rest):
+        h = symbols("h", positive=True)
+        a = limit((exp(k*h) - 1)/h, h, 0)
+        assert abs(N((N(exp(k), 40)**(Rational(1, 2)**40) - 1)*2**40, 20) - k) < 1e-6
+        b = N(((Integer(10)**m)**(Rational(1, 2)**60) - 1)*2**60, 16)
+        assert abs(b - m*log(10).evalf(20)) < 1e-9
+        return {"a": a, "b": N(m*log(10), 15)}
+
+# Rating: turns the claim into one function of h and uses (a) for its derivative; nearest anchor: Specialist proofs near 1640.
+- id: meth.further-differentiation.exponential-derivatives.chord-against-the-middle-tangent
+  title: "A Chord Against the Tangent in the Middle"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    $P$ and $Q$ are points on the curve $y = e^x$, with $x = m - h$ at $P$ and $x = m + h$ at $Q$, where $h > 0$. So $x = m$ is halfway between them.
+  parts:
+    - id: a
+      prompt: |
+        By writing it as a square, or in another way, prove that $e^h + e^{-h} - 2 > 0$ for every $h > 0$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes the expression in a form whose sign can be seen (e.g. (e^(h/2) − e^(−h/2))²)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Explains why it is positive and not 0 when h > 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the chord $PQ$ is always steeper than the tangent to the curve at $x = m$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: gradients, description: "Finds both gradients (e.g. chord (e^(m + h) − e^(m − h))/(2h), tangent eᵐ)", points: 1, dimension: reasoning }
+          - { id: reduce, description: "Reduces the claim to an inequality in h alone (e.g. eʰ − e^(−h) > 2h)", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates the difference of the two sides and uses (a) to show that the derivative is positive", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses the value 0 at h = 0 to conclude that the inequality holds for every h > 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Since $e^{\frac{h}{2}} \times e^{-\frac{h}{2}} = 1$,
+    $$\left(e^{\frac{h}{2}} - e^{-\frac{h}{2}}\right)^2 = e^h - 2 + e^{-h}.$$
+    When $h > 0$, $e^{\frac{h}{2}}$ is greater than 1 and $e^{-\frac{h}{2}}$ is less than 1. So the bracket is not 0, and its square is positive.
+
+    **(b)** The gradient of the chord is
+    $$\frac{e^{m + h} - e^{m - h}}{(m + h) - (m - h)} = e^m \times \frac{e^h - e^{-h}}{2h}.$$
+    The gradient of the tangent at $x = m$ is $e^m$. Since $e^m$ and $2h$ are positive, the chord is steeper exactly when
+    $$e^h - e^{-h} > 2h.$$
+
+    Let $f(h) = e^h - e^{-h} - 2h$. The derivative of $e^{-h}$ is $-e^{-h}$, so
+    $$f'(h) = e^h + e^{-h} - 2.$$
+    By (a), $f'(h) > 0$ for every $h > 0$. So $f$ is increasing for $h \ge 0$. It starts at $f(0) = 1 - 1 - 0 = 0$, so $f(h) > 0$ for every $h > 0$. That is the inequality we need, so the chord is always steeper.

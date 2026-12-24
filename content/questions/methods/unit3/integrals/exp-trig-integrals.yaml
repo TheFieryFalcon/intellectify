@@ -1086,3 +1086,196 @@
         f = expand(diff(x*exp(x**2), x))
         assert simplify(f - (2*x**2 + 1)*exp(x**2)) == 0
         return {"a": x*exp(x**2)}
+
+# Rating: turns "the coefficient equals the index" into k² = N; nearest anchor: at least one of a group (1380).
+- id: meth.integrals.exp-trig-integrals.when-the-number-in-front-matches
+  title: "When the Number in Front Matches the Index"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1400
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { N: 9, k: 3 }
+    - { N: 16, k: 4 }
+    - { N: 25, k: 5 }
+    - { N: 4, k: 2 }
+  stem: |
+    For some values of the constant $k$,
+    $$\int {{N}}e^{kx}\,dx = ke^{kx} + c.$$
+  parts:
+    - id: a
+      prompt: Find all of these values of $k$.
+      marks: 2
+      answer: { type: set, key: ['{{k}}', '-{{k}}'] }
+  solution: |
+    If $k = 0$, the left side is $\displaystyle\int {{N}}\,dx = {{N}}x + c$ and the right side is a constant, so $k$ isn't 0.
+
+    For any other $k$, $\displaystyle\int {{N}}e^{kx}\,dx = \frac{ {{N}} }{k}e^{kx} + c$. This matches when
+    $$\frac{ {{N}} }{k} = k, \qquad k^2 = {{N}}, \qquad k = \pm{{k}}.$$
+  verify: |
+    def answers(N, **rest):
+        x = symbols("x", real=True)
+        k = symbols("k", real=True, nonzero=True)
+        return {"a": solve(simplify((diff(k*exp(k*x), x) - N*exp(k*x))*exp(-k*x)), k)}
+
+# Rating: writes a power with base e before integrating; nearest anchor: a tape-together arrangement (1450).
+- id: meth.integrals.exp-trig-integrals.integrating-with-another-base
+  title: "Integrating a Power With Another Base"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { B: '8^x', b: 8, m: 3, i: '2.0793', v: '0.480898346963', V: '0.48' }
+    - { B: '4^x', b: 4, m: 2, i: '1.3862', v: '0.721347520444', V: '0.72' }
+    - { B: '16^x', b: 16, m: 4, i: '2.7724', v: '0.360673760222', V: '0.36' }
+    - { B: '32^x', b: 32, m: 5, i: '3.4655', v: '0.288539008178', V: '0.29' }
+  stem: |
+    To 4 decimal places, $2 = e^{0.6931}$. For some constant $A$,
+    $$\int {{B}}\,dx = A \times {{B}} + c.$$
+  parts:
+    - id: a
+      prompt: Use the value given to find $A$, correct to 2 decimal places.
+      marks: 3
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write the base as a power of $e$:
+    $${{b}} = 2^{{m}} = \left(e^{0.6931}\right)^{{m}} = e^{ {{i}} }, \qquad \text{so} \qquad {{B}} = e^{ {{i}}x}.$$
+
+    Now integrate:
+    $$\int e^{ {{i}}x}\,dx = \frac{1}{ {{i}} }e^{ {{i}}x} + c = \frac{1}{ {{i}} } \times {{B}} + c.$$
+
+    So $A = \dfrac{1}{ {{i}} } \approx {{V}}$.
+  verify: |
+    def answers(b, m, **rest):
+        x = symbols("x", real=True)
+        A = simplify(integrate(Integer(b)**x, x)/Integer(b)**x)
+        assert abs(N(A) - 1/(m*0.6931)) < 1e-4
+        return {"a": N(A, 15)}
+
+# Rating: sees that each integration turns the wave by a quarter of a turn; nearest anchor: a projection used for a distance (1500).
+- id: meth.integrals.exp-trig-integrals.every-integral-is-a-shift
+  title: "Every Integral Moves the Wave Along"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530 }
+  variants:
+    - { k: 2, n: 5, D: 32, s: '\frac{5\pi}{2}', g: '-\frac{1}{32}\cos 2x', P: '\frac{\pi}{6}', c: '\cos\frac{\pi}{3} = \frac{1}{2}', v: '-\frac{1}{64}' }
+    - { k: 2, n: 7, D: 128, s: '\frac{7\pi}{2}', g: '\frac{1}{128}\cos 2x', P: '\frac{\pi}{6}', c: '\cos\frac{\pi}{3} = \frac{1}{2}', v: '\frac{1}{256}' }
+    - { k: 3, n: 6, D: 729, s: '3\pi', g: '-\frac{1}{729}\sin 3x', P: '\frac{\pi}{6}', c: '\sin\frac{\pi}{2} = 1', v: '-\frac{1}{729}' }
+    - { k: 2, n: 6, D: 64, s: '3\pi', g: '-\frac{1}{64}\sin 2x', P: '\frac{\pi}{12}', c: '\sin\frac{\pi}{6} = \frac{1}{2}', v: '-\frac{1}{128}' }
+  stem: |
+    In this question, take every constant of integration to be 0.
+  parts:
+    - id: a
+      prompt: |
+        The integral of $\sin x$ can be written as $\sin(x - a)$. Find the smallest positive value of $a$, exactly.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{\pi}{2}', form: [exact] }
+    - id: b
+      prompt: The function $\sin {{k}}x$ is integrated, then the answer is integrated, and so on, {{n}} times in all. Find the exact value of the final function at $x = {{P}}$.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** $\displaystyle\int \sin x\,dx = -\cos x$. The graph of $y = -\cos x$ starts at $-1$ when $x = 0$ and rises through $0$ at $x = \dfrac{\pi}{2}$. This is the graph of $y = \sin x$ moved $\dfrac{\pi}{2}$ to the right. So $a = \dfrac{\pi}{2}$.
+
+    **(b)** Each integration takes $\dfrac{\pi}{2}$ away from the angle, as in (a), and divides by {{k}}. After {{n}} integrations, the function is
+    $$\frac{1}{ {{k}}^{{n}} }\sin\left({{k}}x - {{n}} \times \frac{\pi}{2}\right) = \frac{1}{ {{D}} }\sin\left({{k}}x - {{s}}\right) = {{g}}.$$
+
+    At $x = {{P}}$, ${{c}}$, so the value is ${{v}}$.
+  verify: |
+    def answers(k, n, P, **rest):
+        x = symbols("x", real=True)
+        f = sin(k*x)
+        for _ in range(n):
+            f = integrate(f, x)
+        X = pi/12 if "12" in P else pi/6
+        a = symbols("a", real=True)
+        A = [j*pi/2 for j in range(1, 5) if simplify(expand_trig(sin(x - j*pi/2)) + cos(x)) == 0][0]
+        return {"a": A, "b": f.subs(x, X)}
+
+# Rating: removes the roots from the bottom so that each term is a power of a linear function; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.integrals.exp-trig-integrals.two-roots-on-the-bottom
+  title: "Two Square Roots on the Bottom"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrals of f(ax − b)"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { g: '\frac{1}{\sqrt{x + 1} + \sqrt{x} }', o: '\sqrt{x + 1} - \sqrt{x}', d: '(x + 1) - x = 1', r: '\sqrt{x + 1} - \sqrt{x}', K: '\frac{2}{3}(x + 1)^{\frac{3}{2} } - \frac{2}{3}x^{\frac{3}{2} }', N: 1, a: 1, s: 1 }
+    - { g: '\frac{2}{\sqrt{x + 2} - \sqrt{x} }', o: '\sqrt{x + 2} + \sqrt{x}', d: '(x + 2) - x = 2', r: '\sqrt{x + 2} + \sqrt{x}', K: '\frac{2}{3}(x + 2)^{\frac{3}{2} } + \frac{2}{3}x^{\frac{3}{2} }', N: 2, a: 2, s: -1 }
+    - { g: '\frac{12}{\sqrt{x + 4} + \sqrt{x} }', o: '\sqrt{x + 4} - \sqrt{x}', d: '(x + 4) - x = 4', r: '3\left(\sqrt{x + 4} - \sqrt{x}\right)', K: '2(x + 4)^{\frac{3}{2} } - 2x^{\frac{3}{2} }', N: 12, a: 4, s: 1 }
+    - { g: '\frac{9}{\sqrt{x + 3} - \sqrt{x} }', o: '\sqrt{x + 3} + \sqrt{x}', d: '(x + 3) - x = 3', r: '3\left(\sqrt{x + 3} + \sqrt{x}\right)', K: '2(x + 3)^{\frac{3}{2} } + 2x^{\frac{3}{2} }', N: 9, a: 3, s: -1 }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [0.5, 8] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    A difference of two squares removes the roots from the bottom. Multiply the top and the bottom by ${{o}}$. The new bottom is
+    $$\left(\sqrt{x + {{a}} }\right)^2 - \left(\sqrt{x}\right)^2 = {{d}}.$$
+
+    So the integrand is ${{r}}$. The rule for $f(ax - b)$ now works on each root:
+    $$\int \sqrt{x + {{a}} }\,dx = \frac{2}{3}(x + {{a}})^{\frac{3}{2} } + c, \qquad \int \sqrt{x}\,dx = \frac{2}{3}x^{\frac{3}{2} } + c.$$
+
+    Therefore
+    $$\int {{g}}\,dx = {{K}} + c.$$
+  verify: |
+    def answers(N, a, s, **rest):
+        x = symbols("x", positive=True)
+        f = Integer(N)/a*(sqrt(x + a) - s*sqrt(x))
+        assert simplify(f*(sqrt(x + a) + s*sqrt(x)) - N) == 0
+        return {"a": integrate(f, x)}
+
+# Rating: finds a link between two powers with a letter for the index, then uses it twice; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.exp-trig-integrals.ladder-down-the-powers-of-sine
+  title: "A Ladder Down the Powers of Sine"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1740
+  responseSkills: { proof: 1720, reasoning: 1720, calculation: 1690 }
+  stem: |
+    Let $n$ be an integer with $n \ge 3$.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $\cos x\sin^{n - 1} x$, prove that
+        $$\int \sin^n x\,dx = -\frac{1}{n}\cos x\sin^{n - 1} x + \frac{n - 1}{n}\int \sin^{n - 2} x\,dx.$$
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates the product (e.g. −sinⁿ x + (n − 1) sinⁿ⁻² x cos² x)", points: 1, dimension: reasoning }
+          - { id: identity, description: "Replaces cos² x by 1 − sin² x and collects the terms in sinⁿ x", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates both sides and divides by n to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int \sin^5 x\,dx$.
+      marks: 3
+      rating: 1740
+      answer: { type: expression, key: '-\frac{1}{5}\cos(x)(\sin(x))^4 - \frac{4}{15}\cos(x)(\sin(x))^2 - \frac{8}{15}\cos(x) + C', vars: { x: { domain: [-3, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** By the product rule and the chain rule,
+    $$\begin{aligned} \frac{d}{dx}\left(\cos x\sin^{n - 1} x\right) &= -\sin x \times \sin^{n - 1} x + \cos x \times (n - 1)\sin^{n - 2} x\cos x \\ &= -\sin^n x + (n - 1)\sin^{n - 2} x\left(1 - \sin^2 x\right) \\ &= (n - 1)\sin^{n - 2} x - n\sin^n x. \end{aligned}$$
+
+    Integrate both sides:
+    $$\cos x\sin^{n - 1} x = (n - 1)\int \sin^{n - 2} x\,dx - n\int \sin^n x\,dx.$$
+    The constant of integration can be left inside the integrals. Move the last term to the left and $\cos x\sin^{n - 1} x$ to the right, then divide by $n$. This is the result.
+
+    **(b)** Use the result with $n = 5$, and then with $n = 3$:
+    $$\begin{aligned} \int \sin^5 x\,dx &= -\frac{1}{5}\cos x\sin^4 x + \frac{4}{5}\int \sin^3 x\,dx, \\ \int \sin^3 x\,dx &= -\frac{1}{3}\cos x\sin^2 x + \frac{2}{3}\int \sin x\,dx. \end{aligned}$$
+
+    The last integral is $-\cos x$. Put the second line into the first:
+    $$\int \sin^5 x\,dx = -\frac{1}{5}\cos x\sin^4 x - \frac{4}{15}\cos x\sin^2 x - \frac{8}{15}\cos x + c.$$
+
+    Each step takes 2 off the index, so this works for every power of sine.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        F = integrate(expand(sin(x)*(1 - 2*cos(x)**2 + cos(x)**4)), x)
+        assert simplify(diff(F, x) - sin(x)**5) == 0
+        return {"b": F}

@@ -1300,3 +1300,224 @@
     So $\text{Var}(X) - \dfrac{1}{12} \ge 0$, which is $\text{Var}(X) \ge \dfrac{1}{12}$.
 
     A density that can't be very high must be wide, and the uniform density is the narrowest one possible.
+
+# Rating: applies four taught rules to one linear change, with traps in the wrong options; nearest anchor: at least one of a group (1380).
+- id: meth.continuous.expectation.measured-from-the-other-end
+  title: "Measured From the Other End of the Road"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1410
+  responseSkills: { reasoning: 1410, reading: 1380 }
+  stem: |
+    A road is 12 km long and runs from west to east. An accident happens $X$ km from its *west* end, where $X$ is a continuous random variable with mean 5, median 4 and standard deviation 2. Let $Y$ km be the distance of the accident from the *east* end.
+  parts:
+    - id: a
+      prompt: Which of these must be true? Select all that apply.
+      marks: 3
+      options:
+        - { id: a, text: "$E(Y) = 7$" }
+        - { id: b, text: "The standard deviation of $Y$ is 10." }
+        - { id: c, text: "The median of $Y$ is 8." }
+        - { id: d, text: "The 20th percentile of $Y$ is 12 minus the 20th percentile of $X$." }
+        - { id: e, text: "$P(Y < 3) = P(X > 9)$" }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    The two distances add to 12, so $Y = 12 - X$.
+
+    - $E(Y) = 12 - E(X) = 12 - 5 = 7$. The first statement is true.
+    - Adding 12 doesn't change the spread, and neither does the minus sign: $\sigma_Y = |-1| \times 2 = 2$. The second statement is false.
+    - $Y < 8$ when $X > 4$, and this has probability $0.5$. So the median of $Y$ is 8, and the third statement is true.
+    - $Y$ is small when $X$ is large. So the 20th percentile of $Y$ is 12 minus the *80th* percentile of $X$. The fourth statement is false.
+    - $12 - X < 3$ when $X > 9$. The last statement is true.
+  verify: |
+    def answers():
+        m, med, s = 5, 4, 2
+        ok = []
+        if 12 - m == 7: ok.append("a")
+        if abs(-1)*s == 10: ok.append("b")
+        if 12 - med == 8: ok.append("c")
+        x = symbols("x", positive=True)
+        # a test density on 0 to 12 that isn't symmetrical, for the last two statements
+        F = 1 - (1 - x/12)**3
+        q = lambda p: 12*(1 - (1 - p)**Rational(1, 3))
+        y20 = 12 - q(Rational(4, 5))
+        if simplify(y20 - (12 - q(Rational(1, 5)))) == 0: ok.append("d")
+        if solve(12 - x - 3, x) == [9]: ok.append("e")
+        return {"a": ok}
+
+# Rating: finds a mean from a cumulative distribution function, then uses it in that function; nearest anchor: a tape-together arrangement (1450).
+- id: meth.continuous.expectation.below-the-average
+  title: "How Many Are Below Average?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { n: 2, b: 6, B: 36, d: '\frac{x}{18}', i: '\frac{x^2}{18}', m: 4, v: '44.4444444444', V: '44.44' }
+    - { n: 3, b: 8, B: 512, d: '\frac{3x^2}{512}', i: '\frac{3x^3}{512}', m: 6, v: '42.1875', V: '42.19' }
+    - { n: 4, b: 5, B: 625, d: '\frac{4x^3}{625}', i: '\frac{4x^4}{625}', m: 4, v: '40.96', V: '40.96' }
+    - { n: 5, b: 6, B: 7776, d: '\frac{5x^4}{7776}', i: '\frac{5x^5}{7776}', m: 5, v: '40.1877572016', V: '40.19' }
+  stem: |
+    The scores in a game have the cumulative distribution function $F(x) = \dfrac{x^{{n}} }{ {{B}} }$ for $0 \le x \le {{b}}$.
+  parts:
+    - id: a
+      prompt: Find the mean score.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: What percentage of the scores are below the mean? Give a number, correct to 2 decimal places.
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The density function is the derivative of $F$, which is ${{d}}$. So the mean is
+    $$\int_0^{ {{b}} } x \times {{d}}\,dx = \int_0^{ {{b}} } {{i}}\,dx = {{m}}.$$
+
+    **(b)** The probability that a score is below {{m}} is $F({{m}}) = \dfrac{ {{m}}^{{n}} }{ {{B}} }$. As a percentage, this is ${{V}}$, to 2 decimal places.
+
+    This is less than half of the scores. A few very low scores pull the mean below the median.
+  verify: |
+    def answers(n, b, B, **rest):
+        x = symbols("x", positive=True)
+        F = x**n/Integer(B)
+        assert F.subs(x, b) == 1
+        m = integrate(x*diff(F, x), (x, 0, b))
+        return {"a": m, "b": 100*F.subs(x, m)}
+
+# Rating: averages only over the lives past a time, dividing by their share; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.continuous.expectation.average-of-the-survivors
+  title: "The Average Life of Those That Last"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1530 }
+  variants:
+    - { L: 12, S: 144, c: 3, P: '\frac{9}{16}', I: '\frac{27}{8}', m: 6, o: 4 }
+    - { L: 10, S: 100, c: 4, P: '\frac{9}{25}', I: '\frac{54}{25}', m: 6, o: '\frac{10}{3}' }
+    - { L: 15, S: 225, c: 6, P: '\frac{9}{25}', I: '\frac{81}{25}', m: 9, o: 5 }
+    - { L: 9, S: 81, c: 3, P: '\frac{4}{9}', I: '\frac{20}{9}', m: 5, o: 3 }
+  stem: |
+    The life of a machine, $X$ years, has the probability density function $f(x) = \dfrac{2({{L}} - x)}{ {{S}} }$ for $0 \le x \le {{L}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Find the exact probability that a machine lasts more than {{c}} years.
+      rating: 1330
+      answer: { type: numeric, key: '{{P}}', rounding: probability }
+    - id: b
+      prompt: A company buys a very large number of these machines. After {{c}} years, it looks only at the ones that still work. What will be the mean of their *whole* lives, in years?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The graph of $f$ is a line that ends at $x = {{L}}$, so the area from {{c}} to {{L}} is a triangle with base ${{L}} - {{c}}$ and height $f({{c}})$:
+    $$P(X > {{c}}) = \frac{1}{2} \times ({{L}} - {{c}}) \times \frac{2({{L}} - {{c}})}{ {{S}} } = {{P}}.$$
+
+    **(b)** Suppose the company buys $N$ machines. About ${{P}}N$ of them last more than {{c}} years. The strip at $x$ holds about $N \times f(x)\,\delta x$ machines, and their lives add to $x$ times that. So the lives of all the machines that last more than {{c}} years add to
+    $$N\int_{ {{c}} }^{ {{L}} } x \times \frac{2({{L}} - x)}{ {{S}} }\,dx = {{I}}N.$$
+
+    Divide this total by the number of machines:
+    $$\frac{ {{I}}N}{ {{P}}N} = {{m}} \text{ years}.$$
+
+    This is more than ${{o}}$, the mean life of all the machines, because the short lives have been left out.
+  verify: |
+    def answers(L, S, c, **rest):
+        x = symbols("x")
+        f = Rational(2, S)*(L - x)
+        assert integrate(f, (x, 0, L)) == 1
+        p = integrate(f, (x, c, L))
+        return {"a": p, "b": integrate(x*f, (x, c, L))/p}
+
+# Rating: builds a mean from two cases, then finds that the only stationary point is the worst choice; nearest anchor: derangements of 5 (1600).
+- id: meth.continuous.expectation.wait-or-walk
+  title: "Wait for the Bus, Walk, or a Bit of Both?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, reading: 1610 }
+  stem: |
+    You arrive at a bus stop. The next bus comes after $X$ minutes, where $X$ is equally likely to be anywhere from 0 to 20. The bus then takes 4 minutes to get you home. Walking home takes 16 minutes.
+
+    You decide to wait for up to $c$ minutes, where $0 \le c \le 20$, and to walk if the bus hasn't come by then. Let $M$ be the mean of your total time in minutes, from arriving at the stop to getting home.
+  parts:
+    - id: a
+      prompt: |
+        Find $M$ in terms of $c$.
+
+        $M =$
+      marks: 3
+      rating: 1610
+      answer: { type: expression, key: '16 + \frac{2c}{5} - \frac{c^2}{40}', vars: { c: { domain: [0, 20] } } }
+    - id: b
+      prompt: Which value of $c$ gives the *greatest* mean time?
+      rating: 1500
+      answer: { type: numeric, key: '8' }
+    - id: c
+      prompt: Find the least possible value of $M$.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '14' }
+  solution: |
+    **(a)** The density function of $X$ is $\dfrac{1}{20}$. There are two cases.
+
+    - If $X \le c$, you take the bus, and the total time is $X + 4$.
+    - If $X > c$, you walk, and the total time is $c + 16$. This has probability $\dfrac{20 - c}{20}$.
+
+    So
+    $$\begin{aligned} M &= \int_0^c (x + 4) \times \frac{1}{20}\,dx + (c + 16) \times \frac{20 - c}{20} \\ &= \frac{1}{20}\left(\frac{c^2}{2} + 4c\right) + \frac{1}{20}\left(320 + 4c - c^2\right) \\ &= 16 + \frac{2c}{5} - \frac{c^2}{40}. \end{aligned}$$
+
+    **(b)** $\dfrac{dM}{dc} = \dfrac{2}{5} - \dfrac{c}{20}$, which is 0 when $c = 8$. The graph of $M$ is a parabola that opens downward, so this is a *maximum*.
+
+    **(c)** Since the parabola opens downward, the least value is at one of the ends.
+
+    - At $c = 0$, you walk at once, and $M = 16$.
+    - At $c = 20$, you always wait for the bus, and $M = 16 + 8 - 10 = 14$.
+
+    The least value is 14. Waiting for a while and then giving up is never the best plan here. The longer you have waited, the sooner the bus is likely to come.
+  verify: |
+    def answers():
+        x, c = symbols("x c", nonnegative=True)
+        M = expand(integrate((x + 4)/20, (x, 0, c)) + (c + 16)*(20 - c)/20)
+        s = solve(diff(M, c), c)
+        assert len(s) == 1 and diff(M, c, 2) < 0
+        return {"a": M, "b": s[0], "c": Min(M.subs(c, 0), M.subs(c, 20))}
+
+# Rating: fixes one position and splits an integral there, then averages the result; nearest anchor: Specialist questions near 1640.
+- id: meth.continuous.expectation.two-people-on-a-beach
+  title: "How Far Apart Are Two People on a Beach?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1720
+  responseSkills: { proof: 1680, reasoning: 1710, calculation: 1670 }
+  stem: |
+    A straight beach is 1 km long. Two people, $P$ and $Q$, choose places on it at random and independently. Each place is equally likely to be anywhere along the beach.
+  parts:
+    - id: a
+      prompt: |
+        $P$ is $x$ km from the left end. Prove that the mean distance between $P$ and $Q$, over all the places that $Q$ could choose, is $x^2 - x + \dfrac{1}{2}$ km.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: split, description: "Treats Q to the left of P and Q to the right of P separately", points: 1, dimension: reasoning }
+          - { id: integrals, description: "Writes the mean distance as a sum of two integrals, or finds each part from a probability and a mean distance (e.g. x × x/2)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds both parts and simplifies the total to the given expression", points: 1, dimension: proof }
+    - id: b
+      prompt: Now $P$ can be anywhere on the beach too. Find the exact mean distance between the two people, in kilometers.
+      marks: 2
+      rating: 1720
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+  solution: |
+    **(a)** Let $Q$ be $y$ km from the left end. The density function for $y$ is 1 for $0 \le y \le 1$. The distance is $x - y$ when $Q$ is to the left of $P$, and $y - x$ when $Q$ is to the right. So the mean distance is
+    $$\begin{aligned} \int_0^x (x - y)\,dy + \int_x^1 (y - x)\,dy &= \left[xy - \frac{y^2}{2}\right]_0^x + \left[\frac{y^2}{2} - xy\right]_x^1 \\ &= \frac{x^2}{2} + \left(\frac{1}{2} - x\right) - \left(\frac{x^2}{2} - x^2\right) \\ &= x^2 - x + \frac{1}{2}. \end{aligned}$$
+
+    **(b)** Part (a) gives the mean distance for each place $x$ of $P$. Now $x$ is also equally likely to be anywhere from 0 to 1, so take the mean of this function of $x$:
+    $$\int_0^1 \left(x^2 - x + \frac{1}{2}\right)dx = \frac{1}{3} - \frac{1}{2} + \frac{1}{2} = \frac{1}{3}.$$
+
+    On average, the two people are $\dfrac{1}{3}$ km apart.
+  verify: |
+    def answers():
+        x, y = symbols("x y", positive=True)
+        g = expand(integrate(x - y, (y, 0, x)) + integrate(y - x, (y, x, 1)))
+        assert simplify(g - (x**2 - x + Rational(1, 2))) == 0
+        return {"b": integrate(g, (x, 0, 1))}

@@ -775,3 +775,227 @@
 
     The right piece goes from $x = a$ to $x = ab$. This is region $Q$ with $c = a$ and $k = b$. By part (a), its area is the same as the area from 1 to $b$, which is $A(b)$. So
     $$A(ab) = A(a) + A(b).$$
+
+# Rating: pairs an underestimate of one rate with an overestimate of the other; nearest anchor: a three-set count (1420).
+- id: meth.integrals.area-sums.profit-between-two-numbers
+  title: "A Profit Between Two Numbers"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460, reading: 1430 }
+  variants:
+    - { w: 2, x: 4, e: 6, r0: 60, r1: 90, r2: 120, r3: 140, c0: 50, c1: 40, c2: 35, c3: 30, il: 540, cl: 250, ih: 700, ch: 210, L: 290, U: 490 }
+    - { w: 3, x: 6, e: 9, r0: 40, r1: 70, r2: 90, r3: 100, c0: 60, c1: 45, c2: 30, c3: 25, il: 600, cl: 405, ih: 780, ch: 300, L: 195, U: 480 }
+    - { w: 2, x: 4, e: 6, r0: 100, r1: 150, r2: 180, r3: 200, c0: 90, c1: 80, c2: 60, c3: 50, il: 860, cl: 460, ih: 1060, ch: 380, L: 400, U: 680 }
+  stem: |
+    A market stall opens at $t = 0$. The rate at which money comes in increases the whole time. The rate at which money is spent decreases the whole time. Both rates are recorded every {{w}} hours.
+
+    | Time (h) | 0 | {{w}} | {{x}} | {{e}} |
+    |---|---|---|---|---|
+    | Money in (dollars per hour) | {{r0}} | {{r1}} | {{r2}} | {{r3}} |
+    | Money out (dollars per hour) | {{c0}} | {{c1}} | {{c2}} | {{c3}} |
+
+    The profit is the money that comes in minus the money that is spent. Use all of the readings to find the two numbers, as close together as you can, that the profit over the {{e}} hours must be between.
+  parts:
+    - id: a
+      prompt: The smaller number, in dollars
+      marks: 2
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: The larger number, in dollars
+      marks: 2
+      answer: { type: numeric, key: '{{U}}' }
+  solution: |
+    Each total is the area under the graph of its rate. Use strips of width {{w}}.
+
+    **Money in.** The rate increases, so the left ends give the least total and the right ends give the greatest:
+    $$\begin{aligned} {{w}}({{r0}} + {{r1}} + {{r2}}) &= {{il}}, \\ {{w}}({{r1}} + {{r2}} + {{r3}}) &= {{ih}}. \end{aligned}$$
+
+    **Money out.** The rate decreases, so it is the other way around. The left ends give the greatest total and the right ends give the least:
+    $$\begin{aligned} {{w}}({{c0}} + {{c1}} + {{c2}}) &= {{cl}}, \\ {{w}}({{c1}} + {{c2}} + {{c3}}) &= {{ch}}. \end{aligned}$$
+
+    **(a)** The profit is least when as little as possible comes in and as much as possible goes out: ${{il}} - {{cl}} = {{L}}$ dollars.
+
+    **(b)** It is greatest the other way around: ${{ih}} - {{ch}} = {{U}}$ dollars.
+  verify: |
+    def answers(w, r0, r1, r2, r3, c0, c1, c2, c3, **rest):
+        r, c = [r0, r1, r2, r3], [c0, c1, c2, c3]
+        lo = sum(w*min(r[i], r[i + 1]) - w*max(c[i], c[i + 1]) for i in range(3))
+        hi = sum(w*max(r[i], r[i + 1]) - w*min(c[i], c[i + 1]) for i in range(3))
+        return {"a": lo, "b": hi}
+
+# Rating: sets up one equation from two errors in a known ratio; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.integrals.area-sums.error-that-falls-to-a-quarter
+  title: "Finding an Area From Two Wrong Answers"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { n: 10, n2: 20, n4: 40, p: '8.04', q: '8.01', d: '0.03', e: '0.01', f: '0.0025', A: 8, v: '8.0025' }
+    - { n: 5, n2: 10, n4: 20, p: '5.4', q: '5.1', d: '0.3', e: '0.1', f: '0.025', A: 5, v: '5.025' }
+    - { n: 6, n2: 12, n4: 24, p: '12.6', q: '12.15', d: '0.45', e: '0.15', f: '0.0375', A: 12, v: '12.0375' }
+    - { n: 8, n2: 16, n4: 32, p: '3.2', q: '3.05', d: '0.15', e: '0.05', f: '0.0125', A: 3, v: '3.0125' }
+  stem: |
+    The area under a curve is estimated with rectangles of equal width. Each height is taken at the middle of its strip. For this curve, every estimate is too large, and doubling the number of strips makes the error exactly one quarter of what it was. With {{n}} strips the estimate is {{p}}, and with {{n2}} strips it is {{q}}.
+  parts:
+    - id: a
+      prompt: Find the exact area under the curve.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Find the estimate with {{n4}} strips. Give the exact decimal.
+      rating: 1430
+      answer: { type: numeric, key: '{{v}}', places: 4 }
+  solution: |
+    **(a)** Let the error with {{n2}} strips be $E$. Then the error with {{n}} strips is $4E$. Both estimates are too large, so the difference between them is $4E - E = 3E$:
+    $$3E = {{p}} - {{q}} = {{d}}, \qquad E = {{e}}.$$
+    The exact area is ${{q}} - {{e}} = {{A}}$.
+
+    **(b)** With {{n4}} strips the error is $\dfrac{1}{4} \times {{e}} = {{f}}$, so the estimate is ${{A}} + {{f}} = {{v}}$.
+  verify: |
+    def answers(p, q, **rest):
+        A = symbols("A")
+        p, q = Rational(p), Rational(q)
+        a = solve(p - A - 4*(q - A), A)[0]
+        return {"a": a, "b": a + (q - a)/4}
+
+# Rating: sees that the new left ends are the old left ends and the old middles; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.area-sums.middles-hidden-in-the-left-ends
+  title: "The Middle Heights Hidden in the Left Ends"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, reading: 1540 }
+  variants:
+    - { n: 5, N: 10, a: '10.4', b: '11.1', r: '13.2', m: '11.8', s: '12.5' }
+    - { n: 4, N: 8, a: '20', b: '21.5', r: '26', m: '23', s: '24.5' }
+    - { n: 6, N: 12, a: '7.2', b: '7.9', r: '10.2', m: '8.6', s: '9.4' }
+    - { n: 10, N: 20, a: '30', b: '33', r: '42', m: '36', s: '39' }
+  stem: |
+    The area under a curve is estimated with rectangles of equal width. With {{n}} strips, taking the heights at the left ends gives {{a}}, and taking them at the right ends gives {{r}}. With {{N}} strips, taking the heights at the left ends gives {{b}}.
+  parts:
+    - id: a
+      prompt: With {{n}} strips, what estimate do heights at the *middle* of each strip give?
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: With {{N}} strips, what estimate do heights at the right ends give?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Let each of the {{n}} wide strips have width $w$. Cut each one in half to make the {{N}} narrow strips, of width $\dfrac{w}{2}$.
+
+    **(a)** The narrow strips start at the left ends of the wide strips and at their middles. So the {{N}} heights are the {{n}} left heights together with the {{n}} middle heights, each multiplied by $\dfrac{w}{2}$ in place of $w$. This makes the new estimate the average of the two old ones:
+    $${{b}} = \frac{1}{2}({{a}} + M), \qquad M = 2 \times {{b}} - {{a}} = {{m}}.$$
+
+    **(b)** The narrow strips end at the middles of the wide strips and at their right ends. In the same way, the estimate is
+    $$\frac{1}{2}({{m}} + {{r}}) = {{s}}.$$
+  verify: |
+    def answers(a, b, r, n, **rest):
+        a, b, r = Rational(a), Rational(b), Rational(r)
+        # heights at 2n + 1 equally spaced points on [0, 1], built to give the three estimates
+        h0, d = Integer(1), (r - a)*n
+        left = [h0] + [(a*n - h0)/(n - 1)]*(n - 1)
+        mid = [(2*b*n - a*n)/n]*n
+        right = left[1:] + [h0 + d]
+        assert sum(left)/n == a and sum(right)/n == r
+        small = [v for pair in zip(left, mid) for v in pair]
+        assert sum(small)/(2*n) == b
+        ends = small[1:] + [right[-1]]
+        return {"a": sum(mid)/n, "b": sum(ends)/(2*n)}
+
+# Rating: turns a limit on acceleration into the highest and lowest possible graphs; nearest anchor: derangements of 5 (1600).
+- id: meth.integrals.area-sums.between-two-speed-readings
+  title: "What Could Happen Between Two Readings"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1620, reading: 1590 }
+  variants:
+    - { u: 10, v: 14, T: 6, a: 2, x: 4, x2: 2, P: 18, y: 2, y2: 4, Q: 6, U: '88', L: '56', A1: '56', A2: '32', B1: '16', B2: '40' }
+    - { u: 8, v: 12, T: 4, a: 2, x: 3, x2: 1, P: 14, y: 1, y2: 3, Q: 6, U: '46', L: '34', A1: '33', A2: '13', B1: '7', B2: '27' }
+    - { u: 12, v: 12, T: 6, a: 2, x: 3, x2: 3, P: 18, y: 3, y2: 3, Q: 6, U: '90', L: '54', A1: '45', A2: '45', B1: '27', B2: '27' }
+    - { u: 16, v: 10, T: 5, a: 2, x: 1, x2: 4, P: 18, y: 4, y2: 1, Q: 8, U: '73', L: '57', A1: '17', A2: '56', B1: '48', B2: '9' }
+  stem: |
+    A car's speed is {{u}} m/s at $t = 0$ and {{v}} m/s at $t = {{T}}$, where $t$ is in seconds. Nobody records its speed in between. The speed can go up and down, but it never changes at a rate of more than {{a}} m/s per second. The distance the car travels is the area under its speed-time graph.
+  parts:
+    - id: a
+      prompt: Find the greatest distance the car could have traveled from $t = 0$ to $t = {{T}}$, in meters.
+      marks: 3
+      rating: 1620
+      answer: { type: numeric, key: '{{U}}' }
+    - id: b
+      prompt: Find the least distance it could have traveled, in meters.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{L}}' }
+  solution: |
+    **(a)** The graph can't be above the line that leaves ${{u}}$ with gradient {{a}}, or above the line that arrives at ${{v}}$ with gradient $-{{a}}$. The highest possible graph follows the first line until the lines meet, and then follows the second. So the car speeds up as hard as it can, then slows down as hard as it can.
+
+    If it speeds up for $x$ seconds, then ${{u}} + {{a}}x - {{a}}({{T}} - x) = {{v}}$, which gives $x = {{x}}$. The highest speed is ${{u}} + {{a}} \times {{x}} = {{P}}$ m/s.
+
+    The area is made of two trapeziums:
+    $$\frac{ {{u}} + {{P}} }{2} \times {{x}} + \frac{ {{P}} + {{v}} }{2} \times {{x2}} = {{A1}} + {{A2}} = {{U}}.$$
+    The greatest distance is {{U}} m.
+
+    **(b)** The lowest possible graph slows down first and then speeds up. If it slows down for $y$ seconds, then ${{u}} - {{a}}y + {{a}}({{T}} - y) = {{v}}$, which gives $y = {{y}}$. The lowest speed is ${{u}} - {{a}} \times {{y}} = {{Q}}$ m/s. The area is
+    $$\frac{ {{u}} + {{Q}} }{2} \times {{y}} + \frac{ {{Q}} + {{v}} }{2} \times {{y2}} = {{B1}} + {{B2}} = {{L}}.$$
+    The least distance is {{L}} m.
+  verify: |
+    def answers(u, v, T, a, **rest):
+        t = symbols("t", real=True)
+        x = Rational(T*a + v - u, 2*a)
+        y = Rational(T*a - v + u, 2*a)
+        assert 0 <= x <= T and u - a*y >= 0
+        hi = integrate(u + a*t, (t, 0, x)) + integrate(v + a*(T - t), (t, x, T))
+        lo = integrate(u - a*t, (t, 0, y)) + integrate(v - a*(T - t), (t, y, T))
+        return {"a": hi, "b": lo}
+
+# Rating: finds that unequal strips give a geometric sequence, then takes two limits with the factors given; nearest anchor: Specialist proofs near 1640.
+- id: meth.integrals.area-sums.strips-that-get-narrower
+  title: "Strips That Get Narrower and Narrower"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Rectangles don't need to have equal widths. Let $0 < r < 1$. The region under $y = x^2$ from $x = r^n$ to $x = 1$ is cut into $n$ strips at
+    $$x = 1, \; r, \; r^2, \; r^3, \; \ldots, \; r^n.$$
+    Each rectangle has its height taken at the right end of its strip. You may use the fact that $1 - r^3 = (1 - r)(1 + r + r^2)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the total area of the $n$ rectangles is $\dfrac{1 - r^{3n}}{1 + r + r^2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: rectangle, description: "Finds the area of a general rectangle (e.g. (rᵏ − rᵏ⁺¹) × r²ᵏ)", points: 1, dimension: reasoning }
+          - { id: geometric, description: "Shows that the areas form a geometric sequence, with first term 1 − r and ratio r³", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds the n terms and uses the given factors to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now let $n$ increase without limit, and then let $r$ approach 1. Explain what happens to the strips and to the total area, and so find the area under $y = x^2$ from $x = 0$ to $x = 1$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: many, description: "Explains that rⁿ approaches 0 as n increases, so the strips reach back to x = 0 and the total approaches 1/(1 + r + r²)", points: 1, dimension: reasoning }
+          - { id: thin, description: "Explains that every strip gets thinner as r approaches 1 (e.g. no width is more than 1 − r), so the total approaches the area", points: 1, dimension: proof }
+          - { id: value, description: "Finds the area 1/3", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Number the strips from the right, starting at $k = 0$. Strip $k$ goes from $x = r^{k + 1}$ to $x = r^k$. Its width is $r^k - r^{k + 1} = r^k(1 - r)$, and its height is $\left(r^k\right)^2 = r^{2k}$. So the area of the rectangle is
+    $$r^k(1 - r) \times r^{2k} = (1 - r)\left(r^3\right)^k.$$
+
+    These areas form a geometric sequence with first term $1 - r$ and ratio $r^3$. The sum of $n$ terms is
+    $$\frac{(1 - r)\left(1 - r^{3n}\right)}{1 - r^3} = \frac{(1 - r)\left(1 - r^{3n}\right)}{(1 - r)(1 + r + r^2)} = \frac{1 - r^{3n}}{1 + r + r^2}.$$
+
+    **(b)** Since $0 < r < 1$, $r^n \to 0$ as $n$ increases. So the strips reach back as close to $x = 0$ as we like. Also $r^{3n} \to 0$, so the total area of the rectangles approaches
+    $$\frac{1}{1 + r + r^2}.$$
+
+    The widest strip is the first one, with width $1 - r$. As $r \to 1$, this approaches 0, so every strip gets thinner and the rectangles fit the curve better and better. The total approaches the exact area:
+    $$\int_0^1 x^2\,dx = \frac{1}{1 + 1 + 1} = \frac{1}{3}.$$

@@ -1341,3 +1341,249 @@
     So the difference is $\dfrac{n(n - 1)(a - b)^2}{4}$. This is positive, because $n \ge 2$ and $a \ne b$. So the true variance is greater.
 
     The bulbs in one box aren't independent if we don't know the machine: one faulty bulb makes it more likely that the box came from the worse machine.
+
+# Rating: combines two rounds with the complement, then works back; nearest anchor: a tape-together arrangement (1450).
+- id: meth.discrete.binomial-problems.better-of-two-rounds
+  title: "Only the Better Round Counts"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1470, reading: 1440 }
+  variants:
+    - { n: 10, p: '0.6', t: 8, a: '0.167289753600', A: '0.1673', b: '0.306593645540', B: '0.3066', c: '0.545639989717', C: '0.5456', s: '0.8327' }
+    - { n: 12, p: '0.7', t: 10, a: '0.252815347855', A: '0.2528', b: '0.441715095599', B: '0.4417', c: '0.572349350008', C: '0.5723', s: '0.7472' }
+    - { n: 8, p: '0.5', t: 6, a: '0.144531250000', A: '0.1445', b: '0.268173217773', B: '0.2682', c: '0.538947368421', C: '0.5389', s: '0.8555' }
+    - { n: 15, p: '0.6', t: 12, a: '0.090501902402', A: '0.0905', b: '0.172813210465', B: '0.1728', c: '0.523697824710', C: '0.5237', s: '0.9095' }
+  stem: |
+    An archer shoots two rounds of {{n}} arrows. Each arrow hits the center with probability {{p}}, independently of the others. The archer's score is the number of center hits in the *better* round. The archer qualifies with a score of {{t}} or more. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability of {{t}} or more center hits in one round.
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that the archer qualifies.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: The archer qualified. Find the probability that the first round had {{t}} or more center hits.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+  solution: |
+    **(a)** Let $X \sim \text{Bin}({{n}}, {{p}})$ be the number of center hits in one round. Then $P(X \ge {{t}}) \approx {{A}}$.
+
+    **(b)** The better round has {{t}} or more hits unless *both* rounds have fewer. One round has fewer with probability about ${{s}}$, so
+    $$P(\text{qualifies}) \approx 1 - {{s}}^2 \approx {{B}}.$$
+
+    **(c)** If the first round had {{t}} or more, then the archer qualified. So the probability that both happen is the answer to (a):
+    $$P(\text{first round} \mid \text{qualifies}) \approx \frac{ {{A}} }{ {{B}} } \approx {{C}}.$$
+
+    Use the unrounded values on your calculator. The answer is more than a half, because both rounds may have been good.
+  verify: |
+    def answers(n, p, t, **rest):
+        p = Rational(p)
+        a = sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(t, n + 1))
+        b = a + (1 - a)*a
+        return {"a": N(a, 15), "b": N(b, 15), "c": N(a/b, 15)}
+
+# Rating: turns a ratio of two binomial probabilities into an equation for p; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.p-from-a-ratio
+  title: "When Three Is More Likely Than Two"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  variants:
+    - { n: 11, i: 2, j: 3, u: 9, w: 8, x: 55, y: 165, r: 3, m: 2, M: twice, p: '0.4', k: '0.177367449600', K: '0.1774' }
+    - { n: 15, i: 3, j: 4, u: 12, w: 11, x: 455, y: 1365, r: 3, m: 2, M: twice, p: '0.4', k: '0.126775803249', K: '0.1268' }
+    - { n: 14, i: 2, j: 3, u: 12, w: 11, x: 91, y: 364, r: 4, m: 4, M: 4 times, p: '0.5', k: '0.0222167968750', K: '0.0222' }
+    - { n: 15, i: 3, j: 4, u: 12, w: 11, x: 455, y: 1365, r: 3, m: 3, M: 3 times, p: '0.5', k: '0.0416564941406', K: '0.0417' }
+  stem: |
+    A new vaccine causes a sore arm with the same probability, $p$, for each person, independently. Here $0 < p < 1$. In a group of {{n}} people, exactly {{j}} sore arms is {{M}} as likely as exactly {{i}} sore arms.
+  parts:
+    - id: a
+      prompt: Find $p$.
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the probability of exactly {{j}} sore arms, correct to 4 decimal places.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Let $q = 1 - p$. The number of sore arms is $X \sim \text{Bin}({{n}}, p)$, so
+    $$\begin{aligned} P(X = {{j}}) &= \binom{ {{n}} }{ {{j}} }p^{{j}}q^{ {{w}} } = {{y}}p^{{j}}q^{ {{w}} }, \\ P(X = {{i}}) &= \binom{ {{n}} }{ {{i}} }p^{{i}}q^{ {{u}} } = {{x}}p^{{i}}q^{ {{u}} }. \end{aligned}$$
+
+    The first is {{m}} times the second. Divide both by ${{x}}p^{{i}}q^{ {{w}} }$, which isn't 0:
+    $${{r}}p = {{m}}q = {{m}}(1 - p).$$
+    So $({{r}} + {{m}})p = {{m}}$ and $p = {{p}}$.
+
+    **(b)** With this value of $p$, a calculator gives $P(X = {{j}}) \approx {{K}}$.
+  verify: |
+    def answers(n, i, j, m, **rest):
+        p = symbols("p", positive=True)
+        P = lambda k: binomial(n, k)*p**k*(1 - p)**(n - k)
+        s = [v for v in solve(cancel(P(j)/P(i)) - m, p) if 0 < v < 1]
+        assert len(s) == 1
+        return {"a": s[0], "b": N(P(j).subs(p, s[0]), 15)}
+
+# Rating: finds the chance of an error in one digit, then uses it in a second binomial step; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.saying-everything-three-times
+  title: "Saying Everything Three Times"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1520, reading: 1490 }
+  variants:
+    - { n: 8, p: '0.1', q: '0.9', a: '0.430467210000', A: '0.4305', e: '0.028', g: '0.972', b: '0.796764763525', B: '0.7968' }
+    - { n: 20, p: '0.05', q: '0.95', a: '0.358485922409', A: '0.3585', e: '0.00725', g: '0.99275', b: '0.864565526779', B: '0.8646' }
+    - { n: 6, p: '0.2', q: '0.8', a: '0.262144', A: '0.2621', e: '0.104', g: '0.896', b: '0.517425773985', B: '0.5174' }
+    - { n: 50, p: '0.02', q: '0.98', a: '0.364169680087', A: '0.3642', e: '0.001184', g: '0.998816', b: '0.942485189268', B: '0.9425' }
+  stem: |
+    A spacecraft sends a message of {{n}} digits, each of them 0 or 1. Each digit it sends is received wrongly (a 0 as a 1, or a 1 as a 0) with probability {{p}}, independently of the others.
+  parts:
+    - id: a
+      prompt: The message is sent once. Find the probability that every digit is received correctly, correct to 4 decimal places.
+      rating: 1310
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Now every digit is sent three times. For each digit, the receiver uses whichever of 0 and 1 arrives at least twice. Find the probability that the receiver ends up with the wrong value for one particular digit. Give the exact value.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{e}}', places: 6 }
+    - id: c
+      prompt: Find the probability that the receiver ends up with the whole message right in this way, correct to 4 decimal places.
+      rating: 1520
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** All {{n}} digits are right with probability ${{q}}^{ {{n}} } \approx {{A}}$.
+
+    **(b)** The receiver uses the wrong value when 2 or 3 of the three copies are wrong. The number of wrong copies is $Y \sim \text{Bin}(3, {{p}})$, so
+    $$P(Y \ge 2) = 3 \times {{p}}^2 \times {{q}} + {{p}}^3 = {{e}}.$$
+
+    **(c)** Each digit ends up right with probability $1 - {{e}} = {{g}}$, and there are {{n}} of them:
+    $${{g}}^{ {{n}} } \approx {{B}}.$$
+
+    The message takes three times as long to send, but it is much more likely to be right.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(p)
+        e = sum(binomial(3, k)*p**k*(1 - p)**(3 - k) for k in (2, 3))
+        return {"a": N((1 - p)**n, 15), "b": e, "c": N((1 - e)**n, 15)}
+
+# Rating: chooses a complement for two groups and a new binomial for the joined group; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.sharing-the-spare-beds
+  title: "Two Small Hospitals or One Large One"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1530, reading: 1500 }
+  variants:
+    - { n: 10, m: 20, p: '0.3', b: 4, d: 8, g: '0.8497', a: '0.277956093418', A: '0.2780', c: '0.113331462877', C: '0.1133' }
+    - { n: 12, m: 24, p: '0.25', b: 5, d: 10, g: '0.9456', a: '0.105844861475', A: '0.1058', c: '0.021338241783', C: '0.0213' }
+    - { n: 8, m: 16, p: '0.4', b: 4, d: 8, g: '0.8263', a: '0.317179392164', A: '0.3172', c: '0.142269717938', C: '0.1423' }
+    - { n: 15, m: 30, p: '0.2', b: 5, d: 10, g: '0.9389', a: '0.118375582177', A: '0.1184', c: '0.025616255335', C: '0.0256' }
+  stem: |
+    Two hospitals each see {{n}} emergency patients a night. Each patient needs a bed with probability {{p}}, independently of the others. Each hospital keeps {{b}} beds free. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability that at least one of the hospitals doesn't have enough beds on a given night.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: The hospitals agree to share, so that a patient can use a free bed in either one. Find the probability that there aren't enough beds on a given night.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+    - id: c
+      prompt: Why does sharing make such a difference?
+      rating: 1530
+      options:
+        - { id: a, text: "Sharing gives the hospitals more beds in total." }
+        - { id: b, text: "On many nights when one hospital has too many patients, the other has beds to spare." }
+        - { id: c, text: "Sharing lowers the expected number of patients who need a bed." }
+        - { id: d, text: "In a larger group, each patient is less likely to need a bed." }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** At one hospital, the number of patients who need a bed is $X \sim \text{Bin}({{n}}, {{p}})$. The beds are enough with probability $P(X \le {{b}}) \approx {{g}}$. Both hospitals have enough with probability about ${{g}}^2$, so
+    $$P(\text{at least one doesn't}) \approx 1 - {{g}}^2 \approx {{A}}.$$
+    Use the unrounded value of $P(X \le {{b}})$ on your calculator.
+
+    **(b)** Together there are {{m}} patients and {{d}} beds. Let $Y \sim \text{Bin}({{m}}, {{p}})$. Then $P(Y > {{d}}) \approx {{C}}$.
+
+    **(c)** The number of beds, the expected number of patients who need one and the probability for each patient are all the same as before. What changes is that a busy night at one hospital can be covered by a quiet night at the other. Only the total has to be small enough. The second option is right.
+  verify: |
+    def answers(n, p, b, **rest):
+        p = Rational(p)
+        F = lambda n, k: sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(k + 1))
+        return {"a": N(1 - F(n, b)**2, 15), "b": N(1 - F(2*n, 2*b), 15), "c": "b"}
+
+# Rating: writes a probability in terms of pq with a given identity, and finds a maximum below its greatest value; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.binomial-problems.when-a-bent-coin-is-better
+  title: "When a Bent Coin Is Better Than a Fair One"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1760
+  responseSkills: { proof: 1690, reasoning: 1750, calculation: 1710 }
+  stem: |
+    A group of friends wants to choose one person at random. Each of them tosses the same coin once. If exactly one person's result is different from everyone else's, that person is chosen. Otherwise they all toss again.
+
+    The coin shows heads with probability $p$. Let $q = 1 - p$ and $u = pq$. The greatest possible value of $u$ is $\dfrac{1}{4}$, when the coin is fair. You may use the facts that $p^2 + q^2 = 1 - 2u$ and $p^3 + q^3 = 1 - 3u$.
+  parts:
+    - id: a
+      prompt: |
+        There are 4 friends. Prove that somebody is chosen in the first round with probability $4u(1 - 2u)$, and that a fair coin makes this probability as large as possible.
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: cases, description: "Adds the probabilities of exactly 1 head and exactly 1 tail (e.g. 4pq³ + 4p³q)", points: 1, dimension: reasoning }
+          - { id: factor, description: "Takes out pq and uses a given fact to reach the expression in u", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Shows that the expression increases for all possible values of u, up to 1/4 (e.g. from its derivative 4 − 16u)", points: 1, dimension: proof }
+          - { id: fair, description: "Concludes that u = 1/4, a fair coin, is best", points: 1, dimension: proof }
+    - id: b
+      prompt: Now there are 5 friends. Find the greatest possible probability that somebody is chosen in the first round.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '\frac{5}{12}', form: [exact] }
+    - id: c
+      prompt: Find the exact value of $p$ less than $\dfrac{1}{2}$ that gives this greatest probability.
+      marks: 2
+      rating: 1760
+      answer: { type: numeric, key: '\frac{3 - \sqrt{3} }{6}', form: [exact] }
+  solution: |
+    **(a)** Somebody is chosen when there is exactly 1 head or exactly 1 tail (3 heads) among the 4 tosses:
+    $$4pq^3 + 4p^3q = 4pq(q^2 + p^2) = 4u(1 - 2u).$$
+
+    Let $P = 4u - 8u^2$. Then $\dfrac{dP}{du} = 4 - 16u$, which is positive for $u < \dfrac{1}{4}$. So $P$ increases with $u$ all the way up to the greatest value that $u$ can have, $\dfrac{1}{4}$. That is the fair coin.
+
+    **(b)** With 5 friends, somebody is chosen when there is exactly 1 head or exactly 1 tail (4 heads):
+    $$P = 5pq^4 + 5p^4q = 5pq(q^3 + p^3) = 5u(1 - 3u).$$
+
+    Now $\dfrac{dP}{du} = 5 - 30u$, which is 0 at $u = \dfrac{1}{6}$. This is less than $\dfrac{1}{4}$, so it is possible. The derivative is positive before it and negative after it, so $P$ is greatest there:
+    $$P = 5 \times \frac{1}{6} \times \left(1 - \frac{1}{2}\right) = \frac{5}{12}.$$
+
+    A fair coin gives only $5 \times \dfrac{1}{4} \times \dfrac{1}{4} = \dfrac{5}{16}$.
+
+    **(c)** We need $p(1 - p) = \dfrac{1}{6}$, which is $6p^2 - 6p + 1 = 0$. The solutions are
+    $$p = \frac{6 \pm \sqrt{36 - 24} }{12} = \frac{3 \pm \sqrt{3} }{6}.$$
+    The one less than $\dfrac{1}{2}$ is $p = \dfrac{3 - \sqrt{3} }{6} \approx 0.21$.
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        q = 1 - p
+        f4 = 4*p*q**3 + 4*p**3*q
+        assert expand(f4 - 4*p*q*(1 - 2*p*q)) == 0
+        assert all(N(f4.subs(p, Rational(k, 40))) < N(f4.subs(p, Rational(1, 2))) for k in range(1, 20))
+        f5 = 5*p*q**4 + 5*p**4*q
+        crit = [r for r in solve(diff(f5, p), p) if r.is_real and 0 < r < 1]
+        best = max(crit, key=lambda r: N(f5.subs(p, r)))
+        top = simplify(f5.subs(p, best))
+        low = [r for r in crit if r < Rational(1, 2) and simplify(f5.subs(p, r) - top) == 0]
+        return {"b": top, "c": low[0]}

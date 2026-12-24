@@ -1270,3 +1270,227 @@
         h = 5*(x + 6)*7*(x + 3)
         t = h.subs(x, 0) + diff(h, x).subs(x, 0)*x
         return {"b": -solve(t, x)[0]}
+
+# Rating: uses the rules in place of the chain rule, three times; nearest anchor: a three-set count (1420).
+- id: meth.further-differentiation.product-quotient.powers-from-two-rules
+  title: "Squares, Cubes and Reciprocals From Two Rules"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Choosing a rule"
+  rating: 1420
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 2, u: 3, d: 5, S: 9, a: 30, b: 135, c: '-\frac{5}{9}' }
+    - { p: 1, u: 2, d: 7, S: 4, a: 28, b: 84, c: '-\frac{7}{4}' }
+    - { p: 4, u: -2, d: 3, S: 4, a: -12, b: 36, c: '-\frac{3}{4}' }
+    - { p: 3, u: 4, d: -5, S: 16, a: -40, b: -240, c: '\frac{5}{16}' }
+  stem: |
+    A function $f$ has $f({{p}}) = {{u}}$ and $f'({{p}}) = {{d}}$. Use the product rule or the quotient rule to find the derivative of each function at $x = {{p}}$.
+  parts:
+    - id: a
+      prompt: $\left(f(x)\right)^2$
+      rating: 1350
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $\left(f(x)\right)^3$
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: $\dfrac{1}{f(x)}$, giving an exact answer
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    **(a)** Write $\left(f(x)\right)^2 = f(x) \times f(x)$. The product rule gives
+    $$f'(x)f(x) + f(x)f'(x) = 2f(x)f'(x).$$
+    At $x = {{p}}$ this is $2 \times ({{u}}) \times ({{d}}) = {{a}}$.
+
+    **(b)** Write $\left(f(x)\right)^3 = \left(f(x)\right)^2 \times f(x)$, and use the derivative from (a):
+    $$2f(x)f'(x) \times f(x) + \left(f(x)\right)^2 \times f'(x) = 3\left(f(x)\right)^2f'(x).$$
+    At $x = {{p}}$ this is $3 \times {{S}} \times ({{d}}) = {{b}}$.
+
+    **(c)** Use the quotient rule with $u = 1$ and $v = f(x)$. Since $u' = 0$,
+    $$\frac{0 \times f(x) - 1 \times f'(x)}{\left(f(x)\right)^2} = -\frac{f'(x)}{\left(f(x)\right)^2}.$$
+    At $x = {{p}}$ this is ${{c}}$.
+  verify: |
+    def answers(p, u, d, **rest):
+        x = symbols("x")
+        f = u + d*(x - p) + 2*(x - p)**2
+        at = lambda g: diff(g, x).subs(x, p)
+        return {"a": at(f**2), "b": at(f**3), "c": at(1/f)}
+
+# Rating: works back from a derivative to two constants; nearest anchor: a tape-together arrangement (1450).
+- id: meth.further-differentiation.product-quotient.fraction-from-its-derivative
+  title: "Rebuilding a Fraction From Its Derivative"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The quotient rule"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { d: 2, k: 7, D: '\frac{7}{(x + 2)^2}', y: '\frac{3}{2}', a: 5, b: 3 }
+    - { d: 3, k: 4, D: '\frac{4}{(x + 3)^2}', y: '\frac{2}{3}', a: 2, b: 2 }
+    - { d: 4, k: -6, D: '-\frac{6}{(x + 4)^2}', y: '\frac{5}{2}', a: 1, b: 10 }
+    - { d: 5, k: -2, D: '-\frac{2}{(x + 5)^2}', y: '\frac{12}{5}', a: 2, b: 12 }
+  stem: |
+    The curve $y = \dfrac{ax + b}{x + {{d}} }$ crosses the $y$-axis at $\left(0, {{y}}\right)$. Its derivative is $\dfrac{dy}{dx} = {{D}}$. Find the constants $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1300
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    At $x = 0$, $y = \dfrac{b}{ {{d}} } = {{y}}$, so $b = {{b}}$.
+
+    By the quotient rule,
+    $$\frac{dy}{dx} = \frac{a(x + {{d}}) - (ax + b)}{(x + {{d}})^2} = \frac{ {{d}}a - b}{(x + {{d}})^2}.$$
+    The terms with $x$ cancel on the top. Compare this with the given derivative: ${{d}}a - b = {{k}}$. So ${{d}}a = {{k}} + {{b}}$, and $a = {{a}}$.
+  verify: |
+    def answers(d, k, y, **rest):
+        a, b, x = symbols("a b x")
+        Y = {"\\frac{3}{2}": Rational(3, 2), "\\frac{2}{3}": Rational(2, 3), "\\frac{5}{2}": Rational(5, 2), "\\frac{12}{5}": Rational(12, 5)}[y]
+        f = (a*x + b)/(x + d)
+        s = solve([f.subs(x, 0) - Y, numer(together(simplify(diff(f, x)*(x + d)**2))) - k], [a, b], dict=True)
+        assert len(s) == 1 and simplify(diff(f.subs(s[0]), x) - k/(x + d)**2) == 0
+        return {"a": s[0][a], "b": s[0][b]}
+
+# Rating: sets up a quotient in which both quantities change; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.further-differentiation.product-quotient.topping-up-a-salty-tank
+  title: "Topping Up a Salty Tank"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Choosing a rule"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1470 }
+  variants:
+    - { V: 200, M: 6000, r: 4, i: 50, d: 200, k: '0.4', c: 30, w: rising }
+    - { V: 100, M: 2000, r: 5, i: 8, d: 40, k: '-0.6', c: 20, w: falling }
+    - { V: 500, M: 20000, r: 10, i: 65, d: 650, k: '0.5', c: 40, w: rising }
+    - { V: 80, M: 800, r: 4, i: 4, d: 16, k: '-0.3', c: 10, w: falling }
+  stem: |
+    A tank holds $V$ liters of water with $M$ grams of salt mixed into it, so the concentration is $C = \dfrac{M}{V}$ grams per liter. Water with {{i}} g of salt in each liter is pumped in at {{r}} liters per minute, and nothing flows out. At this moment, $V = {{V}}$ and $M = {{M}}$.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{dC}{dt}$ at this moment, where $t$ is the time in minutes.
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: How many grams of salt would each liter of the water that is pumped in need to have, for the concentration not to be changing at this moment?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The volume and the mass of salt both change:
+    $$\frac{dV}{dt} = {{r}}, \qquad \frac{dM}{dt} = {{r}} \times {{i}} = {{d}}.$$
+    By the quotient rule,
+    $$\frac{dC}{dt} = \frac{V\dfrac{dM}{dt} - M\dfrac{dV}{dt} }{V^2} = \frac{ {{V}} \times {{d}} - {{M}} \times {{r}} }{ {{V}}^2} = {{k}}.$$
+    The concentration is {{w}}.
+
+    **(b)** Let each liter have $s$ grams of salt, so $\dfrac{dM}{dt} = {{r}}s$. The top of the fraction must be 0:
+    $${{V}} \times {{r}}s = {{M}} \times {{r}}, \qquad s = \frac{ {{M}} }{ {{V}} } = {{c}}.$$
+
+    This is the concentration in the tank at the moment. Saltier water makes the concentration rise, and less salty water makes it fall.
+  verify: |
+    def answers(V, M, r, i, **rest):
+        t, s = symbols("t s")
+        C = lambda s: (M + r*s*t)/(V + r*t)
+        return {"a": diff(C(i), t).subs(t, 0), "b": solve(diff(C(s), t).subs(t, 0), s)[0]}
+
+# Rating: rearranges the sign of a derivative into a comparison of two percentage rates; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.product-quotient.when-a-share-grows
+  title: "Selling More but Losing Ground"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Simplifying the result"
+  rating: 1560
+  responseSkills: { proof: 1560, reasoning: 1550, calculation: 1450 }
+  stem: |
+    A company sells $u$ phones a year, and all of the other companies together sell $w$. Both change with time $t$, in years, and both are always positive. The company's share of the sales is $s = \dfrac{u}{u + w}$. Write $u'$, $w'$ and $s'$ for the derivatives with respect to $t$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $s' = \dfrac{u'w - uw'}{(u + w)^2}$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: rule, description: "Uses the quotient rule with the derivative of the bottom equal to u′ + w′", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Expands the top and cancels uu′ to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The *relative growth rate* of a quantity is its rate of change divided by the quantity. Prove that the company's share is growing exactly when its sales have a greater relative growth rate than the sales of the others.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: sign, description: "Explains that s′ has the same sign as u′w − uw′, because the bottom is positive", points: 1, dimension: reasoning }
+          - { id: compare, description: "Divides by uw, which is positive, to turn u′w > uw′ into u′/u > w′/w, with steps that work both ways", points: 1, dimension: proof }
+    - id: c
+      prompt: Now $u$ is 20 million and growing at 2 million a year, and $w$ is 60 million and growing at 9 million a year. Find $s'$. Give the exact decimal.
+      rating: 1450
+      answer: { type: numeric, key: '-0.009375', places: 6 }
+  solution: |
+    **(a)** The derivative of the bottom is $u' + w'$. By the quotient rule,
+    $$s' = \frac{u'(u + w) - u(u' + w')}{(u + w)^2} = \frac{u'u + u'w - uu' - uw'}{(u + w)^2} = \frac{u'w - uw'}{(u + w)^2}.$$
+
+    **(b)** The bottom $(u + w)^2$ is positive. So the share is growing, $s' > 0$, exactly when $u'w > uw'$. Since $u$ and $w$ are positive, dividing both sides by $uw$ keeps the inequality, and multiplying by $uw$ takes us back. So this is the same as
+    $$\frac{u'}{u} > \frac{w'}{w}.$$
+    The left side is the relative growth rate of the company's sales, and the right side is that of the others.
+
+    **(c)** In millions,
+    $$s' = \frac{2 \times 60 - 20 \times 9}{80^2} = \frac{-60}{6400} = -0.009375.$$
+
+    The company sells more every year, but its share falls. Its sales grow by 10% a year, and the others' sales grow by 15%.
+  verify: |
+    def answers():
+        t = symbols("t")
+        u, w = 20 + 2*t, 60 + 9*t
+        return {"c": diff(u/(u + w), t).subs(t, 0)}
+
+# Rating: turns "greatest area" into a gradient, then sees where that tangent goes; nearest anchor: Specialist proofs near 1640.
+- id: meth.further-differentiation.product-quotient.best-corner-is-a-midpoint
+  title: "The Best Corner Is Always a Midpoint"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1700 }
+  stem: |
+    A function $f$ is differentiable and positive for $0 < x < c$. A rectangle has one corner at the origin, two sides along the axes, and the opposite corner at the point $(x, f(x))$ on the graph. Suppose that its area is greatest when this corner is at $P(p, f(p))$, where $0 < p < c$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f'(p) = -\dfrac{f(p)}{p}$.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: area, description: "Writes the area as x f(x) and differentiates it with the product rule", points: 1, dimension: reasoning }
+          - { id: zero, description: "Sets the derivative to 0 at x = p and rearranges", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The tangent to the graph at $P$ meets the $x$-axis at $A$ and the $y$-axis at $B$. Prove that $P$ is the midpoint of $AB$, whatever the function $f$ is.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: tangent, description: "Uses (a) to write the tangent in terms of p and f(p) (e.g. y − f(p) = −(f(p)/p)(x − p))", points: 1, dimension: reasoning }
+          - { id: intercepts, description: "Finds both intercepts, (2p, 0) and (0, 2f(p))", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Shows that the midpoint of the intercepts is P", points: 1, dimension: proof }
+  solution: |
+    **(a)** The rectangle has width $x$ and height $f(x)$, so its area is $A(x) = xf(x)$. By the product rule,
+    $$A'(x) = f(x) + xf'(x).$$
+    The area is greatest at $x = p$, which is not at an end of the interval. So $A'(p) = 0$:
+    $$f(p) + pf'(p) = 0, \qquad f'(p) = -\frac{f(p)}{p}.$$
+
+    **(b)** Write $q = f(p)$. By (a), the tangent at $P(p, q)$ is
+    $$y - q = -\frac{q}{p}(x - p), \qquad \text{so} \qquad y = 2q - \frac{q}{p}x.$$
+
+    - At $x = 0$, $y = 2q$. So $B$ is $(0, 2q)$.
+    - At $y = 0$, $\dfrac{q}{p}x = 2q$. Since $q \ne 0$, $x = 2p$, and $A$ is $(2p, 0)$.
+
+    The midpoint of $AB$ is
+    $$\left(\frac{2p + 0}{2}, \frac{0 + 2q}{2}\right) = (p, q),$$
+    which is $P$. Nothing in this argument used a formula for $f$, so it is true for every such function.

@@ -789,3 +789,201 @@
     $$\sin\left(\frac{\pi}{2} - x\right) > \frac{2}{\pi}\left(\frac{\pi}{2} - x\right).$$
 
     The left side is $\cos x$ and the right side is $1 - \dfrac{2x}{\pi}$. So $\cos x > 1 - \dfrac{2x}{\pi}$.
+
+# Rating: finds k from the ratio of two greatest values, then the period; nearest anchor: a tape-together arrangement (1450).
+- id: meth.further-differentiation.trig-derivatives.period-from-two-greatest-values
+  title: "The Period From Two Greatest Values"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Rates of change in periodic models"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1410 }
+  variants:
+    - { A: 6, V: 12, k: '2', P: '\pi' }
+    - { A: 5, V: 15, k: '3', P: '\frac{2\pi}{3}' }
+    - { A: 8, V: 4, k: '\frac{1}{2}', P: '4\pi' }
+    - { A: 3, V: 12, k: '4', P: '\frac{\pi}{2}' }
+  stem: |
+    A buoy moves up and down in the waves. After $t$ seconds it is $x = a\sin kt$ meters above its middle position, where $a$ and $k$ are positive constants. It never gets more than {{A}} m from its middle position. Its greatest speed is {{V}} m/s.
+  parts:
+    - id: a
+      prompt: How many seconds does one full movement up and down take? Give an exact answer.
+      marks: 3
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+  solution: |
+    The greatest value of $a\sin kt$ is $a$, so $a = {{A}}$.
+
+    The velocity is $\dfrac{dx}{dt} = ak\cos kt$. The greatest value of $\cos kt$ is 1, so the greatest speed is $ak$.
+
+    So ${{A}}k = {{V}}$, which gives $k = {{k}}$. The period is $\dfrac{2\pi}{k} = {{P}}$ seconds.
+  verify: |
+    def answers(A, V, **rest):
+        k, t = symbols("k t", positive=True)
+        v = diff(A*sin(k*t), t)
+        K = solve(v.subs(t, 0) - V, k)[0]
+        return {"a": periodicity(sin(K*t), t)}
+
+# Rating: rewrites a square with an identity before differentiating; nearest anchor: a projection used for a distance (1500), but shorter.
+- id: meth.further-differentiation.trig-derivatives.square-without-a-new-rule
+  title: "Differentiating a Square With an Identity"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin(kx) and cos(kx)"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { A: 3, B: 2, k: 5 }
+    - { A: 4, B: 5, k: 9 }
+    - { A: 6, B: 1, k: 7 }
+    - { A: 5, B: 3, k: 8 }
+  stem: |
+    The identity $\cos 2x = 1 - 2\sin^2 x$ is true for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Use the identity to find the derivative of $y = \sin^2 x$ as a single sine.
+
+        $\dfrac{dy}{dx} =$
+      marks: 2
+      rating: 1450
+      answer: { type: expression, key: '\sin(2x)', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Find the greatest gradient of the curve $y = {{A}}\sin^2 x + {{B}}x$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Rearrange the identity: $\sin^2 x = \dfrac{1}{2} - \dfrac{1}{2}\cos 2x$. The constant goes, and the derivative of $\cos 2x$ is $-2\sin 2x$:
+    $$\frac{dy}{dx} = -\frac{1}{2} \times (-2\sin 2x) = \sin 2x.$$
+
+    **(b)** By (a), the gradient is ${{A}}\sin 2x + {{B}}$. The greatest value of $\sin 2x$ is 1, so the greatest gradient is ${{A}} + {{B}} = {{k}}$.
+  verify: |
+    def answers(A, B, **rest):
+        x = symbols("x", real=True)
+        d = diff(Rational(1, 2) - cos(2*x)/2, x)
+        assert simplify(d - diff(sin(x)**2, x)) == 0
+        return {"a": d, "b": maximum(A*sin(2*x) + B, x)}
+
+# Rating: compares two rates with letters, and everything cancels; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.trig-derivatives.average-against-greatest-rate
+  title: "How the Average Rate Compares With the Greatest"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Rates of change in periodic models"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1530 }
+  variants:
+    - { R: '3.6', m: '0.6', v: '0.3\pi', V: '0.94' }
+    - { R: '4.8', m: '0.8', v: '0.4\pi', V: '1.26' }
+    - { R: '3', m: '0.5', v: '0.25\pi', V: '0.79' }
+    - { R: '2.4', m: '0.4', v: '0.2\pi', V: '0.63' }
+  stem: |
+    The depth of the water in a harbor is $D = d + a\sin kt$ meters after $t$ hours, where $d$, $a$ and $k$ are positive constants. Look at the time from one low tide to the next high tide. Let $m$ be the average rate at which the depth rises over this time, and let $M$ be the greatest rate at which it rises.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\dfrac{m}{M}$, which is the same for every $d$, $a$ and $k$.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '\frac{2}{\pi}', form: [exact] }
+    - id: b
+      prompt: One day, the depth rises by {{R}} m from low tide to high tide, and this takes 6 hours. Find the greatest rate at which it rises, in meters per hour, correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** From low tide to high tide, the depth goes from $d - a$ to $d + a$, a rise of $2a$. This takes half of a period. The period is $\dfrac{2\pi}{k}$, so the time is $\dfrac{\pi}{k}$ hours, and
+    $$m = 2a \div \frac{\pi}{k} = \frac{2ak}{\pi}.$$
+
+    The rate at each moment is $\dfrac{dD}{dt} = ak\cos kt$, so $M = ak$. Therefore
+    $$\frac{m}{M} = \frac{2}{\pi} \approx 0.64.$$
+
+    **(b)** The average rate is ${{R}} \div 6 = {{m}}$ m per hour. The greatest rate is $\dfrac{\pi}{2}$ times this, which is ${{v}} \approx {{V}}$ m per hour.
+  verify: |
+    def answers(R, **rest):
+        a, k, t, d = symbols("a k t d", positive=True)
+        D = d + a*sin(k*t)
+        lo, hi = -pi/(2*k), pi/(2*k)
+        m = (D.subs(t, hi) - D.subs(t, lo))/(hi - lo)
+        M = diff(D, t).subs(t, 0)
+        q = simplify(m/M)
+        return {"a": q, "b": Rational(R)/6/q}
+
+# Rating: follows gradients through a reflection, with no limit; nearest anchor: Specialist proofs that need a construction (1550 to 1600).
+- id: meth.further-differentiation.trig-derivatives.cosine-as-a-reflection
+  title: "The Derivative of Cosine From a Reflection"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Why sin x differentiates to cos x"
+  rating: 1570
+  responseSkills: { proof: 1560, reasoning: 1570 }
+  stem: |
+    Suppose you know that the derivative of $\sin x$ is $\cos x$, but you don't know the derivative of $\cos x$. You may use the identities $\cos x = \sin\left(\dfrac{\pi}{2} - x\right)$ and $\sin x = \cos\left(\dfrac{\pi}{2} - x\right)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $y = \cos x$ is the reflection of the graph of $y = \sin x$ in the vertical line $x = \dfrac{\pi}{4}$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: halfway, description: "Shows that x and π/2 − x are at equal distances on opposite sides of π/4 (e.g. their average is π/4)", points: 1, dimension: reasoning }
+          - { id: heights, description: "Uses an identity to show that the two graphs have equal heights at these two places, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use the reflection to prove that the derivative of $\cos x$ is $-\sin x$, without using first principles.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: sign, description: "States that a reflection in a vertical line changes the sign of a gradient but not its size", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Matches the gradient of cosine at x with the gradient of sine at π/2 − x and reaches −sin x", points: 1, dimension: proof }
+  solution: |
+    **(a)** The reflection in $x = \dfrac{\pi}{4}$ moves a point across the line to the same distance on the other side, at the same height. The numbers $x$ and $\dfrac{\pi}{2} - x$ have the average
+    $$\frac{1}{2}\left(x + \frac{\pi}{2} - x\right) = \frac{\pi}{4},$$
+    so each one is the reflection of the other.
+
+    The height of the cosine graph at $x$ is $\cos x = \sin\left(\dfrac{\pi}{2} - x\right)$. This is the height of the sine graph at $\dfrac{\pi}{2} - x$. So every point of the cosine graph is the reflection of a point of the sine graph, and every point of the sine graph is reflected to one of these.
+
+    **(b)** A reflection in a vertical line reverses left and right and keeps every height. So a line that rises by $m$ for each unit to the right becomes a line that falls by $m$ for each unit to the right. Every tangent keeps the size of its gradient, but the sign changes.
+
+    The point of the cosine graph at $x$ comes from the point of the sine graph at $\dfrac{\pi}{2} - x$. The gradient there is $\cos\left(\dfrac{\pi}{2} - x\right)$. So
+    $$\frac{d}{dx}(\cos x) = -\cos\left(\frac{\pi}{2} - x\right) = -\sin x.$$
+
+# Rating: sees that a product of −1 forces both cosines to their limits, then uses general tangents; nearest anchor: Specialist proofs near 1640.
+- id: meth.further-differentiation.trig-derivatives.when-two-tangents-are-perpendicular
+  title: "When Two Tangents to a Sine Curve Are Perpendicular"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    Two tangents to the curve $y = \sin x$ are perpendicular to each other. They touch the curve at $x = p$ and $x = q$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that one of the tangents has gradient 1 and the other has gradient $-1$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: product, description: "Writes the condition for perpendicular tangents (e.g. cos p cos q = −1)", points: 1, dimension: reasoning }
+          - { id: sizes, description: "Uses the fact that a cosine is between −1 and 1 to show that both gradients have size 1, with opposite signs", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the $y$-coordinate of the point where the tangents cross is an odd multiple of $\dfrac{\pi}{2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: points, description: "Finds every possible point of contact for each gradient (e.g. (2mπ, 0) for gradient 1 and ((2n + 1)π, 0) for gradient −1)", points: 1, dimension: reasoning }
+          - { id: cross, description: "Writes both tangents and finds the height where they cross", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the height is an odd integer times π/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradients are $\cos p$ and $\cos q$. The tangents are perpendicular, so $\cos p\cos q = -1$.
+
+    Both cosines are between $-1$ and 1. If either had a size less than 1, the product would have a size less than 1 too. So both have a size of exactly 1. The product is negative, so one is 1 and the other is $-1$.
+
+    **(b)** Let $\cos p = 1$ and $\cos q = -1$. Then $p = 2m\pi$ and $q = (2n + 1)\pi$ for some integers $m$ and $n$. At both places $\sin x = 0$, so the points of contact are on the $x$-axis. The tangents are
+    $$y = x - 2m\pi \qquad \text{and} \qquad y = -x + (2n + 1)\pi.$$
+
+    Add the two equations. The $x$ terms cancel:
+    $$2y = (2n + 1 - 2m)\pi, \qquad \text{so} \qquad y = (2n - 2m + 1) \times \frac{\pi}{2}.$$
+
+    The number $2n - 2m + 1$ is one more than an even integer, so it is odd. The height is an odd multiple of $\dfrac{\pi}{2}$.

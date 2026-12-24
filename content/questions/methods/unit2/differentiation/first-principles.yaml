@@ -1190,3 +1190,221 @@
     **(b)** For $h > 0$, $g(1 + h) = (1 + h)^2 + 1$, which approaches 2 as $h \to 0$. But $g(1) = 1^2 = 1$. So $g(1 + h)$ doesn't approach $g(1)$: the graph jumps up by 1 just after $x = 1$.
 
     If $g'(1)$ existed, part (a) says that there would be no jump. So $g'(1)$ doesn't exist. The rule $2x$ gives the gradient on each side of $x = 1$, but not at $x = 1$ itself.
+
+# Rating: reads a cube's growth as slabs, rods and a corner; nearest anchor: a three-set count (1420).
+- id: meth.differentiation.first-principles.slabs-rods-and-a-corner
+  title: "Three Slabs, Three Rods and a Corner"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1410, reading: 1400 }
+  variants:
+    - { x: 10, y: '10.1', s: 30, D: '30.301', r: '0.301', v: '0.993366555559', V: '0.99' }
+    - { x: 5, y: '5.1', s: '7.5', D: '7.651', r: '0.151', v: '1.973598222455', V: '1.97' }
+    - { x: 20, y: '20.1', s: 120, D: '120.601', r: '0.601', v: '0.498337493056', V: '0.50' }
+    - { x: 4, y: '4.1', s: '4.8', D: '4.921', r: '0.121', v: '2.458849827271', V: '2.46' }
+  stem: |
+    A cube has edges $x$ cm long, so its volume is $V = x^3$ cm³. The edges grow to $x + \delta x$, and the volume grows by
+    $$\delta V = 3x^2\,\delta x + 3x(\delta x)^2 + (\delta x)^3.$$
+    The first term is the volume of three thin slabs, one on each of three faces of the old cube. The other terms are three thin rods and a tiny corner. Let $x = {{x}}$ and $\delta x = 0.1$.
+  parts:
+    - id: a
+      prompt: Find the total volume of the three slabs, in cubic centimeters.
+      rating: 1300
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: What percentage of $\delta V$ is in the rods and the corner? Give a number, correct to 2 decimal places.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $3x^2\,\delta x = 3 \times {{x}}^2 \times 0.1 = {{s}}$ cm³.
+
+    **(b)** The whole increase is $\delta V = {{y}}^3 - {{x}}^3 = {{D}}$ cm³. So the rods and the corner have a volume of ${{D}} - {{s}} = {{r}}$ cm³. As a percentage of $\delta V$, this is
+    $$100 \times \frac{ {{r}} }{ {{D}} } \approx {{V}}.$$
+
+    Almost all of the growth is in the slabs. Divide by $\delta x$ to see why the derivative is $3x^2$:
+    $$\frac{\delta V}{\delta x} = 3x^2 + 3x\,\delta x + (\delta x)^2.$$
+    As $\delta x \to 0$, the slabs give $3x^2$, and the rods and the corner give nothing.
+  verify: |
+    def answers(x, **rest):
+        d = Rational(1, 10)
+        slabs = 3*x**2*d
+        dV = (x + d)**3 - x**3
+        return {"a": slabs, "b": 100*(dV - slabs)/dV}
+
+# Rating: follows rounding through a division by a small number; nearest anchor: a tape-together arrangement (1450).
+- id: meth.differentiation.first-principles.smaller-step-that-makes-it-worse
+  title: "A Smaller Step That Makes It Worse"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1460, reading: 1430 }
+  variants:
+    - { a: 2, f: 8, b: '2.1', c: '2.001', B: '9.26', C: '8.01', p: '12.6', q: 10, d: 12 }
+    - { a: 1, f: 1, b: '1.1', c: '1.001', B: '1.33', C: '1.00', p: '3.3', q: 0, d: 3 }
+    - { a: 3, f: 27, b: '3.1', c: '3.001', B: '29.79', C: '27.03', p: '27.9', q: 30, d: 27 }
+  stem: |
+    A calculator shows every result rounded to 2 decimal places. It is used to find values of $f(x) = x^3$, and the rounded values are used in the difference quotient $\dfrac{f({{a}} + h) - f({{a}})}{h}$ to estimate $f'({{a}})$.
+  parts:
+    - id: a
+      prompt: Find the estimate with $h = 0.1$.
+      rating: 1340
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the estimate with $h = 0.001$.
+      rating: 1360
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: Rounding changes $f({{a}} + 0.001)$ by at most $0.005$. By how much, at most, can this change the estimate in (b)?
+      rating: 1460
+      answer: { type: numeric, key: '5' }
+  solution: |
+    The value $f({{a}}) = {{f}}$ is exact.
+
+    **(a)** The calculator shows ${{b}}^3$ as ${{B}}$, so the estimate is $\dfrac{ {{B}} - {{f}} }{0.1} = {{p}}$.
+
+    **(b)** It shows ${{c}}^3$ as ${{C}}$, so the estimate is $\dfrac{ {{C}} - {{f}} }{0.001} = {{q}}$.
+
+    **(c)** The top of the quotient can be wrong by $0.005$, and dividing by $0.001$ multiplies this error by 1000. So the estimate can change by as much as $\dfrac{0.005}{0.001} = 5$.
+
+    The exact value is $f'({{a}}) = 3 \times {{a}}^2 = {{d}}$. The smaller step gives the worse estimate here. A smaller $h$ helps only if the values of $f$ are accurate enough.
+  verify: |
+    def answers(a, **rest):
+        def shown(v):
+            return Rational(floor(v*100 + Rational(1, 2)), 100)
+        def est(h):
+            return (shown((a + h)**3) - a**3)/h
+        return {"a": est(Rational(1, 10)), "b": est(Rational(1, 1000)), "c": Rational(5, 1000)/Rational(1, 1000)}
+
+# Rating: substitutes a new small step inside a general limit; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.first-principles.squeezing-a-graph-sideways
+  title: "Squeezing a Graph Sideways"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1570
+  responseSkills: { proof: 1570, reasoning: 1560, calculation: 1410 }
+  stem: |
+    Let $g$ be a function whose derivative exists at every point, and let $k$ be a constant other than 0. Let $f(x) = g(kx)$. When $k > 1$, the graph of $f$ is the graph of $g$ squeezed toward the $y$-axis.
+  parts:
+    - id: a
+      prompt: |
+        Prove from first principles that $f'(x) = k \times g'(kx)$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: quotient, description: "Writes the difference quotient of f in terms of g (e.g. (g(kx + kh) − g(kx))/h)", points: 1, dimension: reasoning }
+          - { id: match, description: "Rewrites it so that the step inside g matches the bottom of the fraction (e.g. multiplies top and bottom by k)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Explains that kh approaches 0 as h does, and takes the limit to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: The gradient of $y = g(x)$ at $x = 6$ is 5. Find the gradient of $y = g(3x)$ at $x = 2$.
+      rating: 1440
+      answer: { type: numeric, key: '15' }
+  solution: |
+    **(a)** The difference quotient of $f$ is
+    $$\frac{f(x + h) - f(x)}{h} = \frac{g(kx + kh) - g(kx)}{h}.$$
+
+    The step inside $g$ is $kh$, not $h$. So multiply the top and the bottom by $k$:
+    $$\frac{f(x + h) - f(x)}{h} = k \times \frac{g(kx + kh) - g(kx)}{kh}.$$
+
+    As $h \to 0$, $kh \to 0$ too. So the last fraction is a difference quotient of $g$ at the point $kx$, with a step that approaches 0. Its limit is $g'(kx)$. Therefore $f'(x) = k \times g'(kx)$.
+
+    **(b)** Here $k = 3$, and $x = 2$ gives $kx = 6$. The gradient is $3 \times g'(6) = 3 \times 5 = 15$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        out = set()
+        for g in (5*x + 1, 5*(x - 6) + (x - 6)**2, x**3 - 103*x):
+            assert diff(g, x).subs(x, 6) == 5
+            out.add(diff(g.subs(x, 3*x), x).subs(x, 2))
+        assert len(out) == 1
+        return {"b": out.pop()}
+
+# Rating: checks a factorization by cancelling terms, then counts equal limits; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.first-principles.power-rule-by-factors
+  title: "The Power Rule Without Expanding a Bracket"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1580
+  responseSkills: { proof: 1580, reasoning: 1560 }
+  stem: |
+    The derivative of $f$ at $x = a$ can also be written as
+    $$f'(a) = \lim_{x \to a} \frac{f(x) - f(a)}{x - a}.$$
+    Let $n$ be an integer greater than 1.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $(x - a)\left(x^{n - 1} + x^{n - 2}a + x^{n - 3}a^2 + \cdots + xa^{n - 2} + a^{n - 1}\right) = x^n - a^n$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the long bracket by x and by a", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that every term cancels except xⁿ and −aⁿ", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use part (a), and not the binomial expansion, to prove that the derivative of $x^n$ at $x = a$ is $na^{n - 1}$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: quotient, description: "Cancels x − a to write the quotient as the long bracket, for x ≠ a", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that each of the n terms approaches aⁿ⁻¹, so the sum approaches naⁿ⁻¹", points: 1, dimension: proof }
+  solution: |
+    **(a)** Multiply the long bracket by $x$, and then by $a$:
+    $$\begin{aligned} x \times (\ldots) &= x^n + x^{n - 1}a + x^{n - 2}a^2 + \cdots + xa^{n - 1}, \\ a \times (\ldots) &= x^{n - 1}a + x^{n - 2}a^2 + \cdots + xa^{n - 1} + a^n. \end{aligned}$$
+    Subtract the second line from the first. Every term is in both lines except $x^n$ in the first and $a^n$ in the second. So the result is $x^n - a^n$.
+
+    **(b)** Let $f(x) = x^n$. For $x \ne a$, part (a) lets us cancel $x - a$:
+    $$\frac{x^n - a^n}{x - a} = x^{n - 1} + x^{n - 2}a + x^{n - 3}a^2 + \cdots + a^{n - 1}.$$
+
+    Now let $x \to a$. In every term, the indices of $x$ and $a$ add to $n - 1$. So when $x$ approaches $a$, every term approaches $a^{n - 1}$. The powers of $a$ run from 0 to $n - 1$, so there are $n$ terms. Therefore
+    $$f'(a) = n \times a^{n - 1} = na^{n - 1}.$$
+
+# Rating: turns "a line close to a curve" into a limit and compares two lines with it; nearest anchor: Specialist proofs near 1630.
+- id: meth.differentiation.first-principles.what-makes-the-tangent-special
+  title: "What Makes the Tangent Special?"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    A function $f$ has a derivative at $x = a$. Many straight lines pass through the point $A(a, f(a))$ on its graph. For the line with gradient $m$, let $G(h)$ be the height of the graph minus the height of the line at $x = a + h$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{G(h)}{h}$ approaches $f'(a) - m$ as $h \to 0$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: gap, description: "Writes G(h) in terms of f (e.g. G(h) = f(a + h) − f(a) − mh)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Divides by h and recognizes the difference quotient to reach the limit", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $L$ be any line through $A$ that is not the tangent at $A$. Prove that, for every $x$ close enough to $a$ (but not equal to $a$), the graph is closer to the tangent than to $L$. Measure the distances vertically.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: tangent, description: "Uses (a) to show that G(h)/h approaches 0 for the tangent", points: 1, dimension: reasoning }
+          - { id: other, description: "Uses (a) to show that G(h)/h approaches a number other than 0 for L", points: 1, dimension: reasoning }
+          - { id: compare, description: "Concludes that for small enough h the size of the first fraction is less than the size of the second, and so the gap is smaller too", points: 1, dimension: proof }
+  solution: |
+    **(a)** The line has height $f(a) + mh$ at $x = a + h$. So $G(h) = f(a + h) - f(a) - mh$, and for $h \ne 0$,
+    $$\frac{G(h)}{h} = \frac{f(a + h) - f(a)}{h} - m.$$
+    As $h \to 0$, the difference quotient approaches $f'(a)$. So $\dfrac{G(h)}{h} \to f'(a) - m$.
+
+    **(b)** Use (a) for both lines.
+
+    - The tangent has $m = f'(a)$. So for the tangent, $\dfrac{G(h)}{h} \to 0$.
+    - $L$ has $m \ne f'(a)$. So for $L$, $\dfrac{G(h)}{h} \to d$, where $d = f'(a) - m$ is not 0.
+
+    Let $D$ be the size of $d$, which is positive. When $h$ is close enough to 0, the first fraction has a size less than $\dfrac{D}{2}$. When $h$ is close enough to 0, the second is within $\dfrac{D}{2}$ of $d$, so its size is more than $\dfrac{D}{2}$.
+
+    So for every $h$ close enough to 0, other than 0 itself, the fraction for the tangent has the smaller size. Both fractions have the same bottom, $h$. So the gap between the graph and the tangent is smaller than the gap between the graph and $L$.
+
+    This is why the tangent is the best straight line to use in place of a curve near a point.

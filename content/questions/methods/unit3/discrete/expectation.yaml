@@ -1421,3 +1421,231 @@
     Since $p$ and $q$ are positive and $a \ne b$, this is positive. So $\text{Var}(Y) < \text{Var}(X)$.
 
     Pulling two values together keeps the balance point but always reduces the spread.
+
+# Rating: counts the ways to get each number of different results, then takes a mean; nearest anchor: a tape-together arrangement (1450).
+- id: meth.discrete.expectation.how-many-different-numbers
+  title: "How Many Different Numbers Will You See?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { n: 6, m: 5, l: 4, N: 216, a: 6, b: 90, c: 120, k: '\frac{91}{36}' }
+    - { n: 4, m: 3, l: 2, N: 64, a: 4, b: 36, c: 24, k: '\frac{37}{16}' }
+    - { n: 5, m: 4, l: 3, N: 125, a: 5, b: 60, c: 60, k: '\frac{61}{25}' }
+    - { n: 10, m: 9, l: 8, N: 1000, a: 10, b: 270, c: 720, k: '\frac{271}{100}' }
+  stem: |
+    A fair spinner has {{n}} equal sectors, numbered 1 to {{n}}. It is spun 3 times. Let $X$ be the number of *different* numbers that come up. For example, $X = 2$ when the results are 1, 3 and 1.
+  parts:
+    - id: a
+      prompt: Find $P(X = 3)$, as a fraction.
+      rating: 1390
+      answer: { type: numeric, key: '\frac{ {{c}} }{ {{N}} }', rounding: probability }
+    - id: b
+      prompt: Find $E(X)$, as a fraction.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    There are ${{n}}^3 = {{N}}$ equally likely results.
+
+    **(a)** For three different numbers, there are {{n}} choices for the first spin, {{m}} for the second and {{l}} for the third. That is {{c}} results, so $P(X = 3) = \dfrac{ {{c}} }{ {{N}} }$.
+
+    **(b)** $X = 1$ when all three numbers are the same, which happens in {{a}} results. Every other result has $X = 2$, so there are ${{N}} - {{c}} - {{a}} = {{b}}$ of these.
+    $$E(X) = \frac{1 \times {{a}} + 2 \times {{b}} + 3 \times {{c}} }{ {{N}} } = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        from itertools import product
+        r = [len(set(t)) for t in product(range(n), repeat=3)]
+        return {"a": Rational(r.count(3), len(r)), "b": Rational(sum(r), len(r))}
+
+# Rating: writes one probability in terms of another and uses the limits on both; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.expectation.how-many-winners-can-there-be
+  title: "How Many Winners Can a Contest Have?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1480 }
+  variants:
+    - { s: 5, L: 50, m: '1', b: '0.01', c: 1, C: '0.2', r: 10, d: 9, M: '0.11', l: '0.02' }
+    - { s: 2, L: 20, m: '0.5', b: '0.01', c: 1, C: '0.25', r: 10, d: 9, M: '0.16', l: '0.025' }
+    - { s: 4, L: 100, m: '1', b: '0.004', c: '0.4', C: '0.25', r: 25, d: 24, M: '0.154', l: '0.01' }
+    - { s: 5, L: 20, m: '0.8', b: '0.02', c: 2, C: '0.16', r: 4, d: 3, M: '0.1', l: '0.04' }
+  stem: |
+    Every bottle in a contest wins \${{s}}, wins \${{L}}, or wins nothing. The company wants the expected prize for each bottle to be exactly \${{m}}. Let $x$ be the probability that a bottle wins \${{L}}.
+  parts:
+    - id: a
+      prompt: Find the probability that a bottle wins a prize of either kind, in terms of $x$.
+      marks: 2
+      rating: 1490
+      answer: { type: expression, key: '{{C}} - {{d}}x', vars: { x: { domain: [0, 1] } } }
+    - id: b
+      prompt: The company also promises that at least {{c}}% of the bottles win \${{L}}. Find the greatest possible probability that a bottle wins a prize.
+      rating: 1480
+      answer: { type: numeric, key: '{{M}}', places: 3 }
+    - id: c
+      prompt: Find the least possible probability that a bottle wins a prize.
+      rating: 1510
+      answer: { type: numeric, key: '{{l}}', places: 3 }
+  solution: |
+    **(a)** Let $y$ be the probability that a bottle wins \${{s}}. The expected prize is \${{m}}, so
+    $${{s}}y + {{L}}x = {{m}}, \qquad y = {{C}} - {{r}}x.$$
+    The probability of a prize is $x + y = {{C}} - {{d}}x$.
+
+    **(b)** This is greatest when $x$ is as small as it can be, which is ${{b}}$. The probability is ${{C}} - {{d}} \times {{b}} = {{M}}$.
+
+    **(c)** It is least when $x$ is as large as it can be. The probability $y$ can't be negative, so ${{r}}x \le {{C}}$, and the largest $x$ is ${{l}}$. Then $y = 0$: every prize is \${{L}}, and the probability of a prize is ${{l}}$.
+  verify: |
+    def answers(s, L, m, b, **rest):
+        x = symbols("x")
+        y = (Rational(m) - L*x)/s
+        w = expand(x + y)
+        top = solve(y, x)[0]
+        assert Rational(b) < top and diff(w, x) < 0
+        return {"a": w, "b": w.subs(x, Rational(b)), "c": w.subs(x, top)}
+
+# Rating: works from the total of the squared distances, with no list of values; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.expectation.one-more-sector-at-the-mean
+  title: "Adding One More Sector"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { n: 3, N: 4, m: 7, s: 4, v: 16, t: 48, w: 12, k: '2\sqrt{3}' }
+    - { n: 8, N: 9, m: 5, s: 3, v: 9, t: 72, w: 8, k: '2\sqrt{2}' }
+    - { n: 4, N: 5, m: 9, s: 5, v: 25, t: 100, w: 20, k: '2\sqrt{5}' }
+    - { n: 24, N: 25, m: 12, s: 5, v: 25, t: 600, w: 24, k: '2\sqrt{6}' }
+  stem: |
+    A spinner has {{n}} equal sectors with a number on each. The number that it shows has a mean of {{m}} and a standard deviation of {{s}}. The spinner is replaced by one with {{N}} equal sectors: the same {{n}} numbers, and one more sector with the number {{m}} on it.
+  parts:
+    - id: a
+      prompt: Find the mean of the number that the new spinner shows.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the exact standard deviation of the number that the new spinner shows.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The first {{n}} numbers have a mean of {{m}}, so they add to ${{n}} \times {{m}}$. With one more {{m}}, the {{N}} numbers add to ${{N}} \times {{m}}$. The mean is still {{m}}.
+
+    **(b)** The variance is the mean of the squared distances from {{m}}. For the old spinner it was ${{s}}^2 = {{v}}$, so the {{n}} squared distances add to ${{n}} \times {{v}} = {{t}}$.
+
+    The mean hasn't moved, so these distances are the same as before. The new sector has a distance of 0. So the total is still {{t}}, but now it is shared over {{N}} sectors:
+    $$\text{variance} = \frac{ {{t}} }{ {{N}} } = {{w}}, \qquad \text{standard deviation} = \sqrt{ {{w}} } = {{k}}.$$
+  verify: |
+    def answers(n, m, s, **rest):
+        # E(X) and E(X^2) of the new spinner, as a mixture of the old one and the value m
+        e2 = s**2 + m**2
+        p = Rational(n, n + 1)
+        M = p*m + (1 - p)*m
+        E2 = p*e2 + (1 - p)*m**2
+        return {"a": M, "b": sqrt(E2 - M**2)}
+
+# Rating: works with a general bet, so one short argument covers every choice; nearest anchor: Specialist proofs with a general case (1550).
+- id: meth.discrete.expectation.every-bet-is-just-as-bad
+  title: "Every Bet Is Just as Bad"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1560
+  responseSkills: { proof: 1550, reasoning: 1560 }
+  stem: |
+    A wheel has 37 equal sectors, numbered 0 to 36. A player pays \$1 and chooses a group of $k$ numbers, where $k$ can be any factor of 36. If the wheel stops on one of them, the player is paid $\dfrac{36}{k}$ dollars. Otherwise the player is paid nothing. The player's gain is the payment minus the \$1.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the expected gain is the same for every choice of $k$, and find it.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: payment, description: "Finds the expected payment for a general k (e.g. (k/37) × (36/k))", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that k cancels, and that the expected gain is −1/37 dollars", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the standard deviation of the gain gets smaller as $k$ gets larger. Then say how a player who bets on 1 number does differently, in the long run and in a single game, from a player who bets on 18 numbers.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: square, description: "Finds the expected square of the payment, or an equivalent, for a general k (e.g. 36²/(37k))", points: 1, dimension: reasoning }
+          - { id: smaller, description: "Shows that the variance is a positive multiple of 1/k minus a constant, so it falls as k grows", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that both lose the same amount per game on average, but a single result varies much more for the bet on 1 number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The player is paid $\dfrac{36}{k}$ with probability $\dfrac{k}{37}$, and 0 otherwise. So the expected payment is
+    $$\frac{36}{k} \times \frac{k}{37} = \frac{36}{37}.$$
+    The $k$ cancels. The expected gain is $\dfrac{36}{37} - 1 = -\dfrac{1}{37}$ dollars, a loss of about 3 cents, for every choice of $k$.
+
+    **(b)** Taking away the \$1 doesn't change the spread, so find the variance of the payment. The expected square of the payment is
+    $$\left(\frac{36}{k}\right)^2 \times \frac{k}{37} = \frac{36^2}{37k}.$$
+    So the variance is
+    $$\frac{36^2}{37k} - \left(\frac{36}{37}\right)^2.$$
+    The second term doesn't depend on $k$. The first gets smaller as $k$ gets larger. So the variance gets smaller, and so does its square root, the standard deviation.
+
+    In the long run, both players lose about 3 cents per game on average. In a single game, the player with 1 number nearly always loses \$1 but sometimes gains \$35. The player with 18 numbers gains \$1 or loses \$1, with nearly equal probabilities.
+
+# Rating: works backward from the last cards, comparing "stop" with "go on" each time; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.expectation.stopping-while-you-are-ahead
+  title: "Four Cards and the Right to Stop"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1750
+  responseSkills: { calculation: 1690, reasoning: 1750, reading: 1710 }
+  stem: |
+    Two red cards and two black cards are mixed and placed face down. You turn them over one at a time. You gain \$1 for each red card and lose \$1 for each black card. You can stop whenever you like. If you turn over all four cards, you gain nothing.
+
+    At any moment, let $W$ be the expected amount, in dollars, that you will gain *from then on* if you play in the best way. If it is best to stop, $W = 0$.
+  parts:
+    - id: a
+      prompt: One red card and one black card are left. Find $W$.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '0.5' }
+    - id: b
+      prompt: Two red cards and one black card are left. Find the exact value of $W$.
+      marks: 2
+      rating: 1690
+      answer: { type: numeric, key: '\frac{4}{3}', form: [exact] }
+    - id: c
+      prompt: All four cards are left. Find the exact value of $W$.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    If only black cards are left, stop, so $W = 0$. If only red cards are left, turn them all over.
+
+    **(a)** Turn one card over.
+    - It is red with probability $\dfrac{1}{2}$. You gain 1 and then stop, because the last card is black.
+    - It is black with probability $\dfrac{1}{2}$. You lose 1, but then you turn over the red card and gain 1 back. The total is 0.
+
+    So $W = \dfrac{1}{2} \times 1 + \dfrac{1}{2} \times 0 = \dfrac{1}{2}$. This is more than 0, so going on is better than stopping.
+
+    **(b)** Turn one card over.
+    - It is red with probability $\dfrac{2}{3}$. You gain 1, and then you are in the position of part (a). The total is $1 + \dfrac{1}{2} = \dfrac{3}{2}$.
+    - It is black with probability $\dfrac{1}{3}$. You lose 1, and then gain 2 from the two red cards. The total is 1.
+
+    So $W = \dfrac{2}{3} \times \dfrac{3}{2} + \dfrac{1}{3} \times 1 = \dfrac{4}{3}$.
+
+    **(c)** We also need the position with one red card and two black cards. Going on gives
+    $$\frac{1}{3}(1 + 0) + \frac{2}{3}\left(-1 + \frac{1}{2}\right) = 0.$$
+    This is the same as stopping, so $W = 0$ there.
+
+    Now turn over the first of the four cards.
+    - If it is red, you gain 1 and are left with one red and two black. The total is $1 + 0 = 1$.
+    - If it is black, you lose 1 and are left with two red and one black. The total is $-1 + \dfrac{4}{3} = \dfrac{1}{3}$.
+
+    So $W = \dfrac{1}{2} \times 1 + \dfrac{1}{2} \times \dfrac{1}{3} = \dfrac{2}{3}$.
+
+    The colors are balanced, but the game isn't fair. Being allowed to stop is worth about 67 cents.
+  verify: |
+    def answers():
+        def W(r, b):
+            if r == 0:
+                return Integer(0)
+            go = Rational(r, r + b)*(1 + W(r - 1, b))
+            if b:
+                go += Rational(b, r + b)*(-1 + W(r, b - 1))
+            return max(Integer(0), go)
+        return {"a": W(1, 1), "b": W(2, 1), "c": W(2, 2)}
