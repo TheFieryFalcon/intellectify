@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 12:41
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -92,6 +92,16 @@ Claim: 2026-12-24 12:41
 | `meth.further-differentiation.product-quotient` | 2026-12-24 12:15 | `two-quotients-one-derivative`, `a-melting-block`, `only-a-few-terms-matter`, `touching-its-own-factor`, `tangent-to-a-product` |
 | `meth.integrals.antidifferentiation` | 2026-12-24 12:15 | `a-root-under-another-root`, `integrate-the-answer-again`, `a-constant-for-each-side`, `a-sum-easier-to-integrate`, `fraction-to-a-power` |
 | `meth.integrals.exp-trig-integrals` | 2026-12-24 12:15 | `integral-that-is-a-multiple`, `integrating-in-degrees`, `square-on-the-bottom`, `replacing-the-top`, `out-of-reach` |
+| `meth.probability.independence` | 2026-12-24 12:50 | `beard-and-mustache`, `three-events-three-links`, `five-roads-in-a-flood`, `how-many-independent-partners`, `looks-and-talent` |
+| `meth.trigonometry.graphs` | 2026-12-24 12:50 | `greatest-over-least`, `wave-that-keeps-growing`, `quarter-of-a-period-later`, `balance-at-every-crossing`, `one-delay-for-two-tones` |
+| `meth.trigonometry.unit-circle` | 2026-12-24 12:50 | `distance-gives-the-cosine`, `area-of-many-triangles`, `two-mirrors-through-the-center`, `when-the-sum-passes-one`, `same-total-parallel-chords` |
+| `meth.differentiation.optimization` | 2026-12-24 12:50 | `wire-frame-box`, `tour-group-discount`, `folded-water-channel`, `one-price-two-crowds`, `flattest-cubic` |
+| `meth.discrete.binomial` | 2026-12-24 12:50 | `good-weeks-and-bad-weeks`, `a-second-chance-sample`, `how-many-spins-for-exactly-one`, `beating-the-roll-before`, `even-splits-get-rarer` |
+| `meth.further-differentiation.chain-rule` | 2026-12-24 12:50 | `changing-the-units`, `squaring-a-graph`, `root-of-a-square`, `tangent-of-a-power`, `undoing-itself-must-fall` |
+| `meth.integrals.kinematics` | 2026-12-24 12:50 | `turn-from-two-totals`, `pushed-forward-and-back`, `two-timed-stretches`, `averaging-two-readings`, `stronger-start-stays-ahead` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 12:50 | `twice-as-far-out`, `areas-of-square-tiles`, `machine-that-creeps-up`, `small-shift-far-out`, `how-fast-the-area-runs-out` |
+| `meth.logarithms.log-equations` | 2026-12-24 12:50 | `comparing-two-logarithms`, `multiplied-too-soon`, `three-upside-down-logarithms`, `one-crossing-for-every-line`, `logarithms-that-are-fractions` |
+| `meth.proportions.sample-proportions` | 2026-12-24 12:50 | `sampling-a-small-club`, `count-drifts-away`, `one-odd-poll`, `why-at-least-ten`, `halfway-result-against-final` |
 
 ## Full
 
@@ -122,3 +132,7 @@ None yet.
 - `meth.continuous.expectation.width-of-the-middle-half`: it uses the distance between the 25th and 75th percentiles as a measure of spread, called the "middle width" and defined in the stem. Decide whether to call it the interquartile range, which students know from earlier years.
 - `meth.integrals.exp-trig-integrals.replacing-the-top`: it finds an antiderivative of 1/sin² x by differentiating cos x ÷ sin x. The syllabus doesn't name this integral. Decide whether to keep it.
 - `meth.discrete.binomial-problems.a-class-of-coin-tossers`: the CI gap above had hidden a failure in its check. The key was right, but the exact fraction was too long for the checker to read, so the check now gives a decimal. Students see no change.
+- `meth.trigonometry.unit-circle.two-mirrors-through-the-center`: it proves that two reflections make a rotation, using only angles on the unit circle. Specialist covers the same fact with matrices. Decide whether to keep it.
+- `meth.logarithms.log-equations.logarithms-that-are-fractions`: it counts logarithms that are fractions, with a fact about powers of a common whole number given in the stem. The syllabus doesn't name this fact. Decide whether to keep it.
+- `meth.proportions.sample-proportions.halfway-result-against-final`: it uses the variance of a difference of two independent variables, given in the stem. The syllabus doesn't name this rule. Decide whether to keep it.
+- Checker, long keys: a decimal key above about 50 fails the content build with "Leave off the trailing zeros" if it is written to more than 10 decimal places, although it has no trailing zeros. Writing the key to 9 places avoids it. Decide whether to change the check.
