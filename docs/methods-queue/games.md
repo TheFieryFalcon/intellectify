@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-24 05:52
+Claim: 2026-12-24 06:09
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Claim: 2026-12-24 05:52
 | 18 | 6 | 2026-12-24 01:33 | Ada (scientist), science | 32 | Bo 63, Cal 23, Ada 8, Dev 5, Fin 3, Eve 0 (out turn 24) | 964k | Bo met the outright win on the same Fall, with 16 of 27 cities and two rival homes, but science is checked first, as in game 12. Bo was one city short of it on the Fall before, with 13. Ada sat in a corner with 3 cities, never fought for them until the last turn and told every rival who else to attack. Fin and Bo pointed out at the 75% alert that Ada's home was nearly empty, but Cal spent turns 25 to 30 on Dev, the other scientist, and Fin's army was cut off by Bo. Cal broke the pact with Ada only on the last turn and took one of the 3 cities, which left the two Ada needed. Fin had 12 of 27 cities on turn 24 and one on turn 32. |
 | 19 | 6 | 2026-12-24 01:51 | Eve (warmonger), outright | 26 | Eve 54, Cal 23, Bo 19, Fin 7, Dev 3, Ada 0 (out turn 23) | 878k | Eve took Fin's home by sea on turn 7 with Navigation and Bo's on turn 17, then allied with Bo, who marched a stack of about 250 at Cal and left the east empty. Eve broke that pact on turn 25, took six regions from Bo and Cal that turn, and went from 10 cities to 12, then 14 of 27. Cal warned everyone of the 14-city line from turn 22, but refused or got no pact with Bo while Bo kept taking Cal's cities. On the last turn Bo sent 80 at their old home, which would have stopped the win, and Eve held it with 1 left. Fin and Cal stopped both scientists first: Ada went out at 75%, and Dev was cut to one city, so couldn't have won with the 360 Insight they had at the end. |
 | 20 | 7 | 2026-12-24 02:10 | Dev (scientist), science | 28 | Fin 24, Bo 21, Eve 17, Gus 17, Cal 13, Dev 8, Ada 3 | 1,099k | Two scientists researched the Scientific Revolution on the same turn, 27. Dev, who reached each alert a turn or more after Ada, broke the pact with Ada at the 90% alert and got Gus to take the city Ada needed, then won with two cities. On the last turn everyone named Dev's second city, h6, as the target, but only Eve attacked it, with 39 against 50. Gus had 48 beside it and spent them on Ada's home, and sent 1 troop at Dev's support. Ada had won back a second city that turn, so without Gus's attack Ada would have met the science win too. Bo lost their home on turn 18 and never got it back, and nobody had more than 6 of 27 cities. |
-| 21 | 7 | todo | | | | | |
+| 21 | 7 | 2026-12-24 06:08 | Cal (schemer), outright | 24 | Cal 52, Fin 18, Ada 9, Dev 9, Bo 8, Eve 8, Gus 2 | 933k | Bo led with 9 of 27 cities on turn 16 while their army was in the south against Gus. Their pact with Cal ran out that turn, and Cal attacked on the next, took Bo's home on turn 20 and went from 5 cities to 14 by turn 23. Most messages from the 60% alert on turn 20 were about Ada's science, and nobody attacked Ada. Everyone could see the win coming on the last turn and that most of Cal's cities had no troops, but Eve took three regions that weren't cities, Fin ordered a march out of reach, and Gus's 41 at b6, held by 2, was refused because Cal had just accepted the alliance Gus offered the turn before. Ada had 312 of 360 Insight and Dev 277. |
 | 22 | 7 | todo | | | | | |
 
 ## Findings
