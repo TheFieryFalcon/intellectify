@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 18:31
+Claim: 2026-12-24 18:40
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -202,6 +202,11 @@ Claim: 2026-12-24 18:31
 | `meth.probability.binomial-expansion` | 2026-12-24 18:15 | `making-a-term-disappear`, `remainder-of-a-huge-power`, `six-numbers-around-an-entry`, `two-brackets-two-clues`, `squares-of-a-row` |
 | `meth.trigonometry.radians` | 2026-12-24 18:15 | `measuring-earth-with-a-shadow`, `when-the-hands-meet`, `wall-under-a-curved-roof`, `corner-of-a-tipping-box`, `border-around-any-polygon` |
 | `meth.trigonometry.angle-sums` | 2026-12-24 18:15 | `turning-a-point`, `two-shifted-waves`, `from-two-sums-to-a-difference`, `what-two-tangents-decide`, `sum-that-folds-up` |
+| `meth.differentiation.motion` | 2026-12-24 18:40 | `measured-from-the-far-end`, `never-moving-backward`, `slow-enough-to-photograph`, `a-flowerpot-past-a-window`, `hanging-in-the-air` |
+| `meth.exponentials.exponential-graphs` | 2026-12-24 18:40 | `upside-down-and-raised`, `when-the-gap-is-one-pixel`, `gaps-on-a-vertical-line`, `chords-that-reach-the-axis`, `whole-numbers-from-an-awkward-base` |
+| `meth.exponentials.exponential-models` | 2026-12-24 18:40 | `one-reading-copied-wrongly`, `how-deep-the-light-goes`, `small-doubt-large-range`, `leaving-and-decaying`, `a-mixture-that-slows-down` |
+| `meth.exponentials.index-laws` | 2026-12-24 18:40 | `units-with-negative-indices`, `why-large-animals-eat-slowly`, `what-the-figures-promise`, `which-roots-are-whole`, `two-powers-one-sum` |
+| `meth.integrals.definite-integrals` | 2026-12-24 18:40 | `level-that-balances`, `symmetrical-about-another-line`, `two-places-to-stop`, `a-circle-in-disguise`, `two-regions-cover-a-rectangle` |
 
 ## Full
 

@@ -2362,3 +2362,233 @@
             assert top(c) < 1
         edges = [2*acos(Rational(1, 2)), 2*acos(-Rational(1, 2))]
         return {"b": Union(Interval(0, edges[0]), Interval(edges[1], 2*pi))}
+
+# Rating: simplifies, then checks which solutions the original equation allows; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.trigonometry.equations.solutions-that-are-not-allowed
+  title: "A Tangent That Rules Out Solutions"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving sin x = k and cos x = k"
+  rating: 1470
+  responseSkills: { calculation: 1410, reasoning: 1470 }
+  variants:
+    - { k: '\frac{1}{2}', K: '1/2', s1: '\frac{\pi}{6}', s2: '\frac{5\pi}{6}', o: 1, bad: '\frac{\pi}{2}' }
+    - { k: '\frac{\sqrt{3} }{2}', K: 'sqrt(3)/2', s1: '\frac{\pi}{3}', s2: '\frac{2\pi}{3}', o: -1, bad: '\frac{3\pi}{2}' }
+    - { k: '-\frac{1}{2}', K: '-1/2', s1: '\frac{7\pi}{6}', s2: '\frac{11\pi}{6}', o: 1, bad: '\frac{\pi}{2}' }
+    - { k: '-\frac{\sqrt{2} }{2}', K: '-sqrt(2)/2', s1: '\frac{5\pi}{4}', s2: '\frac{7\pi}{4}', o: -1, bad: '\frac{3\pi}{2}' }
+  stem: |
+    Each part is about the values of $x$ with $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: Solve $\tan x \cos x = {{k}}$. Give exact answers. $x =$
+      rating: 1400
+      answer: { type: set, key: ['{{s1}}', '{{s2}}'], form: [exact] }
+    - id: b
+      prompt: How many solutions does $\tan x \cos x = {{o}}$ have?
+      rating: 1470
+      answer: { type: numeric, key: '0' }
+    - id: c
+      prompt: How many solutions does $\tan x \cos x = 0$ have?
+      rating: 1440
+      answer: { type: numeric, key: '3' }
+  solution: |
+    Since $\tan x = \dfrac{\sin x}{\cos x}$, the left side is $\dfrac{\sin x}{\cos x} \times \cos x = \sin x$. But this works only where $\tan x$ exists, which means where $\cos x \ne 0$. So $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$ are never allowed.
+
+    **(a)** $\sin x = {{k}}$ gives $x = {{s1}}$ or $x = {{s2}}$. The cosine isn't 0 at either, so both are solutions.
+
+    **(b)** $\sin x = {{o}}$ gives only $x = {{bad}}$. But $\tan x$ doesn't exist there, so the original equation has 0 solutions.
+
+    **(c)** $\sin x = 0$ gives $x = 0$, $x = \pi$ and $x = 2\pi$. The cosine is 1 or $-1$ at these, so all 3 are solutions.
+  verify: |
+    def answers(K, o, **rest):
+        k = sympify(K)
+        x = symbols("x")
+        cand = [pi*Rational(n, 12) for n in range(25)]
+        def sols(v):
+            return [c for c in cand if cos(c) != 0 and simplify(tan(c)*cos(c) - v) == 0]
+        # sin x = v has no solutions that aren't multiples of pi/12 for these v: at most 2 (3 when v = 0) in the domain
+        assert len(sols(k)) == 2
+        return {"a": sols(k), "b": len(sols(Integer(o))), "c": len(sols(Integer(0)))}
+
+# Rating: solves a tan equation, then rejects the solution where the beam faces away; nearest anchor: a projection used to find a distance (1500).
+- id: meth.trigonometry.equations.searchlight-that-faces-away
+  title: "A Searchlight That Faces Away From the Wall"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1490 }
+  variants:
+    - { T: 12, w: '\frac{\pi t}{6}', d: 30, D: '30\sqrt{3}', k: '\sqrt{3}', K: 'sqrt(3)', a1: '\frac{\pi}{3}', a2: '\frac{4\pi}{3}', t1: 2, t2: 8, n: 5, l: 50 }
+    - { T: 24, w: '\frac{\pi t}{12}', d: 40, D: '40', k: '1', K: '1', a1: '\frac{\pi}{4}', a2: '\frac{5\pi}{4}', t1: 3, t2: 15, n: 3, l: 51 }
+    - { T: 12, w: '\frac{\pi t}{6}', d: 60, D: '20\sqrt{3}', k: '\frac{1}{\sqrt{3} }', K: '1/sqrt(3)', a1: '\frac{\pi}{6}', a2: '\frac{7\pi}{6}', t1: 1, t2: 7, n: 5, l: 49 }
+    - { T: 18, w: '\frac{\pi t}{9}', d: 50, D: '50\sqrt{3}', k: '\sqrt{3}', K: 'sqrt(3)', a1: '\frac{\pi}{3}', a2: '\frac{4\pi}{3}', t1: 3, t2: 12, n: 4, l: 57 }
+  stem: |
+    A searchlight is {{d}} m from the nearest point $N$ of a very long straight wall. Its single beam turns at a steady rate, one full turn every {{T}} seconds. At $t = 0$ it points at $N$, and it starts to turn toward the right.
+
+    After $t$ seconds the beam has turned through ${{w}}$ radians. While it is pointing at the wall, its spot of light is ${{d}}\tan {{w}}$ meters to the right of $N$. A door is ${{D}}$ meters to the right of $N$.
+  parts:
+    - id: a
+      prompt: Solve ${{d}}\tan {{w}} = {{D}}$ for $0 \le t \le {{T}}$. $t =$
+      rating: 1420
+      answer: { type: set, key: ['{{t1}}', '{{t2}}'] }
+    - id: b
+      prompt: At which time in the first turn is the spot of light really on the door, in seconds?
+      rating: 1490
+      answer: { type: numeric, key: '{{t1}}' }
+    - id: c
+      prompt: How many times is the spot on the door in the first 60 seconds?
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** The equation is $\tan {{w}} = {{k}}$. In one turn, the tangent has this value at two angles that are half a turn apart:
+    $${{w}} = {{a1}} \quad \text{or} \quad {{a2}}, \qquad \text{so} \qquad t = {{t1}} \text{ or } t = {{t2}}.$$
+
+    **(b)** At $t = {{t1}}$ the beam has turned through less than a quarter turn from $N$, so it still points at the wall, and the spot is on the door. At $t = {{t2}}$ the beam points in exactly the opposite direction, away from the wall. The formula still gives a number, but there is no spot on the wall. So the time is {{t1}} seconds.
+
+    **(c)** The spot is on the door once in every full turn: at $t = {{t1}}$, then every {{T}} seconds after that. The last time in the first 60 seconds is at $t = {{l}}$. So it happens {{n}} times.
+  verify: |
+    def answers(T, K, **rest):
+        k = sympify(K)
+        hit = [t for t in range(0, T + 1) if cos(2*pi*Rational(t, T)) != 0 and simplify(tan(2*pi*Rational(t, T)) - k) == 0]
+        real_hits = [t for t in range(0, 61) if cos(2*pi*Rational(t, T)) > 0 and simplify(tan(2*pi*Rational(t, T)) - k) == 0]
+        return {"a": hit, "b": real_hits[0], "c": len(real_hits)}
+
+# Rating: finds two solutions with technology and says what no solutions means; nearest anchor: a projection used to find a distance (1500).
+- id: meth.trigonometry.equations.a-pole-around-a-corner
+  title: "Carrying a Long Pole Around a Corner"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530, reading: 1510 }
+  requiresCalculator: true
+  variants:
+    - { a: '2', b: '3', P: '7.5', x: '29.59266739522273169457', y: '53.13010235415597870314', X: '29.6', Y: '53.1', m: '7.02', Q: '7' }
+    - { a: '1.5', b: '2', P: '5.5', x: '27.53721887564417100421', y: '57.48963553278481896316', X: '27.5', Y: '57.5', m: '4.93', Q: '4.9' }
+    - { a: '2', b: '2.5', P: '7', x: '28.84205339357122292880', y: '57.25707844393913415290', X: '28.8', Y: '57.3', m: '6.35', Q: '6.3' }
+    - { a: '1', b: '2', P: '4.5', x: '26.10233529149977434312', y: '51.67756022525071943826', X: '26.1', Y: '51.7', m: '4.16', Q: '4.1' }
+  stem: |
+    Two corridors, {{a}} m and {{b}} m wide, meet at a right angle. A pole is carried flat around the corner. When it makes an angle of $\theta$ with the walls of the first corridor, where $0° < \theta < 90°$, the longest pole that fits is
+    $$L = \frac{ {{a}} }{\sin\theta} + \frac{ {{b}} }{\cos\theta} \text{ meters}.$$
+
+    The pole starts along the first corridor, and $\theta$ has to increase from close to 0° to close to 90°.
+  parts:
+    - id: a
+      prompt: A pole {{P}} m long gets stuck. At which angle does this happen? Give your answer in degrees, correct to 1 decimal place.
+      rating: 1500
+      answer: { type: numeric, key: '{{x}}', places: 1 }
+    - id: b
+      prompt: The equation $L = {{P}}$ has a second solution. Find it in degrees, correct to 1 decimal place.
+      rating: 1470
+      answer: { type: numeric, key: '{{y}}', places: 1 }
+    - id: c
+      prompt: What happens to a pole {{Q}} m long?
+      rating: 1530
+      options:
+        - { id: a, text: 'It gets around, because $L = {{Q}}$ has no solutions' }
+        - { id: b, text: 'It gets stuck, because $L = {{Q}}$ has no solutions' }
+        - { id: c, text: 'It gets stuck, because $L = {{Q}}$ has two solutions' }
+        - { id: d, text: 'It gets around, because $L = {{Q}}$ has two solutions' }
+      answer: { type: mcq, key: a }
+  solution: |
+    This equation can't be rearranged to find $\theta$, so draw the graph of $L$ against $\theta$, with the calculator in degrees. $L$ is very large near 0° and near 90°, and it has a lowest point in between.
+
+    **(a)** The pole fits while $L \ge {{P}}$. As $\theta$ increases from 0°, $L$ falls. The pole gets stuck when $L$ first reaches {{P}}, which is at $\theta \approx {{X}}°$.
+
+    **(b)** The graph crosses the height {{P}} again on the way up, at $\theta \approx {{Y}}°$. A pole pushed in from the other corridor would get stuck here. Between the two angles the pole is too long.
+
+    **(c)** The lowest point of the graph is at about ${{m}}$, which is more than {{Q}}. So the graph never reaches the height {{Q}}, and $L = {{Q}}$ has no solutions. $L$ is always greater than {{Q}}, so this pole fits at every angle and gets around the corner.
+  verify: |
+    def answers(a, b, P, Q, **rest):
+        t = symbols("t")
+        L = Rational(a)/sin(t*pi/180) + Rational(b)/cos(t*pi/180)
+        x = nsolve(L - Rational(P), t, 28, prec=25)
+        y = nsolve(L - Rational(P), t, 55, prec=25)
+        assert 0 < x < y < 90
+        low = min(N(L.subs(t, Rational(n, 4))) for n in range(1, 360))
+        return {"a": x, "b": y, "c": "a" if low > float(Rational(Q)) + 0.005 else "c"}
+
+# Rating: sees that x and x + c must both be solutions of one equation; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.trigonometry.equations.equations-that-share-a-solution
+  title: "When Do Two Equations Share a Solution?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a phase shift"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580 }
+  variants:
+    - { f: '\sin', F: sin, k: '\frac{1}{2}', K: '1/2', s1: '\frac{\pi}{6}', s2: '\frac{5\pi}{6}', c1: '\frac{2\pi}{3}', c2: '\frac{4\pi}{3}' }
+    - { f: '\sin', F: sin, k: '\frac{\sqrt{2} }{2}', K: 'sqrt(2)/2', s1: '\frac{\pi}{4}', s2: '\frac{3\pi}{4}', c1: '\frac{\pi}{2}', c2: '\frac{3\pi}{2}' }
+    - { f: '\sin', F: sin, k: '\frac{\sqrt{3} }{2}', K: 'sqrt(3)/2', s1: '\frac{\pi}{3}', s2: '\frac{2\pi}{3}', c1: '\frac{\pi}{3}', c2: '\frac{5\pi}{3}' }
+    - { f: '\cos', F: cos, k: '-\frac{\sqrt{3} }{2}', K: '-sqrt(3)/2', s1: '\frac{5\pi}{6}', s2: '\frac{7\pi}{6}', c1: '\frac{\pi}{3}', c2: '\frac{5\pi}{3}' }
+  stem: |
+    For some values of $c$ with $0 \le c < 2\pi$, there is a real number $x$ that satisfies both of these equations:
+    $${{f}} x = {{k}} \qquad \text{and} \qquad {{f}}(x + c) = {{k}}.$$
+    Find all of these values of $c$. Give exact answers.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: set, key: ['0', '{{c1}}', '{{c2}}'], form: [exact] }
+  solution: |
+    Both equations have the same number on the right. So $x$ and $x + c$ are both solutions of ${{f}}\theta = {{k}}$, and $c$ is the difference between two solutions of this equation.
+
+    In one turn, the solutions are ${{s1}}$ and ${{s2}}$. All the others are whole turns away from these.
+
+    - If $x$ and $x + c$ are the same solution, or whole turns apart, then $c = 0$.
+    - If we go forward from ${{s1}}$ to ${{s2}}$, then $c = {{s2}} - {{s1}} = {{c1}}$.
+    - If we go forward from ${{s2}}$ to ${{s1}}$ in the next turn, then $c = 2\pi - {{c1}} = {{c2}}$.
+
+    So $c = 0$, $c = {{c1}}$ or $c = {{c2}}$.
+  verify: |
+    def answers(F, K, **rest):
+        f = {"sin": sin, "cos": cos}[F]
+        k = sympify(K)
+        base = [Rational(n, 12) for n in range(24) if simplify(f(pi*Rational(n, 12)) - k) == 0]
+        assert len(base) == 2
+        return {"a": [pi*d for d in sorted({(q - p) % 2 for p in base for q in base})]}
+
+# Rating: splits equal sines into two families and counts each one; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.trigonometry.equations.a-number-and-its-square
+  title: "A Number and Its Square With One Sine"
+  skills: { primary: meth.trigonometry.equations, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Solutions in a given domain"
+  rating: 1700
+  responseSkills: { calculation: 1640, reasoning: 1700, synthesis: 1690 }
+  requiresCalculator: true
+  variants:
+    - { N: 5, P: 20, u: '3.18', K: 3, c1: 5, Q: 30, v: '9.55', M: 9, c2: 5, k: 10 }
+    - { N: 6, P: 30, u: '4.77', K: 4, c1: 6, Q: 42, v: '13.37', M: 13, c2: 7, k: 13 }
+    - { N: 8, P: 56, u: '8.91', K: 8, c1: 10, Q: 72, v: '22.92', M: 21, c2: 11, k: 21 }
+    - { N: 10, P: 90, u: '14.32', K: 14, c1: 16, Q: 110, v: '35.01', M: 35, c2: 18, k: 34 }
+  stem: |
+    The angles in this question are in radians. How many solutions does the equation
+    $$\sin\left(x^2\right) = \sin x$$
+    have for $0 \le x \le {{N}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Two angles have the same sine when they differ by a whole number of turns, or when they add up to a half turn plus a whole number of turns. (The points on the unit circle are the same, or are mirror images in the $y$-axis.) So for some integer $m$,
+    $$x^2 - x = 2m\pi \qquad \text{or} \qquad x^2 + x = \pi + 2m\pi.$$
+
+    **The first kind.** Let $g(x) = x^2 - x = x(x - 1)$. It is 0 at $x = 0$ and at $x = 1$. Between these it is negative, but never less than $-\frac{1}{4}$, so it doesn't reach $-2\pi$. After $x = 1$ it increases, up to $g({{N}}) = {{P}}$.
+    - $m = 0$ gives two solutions, $x = 0$ and $x = 1$.
+    - Each $m \ge 1$ with $2m\pi \le {{P}}$ gives one solution. Since ${{P}} \div 2\pi \approx {{u}}$, $m$ goes from 1 to {{K}}.
+
+    So there are $2 + {{K}} = {{c1}}$ solutions.
+
+    **The second kind.** $x^2 + x$ increases from 0 to {{Q}} on this domain. It must be an odd multiple of $\pi$. Since ${{Q}} \div \pi \approx {{v}}$, the odd multiples are $\pi, 3\pi, \ldots, {{M}}\pi$, and each gives one solution. That is {{c2}} solutions.
+
+    **Is any solution counted twice?** Then both would be true. Adding them gives $2x^2 = n\pi$ and subtracting gives $2x = l\pi$, where $n$ and $l$ are odd integers. The second gives $2x^2 = \dfrac{l^2\pi^2}{2}$, so $\pi = \dfrac{2n}{l^2}$. This is impossible, because $\pi$ is irrational.
+
+    So there are ${{c1}} + {{c2}} = {{k}}$ solutions.
+  verify: |
+    def answers(N, **rest):
+        import math
+        # count sign changes of sin(x^2) - sin(x) on a fine grid that avoids the solutions x = 0 and x = 1
+        h = lambda x: math.sin(x*x) - math.sin(x)
+        steps = 400000
+        e = 1e-7
+        xs = [e + (N + 1e-7 - e)*i/steps for i in range(steps + 1)]
+        count = 1  # x = 0
+        for p, q in zip(xs, xs[1:]):
+            if h(p)*h(q) < 0:
+                count += 1
+        return {"a": count}

@@ -880,3 +880,237 @@
         best = max(((i, j) for i in range(1, n) for j in range(1, n - i)), key=lambda t: N(U(Rational(t[0], n), Rational(t[1], n), Rational(n - t[0] - t[1], n))))
         assert best == (8, 8)
         return {"c": N(U(*[Rational(1, 3)]*3), 20)}
+
+# Rating: an area between two similar curves, then the end of the region; nearest anchor: solve a 2 × 2 system with the inverse matrix (1270).
+- id: meth.logarithms.ln-problems.between-two-hyperbolas
+  title: "The Area Between Two Hyperbolas"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1350
+  responseSkills: { calculation: 1310, reasoning: 1330 }
+  variants:
+    - { A: 9, B: 4, d: 5, a: 2, b: 6, r: 3, V: 10, q: '2', k: '2e^2' }
+    - { A: 7, B: 3, d: 4, a: 1, b: 5, r: 5, V: 4, q: '1', k: 'e' }
+    - { A: 8, B: 2, d: 6, a: 3, b: 6, r: 2, V: 3, q: '\frac{1}{2}', k: '3e^{\frac{1}{2}}' }
+    - { A: 5, B: 3, d: 2, a: 2, b: 14, r: 7, V: 6, q: '3', k: '2e^3' }
+  stem: |
+    Look at the region between the curves $y = \dfrac{ {{A}} }{x}$ and $y = \dfrac{ {{B}} }{x}$, to the right of the line $x = {{a}}$.
+  parts:
+    - id: a
+      prompt: Find the exact area of the part of this region from $x = {{a}}$ to $x = {{b}}$.
+      rating: 1300
+      answer: { type: numeric, key: '{{d}}\ln {{r}}', form: [exact] }
+    - id: b
+      prompt: The part from $x = {{a}}$ to $x = k$ has area {{V}}. Find the exact value of $k$.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    For $x > 0$, the curve $y = \dfrac{ {{A}} }{x}$ is above $y = \dfrac{ {{B}} }{x}$, and the difference is $\dfrac{ {{A}} - {{B}} }{x} = \dfrac{ {{d}} }{x}$.
+
+    **(a)** The area is
+    $$\int_{ {{a}} }^{ {{b}} } \frac{ {{d}} }{x}\,dx = \Big[{{d}}\ln x\Big]_{ {{a}} }^{ {{b}} } = {{d}}\ln\frac{ {{b}} }{ {{a}} } = {{d}}\ln {{r}}.$$
+
+    **(b)** In the same way, ${{d}}\ln\dfrac{k}{ {{a}} } = {{V}}$. So $\ln\dfrac{k}{ {{a}} } = {{q}}$, and in index form $k = {{k}}$.
+  verify: |
+    def answers(A, B, a, b, V, **rest):
+        x, k = symbols("x k", positive=True)
+        f = Rational(A)/x - Rational(B)/x
+        k0 = solve(integrate(f, (x, a, k)) - V, k)[0]
+        return {"a": logcombine(integrate(f, (x, a, b)), force=True), "b": simplify(k0)}
+
+# Rating: sets an average rate equal to a derivative; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.logarithms.ln-problems.rate-that-matches-the-average
+  title: "When Is the Rate Equal to Its Average?"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { a: 20, b: 15, T: 4, S: 5, R: '\frac{15\ln 5}{4}', k: '\frac{4}{\ln 5} - 1', K: '1.49', h: 2 }
+    - { a: 30, b: 12, T: 8, S: 9, R: '\frac{3\ln 9}{2}', k: '\frac{8}{\ln 9} - 1', K: '2.64', h: 4 }
+    - { a: 10, b: 6, T: 3, S: 4, R: '2\ln 4', k: '\frac{3}{\ln 4} - 1', K: '1.16', h: '1.5' }
+    - { a: 25, b: 10, T: 5, S: 6, R: '2\ln 6', k: '\frac{5}{\ln 6} - 1', K: '1.79', h: '2.5' }
+  stem: |
+    The height of a seedling is $H = {{a}} + {{b}}\ln(t + 1)$ millimeters, $t$ days after it is planted out.
+  parts:
+    - id: a
+      prompt: Find its exact average rate of growth over the first {{T}} days, in millimeters per day.
+      rating: 1380
+      answer: { type: numeric, key: '{{R}}', form: [exact] }
+    - id: b
+      prompt: At which moment is it growing at exactly this rate? Give the exact value of $t$.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: Is this moment before or after the middle of the {{T}} days?
+      rating: 1400
+      options:
+        - { id: a, text: Before }
+        - { id: b, text: Exactly in the middle }
+        - { id: c, text: After }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** At $t = 0$ the height is {{a}}, because $\ln 1 = 0$. At $t = {{T}}$ it is ${{a}} + {{b}}\ln {{S}}$. So the average rate is
+    $$\frac{ {{b}}\ln {{S}} }{ {{T}} } = {{R}}.$$
+
+    **(b)** The rate at time $t$ is $\dfrac{dH}{dt} = \dfrac{ {{b}} }{t + 1}$. Set the two equal. The {{b}} cancels:
+    $$\frac{ {{b}} }{t + 1} = \frac{ {{b}}\ln {{S}} }{ {{T}} }, \qquad t + 1 = \frac{ {{T}} }{\ln {{S}} }, \qquad t = {{k}}.$$
+
+    **(c)** This is about {{K}} days, which is before the middle at {{h}} days. The seedling grows fastest at the start, so its rate falls to the average early.
+  verify: |
+    def answers(a, b, T, **rest):
+        t = symbols("t", positive=True)
+        H = a + b*log(t + 1)
+        avg = (H.subs(t, T) - H.subs(t, 0))/T
+        when = b/avg - 1
+        assert abs(N(diff(H, t).subs(t, when) - avg)) < 1e-12
+        return {"a": avg, "b": when, "c": "a" if N(when) < T/2 else "c"}
+
+# Rating: finds a stationary point with a letter in it, then removes the letter; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.ln-problems.lowest-points-in-a-line
+  title: "Lowest Points That All Line Up"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { m: '4', M: 4, x: '\frac{a}{e}', y: '-\frac{4a}{e}', l: '-4x', D: 12, k: '3e' }
+    - { m: '3', M: 3, x: '\frac{a}{e}', y: '-\frac{3a}{e}', l: '-3x', D: 6, k: '2e' }
+    - { m: '2', M: 2, x: '\frac{a}{e}', y: '-\frac{2a}{e}', l: '-2x', D: 10, k: '5e' }
+    - { m: '5', M: 5, x: '\frac{a}{e}', y: '-\frac{5a}{e}', l: '-5x', D: 15, k: '3e' }
+  stem: |
+    For every positive number $a$ there is a curve $y = {{m}}x\ln\dfrac{x}{a}$, for $x > 0$. Each of these curves has one lowest point.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the lowest point, in terms of $a$.
+      rating: 1500
+      answer: { type: expression, key: '{{x}}', vars: { a: { domain: [1, 9] } } }
+    - id: b
+      prompt: The lowest points of all the curves lie on one straight line. Find its equation, $y =$
+      rating: 1550
+      answer: { type: expression, key: '{{l}}', vars: { x: { domain: [1, 9] } } }
+    - id: c
+      prompt: For which exact value of $a$ is the lowest point at a height of $-{{D}}$?
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Write $\ln\dfrac{x}{a} = \ln x - \ln a$, where $\ln a$ is a constant. By the product rule,
+    $$\frac{dy}{dx} = {{M}}\left(\ln\frac{x}{a} + x \times \frac{1}{x}\right) = {{M}}\left(\ln\frac{x}{a} + 1\right).$$
+
+    This is 0 when $\ln\dfrac{x}{a} = -1$, so $\dfrac{x}{a} = e^{-1}$ and $x = {{x}}$. The derivative is negative before this and positive after it, so this is the lowest point.
+
+    **(b)** At the lowest point $\ln\dfrac{x}{a} = -1$. Put this in the equation of the curve:
+    $$y = {{M}}x \times (-1) = {{l}}.$$
+    The letter $a$ has disappeared, so this is true for every curve. All the lowest points are on the line $y = {{l}}$.
+
+    **(c)** The height is ${{y}}$. This is $-{{D}}$ when $a = {{k}}$.
+  verify: |
+    def answers(M, D, **rest):
+        x, a = symbols("x a", positive=True)
+        y = M*x*log(x/a)
+        s = solve(diff(y, x), x)[0]
+        h = simplify(y.subs(x, s))
+        line = simplify(h/s)*x
+        return {"a": s, "b": line, "c": solve(h + D, a)[0]}
+
+# Rating: compares two logarithms by squaring, in general; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.logarithms.ln-problems.twice-as-much-takes-longer
+  title: "Twice as Much Takes More Than Twice as Long"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Rates of change"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { c: 5, t: 10, r: 3, R: 9, k: '40', d: 20 }
+    - { c: 4, t: 6, r: '2.5', R: '6.25', k: '21', d: 12 }
+    - { c: 6, t: 12, r: 3, R: 9, k: '48', d: 24 }
+    - { c: 10, t: 15, r: '2.5', R: '6.25', k: '52.5', d: 30 }
+  stem: |
+    Fruit pickers get tired and the easy fruit goes first. After $t$ hours they are picking at a rate of $\dfrac{A}{t + c}$ kilograms per hour, where $A$ and $c$ are positive constants.
+  parts:
+    - id: a
+      prompt: When $c = {{c}}$, it takes them {{t}} hours to pick a certain amount. How many hours from the start does it take to pick twice this amount?
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: For any $c$, they pick a certain amount in $t$ hours and twice this amount in $T$ hours from the start. Find $T$ in terms of $t$ and $c$.
+      rating: 1580
+      answer: { type: expression, key: '2t + \frac{t^2}{c}', vars: { t: { domain: [1, 9] }, c: { domain: [1, 9] } } }
+  solution: |
+    The amount picked in the first $t$ hours is
+    $$\int_0^t \frac{A}{s + c}\,ds = \Big[A\ln(s + c)\Big]_0^t = A\ln\frac{t + c}{c}.$$
+
+    Let twice this amount take $T$ hours. Then
+    $$A\ln\frac{T + c}{c} = 2A\ln\frac{t + c}{c} = A\ln\left(\frac{t + c}{c}\right)^2.$$
+
+    The number $A$ cancels, and the logarithms are equal only if
+    $$\frac{T + c}{c} = \left(\frac{t + c}{c}\right)^2.$$
+
+    **(a)** With $c = {{c}}$ and $t = {{t}}$, the bracket is {{r}}, and its square is {{R}}. So $T + {{c}} = {{R}} \times {{c}}$ and $T = {{k}}$ hours. This is more than twice {{t}} hours.
+
+    **(b)** Multiply by $c$ and expand:
+    $$T + c = \frac{(t + c)^2}{c} = \frac{t^2}{c} + 2t + c, \qquad \text{so} \qquad T = 2t + \frac{t^2}{c}.$$
+
+    So twice as much always takes more than twice as long. The extra time, $\dfrac{t^2}{c}$, doesn't depend on $A$.
+  verify: |
+    def answers(c, t, **rest):
+        s, S, u, w = symbols("s S u w", positive=True)
+        amount = lambda end, k: integrate(1/(s + k), (s, 0, end))
+        T = solve(simplify(exp(expand_log(amount(S, w)))) - simplify(exp(2*(log(u + w) - log(w)))), S)[0]
+        num = N(T.subs({u: t, w: c}))
+        assert abs(N(log((num + c)/Integer(c)) - 2*log(Rational(t + c, c)))) < 1e-9
+        tt, cc = symbols("t c")
+        return {"a": simplify(T.subs({u: t, w: c})), "b": expand(T).subs({u: tt, w: cc})}
+
+# Rating: turns "honest" into a greatest value and shows it is the only one, then a second score that fails; nearest anchor: Specialist proofs near 1650.
+- id: meth.logarithms.ln-problems.a-score-that-rewards-honesty
+  title: "A Score That Makes a Forecaster Tell the Truth"
+  skills: { primary: meth.logarithms.ln-problems, secondary: [meth.discrete.expectation] }
+  subsection: "Stationary points with ln"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1700, synthesis: 1690 }
+  stem: |
+    A weather forecaster believes that it will rain tomorrow with probability $p$, where $0 < p < 1$. The forecaster announces a probability $q$, which may be different from $p$.
+
+    Afterward the forecaster gets a score. The forecaster wants the greatest possible mean score, worked out with the probability $p$.
+  parts:
+    - id: a
+      prompt: |
+        The score is $\ln q$ if it rains and $\ln(1 - q)$ if it doesn't, where $0 < q < 1$. Prove that the mean score is greatest when the forecaster is honest and announces $q = p$, and only then.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: mean, description: "Writes the mean score as a function of q, p ln q + (1 − p) ln(1 − q)", points: 1, dimension: synthesis }
+          - { id: stationary, description: "Differentiates with respect to q, treating p as a constant, and solves to find the only stationary point, q = p", points: 1, dimension: reasoning }
+          - { id: nature, description: "Shows that it is a maximum (e.g. from the sign of the derivative on each side, or the second derivative)", points: 1, dimension: reasoning }
+          - { id: only, description: "Concludes that this is the greatest value for all 0 < q < 1 and that no other q reaches it", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Another score is simpler: $q$ if it rains and $1 - q$ if it doesn't, where $0 \le q \le 1$. Suppose that $p > \dfrac{1}{2}$. Show that this score doesn't reward honesty, and find the $q$ that the forecaster would announce.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: line, description: "Finds the mean score, pq + (1 − p)(1 − q), and sees that it increases with q when p > 1/2 (e.g. its gradient is 2p − 1)", points: 1, dimension: reasoning }
+          - { id: end, description: "Concludes that the greatest mean score is at the end q = 1, which isn't p", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The score is $\ln q$ with probability $p$ and $\ln(1 - q)$ with probability $1 - p$. So the mean score is
+    $$S(q) = p\ln q + (1 - p)\ln(1 - q), \qquad 0 < q < 1.$$
+
+    Here $p$ is a constant and $q$ is the variable. Differentiate, with the chain rule for the second term:
+    $$S'(q) = \frac{p}{q} - \frac{1 - p}{1 - q} = \frac{p(1 - q) - q(1 - p)}{q(1 - q)} = \frac{p - q}{q(1 - q)}.$$
+
+    The denominator is positive for $0 < q < 1$. So the sign of $S'(q)$ is the sign of $p - q$:
+    - for $q < p$ it is positive, and $S$ increases;
+    - at $q = p$ it is 0;
+    - for $q > p$ it is negative, and $S$ decreases.
+
+    So $S$ rises until $q = p$ and falls after it. Its greatest value is at $q = p$, and every other $q$ gives a smaller value. The forecaster does best by being honest.
+
+    **(b)** Now the mean score is
+    $$pq + (1 - p)(1 - q) = (2p - 1)q + (1 - p).$$
+
+    As a function of $q$ this is a straight line with gradient $2p - 1$. Since $p > \dfrac{1}{2}$, the gradient is positive, so the mean score is greatest at the end of the interval, $q = 1$.
+
+    So a forecaster who believes that the probability of rain is, for example, 0.6 would announce that rain is certain. This isn't honest, because $p < 1$.

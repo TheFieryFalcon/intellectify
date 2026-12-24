@@ -872,3 +872,257 @@
             return d
         assert all(set(dist(n)) == {Rational(1, n)} for n in range(1, 12))
         return {"a": dist(3)[0]}
+
+# Rating: rounds the shares, sees that they don't add up, and follows a rule to repair them; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.sampling.shares-that-are-not-whole
+  title: "When the Shares of a Sample Aren't Whole"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1420
+  responseSkills: { calculation: 1390, reasoning: 1410, reading: 1410 }
+  variants:
+    - { A: 189, B: 127, C: 84, N: 400, n: 20, e1: '9.45', e2: '6.35', e3: '4.2', r1: 9, r2: 6, r3: 4, s: 19, f1: 9, f2: 6, f3: 4, F: 19, l: '1 place is', k1: 10, k2: 6, k3: 4 }
+    - { A: 171, B: 133, C: 96, N: 400, n: 20, e1: '8.55', e2: '6.65', e3: '4.8', r1: 9, r2: 7, r3: 5, s: 21, f1: 8, f2: 6, f3: 4, F: 18, l: '2 places are', k1: 8, k2: 7, k3: 5 }
+    - { A: 309, B: 286, C: 205, N: 800, n: 40, e1: '15.45', e2: '14.3', e3: '10.25', r1: 15, r2: 14, r3: 10, s: 39, f1: 15, f2: 14, f3: 10, F: 39, l: '1 place is', k1: 16, k2: 14, k3: 10 }
+    - { A: 331, B: 275, C: 194, N: 800, n: 40, e1: '16.55', e2: '13.75', e3: '9.7', r1: 17, r2: 14, r3: 10, s: 41, f1: 16, f2: 13, f3: 9, F: 38, l: '2 places are', k1: 16, k2: 14, k3: 10 }
+  stem: |
+    A company has {{A}} drivers, {{B}} packers and {{C}} office workers. It wants a stratified sample of {{n}} of its {{N}} workers, with each group represented in proportion to its size.
+  parts:
+    - id: a
+      prompt: Suppose that each group's share of the sample is rounded to the nearest whole number. How many workers would be chosen altogether?
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        The company uses this rule instead. First give each group the whole-number part of its share. Then give the places that are left, one each, to the groups whose shares have the largest decimal parts.
+
+        How many drivers, packers and office workers are chosen, in that order?
+      rating: 1420
+      answer: { type: list, key: ['{{k1}}', '{{k2}}', '{{k3}}'] }
+  solution: |
+    **(a)** The sample is $\dfrac{ {{n}} }{ {{N}} }$ of the workers. The exact shares are
+    $${{A}} \times \frac{ {{n}} }{ {{N}} } = {{e1}}, \qquad {{B}} \times \frac{ {{n}} }{ {{N}} } = {{e2}}, \qquad {{C}} \times \frac{ {{n}} }{ {{N}} } = {{e3}}.$$
+
+    To the nearest whole number they are {{r1}}, {{r2}} and {{r3}}, which add to {{s}}. The exact shares add to {{n}}, but the rounded ones don't.
+
+    **(b)** The whole-number parts are {{f1}}, {{f2}} and {{f3}}. They add to {{F}}, so {{l}} left. Give the places to the largest decimal parts. The result is {{k1}} drivers, {{k2}} packers and {{k3}} office workers, and these add to {{n}}.
+  verify: |
+    def answers(A, B, C, N, n, **rest):
+        e = [Rational(v*n, N) for v in (A, B, C)]
+        r = [int(floor(v + Rational(1, 2))) for v in e]
+        k = [int(floor(v)) for v in e]
+        left = n - sum(k)
+        for i in sorted(range(3), key=lambda i: k[i] - e[i])[:left]:
+            k[i] += 1
+        assert sum(k) == n
+        return {"a": sum(r), "b": k}
+
+# Rating: finds which random numbers give each result, for a right rule and a wrong one; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.proportions.sampling.rounding-spoils-the-die
+  title: "Two Ways to Make a Die From Random Numbers"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { N: 6, r: '0.73', m: '4.38', m1: '5.38', a: 5, s: 2, lo: '\frac{1}{6}', hi: '\frac{2}{6}', b: 1, h: '5.5', H: '\frac{11}{12}', k: '\frac{1}{12}' }
+    - { N: 8, r: '0.41', m: '3.28', m1: '4.28', a: 4, s: 6, lo: '\frac{5}{8}', hi: '\frac{6}{8}', b: 5, h: '7.5', H: '\frac{15}{16}', k: '\frac{1}{16}' }
+    - { N: 10, r: '0.87', m: '8.7', m1: '9.7', a: 9, s: 4, lo: '\frac{3}{10}', hi: '\frac{4}{10}', b: 3, h: '9.5', H: '\frac{19}{20}', k: '\frac{1}{20}' }
+    - { N: 12, r: '0.55', m: '6.6', m1: '7.6', a: 7, s: 8, lo: '\frac{7}{12}', hi: '\frac{8}{12}', b: 7, h: '11.5', H: '\frac{23}{24}', k: '\frac{1}{24}' }
+  words: { p1: person, p2: person }
+  stem: |
+    A calculator gives a random number $r$ with $0 \le r < 1$, and every part of this interval is equally likely. {{p1}} and {{p2}} use it to imitate a fair die with {{N}} faces, numbered from 1 to {{N}}.
+
+    - {{p1}} works out ${{N}}r + 1$ and removes the decimal part.
+    - {{p2}} works out ${{N}}r$ and rounds it to the nearest whole number.
+  parts:
+    - id: a
+      prompt: What does {{p1}} get when $r = {{r}}$?
+      rating: 1350
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: For which values of $r$ does {{p1}} get {{s}}?
+      rating: 1450
+      answer: { type: interval, variable: r, key: '[{{lo}}, {{hi}})' }
+    - id: c
+      prompt: Find the exact probability that {{p2}} gets {{N}}.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** ${{N}} \times {{r}} + 1 = {{m1}}$. Without the decimal part this is {{a}}.
+
+    **(b)** We need ${{s}} \le {{N}}r + 1 < {{s}} + 1$. Take away 1 and divide by {{N}}:
+    $${{lo}} \le r < {{hi}}.$$
+    The interval has width $\dfrac{1}{ {{N}} }$. Every face has an interval of this width, so {{p1}}'s method is fair.
+
+    **(c)** {{p2}} gets {{N}} when ${{N}}r \ge {{h}}$, so $r \ge {{H}}$. Since $r < 1$, the probability is $1 - {{H}} = {{k}}$.
+
+    A fair die gives {{N}} with probability $\dfrac{1}{ {{N}} }$, so this is only half as likely as it should be. {{p2}} can also get 0, which isn't on the die.
+  verify: |
+    def answers(N, r, s, **rest):
+        a = int(floor(N*Rational(r) + 1))
+        iv = Interval.Ropen(Rational(s - 1, N), Rational(s, N))
+        steps = 4*N
+        hits = sum(1 for i in range(steps) if floor(N*(Rational(2*i + 1, 2*steps)) + Rational(1, 2)) == N)
+        return {"a": a, "b": iv, "c": Rational(hits, steps)}
+
+# Rating: counts phone numbers in place of people, then compares two proportions; nearest anchor: a projection used to find a distance (1500).
+- id: meth.proportions.sampling.two-phones-two-chances
+  title: "Two Phones, Two Chances to Be Called"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1480 }
+  variants:
+    - { s: 25, o: 75, u: 60, v: 30, D: 50, T: 125, w: '0.4', x: '0.6', U: '0.6', V: '0.3', k: '0.42', t: '0.375', dir: high }
+    - { s: 25, o: 75, u: 20, v: 70, D: 50, T: 125, w: '0.4', x: '0.6', U: '0.2', V: '0.7', k: '0.5', t: '0.575', dir: low }
+    - { s: 60, o: 40, u: 40, v: 80, D: 120, T: 160, w: '0.75', x: '0.25', U: '0.4', V: '0.8', k: '0.5', t: '0.56', dir: low }
+    - { s: 60, o: 40, u: 70, v: 30, D: 120, T: 160, w: '0.75', x: '0.25', U: '0.7', V: '0.3', k: '0.6', t: '0.54', dir: high }
+  stem: |
+    In a city, {{s}}% of adults have two phone numbers, and every other adult has one. A survey calls a large random sample of the city's phone *numbers*. Everyone answers truthfully.
+
+    Of the adults with two numbers, {{u}}% work at night. Of those with one number, {{v}}% do.
+  parts:
+    - id: a
+      prompt: What is the true proportion of adults who work at night?
+      rating: 1340
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: What proportion would you expect the survey to find?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: Explain why the survey is biased, although the numbers are chosen at random. Describe one extra question it could ask, and how the answers would let it correct the result.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: why, description: "Explains that people with two numbers are twice as likely to be called, so they are over-represented, and they differ from the others in how many work at night", points: 1, dimension: reasoning }
+          - { id: fix, description: "Suggests asking how many phone numbers the person has, and correcting for it (e.g. counting each answer from someone with two numbers as half)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Add the two groups of adults: ${{s}}\% \times {{U}} + {{o}}\% \times {{V}}$ gives {{t}}.
+
+    **(b)** Think of 100 adults. {{s}} of them have two numbers each, which is {{D}} numbers. The other {{o}} have one each. So there are {{T}} numbers altogether, and the proportion that belong to someone with two numbers is
+    $$\frac{ {{D}} }{ {{T}} } = {{w}}.$$
+
+    The survey chooses *numbers* at random, so it expects
+    $${{w}} \times {{U}} + {{x}} \times {{V}} = {{k}}.$$
+
+    **(c)** Someone with two numbers has twice the chance of being called. So these people are over-represented in the sample. They also differ from the others in how many work at night, which makes the result too {{dir}}. A larger sample would have the same bias.
+
+    The survey could also ask, "How many phone numbers do you have?" Then it can count each answer from someone with two numbers as half an answer, which cancels their extra chance.
+  verify: |
+    def answers(s, u, v, **rest):
+        # a list of phone numbers for 100 adults
+        two = [Rational(u, 100)]*s
+        one = [Rational(v, 100)]*(100 - s)
+        numbers = two + two + one
+        return {"a": sum(two + one)/100, "b": sum(numbers)/len(numbers)}
+
+# Rating: works with the largest value through "all of them are smaller", then solves for the size; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.sampling.largest-value-in-a-sample
+  title: "The Largest Value in a Sample"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Variability between samples"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  requiresCalculator: true
+  variants:
+    - { n: 10, c: '0.9', q: 95, f: '0.05', P: '0.3487', t: '28.43', k: 29 }
+    - { n: 20, c: '0.95', q: 95, f: '0.05', P: '0.3585', t: '58.40', k: 59 }
+    - { n: 10, c: '0.8', q: 99, f: '0.01', P: '0.1074', t: '20.64', k: 21 }
+    - { n: 20, c: '0.98', q: 90, f: '0.1', P: '0.6676', t: '113.97', k: 114 }
+  stem: |
+    A computer takes a random sample from the uniform distribution from 0 to 1.
+  parts:
+    - id: a
+      prompt: The sample has {{n}} values. Find the probability that the largest of them is less than {{c}}.
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}^{ {{n}} }', rounding: probability }
+    - id: b
+      prompt: How large must the sample be, at least, for the probability that its largest value is more than {{c}} to be at least {{q}}%?
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: The values in the *population* are spread over an interval of length 1. The *range* of a sample is its largest value minus its smallest. Explain why the range of a sample always gives an estimate of this length that is too low, and what happens to it as more and more values are added to the sample.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: low, description: "Explains that every value is between 0 and 1, so the largest minus the smallest can't be more than 1, and the sample almost certainly misses the exact ends", points: 1, dimension: reasoning }
+          - { id: grows, description: "Explains that adding values can only make the range larger or leave it the same, and that it gets closer and closer to 1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The largest value is less than {{c}} exactly when *every* value is. Each one is less than {{c}} with probability {{c}}, and the values are independent. So the probability is
+    $${{c}}^{ {{n}} } \approx {{P}}.$$
+
+    **(b)** For a sample of size $m$, the probability that the largest value is more than {{c}} is $1 - {{c}}^m$. We need
+    $$1 - {{c}}^m \ge \frac{ {{q}} }{100}, \qquad \text{so} \qquad {{c}}^m \le {{f}}.$$
+    A calculator gives ${{c}}^m = {{f}}$ at $m \approx {{t}}$. The left side falls as $m$ increases, so the sample needs at least {{k}} values.
+
+    **(c)** Every value is between 0 and 1. So the largest is at most 1, the smallest is at least 0, and the range can't be more than 1. It would be 1 only if the sample contained both exact ends, and the probability of that is 0. So the estimate is always too low.
+
+    A new value either lands between the smallest and the largest so far, and the range stays the same, or lands outside them, and the range grows. It never gets smaller. By the argument in part (b), a large sample almost certainly has values very close to both ends, so the range gets closer and closer to 1.
+  verify: |
+    def answers(n, c, q, **rest):
+        c = Rational(c)
+        m = 1
+        while 1 - c**m < Rational(q, 100):
+            m += 1
+        return {"a": N(c**n, 20), "b": m}
+
+# Rating: compares two variances in general and finds the square that separates them; nearest anchor: Specialist proofs near 1650.
+- id: meth.proportions.sampling.why-equal-groups-are-steadier
+  title: "Why Sampling Each Half Gives Steadier Results"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.bernoulli] }
+  subsection: "Choosing a sampling method"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1690 }
+  stem: |
+    Half of the adults in a very large city live in the north, and a proportion $a$ of them support a plan. The other half live in the south, and a proportion $b$ of them support it. A survey will ask $2n$ adults, in one of two ways.
+
+    - **Method 1:** choose all $2n$ at random from the whole city.
+    - **Method 2:** choose $n$ at random from the north and $n$ at random from the south.
+
+    Let $X$ and $Y$ be the numbers of supporters found by Method 1 and by Method 2. You may use this fact: when people are chosen independently, the mean of the number of supporters is the sum of the means for each person, and the variance is the sum of the variances for each person.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$ in terms of $a$, $b$ and $n$.
+      rating: 1500
+      answer: { type: expression, key: 'n(a + b)', vars: { a: { domain: [0.1, 0.9] }, b: { domain: [0.1, 0.9] }, n: { domain: [5, 50] } } }
+    - id: b
+      prompt: Find $\text{Var}(X) - \text{Var}(Y)$ in terms of $a$, $b$ and $n$, as simply as possible.
+      rating: 1690
+      answer: { type: expression, key: '\frac{n(a - b)^2}{2}', vars: { a: { domain: [0.1, 0.9] }, b: { domain: [0.1, 0.9] }, n: { domain: [5, 50] } } }
+    - id: c
+      prompt: The two methods have the same mean. Explain what your answer to (b) says about which method is better, and when the choice makes the most difference.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: sign, description: "Says that the difference is never negative because it contains a square, so Method 2 varies at most as much as Method 1 and is at least as good", points: 1, dimension: reasoning }
+          - { id: when, description: "Says that the methods are equally good when a = b, and that Method 2 helps most when the two halves are very different", points: 1, dimension: reasoning }
+  solution: |
+    One person who supports the plan with probability $p$ is a Bernoulli trial, with mean $p$ and variance $p(1 - p)$.
+
+    **(a)** Method 2 asks $n$ people with probability $a$ and $n$ people with probability $b$. So $E(Y) = na + nb = n(a + b)$.
+
+    **(b)** In Method 1, a person chosen from the whole city is from each half with probability $\dfrac{1}{2}$. So the probability of a supporter is $p = \dfrac{a + b}{2}$, and
+    $$\text{Var}(X) = 2np(1 - p) = 2np - 2np^2 = n(a + b) - \frac{n(a + b)^2}{2}.$$
+
+    In Method 2,
+    $$\text{Var}(Y) = na(1 - a) + nb(1 - b) = n(a + b) - n(a^2 + b^2).$$
+
+    Subtract. The terms $n(a + b)$ cancel:
+    $$\text{Var}(X) - \text{Var}(Y) = n(a^2 + b^2) - \frac{n(a + b)^2}{2} = \frac{n}{2}\left(2a^2 + 2b^2 - a^2 - 2ab - b^2\right) = \frac{n(a - b)^2}{2}.$$
+
+    **(c)** A square is never negative, so $\text{Var}(X) \ge \text{Var}(Y)$. The methods have the same mean, so both are right on average. But the results of Method 2 are at most as spread out, so it is at least as good.
+
+    If $a = b$, the difference is 0 and it doesn't matter which method is used. The more the two halves differ, the more Method 2 helps. In Method 1, chance decides how many people come from each half, and that adds extra variation. Method 2 removes it.
+  verify: |
+    def answers():
+        a, b, n = symbols("a b n")
+        # one person at a time: E(Z^2) - E(Z)^2 with Z = 1 or 0
+        var = lambda p: (1**2*p + 0**2*(1 - p)) - p**2
+        X = 2*n*var((a + b)/2)
+        Y = n*var(a) + n*var(b)
+        return {"a": n*a + n*b, "b": factor(expand(X - Y))}
