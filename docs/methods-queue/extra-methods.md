@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 13:12
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -102,6 +102,16 @@ Claim: 2026-12-24 13:12
 | `meth.continuous.normal-probabilities` | 2026-12-24 12:50 | `twice-as-far-out`, `areas-of-square-tiles`, `machine-that-creeps-up`, `small-shift-far-out`, `how-fast-the-area-runs-out` |
 | `meth.logarithms.log-equations` | 2026-12-24 12:50 | `comparing-two-logarithms`, `multiplied-too-soon`, `three-upside-down-logarithms`, `one-crossing-for-every-line`, `logarithms-that-are-fractions` |
 | `meth.proportions.sample-proportions` | 2026-12-24 12:50 | `sampling-a-small-club`, `count-drifts-away`, `one-odd-poll`, `why-at-least-ten`, `halfway-result-against-final` |
+| `meth.further-differentiation.optimization` | 2026-12-24 13:14 | `angle-in-a-honeycomb`, `one-number-for-a-function`, `missing-the-best-by-a-lot`, `rinsing-a-shirt`, `throwing-up-a-hill` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 13:14 | `three-that-look-alike`, `two-limits-one-answer`, `equal-on-both-sides`, `one-over-a-function`, `a-line-and-a-wave` |
+| `meth.integrals.areas` | 2026-12-24 13:14 | `wave-moved-down`, `shares-of-the-income`, `circle-pulled-out-of-shape`, `slicing-a-triangle`, `sixteen-times-the-area` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 13:14 | `the-multiplier-vanishes`, `small-error-in-a-logarithm`, `same-peaks-as-its-logarithm`, `fractions-from-a-product`, `growth-rate-of-a-total` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 13:14 | `why-not-100-percent`, `reports-that-cannot-be-right`, `testing-a-program`, `new-medicines-that-work`, `majority-that-goes-unnoticed` |
+| `meth.trigonometry.modeling` | 2026-12-24 13:14 | `one-wrong-reading`, `valve-on-a-wheel`, `two-equal-temperatures`, `high-tide-moves-through-the-day`, `never-quite-the-lowest` |
+| `meth.sequences.arithmetic` | 2026-12-24 13:14 | `second-doubling`, `table-of-sequences`, `halfway-between-its-neighbors`, `two-clocks-that-drift`, `starts-with-2026` |
+| `meth.sequences.arithmetic-series` | 2026-12-24 13:14 | `slow-starter-catches-up`, `paper-on-a-roll`, `blocks-of-terms`, `constant-in-the-sum`, `two-fair-piles` |
+| `meth.logarithms.ln-problems` | 2026-12-24 13:14 | `two-points-from-one-logarithm`, `gap-above-the-asymptote`, `two-tanks-leaking`, `rocket-far-from-home`, `how-uncertain-is-a-spinner` |
+| `meth.probability.conditional` | 2026-12-24 13:14 | `twice-very-little`, `one-in-ten-thousand`, `how-common-must-it-be`, `study-with-chosen-groups`, `message-down-a-line` |
 
 ## Full
 
@@ -136,3 +146,8 @@ None yet.
 - `meth.logarithms.log-equations.logarithms-that-are-fractions`: it counts logarithms that are fractions, with a fact about powers of a common whole number given in the stem. The syllabus doesn't name this fact. Decide whether to keep it.
 - `meth.proportions.sample-proportions.halfway-result-against-final`: it uses the variance of a difference of two independent variables, given in the stem. The syllabus doesn't name this rule. Decide whether to keep it.
 - Checker, long keys: a decimal key above about 50 fails the content build with "Leave off the trailing zeros" if it is written to more than 10 decimal places, although it has no trailing zeros. Writing the key to 9 places avoids it. Decide whether to change the check.
+- `meth.further-differentiation.optimization.throwing-up-a-hill`: it finds a greatest value by turning a product-rule derivative into one cosine with an angle sum identity from Year 11. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.one-over-a-function`: part (b) finds a function from g′(x) = −k(g(x))², by dividing and integrating. Separable equations are a Specialist topic. Decide whether to keep it.
+- `meth.logarithms.ln-problems.how-uncertain-is-a-spinner`: it finds the greatest value of an expression in three variables by keeping one of them fixed. The syllabus names only functions of one variable. Decide whether to keep it.
+- `meth.sequences.arithmetic-series.two-fair-piles` and `meth.trigonometry.modeling.never-quite-the-lowest`: both proofs use odd and even whole numbers. The syllabus doesn't list this, but Year 10 covers it. Decide whether to keep them.
+- `meth.probability.conditional.message-down-a-line`: it finds a formula from a link between one step and the next, in Unit 1, before sequences in Unit 2. Keep it, or move it to `meth.sequences.geometric`?
