@@ -1588,3 +1588,241 @@
         top = simplify(f5.subs(p, best))
         low = [r for r in crit if r < Rational(1, 2) and simplify(f5.subs(p, r) - top) == 0]
         return {"b": top, "c": low[0]}
+
+# Rating: finds a cut-off by comparing two cumulative probabilities; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.binomial-problems.enough-special-meals
+  title: "How Many Special Meals on the Flight?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420, reading: 1430 }
+  requiresCalculator: true
+  variants:
+    - { n: 40, c: 15, p: '0.15', a: '0.95', m: 6, j: 9, u: '0.9328', k: 10, v: '0.9701' }
+    - { n: 60, c: 10, p: '0.1', a: '0.95', m: 6, j: 9, u: '0.9269', k: 10, v: '0.9658' }
+    - { n: 30, c: 20, p: '0.2', a: '0.9', m: 6, j: 8, u: '0.8713', k: 9, v: '0.9389' }
+    - { n: 80, c: 5, p: '0.05', a: '0.95', m: 4, j: 6, u: '0.8947', k: 7, v: '0.9534' }
+  stem: |
+    On a flight, each of the {{n}} passengers wants a gluten-free meal with probability {{p}}, independently of the others. What is the smallest number of gluten-free meals that the airline should load, so that there are enough with a probability of at least {{a}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the number of passengers who want a gluten-free meal. Then $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    With $m$ meals loaded, there are enough when $X \le m$. So we need the smallest $m$ with $P(X \le m) \ge {{a}}$. Use a calculator:
+
+    - $P(X \le {{j}}) \approx {{u}}$, which is too small
+    - $P(X \le {{k}}) \approx {{v}}$, which is large enough.
+
+    So the airline should load {{k}} meals. The expected number of these passengers is only {{m}}, but loading that many would often leave too few.
+  verify: |
+    def answers(n, p, a, **rest):
+        p, a = Rational(str(p)), Rational(str(a))
+        total, m = 0, -1
+        while total < a:
+            m += 1
+            total += binomial(n, m)*p**m*(1 - p)**(n - m)
+        return {"a": m}
+
+# Rating: matches two distributions value by value, then conditions; nearest anchor: a projection used to find a distance (1500).
+- id: meth.discrete.binomial-problems.level-after-the-shootout
+  title: "Level at the End of a Shootout"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  requiresCalculator: true
+  words: { p1: person, p2: person }
+  variants:
+    - { a: '0.8', b: '0.6', a0: '0.008', a1: '0.096', a2: '0.384', a3: '0.512', b0: '0.064', b1: '0.288', b2: '0.432', b3: '0.216', s: '0.30464', S: '0.3046', w: '0.1106', k: '0.363025210084', K: '0.3630' }
+    - { a: '0.7', b: '0.5', a0: '0.027', a1: '0.189', a2: '0.441', a3: '0.343', b0: '0.125', b1: '0.375', b2: '0.375', b3: '0.125', s: '0.2825', S: '0.2825', w: '0.0429', k: '0.151769911504', K: '0.1518' }
+    - { a: '0.9', b: '0.6', a0: '0.001', a1: '0.027', a2: '0.243', a3: '0.729', b0: '0.064', b1: '0.288', b2: '0.432', b3: '0.216', s: '0.27028', S: '0.2703', w: '0.1575', k: '0.582595826550', K: '0.5826' }
+  stem: |
+    {{p1}} and {{p2}} each take 3 shots at a goal. {{p1}} scores with each shot with probability {{a}}, and {{p2}} with probability {{b}}. All the shots are independent. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability that they score the same number of goals.
+      rating: 1470
+      answer: { type: numeric, key: '{{s}}', rounding: probability }
+    - id: b
+      prompt: They scored the same number of goals. Find the probability that neither of them missed a shot.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The number of goals is $\text{Bin}(3, {{a}})$ for {{p1}} and $\text{Bin}(3, {{b}})$ for {{p2}}.
+
+    | Goals | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | {{p1}} | {{a0}} | {{a1}} | {{a2}} | {{a3}} |
+    | {{p2}} | {{b0}} | {{b1}} | {{b2}} | {{b3}} |
+
+    They can be level at 0, 1, 2 or 3 goals. The two players are independent, so multiply down each column, and then add the four products:
+    $${{a0}} \times {{b0}} + {{a1}} \times {{b1}} + {{a2}} \times {{b2}} + {{a3}} \times {{b3}} \approx {{S}}.$$
+
+    **(b)** If neither missed, both scored 3. This is the last product in the sum:
+    $$\frac{ {{a3}} \times {{b3}} }{ {{s}} } \approx {{K}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        f = lambda p, k: binomial(3, k)*p**k*(1 - p)**(3 - k)
+        same = sum(f(a, k)*f(b, k) for k in range(4))
+        return {"a": same, "b": f(a, 3)*f(b, 3)/same}
+
+# Rating: a mixture over the number of tosses, adding a geometric series; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.binomial-problems.a-die-decides-the-tosses
+  title: "A Die Decides How Many Tosses"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1530
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  variants:
+    - { s: 4, t: '\frac{15}{16}', P: '\frac{15}{64}', k: '\frac{8}{15}' }
+    - { s: 6, t: '\frac{63}{64}', P: '\frac{21}{128}', k: '\frac{32}{63}' }
+    - { s: 8, t: '\frac{255}{256}', P: '\frac{255}{2048}', k: '\frac{128}{255}' }
+  stem: |
+    A fair die has {{s}} sides, numbered 1 to {{s}}. A player rolls it once, and then tosses a fair coin as many times as the number rolled.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the player tosses no heads.
+      rating: 1510
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+    - id: b
+      prompt: The player tossed no heads. Find the exact probability that the number rolled was 1.
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The number of tosses isn't fixed, so the number of heads isn't binomial. But once the die shows $n$, the number of heads is $\text{Bin}\left(n, \frac{1}{2}\right)$, and the probability of no heads is $\left(\frac{1}{2}\right)^n$.
+
+    Each roll has probability $\dfrac{1}{ {{s}} }$, so the probability of no heads is
+    $$\frac{1}{ {{s}} }\left(\frac{1}{2} + \frac{1}{4} + \cdots + \frac{1}{2^{{s}} }\right) = \frac{1}{ {{s}} } \times {{t}} = {{P}}.$$
+
+    (The bracket is a geometric series. Its sum is $1 - \frac{1}{2^{{s}} }$.)
+
+    **(b)** The probability of rolling 1 and then tossing no heads is $\dfrac{1}{ {{s}} } \times \dfrac{1}{2}$. So
+    $$P(\text{rolled 1} \mid \text{no heads}) = \frac{\frac{1}{ {{s}} } \times \frac{1}{2} }{\frac{1}{ {{s}} } \times {{t}} } = \frac{1}{2} \div {{t}} = {{k}}.$$
+
+    This is much more than $\dfrac{1}{ {{s}} }$. Tossing no heads is easier with fewer tosses, so it suggests a small number on the die.
+  verify: |
+    def answers(s, **rest):
+        from itertools import product
+        joint = {n: Rational(sum(1 for r in product("HT", repeat=n) if "H" not in r), s*2**n) for n in range(1, s + 1)}
+        total = sum(joint.values())
+        return {"a": total, "b": joint[1]/total}
+
+# Rating: sees that one more ticket only costs money when that person comes and the seats are full; nearest anchor: Specialist questions near 1560 to 1600.
+- id: meth.discrete.binomial-problems.one-more-ticket-than-seats
+  title: "Is One More Ticket Worth Selling?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1560 }
+  requiresCalculator: true
+  variants:
+    - { s: 10, t: 11, p: '0.9', f: 200, c: 500, e: '43.0947019550', E: '43.09', k: 11, j: 12, u: '0.6974', w: '-113.81', y: '' }
+    - { s: 12, t: 13, p: '0.8', f: 100, c: 300, e: '83.5073255834', E: '83.51', k: 14, j: 15, u: '0.4481', w: '-7.53', y: ', and the 14th ticket still adds about \$43.92' }
+    - { s: 20, t: 21, p: '0.95', f: 300, c: 700, e: '61.6068615983', E: '61.61', k: 21, j: 22, u: '0.7170', w: '-176.79', y: '' }
+  stem: |
+    A small plane has {{s}} seats. Each person who buys a ticket comes with probability {{p}}, independently of the others. A ticket costs \${{f}}, and the money isn't returned to people who don't come. If more than {{s}} people come, the company pays \${{c}} to each person without a seat.
+
+    Selling {{s}} tickets is safe. The company thinks about selling more.
+  parts:
+    - id: a
+      prompt: By how many dollars does the company's expected income rise if it sells {{t}} tickets in place of {{s}}? Give your answer to the nearest cent.
+      rating: 1520
+      answer: { type: numeric, key: '{{e}}', rounding: money }
+    - id: b
+      prompt: How many tickets should the company sell for the greatest expected income?
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The extra ticket brings in \${{f}}. The company has to pay only if all {{t}} people come, which has probability ${{p}}^{ {{t}} }$. So the expected income rises by
+    $${{f}} - {{c}} \times {{p}}^{ {{t}} } \approx {{E}} \text{ dollars}.$$
+
+    **(b)** Look at the tickets one at a time. One more ticket always brings in \${{f}}. It adds another payment of \${{c}} only when its buyer comes *and* at least {{s}} of the other people come. So the $n$th ticket adds
+    $${{f}} - {{c}} \times {{p}} \times P(X \ge {{s}}), \qquad X \sim \text{Bin}(n - 1, {{p}}).$$
+
+    As $n$ grows, $P(X \ge {{s}})$ grows, so each ticket adds less than the one before. Sell tickets until one would add a negative amount.
+
+    From (a), ticket {{t}} adds a positive amount{{y}}. For ticket {{j}}, $P(X \ge {{s}}) \approx {{u}}$, so it adds
+    $${{f}} - {{c}} \times {{p}} \times {{u}} \approx {{w}} \text{ dollars},$$
+    which is a loss. So the company should sell {{k}} tickets.
+  verify: |
+    def answers(s, p, f, c, **rest):
+        p = Rational(str(p))
+        def income(n):
+            return f*n - c*sum((k - s)*binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(s + 1, n + 1))
+        v = {n: income(n) for n in range(s, s + 12)}
+        return {"a": v[s + 1] - v[s], "b": max(v, key=lambda n: v[n])}
+
+# Rating: one idea, comparing binomial probabilities next to each other through their ratio; nearest anchor: Specialist proofs near 1650.
+- id: meth.discrete.binomial-problems.a-walk-that-ends-where-it-began
+  title: "Where Does a Random Walk Usually End?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720 }
+  stem: |
+    A robot starts at 0 on a number line. Every second it tosses a fair coin. For heads it moves 1 unit to the right, and for tails it moves 1 unit to the left.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the robot is at 0 after 10 seconds.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{63}{256}', form: [exact] }
+    - id: b
+      prompt: |
+        Prove that after $2m$ seconds, where $m$ is a positive whole number, 0 is a more likely place for the robot than any other.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: link, description: "Links the place to the number of heads, so that 0 means exactly m heads out of 2m", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Compares the probabilities of k + 1 heads and k heads (e.g. their ratio is (2m − k)/(k + 1))", points: 1, dimension: reasoning }
+          - { id: peak, description: "Shows that the probabilities rise up to m heads and fall after it, so m heads is the most likely", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that the probability of being at 0 after $2m + 2$ seconds is less than the probability after $2m$ seconds.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: form, description: "Finds the ratio of the two probabilities in terms of m (e.g. (2m + 1)/(2m + 2))", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that the ratio is less than 1 and draws the conclusion", points: 1, dimension: proof }
+  solution: |
+    Let $X$ be the number of heads after $n$ seconds, so $X \sim \text{Bin}\left(n, \frac{1}{2}\right)$. The robot has moved $X$ units right and $n - X$ units left, so it is at $2X - n$.
+
+    **(a)** With $n = 10$, it is at 0 when $X = 5$:
+    $$\binom{10}{5}\left(\frac{1}{2}\right)^{10} = \frac{252}{1024} = \frac{63}{256}.$$
+
+    **(b)** With $n = 2m$, the robot is at 0 when $X = m$. Every result has the same power of $\frac{1}{2}$, so compare the numbers of ways:
+    $$\frac{P(X = k + 1)}{P(X = k)} = \frac{\binom{2m}{k + 1} }{\binom{2m}{k} } = \frac{k!\,(2m - k)!}{(k + 1)!\,(2m - k - 1)!} = \frac{2m - k}{k + 1}.$$
+
+    If $k \le m - 1$, the top is at least $m + 1$ and the bottom is at most $m$, so the ratio is more than 1. The probabilities rise all the way up to $X = m$.
+
+    If $k \ge m$, the top is at most $m$ and the bottom is at least $m + 1$, so the ratio is less than 1. The probabilities fall after $X = m$.
+
+    So $X = m$ is more likely than any other value, and 0 is the most likely place.
+
+    **(c)** The probability of being at 0 after $2m$ seconds is
+    $$p_m = \binom{2m}{m}\left(\frac{1}{2}\right)^{2m} = \frac{(2m)!}{m!\,m!} \times \frac{1}{4^m}.$$
+
+    So
+    $$\frac{p_{m+1} }{p_m} = \frac{(2m + 2)(2m + 1)}{(m + 1)(m + 1)} \times \frac{1}{4} = \frac{2(2m + 1)}{4(m + 1)} = \frac{2m + 1}{2m + 2}.$$
+
+    This is less than 1, so $p_{m+1} < p_m$.
+
+    The start is always the most likely place, but it gets less and less likely as the possible places spread out.
+  verify: |
+    def answers():
+        for m in range(1, 15):
+            row = [binomial(2*m, k) for k in range(2*m + 1)]
+            assert row.count(max(row)) == 1 and row.index(max(row)) == m
+            assert binomial(2*m + 2, m + 1)/Integer(4) < binomial(2*m, m)
+        spots = {0: Integer(1)}
+        for _ in range(10):
+            new = {}
+            for x, q in spots.items():
+                for y in (x - 1, x + 1):
+                    new[y] = new.get(y, 0) + q/2
+            spots = new
+        return {"a": spots[0]}

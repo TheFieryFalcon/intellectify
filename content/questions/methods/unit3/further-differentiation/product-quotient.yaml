@@ -1495,3 +1495,228 @@
     The midpoint of $AB$ is
     $$\left(\frac{2p + 0}{2}, \frac{0 + 2q}{2}\right) = (p, q),$$
     which is $P$. The argument never uses a formula for $f$, so the result is true for every such function.
+
+# Rating: a quotient rule with a letter that cancels, read in a context; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.product-quotient.two-resistors-side-by-side
+  title: "Two Resistors Side by Side"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The quotient rule"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { a: 20, A: 400, x: 30, s: 50, k: '0.16' }
+    - { a: 30, A: 900, x: 20, s: 50, k: '0.36' }
+    - { a: 60, A: 3600, x: 15, s: 75, k: '0.64' }
+    - { a: 12, A: 144, x: 3, s: 15, k: '0.64' }
+  stem: |
+    In an electrical circuit, a resistor of {{a}} ohms is connected side by side with a resistor of $x$ ohms, where $x > 0$. Together they act like one resistor of
+    $$R = \frac{ {{a}}x}{ {{a}} + x} \text{ ohms}.$$
+  parts:
+    - id: a
+      prompt: Find $\dfrac{dR}{dx}$ in its simplest form.
+      rating: 1380
+      answer: { type: expression, key: '\frac{ {{A}} }{({{a}} + x)^2}', vars: { x: { domain: [1, 50] } } }
+    - id: b
+      prompt: Find the value of $\dfrac{dR}{dx}$ when $x = {{x}}$. Give the exact decimal.
+      rating: 1360
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: What happens to $R$ as $x$ gets larger and larger?
+      rating: 1410
+      options:
+        - { id: a, text: 'It increases without limit' }
+        - { id: b, text: 'It increases, but stays below {{a}}' }
+        - { id: c, text: 'It increases to a maximum and then decreases' }
+        - { id: d, text: 'It decreases toward 0' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** Use the quotient rule:
+    $$\frac{dR}{dx} = \frac{ {{a}}({{a}} + x) - {{a}}x \times 1}{({{a}} + x)^2} = \frac{ {{A}} }{({{a}} + x)^2}.$$
+
+    **(b)** At $x = {{x}}$ this is $\dfrac{ {{A}} }{ {{s}}^2} = {{k}}$.
+
+    **(c)** The derivative is positive for every $x > 0$, so $R$ always increases and has no maximum. But $\dfrac{x}{ {{a}} + x}$ is always less than 1, so $R = {{a}} \times \dfrac{x}{ {{a}} + x}$ is always less than {{a}}. It gets closer and closer to {{a}}.
+  verify: |
+    def answers(a, x, **rest):
+        t = symbols("t", positive=True)
+        R = a*t/(a + t)
+        d = factor(diff(R, t))
+        assert limit(R, t, oo) == a and solve(d, t) == []
+        return {"a": d.subs(t, symbols("x")), "b": d.subs(t, x), "c": "b"}
+
+# Rating: applies one rule to a fraction and simplifies indices; nearest anchor: Tier 3 written questions with two taught facts (1420).
+- id: meth.further-differentiation.product-quotient.power-rule-for-negative-powers
+  title: "Why the Power Rule Works for Negative Powers"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The quotient rule"
+  rating: 1430
+  responseSkills: { reasoning: 1420, proof: 1430 }
+  stem: |
+    Let $n$ be a positive whole number. Suppose that you know the power rule only for *positive* whole number powers: $\dfrac{d}{dx}(x^n) = nx^{n-1}$.
+  parts:
+    - id: a
+      prompt: |
+        Use the quotient rule to prove that $\dfrac{d}{dx}\left(x^{-n}\right) = -nx^{-n-1}$ for $x \ne 0$. Then explain why this is the same rule as the one for positive powers.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: rule, description: "Writes the function as 1/xⁿ and uses the quotient rule correctly, with 0 for the derivative of the top", points: 1, dimension: reasoning }
+          - { id: indices, description: "Simplifies the powers of x correctly to reach −n x^(−n−1)", points: 1, dimension: proof }
+          - { id: same, description: "Explains that both follow one pattern: multiply by the power, then take 1 from it (e.g. put −n in place of n)", points: 1, dimension: reasoning }
+  solution: |
+    Write $x^{-n} = \dfrac{1}{x^n}$. In the quotient rule, the top is 1, with derivative 0. The bottom is $x^n$, with derivative $nx^{n-1}$, because $n$ is positive. So
+    $$\frac{d}{dx}\left(\frac{1}{x^n}\right) = \frac{0 \times x^n - 1 \times nx^{n-1} }{(x^n)^2} = -\frac{nx^{n-1} }{x^{2n} }.$$
+
+    Subtract the indices: $(n - 1) - 2n = -n - 1$. So the derivative is $-nx^{-n-1}$.
+
+    **The same rule.** The power rule says: multiply by the power, then take 1 from the power. Here the power is $-n$. Multiplying by it gives $-n$ in front, and taking 1 from it gives $-n - 1$. So the one rule works for negative whole number powers too.
+
+# Rating: differentiates an equation that defines the function; nearest anchor: a projection used to find a distance (1500).
+- id: meth.further-differentiation.product-quotient.roots-from-the-product-rule
+  title: "Differentiating a Root With the Product Rule"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, proof: 1500 }
+  stem: |
+    Suppose that you don't know how to differentiate roots. But you know that $y = \sqrt{x}$ is a differentiable function for $x > 0$, and that $y \times y = x$.
+  parts:
+    - id: a
+      prompt: |
+        Use the product rule on $y \times y = x$ to prove that $\dfrac{dy}{dx} = \dfrac{1}{2\sqrt{x} }$.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: both, description: "Differentiates both sides, using the product rule on the left, to get 2y dy/dx = 1", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves for dy/dx and replaces y with √x to finish the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $z = \sqrt[3]{x}$ for $x > 0$, so $z \times z \times z = x$. Use the same idea to find $\dfrac{dz}{dx}$ in terms of $z$.
+      marks: 2
+      rating: 1520
+      answer: { type: expression, key: '\frac{1}{3z^2}', vars: { z: { domain: [0.5, 4] } } }
+  solution: |
+    **(a)** The two sides are equal for every $x > 0$, so their derivatives are equal. The derivative of $x$ is 1, and the product rule gives the derivative of $y \times y$:
+    $$\frac{dy}{dx} \times y + y \times \frac{dy}{dx} = 1, \qquad 2y\frac{dy}{dx} = 1.$$
+
+    Since $y = \sqrt{x}$ isn't 0, we can divide:
+    $$\frac{dy}{dx} = \frac{1}{2y} = \frac{1}{2\sqrt{x} }.$$
+
+    **(b)** Write the product as $(z \times z) \times z$. By part (a)'s working, the derivative of $z \times z$ is $2z\dfrac{dz}{dx}$. The product rule gives
+    $$2z\frac{dz}{dx} \times z + z^2 \times \frac{dz}{dx} = 1, \qquad 3z^2\frac{dz}{dx} = 1, \qquad \frac{dz}{dx} = \frac{1}{3z^2}.$$
+
+    Since $z^2 = x^{\frac{2}{3} }$, this agrees with the power rule for $x^{\frac{1}{3} }$.
+  verify: |
+    def answers():
+        x, z = symbols("x z", positive=True)
+        d = diff(x**Rational(1, 3), x)
+        return {"b": simplify(d.subs(x, z**3))}
+
+# Rating: differentiates a relation between two unknown functions, and solves for the unknown rate; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.product-quotient.sum-equal-to-product
+  title: "Two Functions With an Equal Sum and Product"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Choosing a rule"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { p: 2, u: 3, d: 4, g: '\frac{3}{2}', W: '6 + 3g''(2)', k: '-1' }
+    - { p: 1, u: 2, d: 5, g: '2', W: '10 + 2g''(1)', k: '-5' }
+    - { p: 4, u: 5, d: 8, g: '\frac{5}{4}', W: '10 + 5g''(4)', k: '-\frac{1}{2}' }
+    - { p: 3, u: 4, d: 18, g: '\frac{4}{3}', W: '24 + 4g''(3)', k: '-2' }
+  stem: |
+    $f$ and $g$ are differentiable functions, and their sum is equal to their product for every $x$:
+    $$f(x) + g(x) = f(x)g(x).$$
+    Also, $f({{p}}) = {{u}}$ and $f'({{p}}) = {{d}}$.
+  parts:
+    - id: a
+      prompt: $g({{p}}) =$
+      rating: 1420
+      answer: { type: numeric, key: '{{g}}', form: [exact] }
+    - id: b
+      prompt: $g'({{p}}) =$
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put $x = {{p}}$ in the equation: ${{u}} + g({{p}}) = {{u}}g({{p}})$. So $({{u}} - 1)g({{p}}) = {{u}}$ and $g({{p}}) = {{g}}$.
+
+    **(b)** The equation is true for every $x$, so the derivatives of its two sides are equal. Use the product rule on the right:
+    $$f'(x) + g'(x) = f'(x)g(x) + f(x)g'(x).$$
+
+    At $x = {{p}}$ this is
+    $${{d}} + g'({{p}}) = {{d}} \times {{g}} + {{u}}g'({{p}}) = {{W}}.$$
+
+    Solving gives $g'({{p}}) = {{k}}$.
+
+    You can also solve for $g$ first, as $g(x) = \dfrac{f(x)}{f(x) - 1}$, and use the quotient rule.
+  verify: |
+    def answers(p, u, d, **rest):
+        x = symbols("x")
+        f = u + d*(x - p)
+        g = f/(f - 1)
+        assert simplify(f + g - f*g) == 0
+        return {"a": g.subs(x, p), "b": diff(g, x).subs(x, p)}
+
+# Rating: one idea, a simple form for the height of a stationary point, with the product of the two places proved first; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.product-quotient.a-fraction-from-its-extremes
+  title: "Rebuilding a Fraction From Its Highest and Lowest Values"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Simplifying the result"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1710, proof: 1560 }
+  variants:
+    - { H: 4, L: -1, a: 4, b: 3, M: '-4', q: 16, p: '\frac{1}{2}', u: '\frac{5}{4}', V: '2 + b = 5' }
+    - { H: 9, L: -1, a: 6, b: 8, M: '-9', q: 36, p: '\frac{1}{3}', u: '\frac{10}{9}', V: '2 + b = 10' }
+    - { H: 8, L: -2, a: 8, b: 6, M: '-16', q: 64, p: '\frac{1}{2}', u: '\frac{5}{4}', V: '4 + b = 10' }
+    - { H: 9, L: -4, a: 12, b: 5, M: '-36', q: 144, p: '\frac{2}{3}', u: '\frac{13}{9}', V: '8 + b = 13' }
+  stem: |
+    Let $y = \dfrac{ax + b}{x^2 + 1}$, where $a$ and $b$ are constants and $a > 0$. The graph has exactly two stationary points.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the $x$-coordinates of the two stationary points multiply to $-1$, whatever $a$ and $b$ are.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: derivative, description: "Uses the quotient rule and sets the top equal to 0, to get a quadratic in x (e.g. ax² + 2bx − a = 0)", points: 1, dimension: reasoning }
+          - { id: product, description: "Proves that the solutions multiply to −1 (e.g. by comparing with (x − p)(x − r), or with the quadratic formula)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The greatest value of $y$ is {{H}} and the least value is ${{L}}$. Find $a$.
+      marks: 3
+      rating: 1710
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: Find $b$.
+      rating: 1690
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** By the quotient rule,
+    $$\frac{dy}{dx} = \frac{a(x^2 + 1) - 2x(ax + b)}{(x^2 + 1)^2} = \frac{-ax^2 - 2bx + a}{(x^2 + 1)^2}.$$
+
+    This is 0 when $ax^2 + 2bx - a = 0$. Let the solutions be $p$ and $r$. Then
+    $$ax^2 + 2bx - a = a(x - p)(x - r)$$
+    for every $x$. The constant terms give $-a = apr$, so $pr = -1$.
+
+    **(b)** The greatest and least values are at the two stationary points. There, the top of the derivative is 0, so $a(x^2 + 1) = 2x(ax + b)$. Divide by $2x(x^2 + 1)$, which isn't 0 because $pr = -1$:
+    $$y = \frac{ax + b}{x^2 + 1} = \frac{a}{2x}.$$
+
+    So $\dfrac{a}{2p} = {{H}}$ and $\dfrac{a}{2r} = {{L}}$. Multiply these, and use $pr = -1$:
+    $$\frac{a^2}{4pr} = -\frac{a^2}{4} = {{M}}, \qquad a^2 = {{q}}, \qquad a = {{a}},$$
+    since $a > 0$.
+
+    **(c)** The greatest value is at $p = \dfrac{a}{2 \times {{H}} } = {{p}}$. There $x^2 + 1 = {{u}}$, so
+    $${{a}} \times {{p}} + b = {{H}} \times {{u}}, \qquad {{V}}, \qquad b = {{b}}.$$
+  verify: |
+    def answers(H, L, **rest):
+        x, a, b = symbols("x a b", real=True)
+        # y stays between L and H, touching both: H(x² + 1) − ax − b and ax + b − L(x² + 1) are each 0 once
+        s = solve([a**2 - 4*H*(H - b), a**2 - 4*L*(L - b)], [a, b], dict=True)
+        s = [t for t in s if t[a] > 0]
+        assert len(s) == 1
+        y = (s[0][a]*x + s[0][b])/(x**2 + 1)
+        v = [simplify(y.subs(x, r)) for r in solve(diff(y, x), x)]
+        assert sorted(v) == [L, H]
+        return {"b": s[0][a], "c": s[0][b]}

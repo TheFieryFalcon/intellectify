@@ -1650,3 +1650,232 @@
                 go += Rational(b, r + b)*(-1 + W(r, b - 1))
             return max(Integer(0), go)
         return {"a": W(1, 1), "b": W(2, 1), "c": W(2, 2)}
+
+# Rating: weights each class by the students in it; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.expectation.two-average-class-sizes
+  title: "Two Averages of the Same Classes"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1420 }
+  variants:
+    - { a: 10, b: 20, c: 30, d: 40, N: 100, m: '25', k: '30' }
+    - { a: 8, b: 12, c: 20, d: 40, N: 80, m: '20', k: '27.6' }
+    - { a: 5, b: 15, c: 30, d: 50, N: 100, m: '25', k: '36.5' }
+    - { a: 6, b: 10, c: 24, d: 40, N: 80, m: '20', k: '28.9' }
+  stem: |
+    A school of music has four classes, with {{a}}, {{b}}, {{c}} and {{d}} students. Each student is in exactly one class.
+  parts:
+    - id: a
+      prompt: One of the *classes* is chosen at random. Find the expected number of students in it.
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: One of the *students* is chosen at random, and says how many students are in their class. Find the expected value of this number.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each class has probability $\dfrac{1}{4}$, so the expected value is
+    $$\frac{ {{a}} + {{b}} + {{c}} + {{d}} }{4} = {{m}}.$$
+
+    **(b)** There are {{N}} students. The student is from the class of {{a}} with probability $\dfrac{ {{a}} }{ {{N}} }$, from the class of {{b}} with probability $\dfrac{ {{b}} }{ {{N}} }$, and so on. So the expected value is
+    $${{a}} \times \frac{ {{a}} }{ {{N}} } + {{b}} \times \frac{ {{b}} }{ {{N}} } + {{c}} \times \frac{ {{c}} }{ {{N}} } + {{d}} \times \frac{ {{d}} }{ {{N}} } = {{k}}.$$
+
+    This is larger than in (a), because a large class has more students to choose from. So the school and its students can give different average class sizes, and both are right.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        s = [a, b, c, d]
+        students = [x for x in s for _ in range(x)]
+        return {"a": Rational(sum(s), 4), "b": Rational(sum(students), len(students))}
+
+# Rating: sees that every term of the expected value is the same; nearest anchor: a projection used to find a distance (1500).
+- id: meth.discrete.expectation.a-prize-that-doubles
+  title: "A Prize That Doubles With Every Head"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1500 }
+  variants:
+    - { N: 10, T: 1024, k: '11.00', K: 11, l: '\$2, \$4 and \$8', s: '\frac{1}{2} + \frac{1}{4} + \frac{1}{8}', p: '\frac{7}{8}' }
+    - { N: 6, T: 64, k: '7.00', K: 7, l: '\$2 and \$4', s: '\frac{1}{2} + \frac{1}{4}', p: '\frac{3}{4}' }
+    - { N: 20, T: '1 048 576', k: '21.00', K: 21, l: '\$2, \$4, \$8 and \$16', s: '\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16}', p: '\frac{15}{16}' }
+  stem: |
+    In a game, a fair coin is tossed until it lands tails, but at most {{N}} times. The prize starts at \$2 and doubles with every head. So the player gets \$2 if the first toss is tails, \$4 if the first tail is on the second toss, \$8 if it is on the third, and so on. If all {{N}} tosses are heads, the player gets the same prize as for a first tail on toss {{N}}.
+  parts:
+    - id: a
+      prompt: How many dollars should it cost to play, for the game to be fair?
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: b
+      prompt: At this price, find the probability that a player gets back less than the cost of the game. Give an exact answer.
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** The first tail is on toss $n$ with probability $\dfrac{1}{2^n}$, and the prize is then $2^n$ dollars. So each of the {{N}} possible places for the first tail gives
+    $$2^n \times \frac{1}{2^n} = 1$$
+    to the expected value. Together they give {{N}}.
+
+    All {{N}} tosses are heads with probability $\dfrac{1}{2^{ {{N}} } }$, and the prize is again $2^{ {{N}} }$ dollars. This gives another 1.
+
+    So the expected prize is \${{K}}, and this is the fair price.
+
+    **(b)** The prizes below \${{K}} are {{l}}. Their total probability is
+    $${{s}} = {{p}}.$$
+
+    So most players lose money in a fair game. The rare, very large prizes, up to \${{T}}, bring the average up.
+  verify: |
+    def answers(N, **rest):
+        dist = [(2**n, Rational(1, 2**n)) for n in range(1, N + 1)] + [(2**N, Rational(1, 2**N))]
+        assert sum(p for _, p in dist) == 1
+        e = sum(x*p for x, p in dist)
+        return {"a": e, "b": sum(p for x, p in dist if x < e)}
+
+# Rating: compares two best plans to put a value on information; nearest anchor: Specialist questions near 1560.
+- id: meth.discrete.expectation.what-a-check-is-worth
+  title: "How Much Is a Mechanic's Check Worth?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1560
+  responseSkills: { calculation: 1490, reasoning: 1560, reading: 1530 }
+  variants:
+    - { p: '0.7', q: '0.3', G: 2000, L: 3000, P: 8000, Q: 3000, C: 6000, e: '500', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$500.', o: 500, t: 1400, k: '900' }
+    - { p: '0.8', q: '0.2', G: 1500, L: 2500, P: 6500, Q: 2500, C: 5000, e: '700', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$700.', o: 700, t: 1200, k: '500' }
+    - { p: '0.5', q: '0.5', G: 3000, L: 4000, P: 12000, Q: 5000, C: 9000, e: '-500', b: 'It is negative, so the best plan without a check is not to buy, with a gain of \$0.', o: 0, t: 1500, k: '1500' }
+    - { p: '0.6', q: '0.4', G: 2500, L: 3000, P: 9500, Q: 4000, C: 7000, e: '300', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$300.', o: 300, t: 1500, k: '1200' }
+  words: { who: person }
+  stem: |
+    {{who}} can buy a used car for \${{C}}. The car is in good condition with probability {{p}}, and is then worth \${{P}}. Otherwise it has a hidden fault, and is worth only \${{Q}}.
+  parts:
+    - id: a
+      prompt: |
+        Find {{who}}'s expected gain in dollars from buying the car. Give a loss as a negative number.
+      rating: 1290
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        A mechanic can check the car first, and always finds a hidden fault. What is the most, in dollars, that this check is worth to {{who}}, going by expected gains?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A good car gains ${{P}} - {{C}} = {{G}}$ dollars. A faulty one loses ${{C}} - {{Q}} = {{L}}$ dollars. The expected gain is
+    $${{G}} \times {{p}} - {{L}} \times {{q}} = {{e}}.$$
+
+    **(b)** Compare the best plan with the check to the best plan without it.
+
+    **Without the check:** use the answer to (a). {{b}}
+
+    **With the check:** buy only if the car is good. A faulty car is left alone, which gains nothing. Before paying the mechanic, the expected gain is
+    $${{G}} \times {{p}} + 0 \times {{q}} = {{t}} \text{ dollars}.$$
+
+    So the check raises the expected gain by ${{t}} - {{o}} = {{k}}$ dollars. This is the most that it is worth paying for.
+  verify: |
+    def answers(p, P, Q, C, **rest):
+        p = Rational(str(p))
+        buy = p*(P - C) + (1 - p)*(Q - C)
+        without = max(buy, 0)
+        checked = p*max(P - C, 0) + (1 - p)*max(Q - C, 0)
+        return {"a": buy, "b": checked - without}
+
+# Rating: makes the payment the same for every winner, then finds when this stops working; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.expectation.bets-that-cannot-lose
+  title: "Betting on Everyone at Once"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1600, reading: 1570 }
+  variants:
+    - { a: 2, b: 4, c: 5, S: 95, R: 100, x: 50, y: 25, z: 20, g: 5, m: 4, f: '\frac{19}{20}' }
+    - { a: 3, b: 3, c: 4, S: 110, R: 120, x: 40, y: 40, z: 30, g: 10, m: 3, f: '\frac{11}{12}' }
+    - { a: 2, b: 3, c: 10, S: 140, R: 150, x: 75, y: 50, z: 15, g: 10, m: 6, f: '\frac{14}{15}' }
+    - { a: 2, b: 4, c: 6, S: 110, R: 120, x: 60, y: 30, z: 20, g: 10, m: 4, f: '\frac{11}{12}' }
+  stem: |
+    Exactly one of three teams, $A$, $B$ and $C$, will win a contest. For every \$1 bet on the team that wins, a website pays back \${{a}} if it is $A$, \${{b}} if it is $B$ and \${{c}} if it is $C$. Money bet on the other teams is lost.
+
+    A player bets \${{S}} in total, some on each team, so that the website pays back the same amount whichever team wins.
+  parts:
+    - id: a
+      prompt: How many dollars does the player bet on $A$?
+      rating: 1540
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: How many dollars does the player gain, whichever team wins?
+      rating: 1540
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: The website changes only the payment for $C$. What is the largest payment per \$1, in dollars, for which nobody can be certain of a gain?
+      rating: 1600
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Let the website pay back $R$ dollars, whichever team wins. A bet of $\dfrac{R}{ {{a}} }$ on $A$ does this, and $\dfrac{R}{ {{b}} }$ on $B$ and $\dfrac{R}{ {{c}} }$ on $C$. The bets add to {{S}}:
+    $$R\left(\frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{ {{c}} }\right) = {{f}}R = {{S}}, \qquad R = {{R}}.$$
+
+    So the player bets ${{R}} \div {{a}} = {{x}}$ dollars on $A$, \${{y}} on $B$ and \${{z}} on $C$.
+
+    **(b)** The player pays \${{S}} and gets back \${{R}}, a certain gain of \${{g}}.
+
+    **(c)** If each payment were fair, a team's probability of winning would be 1 divided by its payment, and these would add to 1. Here they add to ${{f}}$, which is less than 1. That is what lets the player win for certain.
+
+    Suppose that the payment for $C$ is $m$, and that a player bets $T$ dollars and is certain of a gain. Then every team pays back more than $T$. So the bets are more than $\dfrac{T}{ {{a}} }$, $\dfrac{T}{ {{b}} }$ and $\dfrac{T}{m}$. They add to $T$, so
+    $$T > T\left(\frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{m}\right), \qquad \text{which needs} \qquad \frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{m} < 1.$$
+
+    A certain gain is impossible when this sum is at least 1. That means
+    $$\frac{1}{m} \ge 1 - \frac{1}{ {{a}} } - \frac{1}{ {{b}} } = \frac{1}{ {{m}} },$$
+    so the largest payment is \${{m}}.
+  verify: |
+    def answers(a, b, c, S, **rest):
+        x, y, z, m = symbols("x y z m", positive=True)
+        s = solve([x + y + z - S, a*x - b*y, a*x - c*z], [x, y, z])
+        return {"a": s[x], "b": a*s[x] - S, "c": solve(Rational(1, a) + Rational(1, b) + 1/m - 1, m)[0]}
+
+# Rating: one idea, using the fact that the variance of the distance can't be negative; nearest anchor: Specialist proofs near 1650.
+- id: meth.discrete.expectation.spread-without-squaring
+  title: "Measuring Spread Without Squaring"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1700
+  responseSkills: { calculation: 1450, reasoning: 1690, proof: 1700 }
+  stem: |
+    $X$ is a random variable with mean $\mu$ and standard deviation $\sigma$. Let $D$ be the distance between $X$ and $\mu$ on the number line, so $D$ is never negative. Its expected value, $E(D)$, is another way to measure spread.
+
+    For example, this is the distribution of one such $X$.
+
+    | $x$ | 2 | 4 | 10 |
+    |---|---|---|---|
+    | $P(X = x)$ | 0.25 | 0.5 | 0.25 |
+  parts:
+    - id: a
+      prompt: Find $E(D)$ for this distribution.
+      rating: 1410
+      answer: { type: numeric, key: '2.5' }
+    - id: b
+      prompt: Find $\sigma$ for this distribution.
+      rating: 1340
+      answer: { type: numeric, key: '3' }
+    - id: c
+      prompt: Prove that $E(D) \le \sigma$ for *every* random variable $X$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: square, description: "Shows that the expected value of D² is σ²", points: 1, dimension: reasoning }
+          - { id: variance, description: "Uses the variance of D, or another valid idea, to link E(D²) and (E(D))²", points: 1, dimension: reasoning }
+          - { id: finish, description: "Concludes that (E(D))² ≤ σ², and takes square roots with a reason (neither side is negative)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The mean is $2 \times 0.25 + 4 \times 0.5 + 10 \times 0.25 = 5$. So the distances from the mean are 3, 1 and 5, and
+    $$E(D) = 3 \times 0.25 + 1 \times 0.5 + 5 \times 0.25 = 2.5.$$
+
+    **(b)** The variance is the expected value of the squared distance:
+    $$\sigma^2 = 9 \times 0.25 + 1 \times 0.5 + 25 \times 0.25 = 9, \qquad \sigma = 3.$$
+
+    **(c)** Squaring removes any minus sign, so $D^2 = (X - \mu)^2$. So $E(D^2) = \sigma^2$.
+
+    Now $D$ is a random variable too, so it has a variance of its own:
+    $$\text{Var}(D) = E(D^2) - \left(E(D)\right)^2 = \sigma^2 - \left(E(D)\right)^2.$$
+
+    A variance is the expected value of a square, so it is never negative. So $\left(E(D)\right)^2 \le \sigma^2$. Neither $E(D)$ nor $\sigma$ is negative, so taking square roots gives $E(D) \le \sigma$.
+  verify: |
+    def answers():
+        t = {2: Rational(1, 4), 4: Rational(1, 2), 10: Rational(1, 4)}
+        m = sum(x*p for x, p in t.items())
+        return {"a": sum(Abs(x - m)*p for x, p in t.items()), "b": sqrt(sum((x - m)**2*p for x, p in t.items()))}

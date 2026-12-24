@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 19:02
+Claim: 2026-12-24 19:09
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -212,6 +212,11 @@ Claim: 2026-12-24 19:02
 | `meth.proportions.sampling` | 2026-12-24 18:49 | `shares-that-are-not-whole`, `rounding-spoils-the-die`, `two-phones-two-chances`, `largest-value-in-a-sample`, `why-equal-groups-are-steadier` |
 | `meth.trigonometry.equations` | 2026-12-24 18:49 | `solutions-that-are-not-allowed`, `searchlight-that-faces-away`, `a-pole-around-a-corner`, `equations-that-share-a-solution`, `a-number-and-its-square` |
 | `meth.logarithms.ln-problems` | 2026-12-24 18:49 | `between-two-hyperbolas`, `rate-that-matches-the-average`, `lowest-points-in-a-line`, `twice-as-much-takes-longer`, `a-score-that-rewards-honesty` |
+| `meth.sequences.arithmetic` | 2026-12-24 19:09 | `keeping-every-few-terms`, `two-candles-one-length`, `the-largest-possible-step`, `one-start-that-works`, `fractions-with-one-on-top` |
+| `meth.sequences.arithmetic-series` | 2026-12-24 19:09 | `a-sum-from-one-term`, `testing-a-total`, `squares-added-and-subtracted`, `taps-opened-in-turn`, `one-number-from-every-row` |
+| `meth.trigonometry.modeling` | 2026-12-24 19:09 | `farther-up-the-river`, `falls-slowly-rises-fast`, `as-long-hot-as-cold`, `between-the-tips-of-the-hands`, `the-calmest-four-hours` |
+| `meth.continuous.expectation` | 2026-12-24 19:09 | `a-scale-that-reads-high`, `three-shapes-one-mean`, `squaring-a-mean-and-a-median`, `a-slice-of-area-that-moves`, `how-many-can-wait-so-long` |
+| `meth.differentiation.first-principles` | 2026-12-24 19:09 | `two-powers-equally-steep`, `a-thin-slice-of-a-rod`, `chords-on-one-over-x-squared`, `two-derivatives-in-one-fraction`, `trapped-between-two-graphs` |
 
 ## Full
 
@@ -323,3 +328,6 @@ None yet.
 - `meth.logarithms.ln-problems.a-score-that-rewards-honesty`: it finds the best announced probability for a score that uses ln, with the mean from Unit 3. The syllabus doesn't list this use. Decide whether to keep it.
 - `meth.integrals.definite-integrals.two-regions-cover-a-rectangle`: it proves an inequality between two integrals from areas (Young's inequality, not named). `area-from-the-other-axis` uses the same two regions in the case where the sides are equal. Decide whether to keep both.
 - `meth.exponentials.exponential-models.leaving-and-decaying`: it combines two half-lives, with the rule for multiplying the fractions given in the stem. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.sequences.arithmetic.one-start-that-works`: part (b) goes from each term to the next. Induction is a Specialist topic, and the question doesn't name it. Decide whether to keep it.
+- `meth.continuous.expectation.how-many-can-wait-so-long`: it proves that P(X ≥ c) is at most the mean divided by c (Markov's inequality, not named). The Discrete Challenge problem `far-from-the-mean` proves a discrete case first. Decide whether to keep both.
+- `meth.differentiation.first-principles.trapped-between-two-graphs`: it traps a difference quotient between two functions with the same limit (the squeeze theorem, not named). The syllabus doesn't list it. Decide whether to keep it.

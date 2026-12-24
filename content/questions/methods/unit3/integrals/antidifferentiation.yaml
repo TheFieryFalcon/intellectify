@@ -1334,3 +1334,199 @@
     This shows that $k \ne 0$ and $m = \dfrac{1}{k} - 1$. The number $k$ is the same for the whole polynomial, so only one value of $m$ is possible. Therefore $p$ can't have two terms with different powers. It has only one term, $p(x) = ax^m$.
 
     So sums such as $x^2 + x$ can't be integrated just by multiplying by $x$ and a constant. Each term needs its own constant.
+
+# Rating: turns two integrations into a quadratic in the index and keeps both solutions; nearest anchor: a projection used to find a distance (1500).
+- id: meth.integrals.antidifferentiation.two-indices-one-coefficient
+  title: "Two Indices That Give the Same Coefficient"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { m: 12, c: 10, f: '(n - 2)(n + 5)', p: 2, q: -5, u: -4, v: -3 }
+    - { m: 20, c: 18, f: '(n - 3)(n + 6)', p: 3, q: -6, u: -5, v: -4 }
+    - { m: 30, c: 28, f: '(n - 4)(n + 7)', p: 4, q: -7, u: -6, v: -5 }
+    - { m: 42, c: 40, f: '(n - 5)(n + 8)', p: 5, q: -8, u: -7, v: -6 }
+  stem: |
+    For $x > 0$, the function $x^n$ is integrated, and then the answer is integrated again. The constants of integration are taken to be 0 both times. The final answer is
+    $$\frac{1}{ {{m}} }x^{n + 2}.$$
+
+    Find all possible values of $n$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    Integrate twice with the power rule:
+    $$\int x^n\,dx = \frac{x^{n+1} }{n + 1}, \qquad \int \frac{x^{n+1} }{n + 1}\,dx = \frac{x^{n+2} }{(n + 1)(n + 2)}.$$
+
+    So $(n + 1)(n + 2) = {{m}}$. Expand:
+    $$n^2 + 3n - {{c}} = 0, \qquad {{f}} = 0, \qquad n = {{p}} \text{ or } n = {{q}}.$$
+
+    The negative value is possible too. With $n = {{q}}$ the two divisors are ${{u}}$ and ${{v}}$, and their product is {{m}}. The power rule fails only for the index $-1$, and that index never appears here.
+  verify: |
+    def answers(m, **rest):
+        x, n = symbols("x n")
+        s = solve((n + 1)*(n + 2) - m, n)
+        X = symbols("X", positive=True)
+        assert all(integrate(integrate(X**k, X), X) == X**(k + 2)/m for k in s)
+        return {"a": s}
+
+# Rating: rewrites the top around the bottom, then recognizes a derivative; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.antidifferentiation.a-top-just-short-of-a-square
+  title: "A Top That Is Almost the Bottom"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 1, A: 1, t: 'x^2 + 2x', b: 'x + 1', s: 'x^2 + 2x + 1' }
+    - { a: 2, A: 4, t: 'x^2 + 4x', b: 'x + 2', s: 'x^2 + 4x + 4' }
+    - { a: 3, A: 9, t: 'x^2 + 6x', b: 'x + 3', s: 'x^2 + 6x + 9' }
+    - { a: 5, A: 25, t: 'x^2 + 10x', b: 'x + 5', s: 'x^2 + 10x + 25' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{t}} }{({{b}})^2}\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: 'x + \frac{ {{A}} }{ {{b}} } + C', vars: { x: { domain: [0.2, 6] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom is $({{b}})^2 = {{s}}$. The top is only {{A}} less than this:
+    $$\frac{ {{t}} }{({{b}})^2} = \frac{({{b}})^2 - {{A}} }{({{b}})^2} = 1 - \frac{ {{A}} }{({{b}})^2}.$$
+
+    The derivative of $\dfrac{1}{ {{b}} }$ is $-\dfrac{1}{({{b}})^2}$. So
+    $$\int \frac{ {{t}} }{({{b}})^2}\,dx = x + \frac{ {{A}} }{ {{b}} } + c.$$
+
+    Another correct answer is $\dfrac{x^2}{ {{b}} } + c$. It differs from this one by a constant.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", positive=True)
+        g = (x**2 + 2*a*x)/(x + a)**2
+        F = x + Integer(a)**2/(x + a)
+        assert simplify(diff(F, x) - g) == 0 and simplify(F - x**2/(x + a)).is_constant()
+        return {"a": F.subs(x, symbols("x"))}
+
+# Rating: links a difference of squares with a constant gap between antiderivatives; nearest anchor: Specialist questions near 1560.
+- id: meth.integrals.antidifferentiation.squares-of-two-antiderivatives
+  title: "The Squares of Two Antiderivatives"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { p: 5, q: 2, d: 3, k: 6, H: 51, s: 17, v: 10 }
+    - { p: 7, q: 2, d: 5, k: 10, H: 95, s: 19, v: 12 }
+    - { p: 6, q: 4, d: 2, k: 4, H: 48, s: 24, v: 13 }
+    - { p: 9, q: 5, d: 4, k: 8, H: 88, s: 22, v: 13 }
+  stem: |
+    $F$ and $G$ are both antiderivatives of the same function $f$, with $F(0) = {{p}}$ and $G(0) = {{q}}$. Let $H(x) = \left(F(x)\right)^2 - \left(G(x)\right)^2$.
+  parts:
+    - id: a
+      prompt: |
+        The derivative of $H$ is a constant multiple of $f$, so $H'(x) = kf(x)$. Find $k$.
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Given that $H(1) = {{H}}$, find $F(1)$.
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Two antiderivatives of the same function differ by a constant. At $x = 0$ the difference is ${{p}} - {{q}} = {{d}}$, so $F(x) - G(x) = {{d}}$ for every $x$.
+
+    Use this in the difference of two squares:
+    $$H(x) = \left(F(x) - G(x)\right)\left(F(x) + G(x)\right) = {{d}}\left(F(x) + G(x)\right).$$
+
+    **(a)** Both $F$ and $G$ have derivative $f$, so $H'(x) = {{d}}\left(f(x) + f(x)\right) = {{k}}f(x)$. So $k = {{k}}$.
+
+    **(b)** ${{d}}\left(F(1) + G(1)\right) = {{H}}$, so $F(1) + G(1) = {{s}}$. Also, $F(1) - G(1) = {{d}}$. Add these: $2F(1) = {{s}} + {{d}}$, and $F(1) = {{v}}$.
+  verify: |
+    def answers(p, q, H, **rest):
+        x, a = symbols("x a")
+        # An example with every fact true: f(x) = a, so F = ax + p and G = ax + q
+        F, G = a*x + p, a*x + q
+        h = expand(F**2 - G**2)
+        s = solve(h.subs(x, 1) - H, a)[0]
+        return {"a": simplify(diff(h, x)/a), "b": F.subs({x: 1, a: s})}
+
+# Rating: the form of the antiderivative has to be guessed from the factors; nearest anchor: Specialist questions near 1620.
+- id: meth.integrals.antidifferentiation.one-power-higher-in-each-factor
+  title: "Spotting a Product Rule Already Used"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620 }
+  variants:
+    - { a: 3, b: 4, c: 1, g: 'x^2(x + 1)^3(7x + 3)', B: 'x + 1', p: 'x^3(x + 1)^4', d: '3x^2(x + 1)^4 + 4x^3(x + 1)^3', w: '3(x + 1) + 4x', z: '7x + 3', o: 'x^2(x + 1)^3' }
+    - { a: 2, b: 5, c: 1, g: 'x(x + 1)^4(7x + 2)', B: 'x + 1', p: 'x^2(x + 1)^5', d: '2x(x + 1)^5 + 5x^2(x + 1)^4', w: '2(x + 1) + 5x', z: '7x + 2', o: 'x(x + 1)^4' }
+    - { a: 3, b: 5, c: 2, g: 'x^2(x + 2)^4(8x + 6)', B: 'x + 2', p: 'x^3(x + 2)^5', d: '3x^2(x + 2)^5 + 5x^3(x + 2)^4', w: '3(x + 2) + 5x', z: '8x + 6', o: 'x^2(x + 2)^4' }
+    - { a: 4, b: 3, c: 1, g: 'x^3(x + 1)^2(7x + 4)', B: 'x + 1', p: 'x^4(x + 1)^3', d: '4x^3(x + 1)^3 + 3x^4(x + 1)^2', w: '4(x + 1) + 3x', z: '7x + 4', o: 'x^3(x + 1)^2' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$, without expanding the brackets.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{p}} + C', vars: { x: { domain: [-1, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The integrand has a power of $x$ and a power of ${{B}}$. Differentiating a product of two powers lowers one power by 1 in each term, so both powers come out lower by 1 in the common factor. So try the product with each power one higher, $y = {{p}}$.
+
+    By the product rule, with the chain rule for the bracket,
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    Take out the common factor:
+    $$\frac{dy}{dx} = {{o}}\left({{w}}\right) = {{o}}({{z}}).$$
+
+    This is exactly the integrand. So
+    $$\int {{g}}\,dx = {{p}} + c.$$
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x")
+        g = x**(a - 1)*(x + c)**(b - 1)*((a + b)*x + a*c)
+        return {"a": integrate(expand(g), x)}
+
+# Rating: one idea, reading the result in part (a) for a function with no formula; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.antidifferentiation.integrating-without-a-formula
+  title: "Integrating a Function With No Simple Formula"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1710, proof: 1610 }
+  stem: |
+    Let $f(x) = x^3 + x$. There is a differentiable function $g$ that undoes $f$: for every $x$,
+    $$f(g(x)) = x.$$
+    For example, $f(2) = 10$, so $g(10) = 2$. There is no simple formula for $g(x)$. But you can still integrate it.
+  parts:
+    - id: a
+      prompt: |
+        Let $F$ be an antiderivative of $f$. Prove that $xg(x) - F(g(x))$ is an antiderivative of $g(x)$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates x g(x) with the product rule to get g(x) + x g′(x)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates F(g(x)) with the chain rule to get f(g(x)) g′(x)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Uses f(g(x)) = x, so that the two terms with g′(x) cancel and g(x) is left", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $G$ is the antiderivative of $g$ with $G(0) = 0$. Find $G(10)$.
+      marks: 2
+      rating: 1710
+      answer: { type: numeric, key: '14' }
+  solution: |
+    **(a)** Differentiate each part. The product rule gives
+    $$\frac{d}{dx}\left(xg(x)\right) = g(x) + xg'(x).$$
+
+    $F$ has derivative $f$, so the chain rule gives
+    $$\frac{d}{dx}F(g(x)) = f(g(x)) \times g'(x) = xg'(x),$$
+    because $f(g(x)) = x$. Subtract:
+    $$\frac{d}{dx}\left(xg(x) - F(g(x))\right) = g(x) + xg'(x) - xg'(x) = g(x).$$
+
+    So $xg(x) - F(g(x))$ is an antiderivative of $g(x)$.
+
+    **(b)** Take $F(x) = \dfrac{x^4}{4} + \dfrac{x^2}{2}$. By part (a), $G(x) = xg(x) - F(g(x)) + c$ for some constant $c$.
+
+    **Find $c$.** $f(0) = 0$. Also, $f'(x) = 3x^2 + 1$ is always positive, so $f$ is 0 nowhere else, and $g(0) = 0$. So $G(0) = 0 - F(0) + c = c$, and $c = 0$.
+
+    **Use $g(10) = 2$.** We never need a formula for $g$, only this one value:
+    $$G(10) = 10 \times 2 - F(2) = 20 - (4 + 2) = 14.$$
+  verify: |
+    def answers():
+        u = symbols("u")
+        # With x = u³ + u, g(x) = u and dx = (3u² + 1) du, from u = 0 to u = 2
+        return {"b": integrate(u*(3*u**2 + 1), (u, 0, 2))}

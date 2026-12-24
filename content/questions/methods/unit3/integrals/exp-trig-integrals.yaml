@@ -1280,3 +1280,190 @@
         F = integrate(expand(sin(x)*(1 - 2*cos(x)**2 + cos(x)**4)), x)
         assert simplify(diff(F, x) - sin(x)**5) == 0
         return {"b": F}
+
+# Rating: recognizes an angle identity before integrating; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.exp-trig-integrals.one-wave-in-disguise
+  title: "A Long Way to Write One Wave"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { g: '\cos 5x\cos 3x + \sin 5x\sin 3x', G: 'cos(5*x)*cos(3*x) + sin(5*x)*sin(3*x)', i: '\cos(A - B) = \cos A\cos B + \sin A\sin B', A: '5x', B: '3x', s: '\cos 2x', k: '\frac{1}{2}\sin 2x' }
+    - { g: '\sin 7x\cos 4x - \cos 7x\sin 4x', G: 'sin(7*x)*cos(4*x) - cos(7*x)*sin(4*x)', i: '\sin(A - B) = \sin A\cos B - \cos A\sin B', A: '7x', B: '4x', s: '\sin 3x', k: '-\frac{1}{3}\cos 3x' }
+    - { g: '\cos 4x\cos x - \sin 4x\sin x', G: 'cos(4*x)*cos(x) - sin(4*x)*sin(x)', i: '\cos(A + B) = \cos A\cos B - \sin A\sin B', A: '4x', B: 'x', s: '\cos 5x', k: '\frac{1}{5}\sin 5x' }
+    - { g: '\sin 6x\cos 2x + \cos 6x\sin 2x', G: 'sin(6*x)*cos(2*x) + cos(6*x)*sin(2*x)', i: '\sin(A + B) = \sin A\cos B + \cos A\sin B', A: '6x', B: '2x', s: '\sin 8x', k: '-\frac{1}{8}\cos 8x' }
+  stem: |
+    Find $\displaystyle\int \left({{g}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-3, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Don't try to integrate the products one at a time. Together they fit an identity from Year 11:
+    $${{i}}.$$
+
+    With $A = {{A}}$ and $B = {{B}}$, the integrand is just ${{s}}$. So
+    $$\int {{s}}\,dx = {{k}} + c.$$
+  verify: |
+    def answers(G, **rest):
+        x = symbols("x")
+        g = sympify(G, locals={"x": x})
+        w = simplify(g)
+        F = integrate(w, x)
+        assert abs(N((diff(F, x) - g).subs(x, Rational(7, 10)))) < 1e-9 and abs(N((diff(F, x) - g).subs(x, 2))) < 1e-9
+        return {"a": F}
+
+# Rating: works back from a changed input to the original function; nearest anchor: a projection used to find a distance (1500).
+- id: meth.integrals.exp-trig-integrals.undoing-a-multiplied-input
+  title: "From f(kx) Back to f(x)"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrals of f(ax − b)"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1490 }
+  variants:
+    - { m: 2, H: 'x**2*exp(6*x)', h: 'x^2e^{6x}', u: '\left(\frac{x}{2}\right)^2e^{3x}', k: '\frac{1}{2}x^2e^{3x}' }
+    - { m: 3, H: 'x*exp(6*x)', h: 'xe^{6x}', u: '\frac{x}{3}e^{2x}', k: 'xe^{2x}' }
+    - { m: 2, H: 'x*sin(6*x)', h: 'x\sin 6x', u: '\frac{x}{2}\sin 3x', k: 'x\sin 3x' }
+    - { m: 4, H: 'x**2*sin(4*x)', h: 'x^2\sin 4x', u: '\left(\frac{x}{4}\right)^2\sin x', k: '\frac{1}{4}x^2\sin x' }
+  stem: |
+    A function $f$ has $\displaystyle\int f({{m}}x)\,dx = {{h}} + c$. Find $\displaystyle\int f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-1.5, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $F$ be an antiderivative of $f$. We know the rule for a linear input:
+    $$\int f({{m}}x)\,dx = \frac{1}{ {{m}} }F({{m}}x) + c.$$
+
+    So we can choose $F$ with $\dfrac{1}{ {{m}} }F({{m}}x) = {{h}}$, which gives $F({{m}}x) = {{m}} \times {{h}}$.
+
+    This tells us $F$ at the input ${{m}}x$. To get $F(x)$, replace every $x$ on both sides with $\dfrac{x}{ {{m}} }$:
+    $$F(x) = {{m}} \times {{u}} = {{k}}.$$
+
+    So $\displaystyle\int f(x)\,dx = {{k}} + c$.
+  verify: |
+    def answers(m, H, **rest):
+        x = symbols("x")
+        h = sympify(H, locals={"x": x})
+        f = diff(h, x).subs(x, x/m)
+        F = m*h.subs(x, x/m)
+        assert simplify(diff(F, x) - f) == 0
+        return {"a": F}
+
+# Rating: splits the index to see a function and its derivative; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.exp-trig-integrals.an-exponential-inside-an-index
+  title: "An Exponential Inside the Index"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { G: 'exp(x + exp(x))', i: 'x + e^x', s: 'e^x \times e^{e^x}', y: 'e^{e^x}', j: 'e^x', d: 'e^x \times e^{e^x}', n: '1', k: 'e^{e^x}', K: 'exp(exp(x))' }
+    - { G: 'exp(2*x + exp(2*x))', i: '2x + e^{2x}', s: 'e^{2x} \times e^{e^{2x} }', y: 'e^{e^{2x} }', j: 'e^{2x}', d: '2e^{2x} \times e^{e^{2x} }', n: '\frac{1}{2}', k: '\frac{1}{2}e^{e^{2x} }', K: 'exp(exp(2*x))/2' }
+    - { G: 'exp(exp(-x) - x)', i: 'e^{-x} - x', s: 'e^{-x} \times e^{e^{-x} }', y: 'e^{e^{-x} }', j: 'e^{-x}', d: '-e^{-x} \times e^{e^{-x} }', n: '-1', k: '-e^{e^{-x} }', K: '-exp(exp(-x))' }
+    - { G: 'exp(x - exp(x))', i: 'x - e^x', s: 'e^x \times e^{-e^x}', y: 'e^{-e^x}', j: '-e^x', d: '-e^x \times e^{-e^x}', n: '-1', k: '-e^{-e^x}', K: '-exp(-exp(x))' }
+  stem: |
+    Find $\displaystyle\int e^{ {{i}} }\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-1, 1] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The index is a sum of two terms, so the power is a product:
+    $$e^{ {{i}} } = {{s}}.$$
+
+    Now one factor looks like the derivative of an index. Differentiate $y = {{y}}$ with the chain rule. Its index is ${{j}}$, so
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    The integrand is ${{n}}$ times this. So
+    $$\int e^{ {{i}} }\,dx = {{k}} + c.$$
+  verify: |
+    def answers(G, K, **rest):
+        x = symbols("x", real=True)
+        g, F = sympify(G, locals={"x": x}), sympify(K, locals={"x": x})
+        assert simplify(diff(F, x)/g) == 1
+        return {"a": F.subs(x, symbols("x"))}
+
+# Rating: differentiates to remove the integral, then compares two waves; nearest anchor: Specialist questions near 1580.
+- id: meth.integrals.exp-trig-integrals.a-wave-added-to-its-integral
+  title: "A Wave Added to Its Own Integral"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { m: 1, l: 'f(x)', M: '', R: 10, q: 2, a: 5, b: 5 }
+    - { m: 2, l: '2f(x)', M: '2', R: 10, q: 5, a: 4, b: 2 }
+    - { m: 3, l: '3f(x)', M: '3', R: 20, q: 10, a: 6, b: 2 }
+    - { m: 2, l: '2f(x)', M: '2', R: 15, q: 5, a: 6, b: 3 }
+  stem: |
+    Let $f(x) = a\sin x + b\cos x$, where $a$ and $b$ are constants. For every $x$,
+    $${{l}} + \int f(x)\,dx = {{R}}\sin x + c.$$
+  parts:
+    - id: a
+      prompt: $a =$
+      marks: 2
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Integrate $f$:
+    $$\int f(x)\,dx = -a\cos x + b\sin x + c.$$
+
+    So the left side is
+    $${{M}}(a\sin x + b\cos x) - a\cos x + b\sin x + c = ({{M}}a + b)\sin x + ({{M}}b - a)\cos x + c.$$
+
+    This must be ${{R}}\sin x$ plus a constant for every $x$. There is no $\cos x$ on the right, so
+    $${{M}}b - a = 0 \qquad \text{and} \qquad {{M}}a + b = {{R}}.$$
+
+    The first gives $a = {{M}}b$. Then the second is ${{q}}b = {{R}}$. So $b = {{b}}$ and $a = {{a}}$.
+  verify: |
+    def answers(m, R, **rest):
+        x, a, b, c = symbols("x a b c")
+        f = a*sin(x) + b*cos(x)
+        left = diff(m*f, x) + f - R*cos(x)
+        s = solve([left.subs(x, 0), left.subs(x, pi/2)], [a, b])
+        assert simplify(left.subs(s)) == 0
+        return {"a": s[a], "b": s[b]}
+
+# Rating: one idea, pairing the integral with a partner and using their sum and difference; nearest anchor: Specialist integrals near 1650.
+- id: meth.integrals.exp-trig-integrals.an-integral-and-its-partner
+  title: "Finding an Integral Through Its Partner"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1720
+  responseSkills: { calculation: 1660, reasoning: 1720 }
+  stem: |
+    The integrals $\displaystyle\int x\cos^2 x\,dx$ and $\displaystyle\int x\sin^2 x\,dx$ are both hard to find alone.
+  parts:
+    - id: a
+      prompt: Find the derivative of $x\sin x\cos x$.
+      rating: 1420
+      answer: { type: expression, key: '\sin(x)\cos(x) + x(\cos(x))^2 - x(\sin(x))^2', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Find $\displaystyle\int x\cos^2 x\,dx$.
+      marks: 4
+      rating: 1720
+      answer: { type: expression, key: '\frac{x^2}{4} + \frac{1}{2}x\sin(x)\cos(x) - \frac{1}{4}(\sin(x))^2 + C', vars: { x: { domain: [-3, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    **(a)** Use the product rule, with $x$ as one factor and $\sin x\cos x$ as the other. The derivative of $\sin x\cos x$ is $\cos^2 x - \sin^2 x$, so
+    $$\frac{d}{dx}(x\sin x\cos x) = \sin x\cos x + x(\cos^2 x - \sin^2 x).$$
+
+    **(b)** Let $I = \displaystyle\int x\cos^2 x\,dx$, and let its partner be $J = \displaystyle\int x\sin^2 x\,dx$. Their sum and their difference are both easier. Leave the constant until the end.
+
+    **The sum.** Since $\cos^2 x + \sin^2 x = 1$,
+    $$I + J = \int x\,dx = \frac{x^2}{2}.$$
+
+    **The difference.** Part (a) contains $x\cos^2 x - x\sin^2 x$. Integrate both sides of it:
+    $$x\sin x\cos x = \int \sin x\cos x\,dx + (I - J).$$
+
+    The derivative of $\sin^2 x$ is $2\sin x\cos x$, so $\displaystyle\int \sin x\cos x\,dx = \frac{1}{2}\sin^2 x$. So
+    $$I - J = x\sin x\cos x - \frac{1}{2}\sin^2 x.$$
+
+    **Add them.** The partner $J$ cancels, and $2I$ is left:
+    $$I = \frac{1}{2}\left(\frac{x^2}{2} + x\sin x\cos x - \frac{1}{2}\sin^2 x\right) + c = \frac{x^2}{4} + \frac{1}{2}x\sin x\cos x - \frac{1}{4}\sin^2 x + c.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        F = x**2/4 + x*sin(x)*cos(x)/2 - sin(x)**2/4
+        assert simplify(diff(F, x) - x*cos(x)**2) == 0
+        return {"a": diff(x*sin(x)*cos(x), x), "b": F}
