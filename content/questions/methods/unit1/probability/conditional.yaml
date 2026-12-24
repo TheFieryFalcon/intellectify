@@ -2788,3 +2788,276 @@
         a = (1 + Rational(n - 1, 2*n - 1))/2
         assert a == best
         return {"a": a}
+
+# Rating: reads a table two ways and judges two forecasters by conditional probabilities; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.probability.conditional.the-forecast-that-never-changes
+  title: "The Forecast That Never Changes"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1420 }
+  words: { who: person }
+  variants:
+    - { n: 200, r: 20, a: 16, b: 24, c: 4, d: 156, s: 40, t: 172, g: 180, R: '0.86', p: '0.4', B: '0.1' }
+    - { n: 250, r: 25, a: 20, b: 30, c: 5, d: 195, s: 50, t: 215, g: 225, R: '0.86', p: '0.4', B: '0.1' }
+    - { n: 400, r: 40, a: 30, b: 50, c: 10, d: 310, s: 80, t: 340, g: 360, R: '0.85', p: '0.375', B: '0.1' }
+    - { n: 500, r: 50, a: 45, b: 55, c: 5, d: 395, s: 100, t: 440, g: 450, R: '0.88', p: '0.45', B: '0.1' }
+  stem: |
+    In a dry town, it rained on {{r}} of the last {{n}} days. Forecaster $A$ said "no rain" on every one of these days. The table shows the results for forecaster $B$.
+
+    | | Rain | No rain |
+    |---|---|---|
+    | $B$ said "rain" | {{a}} | {{b}} |
+    | $B$ said "no rain" | {{c}} | {{d}} |
+
+    One of the {{n}} days is chosen at random.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that forecaster $B$ was right on this day.
+      rating: 1300
+      answer: { type: numeric, key: '{{R}}', rounding: probability }
+    - id: b
+      prompt: |
+        On this day, $B$ said "rain". Find the probability that it rained.
+      rating: 1330
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "Forecaster $A$ was right more often than $B$, so $A$'s forecasts are more useful." Use conditional probabilities to explain why $B$'s forecasts are more useful.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: same, description: "Explains that A's forecast tells you nothing, because the probability of rain given A's forecast is the same as the probability of rain on any day", points: 1, dimension: reasoning }
+          - { id: changes, description: "Explains that B's forecast changes the probability of rain a lot, using at least one conditional probability from the table", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $B$ was right when it rained after "rain" and when it stayed dry after "no rain". That is ${{a}} + {{d}} = {{t}}$ days, so the probability is $\dfrac{ {{t}} }{ {{n}} } = {{R}}$.
+
+    **(b)** $B$ said "rain" on ${{a}} + {{b}} = {{s}}$ days, and it rained on {{a}} of them. So the probability is $\dfrac{ {{a}} }{ {{s}} } = {{p}}$.
+
+    **(c)** $A$ was right on {{g}} of the {{n}} days, but only because most days are dry. $A$ says the same thing every day, so
+    $$P(\text{rain} \mid A \text{ says no rain}) = P(\text{rain}) = \frac{ {{r}} }{ {{n}} } = {{B}}.$$
+    Hearing $A$'s forecast doesn't change the probability of rain at all.
+
+    $B$'s forecast does change it. The probability of rain goes up from ${{B}}$ to ${{p}}$ when $B$ says "rain", and down to $\dfrac{ {{c}} }{ {{c}} + {{d}} }$, which is less than $0.04$, when $B$ says "no rain". So $B$'s forecasts are useful, although $B$ is wrong more often.
+  verify: |
+    def answers(a, b, c, d, r, g, n, **rest):
+        assert a + b + c + d == n and a + c == r and n - r == g
+        assert g > a + d and Rational(c, c + d) < Rational(4, 100)
+        return {"a": Rational(a + d, n), "b": Rational(a, a + b)}
+
+# Rating: sees that unseen draws leave every place in the order alike, then conditions on a later place; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.conditional.put-away-without-looking
+  title: "Counters Put Away Without Looking"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { r: 6, b: 4, n: 10, u: 3, w: 'three', W: 'Three', p: '\frac{3}{5}', q: '\frac{5}{42}', m: 9, s: 5, e: '\frac{5}{9} \times \frac{4}{8} \times \frac{3}{7}' }
+    - { r: 5, b: 3, n: 8, u: 2, w: 'two', W: 'Two', p: '\frac{5}{8}', q: '\frac{2}{7}', m: 7, s: 4, e: '\frac{4}{7} \times \frac{3}{6}' }
+    - { r: 7, b: 5, n: 12, u: 3, w: 'three', W: 'Three', p: '\frac{7}{12}', q: '\frac{4}{33}', m: 11, s: 6, e: '\frac{6}{11} \times \frac{5}{10} \times \frac{4}{9}' }
+    - { r: 4, b: 6, n: 10, u: 2, w: 'two', W: 'Two', p: '\frac{2}{5}', q: '\frac{1}{12}', m: 9, s: 3, e: '\frac{3}{9} \times \frac{2}{8}' }
+  stem: |
+    A bag holds {{r}} red and {{b}} blue counters. {{W}} counters are drawn at random and put away in a drawer, without anyone looking at them. Then one more counter is drawn at random from the bag. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that this last counter is red.
+      rating: 1550
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: |
+        The last counter is red. Find the probability that all of the counters in the drawer are red.
+      rating: 1580
+      answer: { type: numeric, key: '{{q}}', form: [exact] }
+  solution: |
+    A tree with every color would work, but it has a lot of branches. There is a shorter way.
+
+    Imagine drawing all {{n}} counters one after another, and laying them in a row. Every order is equally likely, so no place in the row is special.
+
+    **(a)** Any one of the {{n}} counters is equally likely to be in the place of the last counter drawn, and {{r}} of them are red. So the probability is ${{p}}$. The counters in the drawer don't change this, because nobody has seen them.
+
+    **(b)** We know that a red counter is in that one place. The other {{m}} counters, of which {{s}} are red, are in a random order in the other places. So for the {{w}} places in the drawer, multiply along the branches:
+    $${{e}} = {{q}}.$$
+  verify: |
+    def answers(r, b, u, **rest):
+        # the full tree, one unseen counter at a time
+        states = {(r, b): Rational(1)}
+        for _ in range(u):
+            new = {}
+            for (x, y), p in states.items():
+                if x:
+                    new[(x - 1, y)] = new.get((x - 1, y), 0) + p*Rational(x, x + y)
+                if y:
+                    new[(x, y - 1)] = new.get((x, y - 1), 0) + p*Rational(y, x + y)
+            states = new
+        red = sum(p*Rational(x, x + y) for (x, y), p in states.items())
+        x, y = r - u, b
+        both = states[(x, y)]*Rational(x, x + y)
+        return {"a": red, "b": both/red}
+
+# Rating: two ways of learning about an ace, one weighted by how likely it was to be shown; nearest anchor: derangements of 5 (1600).
+- id: meth.probability.conditional.one-card-is-shown
+  title: "One Card Is Shown"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  words: { who: person }
+  variants:
+    - { a: 2, k: 2, n: 4, T: 6, B: 1, K: 1, M: 4, L: 5, p: '\frac{1}{5}', q: '\frac{1}{3}' }
+    - { a: 3, k: 3, n: 6, T: 15, B: 3, K: 3, M: 9, L: 12, p: '\frac{1}{4}', q: '\frac{2}{5}', h: '\frac{9}{2}', H: '\frac{15}{2}' }
+    - { a: 2, k: 3, n: 5, T: 10, B: 1, K: 3, M: 6, L: 7, p: '\frac{1}{7}', q: '\frac{1}{4}' }
+    - { a: 3, k: 2, n: 5, T: 10, B: 3, K: 1, M: 6, L: 9, p: '\frac{1}{3}', q: '\frac{1}{2}' }
+  stem: |
+    A small pack has only {{a}} aces and {{k}} kings. {{who}} is dealt 2 cards at random from the pack. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        You ask, "Do you have at least one ace?" The honest answer is yes. Find the probability that both cards are aces.
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: |
+        Instead, you ask nothing. {{who}} mixes up the two cards, turns one over at random, and it is an ace. Find the probability that both cards are aces.
+      rating: 1590
+      answer: { type: numeric, key: '{{q}}', form: [exact] }
+    - id: c
+      prompt: |
+        In both cases you know that {{who}} has an ace. Explain why the two probabilities are different.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: mixed, description: "Says that a hand with one ace shows an ace only half of the time when a random card is turned over", points: 1, dimension: reasoning }
+          - { id: compare, description: "Says that a hand with two aces always shows one, so seeing an ace makes two aces more likely than a yes does", points: 1, dimension: reasoning }
+  solution: |
+    There are {{T}} equally likely hands: {{B}} with two aces, {{K}} with two kings, and ${{a}} \times {{k}} = {{M}}$ with one of each.
+
+    **(a)** The answer yes leaves the hands with at least one ace, which is ${{B}} + {{M}} = {{L}}$ hands. Of these, {{B}} have two aces. So the probability is $\dfrac{ {{B}} }{ {{L}} } = {{p}}$.
+
+    **(b)** Let $S$ be "the card turned over is an ace".
+
+    - If both cards are aces, $S$ is certain.
+    - If there is one ace, $S$ has probability $\dfrac{1}{2}$.
+    - If both cards are kings, $S$ is impossible.
+
+    So
+    $$P(S) = \frac{ {{B}} }{ {{T}} } \times 1 + \frac{ {{M}} }{ {{T}} } \times \frac{1}{2}, \qquad P(\text{two aces} \mid S) = \frac{ {{B}} }{ {{B}} + \frac{1}{2} \times {{M}} } = {{q}}.$$
+    Another way: the card turned over is an ace, and the other card is equally likely to be any of the other cards in the pack. This gives the same answer.
+
+    **(c)** Every hand with at least one ace gives the answer yes, so in (a) all of these hands stay equally likely. In (b), a hand with one ace shows the king half of the time, but a hand with two aces always shows an ace. So half of the one-ace cases are ruled out and none of the two-ace cases are. This makes two aces more likely. How you found out matters, not only what you found out.
+  verify: |
+    def answers(a, k, **rest):
+        pack = ["A"]*a + ["K"]*k
+        n = a + k
+        deals = [(pack[i], pack[j]) for i in range(n) for j in range(n) if i != j]  # first card is the one shown
+        yes = [d for d in deals if "A" in d]
+        shown = [d for d in deals if d[0] == "A"]
+        two = lambda ds: Rational(sum(1 for d in ds if d == ("A", "A")), len(ds))
+        return {"a": two(yes), "b": two(shown)}
+
+# Rating: cancels three overlaps in two products; nearest anchor: derangements of 5 (1600).
+- id: meth.probability.conditional.around-three-events
+  title: "Around Three Events, Both Ways"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1590
+  responseSkills: { calculation: 1480, reasoning: 1580, proof: 1580 }
+  variants:
+    - { u: '0.5', v: '0.4', w: '0.3', x: '0.6', y: '0.2', L: '0.06', M: '0.12', z: '0.5' }
+    - { u: '0.2', v: '0.5', w: '0.6', x: '0.4', y: '0.25', L: '0.06', M: '0.1', z: '0.6' }
+    - { u: '0.3', v: '0.4', w: '0.5', x: '0.6', y: '0.2', L: '0.06', M: '0.12', z: '0.5' }
+    - { u: '0.4', v: '0.3', w: '0.7', x: '0.8', y: '0.35', L: '0.084', M: '0.28', z: '0.3' }
+  stem: |
+    $A$, $B$ and $C$ are events, and none of them has probability 0.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$P(A \mid B) \times P(B \mid C) \times P(C \mid A) = P(B \mid A) \times P(C \mid B) \times P(A \mid C).$$
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: fractions, description: "Writes the conditional probabilities on at least one side as fractions, using the definition", points: 1, dimension: reasoning }
+          - { id: product, description: "Multiplies them to get the product of the three overlaps over P(A)P(B)P(C)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the other side gives the same product, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that
+        $$\begin{aligned} P(A \mid B) &= {{u}}, & P(B \mid C) &= {{v}}, & P(C \mid A) &= {{w}}, \\ P(B \mid A) &= {{x}}, & P(C \mid B) &= {{y}}. \end{aligned}$$
+        Find $P(A \mid C)$.
+      rating: 1420
+      answer: { type: numeric, key: '{{z}}', rounding: probability }
+  solution: |
+    **(a)** By the definition of conditional probability, the left side is
+    $$\frac{P(A \cap B)}{P(B)} \times \frac{P(B \cap C)}{P(C)} \times \frac{P(C \cap A)}{P(A)} = \frac{P(A \cap B)\,P(B \cap C)\,P(C \cap A)}{P(A)\,P(B)\,P(C)}.$$
+    The right side is
+    $$\frac{P(A \cap B)}{P(A)} \times \frac{P(B \cap C)}{P(B)} \times \frac{P(C \cap A)}{P(C)} = \frac{P(A \cap B)\,P(B \cap C)\,P(C \cap A)}{P(A)\,P(B)\,P(C)}.$$
+    These are the same, because $A \cap B$ and $B \cap A$ are the same event, and so on. So the two sides are equal.
+
+    **(b)** Put the numbers into part (a):
+    $${{u}} \times {{v}} \times {{w}} = {{x}} \times {{y}} \times P(A \mid C), \qquad \text{so} \qquad P(A \mid C) = \frac{ {{L}} }{ {{M}} } = {{z}}.$$
+  verify: |
+    def answers(u, v, w, x, y, **rest):
+        u, v, w, x, y = [Rational(t) for t in (u, v, w, x, y)]
+        a = symbols("a", positive=True)     # P(A); every other probability follows from it
+        ab = x*a
+        b = ab/u
+        bc = y*b
+        c = bc/v
+        ca = w*a
+        return {"b": simplify(ca/c)}
+
+# Rating: one idea, bounding the part of an overlap that can be lost; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.conditional.most-of-most
+  title: "Most of Most Can Be None"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  words: { who: person }
+  stem: |
+    In a certain city, 90% of the chess players play a musical instrument, and 90% of the math teachers play chess. {{who}} says, "So most of the math teachers play an instrument."
+
+    One person in the city is chosen at random. Let $A$ be "plays an instrument", $B$ be "plays chess" and $C$ be "is a math teacher". So $P(A \mid B) = 0.9$ and $P(B \mid C) = 0.9$.
+  parts:
+    - id: a
+      prompt: |
+        Show that {{who}} can be wrong. Choose numbers of people for which both percentages are right, but *no* math teacher plays an instrument.
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: numbers, description: "Gives numbers for which 90% of the teachers play chess and 90% of the chess players play an instrument", points: 1, dimension: reasoning }
+          - { id: none, description: "Shows that the teachers who play chess can all be among the chess players with no instrument, so that no teacher plays one", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that
+        $$P(A \mid C) \ge 0.9 - 0.1 \times \frac{P(B)}{P(C)}.$$
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: lost, description: "Finds the probability of the chess players with no instrument, 0.1 P(B)", points: 1, dimension: reasoning }
+          - { id: chess, description: "Finds the probability of the teachers who play chess, 0.9 P(C)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Shows that P(A ∩ C) is at least 0.9 P(C) − 0.1 P(B)", points: 1, dimension: proof }
+          - { id: conclude, description: "Divides by P(C) to reach the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose that there are 10 math teachers, and 9 of them play chess. Suppose that there are 90 chess players, and 81 of them play an instrument. Both percentages are right.
+
+    The other 9 chess players have no instrument, and they could be exactly the 9 teachers who play chess. If the tenth teacher has no instrument either, then no math teacher plays one.
+
+    **(b)** Look at the people who are math teachers *and* chess players. Their probability is $P(B \cap C) = 0.9\,P(C)$.
+
+    Some of them may not play an instrument. These people are chess players with no instrument, and the probability of all such people is
+    $$P(\overline{A} \cap B) = P(\overline{A} \mid B) \times P(B) = 0.1\,P(B).$$
+    So at most $0.1\,P(B)$ can be lost from $P(B \cap C)$. The rest are teachers who play an instrument:
+    $$P(A \cap C) \ge P(A \cap B \cap C) \ge 0.9\,P(C) - 0.1\,P(B).$$
+    Divide both sides by $P(C)$, which is positive:
+    $$P(A \mid C) = \frac{P(A \cap C)}{P(C)} \ge 0.9 - 0.1 \times \frac{P(B)}{P(C)}.$$
+
+    (So {{who}} is safe only if there aren't many more chess players than math teachers. In (a), $P(B)$ is 9 times $P(C)$, and the right side is exactly 0.)

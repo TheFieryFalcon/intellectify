@@ -2760,3 +2760,239 @@
             s, d = s + d, diff(d, x)
         assert expand(s - diff(s, x) - p) == 0
         return {"a": expand(s)}
+
+# Rating: three conditions on a derivative, compared with its factors; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.quartic-from-three-stationary-points
+  title: "A Quartic From Its Three Stationary Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1430 }
+  variants:
+    - { p: '-1', q: '1', r: '3', F: '(x + 1)(x - 1)(x - 3)', E: '4x^3 - 12x^2 - 4x + 12', a: '-4', b: '-2', c: '12', A: '-12', B: '-4', C: '12' }
+    - { p: '-2', q: '1', r: '4', F: '(x + 2)(x - 1)(x - 4)', E: '4x^3 - 12x^2 - 24x + 32', a: '-4', b: '-12', c: '32', A: '-12', B: '-24', C: '32' }
+    - { p: '-3', q: '-1', r: '1', F: '(x + 3)(x + 1)(x - 1)', E: '4x^3 + 12x^2 - 4x - 12', a: '4', b: '-2', c: '-12', A: '12', B: '-4', C: '-12' }
+    - { p: '1', q: '2', r: '3', F: '(x - 1)(x - 2)(x - 3)', E: '4x^3 - 24x^2 + 44x - 24', a: '-8', b: '22', c: '-24', A: '-24', B: '44', C: '-24' }
+  stem: |
+    The curve $y = x^4 + ax^3 + bx^2 + cx$ has stationary points at $x = {{p}}$, $x = {{q}}$ and $x = {{r}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$, $b$ and $c$, in that order.
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+  solution: |
+    The derivative is $\dfrac{dy}{dx} = 4x^3 + 3ax^2 + 2bx + c$. It is a cubic with leading coefficient 4, and it is 0 at the three given values of $x$. So it must be
+    $$\frac{dy}{dx} = 4{{F}} = {{E}}.$$
+    Compare the coefficients:
+    $$3a = {{A}}, \qquad 2b = {{B}}, \qquad c = {{C}}.$$
+    So $a = {{a}}$, $b = {{b}}$ and $c = {{c}}$.
+
+    (Putting each $x$-value into $\dfrac{dy}{dx} = 0$ gives three simultaneous equations with the same solution.)
+  verify: |
+    def answers(p, q, r, **rest):
+        x, a, b, c = symbols("x a b c")
+        d = diff(x**4 + a*x**3 + b*x**2 + c*x, x)
+        s = solve([d.subs(x, int(t)) for t in (p, q, r)], [a, b, c], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][a], s[0][b], s[0][c]]}
+
+# Rating: finds a greatest value at a corner, where there is no stationary point, and justifies it; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.curve-sketching.lower-of-two-graphs
+  title: "Following the Lower of Two Graphs"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  variants:
+    - { u: 'x^2', k: 6, e: 'x^2 + x - 6', f: '(x - 2)(x + 3)', s: 2, M: 4, A: 1 }
+    - { u: 'x^2', k: 12, e: 'x^2 + x - 12', f: '(x - 3)(x + 4)', s: 3, M: 9, A: 1 }
+    - { u: '2x^2', k: 10, e: '2x^2 + x - 10', f: '(x - 2)(2x + 5)', s: 2, M: 8, A: 2 }
+    - { u: 'x^2', k: 20, e: 'x^2 + x - 20', f: '(x - 4)(x + 5)', s: 4, M: 16, A: 1 }
+  stem: |
+    For each $x \ge 0$, $h(x)$ is the smaller of the two numbers ${{u}}$ and ${{k}} - x$. (If they are equal, $h(x)$ is that number.)
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $x$ at which $h(x)$ is greatest. $x =$
+      rating: 1490
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Find the global maximum of $h$.
+      rating: 1470
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: |
+        Prove that this is the global maximum.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: left, description: "Shows that h(x) is smaller for every x to the left, because the curve it follows is increasing", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that h(x) is smaller for every x to the right, because the line is decreasing", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** and **(b)** The graphs of $y = {{u}}$ and $y = {{k}} - x$ meet where
+    $${{u}} = {{k}} - x, \qquad {{e}} = 0, \qquad {{f}} = 0.$$
+    For $x \ge 0$ the only solution is $x = {{s}}$, and the height there is ${{k}} - {{s}} = {{M}}$.
+
+    Before this point the curve $y = {{u}}$ is lower, and after it the line is lower. So the graph of $h$ goes up along the curve to $({{s}}, {{M}})$ and then down along the line. Its highest point is at $x = {{s}}$, and the global maximum is {{M}}.
+
+    **(c)** If $0 \le x < {{s}}$, then $h(x) = {{u}}$. This increases with $x$ (its derivative is positive for $x > 0$), so $h(x) < {{M}}$. If $x > {{s}}$, then $h(x) = {{k}} - x$. This decreases as $x$ increases, so $h(x) < {{k}} - {{s}} = {{M}}$ again. So $h(x)$ is never greater than {{M}}.
+
+    (There is no stationary point here. The graph has a corner, so checking only where a derivative is 0 would miss it.)
+  verify: |
+    def answers(A, k, **rest):
+        h = lambda t: min(A*t**2, k - t)
+        grid = [Rational(j, 100) for j in range(0, 100*k + 1)]
+        top = max(h(t) for t in grid)
+        at = [t for t in grid if h(t) == top]
+        assert len(at) == 1
+        x = symbols("x", positive=True)
+        assert solve(A*x**2 - k + x, x) == at
+        return {"a": at[0], "b": top}
+
+# Rating: counts crossings of a turning line by moving to a cubic with a constant in it; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.differentiation.curve-sketching.line-turning-about-a-point
+  title: "A Line That Turns About a Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1620
+  responseSkills: { calculation: 1580, reasoning: 1610 }
+  variants:
+    - { c: 2, m: 3, u: '-1', h: 1, H: 1 }
+    - { c: 16, m: 12, u: '-2', h: 8, H: 2 }
+    - { c: 54, m: 27, u: '-3', h: 27, H: 3 }
+    - { c: 128, m: 48, u: '-4', h: 64, H: 4 }
+  stem: |
+    The line $y = mx + {{c}}$ goes through $(0, {{c}})$. As the gradient $m$ changes, the line turns about this point, and the number of points where it meets the curve $y = x^3$ changes.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $m$ does the line meet the curve at exactly two points? $m =$
+      rating: 1610
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        For which values of $m$ does the line meet the curve at exactly three points?
+      rating: 1620
+      answer: { type: interval, variable: m, key: '({{m}}, \infty)' }
+    - id: c
+      prompt: |
+        For the value of $m$ in part (a), at which value of $x$ is the line a tangent to the curve? $x =$
+      rating: 1580
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    The line and the curve meet where $f(x) = x^3 - mx - {{c}}$ is 0. So count the zeros of $f$. Its derivative is $f'(x) = 3x^2 - m$.
+
+    If $m \le 0$, $f'(x)$ is never negative, so $f$ always increases and has only one zero.
+
+    If $m > 0$, let $m = 3s^2$ with $s > 0$. Then $f'(x) = 3(x^2 - s^2)$, so $f$ has a local maximum at $x = -s$ and a local minimum at $x = s$. Their heights are
+    $$f(-s) = -s^3 + 3s^3 - {{c}} = 2s^3 - {{c}}, \qquad f(s) = s^3 - 3s^3 - {{c}} = -2s^3 - {{c}}.$$
+    The local minimum is always below the axis. So the number of zeros depends on the local maximum.
+
+    **(a)** There are exactly two zeros when the local maximum is on the axis: $2s^3 = {{c}}$, so $s^3 = {{h}}$ and $s = {{H}}$. Then $m = 3 \times {{H}}^2 = {{m}}$.
+
+    **(b)** There are three zeros when the local maximum is above the axis: $s > {{H}}$, so $m > {{m}}$.
+
+    **(c)** When $m = {{m}}$, $f$ touches the axis at its local maximum, $x = -s = {{u}}$. There the line and the curve meet and have the same gradient, so the line is a tangent.
+  verify: |
+    def answers(c, **rest):
+        x, m = symbols("x m", real=True)
+        roots = [t for t in solve(discriminant(x**3 - m*x - c, x), m) if t.is_real]
+        assert len(roots) == 1
+        M = roots[0]
+        count = lambda g: len(set(real_roots(Poly(x**3 - g*x - c, x))))
+        assert count(M) == 2 and count(M + 1) == 3 and count(M - 1) == 1 and count(-5) == 1
+        touch = [t for t in solve(x**3 - M*x - c, x) if 3*t**2 == M]
+        assert len(touch) == 1
+        return {"a": M, "b": Interval.open(M, oo), "c": touch[0]}
+
+# Rating: finds a lowest point between two peaks and shows that it isn't at an end; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.differentiation.curve-sketching.a-valley-between-two-hilltops
+  title: "A Valley Between Two Hilltops"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640 }
+  stem: |
+    A polynomial $f$ has a local maximum at $x = p$ and another at $x = q$, where $p < q$. This means that $f(x) < f(p)$ for every $x$ close enough to $p$, except $p$ itself, and the same is true at $q$.
+
+    You may use this fact: on the interval $p \le x \le q$, $f$ has a least value.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f$ has a stationary point between $p$ and $q$ where the graph is lower than at $p$ and at $q$.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: least, description: "Looks at the least value of f on the interval from p to q", points: 1, dimension: proof }
+          - { id: ends, description: "Shows that it isn't at p or q, because points of the interval close to each end are lower", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Explains that a least value inside the interval is at a stationary point", points: 1, dimension: reasoning }
+          - { id: lower, description: "Concludes that this point is between p and q, and is lower than both", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Another polynomial has exactly 5 local maximums. What is the least possible number of stationary points of its graph? Explain.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: count, description: "Uses part (a) in each of the 4 gaps between neighboring local maximums", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds these to the 5 local maximums to get 9", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $m$ be a value of $x$ at which $f$ takes its least value on the interval $p \le x \le q$.
+
+    First, $m$ isn't $p$. Just to the right of $p$ there are points of the interval where $f(x) < f(p)$, because $f$ has a local maximum at $p$. So $f(p)$ isn't the least value. In the same way, just to the left of $q$ there are points with $f(x) < f(q)$, so $m$ isn't $q$.
+
+    So $p < m < q$, and there are points of the interval on both sides of $m$. If the gradient at $m$ were positive, the graph would be lower just to the left of $m$. If it were negative, the graph would be lower just to the right. Neither is possible, because $f(m)$ is the least value. So $f'(m) = 0$, and $m$ is a stationary point.
+
+    Since $f(p)$ and $f(q)$ aren't the least value, $f(m) < f(p)$ and $f(m) < f(q)$.
+
+    **(b)** The local maximums are themselves 5 stationary points. Between each two neighbors there is at least one more, by part (a), and there are 4 gaps. So there are at least $5 + 4 = 9$.
+
+    (A polynomial of degree 10 with a negative leading coefficient can have exactly 9.)
+
+# Rating: one idea, comparing the two heights by factorizing their difference, with the setup given; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.the-farther-valley-is-deeper
+  title: "The Farther Valley Is Deeper"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A curve $y = f(x)$ passes through the origin, and
+    $$f'(x) = 12x(x + p)(x - q),$$
+    where $p$ and $q$ are positive numbers with $p < q$. The graph has a local maximum at the origin, and a local minimum on each side of it.
+  parts:
+    - id: a
+      prompt: |
+        Show that $f(x) = 3x^4 + 4(p - q)x^3 - 6pqx^2$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: match, description: "Expands f'(x) and shows that it is the derivative of the given polynomial", points: 1, dimension: reasoning }
+          - { id: origin, description: "Uses the fact that the curve passes through the origin, so no constant is added", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the local minimum that is farther from the $y$-axis is the lower of the two.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: heights, description: "Finds the heights of the two local minimums, −q³(q + 2p) and −p³(p + 2q), or equal expressions", points: 1, dimension: reasoning }
+          - { id: difference, description: "Compares them (e.g. by writing their difference)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows which one is lower by using 0 < p < q in every term or factor", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the one at x = q, which is farther from the y-axis, is lower", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the derivative:
+    $$f'(x) = 12x\left(x^2 + (p - q)x - pq\right) = 12x^3 + 12(p - q)x^2 - 12pqx.$$
+    The derivative of $3x^4 + 4(p - q)x^3 - 6pqx^2$ is exactly this. So $f(x)$ is this polynomial plus a constant. Both are 0 at $x = 0$, so the constant is 0.
+
+    **(b)** The local minimums are at $x = -p$ and $x = q$. Since $p < q$, the one at $x = q$ is farther from the $y$-axis. Its height is
+    $$f(q) = 3q^4 + 4(p - q)q^3 - 6pq^3 = -q^4 - 2pq^3 = -q^3(q + 2p).$$
+    The height of the other one is
+    $$f(-p) = 3p^4 - 4(p - q)p^3 - 6p^3q = -p^4 - 2p^3q = -p^3(p + 2q).$$
+    Take away one from the other:
+    $$\begin{aligned} f(-p) - f(q) &= q^4 + 2pq^3 - p^4 - 2p^3q \\ &= (q^4 - p^4) + 2pq(q^2 - p^2). \end{aligned}$$
+    Since $0 < p < q$, we have $q^4 > p^4$ and $q^2 > p^2$. So both parts are positive, and $f(-p) > f(q)$. The local minimum at $x = q$ is lower, and it is the farther one.

@@ -2466,3 +2466,255 @@
     Both brackets are negative in $f(a)$, and both are positive in $f(c)$. So $f(a) > 0$ and $f(c) > 0$, but $f(b) < 0$.
 
     The graph goes from above the axis at $x = a$ to below it at $x = b$, so it crosses the axis between $a$ and $b$. Then it goes from below at $x = b$ to above at $x = c$, so it crosses between $b$ and $c$. A quadratic equation has at most two solutions, so these are both of them.
+
+# Rating: builds a new equation by replacing x, without solving; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.quadratic-equations.solutions-moved-along
+  title: "Moving the Solutions Without Finding Them"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { b: 5, c: 3, k: 2, m: 'two times', M: 2, B: '-9', C: '17', D: '-10', E: '12', M2: 4, r: 'x^2 - 9x + 17', s: 'x^2 - 10x + 12' }
+    - { b: 7, c: 4, k: 1, m: 'three times', M: 3, B: '-9', C: '12', D: '-21', E: '36', M2: 9, r: 'x^2 - 9x + 12', s: 'x^2 - 21x + 36' }
+    - { b: 3, c: 1, k: 4, m: 'two times', M: 2, B: '-11', C: '29', D: '-6', E: '4', M2: 4, r: 'x^2 - 11x + 29', s: 'x^2 - 6x + 4' }
+    - { b: 9, c: 5, k: 3, m: 'two times', M: 2, B: '-15', C: '41', D: '-18', E: '20', M2: 4, r: 'x^2 - 15x + 41', s: 'x^2 - 18x + 20' }
+  stem: |
+    The solutions of $x^2 - {{b}}x + {{c}} = 0$ are $p$ and $q$. They aren't whole numbers, and you don't need to find them.
+
+    Each new equation below has the form $x^2 + Bx + C = 0$.
+  parts:
+    - id: a
+      prompt: |
+        The solutions of a new equation are $p + {{k}}$ and $q + {{k}}$. Find $B$ and $C$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{B}}', '{{C}}'] }
+    - id: b
+      prompt: |
+        The solutions of another new equation are {{m}} as large as $p$ and $q$. Find $B$ and $C$, in that order.
+      rating: 1450
+      answer: { type: list, key: ['{{D}}', '{{E}}'] }
+  solution: |
+    **(a)** If $x$ is a solution of the new equation, then $x - {{k}}$ is $p$ or $q$. So $x - {{k}}$ is a solution of the old equation:
+    $$(x - {{k}})^2 - {{b}}(x - {{k}}) + {{c}} = 0.$$
+    Expand and collect: ${{r}} = 0$. So $B = {{B}}$ and $C = {{C}}$.
+
+    **(b)** If $x$ is a solution now, then $\dfrac{x}{ {{M}} }$ is $p$ or $q$. So
+    $$\left(\frac{x}{ {{M}} }\right)^2 - {{b}} \times \frac{x}{ {{M}} } + {{c}} = 0.$$
+    Multiply by ${{M}}^2 = {{M2}}$: ${{s}} = 0$. So $B = {{D}}$ and $C = {{E}}$.
+  verify: |
+    def answers(b, c, k, M, **rest):
+        x = symbols("x")
+        p, q = solve(x**2 - b*x + c, x)
+        assert not p.is_rational
+        one = Poly(expand((x - p - k)*(x - q - k)), x).all_coeffs()
+        two = Poly(expand((x - M*p)*(x - M*q)), x).all_coeffs()
+        return {"a": [simplify(t) for t in one[1:]], "b": [simplify(t) for t in two[1:]]}
+
+# Rating: sees a factor that works for every value of the constant; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.functions.quadratic-equations.solution-that-never-moves
+  title: "A Solution That Never Moves"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1540
+  responseSkills: { calculation: 1500, reasoning: 1530 }
+  variants:
+    - { a: 3, m: 2, n: 6, k: '\frac{2}{3}' }
+    - { a: 4, m: 3, n: 12, k: '\frac{3}{4}' }
+    - { a: 2, m: 5, n: 10, k: '\frac{5}{2}' }
+    - { a: 5, m: 2, n: 10, k: '\frac{2}{5}' }
+  stem: |
+    For every number $k$ except 0, there is an equation
+    $$kx^2 - ({{a}}k + {{m}})x + {{n}} = 0.$$
+    One number is a solution of *all* of these equations.
+  parts:
+    - id: a
+      prompt: |
+        Find this number.
+      rating: 1530
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the other solution in terms of $k$.
+      rating: 1520
+      answer: { type: expression, key: '\frac{ {{m}} }{k}', vars: { k: { domain: [1, 9] } } }
+    - id: c
+      prompt: |
+        For which value of $k$ does the equation have only one solution? $k =$
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put the terms with $k$ together:
+    $$k\left(x^2 - {{a}}x\right) - {{m}}x + {{n}} = kx(x - {{a}}) - {{m}}(x - {{a}}).$$
+    Both parts have the factor $x - {{a}}$, so the equation is
+    $$(x - {{a}})(kx - {{m}}) = 0.$$
+    Whatever $k$ is, $x = {{a}}$ is a solution.
+
+    **(b)** The other factor is 0 when $kx = {{m}}$, so $x = \dfrac{ {{m}} }{k}$.
+
+    **(c)** There is only one solution when the two are the same number: $\dfrac{ {{m}} }{k} = {{a}}$, so $k = {{k}}$.
+  verify: |
+    def answers(a, m, n, **rest):
+        x, k = symbols("x k", nonzero=True)
+        e = k*x**2 - (a*k + m)*x + n
+        fixed = [t for t in range(-40, 41) if expand(e.subs(x, t)) == 0]
+        assert len(fixed) == 1
+        other = simplify(Rational(n)/(k*fixed[0]))     # product of the solutions is n/k
+        assert simplify(e.subs(x, other)) == 0
+        one = solve(discriminant(e, x), k)
+        assert len(one) == 1
+        return {"a": fixed[0], "b": other, "c": one[0]}
+
+# Rating: links a property of whole numbers to a perfect square, in both directions; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.a-test-for-triangular-totals
+  title: "A Test for Totals of 1 + 2 + 3 + ⋯"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  variants:
+    - { T: 2016, E: 16129, s: 127, n: 63 }
+    - { T: 5050, E: 40401, s: 201, n: 100 }
+    - { T: 7140, E: 57121, s: 239, n: 119 }
+    - { T: 1540, E: 12321, s: 111, n: 55 }
+  stem: |
+    Counters are put in a triangle, with 1 in the first row, 2 in the second, 3 in the third, and so on. With $n$ rows, the total number of counters is $\dfrac{n(n + 1)}{2}$.
+
+    Let $T$ be a positive whole number.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $T$ counters can make a triangle like this with no counters left over exactly when $8T + 1$ is the square of a whole number.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: equation, description: "Links T and n by an equation (e.g. n² + n = 2T) and completes the square, or uses the quadratic formula", points: 1, dimension: reasoning }
+          - { id: forward, description: "Shows that if T makes a triangle, then 8T + 1 = (2n + 1)²", points: 1, dimension: proof }
+          - { id: odd, description: "For the other direction, explains why the whole number whose square is 8T + 1 must be odd", points: 1, dimension: reasoning }
+          - { id: back, description: "Finds a whole number n of rows from it, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        How many rows are there in a triangle of {{T}} counters?
+      rating: 1420
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** If $T$ counters make a triangle with $n$ rows, then $n^2 + n = 2T$. Multiply by 4 and add 1, to complete the square:
+    $$4n^2 + 4n + 1 = 8T + 1, \qquad \text{so} \qquad (2n + 1)^2 = 8T + 1.$$
+    So $8T + 1$ is the square of the whole number $2n + 1$.
+
+    Now go the other way. Suppose that $8T + 1 = s^2$, where $s$ is a positive whole number. $8T + 1$ is odd, and the square of an even number is even, so $s$ is odd. It is greater than 1, because $T$ is positive. So $s = 2n + 1$ for some positive whole number $n$. Then
+    $$8T + 1 = (2n + 1)^2 = 4n^2 + 4n + 1, \qquad \text{so} \qquad T = \frac{n^2 + n}{2} = \frac{n(n + 1)}{2}.$$
+    So $T$ counters make a triangle with exactly $n$ rows.
+
+    **(b)** $8 \times {{T}} + 1 = {{E}} = {{s}}^2$. So $2n + 1 = {{s}}$ and $n = {{n}}$.
+  verify: |
+    def answers(T, **rest):
+        total, n = 0, 0
+        while total < T:
+            n += 1
+            total += n
+        assert total == T
+        return {"b": n}
+
+# Rating: uses integer solutions to make both discriminants perfect squares, then adds them; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.works-with-either-sign
+  title: "An Equation That Works With Either Sign"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1590
+  responseSkills: { calculation: 1500, reasoning: 1580, proof: 1580 }
+  variants:
+    - { b: 13, c: 30, p: 3, q: 10, r: 15, s: 2 }
+    - { b: 10, c: 24, p: 4, q: 6, r: 12, s: 2 }
+    - { b: 15, c: 54, p: 6, q: 9, r: 18, s: 3 }
+    - { b: 17, c: 60, p: 5, q: 12, r: 20, s: 3 }
+  stem: |
+    A teacher writes an equation on the board, and a student copies its last sign wrongly. By luck, both equations have integer solutions. For example, this happens with $x^2 + 5x + 6 = 0$ and $x^2 + 5x - 6 = 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find the positive integer $c$ for which $x^2 + {{b}}x + c = 0$ and $x^2 + {{b}}x - c = 0$ both have integer solutions. $c =$
+      rating: 1510
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Let $b$ and $c$ be positive integers for which $x^2 + bx + c = 0$ and $x^2 + bx - c = 0$ both have integer solutions. Prove that $2b^2$ is the sum of the squares of two integers.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: square, description: "Shows that a discriminant is the square of an integer when the solutions are integers (e.g. it is the square of their difference)", points: 1, dimension: reasoning }
+          - { id: both, description: "Writes both discriminants, b² − 4c and b² + 4c, as squares of integers", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds them to get 2b²", points: 1, dimension: proof }
+  solution: |
+    **(a)** The first equation needs two positive integers that add to {{b}} and multiply to $c$. The second needs two positive integers that *differ* by {{b}} and multiply to $c$.
+
+    List the products of pairs that add to {{b}}, and look for one that is also a product of two numbers that differ by {{b}}. It is
+    $${{p}} \times {{q}} = {{c}} = {{r}} \times {{s}}, \qquad \text{where} \qquad {{p}} + {{q}} = {{b}} \quad \text{and} \quad {{r}} - {{s}} = {{b}}.$$
+    So $c = {{c}}$: the left sides are $(x + {{p}})(x + {{q}})$ and $(x + {{r}})(x - {{s}})$.
+
+    **(b)** If an equation $x^2 + bx + d = 0$ has solutions $u$ and $v$, then the left side is $(x - u)(x - v)$. So $u + v = -b$ and $uv = d$, and its discriminant is
+    $$b^2 - 4d = (u + v)^2 - 4uv = (u - v)^2.$$
+    So if $u$ and $v$ are integers, the discriminant is the square of an integer.
+
+    This is true for both equations, so there are integers $m$ and $n$ with
+    $$b^2 - 4c = m^2 \qquad \text{and} \qquad b^2 + 4c = n^2.$$
+    Add these: $2b^2 = m^2 + n^2$. So $2b^2$ is the sum of the squares of two integers.
+  verify: |
+    def answers(b, **rest):
+        square = lambda t: t >= 0 and integer_nthroot(t, 2)[1]
+        good = []
+        for c in range(1, b*b + 1):
+            if square(b*b - 4*c) and square(b*b + 4*c):
+                x = symbols("x")
+                if all(s.is_integer for e in (x**2 + b*x + c, x**2 + b*x - c) for s in solve(e, x)):
+                    good.append(c)
+        assert len(good) == 1
+        return {"a": good[0]}
+
+# Rating: one idea, feeding one discriminant condition into the other; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.two-coefficients-that-swap
+  title: "Two Coefficients That Swap Places"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $p$ and $q$ are positive numbers for which both of these equations have at least one real solution:
+    $$x^2 + px + q = 0 \qquad \text{and} \qquad x^2 + qx + p = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $p \ge 4$ and $q \ge 4$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: conditions, description: "Uses the discriminants to get p² ≥ 4q and q² ≥ 4p", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the two conditions to get an inequality with only one letter (e.g. p⁴ ≥ 64p)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Uses the fact that p is positive to deduce that p ≥ 4", points: 1, dimension: proof }
+          - { id: other, description: "Explains why q ≥ 4 as well", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $p = 4$. Prove that $q = 4$ too, and solve the equation.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: squeeze, description: "Shows that q is at most 4, so that with part (a) it is exactly 4", points: 1, dimension: proof }
+          - { id: solution, description: "Solves x² + 4x + 4 = 0 to get x = −2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Both discriminants must be at least 0:
+    $$p^2 - 4q \ge 0 \qquad \text{and} \qquad q^2 - 4p \ge 0.$$
+    So $p^2 \ge 4q$ and $q^2 \ge 4p$.
+
+    Both sides of $p^2 \ge 4q$ are positive, so we can square them: $p^4 \ge 16q^2$. Now use the second condition, $q^2 \ge 4p$:
+    $$p^4 \ge 16q^2 \ge 64p.$$
+    Divide by $p$, which is positive: $p^3 \ge 64$. So $p \ge 4$.
+
+    The two conditions stay the same if $p$ and $q$ swap places, so the same steps show that $q \ge 4$.
+
+    **(b)** If $p = 4$, the first condition gives $16 \ge 4q$, so $q \le 4$. But $q \ge 4$ by part (a). So $q = 4$. Both equations are then
+    $$x^2 + 4x + 4 = 0, \qquad \text{which is} \qquad (x + 2)^2 = 0,$$
+    and the only solution is $x = -2$.

@@ -1637,3 +1637,273 @@
         P = x**n*(S - x)
         c = [r for r in solve(diff(P, x), x) if 0 <= r <= S]
         return {"b": max(c, key=lambda r: P.subs(x, r))}
+
+# Rating: builds a cubic from independent events, then a routine optimum; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.optimization.only-one-sensor-at-a-time
+  title: "Three Sensors Sharing One Channel"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1460, reading: 1450 }
+  stem: |
+    Three sensors send their readings over the same radio channel. In each second, each sensor decides at random whether to send. It sends with probability $p$, whatever the other sensors do. If two or more send in the same second, the messages are lost. So a reading gets through only when *exactly one* sensor sends.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a reading gets through in a given second, in terms of $p$.
+      rating: 1420
+      answer: { type: expression, key: '3p(1 - p)^2', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $p$ for which this probability is greatest. $p =$
+      rating: 1480
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the exact greatest probability.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{4}{9}', form: [exact] }
+  solution: |
+    **(a)** Any one of the three sensors can be the one that sends. It sends with probability $p$, and the other two don't with probability $(1 - p)^2$. So the probability is
+    $$Q = 3p(1 - p)^2.$$
+
+    **(b)** Here $0 \le p \le 1$. Expand and differentiate:
+    $$Q = 3p - 6p^2 + 3p^3, \qquad \frac{dQ}{dp} = 3 - 12p + 9p^2 = 3(1 - 3p)(1 - p).$$
+    This is 0 at $p = \dfrac{1}{3}$ and at $p = 1$. At both ends of the interval, $p = 0$ and $p = 1$, $Q = 0$. Between them $Q$ is positive, so the greatest value is at $p = \dfrac{1}{3}$.
+
+    **(c)** $Q = 3 \times \dfrac{1}{3} \times \left(\dfrac{2}{3}\right)^2 = \dfrac{4}{9}$.
+
+    (If the sensors send more often than this, too many messages are lost. If they send less often, the channel is often silent.)
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        Q = 0
+        for x in (0, 1):
+            for y in (0, 1):
+                for z in (0, 1):
+                    if x + y + z == 1:
+                        w = 1
+                        for t in (x, y, z):
+                            w *= p if t else 1 - p
+                        Q += w
+        best = maximum(Q, p, Interval(0, 1))
+        at = [s for s in solve(diff(Q, p), p) if Q.subs(p, s) == best]
+        assert len(at) == 1
+        return {"a": Q, "b": at[0], "c": best}
+
+# Rating: a constraint from Pythagoras, then a cubic with a surd optimum; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.optimization.cylinder-in-a-sphere
+  title: "The Largest Cylinder Inside a Sphere"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1530
+  responseSkills: { calculation: 1500, reasoning: 1500 }
+  variants:
+    - { R: 3, R2: 9, h: '2\sqrt{3}', q: '12', s: '6', V: '12\sqrt{3}\pi' }
+    - { R: 6, R2: 36, h: '4\sqrt{3}', q: '48', s: '24', V: '96\sqrt{3}\pi' }
+    - { R: 9, R2: 81, h: '6\sqrt{3}', q: '108', s: '54', V: '324\sqrt{3}\pi' }
+    - { R: 12, R2: 144, h: '8\sqrt{3}', q: '192', s: '96', V: '768\sqrt{3}\pi' }
+  stem: |
+    A solid cylinder is cut from a wooden ball with a radius of {{R}} cm. The whole edge of the cylinder's top and the whole edge of its base are on the surface of the ball. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        The cylinder is $h$ cm high. Find its volume in cm³, in terms of $h$.
+      rating: 1490
+      answer: { type: expression, key: '\pi h\left({{R2}} - \frac{h^2}{4}\right)', vars: { h: { domain: [0, 6] } } }
+    - id: b
+      prompt: |
+        Find the height that gives the greatest volume, in centimeters.
+      rating: 1500
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the greatest volume, in cm³.
+      rating: 1530
+      answer: { type: numeric, key: '{{V}}', form: [exact] }
+  solution: |
+    **(a)** Let the cylinder's radius be $r$ cm. The center of the ball is halfway up the cylinder. Join it to a point on the top edge. This line is a radius of the ball, so by Pythagoras
+    $$r^2 + \left(\frac{h}{2}\right)^2 = {{R2}}, \qquad \text{so} \qquad r^2 = {{R2}} - \frac{h^2}{4}.$$
+    The volume is $V = \pi r^2h = \pi h\left({{R2}} - \dfrac{h^2}{4}\right)$.
+
+    **(b)** The height is between 0 and the diameter of the ball. Expand and differentiate:
+    $$V = \pi\left({{R2}}h - \frac{h^3}{4}\right), \qquad \frac{dV}{dh} = \pi\left({{R2}} - \frac{3h^2}{4}\right).$$
+    This is 0 when $h^2 = \dfrac{4 \times {{R2}} }{3} = {{q}}$, so $h = {{h}}$. The derivative is positive for smaller heights and negative for larger ones, so this gives the greatest volume.
+
+    **(c)** With $h^2 = {{q}}$, $r^2 = {{R2}} - \dfrac{ {{q}} }{4} = {{s}}$. So the greatest volume is $\pi \times {{s}} \times {{h}} = {{V}}$ cm³.
+  verify: |
+    def answers(R, **rest):
+        r, h = symbols("r h", positive=True)
+        # parametrize by the radius instead of the height
+        W = pi*r**2*2*sqrt(R**2 - r**2)
+        rs = [s for s in solve(diff(W, r), r) if s.is_positive and s < R]
+        assert len(rs) == 1
+        best = simplify(W.subs(r, rs[0]))
+        return {"a": pi*h*(R**2 - (h/2)**2), "b": simplify(2*sqrt(R**2 - rs[0]**2)), "c": best}
+
+# Rating: the best area depends on what is measured, and a limit moves the best value to an end; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.optimization.inside-a-running-track
+  title: "The Field Inside a Running Track"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { P: 400, S: 80, L: 100, r: '\frac{120}{\pi}', M: 240, H: 200, q: '\frac{100}{\pi}' }
+    - { P: 300, S: 60, L: 75, r: '\frac{90}{\pi}', M: 180, H: 150, q: '\frac{75}{\pi}' }
+    - { P: 360, S: 70, L: 90, r: '\frac{110}{\pi}', M: 220, H: 180, q: '\frac{90}{\pi}' }
+    - { P: 500, S: 90, L: 125, r: '\frac{160}{\pi}', M: 320, H: 250, q: '\frac{125}{\pi}' }
+  stem: |
+    The inside edge of a running track is made of two straight parts and two semicircles, as shown. The edge is {{P}} m long altogether. Each semicircle has a radius of $r$ meters.
+
+    ```diagram
+    view: [-4.4, 4.4, -1.9, 1.9]
+    width: 340
+    alt: "A rectangle with a semicircle joined to its left side and another to its right side. The radius of the right semicircle is marked r."
+    points: { A: [-2.2, -1.4], B: [2.2, -1.4], C: [2.2, 1.4], D: [-2.2, 1.4], M: [2.2, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: segment, from: B, to: M, color: muted, dashed: true }
+      - { type: segment, from: M, to: C, color: ink, label: 'r' }
+      - { type: segment, from: A, to: D, color: muted, dashed: true }
+      - { type: parametric, x: '2.2 + 1.4cos(t)', y: '1.4sin(t)', t: ['-pi/2', 'pi/2'], color: accent }
+      - { type: parametric, x: '-2.2 - 1.4cos(t)', y: '1.4sin(t)', t: ['-pi/2', 'pi/2'], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        The *rectangle* between the two dashed lines should have the greatest possible area. How long should each straight part be, in meters?
+      rating: 1500
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: |
+        Instead, the *whole region* inside the edge should have the greatest possible area, but each straight part must be at least {{S}} m long. Find the exact value of $r$. $r =$
+      rating: 1570
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    Let each straight part be $L$ meters long. The two semicircles make one full circle, so
+    $$2L + 2\pi r = {{P}}, \qquad \text{so} \qquad L = {{H}} - \pi r.$$
+
+    **(a)** The rectangle is $L$ by $2r$, so its area is
+    $$2r({{H}} - \pi r) = {{P}}r - 2\pi r^2.$$
+    Its derivative, ${{P}} - 4\pi r$, is 0 when $r = {{q}}$. The graph is a parabola that opens downward, so this gives the greatest area. Then $L = {{H}} - \pi \times {{q}} = {{L}}$ m.
+
+    **(b)** Add the area of the circle:
+    $$A = {{P}}r - 2\pi r^2 + \pi r^2 = {{P}}r - \pi r^2, \qquad \frac{dA}{dr} = {{P}} - 2\pi r = 2({{H}} - \pi r) = 2L.$$
+    So $\dfrac{dA}{dr}$ is positive as long as $L$ is positive. The area keeps increasing with $r$, and the best value is at the end of the domain, where the straight parts are as short as possible. With $L = {{S}}$,
+    $$2\pi r = {{P}} - 2 \times {{S}} = {{M}}, \qquad \text{so} \qquad r = {{r}}.$$
+
+    (With no limit on $L$, the best shape would be a circle, with no straight parts at all.)
+  verify: |
+    def answers(P, S, **rest):
+        L = symbols("L", nonnegative=True)
+        r = (P - 2*L)/(2*pi)
+        rect = 2*r*L
+        s = solve(diff(rect, L), L)
+        assert len(s) == 1
+        whole = rect + pi*r**2
+        # on S <= L <= P/2 the whole area falls as L grows, so the least L is best
+        vals = [N(whole.subs(L, S + (Rational(P, 2) - S)*Rational(j, 40))) for j in range(41)]
+        assert vals[0] == max(vals)
+        return {"a": s[0], "b": r.subs(L, S)}
+
+# Rating: the variable is the coefficient, with the distance held fixed, then a condition on the greatest value; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.differentiation.optimization.water-on-a-wall
+  title: "How High Up a Wall Can the Water Reach?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { c: 20, d: 5, k: '2', h: '3.75', A: '5k - \frac{25(1 + k^2)}{20}', B: '\frac{5}{4}', D: '5 - \frac{5k}{2}', q: 5, m: 10 }
+    - { c: 40, d: 10, k: '2', h: '7.5', A: '10k - \frac{100(1 + k^2)}{40}', B: '\frac{5}{2}', D: '10 - 5k', q: 10, m: 20 }
+    - { c: 40, d: 8, k: '2.5', h: '8.4', A: '8k - \frac{64(1 + k^2)}{40}', B: '\frac{8}{5}', D: '8 - \frac{16k}{5}', q: 10, m: 20 }
+    - { c: 20, d: 4, k: '2.5', h: '4.2', A: '4k - \frac{16(1 + k^2)}{20}', B: '\frac{4}{5}', D: '4 - \frac{8k}{5}', q: 5, m: 10 }
+  stem: |
+    Water leaves a hose at ground level and follows the curve
+    $$y = kx - \frac{(1 + k^2)x^2}{ {{c}} },$$
+    where $x$ and $y$ are the horizontal and vertical distances from the end of the hose, in meters. The positive number $k$ is the gradient at which the water leaves the hose. It can be changed by turning the hose.
+  parts:
+    - id: a
+      prompt: |
+        A vertical wall is {{d}} m from the end of the hose. Which value of $k$ makes the water hit the wall as high as possible? $k =$
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How high up this wall can the water reach, in meters?
+      rating: 1550
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        Another wall is $d$ meters from the end of the hose. For the water to reach this wall at all, what is the greatest possible value of $d$? $d =$
+      rating: 1580
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** At the wall, $x = {{d}}$. This is fixed, and $k$ is the variable. The height is
+    $$y = {{A}}, \qquad \text{so} \qquad \frac{dy}{dk} = {{D}}.$$
+    This is 0 when $k = {{k}}$. As a function of $k$, $y$ is a parabola that opens downward, so this gives the greatest height.
+
+    **(b)** Put $k = {{k}}$ into the height: $y = {{d}} \times {{k}} - {{B}}\left(1 + {{k}}^2\right) = {{h}}$ m.
+
+    **(c)** At a distance of $d$, the height is $y = kd - \dfrac{(1 + k^2)d^2}{ {{c}} }$, and
+    $$\frac{dy}{dk} = d - \frac{2kd^2}{ {{c}} } = 0 \qquad \text{when} \qquad k = \frac{ {{c}} }{2d}.$$
+    The greatest height is then
+    $$\frac{ {{c}} }{2} - \frac{d^2}{ {{c}} } - \frac{ {{c}} }{4} = {{q}} - \frac{d^2}{ {{c}} }.$$
+    The water reaches the wall only if this isn't negative. So $d^2 \le {{q}} \times {{c}}$, and the greatest value is $d = {{m}}$.
+  verify: |
+    def answers(c, d, **rest):
+        k, t = symbols("k t", positive=True)
+        y = lambda x: k*x - (1 + k**2)*x**2/c
+        s = solve(diff(y(d), k), k)
+        assert len(s) == 1
+        # discriminant in k: the water can hit the foot of a wall at distance t
+        reach = solve(discriminant(expand(y(t)*c), k), t)
+        assert len(reach) == 1
+        return {"a": s[0], "b": y(d).subs(k, s[0]), "c": reach[0]}
+
+# Rating: one idea, making the bottom of a fraction as large as possible, with the setup guided by part (a); nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.cutting-off-a-corner
+  title: "The Smallest Corner Cut Off by a Path"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    Two straight roads meet at right angles at $O$. Take them as the positive $x$-axis and the positive $y$-axis. A tree stands at $P(p, q)$, where $p$ and $q$ are positive. A straight path through $P$ goes from $A$ on the $x$-axis to $B$ on the $y$-axis, and cuts off the triangle $OAB$.
+
+    Let $t$ be the length $AP$ as a fraction of the length $AB$, so $0 < t < 1$. For example, $t = \dfrac{1}{4}$ means that $P$ is a quarter of the way from $A$ to $B$.
+  parts:
+    - id: a
+      prompt: |
+        Show that $OB = \dfrac{q}{t}$ and $OA = \dfrac{p}{1 - t}$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: height, description: "Shows that q = t × OB (e.g. by similar triangles, or by going a fraction t of the way from A to B)", points: 1, dimension: reasoning }
+          - { id: across, description: "Shows that p = (1 − t) × OA in a similar way", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the area of the triangle is never less than $2pq$, and describe where $P$ is on the path when the area is exactly $2pq$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: area, description: "Writes the area in terms of t, pq/(2t(1 − t))", points: 1, dimension: reasoning }
+          - { id: bottom, description: "Sees that the area is least when t(1 − t) is greatest", points: 1, dimension: reasoning }
+          - { id: optimum, description: "Shows that the greatest value of t(1 − t) is 1/4, with a reason why it is the greatest", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the area is at least 2pq, with equality when P is the midpoint of AB", points: 1, dimension: proof }
+  solution: |
+    **(a)** Going from $A$ to $B$, the height rises steadily from 0 to $OB$. At $P$ we are a fraction $t$ of the way, so the height is $t \times OB$. This height is $q$, so $OB = \dfrac{q}{t}$.
+
+    Going the other way, from $B$ to $A$, the distance from the $y$-axis grows steadily from 0 to $OA$. $P$ is a fraction $1 - t$ of the way from $B$ to $A$, so $p = (1 - t) \times OA$ and $OA = \dfrac{p}{1 - t}$.
+
+    **(b)** The area of the triangle is
+    $$\frac{1}{2} \times OA \times OB = \frac{pq}{2t(1 - t)}.$$
+    The top is a positive constant. So the area is least when the bottom is greatest, which means when $f(t) = t(1 - t)$ is greatest.
+
+    $f(t) = t - t^2$ has $f'(t) = 1 - 2t$, which is 0 at $t = \dfrac{1}{2}$. The graph of $f$ is a parabola that opens downward, so $f\left(\dfrac{1}{2}\right) = \dfrac{1}{4}$ is its greatest value. So for every $t$ between 0 and 1, $t(1 - t) \le \dfrac{1}{4}$, and
+    $$\text{area} = \frac{pq}{2t(1 - t)} \ge \frac{pq}{2 \times \frac{1}{4}} = 2pq.$$
+    The area is exactly $2pq$ only when $t = \dfrac{1}{2}$, so $P$ is then the midpoint of the path $AB$.

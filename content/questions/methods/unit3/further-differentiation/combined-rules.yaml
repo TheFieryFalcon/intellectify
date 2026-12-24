@@ -2694,3 +2694,248 @@
         for c in (Rational(1, 100), 1, 50):
             assert top(c).count_roots() == 3
         return {"b": top(0).count_roots()}
+
+# Rating: the product rule at every zero, then a sign and a size condition together; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.combined-rules.crossings-that-get-steeper
+  title: "Crossings That Get Steeper"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Trigonometric functions with the rules"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { t: 'x\sin \pi x', D: '\sin \pi x + \pi x\cos \pi x', g: '\pi n', z: 3, y: '-3\pi', T: 50, d: '\pi', q: '15.9', n: 16, A: 1 }
+    - { t: '2x\sin \pi x', D: '2\sin \pi x + 2\pi x\cos \pi x', g: '2\pi n', z: 3, y: '-6\pi', T: 50, d: '2\pi', q: '7.96', n: 8, A: 2 }
+    - { t: '3x\sin \pi x', D: '3\sin \pi x + 3\pi x\cos \pi x', g: '3\pi n', z: 5, y: '-15\pi', T: 100, d: '3\pi', q: '10.6', n: 12, A: 3 }
+    - { t: 'x\sin \pi x', D: '\sin \pi x + \pi x\cos \pi x', g: '\pi n', z: 5, y: '-5\pi', T: 40, d: '\pi', q: '12.7', n: 14, A: 1 }
+  stem: |
+    The curve $y = {{t}}$ crosses the $x$-axis at every positive whole number.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact gradient of the curve at $x = {{z}}$.
+      rating: 1380
+      answer: { type: numeric, key: '{{y}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the smallest positive whole number $x$ at which the gradient is greater than {{T}}. $x =$
+      rating: 1480
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    By the product rule,
+    $$\frac{dy}{dx} = {{D}}.$$
+    At a whole number $x = n$, $\sin \pi n = 0$. Also, $\cos \pi n$ is 1 when $n$ is even and $-1$ when $n$ is odd. So the gradient is ${{g}}$ when $n$ is even, and $-{{g}}$ when $n$ is odd.
+
+    **(a)** {{z}} is odd, so the gradient is ${{y}}$.
+
+    **(b)** The gradient is positive only when $n$ is even. Then we need ${{g}} > {{T}}$, so $n > \dfrac{ {{T}} }{ {{d}} } \approx {{q}}$. The smallest even number that is greater than this is {{n}}.
+  verify: |
+    def answers(A, z, T, **rest):
+        x = symbols("x")
+        d = diff(A*x*sin(pi*x), x)
+        n = 1
+        while not N(d.subs(x, n)) > T:
+            n += 1
+        return {"a": d.subs(x, z), "b": n}
+
+# Rating: a quotient rule with tan, then matching it to a square of the function; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.further-differentiation.combined-rules.behaves-like-tan
+  title: "A Fraction That Behaves Like tan x"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  variants:
+    - { h: 3, g: 10 }
+    - { h: 2, g: 5 }
+    - { h: 5, g: 26 }
+    - { h: 7, g: 50 }
+  stem: |
+    The derivative of $y = \tan x$ is $\dfrac{dy}{dx} = 1 + \tan^2 x$, which is $1 + y^2$. So the gradient of this curve depends only on its height. This question looks at another curve,
+    $$y = \frac{1 + \tan x}{1 - \tan x},$$
+    where $\tan x$ exists and isn't 1.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{dy}{dx} = 1 + y^2$ for this curve too.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: quotient, description: "Differentiates with the quotient rule, using 1 + tan² x (or 1/cos² x) as the derivative of tan x", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the derivative to 2(1 + tan² x)/(1 − tan x)², or an equal expression", points: 1, dimension: reasoning }
+          - { id: other, description: "Writes 1 + y² as a single fraction with the same bottom", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the two are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the gradient of this curve where its height is {{h}}.
+      rating: 1420
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** Write $t = \tan x$, so $\dfrac{dt}{dx} = 1 + t^2$. By the quotient rule,
+    $$\frac{dy}{dx} = \frac{(1 + t^2)(1 - t) + (1 + t)(1 + t^2)}{(1 - t)^2} = \frac{(1 + t^2)(1 - t + 1 + t)}{(1 - t)^2} = \frac{2(1 + t^2)}{(1 - t)^2}.$$
+    On the other side,
+    $$1 + y^2 = \frac{(1 - t)^2 + (1 + t)^2}{(1 - t)^2} = \frac{2 + 2t^2}{(1 - t)^2} = \frac{2(1 + t^2)}{(1 - t)^2}.$$
+    These are the same, so $\dfrac{dy}{dx} = 1 + y^2$.
+
+    **(b)** The height is $y = {{h}}$, so the gradient is $1 + {{h}}^2 = {{g}}$. (There is no need to find $x$.)
+  verify: |
+    def answers(h, **rest):
+        t = symbols("t")
+        y = (1 + t)/(1 - t)
+        s = solve(y - h, t)
+        assert len(s) == 1
+        # dy/dx = dy/dt × dt/dx, with dt/dx = 1 + t²
+        return {"b": (diff(y, t)*(1 + t**2)).subs(t, s[0])}
+
+# Rating: differentiates a quotient of two unknown functions to show that it never changes; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.combined-rules.same-percentage-growth
+  title: "Two Quantities With the Same Percentage Growth"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1590
+  responseSkills: { calculation: 1480, reasoning: 1580, proof: 1580 }
+  variants:
+    - { p: 200, q: 500, Q: 800, P: 320, r: '\frac{2}{5}' }
+    - { p: 300, q: 400, Q: 1000, P: 750, r: '\frac{3}{4}' }
+    - { p: 150, q: 250, Q: 900, P: 540, r: '\frac{3}{5}' }
+    - { p: 700, q: 200, Q: 340, P: 1190, r: '\frac{7}{2}' }
+  stem: |
+    Two towns have populations $P(t)$ and $Q(t)$ after $t$ years. Both functions are differentiable, and both populations are always positive.
+
+    The growth rate changes from year to year, but at every moment the two towns grow by the same *percentage* per year. So for every $t$,
+    $$\frac{P'(t)}{P(t)} = \frac{Q'(t)}{Q(t)}.$$
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $\dfrac{P(t)}{Q(t)}$, prove that $P(t) = cQ(t)$ for some constant $c$. You may use the fact that a function whose derivative is always 0 is constant.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: quotient, description: "Differentiates P(t)/Q(t) with the quotient rule", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the given equation to show that the top of the derivative is 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the quotient is a constant c, so P(t) = cQ(t)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        At the start, $P = {{p}}$ and $Q = {{q}}$. Some years later, $Q = {{Q}}$. Find $P$ at that time.
+      rating: 1400
+      answer: { type: numeric, key: '{{P}}' }
+  solution: |
+    **(a)** By the quotient rule, the derivative of $\dfrac{P(t)}{Q(t)}$ is
+    $$\frac{P'(t)Q(t) - P(t)Q'(t)}{(Q(t))^2}.$$
+    Multiply both sides of the given equation by $P(t)Q(t)$. This gives $P'(t)Q(t) = P(t)Q'(t)$, so the top of the fraction is 0 for every $t$. The bottom is never 0, so the derivative is always 0. So $\dfrac{P(t)}{Q(t)}$ is a constant. Call it $c$. Then $P(t) = cQ(t)$.
+
+    **(b)** At the start, $c = \dfrac{ {{p}} }{ {{q}} } = {{r}}$. It never changes, so later $P = {{r}} \times {{Q}} = {{P}}$.
+  verify: |
+    def answers(p, q, Q, **rest):
+        t = symbols("t", positive=True)
+        # an uneven growth factor that both towns share
+        k = 1 + t**2
+        A, B = p*k, q*k
+        assert simplify(diff(A, t)/A - diff(B, t)/B) == 0
+        s = solve(B - Q, t)
+        assert len(s) == 1
+        return {"b": A.subs(t, s[0])}
+
+# Rating: multiplies by an exponential to turn an unknown function into a line; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.combined-rules.an-extra-exponential
+  title: "A Function With an Extra Exponential in Its Derivative"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Exponentials with the rules"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1590 }
+  variants:
+    - { a: '3', k: '(x + 3)e^x', s: '-4', L: 'x + 3', M: 'x + 4', A: 3 }
+    - { a: '1', k: '(x + 1)e^x', s: '-2', L: 'x + 1', M: 'x + 2', A: 1 }
+    - { a: '5', k: '(x + 5)e^x', s: '-6', L: 'x + 5', M: 'x + 6', A: 5 }
+    - { a: '-4', k: '(x - 4)e^x', s: '3', L: 'x - 4', M: 'x - 3', A: -4 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, with
+    $$f'(x) = f(x) + e^x \qquad \text{and} \qquad f(0) = {{a}}.$$
+    Let $g(x) = e^{-x}f(x)$. You may use the fact that two functions with the same derivative differ by a constant.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $g'(x) = 1$ for every $x$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates e⁻ˣf(x) with the product rule", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Uses the rule for f'(x) to simplify the derivative to 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $f(x)$. $f(x) =$
+      rating: 1600
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+    - id: c
+      prompt: |
+        Find the $x$-coordinate of the stationary point of $f$. $x =$
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** By the product rule,
+    $$g'(x) = -e^{-x}f(x) + e^{-x}f'(x) = e^{-x}\left(f'(x) - f(x)\right).$$
+    We are told that $f'(x) - f(x) = e^x$. So $g'(x) = e^{-x} \times e^x = 1$.
+
+    **(b)** The function $x$ also has derivative 1, so $g(x) = x + c$ for some constant $c$. At $x = 0$, $g(0) = e^0 f(0) = {{a}}$, so $c = {{a}}$ and $g(x) = {{L}}$. Multiply by $e^x$:
+    $$f(x) = e^x g(x) = {{k}}.$$
+
+    **(c)** $f'(x) = f(x) + e^x = ({{M}})e^x$. Since $e^x$ is never 0, this is 0 only at $x = {{s}}$.
+  verify: |
+    def answers(A, **rest):
+        x = symbols("x")
+        F = Function("F")
+        s = dsolve(Eq(F(x).diff(x), F(x) + exp(x)), F(x), ics={F(0): A}).rhs
+        z = solve(diff(s, x), x)
+        assert len(z) == 1
+        return {"b": simplify(s), "c": z[0]}
+
+# Rating: one idea, using one inequality for every number and multiplying, with the choice of numbers given; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.combined-rules.product-and-average-from-an-exponential
+  title: "The Greatest Product, From One Exponential"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Exponentials with the rules"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    The numbers $a_1, a_2, \ldots, a_n$ are all positive, and their mean is $m$. So
+    $$a_1 + a_2 + \cdots + a_n = nm.$$
+    This question shows that their product is never greater than $m^n$.
+  parts:
+    - id: a
+      prompt: |
+        By studying the function $f(x) = e^{x - 1} - x$, prove that $e^{x - 1} \ge x$ for every real $x$, and find when the two sides are equal.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: stationary, description: "Differentiates f and finds its only stationary point, at x = 1", points: 1, dimension: reasoning }
+          - { id: least, description: "Shows that f has its least value there (e.g. from the sign of f'(x) on each side)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds that the least value is 0, and concludes, with equality only at x = 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use part (a) with $x = \dfrac{a_1}{m}$, then with $x = \dfrac{a_2}{m}$, and so on, to prove that
+        $$a_1 a_2 \cdots a_n \le m^n.$$
+        When are the two sides equal?
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: multiply, description: "Writes the inequality for each number and multiplies all of them, noting that both sides are positive", points: 1, dimension: proof }
+          - { id: index, description: "Adds the indices to get (a₁ + a₂ + ⋯ + aₙ)/m − n, which is 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the product of the fractions is at most 1, and so reaches the result", points: 1, dimension: proof }
+          - { id: equal, description: "Says that the two sides are equal only when all of the numbers are equal", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f'(x) = e^{x - 1} - 1$. This is 0 when $e^{x - 1} = 1$, which is only at $x = 1$. For $x < 1$ the index is negative, so $e^{x - 1} < 1$ and $f$ is decreasing. For $x > 1$, $e^{x - 1} > 1$ and $f$ is increasing. So $f$ has its least value at $x = 1$, and it is $f(1) = 1 - 1 = 0$.
+
+    So $f(x) \ge 0$, which means $e^{x - 1} \ge x$, for every real $x$. The two sides are equal only at $x = 1$.
+
+    **(b)** Part (a) gives
+    $$\frac{a_1}{m} \le e^{\frac{a_1}{m} - 1}, \qquad \frac{a_2}{m} \le e^{\frac{a_2}{m} - 1}, \qquad \ldots, \qquad \frac{a_n}{m} \le e^{\frac{a_n}{m} - 1}.$$
+    All of these numbers are positive, so we can multiply the left sides and the right sides:
+    $$\frac{a_1a_2 \cdots a_n}{m^n} \le e^{\frac{a_1 + a_2 + \cdots + a_n}{m} - n}.$$
+    The sum of the numbers is $nm$, so the index is $\dfrac{nm}{m} - n = 0$, and the right side is $e^0 = 1$. So
+    $$\frac{a_1a_2 \cdots a_n}{m^n} \le 1, \qquad \text{which gives} \qquad a_1a_2 \cdots a_n \le m^n.$$
+
+    The two sides are equal only if every one of the inequalities is an equality. By part (a), this needs $\dfrac{a_1}{m} = 1$, $\dfrac{a_2}{m} = 1$ and so on. So they are equal exactly when all of the numbers are the same.

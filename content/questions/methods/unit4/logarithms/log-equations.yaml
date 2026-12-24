@@ -1392,3 +1392,214 @@
     This is the second equation with $x = r$, so $r$ is a solution of it. But the second equation has only one solution, which is $q$. So $r = q$. This means that $7 - p = q$, and so $p + q = 7$.
 
     **Another way.** The graph of $y = \log_2 x$ is the reflection of $y = 2^x$ in the line $y = x$. The line $y = 7 - x$ is its own reflection. So the point $(p, 7 - p)$, where $y = 2^x$ meets the line, reflects to $(7 - p, p)$, and this is where $y = \log_2 x$ meets the line. There is only one such point, so $q = 7 - p$.
+
+# Rating: sees that dividing by a logarithm can lose a solution; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.logarithms.log-equations.divided-by-a-logarithm
+  title: "Dividing Both Sides by a Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  words: { who: person }
+  variants:
+    - { a: 2, b: 5, k: 3, x: '8' }
+    - { a: 3, b: 7, k: 2, x: '9' }
+    - { a: 5, b: 2, k: 2, x: '25' }
+    - { a: 4, b: 3, k: 3, x: '64' }
+  stem: |
+    {{who}} solves $\log_{ {{a}} } x \times \log_{ {{b}} } x = {{k}}\log_{ {{b}} } x$ like this:
+
+    > Divide both sides by $\log_{ {{b}} } x$. Then $\log_{ {{a}} } x = {{k}}$, so $x = {{x}}$.
+  parts:
+    - id: a
+      prompt: |
+        Explain what is wrong with this.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that you can't divide by a logarithm that might be 0", points: 1, dimension: reasoning }
+          - { id: when, description: "Says that the logarithm is 0 when x = 1, so this possibility must be checked separately", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find all the solutions. $x =$
+      rating: 1420
+      answer: { type: set, key: ['1', '{{x}}'] }
+  solution: |
+    **(a)** $\log_{ {{b}} } x$ is 0 when $x = 1$, and dividing by 0 isn't allowed. So the division is only correct when $x \ne 1$. The case $x = 1$ has to be checked separately, and it turns out to be a solution.
+
+    **(b)** Move everything to one side and factorize:
+    $$\log_{ {{b}} } x\left(\log_{ {{a}} } x - {{k}}\right) = 0.$$
+    So $\log_{ {{b}} } x = 0$, which gives $x = 1$, or $\log_{ {{a}} } x = {{k}}$, which gives $x = {{a}}^{ {{k}} } = {{x}}$. Both are positive, so both are solutions.
+  verify: |
+    def answers(a, b, k, **rest):
+        t = symbols("t", real=True)   # t = ln x
+        roots = solve(t/log(a)*t/log(b) - k*t/log(b), t)
+        assert len(roots) == 2
+        return {"b": [simplify(exp(r)) for r in roots]}
+
+# Rating: three equations solved by adding them all; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.logarithms.log-equations.three-products-three-unknowns
+  title: "Three Products and Three Unknowns"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { b: 2, p: 4, q: 5, r: 7, T: 16, h: 8, X: 3, Y: '1', Z: 4, x: '8', y: '2', z: '16' }
+    - { b: 3, p: 5, q: 4, r: 3, T: 12, h: 6, X: 2, Y: '3', Z: 1, x: '9', y: '27', z: '3' }
+    - { b: 2, p: 4, q: 1, r: 7, T: 12, h: 6, X: 5, Y: '-1', Z: 2, x: '32', y: '\frac{1}{2}', z: '4' }
+    - { b: 10, p: 3, q: 4, r: 5, T: 12, h: 6, X: 2, Y: '1', Z: 3, x: '100', y: '10', z: '1000' }
+  stem: |
+    The positive numbers $x$, $y$ and $z$ satisfy all three of these equations:
+    $$\log_{ {{b}} }(xy) = {{p}}, \qquad \log_{ {{b}} }(yz) = {{q}}, \qquad \log_{ {{b}} }(xz) = {{r}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $x$, $y$ and $z$, in that order.
+      answer: { type: list, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    Let $X = \log_{ {{b}} } x$, $Y = \log_{ {{b}} } y$ and $Z = \log_{ {{b}} } z$. By the product law, the equations become
+    $$X + Y = {{p}}, \qquad Y + Z = {{q}}, \qquad X + Z = {{r}}.$$
+    Add all three. Each letter appears twice, so $2(X + Y + Z) = {{T}}$ and $X + Y + Z = {{h}}$. Now take away each equation from this:
+    $$Z = {{h}} - {{p}} = {{Z}}, \qquad X = {{h}} - {{q}} = {{X}}, \qquad Y = {{h}} - {{r}} = {{Y}}.$$
+    In index form, $x = {{b}}^{ {{X}} } = {{x}}$, $y = {{b}}^{ {{Y}} } = {{y}}$ and $z = {{b}}^{ {{Z}} } = {{z}}$.
+  verify: |
+    def answers(b, p, q, r, **rest):
+        x, y, z = symbols("x y z", positive=True)
+        s = solve([x*y - b**p, y*z - b**q, x*z - b**r], [x, y, z], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][x], s[0][y], s[0][z]]}
+
+# Rating: the sign of a product from two graphs, with the domain; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.logarithms.log-equations.sign-of-a-product
+  title: "The Sign of a Line Times a Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { a: 5, b: 2, k: 3, w: 8, lo: 5, hi: 8 }
+    - { a: 3, b: 3, k: 2, w: 9, lo: 3, hi: 9 }
+    - { a: 20, b: 2, k: 4, w: 16, lo: 16, hi: 20 }
+    - { a: 12, b: 10, k: 1, w: 10, lo: 10, hi: 12 }
+  stem: |
+    Let $f(x) = (x - {{a}})\left(\log_{ {{b}} } x - {{k}}\right)$. Think about the graphs of $y = x - {{a}}$ and $y = \log_{ {{b}} } x - {{k}}$.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$ is $f(x) < 0$?
+      rating: 1480
+      answer: { type: interval, variable: x, key: '({{lo}}, {{hi}})' }
+    - id: b
+      prompt: |
+        For which values of $x$ is $f(x) > 0$?
+      rating: 1500
+      answer: { type: interval, variable: x, key: '(0, {{lo}}) \cup ({{hi}}, \infty)' }
+  solution: |
+    The line $y = x - {{a}}$ is below the $x$-axis for $x < {{a}}$ and above it for $x > {{a}}$.
+
+    The curve $y = \log_{ {{b}} } x - {{k}}$ always rises, and it crosses the $x$-axis where $\log_{ {{b}} } x = {{k}}$, at $x = {{b}}^{ {{k}} } = {{w}}$. It is below the axis for $0 < x < {{w}}$ and above it for $x > {{w}}$. It doesn't exist for $x \le 0$.
+
+    **(a)** The product is negative when one factor is positive and the other is negative. The factors change sign at {{lo}} and at {{hi}}, so they have different signs only between these: ${{lo}} < x < {{hi}}$.
+
+    **(b)** The product is positive when the factors have the same sign. Both are negative for $0 < x < {{lo}}$, and both are positive for $x > {{hi}}$. The values $x \le 0$ aren't included, because the logarithm doesn't exist there.
+  verify: |
+    def answers(a, b, k, **rest):
+        w = b**k
+        lo, hi = min(a, w), max(a, w)
+        f = lambda t: N((t - a)*(log(t)/log(b) - k))
+        assert f(lo/Rational(2)) > 0 and f(Rational(lo + hi, 2)) < 0 and f(hi + 5) > 0 and f(Rational(1, 100)) > 0
+        assert abs(f(lo)) < 1e-12 and abs(f(hi)) < 1e-12
+        return {"a": Interval.open(lo, hi), "b": Union(Interval.open(0, lo), Interval.open(hi, oo))}
+
+# Rating: sees a factorization by grouping with powers of two bases; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.logarithms.log-equations.three-bases-that-factorize
+  title: "Three Bases That Factorize"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { m: 6, a: 2, b: 3, p: 8, q: 5, n: 40, k: 3 }
+    - { m: 10, a: 2, b: 5, p: 4, q: 3, n: 12, k: 2 }
+    - { m: 15, a: 3, b: 5, p: 9, q: 2, n: 18, k: 2 }
+    - { m: 14, a: 2, b: 7, p: 16, q: 3, n: 48, k: 4 }
+  stem: |
+    Find all the solutions of
+    $${{m}}^x - {{q}} \times {{a}}^x - {{p}} \times {{b}}^x + {{n}} = 0.$$
+    Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{k}}', '\log_{ {{b}} } {{q}}'], form: [exact] }
+  solution: |
+    Since ${{m}} = {{a}} \times {{b}}$, we can write ${{m}}^x = {{a}}^x \times {{b}}^x$. Then take the terms in pairs:
+    $${{a}}^x \times {{b}}^x - {{q}} \times {{a}}^x - {{p}} \times {{b}}^x + {{n}} = {{a}}^x\left({{b}}^x - {{q}}\right) - {{p}}\left({{b}}^x - {{q}}\right).$$
+    Both pairs have the factor ${{b}}^x - {{q}}$, so the equation is
+    $$\left({{a}}^x - {{p}}\right)\left({{b}}^x - {{q}}\right) = 0.$$
+    So ${{a}}^x = {{p}} = {{a}}^{ {{k}} }$, which gives $x = {{k}}$, or ${{b}}^x = {{q}}$, which gives $x = \log_{ {{b}} } {{q}}$.
+  verify: |
+    def answers(m, a, b, p, q, n, **rest):
+        f = lambda t: m**t - q*a**t - p*b**t + n
+        r1, r2 = log(p)/log(a), log(q)/log(b)
+        assert abs(N(f(r1), 30)) < 1e-20 and abs(N(f(r2), 30)) < 1e-20
+        # count sign changes, so that no other solution is missed
+        grid = [N(f(Rational(j, 50) + Rational(1, 777))) for j in range(-500, 500)]
+        assert sum(1 for s, t in zip(grid, grid[1:]) if s*t < 0) == 2
+        return {"a": [simplify(r1), r2]}
+
+# Rating: splits an inequality by the size of the unknown base; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.logarithms.log-equations.inequality-with-an-unknown-base
+  title: "An Inequality With an Unknown Base"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { c: 6, r: 3, s: 2 }
+    - { c: 2, r: 2, s: 1 }
+    - { c: 12, r: 4, s: 3 }
+    - { c: 20, r: 5, s: 4 }
+  stem: |
+    The number $x$ is the base of a logarithm, so $x > 0$ and $x \ne 1$.
+  parts:
+    - id: a
+      prompt: |
+        Solve $\log_x(x + {{c}}) = 2$. $x =$
+      rating: 1420
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\log_x(x + {{c}}) > 2$?
+      rating: 1630
+      answer: { type: interval, variable: x, key: '(1, {{r}})' }
+    - id: c
+      prompt: |
+        For which values of $x$ is $\log_x(x + {{c}}) < 2$?
+      rating: 1640
+      answer: { type: interval, variable: x, key: '(0, 1) \cup ({{r}}, \infty)' }
+  solution: |
+    **(a)** In index form, $x^2 = x + {{c}}$. So $x^2 - x - {{c}} = 0$, which is $(x - {{r}})(x + {{s}}) = 0$. A base can't be negative, so $x = {{r}}$.
+
+    **(b)** and **(c)** The base can be more than 1 or less than 1, and logarithms behave differently in the two cases.
+
+    *When $x > 1$*, a logarithm with base $x$ rises. So $\log_x(x + {{c}}) > 2$ exactly when
+    $$x + {{c}} > x^2, \qquad \text{which means} \qquad (x - {{r}})(x + {{s}}) < 0.$$
+    For $x > 1$, this is true when $1 < x < {{r}}$. In the same way, $\log_x(x + {{c}}) < 2$ when $x > {{r}}$.
+
+    *When $0 < x < 1$*, a power of $x$ is greater than 1 only if the index is negative. Here $x + {{c}}$ is greater than 1, so $\log_x(x + {{c}})$ is negative. It is less than 2 for all of these $x$.
+
+    So the logarithm is greater than 2 when $1 < x < {{r}}$. It is less than 2 when $0 < x < 1$ or $x > {{r}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", positive=True)
+        s = [v for v in solve(x**2 - x - c, x) if v > 0]
+        assert len(s) == 1
+        r = s[0]
+        g = lambda t: N(log(t + c)/log(t)) - 2
+        assert all(g(Rational(j, 20)) < 0 for j in range(1, 20))
+        assert all(g(1 + (r - 1)*Rational(j, 20)) > 0 for j in range(1, 20))
+        assert all(g(r + Rational(j, 5)) < 0 for j in range(1, 60))
+        return {"a": r, "b": Interval.open(1, r), "c": Union(Interval.open(0, 1), Interval.open(r, oo))}

@@ -938,3 +938,250 @@
             assert simplify((1 - mean)/s - sqrt(k - 1)) == 0
             assert abs(N(z.subs(n, k) - sqrt(k - 1))) < 1e-12
         return {"b": sqrt(n - 1)}
+
+# Rating: an expected count from the rule, then judging a model by its tails; nearest anchor: a three-set Venn count (1420).
+- id: meth.continuous.normal.too-many-extreme-days
+  title: "Too Many Extreme Days"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1420 }
+  variants:
+    - { n: '4000', a: 60, e: 12, t: 5, N: 4000 }
+    - { n: '2000', a: 48, e: 6, t: 8, N: 2000 }
+    - { n: '6000', a: 72, e: 18, t: 4, N: 6000 }
+    - { n: '5000', a: 90, e: 15, t: 6, N: 5000 }
+  stem: |
+    A bank studies how much the price of gold changes each day, as a percentage. Over {{n}} days, a graph of the changes looks like a bell. So the bank models them with a normal distribution that has the same mean and standard deviation as the data.
+
+    On {{a}} of the {{n}} days, the change was more than 3 standard deviations from the mean.
+  parts:
+    - id: a
+      prompt: |
+        Use the 68–95–99.7 rule to estimate the number of these days that the model predicts.
+      rating: 1350
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        How many times as many of these days were there as the model predicts?
+      rating: 1300
+      answer: { type: numeric, key: '{{t}}' }
+    - id: c
+      prompt: |
+        The bank uses the model to decide how much money to keep for very bad days. Explain what is wrong with the model, and why this matters to the bank.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: tails, description: "Says that changes far from the mean happen much more often than the normal model predicts, although the middle looks like a bell", points: 1, dimension: reasoning }
+          - { id: matters, description: "Says that the bank would expect very bad days to be rarer than they are, so it would keep too little money", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By the rule, about 99.7% of values are within 3 standard deviations of the mean. So about 0.3% are farther away. The model predicts $0.003 \times {{n}} = {{e}}$ days.
+
+    **(b)** There were {{a}}, which is ${{a}} \div {{e}} = {{t}}$ times as many.
+
+    **(c)** The middle of the data looks normal, but the ends don't. Changes that are very far from the mean, up or down, happen much more often than the model says. A bank that trusts the model would think that very bad days are almost impossible, and would keep too little money for them. A graph that looks like a bell isn't enough to show that a normal model fits. The values far from the mean have to be checked too.
+  verify: |
+    def answers(a, N, **rest):
+        e = N*(1 - Rational(997, 1000))
+        return {"a": e, "b": a/e}
+
+# Rating: turns a quadratic inequality into an interval of standard scores; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal.a-quadratic-in-z
+  title: "A Quadratic in Z"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { e: 'Z^2 - Z - 2', f: '(Z + 1)(Z - 2)', l: '-1', h: '2', w: '0.34 + 0.475', p: '0.815', q: '0.185', A: -1, B: 2 }
+    - { e: 'Z^2 - 3Z + 2', f: '(Z - 1)(Z - 2)', l: '1', h: '2', w: '0.475 - 0.34', p: '0.135', q: '0.865', A: 1, B: 2 }
+    - { e: 'Z^2 + 2Z - 3', f: '(Z + 3)(Z - 1)', l: '-3', h: '1', w: '0.4985 + 0.34', p: '0.8385', q: '0.1615', A: -3, B: 1 }
+    - { e: 'Z^2 - 2Z - 3', f: '(Z + 1)(Z - 3)', l: '-1', h: '3', w: '0.34 + 0.4985', p: '0.8385', q: '0.1615', A: -1, B: 3 }
+  stem: |
+    $Z$ has the standard normal distribution. Use the 68–95–99.7 rule to estimate these probabilities.
+  parts:
+    - id: a
+      prompt: |
+        $P\left({{e}} < 0\right) =$
+      rating: 1450
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        $P\left({{e}} > 0\right) =$
+      rating: 1400
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    **(a)** Factorize: ${{e}} = {{f}}$. As a function of $Z$, this is a parabola that opens upward, so it is negative only between its zeros. So
+    $$P\left({{e}} < 0\right) = P({{l}} < Z < {{h}}).$$
+    By the rule and symmetry, the probability between the mean and 1, 2 or 3 standard deviations on one side is about 0.34, 0.475 or 0.4985. So the answer is ${{w}} = {{p}}$.
+
+    **(b)** The expression is exactly 0 only at two single values of $Z$, and these have probability 0. So the probability is $1 - {{p}} = {{q}}$.
+  verify: |
+    def answers(A, B, e, **rest):
+        z = symbols("z", real=True)
+        co = {"Z^2 - Z - 2": z**2 - z - 2, "Z^2 - 3Z + 2": z**2 - 3*z + 2, "Z^2 + 2Z - 3": z**2 + 2*z - 3, "Z^2 - 2Z - 3": z**2 - 2*z - 3}[e]
+        # areas of the seven strips from the rule, for z below -3, -3 to -2, ..., above 3
+        inside = [Rational(0), Rational(68, 100), Rational(95, 100), Rational(997, 1000)]
+        strip = {}
+        for k in range(3):
+            strip[k] = strip[-k - 1] = (inside[k + 1] - inside[k])/2
+        p = sum(v for k, v in strip.items() if co.subs(z, k + Rational(1, 2)) < 0)
+        assert co.subs(z, 4) > 0 and co.subs(z, -4) > 0
+        return {"a": p, "b": 1 - p}
+
+# Rating: solves an exponential equation for a height, then uses it for any normal curve; nearest anchor: solve XA = X + B (1480).
+- id: meth.continuous.normal.width-at-half-the-height
+  title: "The Width of the Bell at Half Its Height"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { W: 12, s: '5.10' }
+    - { W: 20, s: '8.49' }
+    - { W: 7, s: '2.97' }
+    - { W: 30, s: '12.74' }
+  stem: |
+    The density function of the standard normal distribution is $\phi(z) = ce^{-\frac{z^2}{2}}$, where $c$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact positive value of $z$ at which the curve is half as high as its peak. $z =$
+      rating: 1450
+      answer: { type: numeric, key: '\sqrt{2\ln 2}', form: [exact] }
+    - id: b
+      prompt: |
+        A scientist prints the graph of a different normal curve. Halfway up to its peak, the curve is {{W}} units wide. Find the standard deviation of this distribution, correct to 2 decimal places. $\sigma =$
+      rating: 1490
+      answer: { type: numeric, key: '\frac{ {{W}} }{2\sqrt{2\ln 2} }' }
+  solution: |
+    **(a)** The peak is at $z = 0$, with height $c$. So
+    $$ce^{-\frac{z^2}{2}} = \frac{c}{2}, \qquad e^{\frac{z^2}{2}} = 2, \qquad \frac{z^2}{2} = \ln 2.$$
+    So $z = \sqrt{2\ln 2}$, which is about 1.18.
+
+    **(b)** Every normal curve has the same shape when it is measured in standard deviations. So it is at half its height when the standard score is $\sqrt{2\ln 2}$ or $-\sqrt{2\ln 2}$. The distance between these points is $2\sqrt{2\ln 2}$ standard deviations. So
+    $$2\sqrt{2\ln 2} \times \sigma = {{W}}, \qquad \sigma = \frac{ {{W}} }{2\sqrt{2\ln 2} } \approx {{s}}.$$
+  verify: |
+    def answers(W, **rest):
+        z, s = symbols("z s", positive=True)
+        half = solve(exp(-z**2/2) - Rational(1, 2), z)
+        assert len(half) == 1
+        x = symbols("x", positive=True)
+        # the density of N(0, s²) at a distance of W/2 from the mean
+        sd = solve(log(2) - (Rational(W, 2))**2/(2*s**2), s)
+        assert len(sd) == 1
+        return {"a": half[0], "b": sd[0]}
+
+# Rating: finds the total and the total of the squares of standard scores, then a quadratic; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.continuous.normal.two-missing-standard-scores
+  title: "Two Missing Standard Scores"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1570, proof: 1550 }
+  variants:
+    - { a: '-1.7', b: '-0.5', c: '1.1', K: '-1.1', S: '1.1', Q: '4.35', T: '0.65', u: '0.7', v: '0.4', e: 'u^2 - 1.1u + 0.28', f: '(u - 0.7)(u - 0.4)' }
+    - { a: '-1.2', b: '-0.9', c: '1.5', K: '-0.6', S: '0.6', Q: '4.5', T: '0.5', u: '0.7', v: '-0.1', e: 'u^2 - 0.6u - 0.07', f: '(u - 0.7)(u + 0.1)' }
+    - { a: '-1.5', b: '-0.7', c: '0.9', K: '-1.3', S: '1.3', Q: '3.55', T: '1.45', u: '1.2', v: '0.1', e: 'u^2 - 1.3u + 0.12', f: '(u - 1.2)(u - 0.1)' }
+    - { a: '-1.3', b: '-0.9', c: '0.3', K: '-1.9', S: '1.9', Q: '2.59', T: '2.41', u: '1.5', v: '0.4', e: 'u^2 - 1.9u + 0.6', f: '(u - 1.5)(u - 0.4)' }
+  stem: |
+    Five students take a test. The mean of the five scores is $m$ and the standard deviation is $s$. Here $s^2$, the variance, is the mean of the squares of the five differences from $m$. Each student is told their standard score, which is their difference from $m$ divided by $s$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the five standard scores add to 0, and that their squares add to 5.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: sum, description: "Shows that the differences from the mean add to 0, so the standard scores do too", points: 1, dimension: reasoning }
+          - { id: squares, description: "Writes the squares of the standard scores as the squares of the differences divided by s²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the definition of the variance to show that these add to 5", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Three of the standard scores are ${{a}}$, ${{b}}$ and ${{c}}$. Find the other two, with the greater one first.
+      rating: 1580
+      answer: { type: list, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    **(a)** Let the differences from the mean be $d_1, d_2, \ldots, d_5$. The five scores add to $5m$, so the differences add to $5m - 5m = 0$. Dividing each one by $s$ still gives a total of 0.
+
+    The variance is $s^2 = \dfrac{d_1^2 + d_2^2 + \cdots + d_5^2}{5}$, so the squares of the differences add to $5s^2$. The squares of the standard scores are these squares divided by $s^2$. So they add to $\dfrac{5s^2}{s^2} = 5$.
+
+    **(b)** Let the other two be $u$ and $v$. The three that we know add to ${{K}}$, so
+    $$u + v = {{S}}.$$
+    The squares of the three that we know add to {{Q}}, so
+    $$u^2 + v^2 = 5 - {{Q}} = {{T}}.$$
+    Put $v = {{S}} - u$ into the second equation, collect the terms and divide by 2:
+    $${{e}} = 0, \qquad {{f}} = 0.$$
+    So the two scores are ${{u}}$ and ${{v}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        a, b, c = Rational(a), Rational(b), Rational(c)
+        u, v = symbols("u v", real=True)
+        s = solve([a + b + c + u + v, a**2 + b**2 + c**2 + u**2 + v**2 - 5], [u, v])
+        best = [t for t in s if t[0] > t[1]]
+        assert len(best) == 1
+        return {"b": list(best[0])}
+
+# Rating: differentiates an area with two moving ends, then uses symmetry; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.continuous.normal.best-place-for-an-interval
+  title: "The Best Place for an Interval"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1630
+  responseSkills: { calculation: 1500, reasoning: 1620, proof: 1620 }
+  variants:
+    - { m: 50, v: 16, s: 4, L: 8, l: '46', h: '54', p: '0.68', n: 1 }
+    - { m: 30, v: 25, s: 5, L: 20, l: '20', h: '40', p: '0.95', n: 2 }
+    - { m: 72, v: 9, s: 3, L: 6, l: '69', h: '75', p: '0.68', n: 1 }
+    - { m: 90, v: 36, s: 6, L: 24, l: '78', h: '102', p: '0.95', n: 2 }
+  stem: |
+    $\phi(z) = ce^{-\frac{z^2}{2}}$ is the density function of the standard normal distribution $Z$, where $c$ is a positive constant. Let $\Phi(z) = P(Z < z)$. You may use the fact that $\Phi'(z) = \phi(z)$.
+
+    Let $w$ be a positive constant. An interval of width $w$ goes from $a$ to $a + w$, and
+    $$G(a) = P(a < Z < a + w) = \Phi(a + w) - \Phi(a).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $G(a)$ is greatest when the middle of the interval is at 0.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds G'(a) = φ(a + w) − φ(a)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Shows that this is 0 only when a = −w/2 (e.g. from (a + w)² = a², or by symmetry)", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Shows that G increases before this value and decreases after it", points: 1, dimension: proof }
+          - { id: middle, description: "Concludes that the interval from −w/2 to w/2, with its middle at 0, is the best", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $X \sim N({{m}}, {{v}})$. Of all the intervals of width {{L}}, one is the most likely to contain $X$. Find its two ends, with the lower one first.
+      rating: 1440
+      answer: { type: list, key: ['{{l}}', '{{h}}'] }
+    - id: c
+      prompt: |
+        Use the 68–95–99.7 rule to estimate the probability that $X$ is in this interval.
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** Differentiate with respect to $a$, where $w$ is a constant:
+    $$G'(a) = \phi(a + w) - \phi(a).$$
+    The value of $\phi(z)$ depends only on $z^2$, and it gets smaller as $z^2$ gets larger. So $G'(a)$ has the same sign as $a^2 - (a + w)^2$, and
+    $$a^2 - (a + w)^2 = -2aw - w^2 = -w(2a + w).$$
+    This is 0 only at $a = -\dfrac{w}{2}$. It is positive for smaller $a$ and negative for larger $a$. So $G$ increases up to $a = -\dfrac{w}{2}$ and then decreases, and this is where it is greatest. The interval then goes from $-\dfrac{w}{2}$ to $\dfrac{w}{2}$, and its middle is at 0.
+
+    **(b)** The standard scores of $X$ have the standard normal distribution, so the best interval has its middle at the mean, {{m}}. It goes half of {{L}} to each side: from {{l}} to {{h}}.
+
+    **(c)** The standard deviation is $\sqrt{ {{v}} } = {{s}}$. The number of standard deviations from the mean to each end is {{n}}, so the probability is about ${{p}}$.
+  verify: |
+    def answers(m, v, L, **rest):
+        s = sqrt(v)
+        a = symbols("a", real=True)
+        f = lambda t: exp(-(t - m)**2/(2*v))
+        end = solve((a + L - m)**2 - (a - m)**2, a)
+        assert len(end) == 1
+        lo = end[0]
+        area = lambda t: N(erf((t + L - m)/(s*sqrt(2))) - erf((t - m)/(s*sqrt(2))))
+        assert all(area(lo) > area(lo + d) for d in (-2, -1, Rational(-1, 10), Rational(1, 10), 1, 2))
+        k = (lo + L - m)/s
+        return {"b": [lo, lo + L], "c": {1: Rational(68, 100), 2: Rational(95, 100)}[k]}

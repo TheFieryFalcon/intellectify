@@ -1633,3 +1633,261 @@
         g = d + n*x + 3*(x - b)**2
         y = g.subs(x, f)
         return {"b": expand(y.subs(x, a) + diff(y, x).subs(x, a)*(x - a))}
+
+# Rating: works backward through three uses of the rule in a table; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.missing-entries-in-a-table
+  title: "Missing Derivatives in a Table"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { u: 4, v: 3, w: -2, s: 6, p: '5', q: '2', D: '-10', E: '6', c: '10' }
+    - { u: 2, v: -4, w: 3, s: 1, p: '-2', q: '5', D: '-6', E: '-20', c: '-10' }
+    - { u: -1, v: 5, w: 2, s: 3, p: '4', q: '-3', D: '8', E: '-15', c: '-12' }
+    - { u: 3, v: 2, w: -5, s: -4, p: '-2', q: '7', D: '10', E: '14', c: '-14' }
+  stem: |
+    The table gives values of two functions and their derivatives. Two entries are missing.
+
+    | $x$ | $1$ | $2$ | $3$ |
+    |---|---|---|---|
+    | $f(x)$ | $2$ | $3$ | $1$ |
+    | $f'(x)$ | ${{u}}$ | ${{v}}$ | ${{w}}$ |
+    | $g(x)$ | $3$ | $1$ | $2$ |
+    | $g'(x)$ | $p$ | ${{s}}$ | $q$ |
+
+    The derivative of $f(g(x))$ at $x = 1$ is ${{D}}$. The derivative of $g(f(x))$ at $x = 2$ is ${{E}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $p$. $p =$
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find $q$. $q =$
+      rating: 1410
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: |
+        Find the derivative of $g(g(x))$ at $x = 1$.
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The derivative of $f(g(x))$ is $f'(g(x)) \times g'(x)$. At $x = 1$, $g(1) = 3$, so
+    $$f'(3) \times g'(1) = {{w}}p = {{D}}, \qquad \text{so} \qquad p = {{p}}.$$
+
+    **(b)** The derivative of $g(f(x))$ is $g'(f(x)) \times f'(x)$. At $x = 2$, $f(2) = 3$, so
+    $$g'(3) \times f'(2) = {{v}}q = {{E}}, \qquad \text{so} \qquad q = {{q}}.$$
+
+    **(c)** The derivative of $g(g(x))$ is $g'(g(x)) \times g'(x)$. At $x = 1$, $g(1) = 3$, so it is
+    $$g'(3) \times g'(1) = qp = {{c}}.$$
+  verify: |
+    def answers(u, v, w, s, D, E, **rest):
+        p, q = symbols("p q")
+        f, g = {1: 2, 2: 3, 3: 1}, {1: 3, 2: 1, 3: 2}
+        df, dg = {1: u, 2: v, 3: w}, {1: p, 2: s, 3: q}
+        sol = solve([df[g[1]]*dg[1] - int(D), dg[f[2]]*df[2] - int(E)], [p, q], dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][p], "b": sol[0][q], "c": (dg[g[1]]*dg[1]).subs(sol[0])}
+
+# Rating: an unknown index in a gradient, found by trying whole numbers; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.power-hidden-in-a-gradient
+  title: "A Power Hidden in a Gradient"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { u: 'x^2 + 1', du: '2x', U: 2, d: 2, G: 160, n: 5, k: 'n \times 2^n', L: 'n = 4', l: 64, H: 'n = 6', h: 384 }
+    - { u: 'x^2 + x', du: '2x + 1', U: 2, d: 3, G: 96, n: 4, k: '3n \times 2^{n - 1}', L: 'n = 3', l: 36, H: 'n = 5', h: 240 }
+    - { u: 'x^2 + x + 1', du: '2x + 1', U: 3, d: 3, G: 324, n: 4, k: 'n \times 3^n', L: 'n = 3', l: 81, H: 'n = 5', h: 1215 }
+    - { u: 'x^3 + 1', du: '3x^2', U: 2, d: 3, G: 576, n: 6, k: '3n \times 2^{n - 1}', L: 'n = 5', l: 240, H: 'n = 7', h: 1344 }
+  stem: |
+    The curve $y = \left({{u}}\right)^n$, where $n$ is a positive whole number, has a gradient of {{G}} at $x = 1$.
+  parts:
+    - id: a
+      prompt: |
+        Find $n$. $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    By the chain rule,
+    $$\frac{dy}{dx} = n\left({{u}}\right)^{n - 1} \times ({{du}}).$$
+    At $x = 1$ the bracket is {{U}} and its derivative is {{d}}, so the gradient is
+    $$n \times {{U}}^{n - 1} \times {{d}} = {{k}}.$$
+    This must equal {{G}}. The expression gets larger as $n$ gets larger, so there is only one solution, and we can look for it by trying whole numbers. ${{L}}$ gives {{l}}, which is too small, and ${{H}}$ gives {{h}}, which is too large. $n = {{n}}$ gives {{G}}.
+  verify: |
+    def answers(u, G, **rest):
+        x = symbols("x")
+        inside = {"x^2 + 1": x**2 + 1, "x^2 + x": x**2 + x, "x^2 + x + 1": x**2 + x + 1, "x^3 + 1": x**3 + 1}[u]
+        good = [n for n in range(1, 15) if diff(inside**n, x).subs(x, 1) == G]
+        assert len(good) == 1
+        return {"a": good[0]}
+
+# Rating: compares two tangent lines given only by letters; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.further-differentiation.chain-rule.tangents-that-share-an-intercept
+  title: "Two Tangents That Cross the y-axis Together"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1550 }
+  variants:
+    - { k: 3, a: 4, b: 12, l: '2x - 5', m: '2', g: '6x - 5', M: '2', C: '-5' }
+    - { k: 2, a: 5, b: 10, l: '-3x + 7', m: '(-3)', g: '-6x + 7', M: '-3', C: '7' }
+    - { k: 4, a: 2, b: 8, l: '\frac{1}{2}x + 3', m: '\frac{1}{2}', g: '2x + 3', M: '1/2', C: '3' }
+    - { k: 5, a: 2, b: 10, l: '4x - 9', m: '4', g: '20x - 9', M: '4', C: '-9' }
+  stem: |
+    A function $f$ is differentiable for every real $x$. Let $g(x) = f(kx)$, where $k$ is a constant that isn't 0.
+  parts:
+    - id: a
+      prompt: |
+        Let $a$ be any number. Prove that the tangent to $y = g(x)$ at $x = a$ and the tangent to $y = f(x)$ at $x = ka$ cross the $y$-axis at the same point.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds g'(a) = k f'(ka) by the chain rule", points: 1, dimension: reasoning }
+          - { id: first, description: "Writes the tangent to y = f(x) at x = ka and finds its y-intercept, f(ka) − ka f'(ka)", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds the y-intercept of the tangent to y = g(x) at x = a in the same way", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the two intercepts are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For one function $f$, the tangent to $y = f(x)$ at $x = {{b}}$ is $y = {{l}}$. Find the equation of the tangent to $y = f({{k}}x)$ at $x = {{a}}$.
+      rating: 1470
+      answer: { type: equation, key: 'y = {{g}}', vars: { x: {}, y: {} } }
+  solution: |
+    **(a)** The tangent to $y = f(x)$ at $x = ka$ goes through $(ka, f(ka))$ with gradient $f'(ka)$:
+    $$y = f(ka) + f'(ka)(x - ka).$$
+    At $x = 0$ its height is $f(ka) - ka\,f'(ka)$.
+
+    By the chain rule, $g'(x) = f'(kx) \times k$, so $g'(a) = k\,f'(ka)$. Also, $g(a) = f(ka)$. So the tangent to $y = g(x)$ at $x = a$ is
+    $$y = f(ka) + k\,f'(ka)(x - a).$$
+    At $x = 0$ its height is $f(ka) - k\,f'(ka) \times a$, which is the same number. So both tangents cross the $y$-axis at the same point.
+
+    (This makes sense. Replacing $x$ by $kx$ is a horizontal dilation. It moves every point of the graph sideways, except the points on the $y$-axis.)
+
+    **(b)** Here $k = {{k}}$ and $a = {{a}}$, and $ka = {{b}}$. The gradient of the new tangent is ${{k}} \times {{m}}$, and by part (a) it has the same $y$-intercept. So it is $y = {{g}}$.
+  verify: |
+    def answers(k, a, b, M, C, **rest):
+        x, y, s = symbols("x y s")
+        M, C = Rational(M), Rational(C)
+        # any function with this tangent will do
+        f = lambda t: M*t + C + 3*(t - b)**2 + (t - b)**3
+        assert b == k*a
+        g = f(k*x)
+        m = diff(g, x).subs(x, a)
+        return {"b": Eq(y, expand(g.subs(x, a) + m*(x - a)))}
+
+# Rating: differentiates an identity with 1/x inside, then uses it at the point that stays still; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.chain-rule.same-value-at-two-partners
+  title: "The Same Value at x and at Its Partner"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590 }
+  variants:
+    - { k: 16, c: 4, p: 2, q: 8, m: '-12', r: '3', T: '\frac{1}{4}' }
+    - { k: 9, c: 3, p: 1, q: 9, m: '-18', r: '2', T: '\frac{1}{9}' }
+    - { k: 36, c: 6, p: 3, q: 12, m: '8', r: '-2', T: '\frac{1}{4}' }
+    - { k: 4, c: 2, p: 1, q: 4, m: '12', r: '-3', T: '\frac{1}{4}' }
+  stem: |
+    A function $f$ is differentiable for every $x > 0$, and
+    $$f(x) = f\left(\frac{ {{k}} }{x}\right) \qquad \text{for every } x > 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f'({{c}}) = 0$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates both sides, using the chain rule on the right", points: 1, dimension: reasoning }
+          - { id: inside, description: "Finds the derivative of the inside function, −k/x² for the given number k", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Puts in the number that is its own partner, and shows that the derivative equals its own negative, so it is 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        It is given that $f'({{p}}) = {{m}}$. Find $f'({{q}})$.
+      rating: 1560
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Differentiate both sides. On the right the inside function is $\dfrac{ {{k}} }{x} = {{k}}x^{-1}$, with derivative $-\dfrac{ {{k}} }{x^2}$. So by the chain rule,
+    $$f'(x) = -\frac{ {{k}} }{x^2}\,f'\left(\frac{ {{k}} }{x}\right) \qquad \text{for every } x > 0.$$
+
+    **(a)** Put $x = {{c}}$. Then $\dfrac{ {{k}} }{x} = {{c}}$ too, and $\dfrac{ {{k}} }{x^2} = 1$. So
+    $$f'({{c}}) = -f'({{c}}), \qquad 2f'({{c}}) = 0, \qquad f'({{c}}) = 0.$$
+
+    **(b)** Put $x = {{q}}$. Then $\dfrac{ {{k}} }{x} = {{p}}$ and $\dfrac{ {{k}} }{x^2} = {{T}}$. So
+    $$f'({{q}}) = -{{T}} \times f'({{p}}) = {{r}}.$$
+  verify: |
+    def answers(k, c, p, q, m, **rest):
+        x, A = symbols("x A", positive=True)
+        B = symbols("B", real=True)
+        # one family with this symmetry: B(x + k/x) + (x + k/x)^2, with B chosen to fit
+        s = x + Rational(k)/x
+        f = B*s + s**2
+        assert simplify(f - f.subs(x, k/x)) == 0
+        b = solve(diff(f, x).subs(x, p) - int(m), B)
+        assert len(b) == 1
+        d = diff(f, x).subs(B, b[0])
+        assert d.subs(x, c) == 0
+        return {"b": d.subs(x, q)}
+
+# Rating: one idea, applying f three times in two ways, with the steps set out; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.chain-rule.using-f-twice-gives-a-line
+  title: "Using f Twice Gives a Straight Line"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and
+    $$f(f(x)) = 4x + 3 \qquad \text{for every real } x.$$
+  parts:
+    - id: a
+      prompt: |
+        By writing $f(f(f(x)))$ in two different ways, prove that $f(4x + 3) = 4f(x) + 3$ for every $x$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: inner, description: "Uses the rule on the two inside functions to get f(4x + 3)", points: 1, dimension: reasoning }
+          - { id: outer, description: "Uses the rule with f(x) in place of x to get 4f(x) + 3, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $f(-1) = -1$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: choose, description: "Puts x = −1 into part (a), because 4x + 3 = −1 there", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves the equation for f(−1)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that $f'(-1)$ is either 2 or $-2$, and give an example of a function $f$ for each of these values.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates f(f(x)) = 4x + 3 to get f'(f(x)) f'(x) = 4", points: 1, dimension: reasoning }
+          - { id: square, description: "Puts x = −1 and uses f(−1) = −1 to show that the square of f'(−1) is 4", points: 1, dimension: proof }
+          - { id: positive, description: "Gives a function with derivative 2 at −1 that satisfies the rule (e.g. f(x) = 2x + 1)", points: 1, dimension: reasoning }
+          - { id: negative, description: "Gives a function with derivative −2 at −1 that satisfies the rule (e.g. f(x) = −2x − 3)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Look at $f(f(f(x)))$.
+
+    - The two inside functions together give $f(f(x)) = 4x + 3$. So $f(f(f(x))) = f(4x + 3)$.
+    - The two outside functions act on the number $f(x)$. The rule holds for every number, so $f(f(f(x))) = 4f(x) + 3$.
+
+    These are the same number, so $f(4x + 3) = 4f(x) + 3$.
+
+    **(b)** The number $-1$ is special because $4 \times (-1) + 3 = -1$. Put $x = -1$ into part (a):
+    $$f(-1) = 4f(-1) + 3, \qquad \text{so} \qquad -3f(-1) = 3 \qquad \text{and} \qquad f(-1) = -1.$$
+
+    **(c)** Differentiate both sides of $f(f(x)) = 4x + 3$ with the chain rule:
+    $$f'(f(x)) \times f'(x) = 4.$$
+    Put $x = -1$. Since $f(-1) = -1$, this gives $\left(f'(-1)\right)^2 = 4$, so $f'(-1)$ is 2 or $-2$.
+
+    Both are possible. A straight line works each time.
+
+    - $f(x) = 2x + 1$ has $f(f(x)) = 2(2x + 1) + 1 = 4x + 3$, and its derivative is 2.
+    - $f(x) = -2x - 3$ has $f(f(x)) = -2(-2x - 3) - 3 = 4x + 3$, and its derivative is $-2$.
