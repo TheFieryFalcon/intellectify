@@ -940,3 +940,240 @@
             A = [t for t in s if t % 2 == 0]; B = [t for t in s if t % 3 == 0]; C = [t for t in A if t % 3 == 0]
             good += Rational(len(C), m) == Rational(len(A), m) * Rational(len(B), m)
         return {"a": good}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns independence into equal proportions with an unknown total; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.probability.independence.new-members-for-independence
+  title: "How Many New Members Make It Independent?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { g: 12, h: 18, G: 30, b: 10, c: 10, B: 20, f: '\frac{2}{5}', T: 25, m: 5 }
+    - { g: 18, h: 12, G: 30, b: 15, c: 5, B: 20, f: '\frac{3}{5}', T: 25, m: 5 }
+    - { g: 10, h: 30, G: 40, b: 8, c: 12, B: 20, f: '\frac{1}{4}', T: 32, m: 12 }
+    - { g: 21, h: 9, G: 30, b: 28, c: 7, B: 35, f: '\frac{7}{10}', T: 40, m: 5 }
+  stem: |
+    The table shows how many members of a sports club play tennis.
+
+    | | Plays tennis | Doesn't | Total |
+    |---|---|---|---|
+    | Girls | {{g}} | {{h}} | {{G}} |
+    | Boys | {{b}} | {{c}} | {{B}} |
+
+    Some more boys join the club, and none of them play tennis. Then one member is chosen at random, and "the member is a boy" and "the member plays tennis" are exactly independent. How many boys joined?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    The events are independent when knowing that the member is a boy doesn't change the probability of playing tennis. That happens when the same fraction of boys and of girls play tennis, because then this is also the fraction for the whole club.
+
+    The girls don't change. The fraction of them who play tennis is $\dfrac{ {{g}} }{ {{G}} } = {{f}}$.
+
+    The number of boys who play tennis stays at {{b}}. Suppose that $m$ boys join. Then
+    $$\frac{ {{b}} }{ {{B}} + m} = {{f}}, \qquad \text{so} \qquad {{B}} + m = {{T}}.$$
+
+    So $m = {{m}}$.
+  verify: |
+    def answers(g, h, b, c, **rest):
+        def independent(m):
+            n = g + h + b + c + m
+            return Rational(b, n) == Rational(b + c + m, n)*Rational(g + b, n)
+        s = [m for m in range(1, 500) if independent(m)]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: explains how sample size changes the strength of the same relative frequencies; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.independence.small-survey-large-survey
+  title: "A Small Survey and a Large One Agree"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1440
+  responseSkills: { reasoning: 1440, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    Two surveys asked people whether they walk to work and whether they sleep well.
+
+    | Small survey | Sleeps well | Doesn't | Total |
+    |---|---|---|---|
+    | Walks to work | 6 | 4 | 10 |
+    | Doesn't walk | 5 | 5 | 10 |
+
+    | Large survey | Sleeps well | Doesn't | Total |
+    |---|---|---|---|
+    | Walks to work | 600 | 400 | 1000 |
+    | Doesn't walk | 500 | 500 | 1000 |
+  parts:
+    - id: a
+      prompt: Use each survey to estimate $P(\text{sleeps well})$ and $P(\text{sleeps well} \mid \text{walks})$. What do you notice?
+      marks: 2
+      rating: 1340
+      rubric:
+        criteria:
+          - { id: values, description: "Finds 0.55 and 0.6 for both surveys", points: 1, dimension: reasoning }
+          - { id: same, description: "Says that the two surveys give the same estimates", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Which survey is stronger evidence that walking to work and sleeping well are not independent? Explain.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: large, description: "Chooses the large survey", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that relative frequencies vary more in a small sample, so a small difference can easily happen by chance there (e.g. one more person would change it)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: '{{who}} says, "The large survey shows that walking to work makes people sleep better." Is this right? Explain.'
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: no, description: "Says that the survey suggests a connection, but doesn't show what causes it", points: 1, dimension: reasoning }
+          - { id: other, description: "Gives another possible explanation clearly in context (e.g. people who sleep well may have more energy to walk, or people who live near work may have both more sleep and a shorter walk)", points: 1, dimension: clarity }
+  solution: |
+    **(a)** In the small survey, 11 of the 20 people sleep well, and so do 6 of the 10 who walk. In the large survey the numbers are 1100 of 2000 and 600 of 1000. So both surveys give
+    $$P(\text{sleeps well}) \approx 0.55, \qquad P(\text{sleeps well} \mid \text{walks}) \approx 0.6.$$
+
+    The estimates are the same.
+
+    **(b)** The large survey is much stronger evidence. Relative frequencies vary from one sample to the next, and they vary a lot in a small sample. In the small survey, if just one of the walkers had slept badly, the two groups would have had the same results. So a difference like this could easily happen by chance, even if the events are independent. In the large survey, 100 walkers would have to change their answer to remove the difference. That is very unlikely to be chance.
+
+    **(c)** No. The survey suggests that the events aren't independent, but it doesn't say why. Perhaps people who sleep well have more energy to walk. Or perhaps people who live close to work can walk there and also have more time to sleep.
+
+# Rating: splits a union into separate parts, then finds an example where it fails; nearest anchor: an untaught lemma proved along the way (1580).
+- id: meth.probability.independence.independent-of-a-union
+  title: "When Independence Carries Over to a Union"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1590
+  responseSkills: { proof: 1570, reasoning: 1580 }
+  stem: |
+    An event $C$ is independent of $A$, and it is also independent of $B$.
+  parts:
+    - id: a
+      prompt: Suppose that $A$ and $B$ are mutually exclusive. Prove that $C$ is independent of $A \cup B$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: split, description: "Writes P((A ∪ B) ∩ C) as P(A ∩ C) + P(B ∩ C), and says that these can be added because A and B can't both happen", points: 1, dimension: proof }
+          - { id: products, description: "Uses the two independence facts to write each part as a product", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Takes out P(C) and recognizes P(A) + P(B) as P(A ∪ B), to reach P(A ∪ B)P(C)", points: 1, dimension: proof }
+    - id: b
+      prompt: A fair coin is tossed twice. Use this to give an example where $A$ and $B$ aren't mutually exclusive, and $C$ is not independent of $A \cup B$. Show that your example works.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: events, description: "Chooses three suitable events (e.g. A: the first toss is a head, B: the second toss is a head, C: the two tosses are the same)", points: 1, dimension: reasoning }
+          - { id: pairs, description: "Shows that C is independent of A and that C is independent of B", points: 1, dimension: reasoning }
+          - { id: fails, description: "Shows that P((A ∪ B) ∩ C) isn't equal to P(A ∪ B)P(C)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The event $(A \cup B) \cap C$ means that $C$ happens together with $A$ or $B$. $A$ and $B$ can't both happen, so $A \cap C$ and $B \cap C$ can't both happen either. So their probabilities add:
+    $$P((A \cup B) \cap C) = P(A \cap C) + P(B \cap C).$$
+
+    $C$ is independent of $A$ and of $B$, so
+    $$P(A \cap C) + P(B \cap C) = P(A)P(C) + P(B)P(C) = \big(P(A) + P(B)\big)P(C).$$
+
+    $A$ and $B$ are mutually exclusive, so $P(A) + P(B) = P(A \cup B)$. This gives
+    $$P((A \cup B) \cap C) = P(A \cup B) \times P(C),$$
+    so $C$ is independent of $A \cup B$.
+
+    **(b)** Let $A$ be "the first toss is a head", $B$ be "the second toss is a head" and $C$ be "the two tosses are the same". The four outcomes HH, HT, TH and TT are equally likely.
+
+    - $P(A) = P(B) = P(C) = \dfrac{1}{2}$.
+    - $A \cap C$ is just HH, so $P(A \cap C) = \dfrac{1}{4} = P(A)P(C)$. So $C$ is independent of $A$.
+    - $B \cap C$ is also just HH, so $C$ is independent of $B$ in the same way.
+
+    Now look at the union. $A \cup B$ is HH, HT and TH, so $P(A \cup B) = \dfrac{3}{4}$. The only one of these with two equal tosses is HH, so $P((A \cup B) \cap C) = \dfrac{1}{4}$. But
+    $$P(A \cup B) \times P(C) = \frac{3}{4} \times \frac{1}{2} = \frac{3}{8}.$$
+
+    These are different, so $C$ is not independent of $A \cup B$. Here $A$ and $B$ aren't mutually exclusive, because HH is in both.
+
+# Rating: factorizes a sum of products after taking away one half; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.probability.independence.exactly-one-more-likely-than-not
+  title: "Can Exactly One Be More Likely Than Not?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630 }
+  stem: |
+    $A$ and $B$ are independent events with $P(A) = p$ and $P(B) = q$. Let $E$ be the event "exactly one of $A$ and $B$ happens".
+  parts:
+    - id: a
+      prompt: Suppose that $p = q$. Prove that $P(E)$ is never more than $\dfrac{1}{2}$.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: write, description: "Uses independence to write P(E) in terms of p, as 2p(1 − p)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Finds a valid way to compare it with 1/2 (e.g. completes the square, or finds the turning point of the parabola)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is at most 1/2 for every p", points: 1, dimension: proof }
+    - id: b
+      prompt: Now $p$ and $q$ can be different. Prove that $P(E) > \dfrac{1}{2}$ exactly when one of $p$ and $q$ is more than $\dfrac{1}{2}$ and the other is less than $\dfrac{1}{2}$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: write, description: "Writes P(E) as p(1 − q) + q(1 − p), or p + q − 2pq", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes the difference between P(E) and 1/2, or finds another argument that covers all cases", points: 1, dimension: proof }
+          - { id: signs, description: "Deduces from the signs of the two factors that the difference is positive exactly in the case given", points: 1, dimension: proof }
+  solution: |
+    Exactly one of the events happens in two ways: $A$ without $B$, or $B$ without $A$. The events are independent, so
+    $$P(E) = p(1 - q) + q(1 - p) = p + q - 2pq.$$
+
+    **(a)** When $p = q$, this is $2p - 2p^2$. Take it away from $\dfrac{1}{2}$ and complete the square:
+    $$\frac{1}{2} - 2p + 2p^2 = 2\left(p^2 - p + \frac{1}{4}\right) = 2\left(p - \frac{1}{2}\right)^2.$$
+
+    This is never negative, so $P(E) \le \dfrac{1}{2}$ for every $p$.
+
+    **(b)** The square in part (a) suggests looking for two brackets. Expand
+    $$2\left(p - \frac{1}{2}\right)\left(q - \frac{1}{2}\right) = 2pq - p - q + \frac{1}{2} = \frac{1}{2} - P(E).$$
+
+    So
+    $$P(E) - \frac{1}{2} = -2\left(p - \frac{1}{2}\right)\left(q - \frac{1}{2}\right).$$
+
+    $P(E) > \dfrac{1}{2}$ exactly when the right side is positive. That happens exactly when the two brackets have different signs: one of $p$ and $q$ is more than $\dfrac{1}{2}$ and the other is less than $\dfrac{1}{2}$.
+
+# Rating: turns independence into 2ⁿ⁻¹ = n + 1 and shows that it has one solution; nearest anchor: Specialist questions near 1660.
+- id: meth.probability.independence.only-with-three-children
+  title: "Independent Only in Families of Three"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    A family has $n$ children, where $n \ge 2$. Each child is equally likely to be a girl or a boy, independently of the others. Let $A$ be "there is at least one girl and at least one boy", and let $B$ be "there is at most one girl".
+
+    Prove that $A$ and $B$ are independent when $n = 3$, and for no other value of $n$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: pa, description: "Finds P(A) in terms of n, e.g. 1 − 2/2ⁿ", points: 1, dimension: reasoning }
+          - { id: pb, description: "Finds P(B) in terms of n, e.g. (n + 1)/2ⁿ", points: 1, dimension: reasoning }
+          - { id: both, description: "Finds P(A ∩ B) from the outcomes, e.g. n/2ⁿ, without assuming independence", points: 1, dimension: reasoning }
+          - { id: equation, description: "Simplifies the condition for independence to one that can be tested for each n, e.g. 2ⁿ⁻¹ = n + 1, and shows that n = 3 satisfies it", points: 1, dimension: proof }
+          - { id: only, description: "Rules out n = 2 and every n greater than 3 (e.g. the left side doubles each time and the right side goes up by only 1)", points: 1, dimension: proof }
+  solution: |
+    There are $2^n$ equally likely orders of girls and boys.
+
+    - **$P(A)$.** Only two orders have no mix: all girls and all boys. So $P(A) = 1 - \dfrac{2}{2^n}$.
+    - **$P(B)$.** At most one girl means no girls (1 order) or exactly one girl ($n$ orders, because she can be any one of the children). So $P(B) = \dfrac{n + 1}{2^n}$.
+    - **$P(A \cap B)$.** With at least one girl and at most one, there is exactly one girl. The other $n - 1$ children are boys, and there is at least one of them because $n \ge 2$. So $P(A \cap B) = \dfrac{n}{2^n}$.
+
+    The events are independent exactly when $P(A \cap B) = P(A)P(B)$:
+    $$\frac{n}{2^n} = \left(1 - \frac{2}{2^n}\right) \times \frac{n + 1}{2^n}.$$
+
+    Multiply by $2^n$ and expand:
+    $$n = (n + 1) - \frac{2(n + 1)}{2^n}, \qquad \frac{2(n + 1)}{2^n} = 1, \qquad 2^{n - 1} = n + 1.$$
+
+    Now test the values of $n$.
+
+    - $n = 2$: $2^1 = 2$, but $n + 1 = 3$. Not independent.
+    - $n = 3$: $2^2 = 4$ and $n + 1 = 4$. **Independent.**
+    - $n = 4$: $2^3 = 8$, but $n + 1 = 5$. Not independent.
+
+    From here on, each time $n$ goes up by 1, the left side doubles and the right side goes up by only 1. The left side is already greater, so it stays greater. So the two sides are never equal again.
+
+    $A$ and $B$ are independent only when $n = 3$.

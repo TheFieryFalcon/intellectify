@@ -1481,3 +1481,224 @@
             return sum(ok(i + 1, free - {s}) for s in free) / Rational(len(free))
         return {"a": ok(1, frozenset({1, 2, 3, 4}))}
 
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns row percentages into counts with groups of different sizes; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.conditional.row-percentages
+  title: "A Table of Percentages for Each Row"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1400, reasoning: 1420 }
+  variants:
+    - { r: 2, a: 40, b: 60, c: 70, d: 30, A: 200, x: 80, t: 150, v: '\frac{7}{15}' }
+    - { r: 3, a: 20, b: 80, c: 60, d: 40, A: 300, x: 60, t: 120, v: '\frac{1}{2}' }
+    - { r: 4, a: 30, b: 70, c: 80, d: 20, A: 400, x: 120, t: 200, v: '\frac{2}{5}' }
+    - { r: 2, a: 25, b: 75, c: 75, d: 25, A: 200, x: 50, t: 125, v: '\frac{3}{5}' }
+  stem: |
+    A town has {{r}} times as many adults as children. The table shows what percentage of each group can swim.
+
+    | | Can swim | Can't swim |
+    |---|---|---|
+    | Adults | {{a}}% | {{b}}% |
+    | Children | {{c}}% | {{d}}% |
+
+    A person who can swim is chosen at random. Find the exact probability that this person is a child.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The percentages in the "Can swim" column can't be added, because each is a percentage of a different group. Turn them into numbers of people first.
+
+    Suppose there are 100 children. Then there are {{A}} adults.
+
+    - Adults who can swim: {{a}}% of {{A}} is {{x}}.
+    - Children who can swim: {{c}}% of 100 is {{c}}.
+
+    So {{t}} people can swim, and {{c}} of them are children. The probability is
+    $$\frac{ {{c}} }{ {{t}} } = {{v}}.$$
+
+    Any other number of children gives the same fraction.
+  verify: |
+    def answers(r, a, c, **rest):
+        kid = Rational(1, r + 1)
+        both = kid*Rational(c, 100)
+        return {"a": both/(both + (1 - kid)*Rational(a, 100))}
+
+# Rating: a product of three conditional probabilities inside a complement; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.conditional.out-in-the-first-round
+  title: "Out in the First Round?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1400, reasoning: 1430 }
+  variants:
+    - { p: 40, q: 30, r: 25, P: '0.4', Q: '0.3', R: '0.25', z: '0.03', y: '0.97', x: '0.6', v: '\frac{60}{97}' }
+    - { p: 50, q: 40, r: 30, P: '0.5', Q: '0.4', R: '0.3', z: '0.06', y: '0.94', x: '0.5', v: '\frac{25}{47}' }
+    - { p: 60, q: 50, r: 10, P: '0.6', Q: '0.5', R: '0.1', z: '0.03', y: '0.97', x: '0.4', v: '\frac{40}{97}' }
+    - { p: 80, q: 50, r: 20, P: '0.8', Q: '0.5', R: '0.2', z: '0.08', y: '0.92', x: '0.2', v: '\frac{5}{23}' }
+  stem: |
+    A singing competition has three rounds, and a singer who fails a round is out. {{p}}% of the singers pass round 1. Of these, {{q}}% pass round 2. Of the singers who reach round 3, {{r}}% pass it and win a place in the choir.
+
+    A singer who didn't win a place is chosen at random. Find the exact probability that this singer was out in round 1.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Each percentage is for the singers who passed the rounds before. So multiply along the path to find the probability of passing all three rounds:
+    $${{P}} \times {{Q}} \times {{R}} = {{z}}.$$
+
+    So the probability of not winning a place is $1 - {{z}} = {{y}}$.
+
+    The probability of being out in round 1 is $1 - {{P}} = {{x}}$. Every one of these singers is also a singer who didn't win a place. So
+    $$P(\text{out in round 1} \mid \text{no place}) = \frac{ {{x}} }{ {{y}} } = {{v}}.$$
+  verify: |
+    def answers(p, q, r, **rest):
+        p, q, r = (Rational(v, 100) for v in (p, q, r))
+        out = [1 - p, p*(1 - q), p*q*(1 - r)]
+        return {"a": out[0]/sum(out)}
+
+# Rating: conditions on several failures when the item may not be there at all; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.probability.conditional.letter-in-the-last-drawers
+  title: "Is It Still Worth Opening the Next Drawer?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1490
+  responseSkills: { calculation: 1440, reading: 1450, reasoning: 1480 }
+  words: { who: person }
+  variants:
+    - { n: 8, p: '0.8', k: 5, e: '0.5', u: '0.5', l: 3, w: '0.3', a: '\frac{1}{5}', b: '\frac{3}{5}' }
+    - { n: 9, p: '0.9', k: 6, e: '0.6', u: '0.4', l: 3, w: '0.3', a: '\frac{1}{4}', b: '\frac{3}{4}' }
+    - { n: 6, p: '0.6', k: 4, e: '0.4', u: '0.6', l: 2, w: '0.2', a: '\frac{1}{6}', b: '\frac{1}{3}' }
+    - { n: 8, p: '0.8', k: 6, e: '0.6', u: '0.4', l: 2, w: '0.2', a: '\frac{1}{4}', b: '\frac{1}{2}' }
+    - { n: 5, p: '0.5', k: 3, e: '0.3', u: '0.7', l: 2, w: '0.2', a: '\frac{1}{7}', b: '\frac{2}{7}' }
+  stem: |
+    {{who}} has lost a letter. The probability that it is in the desk is ${{p}}$. The desk has {{n}} drawers, and if the letter is in the desk, it is equally likely to be in each one. {{who}} opens {{k}} drawers, and the letter isn't in any of them.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the letter is in the next drawer that {{who}} opens.
+      rating: 1490
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: Find the exact probability that the letter is in the desk at all.
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    Before any drawer is opened, each of the {{n}} drawers has the letter with probability ${{p}} \div {{n}} = 0.1$.
+
+    Let $E$ be "the first {{k}} drawers are empty". The letter is in one of those drawers with probability ${{k}} \times 0.1 = {{e}}$, so $P(E) = 1 - {{e}} = {{u}}$.
+
+    **(a)** If the letter is in the next drawer, then $E$ has certainly happened. So the probability of both is $0.1$, and
+    $$P(\text{next drawer} \mid E) = \frac{0.1}{ {{u}} } = {{a}}.$$
+
+    **(b)** There are {{l}} drawers left, and the letter is in one of them with probability ${{l}} \times 0.1 = {{w}}$. So
+    $$P(\text{in the desk} \mid E) = \frac{ {{w}} }{ {{u}} } = {{b}}.$$
+
+    With every empty drawer, it becomes less likely that the letter is in the desk, but more likely that it is in the next drawer.
+  verify: |
+    def answers(n, p, k, **rest):
+        p = Rational(str(p))
+        w = [p/n]*n + [1 - p]
+        left = w[k:]
+        return {"a": left[0]/sum(left), "b": sum(left[:-1])/sum(left)}
+
+# Rating: sees that two false reports agree only by naming the same wrong number; nearest anchor: a non-obvious case split (1640).
+- id: meth.probability.conditional.two-reports-of-a-six
+  title: "Two People Who Both Say It Was a 6"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1640
+  responseSkills: { calculation: 1590, reading: 1600, reasoning: 1630 }
+  variants:
+    - { p: '\frac{3}{4}', P: 3, Q: 4, q: '\frac{1}{4}', l: '\frac{1}{20}', s: '\frac{1}{8}', t: '\frac{1}{24}', u: '\frac{3}{32}', w: '\frac{1}{480}', a: '\frac{3}{4}', b: '\frac{45}{46}' }
+    - { p: '\frac{2}{3}', P: 2, Q: 3, q: '\frac{1}{3}', l: '\frac{1}{15}', s: '\frac{1}{9}', t: '\frac{1}{18}', u: '\frac{2}{27}', w: '\frac{1}{270}', a: '\frac{2}{3}', b: '\frac{20}{21}' }
+    - { p: '\frac{1}{2}', P: 1, Q: 2, q: '\frac{1}{2}', l: '\frac{1}{10}', s: '\frac{1}{12}', t: '\frac{1}{12}', u: '\frac{1}{24}', w: '\frac{1}{120}', a: '\frac{1}{2}', b: '\frac{5}{6}' }
+    - { p: '\frac{4}{5}', P: 4, Q: 5, q: '\frac{1}{5}', l: '\frac{1}{25}', s: '\frac{2}{15}', t: '\frac{1}{30}', u: '\frac{8}{75}', w: '\frac{1}{750}', a: '\frac{4}{5}', b: '\frac{80}{81}' }
+  stem: |
+    A fair die is rolled, and two people see the result from far away. Each of them reads the number correctly with probability ${{p}}$. Otherwise the person says one of the five wrong numbers, chosen at random. Whatever the number is, what one person says doesn't depend on what the other says. Give exact answers.
+  parts:
+    - id: a
+      prompt: The first person says that it was a 6. Find the probability that it was a 6.
+      rating: 1540
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: The second person also says that it was a 6. Given both reports, find the probability that it was a 6.
+      rating: 1640
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    If the number was a 6, a person says 6 with probability ${{p}}$. If it was any other number, a person says 6 only by making a mistake **and** choosing 6 from the five wrong numbers. The probability of that is ${{q}} \times \dfrac{1}{5} = {{l}}$.
+
+    **(a)** There are two paths to the first person saying 6.
+
+    - It was a 6: $\dfrac{1}{6} \times {{p}} = {{s}}$.
+    - It wasn't a 6: $\dfrac{5}{6} \times {{l}} = {{t}}$.
+
+    So the probability that it was a 6 is
+    $$\frac{ {{s}} }{ {{s}} + {{t}} } = {{a}}.$$
+
+    **(b)** Now both people say 6. Along each path, multiply by the second person's probability as well.
+
+    - It was a 6: $\dfrac{1}{6} \times {{p}} \times {{p}} = {{u}}$.
+    - It wasn't a 6: $\dfrac{5}{6} \times {{l}} \times {{l}} = {{w}}$.
+
+    So the probability that it was a 6 is
+    $$\frac{ {{u}} }{ {{u}} + {{w}} } = {{b}}.$$
+
+    The second report helps a lot. For both people to be wrong, each must make a mistake, and they must also happen to say the same wrong number.
+  verify: |
+    from itertools import product
+    def answers(P, Q, **rest):
+        p = Rational(P, Q)
+        says = lambda true, said: p if true == said else (1 - p)/5
+        one = {n: Rational(1, 6)*says(n, 6) for n in range(1, 7)}
+        two = {n: one[n]*says(n, 6) for n in range(1, 7)}
+        return {"a": one[6]/sum(one.values()), "b": two[6]/sum(two.values())}
+
+# Rating: adds two inequalities and counts the overlap once; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.conditional.two-clues-that-cancel
+  title: "Two Clues That Cancel Each Other Out"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    $A$, $B$ and $C$ are events. Knowing that $A$ has happened makes $C$ more likely, and so does knowing that $B$ has happened. That is,
+    $$P(C \mid A) > P(C) \qquad \text{and} \qquad P(C \mid B) > P(C).$$
+  parts:
+    - id: a
+      prompt: A whole number from 1 to 10 is chosen at random. Give an example of three such events for which $A$ and $B$ can both happen, but $C$ is impossible when they do. Show that your example works.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: example, description: "Gives three events for which A ∩ B isn't empty and contains no outcome of C (e.g. A = {1, 2, 5}, B = {3, 4, 5}, C = {1, 2, 3, 4})", points: 1, dimension: reasoning }
+          - { id: check, description: "Finds P(C), P(C | A) and P(C | B) correctly and shows that both conditional probabilities are greater than P(C)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Now suppose also that at least one of $A$ and $B$ is certain to happen. Prove that when both happen, $C$ is still more likely than before, so $P(C \mid A \cap B) > P(C)$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: products, description: "Rewrites both facts with the multiplication rule, e.g. P(A ∩ C) > P(A)P(C) and P(B ∩ C) > P(B)P(C)", points: 1, dimension: reasoning }
+          - { id: cover, description: "Uses the fact that A ∪ B is certain to write P(C) in terms of P(A ∩ C), P(B ∩ C) and P(A ∩ B ∩ C), or an equivalent step", points: 1, dimension: proof }
+          - { id: combine, description: "Combines these to get P(A ∩ B ∩ C) > P(C)P(A ∩ B)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why P(A ∩ B) isn't 0, then divides by it to finish", points: 1, dimension: proof }
+  solution: |
+    **(a)** Make most of $A$ and most of $B$ favorable to $C$, but not the part that they share. For example, let
+    $$A = \{1, 2, 5\}, \qquad B = \{3, 4, 5\}, \qquad C = \{1, 2, 3, 4\}.$$
+
+    Then $P(C) = \dfrac{4}{10} = 0.4$. Two of the three numbers in $A$ are in $C$, so $P(C \mid A) = \dfrac{2}{3}$, and in the same way $P(C \mid B) = \dfrac{2}{3}$. Both are greater than $0.4$. But if $A$ and $B$ both happen, the number is 5, which isn't in $C$.
+
+    **(b)** Let $P(A) = a$, $P(B) = b$ and $P(C) = c$. By the multiplication rule, $P(A \cap C) = P(C \mid A) \times a$, and this is greater than $ac$. In the same way, $P(B \cap C) > bc$. Add these:
+    $$P(A \cap C) + P(B \cap C) > (a + b)c.$$
+
+    At least one of $A$ and $B$ always happens. So whenever $C$ happens, $A \cap C$ or $B \cap C$ happens, or both. By the addition rule,
+    $$c = P(A \cap C) + P(B \cap C) - P(A \cap B \cap C).$$
+
+    So
+    $$P(A \cap B \cap C) = P(A \cap C) + P(B \cap C) - c > (a + b)c - c = (a + b - 1)c.$$
+
+    Since $P(A \cup B) = 1$, the addition rule also gives $P(A \cap B) = a + b - 1$. So
+    $$P(A \cap B \cap C) > P(A \cap B) \times c.$$
+
+    The right side is at least 0, so $P(A \cap B \cap C)$ is positive. That means that $P(A \cap B)$ is positive too, and we can divide by it:
+    $$P(C \mid A \cap B) = \frac{P(A \cap B \cap C)}{P(A \cap B)} > c = P(C).$$

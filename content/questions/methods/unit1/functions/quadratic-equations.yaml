@@ -1327,3 +1327,216 @@
     - **$p$ and $q$ both even** can't happen, because they have no common factor.
 
     In every case the left side is odd. But the right side is 0, which is even. This is a contradiction, so there are no rational solutions.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: solves two equations, then divides by r² to link them in general; nearest anchor: solve XA = X + B (1480).
+- id: meth.functions.quadratic-equations.outer-coefficients-swapped
+  title: "Swapping the First and Last Coefficients"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1510
+  responseSkills: { calculation: 1330, reasoning: 1500, proof: 1500 }
+  variants:
+    - { a: 2, b: 6, h: 3, s: '\sqrt{7}', D: 28, S: '2\sqrt{7}', d: 7 }
+    - { a: 3, b: 6, h: 3, s: '\sqrt{6}', D: 24, S: '2\sqrt{6}', d: 6 }
+    - { a: 2, b: 8, h: 4, s: '\sqrt{14}', D: 56, S: '2\sqrt{14}', d: 14 }
+  stem: |
+    The equations ${{a}}x^2 - {{b}}x + 1 = 0$ and $x^2 - {{b}}x + {{a}} = 0$ have the same coefficients, but the first and last are swapped.
+  parts:
+    - id: a
+      prompt: Solve ${{a}}x^2 - {{b}}x + 1 = 0$ exactly.
+      rating: 1300
+      answer: { type: set, key: ['\frac{ {{h}} + {{s}} }{ {{a}} }', '\frac{ {{h}} - {{s}} }{ {{a}} }'], form: [exact] }
+    - id: b
+      prompt: Solve $x^2 - {{b}}x + {{a}} = 0$ exactly.
+      rating: 1300
+      answer: { type: set, key: ['{{h}} + {{s}}', '{{h}} - {{s}}'], form: [exact] }
+    - id: c
+      prompt: Suppose that $a$ and $c$ aren't 0, and that $r$ is a solution of $ax^2 + bx + c = 0$. Prove that $\dfrac{1}{r}$ is a solution of $cx^2 + bx + a = 0$.
+      marks: 3
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: nonzero, description: "Explains why r can't be 0 (e.g. x = 0 gives c = 0)", points: 1, dimension: reasoning }
+          - { id: start, description: "Uses the fact that ar² + br + c = 0", points: 1, dimension: proof }
+          - { id: finish, description: "Shows that putting 1/r into the second quadratic gives 0 (e.g. by dividing the first equation by r²)", points: 1, dimension: proof }
+  solution: |
+    Both equations have the same discriminant: $(-{{b}})^2 - 4 \times {{a}} \times 1 = {{D}}$, and $\sqrt{ {{D}} } = {{S}}$.
+
+    **(a)** Here $2a$ is $2 \times {{a}}$, so
+    $$x = \frac{ {{b}} \pm {{S}} }{2 \times {{a}} } = \frac{ {{h}} \pm {{s}} }{ {{a}} }.$$
+
+    **(b)** Here $2a$ is 2, so
+    $$x = \frac{ {{b}} \pm {{S}} }{2} = {{h}} \pm {{s}}.$$
+
+    **(c)** First, $r$ isn't 0, because putting $x = 0$ into $ax^2 + bx + c$ gives $c$, which isn't 0. So $\dfrac{1}{r}$ exists.
+
+    Since $r$ is a solution, $ar^2 + br + c = 0$. Divide every term by $r^2$:
+    $$a + \frac{b}{r} + \frac{c}{r^2} = 0, \qquad \text{that is,} \qquad c\left(\frac{1}{r}\right)^2 + b\left(\frac{1}{r}\right) + a = 0.$$
+
+    This says that $x = \dfrac{1}{r}$ is a solution of $cx^2 + bx + a = 0$.
+
+    Check with the solutions above: $\left({{h}} + {{s}}\right) \times \dfrac{ {{h}} - {{s}} }{ {{a}} } = \dfrac{ {{h}}^2 - {{d}} }{ {{a}} } = 1$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        return {"a": solve(a*x**2 - b*x + 1, x), "b": solve(x**2 - b*x + a, x)}
+
+# Rating: reads "for every x" as a condition on the least value; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.root-that-always-exists
+  title: "A Square Root That Always Exists"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { b: 6, h: 3, q: 9, K: 13, m: 4, v: 2 }
+    - { b: 10, h: 5, q: 25, K: 34, m: 9, v: 3 }
+    - { b: 4, h: 2, q: 4, K: 29, m: 25, v: 5 }
+    - { b: 8, h: 4, q: 16, K: 32, m: 16, v: 4 }
+  stem: |
+    Let $f(x) = \sqrt{x^2 - {{b}}x + k}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: For which values of $k$ is $f(x)$ defined for every real number $x$?
+      rating: 1430
+      answer: { type: interval, variable: k, key: '[{{q}}, \infty)' }
+    - id: b
+      prompt: Find the least value of $f(x)$ when $k = {{K}}$.
+      rating: 1380
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Complete the square on the expression under the root:
+    $$x^2 - {{b}}x + k = (x - {{h}})^2 + k - {{q}}.$$
+
+    The square is never negative, and it is 0 when $x = {{h}}$. So the least value of the expression is $k - {{q}}$.
+
+    **(a)** The root is defined for every $x$ when the expression is never negative. That needs its least value to be 0 or more: $k - {{q}} \ge 0$, so $k \ge {{q}}$.
+
+    **(b)** When $k = {{K}}$, the least value under the root is ${{K}} - {{q}} = {{m}}$. A larger number has a larger square root, so $f(x)$ is least at the same place. Its least value is $\sqrt{ {{m}} } = {{v}}$.
+  verify: |
+    def answers(b, K, **rest):
+        x, k = symbols("x k", real=True)
+        low = lambda c: (x**2 - b*x + c).subs(x, solve(diff(x**2 - b*x + c, x), x)[0])
+        return {"a": Interval(solve(low(k), k)[0], oo), "b": sqrt(low(K))}
+
+# Rating: adds the middle term that completes a square and gets a difference of two squares; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.functions.quadratic-equations.square-from-the-ends
+  title: "Completing a Square From the Two Ends"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { B: 14, M: 16, m: 4, h: 2, s: '\sqrt{3}', D: 12, S: '2\sqrt{3}' }
+    - { B: 34, M: 36, m: 6, h: 3, s: '2\sqrt{2}', D: 32, S: '4\sqrt{2}' }
+    - { B: 62, M: 64, m: 8, h: 4, s: '\sqrt{15}', D: 60, S: '2\sqrt{15}' }
+    - { B: 98, M: 100, m: 10, h: 5, s: '2\sqrt{6}', D: 96, S: '4\sqrt{6}' }
+  stem: |
+    Find all the real solutions of $x^4 - {{B}}x^2 + 1 = 0$. Give exact answers, with no square root inside another square root.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{h}} + {{s}}', '{{h}} - {{s}}', '-{{h}} + {{s}}', '-{{h}} - {{s}}'], form: [exact] }
+  solution: |
+    The quadratic formula gives $x^2$, but then $x$ is the square root of an expression that has a square root in it. Instead, look at the two ends, $x^4$ and $1$. They are also the ends of
+    $$(x^2 + 1)^2 = x^4 + 2x^2 + 1.$$
+
+    To get from this to $x^4 - {{B}}x^2 + 1$, take away ${{M}}x^2$, which is a perfect square. So the left side is a difference of two squares:
+    $$(x^2 + 1)^2 - ({{m}}x)^2 = (x^2 + 1 - {{m}}x)(x^2 + 1 + {{m}}x) = 0.$$
+
+    So $x^2 - {{m}}x + 1 = 0$ or $x^2 + {{m}}x + 1 = 0$. Both have discriminant ${{m}}^2 - 4 = {{D}}$, and $\sqrt{ {{D}} } = {{S}}$. The first gives
+    $$x = \frac{ {{m}} \pm {{S}} }{2} = {{h}} \pm {{s}},$$
+    and the second gives $x = -{{h}} \pm {{s}}$.
+
+    There are four solutions: ${{h}} + {{s}}$, ${{h}} - {{s}}$, $-{{h}} + {{s}}$ and $-{{h}} - {{s}}$.
+  verify: |
+    def answers(B, m, h, **rest):
+        x = symbols("x")
+        s = sqrt(h**2 - 1)
+        c = [e*h + g*s for e in (1, -1) for g in (1, -1)]
+        # Four different values that satisfy a quartic are all of its solutions.
+        assert all(expand(v**4 - B*v**2 + 1) == 0 for v in c) and len({N(v) for v in c}) == 4
+        return {"a": c}
+
+# Rating: links the product and sum of the solutions to the two coefficients; nearest anchor: solve XA = X + B (1480).
+- id: meth.functions.quadratic-equations.two-copying-mistakes
+  title: "Two Copying Mistakes, One Equation"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1420, reasoning: 1450 }
+  words: { ann: person, bob: person }
+  variants:
+    - { p: 4, q: 6, r: 5, s: 9, E: 'x^2 - 10x + 24', F: 'x^2 - 14x + 45', G: 'x^2 - 14x + 24', H: '(x - 2)(x - 12)', u: 2, v: 12 }
+    - { p: 5, q: 6, r: 4, s: 9, E: 'x^2 - 11x + 30', F: 'x^2 - 13x + 36', G: 'x^2 - 13x + 30', H: '(x - 3)(x - 10)', u: 3, v: 10 }
+    - { p: -4, q: 6, r: 1, s: 4, E: 'x^2 - 2x - 24', F: 'x^2 - 5x + 4', G: 'x^2 - 5x - 24', H: '(x + 3)(x - 8)', u: -3, v: 8 }
+    - { p: -3, q: 6, r: 2, s: 5, E: 'x^2 - 3x - 18', F: 'x^2 - 7x + 10', G: 'x^2 - 7x - 18', H: '(x + 2)(x - 9)', u: -2, v: 9 }
+  stem: |
+    {{ann}} and {{bob}} copy the same equation, $x^2 + bx + c = 0$, from the board. Each makes one mistake, then solves the wrong equation correctly.
+
+    - {{ann}} copies only $b$ wrongly and gets the solutions ${{p}}$ and ${{q}}$.
+    - {{bob}} copies only $c$ wrongly and gets the solutions ${{r}}$ and ${{s}}$.
+
+    Find the solutions of the equation on the board.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The solutions tell us which equation each person solved. {{ann}}'s equation has solutions ${{p}}$ and ${{q}}$, so it is
+    $$\left(x - ({{p}})\right)\left(x - {{q}}\right) = {{E}} = 0.$$
+
+    Only the coefficient of $x$ is wrong here, so the constant term is right.
+
+    {{bob}}'s equation has solutions ${{r}}$ and ${{s}}$, so it is
+    $$(x - {{r}})(x - {{s}}) = {{F}} = 0.$$
+
+    Only the constant term is wrong here, so the coefficient of $x$ is right.
+
+    Take the right part of each. The equation on the board is
+    $${{G}} = {{H}} = 0,$$
+    so $x = {{u}}$ or $x = {{v}}$.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        x = symbols("x")
+        c = Poly((x - p)*(x - q), x).all_coeffs()[2]
+        b = Poly((x - r)*(x - s), x).all_coeffs()[1]
+        return {"a": solve(x**2 + b*x + c, x)}
+
+# Rating: factorizes the discriminant twice and reads the triangle's sides from the signs; nearest anchor: Specialist proofs near 1680.
+- id: meth.functions.quadratic-equations.quadratic-from-a-triangle
+  title: "A Quadratic Made From the Sides of a Triangle"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1730
+  responseSkills: { proof: 1720, reasoning: 1720 }
+  stem: |
+    $a$, $b$ and $c$ are the lengths of the three sides of a triangle. Prove that the equation
+    $$b^2x^2 + (b^2 + c^2 - a^2)x + c^2 = 0$$
+    has no real solutions.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: discriminant, description: "Writes the discriminant correctly and states that it must be shown to be negative", points: 1, dimension: proof }
+          - { id: factor, description: "Factorizes the discriminant, or rewrites it so that its sign can be found (e.g. as a difference of two squares)", points: 1, dimension: reasoning }
+          - { id: triangle, description: "Links the factors to the fact that any two sides of a triangle add to more than the third", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds the sign of every factor and concludes that the discriminant is negative, so there are no real solutions", points: 1, dimension: proof }
+  solution: |
+    The equation has no real solutions if its discriminant is negative. The discriminant is
+    $$\Delta = (b^2 + c^2 - a^2)^2 - 4b^2c^2 = (b^2 + c^2 - a^2)^2 - (2bc)^2.$$
+
+    This is a difference of two squares:
+    $$\Delta = (b^2 + c^2 - a^2 + 2bc)(b^2 + c^2 - a^2 - 2bc).$$
+
+    Each bracket contains a perfect square, because $b^2 + 2bc + c^2 = (b + c)^2$ and $b^2 - 2bc + c^2 = (b - c)^2$. So
+    $$\Delta = \left((b + c)^2 - a^2\right)\left((b - c)^2 - a^2\right).$$
+
+    Now use the triangle. Any two sides add to more than the third.
+
+    - $b + c > a$, and both sides are positive, so $(b + c)^2 > a^2$. The first bracket is positive.
+    - $a + c > b$ gives $b - c < a$, and $a + b > c$ gives $b - c > -a$. So $b - c$ is between $-a$ and $a$, which means that $(b - c)^2 < a^2$. The second bracket is negative.
+
+    A positive number times a negative number is negative, so $\Delta < 0$. The equation has no real solutions.

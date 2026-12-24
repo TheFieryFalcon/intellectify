@@ -959,3 +959,226 @@
     **Case 2: $\sin\theta < 0$.** Now $\dfrac{\pi}{2} - \sin\theta$ is more than $\dfrac{\pi}{2}$, so the given fact can't be used directly. Changing $\theta$ to $-\theta$ changes $\sin\theta$ to $-\sin\theta$, which is positive, and leaves $\cos\theta$ the same. It also leaves $\cos(\sin\theta)$ the same, because $\cos(-x) = \cos x$. So neither side of the inequality changes, and Case 1 applies to $-\theta$.
 
     So $\cos(\sin\theta) > \sin(\cos\theta)$ for every $\theta$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: finds multiples of the jump that match full turns, then full turns and a quarter; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.unit-circle.equal-jumps-around-the-circle
+  title: "Equal Jumps Around the Unit Circle"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { d: 150, T: 1800, n: 12, S: 450, k: 1, m: 3 }
+    - { d: 135, T: 1080, n: 8, S: 810, k: 2, m: 6 }
+    - { d: 210, T: 2520, n: 12, S: 1890, k: 5, m: 9 }
+    - { d: 225, T: 1800, n: 8, S: 450, k: 1, m: 2 }
+  stem: |
+    A point starts at $(1, 0)$ and jumps around the unit circle. Every jump takes it ${{d}}°$ counterclockwise.
+  parts:
+    - id: a
+      prompt: After how many jumps is it first back at $(1, 0)$?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: After how many jumps does it first land on $(0, 1)$?
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    After $n$ jumps the point has turned ${{d}}n°$ altogether.
+
+    **(a)** It is back at $(1, 0)$ when this is a whole number of full turns. So look for the smallest number that is a multiple of both ${{d}}$ and $360$. It is ${{T}}$, and ${{T}} \div {{d}} = {{n}}$. The point is first back after {{n}} jumps.
+
+    **(b)** The point $(0, 1)$ is at $90°$, and at every angle that is $90°$ more than a whole number of full turns: $90°$, $450°$, $810°$ and so on, going up by $360°$. The first of these that is a multiple of ${{d}}$ is
+    $${{S}} = {{k}} \times 360 + 90 = {{m}} \times {{d}}.$$
+
+    So the point first lands on $(0, 1)$ after {{m}} jumps.
+  verify: |
+    def answers(d, **rest):
+        at = lambda n: (cos(rad(d*n)), sin(rad(d*n)))
+        return {"a": next(n for n in range(1, 400) if at(n) == (1, 0)), "b": next(n for n in range(1, 400) if at(n) == (0, 1))}
+
+# Rating: measures the angle from 12 o'clock and takes a difference of two heights; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.unit-circle.tip-of-a-minute-hand
+  title: "How Far Does the Tip of a Minute Hand Drop?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390, reasoning: 1420 }
+  variants:
+    - { L: 12, m: 5, n: 20, A: 30, B: 120, c: '\frac{\sqrt{3}}{2}', e: '-\frac{1}{2}', h: '6\sqrt{3}', g: '-6', k: '6\sqrt{3} + 6' }
+    - { L: 10, m: 10, n: 25, A: 60, B: 150, c: '\frac{1}{2}', e: '-\frac{\sqrt{3}}{2}', h: '5', g: '-5\sqrt{3}', k: '5 + 5\sqrt{3}' }
+    - { L: 8, m: 5, n: 25, A: 30, B: 150, c: '\frac{\sqrt{3}}{2}', e: '-\frac{\sqrt{3}}{2}', h: '4\sqrt{3}', g: '-4\sqrt{3}', k: '8\sqrt{3}' }
+    - { L: 20, m: 10, n: 20, A: 60, B: 120, c: '\frac{1}{2}', e: '-\frac{1}{2}', h: '10', g: '-10', k: '20' }
+  stem: |
+    The minute hand of a clock on a wall is {{L}} cm long, measured from the center of the clock to the tip. Give exact answers.
+  parts:
+    - id: a
+      prompt: How many centimeters above the center is the tip at {{m}} minutes past an hour?
+      rating: 1400
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+    - id: b
+      prompt: How many centimeters lower is the tip at {{n}} minutes past the hour than at {{m}} minutes past?
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The hand turns $360°$ in 60 minutes, which is $6°$ a minute. At 12 o'clock it points straight up.
+
+    Suppose it has turned $\theta$ from there. On the unit circle, $\cos\theta$ is how far a point has moved in the direction where it started. Here the starting direction is up, so the height of the tip above the center is ${{L}}\cos\theta$. It doesn't matter that the hand turns clockwise, because $\cos(-\theta) = \cos\theta$.
+
+    **(a)** At {{m}} minutes past, $\theta = 6° \times {{m}} = {{A}}°$. The height is
+    $${{L}}\cos {{A}}° = {{L}} \times {{c}} = {{h}}.$$
+
+    **(b)** At {{n}} minutes past, $\theta = 6° \times {{n}} = {{B}}°$. The height is
+    $${{L}}\cos {{B}}° = {{L}} \times \left({{e}}\right) = {{g}}.$$
+
+    This is negative because the tip is below the center. The difference is ${{h}} - \left({{g}}\right) = {{k}}$, so the tip is ${{k}}$ cm lower.
+  verify: |
+    def answers(L, m, n, **rest):
+        # Position of the tip as (right, up): clockwise from the top is 90 degrees minus the turn.
+        up = lambda t: L*sin(pi/2 - 2*pi*Rational(t, 60))
+        return {"a": up(m), "b": up(m) - up(n)}
+
+# Rating: compares tan and sin by the size and sign of cos in each quadrant; nearest anchor: tan A = 2 and tan B = 3 (1450).
+- id: meth.trigonometry.unit-circle.tan-greater-than-sin
+  title: "When Is tan θ Greater Than sin θ?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1460
+  responseSkills: { reasoning: 1460 }
+  stem: |
+    The point for an angle $\theta$ is on the unit circle, and isn't on either axis. In which quadrants is $\tan\theta > \sin\theta$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: one, text: 'Quadrant 1' }
+        - { id: two, text: 'Quadrant 2' }
+        - { id: three, text: 'Quadrant 3' }
+        - { id: four, text: 'Quadrant 4' }
+      answer: { type: multi-select, key: [one, three] }
+  solution: |
+    Start from $\tan\theta = \dfrac{\sin\theta}{\cos\theta}$. The point isn't on an axis, so $\cos\theta$ is between $-1$ and $1$ and isn't 0. Dividing by it always makes the size larger. So $\tan\theta$ is further from 0 than $\sin\theta$ in every quadrant, and only the signs matter.
+
+    - **Quadrant 1:** both are positive, and $\tan\theta$ is further from 0. So $\tan\theta$ is greater.
+    - **Quadrant 2:** $\tan\theta$ is negative and $\sin\theta$ is positive. So $\tan\theta$ is less.
+    - **Quadrant 3:** $\tan\theta$ is positive and $\sin\theta$ is negative. So $\tan\theta$ is greater.
+    - **Quadrant 4:** both are negative, and $\tan\theta$ is further from 0. So $\tan\theta$ is less.
+
+    The answer is quadrants 1 and 3.
+  verify: |
+    def answers():
+        out = []
+        for name, start in (("one", 0), ("two", 90), ("three", 180), ("four", 270)):
+            r = {bool(N(tan(rad(start + d)) - sin(rad(start + d))) > 0) for d in range(1, 90)}
+            assert len(r) == 1
+            if r == {True}: out.append(name)
+        return {"a": out}
+
+# Rating: sets up a contradiction from π being irrational; nearest anchor: Specialist proofs by contradiction near 1600.
+- id: meth.trigonometry.unit-circle.never-the-same-point-twice
+  title: "Jumps of 1 Radian Never Land on the Same Point"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in radians"
+  rating: 1600
+  responseSkills: { proof: 1590, reasoning: 1590 }
+  stem: |
+    A flea starts at $(1, 0)$ on the unit circle. Every jump takes it 1 radian counterclockwise around the circle. You may use the fact that $\pi$ is irrational: it can't be written as a fraction of two integers. Its value is about $3.14159$.
+  parts:
+    - id: a
+      prompt: Prove that the flea never lands on the same point twice.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that the points after two different numbers of jumps are the same", points: 1, dimension: proof }
+          - { id: turns, description: "Deduces that the difference between the two angles is a whole number of full turns (e.g. n − m = 2πk, with k a positive integer)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Writes π as a fraction of two integers, and concludes that this contradicts the given fact", points: 1, dimension: proof }
+    - id: b
+      prompt: Show that after 44 jumps the flea is less than 0.02 units from its starting point, measured along the circle.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares 44 radians with a whole number of full turns (7 turns, or 14π ≈ 43.982)", points: 1, dimension: reasoning }
+          - { id: distance, description: "Finds that the angle left over is about 0.018, and links the angle in radians to the distance along the unit circle", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** After $n$ jumps the flea has turned $n$ radians. Suppose that it is at the same point after $m$ jumps and after $n$ jumps, where $m < n$.
+
+    Two angles give the same point only when they differ by a whole number of full turns. So $n - m = 2\pi k$ for some positive integer $k$. Then
+    $$\pi = \frac{n - m}{2k}.$$
+
+    This is a fraction of two integers. But $\pi$ is irrational, so that is impossible. The flea never lands on the same point twice.
+
+    **(b)** Seven full turns are $7 \times 2\pi = 14\pi \approx 14 \times 3.14159 \approx 43.982$ radians. After 44 jumps the flea has turned 44 radians. That is 7 full turns and about $44 - 43.982 = 0.018$ radians more.
+
+    On a circle of radius 1, the length of an arc equals its angle in radians. So the flea is about $0.018$ units past its starting point, which is less than $0.02$.
+
+# Rating: puts a line through (−1, 0) into the circle and uses the known solution to find the other; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.unit-circle.fractions-for-both
+  title: "Angles Whose sin and cos Are Both Fractions"
+  skills: { primary: meth.trigonometry.unit-circle, secondary: [meth.functions.circles] }
+  subsection: "Angles in every quadrant"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, proof: 1660, synthesis: 1710 }
+  stem: |
+    There is an angle with $\cos\theta = \dfrac{3}{5}$ and $\sin\theta = \dfrac{4}{5}$, and both are fractions of integers. To find more angles like this, draw the line through $(-1, 0)$ with gradient $t$. It meets the unit circle again at the point $P$ for an angle $\theta$.
+
+    ```diagram
+    view: [-1.6, 1.5, -1.25, 1.3]
+    width: 280
+    axes: { x: x, y: y }
+    alt: "The unit circle, with a line that rises from the point (−1, 0) and meets the circle again at P in the first quadrant"
+    points: { O: [0, 0], A: [-1, 0], P: [0.6, 0.8] }
+    draw:
+      - { type: circle, center: O, radius: 1, color: muted }
+      - { type: line, through: [A, P], color: accent }
+      - { type: segment, from: O, to: P, dashed: true }
+      - { type: point, at: A, label: '(-1, 0)', pos: nw }
+      - { type: point, at: P, label: 'P', pos: ne }
+    ```
+  parts:
+    - id: a
+      prompt: Find $\cos\theta$ in terms of $t$.
+      marks: 3
+      rating: 1710
+      answer: { type: expression, key: '\frac{1 - t^2}{1 + t^2}', vars: { t: { domain: [0.1, 3] } } }
+    - id: b
+      prompt: Find $\sin\theta$ in terms of $t$.
+      rating: 1650
+      answer: { type: expression, key: '\frac{2t}{1 + t^2}', vars: { t: { domain: [0.1, 3] } } }
+    - id: c
+      prompt: Prove that there are infinitely many angles between $0°$ and $90°$ whose sine and cosine are both fractions of integers.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: fractions, description: "Shows that when t is a fraction of integers, both results are fractions of integers", points: 1, dimension: reasoning }
+          - { id: quadrant, description: "Chooses values of t that put P in the first quadrant (e.g. 0 < t < 1)", points: 1, dimension: reasoning }
+          - { id: infinite, description: "Explains why infinitely many values of t give infinitely many different angles (e.g. lines with different gradients through (−1, 0) meet the circle again at different points)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The line is $y = t(x + 1)$. The circle is $x^2 + y^2 = 1$, which can be written $y^2 = 1 - x^2 = (1 - x)(1 + x)$. Where they meet,
+    $$t^2(x + 1)^2 = (1 - x)(1 + x).$$
+
+    One solution is $x = -1$, the point where the line starts. For $P$, $x + 1$ isn't 0, so divide by it:
+    $$t^2(x + 1) = 1 - x, \qquad x(1 + t^2) = 1 - t^2, \qquad x = \frac{1 - t^2}{1 + t^2}.$$
+
+    The $x$-coordinate of $P$ is $\cos\theta$, so $\cos\theta = \dfrac{1 - t^2}{1 + t^2}$.
+
+    **(b)** $\sin\theta$ is the $y$-coordinate of $P$:
+    $$t(x + 1) = t \times \frac{(1 - t^2) + (1 + t^2)}{1 + t^2} = \frac{2t}{1 + t^2}.$$
+
+    **(c)** Let $t = \dfrac{p}{q}$, where $p$ and $q$ are positive integers and $p < q$. Multiply the top and bottom of each result by $q^2$:
+    $$\cos\theta = \frac{q^2 - p^2}{q^2 + p^2}, \qquad \sin\theta = \frac{2pq}{q^2 + p^2}.$$
+
+    Both are fractions of integers. Both are positive, because $p < q$. So $P$ is in the first quadrant, and $\theta$ can be taken between $0°$ and $90°$.
+
+    There are infinitely many fractions $t$ between 0 and 1. Two different values of $t$ give two different lines through $(-1, 0)$. These lines have no other point in common, so they meet the circle again at different points. That gives infinitely many different angles.
+
+    For example, $t = \dfrac{1}{2}$ gives $\dfrac{3}{5}$ and $\dfrac{4}{5}$, and $t = \dfrac{2}{3}$ gives $\dfrac{5}{13}$ and $\dfrac{12}{13}$.
+  verify: |
+    def answers():
+        x, t = symbols("x t", positive=True)
+        X = symbols("X")
+        s = [v for v in solve(X**2 + (t*(X + 1))**2 - 1, X) if simplify(v + 1) != 0]
+        assert len(s) == 1
+        return {"a": s[0], "b": simplify(t*(s[0] + 1))}

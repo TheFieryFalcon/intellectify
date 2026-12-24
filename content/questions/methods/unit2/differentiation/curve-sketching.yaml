@@ -1445,3 +1445,254 @@
     So the curve is more than $\dfrac{1}{4}$ below the axis at $x = \dfrac{1}{2}$, and again $M > \dfrac{1}{4}$.
 
     These two cases cover every $b$ except $-\dfrac{3}{4}$. So $b = -\dfrac{3}{4}$ gives the flattest curve of this kind on the interval.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: uses symmetry to fill in the left half, including the point on the y-axis; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.differentiation.curve-sketching.half-of-a-symmetrical-graph
+  title: "Only the Right Half Is Described"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1520
+  responseSkills: { calculation: 1470, reading: 1480, reasoning: 1510 }
+  stem: |
+    The graph of a polynomial $f$ is symmetrical in the $y$-axis and passes through $(0, 1)$. For $x > 0$ it has exactly two stationary points: a local minimum at $(1, -2)$ and a local maximum at $(3, 5)$.
+  parts:
+    - id: a
+      prompt: How many stationary points does the whole graph have?
+      rating: 1490
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: What kind of stationary point is at $x = 0$?
+      rating: 1460
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+        - { id: none, text: 'There is no stationary point there' }
+      answer: { type: mcq, key: max }
+    - id: c
+      prompt: How many solutions does $f(x) = 0$ have?
+      rating: 1520
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** By symmetry, there are also stationary points at $x = -1$ and $x = -3$. That makes four.
+
+    There is one more, at $x = 0$. The left half is a mirror image of the right half, so the gradient at $-x$ is the opposite of the gradient at $x$. At $x = 0$ the gradient must be its own opposite, so it is 0. The total is 5.
+
+    **(b)** From $(0, 1)$ the graph goes down to $(1, -2)$. By symmetry, it comes up from $(-1, -2)$ to $(0, 1)$. It rises and then falls, so $x = 0$ is a local maximum.
+
+    **(c)** Follow the right half of the graph. It has no stationary points other than these, so it keeps going the same way between them.
+
+    - From $(0, 1)$ down to $(1, -2)$: it crosses the axis once.
+    - From $(1, -2)$ up to $(3, 5)$: it crosses once.
+    - After $(3, 5)$: it goes down and never turns again. The end of a polynomial graph goes up or down without limit, so this end goes down and crosses once.
+
+    So there are 3 solutions with $x > 0$, and by symmetry 3 with $x < 0$. There is none at $x = 0$, because $f(0) = 1$. The total is 6.
+  verify: |
+    def answers():
+        right = [(0, 1), (1, -2), (3, 5)]
+        pts = [(-x, y) for x, y in reversed(right[1:])] + right
+        # The graph ends downward, because it falls after its last stationary point.
+        heights = [-oo] + [y for _, y in pts] + [-oo]
+        crossings = sum((a > 0) != (b > 0) for a, b in zip(heights, heights[1:]))
+        mid = heights.index(1)
+        kind = "max" if heights[mid - 1] < 1 > heights[mid + 1] else "min"
+        return {"a": len(pts), "b": kind, "c": crossings}
+
+# Rating: compares four values that contain the constant, where the least is at an end; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.constant-from-a-global-minimum
+  title: "A Constant From the Global Minimum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { f: 'x^3 - 3x^2 + k', d: '3x^2 - 6x', D: '3x(x - 2)', a: -2, b: 4, p: 0, q: 2, A: 'k - 20', P: 'k', Q: 'k - 4', B: 'k + 16', m: -25, k: -5, g: 'k + 16', M: 11 }
+    - { f: 'x^3 - 6x^2 + k', d: '3x^2 - 12x', D: '3x(x - 4)', a: -3, b: 5, p: 0, q: 4, A: 'k - 81', P: 'k', Q: 'k - 32', B: 'k - 25', m: -60, k: 21, g: 'k', M: 21 }
+    - { f: 'x^3 - 12x + k', d: '3x^2 - 12', D: '3(x + 2)(x - 2)', a: -5, b: 3, p: -2, q: 2, A: 'k - 65', P: 'k + 16', Q: 'k - 16', B: 'k - 9', m: -40, k: 25, g: 'k + 16', M: 41 }
+    - { f: '2x^3 - 9x^2 + k', d: '6x^2 - 18x', D: '6x(x - 3)', a: -2, b: 4, p: 0, q: 3, A: 'k - 52', P: 'k', Q: 'k - 27', B: 'k - 16', m: -50, k: 2, g: 'k', M: 2 }
+  stem: |
+    The function $f(x) = {{f}}$, for ${{a}} \le x \le {{b}}$, has a global minimum of ${{m}}$.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the global maximum.
+      rating: 1400
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The global minimum is at a stationary point or at an end of the interval, so find $f$ at all of them.
+    $$f'(x) = {{d}} = {{D}},$$
+    which is 0 at $x = {{p}}$ and $x = {{q}}$. Both are in the interval.
+
+    | $x$ | ${{a}}$ | ${{p}}$ | ${{q}}$ | ${{b}}$ |
+    |---|---|---|---|---|
+    | $f(x)$ | ${{A}}$ | ${{P}}$ | ${{Q}}$ | ${{B}}$ |
+
+    **(a)** Whatever $k$ is, the least of these is ${{A}}$, at the left end. It isn't at the local minimum. So ${{A}} = {{m}}$, which gives $k = {{k}}$.
+
+    **(b)** The greatest of the four values is ${{g}}$. With $k = {{k}}$, this is ${{M}}$.
+  verify: |
+    def answers(f, a, b, m, **rest):
+        x = symbols("x")
+        F = sympify(f.replace("k", "0").replace("^", "**").replace("12x", "12*x").replace("2x**3", "2*x**3").replace("3x**2", "3*x**2").replace("6x**2", "6*x**2").replace("9x**2", "9*x**2"))
+        c = [F.subs(x, v) for v in [a, b] + [s for s in solve(diff(F, x), x) if a < s < b]]
+        return {"a": m - min(c), "b": max(c) + m - min(c)}
+
+# Rating: studies the order of three zeros of f′ as one of them moves; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.curve-sketching.a-factor-that-moves
+  title: "A Factor of the Derivative That Moves"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { p: 1, q: 4, E: '(x - 1)', F: '(x - 4)' }
+    - { p: 2, q: 5, E: '(x - 2)', F: '(x - 5)' }
+    - { p: -1, q: 3, E: '(x + 1)', F: '(x - 3)' }
+    - { p: 3, q: 7, E: '(x - 3)', F: '(x - 7)' }
+  stem: |
+    A polynomial $f$ has derivative $f'(x) = {{E}}{{F}}(x - k)$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: Find every value of $k$ for which the graph of $f$ has only one turning point.
+      rating: 1550
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: For which values of $k$ does $f$ have a local maximum at $x = {{p}}$?
+      rating: 1570
+      answer: { type: interval, variable: k, key: '(-\infty, {{p}})' }
+  solution: |
+    A turning point is where $f'(x)$ changes sign.
+
+    **(a)** If $k$ is different from ${{p}}$ and ${{q}}$, then $f'(x)$ has three different zeros. Exactly one factor changes sign at each, so $f'(x)$ changes sign three times, and there are three turning points.
+
+    If $k = {{p}}$, then $f'(x) = {{E}}^2{{F}}$. The squared factor doesn't change sign, so the only turning point is at $x = {{q}}$. In the same way, if $k = {{q}}$, the only turning point is at $x = {{p}}$.
+
+    So $k = {{p}}$ or $k = {{q}}$.
+
+    **(b)** Far to the right, all three factors are positive, so $f'(x) > 0$. Now move to the left. If the zeros are all different, the sign changes at each one. So from left to right the signs of $f'(x)$ are
+    $$-, \; +, \; -, \; +.$$
+
+    The first and third zeros are local minimums, and the middle zero is a local maximum. We know that ${{p}} < {{q}}$, so ${{p}}$ is the middle zero exactly when $k < {{p}}$.
+
+    If $k = {{p}}$ there is no change of sign at $x = {{p}}$, and if $k = {{q}}$ there is a local minimum there. So the answer is $k < {{p}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x")
+        d = lambda k, v: (v - p)*(v - q)*(v - k)
+        e = Rational(1, 1000)
+        turn = lambda k: [z for z in {p, q, k} if d(k, z - e)*d(k, z + e) < 0]
+        ks = [Rational(n, 4) for n in range(-60, 61)]
+        top = [k for k in ks if d(k, p - e) > 0 > d(k, p + e)]
+        assert top == [k for k in ks if k < p]
+        return {"a": [k for k in ks if len(turn(k)) == 1], "b": Interval.open(-oo, p)}
+
+# Rating: sees that a common factor x² leaves a quadratic that must never be negative; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.differentiation.curve-sketching.when-the-origin-is-lowest
+  title: "When Is the Origin the Lowest Point?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { B: 8, T: 12, m: 4, K: 16 }
+    - { B: 6, T: 9, m: 3, K: 9 }
+    - { B: 10, T: 15, m: 5, K: 25 }
+    - { B: 4, T: 6, m: 2, K: 4 }
+  stem: |
+    The curve $y = x^4 - {{B}}x^3 + kx^2$ has a stationary point at the origin for every value of the constant $k$.
+  parts:
+    - id: a
+      prompt: For which values of $k$ is the origin a local minimum?
+      rating: 1540
+      answer: { type: interval, variable: k, key: '(0, \infty)' }
+    - id: b
+      prompt: For which values of $k$ is the origin a global minimum? (Another point of the curve may be equally low.)
+      rating: 1640
+      answer: { type: interval, variable: k, key: '[{{K}}, \infty)' }
+  solution: |
+    **(a)** Differentiate and take out a factor:
+    $$\frac{dy}{dx} = 4x^3 - 3 \times {{B}}x^2 + 2kx = 2x(2x^2 - {{T}}x + k).$$
+
+    When $x$ is very close to 0, the bracket is very close to $k$.
+
+    - If $k > 0$, the bracket is positive near $x = 0$. So the gradient has the sign of $x$: negative on the left and positive on the right. The origin is a local minimum.
+    - If $k < 0$, the signs are the other way around, and the origin is a local maximum.
+    - If $k = 0$, the gradient is $2x^2(2x - {{T}})$, which is negative on both sides of 0. The origin is a horizontal point of inflection.
+
+    So the origin is a local minimum when $k > 0$.
+
+    **(b)** The height at the origin is 0. So the question is when $y \ge 0$ for every $x$. There is no need to find the other stationary points. Take out the factor $x^2$ instead:
+    $$y = x^2(x^2 - {{B}}x + k).$$
+
+    $x^2$ is never negative, so the bracket must never be negative. Complete the square:
+    $$x^2 - {{B}}x + k = (x - {{m}})^2 + k - {{K}}.$$
+
+    Its least value is $k - {{K}}$, at $x = {{m}}$. So we need $k - {{K}} \ge 0$, which gives $k \ge {{K}}$.
+
+    When $k = {{K}}$ the curve is $y = x^2(x - {{m}})^2$, and its two low points are equally low.
+  verify: |
+    def answers(B, **rest):
+        x, k = symbols("x k", real=True)
+        y = x**4 - B*x**3 + k*x**2
+        # Edge of the global case: another stationary point at height 0.
+        s = solve([diff(y, x), y], [x, k], dict=True)
+        edge = [v[k] for v in s if x in v and v[x] != 0 and k in v]
+        assert len(set(edge)) == 1
+        e = Rational(1, 1000)
+        for c in (-1, 0, 1, edge[0] - 1, edge[0] + 1):
+            local = all(y.subs({x: v, k: c}) > 0 for v in (-e, e))
+            assert local == (c > 0)
+            low = min(N(y.subs({x: Rational(n, 10), k: c})) for n in range(-50, 200))
+            assert (low >= 0) == (c >= edge[0])
+        return {"a": Interval.open(0, oo), "b": Interval(edge[0], oo)}
+
+# Rating: rearranges two equations so that one rising function takes the same value twice; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.two-matching-cubics
+  title: "Two Matching Cubics"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1710
+  responseSkills: { proof: 1690, reasoning: 1700 }
+  stem: |
+    This question uses the function $g(x) = x^3 + 3x$.
+  parts:
+    - id: a
+      prompt: Prove that if $x$ and $y$ are real numbers with $g(x) = g(y)$, then $x = y$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: rising, description: "Shows that g is always increasing (e.g. g′(x) = 3x² + 3 is positive for every x)", points: 1, dimension: reasoning }
+          - { id: once, description: "Deduces that two different inputs can't give the same value", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find all pairs of real numbers $x$ and $y$ with
+        $$x^3 + x = 2y \qquad \text{and} \qquad y^3 + y = 2x,$$
+        and prove that there are no others.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: combine, description: "Combines the two equations (e.g. subtracts them)", points: 1, dimension: reasoning }
+          - { id: link, description: "Rearranges the result to use part (a), or finds another valid argument that x = y", points: 1, dimension: proof }
+          - { id: solve, description: "Substitutes y = x and solves x³ = x completely, to get (0, 0), (1, 1) and (−1, −1)", points: 1, dimension: reasoning }
+          - { id: check, description: "Makes clear that these three pairs satisfy both equations and that no other pair can", points: 1, dimension: proof }
+  solution: |
+    **(a)** $g'(x) = 3x^2 + 3$, which is at least 3 for every $x$. So the graph of $g$ always goes up from left to right. If $x < y$, then $g(x) < g(y)$, and if $x > y$, then $g(x) > g(y)$. So $g(x) = g(y)$ is possible only when $x = y$.
+
+    **(b)** The two equations are the same with $x$ and $y$ swapped. Subtract the second from the first:
+    $$x^3 + x - y^3 - y = 2y - 2x.$$
+
+    Move every $x$ to the left and every $y$ to the right:
+    $$x^3 + 3x = y^3 + 3y.$$
+
+    This says that $g(x) = g(y)$. By part (a), $x = y$.
+
+    So put $y = x$ into the first equation:
+    $$x^3 + x = 2x, \qquad x^3 - x = 0, \qquad x(x - 1)(x + 1) = 0.$$
+
+    So $x$ is 0, 1 or $-1$, and $y$ is the same number. When $y = x$, the second equation is the same as the first, so all three pairs satisfy both. Every solution must have $y = x$, so there are no others. The pairs are $(0, 0)$, $(1, 1)$ and $(-1, -1)$.
