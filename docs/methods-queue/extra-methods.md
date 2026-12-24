@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 19:52 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -222,6 +222,16 @@ Claim: 2026-12-24 19:52 UTC
 | `meth.further-differentiation.product-quotient` | 2026-12-24 19:11 | `two-resistors-side-by-side`, `power-rule-for-negative-powers`, `roots-from-the-product-rule`, `sum-equal-to-product`, `a-fraction-from-its-extremes` |
 | `meth.integrals.antidifferentiation` | 2026-12-24 19:11 | `two-indices-one-coefficient`, `a-top-just-short-of-a-square`, `squares-of-two-antiderivatives`, `one-power-higher-in-each-factor`, `integrating-without-a-formula` |
 | `meth.integrals.exp-trig-integrals` | 2026-12-24 19:11 | `one-wave-in-disguise`, `undoing-a-multiplied-input`, `an-exponential-inside-an-index`, `a-wave-added-to-its-integral`, `an-integral-and-its-partner` |
+| `meth.integrals.kinematics` | 2026-12-24 19:54 | `forward-more-than-back`, `fraction-covered-by-halfway`, `bolt-from-a-moving-lift`, `same-trip-in-half-the-time`, `five-meters-in-every-second` |
+| `meth.proportions.sample-proportions` | 2026-12-24 19:54 | `which-result-is-stranger`, `a-lead-moves-twice-as-much`, `two-tails-give-both`, `a-coin-that-keeps-secrets`, `stopping-at-a-good-answer` |
+| `meth.trigonometry.unit-circle` | 2026-12-24 19:54 | `which-numbers-can-be-a-sine`, `an-arm-with-two-links`, `a-tangent-and-its-partner`, `right-answer-in-the-wrong-mode`, `how-many-different-heights` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 19:54 | `area-that-starts-at-a-value`, `where-was-the-cut-off`, `door-for-a-mixed-crowd`, `enough-parts-that-fit`, `twice-as-many-over-one-line` |
+| `meth.discrete.binomial` | 2026-12-24 19:54 | `a-safe-with-several-keys`, `errors-that-cancel-out`, `ignoring-the-draws`, `three-friends-and-their-months`, `once-it-falls-it-keeps-falling` |
+| `meth.further-differentiation.optimization` | 2026-12-24 19:54 | `sharing-the-processors`, `cars-through-a-tunnel`, `three-equal-boards`, `running-through-the-rain`, `one-well-for-five-houses` |
+| `meth.integrals.areas` | 2026-12-24 19:54 | `between-a-curve-and-the-y-axis`, `two-parabolas-and-a-lid`, `tangent-from-the-origin`, `a-cubic-and-its-reflection`, `a-shape-made-from-its-areas` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 19:54 | `left-of-the-start`, `the-area-and-the-last-height`, `a-price-that-jumps`, `a-factor-that-makes-it-fit`, `the-integral-of-a-square` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 19:54 | `parallel-to-a-chord`, `three-answers-to-one-integral`, `a-table-is-enough`, `a-function-times-its-reflection`, `a-gap-that-settles-down` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 19:54 | `answers-recorded-wrongly`, `clear-but-too-small-to-matter`, `only-a-rounded-percentage`, `more-people-but-a-wider-interval`, `an-interval-for-the-spread` |
 
 ## Full
 
@@ -339,3 +349,9 @@ None yet.
 - `meth.further-differentiation.product-quotient.roots-from-the-product-rule`: it differentiates both sides of y × y = x. Implicit differentiation is a Specialist topic, and the question doesn't name it. Decide whether to keep it.
 - `meth.integrals.antidifferentiation.integrating-without-a-formula`: it integrates the inverse of a cubic, with the inverse described in the stem and not named. Inverse functions are a Specialist topic. Decide whether to keep it.
 - `meth.discrete.expectation.bets-that-cannot-lose`: it splits a bet so that every result gives the same gain. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.proportions.sample-proportions.a-coin-that-keeps-secrets`: a survey where a secret coin toss hides the answers, with every step explained in the question. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.proportions.sample-proportions.stopping-at-a-good-answer`: it proves that a survey that stops early gives a mean above p. The syllabus names only simple random samples. Decide whether to keep it.
+- `meth.proportions.confidence-intervals.an-interval-for-the-spread`: it carries an interval for p to one for p(1 − p). The syllabus names only the usual interval. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.a-gap-that-settles-down`: it compares 1 + 1/2 + … + 1/n with ln n by areas, like `fractions-that-approach-ln-two`. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.the-integral-of-a-square`: it finds a least value of an integral from the fact that a square is never negative. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.further-differentiation.optimization.one-well-for-five-houses` and `running-through-the-rain`: the least value is where the function has no derivative, not at a stationary point. The syllabus names only stationary points and endpoints. Decide whether to keep them.
