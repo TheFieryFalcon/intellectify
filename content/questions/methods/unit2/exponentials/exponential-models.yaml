@@ -790,3 +790,229 @@
     $$abcd \le (pq)^2 \le m^4.$$
 
     So the first population is never larger than the second after 4 years. Uneven growth with the same average never does better than steady growth.
+
+# Rating: checks equal ratios and repairs the reading that breaks them; nearest anchor: at least one of a group (1380).
+- id: meth.exponentials.exponential-models.one-reading-copied-wrongly
+  title: "One Reading Was Copied Wrongly"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1380 }
+  variants:
+    - { y0: '80', y1: '120', y2: '180', y3: '207', y4: '405', b: '1.5', w: 3, k: '270', r1: '1.5', r2: '1.5', r3: '1.15', r4: '1.96', before: '180' }
+    - { y0: '250', y1: '300', y2: '306', y3: '432', y4: '518.4', b: '1.2', w: 2, k: '360', r1: '1.2', r2: '1.02', r3: '1.41', r4: '1.2', before: '300' }
+    - { y0: '960', y1: '480', y2: '420', y3: '120', y4: '60', b: '0.5', w: 2, k: '240', r1: '0.5', r2: '0.88', r3: '0.29', r4: '0.5', before: '480' }
+    - { y0: '1000', y1: '1100', y2: '1120', y3: '1331', y4: '1464.1', b: '1.1', w: 2, k: '1210', r1: '1.1', r2: '1.02', r3: '1.19', r4: '1.1', before: '1100' }
+  stem: |
+    A quantity follows an exponential model $y = Ab^t$ exactly. Someone copied the values into a table and wrote two digits of one value in the wrong order.
+
+    | $t$ | $0$ | $1$ | $2$ | $3$ | $4$ |
+    |---|---|---|---|---|---|
+    | $y$ | ${{y0}}$ | ${{y1}}$ | ${{y2}}$ | ${{y3}}$ | ${{y4}}$ |
+  parts:
+    - id: a
+      prompt: For which $t$ is the value wrong?
+      rating: 1370
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: What should the value be?
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** In an exponential model, every step of 1 in $t$ multiplies $y$ by the same number. Divide each value by the one before. To 2 decimal places, the ratios are
+    $${{r1}}, \quad {{r2}}, \quad {{r3}}, \quad {{r4}}.$$
+
+    A wrong value spoils two ratios: the one that leads to it and the one that starts from it. The two ratios that are not ${{b}}$ are on either side of $t = {{w}}$, so that value is wrong.
+
+    **(b)** The growth factor is ${{b}}$, so the value at $t = {{w}}$ should be ${{before}} \times {{b}} = {{k}}$. The next value in the table agrees: ${{k}} \times {{b}}$ is the value at $t = {{w}} + 1$.
+  verify: |
+    def answers(y0, y1, y2, y3, y4, **rest):
+        y = [Rational(v) for v in (y0, y1, y2, y3, y4)]
+        found = []
+        for i in range(5):
+            keep = [j for j in range(5) if j != i]
+            # neighbors in the kept list that are one step apart give b
+            b = next(y[q]/y[p] for p, q in zip(keep, keep[1:]) if q == p + 1)
+            A = y[keep[0]]/b**keep[0]
+            if all(A*b**j == y[j] for j in keep):
+                found.append((i, A*b**i))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: a decay model in depth instead of time, then a level reached; nearest anchor: a three-set Venn count (1420), simplified.
+- id: meth.exponentials.exponential-models.how-deep-the-light-goes
+  title: "How Deep Does Daylight Reach?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "When a model reaches a value"
+  rating: 1400
+  responseSkills: { calculation: 1360, reading: 1390 }
+  requiresCalculator: true
+  variants:
+    - { r: 5, b: '0.95', d: 10, P: '59.87', k: '89.78' }
+    - { r: 4, b: '0.96', d: 20, P: '44.20', k: '112.81' }
+    - { r: 8, b: '0.92', d: 10, P: '43.44', k: '55.23' }
+    - { r: 12, b: '0.88', d: 5, P: '52.77', k: '36.02' }
+  stem: |
+    Each meter of water in a lake absorbs {{r}}% of the daylight that reaches that meter.
+  parts:
+    - id: a
+      prompt: What percentage of the daylight at the surface is left at a depth of {{d}} m? Give your answer correct to 2 decimal places.
+      rating: 1340
+      answer: { type: numeric, key: '100 \times {{b}}^{ {{d}} }' }
+    - id: b
+      prompt: Water plants need at least 1% of the daylight at the surface. What is the greatest depth, in meters, at which they can live? Give your answer correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '\frac{\ln(0.01)}{\ln({{b}})}' }
+  solution: |
+    Each meter lets through $100 - {{r}}$ percent of the light that reaches it. So at each meter the light is multiplied by {{b}}, and after $x$ meters the fraction left is ${{b}}^x$. This is exponential decay, with depth in place of time.
+
+    **(a)** At {{d}} m the fraction left is ${{b}}^{ {{d}} }$, which is {{P}}%. It is more than $100 - {{r}} \times {{d}}$ percent, because each meter takes its share of a smaller amount.
+
+    **(b)** We need ${{b}}^x = 0.01$. A calculator gives $x \approx {{k}}$. Deeper than this, less than 1% is left, so the greatest depth is about {{k}} m.
+  verify: |
+    def answers(r, d, **rest):
+        b = 1 - Rational(r, 100)
+        return {"a": N(100*b**d, 20), "b": N(log(Rational(1, 100))/log(b), 20)}
+
+# Rating: turns a rounded rate into two limits and compares the results; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.exponentials.exponential-models.small-doubt-large-range
+  title: "A Small Doubt About the Growth Rate"
+  skills: { primary: meth.exponentials.exponential-models, secondary: [meth.exponentials.index-laws] }
+  subsection: "Growth models"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440, synthesis: 1440 }
+  requiresCalculator: true
+  variants:
+    - { P: 10000, sP: '10 000', r: 2, n: 50, l: '1.5', h: '2.5', bl: '1.015', bh: '1.025', L: '21\,052', H: '34\,371', R: '1.633', k: 63 }
+    - { P: 20000, sP: '20 000', r: 3, n: 40, l: '2.5', h: '3.5', bl: '1.025', bh: '1.035', L: '53\,701', H: '79\,185', R: '1.475', k: 47 }
+    - { P: 5000, sP: '5000', r: 2, n: 60, l: '1.5', h: '2.5', bl: '1.015', bh: '1.025', L: '12\,216', H: '21\,999', R: '1.801', k: 80 }
+    - { P: 30000, sP: '30 000', r: 1, n: 80, l: '0.5', h: '1.5', bl: '1.005', bh: '1.015', L: '44\,710', H: '98\,720', R: '2.208', k: 121 }
+  stem: |
+    A town has {{sP}} people, and its population grows by the same percentage every year. A report gives this percentage as {{r}}%, correct to the nearest whole number. So it could really be anything from {{l}}% to {{h}}%.
+  parts:
+    - id: a
+      prompt: Find the smallest population that the town could have after {{n}} years, to the nearest whole number.
+      rating: 1400
+      answer: { type: numeric, key: '{{P}} \times {{bl}}^{ {{n}} }', places: 0 }
+    - id: b
+      prompt: By what percentage is the largest possible population after {{n}} years greater than the smallest? Give your answer to the nearest whole number.
+      rating: 1450
+      answer: { type: numeric, key: '100 \times \left(\left(\frac{ {{bh}} }{ {{bl}} }\right)^{ {{n}} } - 1\right)', places: 0 }
+  solution: |
+    **(a)** The smallest growth factor is {{bl}}. So the smallest population is
+    $${{P}} \times {{bl}}^{ {{n}} } \approx {{L}}.$$
+
+    **(b)** The largest growth factor is {{bh}}, which gives ${{P}} \times {{bh}}^{ {{n}} } \approx {{H}}$. Compare the two by dividing. The starting population cancels:
+    $$\frac{ {{bh}}^{ {{n}} } }{ {{bl}}^{ {{n}} } } = \left(\frac{ {{bh}} }{ {{bl}} }\right)^{ {{n}} } \approx {{R}}.$$
+
+    So the largest is about {{k}}% greater than the smallest. The two rates differ by only 1% a year, but the gap between the populations builds up over {{n}} years.
+  verify: |
+    def answers(P, r, n, **rest):
+        lo = P*(1 + Rational(2*r - 1, 200))**n
+        hi = P*(1 + Rational(2*r + 1, 200))**n
+        return {"a": N(lo, 20), "b": N(100*(hi - lo)/lo, 20)}
+
+# Rating: sees that two decays multiply, so their indices add; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-models.leaving-and-decaying
+  title: "A Medicine That Disappears in Two Ways"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1520 }
+  variants:
+    - { p: 8, q: 24, s: '\frac{1}{6}', k: 6, u: 6, h: 5, j: 30, d: '\frac{1}{30}' }
+    - { p: 6, q: 12, s: '\frac{1}{4}', k: 4, u: 10, h: 8, j: 40, d: '\frac{1}{40}' }
+    - { p: 10, q: 15, s: '\frac{1}{6}', k: 6, u: 12, h: 8, j: 24, d: '\frac{1}{24}' }
+    - { p: 12, q: 36, s: '\frac{1}{9}', k: 9, u: 15, h: 10, j: 30, d: '\frac{1}{30}' }
+    - { p: 20, q: 30, s: '\frac{1}{12}', k: 12, u: 12, h: 9, j: 36, d: '\frac{1}{36}' }
+  stem: |
+    A radioactive medicine disappears from the body in two ways at once.
+
+    - It decays, with a half-life of $p$ hours. This is the half-life it would have in a bottle.
+    - The body removes it. If it didn't decay, removal alone would halve the amount every $q$ hours.
+
+    So the fraction still in the body after $t$ hours is the fraction that hasn't decayed times the fraction that hasn't been removed.
+  parts:
+    - id: a
+      prompt: For one medicine, $p = {{p}}$ and $q = {{q}}$. How many hours does it take for the amount in the body to halve?
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: For another medicine, $p = {{u}}$, and the amount in the body halves every {{h}} hours. Find $q$.
+      rating: 1560
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    After $t$ hours, the fraction that hasn't decayed is $\left(\frac{1}{2}\right)^{\frac{t}{p}}$, and the fraction that hasn't been removed is $\left(\frac{1}{2}\right)^{\frac{t}{q}}$. Multiply them by adding the indices:
+    $$\left(\frac{1}{2}\right)^{\frac{t}{p}} \times \left(\frac{1}{2}\right)^{\frac{t}{q}} = \left(\frac{1}{2}\right)^{\frac{t}{p} + \frac{t}{q}}.$$
+
+    The amount has halved when the index is 1, that is, when $t\left(\dfrac{1}{p} + \dfrac{1}{q}\right) = 1$.
+
+    **(a)** Here $\dfrac{1}{ {{p}} } + \dfrac{1}{ {{q}} } = {{s}}$, so $t = {{k}}$ hours. This is shorter than either half-life, because the medicine is being lost in both ways.
+
+    **(b)** Now $t = {{h}}$, so
+    $$\frac{1}{ {{u}} } + \frac{1}{q} = \frac{1}{ {{h}} }, \qquad \frac{1}{q} = \frac{1}{ {{h}} } - \frac{1}{ {{u}} } = {{d}}, \qquad q = {{j}}.$$
+  verify: |
+    def answers(p, q, u, h, **rest):
+        t, x = symbols("t x", positive=True)
+        half = Rational(1, 2)
+        k = [n for n in range(1, 100) if simplify(half**Rational(n, p)*half**Rational(n, q) - half) == 0]
+        j = [n for n in range(1, 200) if simplify(half**Rational(h, u)*half**Rational(h, n) - half) == 0]
+        assert len(k) == len(j) == 1
+        return {"a": k[0], "b": j[0]}
+
+# Rating: compares the amount after two equal times with a quarter, with the identity given first; nearest anchor: Specialist proofs near 1650.
+- id: meth.exponentials.exponential-models.a-mixture-that-slows-down
+  title: "A Mixture Whose Halving Takes Longer and Longer"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1720
+  responseSkills: { calculation: 1500, reasoning: 1710, proof: 1720 }
+  stem: |
+    A rock contains two radioactive substances with different half-lives. At the start there are $m$ grams of one and $n$ grams of the other, where $m$ and $n$ are positive. Let $T$ be the time it takes for the *total* amount to halve for the first time.
+
+    In this time the first substance is multiplied by $p$ and the second by $q$, where $p \ne q$.
+  parts:
+    - id: a
+      prompt: |
+        Expand and simplify $(m + n)(mp^2 + nq^2) - (mp + nq)^2$. Write the answer as a product.
+      rating: 1500
+      answer: { type: expression, key: 'mn(p - q)^2', form: [factored], vars: { m: { domain: [1, 9] }, n: { domain: [1, 9] }, p: { domain: [0.1, 0.9] }, q: { domain: [0.1, 0.9] } } }
+    - id: b
+      prompt: Prove that it takes longer than $T$ for the total to halve again.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: first, description: "Writes the first halving as an equation, mp + nq = (m + n)/2", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds the total after a time of 2T, mp² + nq², because equal times multiply each substance by the same number", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that this total is more than a quarter of the total at the start (e.g. with part (a), which is positive because p ≠ q)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the total hasn't yet halved again at time 2T, so the second halving takes longer than T", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand both parts:
+    $$(m + n)(mp^2 + nq^2) = m^2p^2 + Anq^2 + mnp^2 + n^2q^2,$$
+    $$(mp + nq)^2 = m^2p^2 + 2mnpq + n^2q^2.$$
+
+    Subtract. The terms with $m^2$ and $n^2$ cancel:
+    $$mnp^2 - 2mnpq + Anq^2 = mn(p - q)^2.$$
+
+    **(b)** The total has halved at time $T$, so
+    $$mp + nq = \frac{m + n}{2}.$$
+
+    Each substance decays exponentially, so over another time of $T$ it is multiplied by the same number again. At time $2T$ the total is $mp^2 + nq^2$. If the second halving also took a time of $T$, this would be exactly a quarter of $m + n$. So compare it with $\dfrac{m + n}{4}$.
+
+    By part (a), and because $m$ and $n$ are positive and $p \ne q$,
+    $$(m + n)(mp^2 + nq^2) - (mp + nq)^2 = mn(p - q)^2 > 0.$$
+
+    So
+    $$(m + n)(mp^2 + nq^2) > (mp + nq)^2 = \frac{(m + n)^2}{4}.$$
+
+    Divide by $m + n$, which is positive:
+    $$mp^2 + nq^2 > \frac{m + n}{4}.$$
+
+    So at time $2T$ there is still more than a quarter of the starting total. The total is always decreasing, so it reaches a quarter only after time $2T$. The second halving takes longer than the first.
+
+    This makes sense: the substance with the shorter half-life disappears first, so what is left decays more slowly.
+  verify: |
+    def answers():
+        m, n, p, q = symbols("m n p q")
+        return {"a": factor(expand((m + n)*(m*p**2 + n*q**2) - (m*p + n*q)**2))}

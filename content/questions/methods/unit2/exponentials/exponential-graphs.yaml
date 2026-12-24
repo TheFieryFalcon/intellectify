@@ -810,3 +810,229 @@
     def answers():
         x = symbols("x")
         return {"a": interpolate([(0, 1), (1, 2), (2, 4)], x)}
+
+# Rating: a reflected and raised curve, with an intercept and an inequality; nearest anchor: a three-set Venn count (1420), simplified.
+- id: meth.exponentials.exponential-graphs.upside-down-and-raised
+  title: "An Exponential Graph Turned Upside Down"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { a: 2, s: 1, c: 8, y0: 6, x0: 2, n: 3 }
+    - { a: 3, s: 1, c: 27, y0: 24, x0: 2, n: 3 }
+    - { a: 2, s: 2, c: 32, y0: 28, x0: 3, n: 5 }
+    - { a: 5, s: 1, c: 125, y0: 120, x0: 2, n: 3 }
+  stem: |
+    The graph of $y = {{a}}^{x + {{s}} }$ is reflected in the $x$-axis and then moved {{c}} units up.
+  parts:
+    - id: a
+      prompt: Find the equation of the asymptote of the new graph.
+      rating: 1330
+      answer: { type: equation, key: 'y = {{c}}', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Find the $y$-intercept of the new graph, $y =$
+      rating: 1360
+      answer: { type: numeric, key: '{{y0}}' }
+    - id: c
+      prompt: For which values of $x$ is the new graph above the $x$-axis?
+      rating: 1410
+      answer: { type: interval, variable: x, key: '(-\infty, {{x0}})' }
+  solution: |
+    The reflection changes the sign of every height, giving $y = -{{a}}^{x + {{s}} }$. Moving it {{c}} units up gives
+    $$y = {{c}} - {{a}}^{x + {{s}} }.$$
+
+    **(a)** On the left, ${{a}}^{x + {{s}} }$ gets closer and closer to 0, so $y$ gets closer and closer to {{c}}. The asymptote is $y = {{c}}$. The graph is below it.
+
+    **(b)** At $x = 0$, $y = {{c}} - {{a}}^{ {{s}} } = {{y0}}$.
+
+    **(c)** The graph is above the $x$-axis when ${{a}}^{x + {{s}} } < {{c}}$. Since ${{c}} = {{a}}^{ {{n}} }$ and ${{a}}^x$ always increases, this means $x + {{s}} < {{n}}$, so $x < {{x0}}$.
+  verify: |
+    def answers(a, s, c, **rest):
+        x, y = symbols("x y", real=True)
+        f = c - a**(x + s)
+        zero = simplify(log(Integer(c))/log(Integer(a)) - s)
+        zero = nsimplify(zero.evalf(20), rational=True)
+        assert f.subs(x, zero) == 0 and f.subs(x, zero - 1) > 0
+        return {"a": Eq(y, limit(f, x, -oo)), "b": f.subs(x, 0), "c": Interval.open(-oo, zero)}
+
+# Rating: turns "too close to see" into an inequality in the gap; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.exponential-graphs.when-the-gap-is-one-pixel
+  title: "When the Curve Looks Like Its Asymptote"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1420 }
+  requiresCalculator: true
+  variants:
+    - { c: 3, k: 40, b: '0.5', p: '0.1', t: '8.64', n: 9 }
+    - { c: 5, k: 60, b: '0.8', p: '0.2', t: '25.56', n: 26 }
+    - { c: 2, k: 25, b: '0.7', p: '0.05', t: '17.42', n: 18 }
+    - { c: 4, k: 90, b: '0.6', p: '0.3', t: '11.17', n: 12 }
+  stem: |
+    A computer draws the graph of $y = {{c}} + {{k}} \times {{b}}^x$ and its asymptote. On the screen, one pixel is {{p}} units high. When the vertical gap between the curve and its asymptote is less than one pixel, you can't tell them apart.
+
+    What is the smallest *whole number* $x$ at which you can't tell them apart?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The asymptote is $y = {{c}}$. So the gap between the curve and the asymptote is the other part of the formula, ${{k}} \times {{b}}^x$. We need
+    $${{k}} \times {{b}}^x < {{p}}.$$
+
+    A calculator gives ${{k}} \times {{b}}^x = {{p}}$ at $x \approx {{t}}$. The gap gets smaller as $x$ increases, so it is less than one pixel for every $x$ after this. The smallest whole number is {{n}}.
+
+    The curve never reaches the asymptote. The gap is only too small to see.
+  verify: |
+    def answers(k, b, p, **rest):
+        b, p = Rational(str(b)), Rational(str(p))
+        n = 0
+        while k*b**n >= p:
+            n += 1
+        return {"a": n}
+
+# Rating: takes out a common factor to compare two vertical gaps; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-graphs.gaps-on-a-vertical-line
+  title: "Two Gaps on One Vertical Line"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Graphs of y = aˣ"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 2, b: 4, c: 8, n: 32, k: 5 }
+    - { a: 3, b: 9, c: 27, n: 81, k: 4 }
+    - { a: 2, b: 4, c: 8, n: 64, k: 6 }
+    - { a: 5, b: 25, c: 125, n: 125, k: 3 }
+  stem: |
+    A vertical line $x = p$, where $p > 0$, meets the graphs of $y = {{a}}^x$, $y = {{b}}^x$ and $y = {{c}}^x$ at $A$, $B$ and $C$, in that order.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{BC}{AB}$ in terms of $p$, as a single power.
+      rating: 1550
+      answer: { type: expression, key: '{{a}}^p', vars: { p: { domain: [0.3, 3] } } }
+    - id: b
+      prompt: For which value of $p$ is $BC$ exactly {{n}} times as long as $AB$?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: The line moves to the *left* of the $y$-axis, so $p < 0$. Which is true there?
+      rating: 1560
+      options:
+        - { id: a, text: '$BC$ is longer than $AB$' }
+        - { id: b, text: '$BC$ is shorter than $AB$' }
+        - { id: c, text: '$BC$ and $AB$ are equally long' }
+        - { id: d, text: It depends on the line }
+      answer: { type: mcq, key: b }
+  solution: |
+    Write every height with base {{a}}. Since ${{b}} = {{a}}^2$ and ${{c}} = {{a}}^3$, the heights of $A$, $B$ and $C$ are ${{a}}^p$, ${{a}}^{2p}$ and ${{a}}^{3p}$.
+
+    **(a)** Take out a common factor from each gap:
+    $$AB = {{a}}^{2p} - {{a}}^p = {{a}}^p\left({{a}}^p - 1\right), \qquad BC = {{a}}^{3p} - {{a}}^{2p} = {{a}}^{2p}\left({{a}}^p - 1\right).$$
+
+    Since $p > 0$, ${{a}}^p - 1$ isn't 0, so it cancels:
+    $$\frac{BC}{AB} = \frac{ {{a}}^{2p} }{ {{a}}^p } = {{a}}^p.$$
+
+    **(b)** We need ${{a}}^p = {{n}} = {{a}}^{ {{k}} }$, so $p = {{k}}$.
+
+    **(c)** For $p < 0$ the heights are in the opposite order, so both gaps change sign. The ratio is still ${{a}}^p$. Now ${{a}}^p < 1$ for every $p < 0$, so $BC$ is always shorter than $AB$.
+  verify: |
+    def answers(a, b, c, n, **rest):
+        p = symbols("p", positive=True)
+        r = lambda q: (Integer(c)**q - Integer(b)**q)/(Integer(b)**q - Integer(a)**q)
+        k = [q for q in range(1, 12) if r(q) == n]
+        left = {r(-Rational(j, 3)).evalf(30) < 1 for j in range(1, 12)}
+        for q in (Rational(1, 2), 1, Rational(7, 3)):
+            assert abs(N(r(q) - Integer(a)**q, 20)) < 1e-12
+        return {"a": Integer(a)**p, "b": k[0], "c": "b" if left == {True} else "d"}
+
+# Rating: a line through two general points, where the unknown height cancels; nearest anchor: derangements of 5 (1600).
+- id: meth.exponentials.exponential-graphs.chords-that-reach-the-axis
+  title: "Chords That All Reach Back the Same Distance"
+  skills: { primary: meth.exponentials.exponential-graphs, secondary: [meth.functions.linear] }
+  subsection: "Properties of exponential functions"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, synthesis: 1590 }
+  variants:
+    - { b: 3, p: 2, y1: 9, y2: 27, m: 18, d: '\frac{1}{2}', k: '\frac{3}{2}', n: 5, B: '\frac{6}{5}' }
+    - { b: 5, p: 1, y1: 5, y2: 25, m: 20, d: '\frac{1}{4}', k: '\frac{3}{4}', n: 4, B: '\frac{5}{4}' }
+    - { b: 4, p: 2, y1: 16, y2: 64, m: 48, d: '\frac{1}{3}', k: '\frac{5}{3}', n: 2, B: '\frac{3}{2}' }
+    - { b: 2, p: 3, y1: 8, y2: 16, m: 8, d: '1', k: '2', n: 10, B: '\frac{11}{10}' }
+  stem: |
+    A straight line goes through the points on the graph of $y = a^x$ where $x = p$ and $x = p + 1$. Here $a > 1$.
+  parts:
+    - id: a
+      prompt: Find the $x$-intercept of the line when $a = {{b}}$ and $p = {{p}}$. Give an exact answer.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: For any $a$ and $p$, the line meets the $x$-axis $d$ units to the left of $x = p$. Find $d$ in terms of $a$ only.
+      rating: 1590
+      answer: { type: expression, key: '\frac{1}{a - 1}', vars: { a: { domain: [1.5, 9] } } }
+    - id: c
+      prompt: For which base $a$ is $d = {{n}}$? Give an exact answer.
+      rating: 1500
+      answer: { type: numeric, key: '{{B}}', form: [exact] }
+  solution: |
+    **(a)** The points are $({{p}}, {{y1}})$ and $({{p}} + 1, {{y2}})$. The gradient is ${{y2}} - {{y1}} = {{m}}$, because the points are 1 unit apart across. Going back from $x = {{p}}$, the line has to fall {{y1}} units, which takes ${{y1}} \div {{m}} = {{d}}$ units across. So the $x$-intercept is ${{p}} - {{d}} = {{k}}$.
+
+    **(b)** Do the same with letters. The heights are $a^p$ and $a^{p+1}$, so the gradient is
+    $$a^{p+1} - a^p = a^p(a - 1).$$
+
+    The line has to fall $a^p$ units, so
+    $$d = \frac{a^p}{a^p(a - 1)} = \frac{1}{a - 1}.$$
+
+    The height $a^p$ cancels. So $d$ is the same wherever the two points are, as long as they are 1 unit apart across.
+
+    **(c)** $\dfrac{1}{a - 1} = {{n}}$ gives $a - 1 = \dfrac{1}{ {{n}} }$, so $a = {{B}}$.
+  verify: |
+    def answers(b, p, n, **rest):
+        x, a, q = symbols("x a q", positive=True)
+        line = a**q + (a**(q + 1) - a**q)*(x - q)
+        hit = q - a**q/(a**(q + 1) - a**q)
+        assert simplify(line.subs(x, hit)) == 0
+        d = simplify(expand_power_exp(q - hit))
+        d = simplify(d)
+        return {"a": simplify(hit.subs({a: b, q: p})), "b": d.subs(q, 1), "c": solve(d.subs(q, 1) - n, a)[0]}
+
+# Rating: proves an identity, then sees that it carries whole numbers from two values to all the rest; nearest anchor: Specialist proofs near 1650.
+- id: meth.exponentials.exponential-graphs.whole-numbers-from-an-awkward-base
+  title: "An Awkward Base That Gives Whole Numbers"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Let $f(x) = a^x + a^{-x}$, where $a$ is a positive number with $f(1) = 3$. (There is such a number, $a \approx 2.618$, but it isn't a fraction.)
+  parts:
+    - id: a
+      prompt: Prove that $f(x + y) + f(x - y) = f(x)f(y)$ for all real $x$ and $y$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(x)f(y) with the index laws, or writes out f(x + y) + f(x − y)", points: 1, dimension: reasoning }
+          - { id: match, description: "Matches all four terms of the two sides", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $f(n)$ is a whole number for every whole number $n \ge 0$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: step, description: "Uses part (a) with y = 1 to get each value from the two before it, f(n + 1) = 3f(n) − f(n − 1)", points: 1, dimension: reasoning }
+          - { id: start, description: "Shows that the first two values, f(0) = 2 and f(1) = 3, are whole numbers", points: 1, dimension: reasoning }
+          - { id: chain, description: "Argues that this carries on forever and that no value is negative, so every f(n) is a whole number", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the product and use the index laws on each term:
+    $$f(x)f(y) = \left(a^x + a^{-x}\right)\left(a^y + a^{-y}\right) = a^{x+y} + a^{x-y} + a^{-x+y} + a^{-x-y}.$$
+
+    The first and last terms are $a^{x+y} + a^{-(x+y)} = f(x + y)$. The two in the middle are $a^{x-y} + a^{-(x-y)} = f(x - y)$. So
+    $$f(x + y) + f(x - y) = f(x)f(y).$$
+
+    **(b)** Put $x = n$ and $y = 1$ in part (a). Since $f(1) = 3$,
+    $$f(n + 1) + f(n - 1) = 3f(n), \qquad \text{so} \qquad f(n + 1) = 3f(n) - f(n - 1).$$
+
+    So each value comes from the two values before it, by multiplying by 3 and subtracting. If those two are integers, then the next one is an integer too.
+
+    The first two values are $f(0) = a^0 + a^0 = 2$ and $f(1) = 3$. Both are integers. So $f(2) = 3 \times 3 - 2 = 7$ is an integer, then $f(3) = 3 \times 7 - 3 = 18$ is, and so on. Every value is reached in this way, so $f(n)$ is an integer for every whole number $n \ge 0$.
+
+    Powers of $a$ are always positive, so $f(n)$ is positive. So every $f(n)$ is a whole number.

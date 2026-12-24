@@ -789,3 +789,214 @@
     $$\int_0^1 (x - c)f(x)\,dx = \int_0^1 xf(x)\,dx - c\int_0^1 f(x)\,dx = 0 - c \times 0 = 0.$$
 
     This is a contradiction. So there is no such number $c$, and the graph can't cross the $x$-axis just once.
+
+# Rating: linearity with an unknown constant; nearest anchor: solve a 2 × 2 system with the inverse matrix (1270).
+- id: meth.integrals.definite-integrals.level-that-balances
+  title: "Lowering a Graph Until Its Integral Is Zero"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Linearity"
+  rating: 1340
+  responseSkills: { calculation: 1300, reasoning: 1330 }
+  variants:
+    - { a: 2, b: 7, w: 5, I: 35, c: '7' }
+    - { a: -1, b: 3, w: 4, I: 18, c: '4.5' }
+    - { a: 1, b: 9, w: 8, I: 20, c: '2.5' }
+    - { a: -3, b: 3, w: 6, I: 27, c: '4.5' }
+  stem: |
+    Given that $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$, the graph of $y = f(x)$ is moved down by $c$ units. The integral of the new function from ${{a}}$ to ${{b}}$ is 0. Find $c$.
+  parts:
+    - id: a
+      prompt: $c =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The new function is $f(x) - c$. Split its integral in two. The constant gives a rectangle of width ${{b}} - ({{a}}) = {{w}}$:
+    $$\int_{ {{a}} }^{ {{b}} } \left(f(x) - c\right)dx = {{I}} - {{w}}c.$$
+
+    This is 0 when ${{w}}c = {{I}}$, so $c = {{c}}$.
+
+    So a rectangle with this height, on the same interval, has the same integral as $f$.
+  verify: |
+    def answers(a, b, I, **rest):
+        x, c, k = symbols("x c k")
+        # any f with the given integral will do: use kx + 1 (or a square when the interval is symmetrical)
+        f = k*x**2 + 1
+        K = solve(integrate(f, (x, a, b)) - I, k)[0]
+        return {"a": solve(integrate(f.subs(k, K) - c, (x, a, b)), c)[0]}
+
+# Rating: uses a mirror line that isn't the y-axis to match two pieces; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.integrals.definite-integrals.symmetrical-about-another-line
+  title: "Symmetrical, but Not About the y-Axis"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: 3, W: 6, p: 2, q: 4, I: 14, J: 3, k: 8, h: 4, n: -4 }
+    - { m: 4, W: 8, p: 1, q: 7, I: 20, J: -2, k: 24, h: 12, n: -12 }
+    - { m: 5, W: 10, p: 3, q: 7, I: 6, J: 5, k: -4, h: -2, n: 2 }
+    - { m: 4, W: 8, p: 3, q: 5, I: 18, J: 7, k: 4, h: 2, n: -2 }
+  stem: |
+    The graph of $y = f(x)$ is symmetrical about the line $x = {{m}}$. You are given that
+    $$\int_0^{ {{W}} } f(x)\,dx = {{I}} \qquad \text{and} \qquad \int_0^{ {{p}} } f(x)\,dx = {{J}}.$$
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_{ {{p}} }^{ {{q}} } f(x)\,dx$.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\displaystyle\int_{ {{q}} }^{ {{m}} } f(x)\,dx$.
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The line $x = {{m}}$ is halfway between 0 and {{W}}. The reflection in this line swaps 0 with {{W}} and {{p}} with {{q}}. So the piece from 0 to {{p}} is the mirror image of the piece from {{q}} to {{W}}, and the two have the same integral, ${{J}}$.
+
+    **(a)** Take both end pieces away from the whole:
+    $$\int_{ {{p}} }^{ {{q}} } f(x)\,dx = {{I}} - 2 \times ({{J}}) = {{k}}.$$
+
+    **(b)** The line $x = {{m}}$ cuts the middle piece into two mirror images, so each has half of its integral:
+    $$\int_{ {{m}} }^{ {{q}} } f(x)\,dx = \frac{ {{k}} }{2} = {{h}}.$$
+    In the question the limits are the other way around, which changes the sign. The answer is ${{n}}$.
+  verify: |
+    def answers(m, W, p, q, I, J, **rest):
+        x, u, v = symbols("x u v")
+        f = u + v*(x - m)**2
+        s = solve([integrate(f, (x, 0, W)) - I, integrate(f, (x, 0, p)) - J], [u, v])
+        f = f.subs(s)
+        return {"a": integrate(f, (x, p, q)), "b": integrate(f, (x, q, m))}
+
+# Rating: follows a running integral past its greatest value, so there are two answers; nearest anchor: a projection used to find a distance (1500).
+- id: meth.integrals.definite-integrals.two-places-to-stop
+  title: "Two Places Where the Interval Could End"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Integrals from a graph"
+  rating: 1510
+  responseSkills: { calculation: 1460, reading: 1470, reasoning: 1510 }
+  variants:
+    - { h: 3, p: 2, q: 4, V: 3, a: 1, b: 5, A: 6, m: 3, t: '1.5', M: '7.5', _v: '-4.2, 4.2' }
+    - { h: 2, p: 3, q: 5, V: 4, a: 2, b: 6, A: 6, m: 4, t: '1', M: '7', _v: '-3.2, 3.2' }
+    - { h: 4, p: 2, q: 6, V: 4, a: 1, b: 7, A: 8, m: 4, t: '4', M: '12', _v: '-5.2, 5.2' }
+  stem: |
+    The graph of $y = f(x)$ is made of three straight pieces.
+
+    ```diagram
+    view: [-1, 9, {{_v}}]
+    width: 360
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A graph that is level at height {{h}} from x = 0 to x = {{p}}, goes in a straight line down to height −{{h}} at x = {{q}}, and is level at height −{{h}} from there to x = 8"
+    points: { A: [0, {{h}}], B: [{{p}}, {{h}}], C: [{{q}}, -{{h}}], D: [8, -{{h}}] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: B }
+      - { type: point, at: C }
+    ```
+  parts:
+    - id: a
+      prompt: For $0 \le a \le 8$, find the greatest value of $\displaystyle\int_0^a f(x)\,dx$.
+      rating: 1470
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Find both values of $a$ with $0 \le a \le 8$ for which $\displaystyle\int_0^a f(x)\,dx = {{V}}$.
+      rating: 1510
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Think of $a$ moving to the right from 0. While the graph is above the axis, the integral increases. When the graph goes below the axis, the integral decreases.
+
+    **(a)** The graph crosses the axis at $x = {{m}}$, halfway between {{p}} and {{q}}. So the integral is greatest at $a = {{m}}$. The region is a rectangle of area ${{p}} \times {{h}} = {{A}}$ and a triangle of area ${{t}}$ (base ${{m}} - {{p}}$, height {{h}}):
+    $$\int_0^{ {{m}} } f(x)\,dx = {{A}} + {{t}} = {{M}}.$$
+
+    **(b)** **On the way up.** In the rectangle, the integral from 0 to $a$ is ${{h}}a$. This is {{V}} at $a = {{a}}$.
+
+    **On the way down.** The sloping piece makes two equal triangles, one above the axis and one below it. They cancel, so at $a = {{q}}$ the integral is back to {{A}}. After that, each unit takes {{h}} away. To get from {{A}} down to {{V}} we need ${{A}} - {{h}}(a - {{q}}) = {{V}}$, so $a = {{b}}$.
+  verify: |
+    def answers(h, p, q, V, **rest):
+        x, a = symbols("x a", real=True)
+        f = Piecewise((h, x < p), (h - Rational(2*h, q - p)*(x - p), x < q), (-h, True))
+        F = lambda c: integrate(f, (x, 0, c))
+        grid = [Rational(n, 4) for n in range(33)]
+        vals = {c: F(c) for c in grid}
+        return {"a": max(vals.values()), "b": [c for c in grid if vals[c] == V]}
+
+# Rating: completes the square under a root to find a circle that isn't at the origin; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.definite-integrals.a-circle-in-disguise
+  title: "A Circle Hidden Under a Square Root"
+  skills: { primary: meth.integrals.definite-integrals, secondary: [meth.functions.circles] }
+  subsection: "Area under a curve"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540, synthesis: 1550 }
+  variants:
+    - { f: '4x - x^2', F: '4*x - x**2', a: 0, b: 4, s: '4 - (x - 2)^2', h: 2, R: 4, r: 2, w: the whole of, q: '\frac{1}{2}', k: '2\pi' }
+    - { f: '8x - x^2 - 7', F: '8*x - x**2 - 7', a: 1, b: 7, s: '9 - (x - 4)^2', h: 4, R: 9, r: 3, w: the whole of, q: '\frac{1}{2}', k: '\frac{9\pi}{2}' }
+    - { f: '10x - x^2', F: '10*x - x**2', a: 0, b: 5, s: '25 - (x - 5)^2', h: 5, R: 25, r: 5, w: the left half of, q: '\frac{1}{4}', k: '\frac{25\pi}{4}' }
+    - { f: '6x - x^2 + 7', F: '6*x - x**2 + 7', a: 3, b: 7, s: '16 - (x - 3)^2', h: 3, R: 16, r: 4, w: the right half of, q: '\frac{1}{4}', k: '4\pi' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } \sqrt{ {{f}} }\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    We can't find an antiderivative, so look for the shape. Let $y = \sqrt{ {{f}} }$. Then $y \ge 0$. Complete the square under the root:
+    $$y^2 = {{f}} = {{s}}, \qquad \text{so} \qquad (x - {{h}})^2 + y^2 = {{R}}.$$
+
+    This is a circle with center $({{h}}, 0)$ and radius {{r}}. Since $y \ge 0$, the graph is the top half of it, from $x = {{h}} - {{r}}$ to $x = {{h}} + {{r}}$.
+
+    The interval from {{a}} to {{b}} covers {{w}} this semicircle. So the region is ${{q}}$ of the full circle, and it is above the axis:
+    $$\int_{ {{a}} }^{ {{b}} } \sqrt{ {{f}} }\,dx = {{q}} \times \pi \times {{r}}^2 = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", real=True)
+        num = Integral(sqrt(sympify(F, locals={"x": x})), (x, a, b)).evalf(20)
+        k = nsimplify(num/pi.evalf(30), rational=True, tolerance=1e-9)
+        assert abs(num - k*pi) < 1e-9 and k.q <= 4
+        return {"a": k*pi}
+
+# Rating: sees that two regions, one measured from each axis, cover a rectangle; nearest anchor: Specialist proofs near 1650.
+- id: meth.integrals.definite-integrals.two-regions-cover-a-rectangle
+  title: "Two Regions That Cover a Rectangle"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Let $a$ and $b$ be positive numbers. Look at the curve $y = x^2$ for $x \ge 0$, and at the rectangle with corners $(0, 0)$, $(a, 0)$, $(a, b)$ and $(0, b)$. The top corner $(a, b)$ may be above the curve, on it or below it.
+  parts:
+    - id: a
+      prompt: Explain why $\displaystyle\int_0^b \sqrt{x}\,dx$ is the area of the region between the curve $y = x^2$ and the $y$-axis, from $y = 0$ to $y = b$.
+      marks: 1
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: swap, description: "Explains that swapping x and y (a reflection in y = x) turns y = x² for x ≥ 0 into y = √x and keeps the area the same", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that
+        $$\int_0^a x^2\,dx + \int_0^b \sqrt{x}\,dx \ge ab,$$
+        and find when the two sides are equal.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: regions, description: "Reads the two integrals as the area under the curve from 0 to a and the area to the left of the curve from 0 to b", points: 1, dimension: reasoning }
+          - { id: cover, description: "Shows that every point of the rectangle is in at least one of the two regions, so together they cover it", points: 1, dimension: proof }
+          - { id: overlap, description: "Explains that the regions share only points on the curve, or that any overlap or part outside the rectangle can only make the sum larger", points: 1, dimension: reasoning }
+          - { id: equal, description: "Finds that the sides are equal exactly when b = a², and explains why (otherwise one region reaches outside the rectangle)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** For $x \ge 0$, $y = x^2$ is the same as $x = \sqrt{y}$. Swap $x$ and $y$, which is a reflection in the line $y = x$. The curve becomes $y = \sqrt{x}$, the $y$-axis becomes the $x$-axis, and the heights from 0 to $b$ become the interval from $x = 0$ to $x = b$. A reflection doesn't change an area. So the region beside the $y$-axis has the same area as the region under $y = \sqrt{x}$ from 0 to $b$, which is $\displaystyle\int_0^b \sqrt{x}\,dx$.
+
+    **(b)** Call the two regions $U$ and $L$.
+    - $U$ is the region *under* the curve from $x = 0$ to $x = a$. Its area is the first integral.
+    - $L$ is the region between the curve and the $y$-axis, to the *left* of the curve, from $y = 0$ to $y = b$. By part (a), its area is the second integral.
+
+    **They cover the rectangle.** Take any point $(x, y)$ in the rectangle, so $0 \le x \le a$ and $0 \le y \le b$. If $y \le x^2$, the point is on or under the curve, and it is in $U$. If $y > x^2$, the point is above the curve, so it is to the left of it, and it is in $L$. So every point of the rectangle is in at least one of the two regions.
+
+    So the areas of $U$ and $L$ add up to at least the area of the rectangle:
+    $$\int_0^a x^2\,dx + \int_0^b \sqrt{x}\,dx \ge ab.$$
+
+    **When are they equal?** $U$ and $L$ are on opposite sides of the curve, so they don't overlap. The sum is more than $ab$ only if part of a region is outside the rectangle.
+    - If $b < a^2$, the curve goes above the rectangle before $x = a$, so part of $U$ is above it.
+    - If $b > a^2$, the curve leaves the rectangle through its right side, so part of $L$ is to the right of it.
+    - If $b = a^2$, the curve goes exactly to the corner $(a, b)$, and both regions are inside the rectangle.
+
+    So the two sides are equal exactly when $b = a^2$.

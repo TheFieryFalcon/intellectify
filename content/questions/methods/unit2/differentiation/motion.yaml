@@ -849,3 +849,226 @@
     **In between.** Both balls are in the air for all of this time. Let $D$ be the height of the first ball minus the height of the second. $D$ is a polynomial in the time, so its graph has no breaks. It is positive at the first moment and negative at the second, so it is 0 at some moment in between. At that moment both balls are in the air at the same height.
 
     We used only $0 < s < \dfrac{u}{5}$, so this is true however late the second ball is thrown.
+
+# Rating: turns a displacement around and differentiates; nearest anchor: perpendicular vectors (1330), simplified.
+- id: meth.differentiation.motion.measured-from-the-far-end
+  title: "One Walk Measured From Both Ends"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1330, reading: 1330 }
+  variants:
+    - { L: 60, x: '4t + t^2', X: '4*t + t**2', y: '60 - 4t - t^2', v: '4 + 2t', T: 5, V: 14, k: -14 }
+    - { L: 80, x: '3t + t^2', X: '3*t + t**2', y: '80 - 3t - t^2', v: '3 + 2t', T: 6, V: 15, k: -15 }
+    - { L: 90, x: '5t + 2t^2', X: '5*t + 2*t**2', y: '90 - 5t - 2t^2', v: '5 + 4t', T: 4, V: 21, k: -21 }
+    - { L: 100, x: '2t + 3t^2', X: '2*t + 3*t**2', y: '100 - 2t - 3t^2', v: '2 + 6t', T: 5, V: 32, k: -32 }
+  words: { p1: person, p2: person }
+  stem: |
+    A straight corridor is {{L}} m long, with doors $A$ and $B$ at its ends. A robot rolls from $A$ toward $B$.
+
+    {{p1}} records $x$, its displacement in meters from $A$, with the direction toward $B$ positive. After $t$ seconds, $x = {{x}}$. {{p2}} records $y$, its displacement in meters from $B$, with the direction toward $A$ positive.
+  parts:
+    - id: a
+      prompt: Find $y$ in terms of $t$.
+      rating: 1310
+      answer: { type: expression, key: '{{y}}', vars: { t: { domain: [0, 6] } } }
+    - id: b
+      prompt: Which velocity does {{p2}}'s formula give when $t = {{T}}$?
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}', unit: m/s }
+    - id: c
+      prompt: Which of these is the same in both records at every moment?
+      rating: 1340
+      options:
+        - { id: a, text: The displacement }
+        - { id: b, text: The velocity }
+        - { id: c, text: The speed }
+        - { id: d, text: None of them }
+      answer: { type: mcq, key: c }
+  solution: |
+    **(a)** The robot is $x$ meters from $A$, so it is ${{L}} - x$ meters from $B$. {{p2}}'s positive direction is from $B$ toward $A$, and the robot is on that side of $B$, so $y$ is positive:
+    $$y = {{L}} - ({{x}}) = {{y}}.$$
+
+    **(b)** Differentiate: $\dfrac{dy}{dt} = -({{v}})$. At $t = {{T}}$ this is ${{k}}$ m/s. It is negative because the robot is moving toward $B$, which is {{p2}}'s negative direction.
+
+    **(c)** {{p1}}'s velocity is $\dfrac{dx}{dt} = {{v}}$, which is ${{V}}$ m/s at the same moment. Since $y = {{L}} - x$, the two velocities always have the same size and opposite signs. Speed is the size of the velocity, so the speed is the same in both records.
+  verify: |
+    def answers(X, L, T, **rest):
+        t = symbols("t")
+        x = sympify(X, locals={"t": t})
+        y = L - x
+        v = diff(y, t)
+        same = simplify(v**2 - diff(x, t)**2) == 0 and simplify(v - diff(x, t)) != 0
+        return {"a": y, "b": v.subs(t, T), "c": "c" if same else "d"}
+
+# Rating: turns "never moves back" into a condition on the least velocity; nearest anchor: a projection used to find a distance (1500).
+- id: meth.differentiation.motion.never-moving-backward
+  title: "A Particle That Never Moves Backward"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { b: 3, B: 6, m: 1, w: -3, k: 3 }
+    - { b: 6, B: 12, m: 2, w: -12, k: 12 }
+    - { b: 9, B: 18, m: 3, w: -27, k: 27 }
+    - { b: 12, B: 24, m: 4, w: -48, k: 48 }
+  stem: |
+    A particle has displacement $x = t^3 - {{b}}t^2 + kt$ meters after $t$ seconds, for $t \ge 0$, where $k$ is a constant. For which values of $k$ does it never move in the negative direction?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[{{k}}, \infty)' }
+  solution: |
+    The velocity is
+    $$v = 3t^2 - {{B}}t + k.$$
+
+    The particle never moves in the negative direction if $v \ge 0$ for every $t \ge 0$. So we need the *least* value of $v$. Its graph is a parabola that opens upward. Its turning point is where $\dfrac{dv}{dt} = 6t - {{B}} = 0$, which is at $t = {{m}}$. This is after the start, so it is one of the times that count. There
+    $$v = 3 \times {{m}}^2 - {{B}} \times {{m}} + k = k + ({{w}}).$$
+
+    This is at least 0 when $k \ge {{k}}$.
+
+    When $k = {{k}}$, the velocity is 0 at $t = {{m}}$ and positive at every other time. The particle stops for a moment but doesn't go back, so this value is included.
+  verify: |
+    def answers(b, **rest):
+        t, k = symbols("t k", real=True)
+        v = diff(t**3 - b*t**2 + k*t, t)
+        m = solve(diff(v, t), t)[0]
+        assert m > 0
+        low = solve(v.subs(t, m), k)[0]
+        return {"a": Interval(low, oo)}
+
+# Rating: a condition on the size of the velocity gives two quadratic inequalities to combine; nearest anchor: a circle touching the opposite side (1550).
+- id: meth.differentiation.motion.slow-enough-to-photograph
+  title: "When Is the Camera Slow Enough?"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530, reading: 1500 }
+  variants:
+    - { x: '2t^3 - 21t^2 + 36t', X: '2*t**3 - 21*t**2 + 36*t', T: 10, v: '6t^2 - 42t + 36', S: 36, q1: 't^2 - 7t', q2: 't^2 - 7t + 12', f1: 't(t - 7)', f2: '(t - 3)(t - 4)', a: 0, b: 3, c: 4, d: 7 }
+    - { x: '2t^3 - 27t^2 + 84t', X: '2*t**3 - 27*t**2 + 84*t', T: 10, v: '6t^2 - 54t + 84', S: 36, q1: 't^2 - 9t + 8', q2: 't^2 - 9t + 20', f1: '(t - 1)(t - 8)', f2: '(t - 4)(t - 5)', a: 1, b: 4, c: 5, d: 8 }
+    - { x: '2t^3 - 33t^2 + 144t', X: '2*t**3 - 33*t**2 + 144*t', T: 12, v: '6t^2 - 66t + 144', S: 36, q1: 't^2 - 11t + 18', q2: 't^2 - 11t + 30', f1: '(t - 2)(t - 9)', f2: '(t - 5)(t - 6)', a: 2, b: 5, c: 6, d: 9 }
+  stem: |
+    A camera slides along a straight rail. After $t$ seconds its displacement from the middle of the rail is $x = {{x}}$ millimeters, for $0 \le t \le {{T}}$. Its pictures are sharp only when its speed is at most {{S}} mm/s.
+
+    For which values of $t$ are its pictures sharp?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '[{{a}}, {{b}}] \cup [{{c}}, {{d}}]' }
+  solution: |
+    The velocity is $v = {{v}}$. Speed is the size of the velocity, so it is at most {{S}} when $-{{S}} \le v \le {{S}}$. Both ends matter, because the camera can move too fast in either direction.
+
+    **Not too fast forward.** $v \le {{S}}$ gives, after dividing by 6,
+    $${{q1}} \le 0, \qquad {{f1}} \le 0, \qquad {{a}} \le t \le {{d}}.$$
+
+    **Not too fast backward.** $v \ge -{{S}}$ gives
+    $${{q2}} \ge 0, \qquad {{f2}} \ge 0, \qquad t \le {{b}} \text{ or } t \ge {{c}}.$$
+
+    Both must be true, so the pictures are sharp for ${{a}} \le t \le {{b}}$ and for ${{c}} \le t \le {{d}}$. Between $t = {{b}}$ and $t = {{c}}$ the camera is moving backward too fast.
+  verify: |
+    def answers(X, S, T, **rest):
+        t = symbols("t", real=True)
+        v = diff(sympify(X, locals={"t": t}), t)
+        ok = solveset(v <= S, t, Interval(0, T)).intersect(solveset(v >= -S, t, Interval(0, T)))
+        return {"a": ok}
+
+# Rating: the unknown start has to be found from a time and a distance in the middle of the fall; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.motion.a-flowerpot-past-a-window
+  title: "A Flowerpot Falls Past a Window"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1540 }
+  variants:
+    - { h: '2', s: '0.2', c: '0.2', T: '0.9', V: 9, k: '4.05' }
+    - { h: '1.8', s: '0.2', c: '0.2', T: '0.8', V: 8, k: '3.2' }
+    - { h: '1.6', s: '0.2', c: '0.2', T: '0.7', V: 7, k: '2.45' }
+    - { h: '1.25', s: '0.1', c: '0.05', T: '1.2', V: 12, k: '7.2' }
+  stem: |
+    A flowerpot falls from rest from a balcony. In the first $t$ seconds it falls $5t^2$ meters. Farther down the wall there is a window {{h}} m high. The flowerpot takes {{s}} seconds to pass the window, from its top edge to its bottom edge.
+  parts:
+    - id: a
+      prompt: How fast is the flowerpot moving when it reaches the top edge of the window?
+      rating: 1550
+      answer: { type: numeric, key: '{{V}}', unit: m/s }
+    - id: b
+      prompt: How far above the top edge of the window did it start?
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    We don't know when the flowerpot reaches the window, so give that time a letter. Let it reach the top edge after $T$ seconds. Then it reaches the bottom edge after $T + {{s}}$ seconds, and it falls {{h}} m between these times:
+    $$5(T + {{s}})^2 - 5T^2 = {{h}}.$$
+
+    Expand. The $T^2$ terms cancel:
+    $$10 \times {{s}}\,T + {{c}} = {{h}}, \qquad \text{so} \qquad T = {{T}}.$$
+
+    **(a)** The velocity downward is $\dfrac{d}{dt}\left(5t^2\right) = 10t$. At $t = {{T}}$ it is {{V}} m/s.
+
+    **(b)** By then the flowerpot has fallen $5 \times {{T}}^2 = {{k}}$ m, so it started {{k}} m above the top edge.
+  verify: |
+    def answers(h, s, **rest):
+        T = symbols("T", positive=True)
+        h, s = Rational(str(h)), Rational(str(s))
+        t = solve(5*(T + s)**2 - 5*T**2 - h, T)[0]
+        return {"a": 10*t, "b": 5*t**2}
+
+# Rating: sees that measuring from the highest point makes the general fraction simple; nearest anchor: the slowest interception speed (1650).
+- id: meth.differentiation.motion.hanging-in-the-air
+  title: "Why a Jumper Seems to Hang in the Air"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1660
+  responseSkills: { calculation: 1540, reasoning: 1650, proof: 1650 }
+  stem: |
+    A basketball player jumps straight up. After $t$ seconds the player is $ut - 5t^2$ meters above the starting height, where $u > 0$, until landing. Let $H$ be the greatest value of this height.
+  parts:
+    - id: a
+      prompt: Find $H$ in terms of $u$.
+      rating: 1420
+      answer: { type: expression, key: '\frac{u^2}{20}', vars: { u: { domain: [1, 9] } } }
+    - id: b
+      prompt: What fraction of the time in the air is spent higher than $\dfrac{3H}{4}$?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: c
+      prompt: |
+        Let $0 < f < 1$. Prove that, for every jump, the fraction of the time in the air that is spent within a distance $fH$ of the greatest height is $\sqrt{f}$.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: below, description: "Writes the distance below the greatest height as a function of time (e.g. H − h = 5(t − u/10)²)", points: 1, dimension: reasoning }
+          - { id: times, description: "Finds how long this distance is less than fH, in terms of f and u or H", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Divides by the total time in the air, u/5, and shows that u cancels to leave √f", points: 1, dimension: proof }
+  solution: |
+    **(a)** The velocity is $u - 10t$, which is 0 at $t = \dfrac{u}{10}$. So
+    $$H = u \times \frac{u}{10} - 5\left(\frac{u}{10}\right)^2 = \frac{u^2}{10} - \frac{u^2}{20} = \frac{u^2}{20}.$$
+
+    **(b)** The player lands when $t(u - 5t) = 0$ with $t > 0$, so the time in the air is $\dfrac{u}{5}$.
+
+    The height is $\dfrac{3H}{4} = \dfrac{3u^2}{80}$ when
+    $$ut - 5t^2 = \frac{3u^2}{80}, \qquad 400t^2 - 80ut + 3u^2 = 0, \qquad (20t - u)(20t - 3u) = 0.$$
+
+    So $t = \dfrac{u}{20}$ on the way up and $t = \dfrac{3u}{20}$ on the way down. The time between them is $\dfrac{u}{10}$, which is $\dfrac{1}{2}$ of $\dfrac{u}{5}$. Half of the jump is spent in the top quarter of the height, so the player seems to hang there.
+
+    **(c)** Measure down from the greatest height. The player is there at $t = \dfrac{u}{10}$, and the distance below it is
+    $$H - (ut - 5t^2) = 5t^2 - ut + \frac{u^2}{20} = 5\left(t - \frac{u}{10}\right)^2.$$
+
+    This is less than $fH = \dfrac{fu^2}{20}$ when
+    $$\left(t - \frac{u}{10}\right)^2 < \frac{fu^2}{100}.$$
+
+    So $t$ is less than $\dfrac{u\sqrt{f}}{10}$ away from $\dfrac{u}{10}$, before or after. Since $\sqrt{f} < 1$, all of these times are during the jump. They last for $2 \times \dfrac{u\sqrt{f}}{10} = \dfrac{u\sqrt{f}}{5}$ seconds in total.
+
+    The fraction of the time in the air is
+    $$\frac{u\sqrt{f}}{5} \div \frac{u}{5} = \sqrt{f}.$$
+
+    It doesn't depend on $u$, so it is the same for every jump. With $f = \dfrac{1}{4}$ it gives the $\dfrac{1}{2}$ in part (b).
+  verify: |
+    def answers():
+        t, u = symbols("t u", positive=True)
+        h = u*t - 5*t**2
+        H = h.subs(t, solve(diff(h, t), t)[0])
+        ts = solve(h - 3*H/4, t)
+        air = solve(h, t)[0]
+        return {"a": H, "b": simplify(Abs(ts[0] - ts[1])/air)}
