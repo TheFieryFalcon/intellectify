@@ -120,6 +120,6 @@ Hydrogen can be made from methane: $\ce{CH4(g) + H2O(g) <=> CO(g) + 3H2(g)}$, $\
 3. The most hydrogen is obtained at a high temperature and a low pressure.
 
 ## Watch out
-- The system only *partly* undoes the change. An added substance never falls back to its old concentration.
+- The system usually only *partly* undoes the change. When several concentrations can vary, an added substance never falls back to its old concentration.
 - Say what is opposed. "Shifts right to use up some of the added hydrogen" is an answer. "Shifts right to restore equilibrium" isn't.
 - A shift to the right doesn't mean a larger $K$. Only a change in temperature alters $K$.
