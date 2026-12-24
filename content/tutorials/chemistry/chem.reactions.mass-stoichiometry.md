@@ -48,6 +48,8 @@ Each clear line shows the subject, the formula or mole ratio, the values, and th
 
 **Rounding.** Give final answers to 3 significant figures, even when the question doesn't say so. Keep extra figures in your calculator until the end, because rounding early can change the last figure. If a question asks for the *appropriate* number of significant figures, use as many as the least precise value in the calculation. Coefficients are exact, so they don't limit the answer.
 
+**Organic salts.** In the formula of an [organic salt](/chemistry/learn/chem.materials.ionic-formulas), the metal is last, because it takes the place of the last hydrogen of the acid: $\ce{CH3COOH}$ gives $\ce{CH3COONa}$ and $\ce{(CH3COO)2Ca}$. Write the formula first, because the molar mass and the mole ratio both depend on it.
+
 **Hydrated salts.** Some ionic solids hold water in their crystals in a fixed ratio. Blue copper(II) sulfate is $\ce{CuSO4*5H2O}$: 5 water molecules for each $\ce{CuSO4}$. Heating removes this **water of crystallization** and leaves the anhydrous salt, which has no water in its crystals:
 
 $$\ce{CuSO4*5H2O(s) -> CuSO4(s) + 5H2O(g)}$$

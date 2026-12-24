@@ -44,6 +44,8 @@ The mass of one mole is the **molar mass**, $M$. Its unit is g mol⁻¹. To find
 
 $$M(\ce{H2O}) = 2 \times 1.008 + 16.00 = 18.02\ \text{g mol}^{-1}$$
 
+In an [organic salt](/chemistry/learn/chem.materials.ionic-formulas), the metal is written last, because it takes the place of the last hydrogen of the acid. Calcium ethanoate is $\ce{(CH3COO)2Ca}$, so 1 mol of it contains 2 mol of ethanoate ions, $\ce{CH3COO-}$.
+
 The molar mass of an ion is the same as that of its atoms, because the electrons gained or lost have almost no mass.
 
 **From mass to moles.** Each mole has a mass of $M$ grams. So divide the mass $m$ by $M$ to find how many moles there are:

@@ -58,7 +58,7 @@ Hydrogen releases the most energy for each gram, but it is a gas with a very low
 
 - *Too little oxygen* gives carbon monoxide, which is poisonous, and soot, which harms the lungs.
 - *Sulfur* in coal or diesel burns to form sulfur dioxide, $\ce{SO2}$. It dissolves in rainwater and makes acid rain, which damages plants, lakes and limestone buildings.
-- *Nitrogen* comes from the air, not the fuel. In a very hot flame or engine, it reacts with oxygen to form oxides of nitrogen, such as $\ce{NO}$ and $\ce{NO2}$. These also cause acid rain and smog.
+- *Nitrogen* comes mostly from the air, although coal contains a little. In a very hot flame or engine, it reacts with oxygen to form oxides of nitrogen, such as $\ce{NO}$ and $\ce{NO2}$. These also cause acid rain and smog.
 
 Hydrogen produces no carbon dioxide where it is burned. The only product from the fuel itself is water.
 
@@ -107,5 +107,5 @@ Explain why bioethanol adds less carbon dioxide to the atmosphere than petrol, a
 
 ## Watch out
 - Don't write that biofuels "produce no carbon dioxide". They do when they burn. The difference is where the carbon came from.
-- The nitrogen in oxides of nitrogen comes from the air. Even hydrogen forms them if it burns in hot air.
+- The nitrogen in oxides of nitrogen comes mostly from the air. Even hydrogen forms them if it burns in hot air.
 - "Most energy" can mean for each gram or for each liter. Say which one you mean.
