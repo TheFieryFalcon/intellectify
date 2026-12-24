@@ -900,3 +900,225 @@
         sup = expand(c*(N - s[0])**2)
         pts = [0, N] + [r for r in solve(diff(sup, c), c) if 0 < r < N]
         return {"a": s[0], "b": max(pts, key=lambda r: sup.subs(c, r))}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: builds a constraint from money instead of length, then an ordinary quadratic; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.fence-with-a-budget
+  title: "The Largest Yard for the Money"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390, reasoning: 1420 }
+  variants:
+    - { F: 30, G: 10, M: 1200, s: 40, t: 20, X: '60 - 2y', A: '60y - 2y^2', D: '60 - 4y', y: 15, x: 30, k: 450 }
+    - { F: 25, G: 15, M: 1200, s: 40, t: 30, X: '40 - \frac{4}{3}y', A: '40y - \frac{4}{3}y^2', D: '40 - \frac{8}{3}y', y: 15, x: 20, k: 300 }
+    - { F: 50, G: 10, M: 2400, s: 60, t: 20, X: '120 - 3y', A: '120y - 3y^2', D: '120 - 6y', y: 20, x: 60, k: 1200 }
+    - { F: 40, G: 20, M: 2400, s: 60, t: 40, X: '60 - \frac{3}{2}y', A: '60y - \frac{3}{2}y^2', D: '60 - 3y', y: 20, x: 30, k: 600 }
+  stem: |
+    A rectangular yard needs a fence on all four sides. The fence along the front costs \${{F}} a meter, and the fence on the other three sides costs \${{G}} a meter. There is exactly \${{M}} to spend.
+  parts:
+    - id: a
+      prompt: How wide should the front be to give the yard the greatest area?
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}', unit: m }
+    - id: b
+      prompt: Find the greatest area.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    Let the front be $y$ meters wide and the yard be $x$ meters deep. The area is $A = xy$.
+
+    **The constraint** is the cost. The front costs ${{F}}y$ dollars, the back costs ${{G}}y$, and the two sides cost ${{G}}x$ each. So
+    $${{s}}y + {{t}}x = {{M}}, \qquad x = {{X}}.$$
+
+    So the area is
+    $$A = y\left({{X}}\right) = {{A}}.$$
+
+    **(a)** $\dfrac{dA}{dy} = {{D}}$, which is 0 when $y = {{y}}$. The graph of $A$ is a parabola that opens downward, so this gives the greatest area. The front should be {{y}} m wide.
+
+    **(b)** When $y = {{y}}$, $x = {{x}}$. The greatest area is ${{y}} \times {{x}} = {{k}}$ m².
+  verify: |
+    def answers(F, G, M, **rest):
+        x, y = symbols("x y")
+        d = solve(F*y + G*y + 2*G*x - M, x)[0]
+        A = expand(d*y)
+        Y = solve(diff(A, y), y)[0]
+        assert A.coeff(y, 2) < 0
+        return {"a": Y, "b": A.subs(y, Y)}
+
+# Rating: multiplies a rising mass by a falling price; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.potatoes-and-a-falling-price
+  title: "Digging Up Potatoes While the Price Falls"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370, reasoning: 1400 }
+  variants:
+    - { m: 400, g: 10, p: 3, c: 5, C: '0.05', R: '1200 + 10t - 0.5t^2', D: '10 - t', t: 10, M: 500, P: '2.5', k: 1250 }
+    - { m: 600, g: 20, p: 2, c: 4, C: '0.04', R: '1200 + 16t - 0.8t^2', D: '16 - 1.6t', t: 10, M: 800, P: '1.6', k: 1280 }
+    - { m: 800, g: 40, p: 3, c: 10, C: '0.1', R: '2400 + 40t - 4t^2', D: '40 - 8t', t: 5, M: 1000, P: '2.5', k: 2500 }
+    - { m: 200, g: 10, p: 6, c: 20, C: '0.2', R: '1200 + 20t - 2t^2', D: '20 - 4t', t: 5, M: 250, P: '5', k: 1250 }
+    - { m: 300, g: 15, p: 4, c: 10, C: '0.1', R: '1200 + 30t - 1.5t^2', D: '30 - 3t', t: 10, M: 450, P: '3', k: 1350 }
+  stem: |
+    A farmer could dig up {{m}} kg of potatoes today and sell them for \${{p}} a kilogram. Each day that the farmer waits, the crop grows by {{g}} kg, but the price falls by {{c}} cents a kilogram. The farmer can wait for up to 20 days, and sells the whole crop on one day.
+  parts:
+    - id: a
+      prompt: How many days should the farmer wait to get the most money?
+      answer: { type: numeric, key: '{{t}}' }
+      rating: 1410
+    - id: b
+      prompt: How much money is this, in dollars?
+      answer: { type: numeric, key: '{{k}}' }
+      rating: 1380
+  solution: |
+    After $t$ days the mass is ${{m}} + {{g}}t$ kg, and the price is ${{p}} - {{C}}t$ dollars a kilogram. So the money, in dollars, is
+    $$R = ({{m}} + {{g}}t)({{p}} - {{C}}t) = {{R}}, \qquad 0 \le t \le 20.$$
+
+    **(a)** $\dfrac{dR}{dt} = {{D}}$, which is 0 when $t = {{t}}$. The graph of $R$ is a parabola that opens downward, so this is the greatest value. The farmer should wait {{t}} days.
+
+    **(b)** On that day there are {{M}} kg to sell at \${{P}} a kilogram. The money is ${{M}} \times {{P}} = {{k}}$ dollars.
+  verify: |
+    def answers(m, g, p, c, **rest):
+        t = symbols("t")
+        R = expand((m + g*t)*(p - Rational(c, 100)*t))
+        best = max(range(0, 21), key=lambda n: R.subs(t, n))
+        T = solve(diff(R, t), t)[0]
+        assert T == best
+        return {"a": T, "b": R.subs(t, T)}
+
+# Rating: sees that the best choice is where the later of two times switches, not where a derivative is 0; nearest anchor: the slowest interception speed (1650).
+- id: meth.differentiation.optimization.two-crews-one-job
+  title: "Two Crews Sharing One Job"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1630
+  responseSkills: { calculation: 1580, reading: 1590, reasoning: 1620 }
+  variants:
+    - { S: 12, k: 2, x: 4, T: 16, y: 8, N: 24, s: 6 }
+    - { S: 15, k: 4, x: 6, T: 36, y: 9, N: 60, s: 10 }
+    - { S: 10, k: 5, x: 5, T: 25, y: 5, N: 50, s: 10 }
+    - { S: 20, k: 10, x: 10, T: 100, y: 10, N: 200, s: 20 }
+  stem: |
+    Two crews start at the same time to move {{S}} tonnes of sand. Crew A gets tired, and takes $x^2$ minutes to move $x$ tonnes. Crew B works steadily, and takes {{k}} minutes for each tonne. The job is finished when **both** crews have moved their share.
+  parts:
+    - id: a
+      prompt: How many tonnes should crew A move for the job to be finished as soon as possible?
+      rating: 1630
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: How many minutes does the job take then?
+      rating: 1580
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    Suppose that crew A moves $x$ tonnes, where $0 \le x \le {{S}}$. Then crew B moves ${{S}} - x$ tonnes. The two times, in minutes, are
+    $$x^2 \qquad \text{and} \qquad {{k}}({{S}} - x).$$
+
+    The job takes as long as the **greater** of these. The derivatives are $2x$ and $-{{k}}$. For $0 < x < {{S}}$ neither is 0, so the answer isn't at a stationary point.
+
+    Think about what happens as $x$ goes up. Crew A's time rises, and crew B's time falls. At first crew B takes longer, so giving more to crew A makes the job shorter. Later crew A takes longer, and giving it more makes the job longer. So the best choice is where the two times are equal:
+    $$x^2 = {{k}}({{S}} - x), \qquad x^2 + {{k}}x - {{N}} = 0, \qquad (x - {{x}})(x + {{s}}) = 0.$$
+
+    $x$ can't be negative, so $x = {{x}}$.
+
+    **(a)** Crew A should move {{x}} tonnes.
+
+    **(b)** Crew A takes ${{x}}^2 = {{T}}$ minutes. Crew B moves {{y}} tonnes and takes ${{k}} \times {{y}} = {{T}}$ minutes too. The job takes {{T}} minutes.
+  verify: |
+    def answers(S, k, **rest):
+        grid = [Rational(n, 100) for n in range(0, 100*S + 1)]
+        time = lambda x: max(x**2, k*(S - x))
+        best = min(grid, key=time)
+        x = symbols("x")
+        assert best in solve(x**2 - k*(S - x), x)
+        return {"a": best, "b": time(best)}
+
+# Rating: works backward through a best value at an end, and rejects a solution past the stationary point; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.optimization.a-wall-that-is-too-short
+  title: "A Wall That Is Too Short"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { L: 100, H: 50, A: 800, D: 1600, G: 1250, w: 20, r: 80 }
+    - { L: 60, H: 30, A: 400, D: 800, G: 450, w: 20, r: 40 }
+    - { L: 80, H: 40, A: 600, D: 1200, G: 800, w: 20, r: 60 }
+    - { L: 120, H: 60, A: 1600, D: 3200, G: 1800, w: 40, r: 80 }
+  stem: |
+    A rectangular pen is built with one side along a straight wall, and {{L}} m of fence is used for the other three sides. The side along the wall can't be longer than the wall. Because of this, the greatest area that the pen can have is {{A}} m². How long is the wall?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{w}}', unit: m }
+  solution: |
+    Let the side along the wall be $y$ meters long. The two sides that touch the wall share the rest of the fence, so each is $\dfrac{ {{L}} - y}{2}$ meters long. The area is
+    $$A = \frac{y({{L}} - y)}{2} = \frac{ {{L}}y - y^2}{2}, \qquad \frac{dA}{dy} = \frac{ {{L}} - 2y}{2}.$$
+
+    The derivative is 0 at $y = {{H}}$, and it is positive before that. With a long enough wall, the greatest area would be $\dfrac{ {{H}} \times {{H}} }{2} = {{G}}$ m². The greatest area here is only {{A}} m², so the wall must be shorter than {{H}} m.
+
+    So the area rises all the way to the end of the domain, and the best pen uses the whole wall. If the wall is $w$ meters long,
+    $$\frac{w({{L}} - w)}{2} = {{A}}, \qquad w^2 - {{L}}w + {{D}} = 0, \qquad (w - {{w}})(w - {{r}}) = 0.$$
+
+    So $w = {{w}}$ or $w = {{r}}$. A wall of {{r}} m would be longer than {{H}} m, and then the greatest area would be {{G}} m². So the wall is {{w}} m long.
+  verify: |
+    def answers(L, A, **rest):
+        def greatest(w):
+            y = min(Rational(L, 2), w)
+            return y*(L - y)/2
+        s = [w for w in range(1, 2*L) if greatest(w) == A]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: turns "neither would change" into two best choices that hold at once; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.two-juice-bars
+  title: "When Neither Shop Wants to Change Its Price"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1700
+  responseSkills: { calculation: 1650, reading: 1660, reasoning: 1690 }
+  variants:
+    - { K: 600, p: 2, n: 400, i: 800, b: 3, N: 300, j: 900 }
+    - { K: 1200, p: 4, n: 800, i: 3200, b: 6, N: 600, j: 3600 }
+    - { K: 1800, p: 6, n: 1200, i: 7200, b: 9, N: 900, j: 8100 }
+    - { K: 2400, p: 8, n: 1600, i: 12800, b: 12, N: 1200, j: 14400 }
+  stem: |
+    Two juice bars, A and B, are next to each other. When A charges $p$ dollars a cup and B charges $q$ dollars,
+
+    - A sells ${{K}} - 200p + 100q$ cups a week
+    - B sells ${{K}} - 200q + 100p$ cups a week.
+
+    Each bar wants its own weekly income to be as large as possible.
+  parts:
+    - id: a
+      prompt: At one pair of prices, neither bar can get a larger income by changing its own price while the other bar's price stays the same. Find A's price, in dollars.
+      rating: 1700
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Suppose instead that the bars agree to charge the same price as each other. Which price gives them the largest income, in dollars?
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** A's weekly income is
+    $$I = p({{K}} - 200p + 100q) = {{K}}p - 200p^2 + 100pq.$$
+
+    A can choose only $p$, so treat $q$ as a constant:
+    $$\frac{dI}{dp} = {{K}} - 400p + 100q.$$
+
+    As a function of $p$, this income is a parabola that opens downward. So A's price is the best one for A exactly when
+    $$400p = {{K}} + 100q.$$
+
+    In the same way, B's price is the best one for B exactly when $400q = {{K}} + 100p$. Neither bar wants to change when **both** are true. Subtract the second equation from the first:
+    $$400p - 400q = 100q - 100p, \qquad 500p = 500q, \qquad p = q.$$
+
+    So $400p = {{K}} + 100p$, which gives $300p = {{K}}$ and $p = {{p}}$. Both bars charge \${{p}}.
+
+    **(b)** Now $q = p$ from the start, so each bar sells ${{K}} - 100p$ cups. Its income is ${{K}}p - 100p^2$, with derivative ${{K}} - 200p$. This is 0 at $p = {{b}}$, which gives the greatest income because the parabola opens downward.
+
+    At \${{b}} each bar gets ${{b}} \times {{N}} = {{j}}$ dollars, and at \${{p}} it gets only ${{p}} \times {{n}} = {{i}}$ dollars. Competing lowers the price and both incomes.
+  verify: |
+    def answers(K, **rest):
+        p, q, r = symbols("p q r")
+        A, B = p*(K - 200*p + 100*q), q*(K - 200*q + 100*p)
+        s = solve([diff(A, p), diff(B, q)], [p, q])
+        for d in (Rational(-1, 10), Rational(1, 10)):
+            assert A.subs({p: s[p] + d, q: s[q]}) < A.subs(s)
+        return {"a": s[p], "b": solve(diff(A.subs({p: r, q: r}), r), r)[0]}

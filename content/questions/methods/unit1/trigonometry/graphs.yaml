@@ -1012,3 +1012,245 @@
     $$\sqrt{2} = \frac{\sqrt{2}T}{T} = \frac{2\pi n}{2\pi m} = \frac{n}{m}.$$
 
     This writes $\sqrt{2}$ as a fraction of two integers, which is impossible. So $f$ is not periodic.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: subtracts two waves and reads the range of the difference; nearest anchor: tan A = 2 and tan B = 3 (1450).
+- id: meth.trigonometry.graphs.gap-between-two-waves
+  title: "The Widest and Narrowest Gap Between Two Waves"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { f: '5\sin x + 9', g: '2\sin x + 1', e: '3\sin x + 8', A: 3, d: 8, h: 11, l: 5 }
+    - { f: '4\sin x + 10', g: '-2\sin x + 1', e: '6\sin x + 9', A: 6, d: 9, h: 15, l: 3 }
+    - { f: '6\sin x + 12', g: '\sin x + 4', e: '5\sin x + 8', A: 5, d: 8, h: 13, l: 3 }
+    - { f: '3\sin x + 10', g: '7\sin x + 1', e: '-4\sin x + 9', A: 4, d: 9, h: 13, l: 5 }
+  stem: |
+    The graph of $y = {{f}}$ is always above the graph of $y = {{g}}$. The vertical distance between them changes with $x$.
+  parts:
+    - id: a
+      prompt: Find the greatest vertical distance.
+      rating: 1450
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: Find the least vertical distance.
+      rating: 1430
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    At each $x$, the vertical distance is the upper height minus the lower height:
+    $$\left({{f}}\right) - \left({{g}}\right) = {{e}}.$$
+
+    So the distance is itself a wave. Its mean line is at {{d}} and its amplitude is {{A}}.
+
+    **(a)** The greatest distance is ${{d}} + {{A}} = {{h}}$.
+
+    **(b)** The least distance is ${{d}} - {{A}} = {{l}}$. This is positive, so the graphs never meet.
+
+    You can't find these by comparing the highest and lowest points of the two waves without checking where they are. The heights must be taken at the same value of $x$.
+  verify: |
+    def answers(f, g, **rest):
+        x = symbols("x", real=True)
+        read = lambda s: sympify(s.replace("\\sin x", "*sin(x)").lstrip("*"), locals={"x": x})
+        d = read(f) - read(g)
+        v = [d.subs(x, t) for t in (pi/2, 3*pi/2)]
+        assert expand(d - (v[0] + v[1])/2 - (v[0] - v[1])/2*sin(x)) == 0
+        return {"a": Max(*v), "b": Min(*v)}
+
+# Rating: reads the period from two crossings and the amplitude from a point that isn't a peak; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.trigonometry.graphs.crossings-of-the-mean-line
+  title: "A Wave From Where It Crosses Its Mean Line"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { u: 1, v: 7, d: 4, k: 1, H: 6, b: '\frac{\pi}{6}', t: '\frac{\pi}{6}', a: 6, h: 10 }
+    - { u: 5, v: 11, d: 3, k: 1, H: 6, b: '\frac{\pi}{6}', t: '\frac{5\pi}{6}', a: 4, h: 7 }
+    - { u: 3, v: 21, d: 5, k: 0, H: 18, b: '\frac{\pi}{18}', t: '\frac{\pi}{6}', a: 10, h: 15 }
+    - { u: 2, v: 14, d: 7, k: 4, H: 12, b: '\frac{\pi}{12}', t: '\frac{\pi}{6}', a: 6, h: 13 }
+  stem: |
+    A wave has the equation $y = a\sin b(x - {{u}}) + {{d}}$, where $a > 0$ and $b > 0$. It crosses its mean line at $({{u}}, {{d}})$ and next at $({{v}}, {{d}})$. It meets the $y$-axis at $(0, {{k}})$.
+  parts:
+    - id: a
+      prompt: Find $b$.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: b
+      prompt: Find $a$.
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: What is the greatest height of the wave?
+      rating: 1300
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** From one crossing of the mean line to the next is half a period. That is ${{v}} - {{u}} = {{H}}$, so the period is $2 \times {{H}}$, and
+    $$b = \frac{2\pi}{2 \times {{H}} } = {{b}}.$$
+
+    **(b)** Put $x = 0$ and $y = {{k}}$ into the equation:
+    $${{k}} = a\sin\left(-{{t}}\right) + {{d}} = -\frac{1}{2}a + {{d}}.$$
+
+    So $\dfrac{1}{2}a = {{d}} - {{k}}$, which gives $a = {{a}}$.
+
+    **(c)** The greatest height is the height of the mean line plus the amplitude: ${{d}} + {{a}} = {{h}}$.
+  verify: |
+    def answers(u, v, d, k, **rest):
+        a = symbols("a")
+        b = pi/(v - u)
+        A = solve(a*sin(-b*u) + d - k, a)[0]
+        assert A > 0
+        return {"a": b, "b": A, "c": A + d}
+
+# Rating: uses the symmetry between two shifted copies instead of an equation; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.trigonometry.graphs.two-buoys-out-of-step
+  title: "Two Buoys Out of Step"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1510
+  responseSkills: { calculation: 1460, reading: 1470, reasoning: 1500 }
+  variants:
+    - { a: 2, B: '\frac{\pi t}{6}', P: 12, h: 2, p: 3, q: 5, m: 4, A: '\frac{2\pi}{3}', k: '\sqrt{3}', H: 6 }
+    - { a: 3, B: '\frac{\pi t}{6}', P: 12, h: 4, p: 3, q: 7, m: 5, A: '\frac{5\pi}{6}', k: '\frac{3}{2}', H: 6 }
+    - { a: 2, B: '\frac{\pi t}{4}', P: 8, h: 2, p: 2, q: 4, m: 3, A: '\frac{3\pi}{4}', k: '\sqrt{2}', H: 4 }
+    - { a: 4, B: '\frac{\pi t}{12}', P: 24, h: 4, p: 6, q: 10, m: 8, A: '\frac{2\pi}{3}', k: '2\sqrt{3}', H: 12 }
+  stem: |
+    Waves pass two buoys, one after the other. After $t$ seconds, the first buoy is ${{a}}\sin {{B}}$ meters above its mean level. The second buoy does exactly the same thing, but {{h}} seconds later.
+  parts:
+    - id: a
+      prompt: Find the first time after $t = 0$ when the buoys are at the same height.
+      rating: 1510
+      answer: { type: numeric, key: '{{m}}', unit: s }
+    - id: b
+      prompt: How many meters above the mean level are they then? Give an exact answer.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The period is {{P}} seconds. The first buoy is highest a quarter of a period after $t = 0$, at $t = {{p}}$. The second is highest {{h}} seconds later, at $t = {{q}}$.
+
+    The two graphs are the same wave, and one is moved {{h}} to the right. Each is symmetrical about the vertical line through its highest point. So the two graphs are mirror images in the line halfway between their highest points, $t = {{m}}$. They meet on this line.
+
+    The graphs are also mirror images in the line halfway between their lowest points. So they meet every half period, which is every {{H}} seconds. The meeting before $t = {{m}}$ was before $t = 0$. So the first time is $t = {{m}}$ seconds.
+
+    **(b)** The height is
+    $${{a}}\sin {{A}} = {{k}}.$$
+  verify: |
+    def answers(a, P, h, **rest):
+        t = symbols("t", real=True)
+        f = lambda s: a*sin(2*pi*s/P)
+        c = [Rational(n, 4) for n in range(1, 4*P + 1)]
+        m = next(v for v in c if simplify(f(v) - f(v - h)) == 0)
+        # The difference has one sign before the first meeting.
+        assert all(N(f(v) - f(v - h)) > 0 for v in [Rational(n, 20) for n in range(1, int(20*m))])
+        return {"a": m, "b": f(m)}
+
+# Rating: counts one meeting per branch and treats the first and last branches separately; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.trigonometry.graphs.line-through-every-branch
+  title: "How Often Does y = x Meet the tan Graph?"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { n: 10, m: 19, l: 17, k: 9 }
+    - { n: 20, m: 39, l: 37, k: 19 }
+    - { n: 8, m: 15, l: 13, k: 7 }
+    - { n: 15, m: 29, l: 27, k: 14 }
+  stem: |
+    The angle $x$ is in radians. You may use the fact that $\tan x > x$ for $0 < x < \dfrac{\pi}{2}$. How many solutions does the equation $\tan x = x$ have for $0 < x < {{n}}\pi$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Sketch $y = \tan x$ and $y = x$ on the same axes, and count the points where they meet.
+
+    ```diagram
+    view: [-0.6, 11.4, -3, 11.2]
+    width: 340
+    axes: { x: x, y: y, ticks: ['pi', 5] }
+    alt: "The line y = x and the first branches of y = tan x. The line misses the first half branch and meets each later branch once, near its asymptote"
+    points: { P: [4.4934, 4.4934], Q: [7.7253, 7.7253] }
+    draw:
+      - { type: function, fn: 'tan(x)', domain: [0, 1.48], color: accent }
+      - { type: function, fn: 'tan(x)', domain: [1.9, 4.624], color: accent }
+      - { type: function, fn: 'tan(x)', domain: [5.05, 7.765], color: accent }
+      - { type: function, fn: 'tan(x)', domain: [8.18, 10.9], color: accent }
+      - { type: function, fn: 'x', color: ink }
+      - { type: line, x: 'pi/2', dashed: true, color: muted }
+      - { type: line, x: '3pi/2', dashed: true, color: muted }
+      - { type: line, x: '5pi/2', dashed: true, color: muted }
+      - { type: line, x: '7pi/2', dashed: true, color: muted }
+      - { type: point, at: P }
+      - { type: point, at: Q }
+    ```
+
+    - **From 0 to $\dfrac{\pi}{2}$.** Here $\tan x > x$, so there is no solution.
+    - **Each full branch.** Between one asymptote and the next, $\tan x$ goes from far below the axis to far above it. So it must cross the line, and the sketch shows that it does this once.
+    - **The last part.** The last asymptote before ${{n}}\pi$ is $x = \dfrac{ {{m}}\pi}{2}$. From there to ${{n}}\pi$, $\tan x$ is negative and $x$ is positive. So there is no solution.
+
+    The full branches start at $\dfrac{\pi}{2}, \dfrac{3\pi}{2}, \ldots, \dfrac{ {{l}}\pi}{2}$. That is {{k}} branches, so there are {{k}} solutions.
+  verify: |
+    def answers(n, **rest):
+        import math
+        f = lambda v: math.sin(v) - v*math.cos(v)      # the same zeros as tan x = x, with no breaks
+        s, x, count = 0.001, 0.001, 0
+        while x + s < n*math.pi:
+            count += f(x)*f(x + s) < 0
+            x += s
+        return {"a": count}
+
+# Rating: combines multiples of two repeats to reach a shorter one; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.graphs.two-repeats-force-a-shorter-one
+  title: "Two Repeats Force a Shorter One"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1710
+  responseSkills: { calculation: 1640, reasoning: 1700, proof: 1690 }
+  stem: |
+    The graph of a function $f$ repeats every 15 units, and it also repeats every 21 units. So for every real number $x$,
+    $$f(x + 15) = f(x) \qquad \text{and} \qquad f(x + 21) = f(x).$$
+  parts:
+    - id: a
+      prompt: It is given that $f(2) = 7$. Find $f(500)$.
+      marks: 2
+      rating: 1690
+      answer: { type: numeric, key: '7' }
+    - id: b
+      prompt: Prove that $f(x + 3) = f(x)$ for every real number $x$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: multiples, description: "Says that the graph also repeats after any whole number of steps of 15 or of 21, forward or back", points: 1, dimension: reasoning }
+          - { id: three, description: "Finds a combination of steps that makes 3 (e.g. 3 × 15 − 2 × 21)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the combination with a general x to prove the result", points: 1, dimension: proof }
+    - id: c
+      prompt: Write down the equation of a wave that has both repeats, and a period of exactly 3.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: wave, description: "Gives a wave with a period of 3, e.g. y = sin(2πx/3)", points: 1, dimension: reasoning }
+  solution: |
+    **(b)** It is easiest to start here. The graph repeats every 15 units, so it also repeats after 3 lots of 15, which is 45 units. In the same way, it repeats after 2 lots of 21, which is 42 units. The difference between these is 3.
+
+    For any $x$, start at $x + 3$ and go 42 units to the right. This doesn't change the value of $f$:
+    $$f(x + 3) = f(x + 3 + 42) = f(x + 45).$$
+
+    And $f(x + 45) = f(x)$. So $f(x + 3) = f(x)$ for every $x$.
+
+    **(a)** The graph repeats every 3 units. $500 - 2 = 498 = 166 \times 3$, so
+    $$f(500) = f(2) = 7.$$
+
+    **(c)** The wave $y = \sin bx$ has a period of $\dfrac{2\pi}{b}$. For a period of 3, $b = \dfrac{2\pi}{3}$. So one example is $y = \sin\dfrac{2\pi x}{3}$. It repeats every 3 units, so it also repeats every 15 and every 21, which are multiples of 3.
+  verify: |
+    def answers():
+        # Follow steps of 15 and 21 from 2 until 500 is reached, so the value at 500 must be f(2).
+        seen, todo = {2}, [2]
+        while todo:
+            v = todo.pop()
+            for w in (v + 15, v - 15, v + 21, v - 21):
+                if -100 <= w <= 600 and w not in seen:
+                    seen.add(w); todo.append(w)
+        assert 500 in seen and 501 not in seen
+        return {"a": 7}

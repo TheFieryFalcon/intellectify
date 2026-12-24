@@ -878,3 +878,232 @@
 
     Both cases are impossible. So no such function exists.
 
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: sets a product to 0 and solves x² equal to each stationary value, one of them negative; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.chain-rule.stationary-points-of-f-of-x-squared
+  title: "Where Is f(x²) Flat?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { n: -4, p: 1, q: 9, P: 1, Q: 3, u: 2, v: 5, w: -3 }
+    - { n: -1, p: 4, q: 9, P: 2, Q: 3, u: 6, v: -2, w: 7 }
+    - { n: -9, p: 4, q: 16, P: 2, Q: 4, u: -1, v: 8, w: 3 }
+    - { n: -25, p: 1, q: 25, P: 1, Q: 5, u: 4, v: 9, w: -6 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. It has exactly three stationary points, and the table shows where they are.
+
+    | $x$ | ${{n}}$ | ${{p}}$ | ${{q}}$ |
+    |---|---|---|---|
+    | $f(x)$ | ${{u}}$ | ${{v}}$ | ${{w}}$ |
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinates of all the stationary points of $y = f(x^2)$.
+      rating: 1480
+      answer: { type: set, key: ['0', '{{P}}', '-{{P}}', '{{Q}}', '-{{Q}}'] }
+    - id: b
+      prompt: Find the $y$-coordinate of the stationary point that is furthest to the right.
+      rating: 1380
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** By the chain rule,
+    $$\frac{dy}{dx} = f'(x^2) \times 2x.$$
+
+    This is 0 when either factor is 0.
+
+    - $2x = 0$ gives $x = 0$, whatever $f$ is.
+    - $f'(x^2) = 0$ when $x^2$ is ${{n}}$, ${{p}}$ or ${{q}}$. A square can't be negative, so $x^2 = {{n}}$ is impossible. $x^2 = {{p}}$ gives $x = \pm {{P}}$, and $x^2 = {{q}}$ gives $x = \pm {{Q}}$.
+
+    So the $x$-coordinates are $0$, $\pm {{P}}$ and $\pm {{Q}}$.
+
+    **(b)** Furthest to the right is $x = {{Q}}$. There $y = f({{Q}}^2) = f({{q}}) = {{w}}$.
+  verify: |
+    def answers(n, p, q, w, **rest):
+        x = symbols("x", real=True)
+        s = solve(2*x*(x**2 - n)*(x**2 - p)*(x**2 - q), x)
+        assert max(s)**2 == q
+        return {"a": s, "b": w}
+
+# Rating: the stationary points come from the index, and the ratio from an index law; nearest anchor: a routine setup with one choice (1390 to 1420).
+- id: meth.further-differentiation.chain-rule.wave-in-the-index
+  title: "A Wave in the Index"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { k: 2, r: 4 }
+    - { k: 3, r: 6 }
+    - { k: 4, r: 8 }
+    - { k: 5, r: 10 }
+  stem: |
+    Let $y = e^{ {{k}}\sin x}$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: Find the exact $x$-coordinates of the stationary points.
+      rating: 1400
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}'], form: [exact] }
+    - id: b
+      prompt: How many times as large is the greatest value of $y$ as its least value? Give an exact answer.
+      rating: 1410
+      answer: { type: numeric, key: 'e^{ {{r}} }', form: [exact] }
+  solution: |
+    **(a)** The inside function is ${{k}}\sin x$, with derivative ${{k}}\cos x$. So
+    $$\frac{dy}{dx} = e^{ {{k}}\sin x} \times {{k}}\cos x.$$
+
+    An exponential is never 0, so the gradient is 0 only when $\cos x = 0$. For $0 \le x \le 2\pi$ that gives $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
+
+    **(b)** The exponential function always increases, so $y$ is greatest when $\sin x = 1$ and least when $\sin x = -1$. These are the two stationary points, and the values are $e^{ {{k}} }$ and $e^{-{{k}} }$. Divide them:
+    $$\frac{e^{ {{k}} } }{e^{-{{k}} } } = e^{ {{k}} - (-{{k}})} = e^{ {{r}} }.$$
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", real=True)
+        y = exp(k*sin(x))
+        s = [v for v in (pi*Rational(n, 12) for n in range(0, 25)) if simplify(diff(y, x).subs(x, v)) == 0]
+        v = [y.subs(x, t) for t in s + [0, 2*pi]]
+        return {"a": s, "b": simplify(max(v, key=N)/min(v, key=N))}
+
+# Rating: two chain rules that agree only after sin² + cos² = 1, then what equal derivatives mean; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.further-differentiation.chain-rule.different-powers-same-derivative
+  title: "Different Powers, the Same Derivative"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1500
+  responseSkills: { calculation: 1400, reasoning: 1490, proof: 1490 }
+  stem: |
+    Let $f(x) = \sin^4 x - \cos^4 x$ and $g(x) = 2\sin^2 x$.
+  parts:
+    - id: a
+      prompt: Prove that $f$ and $g$ have the same derivative.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: f, description: "Differentiates both fourth powers with the chain rule, with the correct sign for the cosine", points: 1, dimension: reasoning }
+          - { id: g, description: "Differentiates 2 sin² x correctly", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses sin² x + cos² x = 1 to show that the two derivatives are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: Two functions with the same derivative for every $x$ differ by a constant, so $f(x) = g(x) + c$. Find $c$.
+      rating: 1380
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    **(a)** $\sin^4 x$ means $(\sin x)^4$, so its derivative is $4\sin^3 x \times \cos x$. The derivative of $\cos x$ is $-\sin x$, so the derivative of $\cos^4 x$ is $4\cos^3 x \times (-\sin x)$. So
+    $$f'(x) = 4\sin^3 x\cos x + 4\cos^3 x\sin x = 4\sin x\cos x\left(\sin^2 x + \cos^2 x\right) = 4\sin x\cos x.$$
+
+    For $g$, the chain rule gives
+    $$g'(x) = 2 \times 2\sin x \times \cos x = 4\sin x\cos x.$$
+
+    So $f'(x) = g'(x)$ for every $x$.
+
+    **(b)** The constant is the same for every $x$, so use an easy value. At $x = 0$, $f(0) = 0 - 1 = -1$ and $g(0) = 0$. So $c = -1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        c = simplify(sin(x)**4 - cos(x)**4 - 2*sin(x)**2)
+        assert simplify(diff(sin(x)**4 - cos(x)**4, x) - diff(2*sin(x)**2, x)) == 0
+        return {"b": c}
+
+# Rating: turns f′(f(x)) = 0 into counting where two horizontal lines cross a graph; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.chain-rule.counting-from-a-graph
+  title: "Counting Flat Points of f(f(x)) From a Graph"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1610
+  responseSkills: { calculation: 1560, reading: 1570, reasoning: 1600 }
+  stem: |
+    This is the graph of a cubic function $f$. Its only stationary points are $(0, 3)$ and $(2, -1)$.
+
+    ```diagram
+    view: [-1.9, 3.9, -2.6, 4.8]
+    width: 300
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic curve that rises from the lower left to a local maximum at (0, 3), falls to a local minimum at (2, −1), and then rises to the upper right"
+    points: { M: [0, 3], N: [2, -1] }
+    draw:
+      - { type: function, fn: 'x^3 - 3x^2 + 3', color: accent }
+      - { type: point, at: M }
+      - { type: point, at: N }
+    ```
+
+    How many stationary points does the graph of $y = f(f(x))$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    By the chain rule, the derivative of $f(f(x))$ is $f'(f(x)) \times f'(x)$. It is 0 when either factor is 0.
+
+    **When $f'(x) = 0$.** This happens at the stationary points of $f$: $x = 0$ and $x = 2$. That gives 2 points.
+
+    **When $f'(f(x)) = 0$.** The derivative $f'$ is 0 only when its input is 0 or 2. Here the input is $f(x)$, so we need $f(x) = 0$ or $f(x) = 2$. Read these from the graph.
+
+    - $f(x) = 0$: the graph crosses the $x$-axis 3 times.
+    - $f(x) = 2$: the line $y = 2$ is between the heights of the local minimum and the local maximum, so the graph crosses it 3 times.
+
+    That gives 6 more points. None of them is at $x = 0$ or $x = 2$, because $f(0) = 3$ and $f(2) = -1$. And no point is in both lists, because $f(x)$ can't be 0 and 2 at once.
+
+    The total is $2 + 3 + 3 = 8$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda v: v**3 - 3*v**2 + 3
+        assert solve(diff(f(x), x), x) == [0, 2] and f(0) == 3 and f(2) == -1
+        d = Poly(diff(expand(f(f(x))), x), x)
+        return {"a": len(set(real_roots(d)))}
+
+# Rating: studies the change over one period as a function of its own; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.chain-rule.when-the-derivative-repeats
+  title: "If the Derivative Repeats, Does the Function?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1710
+  responseSkills: { proof: 1700, reasoning: 1700 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and $T$ is a positive constant. We say that a function *repeats every $T$* if its value at $x + T$ is the same as its value at $x$, for every $x$. You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that if $f$ repeats every $T$, then $f'$ also repeats every $T$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the repeating property as f(x + T) = f(x) for every x", points: 1, dimension: proof }
+          - { id: chain, description: "Differentiates both sides, using the chain rule on f(x + T)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Give an example of a function $f$ that never repeats, although $f'$ repeats every $2\pi$. Show that your example works.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a suitable function (e.g. f(x) = x + sin x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that its derivative repeats every 2π and that the function itself doesn't repeat", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Suppose that $f'$ repeats every $T$, and that $f(T) = f(0)$. Prove that $f$ repeats every $T$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the change over a distance T, e.g. g(x) = f(x + T) − f(x)", points: 1, dimension: proof }
+          - { id: zero, description: "Shows that its derivative is always 0, so it is constant", points: 1, dimension: reasoning }
+          - { id: value, description: "Uses f(T) = f(0) to show that the constant is 0, and concludes that f repeats", points: 1, dimension: proof }
+  solution: |
+    **(a)** For every $x$, $f(x + T) = f(x)$. Differentiate both sides. On the left, the inside function $x + T$ has derivative 1, so the chain rule gives
+    $$f'(x + T) \times 1 = f'(x).$$
+
+    So $f'$ also repeats every $T$.
+
+    **(b)** Let $f(x) = x + \sin x$. Then $f'(x) = 1 + \cos x$, which repeats every $2\pi$.
+
+    But $f$ never repeats. Suppose that it repeated every $S$, for some positive number $S$. Then $f(S)$, $f(2S)$, $f(3S)$ and so on would all equal $f(0) = 0$. But $\sin x \ge -1$, so $f(nS) \ge nS - 1$, and this is positive once $n$ is large enough. So $f$ can't repeat.
+
+    **(c)** Look at how much $f$ changes over a distance of $T$. Let
+    $$g(x) = f(x + T) - f(x).$$
+
+    We want to show that $g(x)$ is always 0. By the chain rule,
+    $$g'(x) = f'(x + T) - f'(x).$$
+
+    $f'$ repeats every $T$, so this is 0 for every $x$. So $g$ is constant. To find the constant, put $x = 0$:
+    $$g(0) = f(T) - f(0) = 0.$$
+
+    So $g(x) = 0$ for every $x$, which means that $f(x + T) = f(x)$ for every $x$. So $f$ repeats every $T$.

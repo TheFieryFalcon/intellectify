@@ -1503,3 +1503,199 @@
     $$\pi^e < e^{\pi}.$$
 
     So $e^{\pi}$ is greater.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: a quotient inside a root, then a square root of a fraction; nearest anchor: ∫ (1 + tan x)² dx (1450).
+- id: meth.further-differentiation.combined-rules.quotient-under-a-root
+  title: "The Highest Point of a Quotient Under a Root"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { q: 4, c: 2, S: 8, f: '\frac{1}{4}', y: '\frac{1}{2}' }
+    - { q: 64, c: 8, S: 128, f: '\frac{1}{16}', y: '\frac{1}{4}' }
+    - { q: 324, c: 18, S: 648, f: '\frac{1}{36}', y: '\frac{1}{6}' }
+    - { q: 1024, c: 32, S: 2048, f: '\frac{1}{64}', y: '\frac{1}{8}' }
+  stem: |
+    Find the coordinates of the highest point of the curve $y = \sqrt{\dfrac{x}{x^2 + {{q}} } }$, where $x > 0$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: $y =$
+      rating: 1400
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    The last step is the square root, so start with the chain rule. Let $u = \dfrac{x}{x^2 + {{q}} }$, so $y = \sqrt{u}$ and
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{u} } \times \frac{du}{dx}.$$
+
+    The inside function needs the quotient rule:
+    $$\frac{du}{dx} = \frac{1 \times (x^2 + {{q}}) - x \times 2x}{(x^2 + {{q}})^2} = \frac{ {{q}} - x^2}{(x^2 + {{q}})^2}.$$
+
+    Everything in $\dfrac{dy}{dx}$ is positive except ${{q}} - x^2$. So the gradient is 0 when $x^2 = {{q}}$, which gives $x = {{c}}$, because $x > 0$. It is positive before that and negative after it, so this is the highest point.
+
+    There, $u = \dfrac{ {{c}} }{ {{S}} } = {{f}}$, so $y = \sqrt{ {{f}} } = {{y}}$. The point is $\left({{c}}, {{y}}\right)$.
+  verify: |
+    def answers(q, **rest):
+        x = symbols("x", positive=True)
+        y = sqrt(x/(x**2 + q))
+        s = solve(numer(together(diff(x/(x**2 + q), x))), x)
+        assert len(s) == 1 and N(y.subs(x, s[0])) > max(N(y.subs(x, s[0]/2)), N(y.subs(x, 2*s[0])))
+        return {"a": s[0], "b": y.subs(x, s[0])}
+
+# Rating: the chain rule with an unknown function first inside and then outside tan; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.combined-rules.unknown-inside-or-outside-tan
+  title: "An Unknown Function Inside tan, Then Outside It"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { v: '\frac{\pi}{3}', d: 3, g: 5, C: '\frac{1}{2}', S: '4', A: 12, B: 10 }
+    - { v: '\frac{\pi}{4}', d: 5, g: -3, C: '\frac{\sqrt{2} }{2}', S: '2', A: 10, B: -6 }
+    - { v: '\frac{\pi}{6}', d: 6, g: 4, C: '\frac{\sqrt{3} }{2}', S: '\frac{4}{3}', A: 8, B: 8 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. Some of its values are $f(2) = {{v}}$, $f'(2) = {{d}}$ and $f'(1) = {{g}}$.
+  parts:
+    - id: a
+      prompt: Find the gradient of $y = \tan\left(f(x)\right)$ at $x = 2$.
+      rating: 1420
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Find the gradient of $y = f(\tan x)$ at $x = \dfrac{\pi}{4}$.
+      rating: 1430
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    **(a)** The inside function is $f(x)$ and the outside function is $\tan$. So
+    $$\frac{dy}{dx} = \frac{1}{\cos^2\left(f(x)\right)} \times f'(x).$$
+
+    At $x = 2$, $\cos\left(f(2)\right) = \cos {{v}} = {{C}}$, so $\dfrac{1}{\cos^2\left(f(2)\right)} = {{S}}$. The gradient is ${{S}} \times {{d}} = {{A}}$.
+
+    **(b)** Now $\tan x$ is inside and $f$ is outside:
+    $$\frac{dy}{dx} = f'(\tan x) \times \frac{1}{\cos^2 x}.$$
+
+    At $x = \dfrac{\pi}{4}$, $\tan x = 1$ and $\dfrac{1}{\cos^2 x} = 2$. So the value needed is $f'(1)$, and the gradient is $f'(1) \times 2 = {{B}}$.
+  verify: |
+    def answers(v, d, g, **rest):
+        x = symbols("x")
+        V = {"3": pi/3, "4": pi/4, "6": pi/6}[v[-2]]
+        # Straight lines with the given values and gradients have the same derivatives there.
+        one = diff(tan(V + d*(x - 2)), x).subs(x, 2)
+        two = diff(9 + g*(tan(x) - 1), x).subs(x, pi/4)
+        return {"a": simplify(one), "b": simplify(two)}
+
+# Rating: a sum of two negative powers whose condition becomes one cube root; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.further-differentiation.combined-rules.between-two-lamps
+  title: "The Darkest Point Between Two Lamps"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1500
+  responseSkills: { calculation: 1450, reading: 1450, reasoning: 1490 }
+  variants:
+    - { K: 8, r: 2, n: 3, d: 12, R: 24, x: 8, D: 16 }
+    - { K: 27, r: 3, n: 4, d: 20, R: 60, x: 15, D: 54 }
+    - { K: 64, r: 4, n: 5, d: 15, R: 60, x: 12, D: 128 }
+    - { K: 8, r: 2, n: 3, d: 30, R: 60, x: 20, D: 16 }
+  stem: |
+    Two street lamps are {{d}} m apart on a straight path. At a distance of $x$ meters, the first lamp gives a brightness of $\dfrac{ {{K}} }{x^2}$ units, and the second gives a brightness of $\dfrac{1}{x^2}$ units. The brightness at any point on the path is the sum of the two. How far from the first lamp is the darkest point between them?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}', unit: m }
+  solution: |
+    A point $x$ meters from the first lamp is ${{d}} - x$ meters from the second. So the brightness there is
+    $$B = {{K}}x^{-2} + ({{d}} - x)^{-2}, \qquad 0 < x < {{d}}.$$
+
+    Use the chain rule on the second term. The derivative of ${{d}} - x$ is $-1$, so the sign changes twice:
+    $$\frac{dB}{dx} = -{{D}}x^{-3} + 2({{d}} - x)^{-3}.$$
+
+    This is 0 when
+    $$\frac{2}{({{d}} - x)^3} = \frac{ {{D}} }{x^3}, \qquad \text{so} \qquad x^3 = {{K}}({{d}} - x)^3.$$
+
+    Take the cube root of both sides: $x = {{r}}({{d}} - x)$. So ${{n}}x = {{R}}$, and $x = {{x}}$.
+
+    Close to either lamp, the brightness is greater than any number you choose. There is only one stationary point between them, so it is the minimum. The darkest point is {{x}} m from the first lamp.
+  verify: |
+    def answers(K, d, **rest):
+        x = symbols("x", real=True)
+        B = K/x**2 + 1/(d - x)**2
+        s = [v for v in solve(expand(x**3 - K*(d - x)**3), x) if v.is_real and 0 < v < d]
+        assert len(s) == 1 and simplify(diff(B, x).subs(x, s[0])) == 0
+        assert all(B.subs(x, s[0]) < B.subs(x, Rational(d*n, 41)) for n in range(1, 41))
+        return {"a": s[0]}
+
+# Rating: counts how often a rising and falling inside function meets multiples of π; nearest anchor: z⁴ + 4 as a product of quadratics (1620).
+- id: meth.further-differentiation.combined-rules.flat-points-hidden-in-a-cosine
+  title: "Flat Points Hidden Inside a Cosine"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { k: 10, m: 3, b: '9.42', M: 4, c: '12.57', d: 6, n: 7 }
+    - { k: 7, m: 2, b: '6.28', M: 3, c: '9.42', d: 4, n: 5 }
+    - { k: 15, m: 4, b: '12.57', M: 5, c: '15.71', d: 8, n: 9 }
+    - { k: 20, m: 6, b: '18.85', M: 7, c: '21.99', d: 12, n: 13 }
+  stem: |
+    How many stationary points does the curve $y = \cos\left({{k}}xe^{1 - x}\right)$ have for $x > 0$? The angle is in radians. You may use the fact that $xe^{1 - x} \to 0$ as $x \to \infty$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Let $u = {{k}}xe^{1 - x}$ be the inside function. By the chain rule,
+    $$\frac{dy}{dx} = -\sin u \times \frac{du}{dx}.$$
+
+    So there is a stationary point wherever $\dfrac{du}{dx} = 0$, and wherever $\sin u = 0$.
+
+    **Where the inside is flat.** By the product rule,
+    $$\frac{du}{dx} = {{k}}e^{1 - x} - {{k}}xe^{1 - x} = {{k}}(1 - x)e^{1 - x}.$$
+
+    This is 0 only at $x = 1$. It is positive before that and negative after it. So $u$ rises from 0 to its greatest value, ${{k}}$, at $x = 1$. Then it falls toward 0 again, but it never reaches 0.
+
+    **Where $\sin u = 0$.** This happens when $u$ is a multiple of $\pi$. Since $0 < u \le {{k}}$, look for the multiples between 0 and {{k}}. Here ${{m}}\pi \approx {{b}}$ is less than {{k}}, but ${{M}}\pi \approx {{c}}$ is greater. So there are {{m}} of them. $u$ passes each one twice, once on the way up and once on the way down. That gives $2 \times {{m}} = {{d}}$ points.
+
+    None of these is at $x = 1$, because {{k}} isn't a multiple of $\pi$. The total is ${{d}} + 1 = {{n}}$ stationary points.
+  verify: |
+    def answers(k, **rest):
+        import math
+        f = lambda x: math.sin(k*x*math.exp(1 - x))*(1 - x)
+        s, count = 0.0007, 0
+        x = s
+        while x < 40:
+            count += f(x)*f(x + s) < 0
+            x += s
+        return {"a": count}
+
+# Rating: replaces cos x by the smaller cos² x to make a perfect square; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.combined-rules.tan-plus-sine
+  title: "tan x and sin x Together Beat 2x"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1730
+  responseSkills: { proof: 1720, reasoning: 1720 }
+  stem: |
+    For an acute angle $x$ in radians, $\sin x$ is less than $x$ and $\tan x$ is greater than $x$. By differentiating a suitable function, prove that $\tan x$ is greater by more than $\sin x$ is less:
+    $$\tan x + \sin x > 2x \qquad \text{for } 0 < x < \frac{\pi}{2}.$$
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: function, description: "Chooses a function whose sign gives the result, such as f(x) = tan x + sin x − 2x, and finds its value at 0", points: 1, dimension: proof }
+          - { id: derivative, description: "Differentiates it correctly, e.g. 1/cos² x + cos x − 2", points: 1, dimension: reasoning }
+          - { id: positive, description: "Finds a valid way to show that the derivative is positive (e.g. uses cos x > cos² x to compare it with a perfect square, or factorizes it in terms of cos x)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the function increases from 0, so it is positive on the whole interval", points: 1, dimension: proof }
+  solution: |
+    Let $f(x) = \tan x + \sin x - 2x$ for $0 \le x < \dfrac{\pi}{2}$. Then $f(0) = 0$. If $f'(x) > 0$ for $0 < x < \dfrac{\pi}{2}$, then $f$ increases from 0, so it is positive there. That is what we need.
+
+    Differentiate:
+    $$f'(x) = \frac{1}{\cos^2 x} + \cos x - 2.$$
+
+    For $0 < x < \dfrac{\pi}{2}$, $\cos x$ is between 0 and 1. Multiplying a positive number by a number between 0 and 1 makes it smaller, so $\cos^2 x < \cos x$. So
+    $$f'(x) > \frac{1}{\cos^2 x} + \cos^2 x - 2.$$
+
+    The right side is a perfect square, because $\dfrac{1}{\cos x} \times \cos x = 1$:
+    $$\frac{1}{\cos^2 x} - 2 + \cos^2 x = \left(\frac{1}{\cos x} - \cos x\right)^2 \ge 0.$$
+
+    So $f'(x) > 0$ for $0 < x < \dfrac{\pi}{2}$. The function $f$ increases from $f(0) = 0$, so $f(x) > 0$. This gives $\tan x + \sin x > 2x$.
