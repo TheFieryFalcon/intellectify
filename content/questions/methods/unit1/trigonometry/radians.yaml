@@ -711,3 +711,215 @@
         # P and Q are where the arc centered at A meets the center lines of the square
         P, Q = Matrix([h, sqrt(1 - h**2)]), Matrix([sqrt(1 - h**2), h])
         return {"a": acos(simplify(P.dot(Q))), "b": expand(simplify(a) * s**2)}
+
+# ─────────────── Extra questions ───────────────
+# Rating: converts a small angle and uses it as an arc, then sees that the distance needs no radius; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.radians.nautical-mile
+  title: "Why Sailors Use Nautical Miles"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Converting degrees and radians"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1400, reasoning: 1410 }
+  requiresCalculator: true
+  variants:
+    - { p: 20, q: 32, d: 12, n: 720, s: 15, k: 48 }
+    - { p: 10, q: 25, d: 15, n: 900, s: 18, k: 50 }
+    - { p: 12, q: 27, d: 15, n: 900, s: 20, k: 45 }
+    - { p: 15, q: 33, d: 18, n: 1080, s: 24, k: 45 }
+  stem: |
+    Treat Earth as a sphere with a radius of 6371 km. A nautical mile is the length of an arc on its surface that makes an angle of $\dfrac{1}{60}$ of a degree at Earth's center.
+  parts:
+    - id: a
+      prompt: How long is a nautical mile, in kilometers? Give your answer correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '6371 \times \frac{\pi}{10800}', unit: km }
+    - id: b
+      prompt: |
+        A ship sails due south from ${{p}}°$ south of the equator to ${{q}}°$ south of the equator. These angles are measured at Earth's center. The ship covers {{s}} nautical miles every hour. How many hours does the trip take?
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', unit: h }
+  solution: |
+    **(a)** Change the angle to radians:
+    $$\frac{1}{60} \times \frac{\pi}{180} = \frac{\pi}{10\,800}.$$
+    The arc is $\ell = r\theta = 6371 \times \dfrac{\pi}{10\,800} \approx 1.85$ km.
+
+    **(b)** The trip is an arc of a circle around Earth's center, with an angle of ${{q}}° - {{p}}° = {{d}}°$. Each degree is 60 nautical miles, because each sixtieth of a degree is 1 nautical mile. So the distance is ${{d}} \times 60 = {{n}}$ nautical miles, and the time is
+    $$\frac{ {{n}} }{ {{s}} } = {{k}} \text{ h}.$$
+
+    This is why the unit is useful at sea: a change of angle on the map turns straight into a distance.
+  verify: |
+    def answers(p, q, s, **rest):
+        mile = 6371*(Rational(1, 60)*pi/180)
+        trip = 6371*(q - p)*pi/180
+        return {"a": mile, "b": simplify(trip/mile)/s}
+
+# Rating: uses a width as an arc and compares two circles with the same angle; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.trigonometry.radians.coin-over-the-moon
+  title: "Covering the Moon With a Coin"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Radian measure"
+  rating: 1440
+  responseSkills: { calculation: 1400, reading: 1430, reasoning: 1430 }
+  requiresCalculator: true
+  words: { who: person }
+  variants:
+    - { w: '2.4', d: '265.56', D: '2.66' }
+    - { w: '2.0', d: '221.30', D: '2.21' }
+    - { w: '2.8', d: '309.82', D: '3.10' }
+    - { w: '1.8', d: '199.17', D: '1.99' }
+  stem: |
+    The Moon is 3474 km wide and 384 400 km away. This width is so small compared with the distance that it is almost the same as an arc of a circle with its center at your eye. Treat it as an arc.
+  parts:
+    - id: a
+      prompt: What angle does the Moon's width make at your eye, in degrees? Give your answer correct to 2 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '\frac{3474}{384400} \times \frac{180}{\pi}', unit: '°' }
+    - id: b
+      prompt: |
+        {{who}} holds up a coin that is {{w}} cm wide, and it exactly covers the Moon. How far is the coin from {{who}}'s eye, in meters? Give your answer correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '\frac{ {{w}} \times 384400}{347400}', unit: m }
+  solution: |
+    **(a)** An angle in radians is the arc divided by the radius:
+    $$\theta = \frac{3474}{384\,400} \approx 0.009\,04.$$
+    In degrees, this is $\dfrac{3474}{384\,400} \times \dfrac{180}{\pi} \approx 0.52°$.
+
+    **(b)** The coin covers the Moon exactly when it makes the same angle at the eye. Let its distance be $d$ cm. Then
+    $$\frac{ {{w}} }{d} = \frac{3474}{384\,400}, \qquad \text{so} \qquad d = {{w}} \times \frac{384\,400}{3474} \approx {{d}} \text{ cm}.$$
+
+    This is about {{D}} m. There is no need to change the angle to degrees.
+  verify: |
+    def answers(w, **rest):
+        t = Rational(3474, 384400)
+        return {"a": t*180/pi, "b": Rational(str(w))/t/100}
+
+# Rating: three sectors with different radii, found by following the rope around the corners; nearest anchor: a projection used to find a distance (1500).
+- id: meth.trigonometry.radians.goat-at-a-corner
+  title: "A Goat Tied to the Corner of a Shed"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Area of a sector"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1490, reading: 1490 }
+  variants:
+    - { L: 10, a: 6, b: 4, p: 4, q: 6, A: '75\pi', B: '4\pi', C: '9\pi', k: '88\pi' }
+    - { L: 8, a: 5, b: 4, p: 3, q: 4, A: '48\pi', B: '\frac{9\pi}{4}', C: '4\pi', k: '\frac{217\pi}{4}' }
+    - { L: 12, a: 8, b: 6, p: 4, q: 6, A: '108\pi', B: '4\pi', C: '9\pi', k: '121\pi' }
+    - { L: 6, a: 4, b: 3, p: 2, q: 3, A: '27\pi', B: '\pi', C: '\frac{9\pi}{4}', k: '\frac{121\pi}{4}' }
+  stem: |
+    A rectangular shed is {{a}} m long and {{b}} m wide, and there is grass all around it. A goat is tied to one outside corner of the shed by a rope {{L}} m long. The goat can't go into the shed, but the rope can bend around its corners. Find the exact area of grass that the goat can reach.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: 'm^2' }
+  solution: |
+    Let the goat be tied at corner $P$. Break the region into sectors.
+
+    **Around $P$, without bending the rope.** The shed takes up $\dfrac{\pi}{2}$ of the full turn at $P$. So the goat reaches a sector with a radius of {{L}} m and an angle of $2\pi - \dfrac{\pi}{2} = \dfrac{3\pi}{2}$. Its area is
+    $$\frac{1}{2} \times {{L}}^2 \times \frac{3\pi}{2} = {{A}}.$$
+
+    **Past the end of the {{a}} m wall.** The rope lies along this wall, and ${{L}} - {{a}} = {{p}}$ m of it is left at the corner. The goat can swing around this corner until the rope lies along the next wall, a turn of $\dfrac{\pi}{2}$. The area is
+    $$\frac{1}{2} \times {{p}}^2 \times \frac{\pi}{2} = {{B}}.$$
+
+    **Past the end of the {{b}} m wall.** In the same way, ${{L}} - {{b}} = {{q}}$ m of rope is left, and the area is
+    $$\frac{1}{2} \times {{q}}^2 \times \frac{\pi}{2} = {{C}}.$$
+
+    The two smaller sectors don't overlap, because the rope isn't long enough to go past the corner opposite $P$ on either side. The total area is ${{A}} + {{B}} + {{C}} = {{k}}$ m².
+  verify: |
+    def answers(L, a, b, **rest):
+        t = symbols("t")
+        assert L <= a + b
+        sector = lambda r, start, end: integrate(Rational(r)**2/2, (t, start, end))
+        return {"a": sector(L, 0, 3*pi/2) + sector(L - a, 0, pi/2) + sector(L - b, 0, pi/2)}
+
+# Rating: a construction through two centers, then a right-angled triangle; nearest anchor: a circle through two corners of a square, touching the opposite side (1550).
+- id: meth.trigonometry.radians.circle-inside-a-sector
+  title: "The Largest Circle in a Slice"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Area of a sector"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600 }
+  variants:
+    - { R: 12, r: 4, S: '24\pi', C: '16\pi', k: '8\pi' }
+    - { R: 6, r: 2, S: '6\pi', C: '4\pi', k: '2\pi' }
+    - { R: 18, r: 6, S: '54\pi', C: '36\pi', k: '18\pi' }
+    - { R: 9, r: 3, S: '\frac{27\pi}{2}', C: '9\pi', k: '\frac{9\pi}{2}' }
+  stem: |
+    A sector has a radius of {{R}} cm and an angle of $\dfrac{\pi}{3}$ at its center $O$. A circle inside it touches both straight edges and the arc.
+
+    ```diagram
+    view: [-0.25, 1.15, -0.62, 0.62]
+    width: 300
+    alt: "A sector with center O, and a circle inside it that touches both straight edges and the arc"
+    points: { O: [0, 0], A: [0.866, 0.5], B: [0.866, -0.5] }
+    draw:
+      - { type: segment, from: O, to: A }
+      - { type: segment, from: O, to: B }
+      - { type: parametric, x: 'cos(t)', y: 'sin(t)', t: [-0.5236, 0.5236] }
+      - { type: circle, center: [0.6667, 0], radius: 0.3333, color: accent }
+      - { type: point, at: O, label: O, pos: w }
+    ```
+
+    You may use these facts: $\sin 30° = \dfrac{1}{2}$, and where a circle touches a straight line, the radius drawn to that point is perpendicular to the line.
+  parts:
+    - id: a
+      prompt: Find the radius of the circle.
+      rating: 1600
+      answer: { type: numeric, key: '{{r}}', unit: cm }
+    - id: b
+      prompt: Find the exact area of the part of the sector that is outside the circle.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: 'cm^2' }
+  solution: |
+    **(a)** Let the circle have center $C$ and radius $r$. By symmetry, $OC$ cuts the angle at $O$ in half, so it makes an angle of $\dfrac{\pi}{6} = 30°$ with each straight edge.
+
+    **A right-angled triangle.** Join $C$ to the point $T$ where the circle touches one straight edge. Then $CT = r$ is perpendicular to the edge, so in triangle $OTC$
+    $$\sin 30° = \frac{r}{OC}, \qquad \text{so} \qquad OC = 2r.$$
+
+    **The arc.** Carry on along the line $OC$ until it reaches the arc. By symmetry, this is where the circle touches the arc. So the radius of the sector is $OC + r = 3r$. Therefore $3r = {{R}}$ and $r = {{r}}$ cm.
+
+    **(b)** The sector has an area of $\dfrac{1}{2} \times {{R}}^2 \times \dfrac{\pi}{3} = {{S}}$. The circle has an area of $\pi \times {{r}}^2 = {{C}}$. The area outside the circle is
+    $${{S}} - {{C}} = {{k}} \text{ cm}^2.$$
+  verify: |
+    def answers(R, **rest):
+        r, c = symbols("r c", positive=True)
+        # center (c, 0): distance to the edge y = x/sqrt(3) is r, and the circle reaches x = R
+        s = solve([c/sqrt(3)/sqrt(1 + Rational(1, 3)) - r, c + r - R], [r, c], dict=True)[0]
+        return {"a": s[r], "b": R**2*pi/6 - pi*s[r]**2}
+
+# Rating: compares the two sides on every bend, and sees that the radii drop out and only the total turn is left; nearest anchor: Specialist proofs near 1620.
+- id: meth.trigonometry.radians.outside-wheels
+  title: "How Much Farther Do the Outside Wheels Go?"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Arc length"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710, clarity: 1660 }
+  stem: |
+    The left wheels and the right wheels of a car are $w$ meters apart. The car drives once around a circuit and finishes where it started, facing the same way.
+
+    The circuit is made of straight pieces and arcs of circles with different radii, all larger than $w$. Some of the arcs bend to the left and some bend to the right. Altogether, the car makes one full turn to the left. In other words, the angles of the left bends add to $2\pi$ more than the angles of the right bends.
+
+    Prove that the right wheels travel exactly $2\pi w$ meters farther than the left wheels, whatever the shape of the circuit.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: left, description: "Shows that on a left bend with angle θ the right wheels go wθ farther, using arcs with radii that differ by w", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that on a right bend with angle θ the right wheels go wθ less far, and that on a straight piece both sides go the same distance", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds over the whole circuit to get w times (total of the left angles minus total of the right angles)", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses the total turn of 2π to finish, and makes clear that the radii don't appear in the result", points: 1, dimension: clarity }
+  solution: |
+    Compare the two sides of the car on each piece of the circuit.
+
+    **A straight piece.** Both sides travel the same distance.
+
+    **A left bend with angle $\theta$ (in radians).** The left wheels are on the inside. If they follow an arc with radius $r$, the right wheels follow an arc with the same center and angle, and radius $r + w$. So the right wheels go farther by
+    $$(r + w)\theta - r\theta = w\theta.$$
+
+    The radius $r$ has disappeared: only the angle matters.
+
+    **A right bend with angle $\theta$.** Now the right wheels are on the inside. In the same way, they travel $w\theta$ less than the left wheels.
+
+    **The whole circuit.** Let the angles of the left bends add to $L$ and the angles of the right bends add to $R$. Adding over all the pieces, the right wheels travel farther by
+    $$wL - wR = w(L - R).$$
+
+    The car makes one full turn to the left altogether, so $L - R = 2\pi$. So the right wheels travel exactly $2\pi w$ meters farther. The radii and the number of bends don't appear, so this is true whatever the shape of the circuit.

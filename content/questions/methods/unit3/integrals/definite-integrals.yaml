@@ -580,3 +580,215 @@
     Suppose that $f(x) \ne m$ at some point. Then $\left(f(x) - m\right)^2$ is positive there. The graph has no breaks, so it stays above the axis for some distance around that point, and there is a positive area. Nothing can cancel it, so the integral is positive. So for equality $f(x) = m$ for every $x$ in the interval, and $f$ is constant.
 
     Every constant function works: if $f(x) = k$, both sides are $k^2$.
+
+# ─────────────── Extra questions ───────────────
+# Rating: sees that the two integrals count the overlap twice; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.definite-integrals.overlapping-intervals
+  title: "The Part Two Intervals Share"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 0, q: 3, r: 5, s: 9, A: 12, B: 10, C: 17, S: 22, k: 5, m: '12 - 5 = 7' }
+    - { p: 1, q: 4, r: 6, s: 10, A: 9, B: 11, C: 14, S: 20, k: 6, m: '9 - 6 = 3' }
+    - { p: 0, q: 2, r: 7, s: 8, A: -3, B: 10, C: 4, S: 7, k: 3, m: '-3 - 3 = -6' }
+    - { p: 2, q: 5, r: 8, s: 12, A: 15, B: 4, C: 21, S: 19, k: -2, m: '15 - (-2) = 17' }
+  stem: |
+    A function $f$ has
+    $$\int_{ {{p}} }^{ {{r}} } f(x)\,dx = {{A}}, \qquad \int_{ {{q}} }^{ {{s}} } f(x)\,dx = {{B}} \qquad \text{and} \qquad \int_{ {{p}} }^{ {{s}} } f(x)\,dx = {{C}}.$$
+    Find $\displaystyle\int_{ {{q}} }^{ {{r}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The first two intervals, from {{p}} to {{r}} and from {{q}} to {{s}}, overlap from {{q}} to {{r}}. Together they cover everything from {{p}} to {{s}}, but they count the overlap twice. So
+    $${{A}} + {{B}} = {{C}} + \int_{ {{q}} }^{ {{r}} } f(x)\,dx.$$
+
+    The left side is ${{S}}$, so the integral from {{q}} to {{r}} is ${{S}} - ({{C}}) = {{k}}$.
+
+    Check: from {{p}} to {{q}} the integral is ${{m}}$. Adding ${{B}}$ gives ${{C}}$, as it should.
+  verify: |
+    def answers(A, B, C, **rest):
+        u, v, w = symbols("u v w")     # the three separate pieces
+        return {"a": solve([u + v - A, v + w - B, u + v + w - C], [u, v, w])[v]}
+
+# Rating: an unknown height from a signed area, then a total area; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.definite-integrals.missing-height
+  title: "The Missing Height on a Graph"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Integrals from a graph"
+  rating: 1430
+  responseSkills: { calculation: 1390, reading: 1420, reasoning: 1420 }
+  variants:
+    - { d: 3, I: 4, h: 5, a: 10, t: 16 }
+    - { d: 2, I: 6, h: 5, a: 10, t: 14 }
+    - { d: 4, I: -2, h: 3, a: 6, t: 14 }
+    - { d: 6, I: 2, h: 7, a: 14, t: 26 }
+  stem: |
+    The graph of $y = f(x)$ is made of three straight pieces. It joins $(0, h)$, $(4, 0)$, $(6, -{{d}})$ and $(8, 0)$, where $h > 0$. The graph isn't drawn to scale.
+
+    ```diagram
+    view: [-1.4, 9, -3.4, 4.6]
+    width: 340
+    axes: { x: x, y: y }
+    alt: "A graph that goes in a straight line from (0, h) down to (4, 0), on to a lowest point below x = 6, and back up to (8, 0)"
+    points: { A: [0, 3.6], B: [4, 0], C: [6, -2.2], D: [8, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: A, label: 'h', pos: w }
+      - { type: point, at: B, label: '4', pos: ne }
+      - { type: point, at: C, label: '(6, -{{d}})', pos: s }
+      - { type: point, at: D, label: '8', pos: n }
+    ```
+
+    $\displaystyle\int_0^8 f(x)\,dx = {{I}}$.
+  parts:
+    - id: a
+      prompt: Find $h$.
+      rating: 1430
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: Find the total area of the two regions between the graph and the $x$-axis, from $x = 0$ to $x = 8$.
+      rating: 1400
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** Above the axis there is a triangle with base 4 and height $h$. Its area is $\dfrac{1}{2} \times 4 \times h = 2h$.
+
+    Below the axis there is a triangle with a base of $8 - 4 = 4$ and height {{d}}. Its area is $2 \times {{d}}$, and it counts as negative. So
+    $$2h - 2 \times {{d}} = {{I}}, \qquad 2h = {{a}}, \qquad h = {{h}}.$$
+
+    **(b)** For the total area, both triangles count as positive: ${{a}} + 2 \times {{d}} = {{t}}$.
+  verify: |
+    def answers(d, I, **rest):
+        x, h = symbols("x h")
+        up = integrate(h - h*x/4, (x, 0, 4))
+        down = integrate(-Rational(d, 2)*(x - 4), (x, 4, 6)) + integrate(Rational(d, 2)*(x - 8), (x, 6, 8))
+        s = solve(up + down - I, h)[0]
+        return {"a": s, "b": up.subs(h, s) - down}
+
+# Rating: matches a long interval with whole repeats and a leftover piece; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.integrals.definite-integrals.repeating-graph
+  title: "The Integral of a Graph That Repeats"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { P: 4, I: 6, J: '2.5', j: 5/2, a: 5, b: 32, n: 8, w: 48, m: 1, e: 4, o: '8.5', k: '39.5' }
+    - { P: 3, I: 5, J: '2', j: 2, a: 4, b: 30, n: 10, w: 50, m: 1, e: 3, o: '7', k: '43' }
+    - { P: 5, I: 8, J: '3', j: 3, a: 11, b: 40, n: 8, w: 64, m: 2, e: 10, o: '19', k: '45' }
+    - { P: 4, I: 7, J: '1.5', j: 3/2, a: 9, b: 40, n: 10, w: 70, m: 2, e: 8, o: '15.5', k: '54.5' }
+  stem: |
+    The graph of $y = f(x)$ repeats every {{P}} units, so $f(x + {{P}}) = f(x)$ for every real $x$. You are given that
+    $$\int_0^{ {{P}} } f(x)\,dx = {{I}} \qquad \text{and} \qquad \int_0^1 f(x)\,dx = {{J}}.$$
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph from $x = {{P}}$ to $x = 2 \times {{P}}$ is a copy of the graph from 0 to {{P}}, and so on. So every full repeat has an integral of ${{I}}$.
+
+    **From 0 to {{b}}.** Since ${{b}} = {{n}} \times {{P}}$, this is {{n}} full repeats, and the integral is ${{n}} \times {{I}} = {{w}}$.
+
+    **From 0 to {{a}}.** Full repeats end at $x = {{m}} \times {{P}} = {{e}}$. The last unit, from {{e}} to {{a}}, is a copy of the graph from 0 to 1. So the integral is
+    $${{m}} \times {{I}} + {{J}} = {{o}}.$$
+
+    **From {{a}} to {{b}}.** By additivity, the integral is ${{w}} - {{o}} = {{k}}$.
+  verify: |
+    def answers(P, I, j, a, b, **rest):
+        # a repeating step function that fits the facts, added up one unit at a time
+        J = Rational(str(j))
+        cell = lambda i: J if i % P == 0 else (I - J)/(P - 1)
+        return {"a": sum(cell(i) for i in range(a, b))}
+
+# Rating: turns a sum of two triangles into a quadratic in the unknown corner; nearest anchor: Tier 4 questions near 1580.
+- id: meth.integrals.definite-integrals.moving-the-corner
+  title: "Where Should the Corner Go?"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1560 }
+  variants:
+    - { L: 4, s: 1, u: '\frac{1}{2}', y: 3, v: '\frac{9}{2}', i: 5, q: 16, l: 8, a: 2, k: 4 }
+    - { L: 6, s: 2, u: '2', y: 4, v: '8', i: 10, q: 36, l: 12, a: 3, k: 9 }
+    - { L: 10, s: 4, u: '8', y: 6, v: '18', i: 26, q: 100, l: 20, a: 5, k: 25 }
+    - { L: 8, s: 2, u: '2', y: 6, v: '18', i: 20, q: 64, l: 16, a: 4, k: 16 }
+  stem: |
+    For a number $a$ with $0 \le a \le {{L}}$, the function $f$ is defined like this: $f(x)$ is the distance between $x$ and $a$ on the number line. For example, if $a = {{s}}$, then $f({{s}}) = 0$ and $f(0) = {{s}}$.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_0^{ {{L}} } f(x)\,dx$ when $a = {{s}}$.
+      rating: 1450
+      answer: { type: numeric, key: '{{i}}' }
+    - id: b
+      prompt: Which value of $a$ makes $\displaystyle\int_0^{ {{L}} } f(x)\,dx$ as small as possible?
+      rating: 1580
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: What is its smallest possible value?
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The graph is a V with its corner on the $x$-axis at $x = {{s}}$, because the distance goes up by 1 for each unit moved away from {{s}}, to the left or to the right. The region under it is two triangles.
+
+    - From 0 to {{s}}, the base and the height are both {{s}}. The area is ${{u}}$.
+    - From {{s}} to {{L}}, the base and the height are both {{y}}. The area is ${{v}}$.
+
+    The integral is ${{u}} + {{v}} = {{i}}$.
+
+    **(b)** In general, the two triangles have sides of $a$ and ${{L}} - a$. So the integral is
+    $$\frac{1}{2}a^2 + \frac{1}{2}({{L}} - a)^2 = \frac{1}{2}\left(2a^2 - {{l}}a + {{q}}\right) = a^2 - {{L}}a + \frac{ {{q}} }{2}.$$
+
+    This is a quadratic in $a$ with a lowest point at $a = \dfrac{ {{L}} }{2} = {{a}}$, the middle of the interval.
+
+    **(c)** With $a = {{a}}$, the triangles are equal, and the integral is $2 \times \dfrac{1}{2} \times {{a}}^2 = {{k}}$.
+  verify: |
+    def answers(L, s, **rest):
+        x, a = symbols("x a", positive=True)
+        F = integrate(a - x, (x, 0, a)) + integrate(x - a, (x, a, L))
+        best = solve(diff(F, a), a)[0]
+        assert diff(F, a, 2) > 0
+        return {"a": F.subs(a, s), "b": best, "c": F.subs(a, best)}
+
+# Rating: compares both parts with the height at the cut, then combines the inequalities; nearest anchor: Specialist proofs near 1650.
+- id: meth.integrals.definite-integrals.first-part-of-a-rising-graph
+  title: "The First Part of a Rising Graph"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    The function $f$ is increasing for $0 \le x \le 1$, and its graph has no breaks. Let $t$ be any number with $0 < t < 1$. The first part of the interval, from 0 to $t$, is a share $t$ of its whole width.
+
+    Prove that the integral over this part is at most the same share of the whole integral:
+    $$\int_0^t f(x)\,dx \le t\int_0^1 f(x)\,dx.$$
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: first, description: "Compares the first part with a rectangle of height f(t), to get that its integral is at most t f(t)", points: 1, dimension: reasoning }
+          - { id: second, description: "Compares the second part with a rectangle of height f(t), to get that its integral is at least (1 − t) f(t)", points: 1, dimension: reasoning }
+          - { id: combine, description: "Multiplies by the positive numbers 1 − t and t, so that both parts are compared with the same quantity", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses additivity to get the whole integral, and reaches the result", points: 1, dimension: proof }
+  solution: |
+    Let $A = \displaystyle\int_0^t f(x)\,dx$ and $B = \displaystyle\int_t^1 f(x)\,dx$. By additivity, the whole integral is $A + B$. We need to prove that $A \le t(A + B)$.
+
+    **Compare each part with the height at the cut, $f(t)$.** The function is increasing.
+
+    - For $0 \le x \le t$, $f(x) \le f(t)$. The graph is never above the horizontal line at height $f(t)$, so
+    $$A \le \int_0^t f(t)\,dx = tf(t).$$
+    - For $t \le x \le 1$, $f(x) \ge f(t)$, so
+    $$B \ge \int_t^1 f(t)\,dx = (1 - t)f(t).$$
+
+    **Combine them.** Both $1 - t$ and $t$ are positive, so multiplying by them keeps the inequalities. Multiply the first by $1 - t$ and the second by $t$:
+    $$(1 - t)A \le t(1 - t)f(t) \qquad \text{and} \qquad t(1 - t)f(t) \le tB.$$
+
+    So $(1 - t)A \le tB$. Add $tA$ to both sides:
+    $$A \le tA + tB = t(A + B),$$
+    which is the result.
+
+    This is true even if $f$ is negative for some $x$, because we only multiplied by positive numbers.

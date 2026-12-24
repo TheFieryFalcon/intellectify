@@ -584,3 +584,212 @@
     So from $n = 4$ on, $3^n$ starts larger than $n^3$ and is multiplied by more at every step. It stays larger, and $3^n > n^3$ for every $n \ge 4$.
 
     Therefore $3^{\frac{1}{3}}$ is larger than every other number in the list.
+
+# ─────────────── Extra questions ───────────────
+# Rating: a compound fraction from negative indices, then an equation; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.index-laws.two-taps
+  title: "Two Taps and an Index of −1"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 10, t: 6, l: '60 + 6y', d: 4, n: 60, y: 15 }
+    - { p: 12, t: 4, l: '48 + 4y', d: 8, n: 48, y: 6 }
+    - { p: 20, t: 12, l: '240 + 12y', d: 8, n: 240, y: 30 }
+    - { p: 6, t: 2, l: '12 + 2y', d: 4, n: 12, y: 3 }
+  stem: |
+    One tap fills a tank in $x$ minutes on its own, and another tap fills it in $y$ minutes on its own. With both taps running, the tank is full after $T$ minutes, where
+    $$T = \left(x^{-1} + y^{-1}\right)^{-1}.$$
+  parts:
+    - id: a
+      prompt: Write $T$ as a single fraction with no negative indices.
+      rating: 1420
+      answer: { type: expression, key: '\frac{xy}{x + y}', vars: { x: { domain: [1, 9] }, y: { domain: [1, 9] } } }
+    - id: b
+      prompt: The first tap fills the tank in {{p}} minutes on its own. Together they fill it in {{t}} minutes. How many minutes does the second tap take on its own?
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** Work inside the brackets first:
+    $$x^{-1} + y^{-1} = \frac{1}{x} + \frac{1}{y} = \frac{y + x}{xy}.$$
+
+    The index $-1$ outside turns this whole fraction upside down:
+    $$T = \frac{xy}{x + y}.$$
+
+    It isn't $x + y$. The index laws let you give an index to each factor of a product, but not to each term of a sum.
+
+    **(b)** Put $x = {{p}}$ and $T = {{t}}$:
+    $$\frac{ {{p}}y}{ {{p}} + y} = {{t}}, \qquad {{p}}y = {{l}}, \qquad {{d}}y = {{n}}, \qquad y = {{y}}.$$
+
+    The second tap takes {{y}} minutes on its own.
+  verify: |
+    def answers(p, t, **rest):
+        x, y = symbols("x y", positive=True)
+        T = 1/(1/x + 1/y)
+        return {"a": T, "b": solve(Rational(1, p) + 1/y - Rational(1, t), y)[0]}
+
+# Rating: scientific notation with a change of area units; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.index-laws.everyone-in-one-city
+  title: "Could Everyone on Earth Stand in One City?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1420
+  responseSkills: { calculation: 1390, reading: 1400 }
+  variants:
+    - { s: '0.25', q: '1/4', u: '2.025', K: '2.025', w: 32, e: '31.64' }
+    - { s: '0.4', q: '2/5', u: '3.24', K: '3.24', w: 51, e: '50.63' }
+    - { s: '0.5', q: '1/2', u: '4.05', K: '4.05', w: 63, e: '63.28' }
+  stem: |
+    There are about $8.1 \times 10^9$ people on Earth. Suppose that they all stand close together, and each person takes up {{s}} m² of ground.
+  parts:
+    - id: a
+      prompt: |
+        The area they need is $a \times 10^n$ km² in scientific notation. $a =$
+      rating: 1420
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: $n =$
+      rating: 1420
+      answer: { type: numeric, key: 3 }
+    - id: c
+      prompt: Perth has an area of about $6.4 \times 10^3$ km². What percentage of Perth would they cover? Give your answer to 2 significant figures.
+      rating: 1400
+      answer: { type: numeric, key: '{{K}} \times \frac{100}{6.4}', sigFigs: 2 }
+  solution: |
+    **(a) and (b)** The area in square meters is
+    $$8.1 \times 10^9 \times {{s}} = {{u}} \times 10^9 \text{ m}^2.$$
+
+    A square kilometer is a square with sides of $10^3$ m, so $1 \text{ km}^2 = 10^3 \times 10^3 = 10^6 \text{ m}^2$. Divide by $10^6$:
+    $$\frac{ {{u}} \times 10^9}{10^6} = {{u}} \times 10^3 \text{ km}^2.$$
+
+    So $a = {{u}}$ and $n = 3$.
+
+    **(c)** The powers of 10 cancel:
+    $$\frac{ {{u}} \times 10^3}{6.4 \times 10^3} \times 100 \approx {{e}},$$
+    which is {{w}}% to 2 significant figures. Everyone on Earth could stand in Perth, with room to spare.
+  verify: |
+    def answers(q, **rest):
+        area = Rational(81, 10)*10**9*Rational(q)/1000**2
+        n = 0
+        while area >= 10**(n + 1): n += 1
+        return {"a": area/10**n, "b": n, "c": area/6400*100}
+
+# Rating: works back through two roundings to a range of numbers; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.exponentials.index-laws.rounding-twice
+  title: "Rounding Once or Rounding Twice"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  words: { p1: person, p2: person }
+  variants:
+    - { a: '2.4', b: '2.5', m: '2.45', l: '2.445', w: '2.447' }
+    - { a: '6.3', b: '6.4', m: '6.35', l: '6.345', w: '6.348' }
+    - { a: '7.1', b: '7.2', m: '7.15', l: '7.145', w: '7.146' }
+    - { a: '3.8', b: '3.9', m: '3.85', l: '3.845', w: '3.849' }
+  stem: |
+    A number $x$ is between {{a}} and {{b}}. {{p1}} rounds $x$ to 2 significant figures. {{p2}} rounds $x$ to 3 significant figures first, and then rounds the result to 2 significant figures.
+
+    Both use the usual rule: when the next digit is 5 or more, round up. For which values of $x$ do they get different answers?
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '[{{l}}, {{m}})' }
+  solution: |
+    **Rounding once.** {{p1}} gets {{a}} when $x < {{m}}$, and {{b}} when $x \ge {{m}}$.
+
+    **Rounding twice.** In the second step, {{p2}} rounds up to {{b}} when the 3-figure number is {{m}} or more. The first step gives {{m}} or more exactly when $x \ge {{l}}$. So {{p2}} gets {{a}} when $x < {{l}}$, and {{b}} when $x \ge {{l}}$.
+
+    The answers differ when {{p2}} has rounded up but {{p1}} hasn't:
+    $${{l}} \le x < {{m}}.$$
+
+    For example, ${{w}}$ becomes {{m}} and then {{b}}, although it is closer to {{a}}. This is why you round only once, at the end.
+  verify: |
+    def answers(a, **rest):
+        lo = int(Rational(str(a))*10000)
+        up = lambda n, s: (n + s//2)//s*s
+        # test every number with 4 decimal places from a to a + 0.1
+        bad = [n for n in range(lo, lo + 1000) if up(n, 1000) != up(up(n, 100), 1000)]
+        assert bad == list(range(bad[0], bad[-1] + 1))
+        return {"a": Interval.Ropen(Rational(bad[0], 10000), Rational(bad[-1] + 1, 10000))}
+
+# Rating: turns two conditions into conditions on the indices of two primes; nearest anchor: Tier 4 setups that have to be seen (1600).
+- id: meth.exponentials.index-laws.square-and-cube-shares
+  title: "One Share Is a Square, Another Is a Cube"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620 }
+  variants:
+    - { p: 2, q: 3, A: '2^3 \times 3^4 = 8 \times 81', n: 648, s: 324, r: 18, c: 216, t: 6 }
+    - { p: 3, q: 2, A: '3^3 \times 2^4 = 27 \times 16', n: 432, s: 144, r: 12, c: 216, t: 6 }
+    - { p: 2, q: 5, A: '2^3 \times 5^4 = 8 \times 625', n: 5000, s: 2500, r: 50, c: 1000, t: 10 }
+    - { p: 5, q: 2, A: '5^3 \times 2^4 = 125 \times 16', n: 2000, s: 400, r: 20, c: 1000, t: 10 }
+  stem: |
+    $N$ is a positive whole number. When $N$ is divided by {{p}}, the result is the square of a whole number. When $N$ is divided by {{q}}, the result is the cube of a whole number.
+
+    Find the smallest possible value of $N$.
+  parts:
+    - id: a
+      prompt: $N =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Write $N$ as a product of prime powers. A number is a square exactly when all of its indices are even, because $(p^k)^2 = p^{2k}$. It is a cube exactly when all of its indices are multiples of 3.
+
+    $N$ is divisible by {{p}} and by {{q}}. For the smallest $N$, use no other primes: $N = {{p}}^a \times {{q}}^b$.
+
+    **Divide by {{p}}.** $\dfrac{N}{ {{p}} } = {{p}}^{a - 1} \times {{q}}^b$ is a square, so $a - 1$ and $b$ are even.
+
+    **Divide by {{q}}.** $\dfrac{N}{ {{q}} } = {{p}}^a \times {{q}}^{b - 1}$ is a cube, so $a$ and $b - 1$ are multiples of 3.
+
+    - $a$ is odd and a multiple of 3. The smallest is $a = 3$.
+    - $b$ is even and 1 more than a multiple of 3. The smallest is $b = 4$.
+
+    So $N = {{A}} = {{n}}$.
+
+    Check: ${{n}} \div {{p}} = {{s}} = {{r}}^2$ and ${{n}} \div {{q}} = {{c}} = {{t}}^3$.
+  verify: |
+    def answers(p, q, **rest):
+        def root(n, k):
+            r = round(n**(1/k))
+            return any(m**k == n for m in (r - 1, r, r + 1))
+        n = p*q
+        while not (n % p == 0 and n % q == 0 and root(n//p, 2) and root(n//q, 3)):
+            n += p*q
+        return {"a": n}
+
+# Rating: sees that the number of digits comes from bounds by powers of 10, then multiplies the bounds; nearest anchor: Specialist proofs near 1650.
+- id: meth.exponentials.index-laws.digits-of-two-powers
+  title: "The Digits of 2ⁿ and 5ⁿ Together"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    $2^{10} = 1024$ has 4 digits and $5^{10} = 9\,765\,625$ has 7 digits. Together they have 11 digits, which is 1 more than the index.
+
+    Prove that for every positive whole number $n$, the numbers $2^n$ and $5^n$ have $n + 1$ digits altogether.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: digits, description: "Turns the numbers of digits into bounds by powers of 10, or into indices in scientific notation", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies the two numbers, using 2ⁿ × 5ⁿ = 10ⁿ", points: 1, dimension: reasoning }
+          - { id: strict, description: "Explains why the lower bound can't be reached (2ⁿ isn't a power of 10)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the total number of digits is exactly n + 1, as the only whole number that fits", points: 1, dimension: proof }
+  solution: |
+    A whole number with $d$ digits is at least $10^{d - 1}$ and less than $10^d$. For example, a 4-digit number is at least 1000 and less than 10 000.
+
+    Let $2^n$ have $a$ digits and $5^n$ have $b$ digits. Then
+    $$10^{a - 1} \le 2^n < 10^a \qquad \text{and} \qquad 10^{b - 1} \le 5^n < 10^b.$$
+
+    **The lower bounds can't be reached.** Since $n \ge 1$, $2^n$ is greater than 1 and isn't a multiple of 5, so it isn't a power of 10. In the same way, $5^n$ is greater than 1 and isn't a multiple of 2, so it isn't a power of 10. So both signs $\le$ can be changed to $<$.
+
+    **Multiply.** All the numbers are positive, so we can multiply the two lines:
+    $$10^{a - 1} \times 10^{b - 1} < 2^n \times 5^n < 10^a \times 10^b.$$
+
+    The middle is $(2 \times 5)^n = 10^n$. So
+    $$10^{a + b - 2} < 10^n < 10^{a + b}, \qquad \text{which means that} \qquad a + b - 2 < n < a + b.$$
+
+    The only whole number between $a + b - 2$ and $a + b$ is $a + b - 1$. So $n = a + b - 1$, and the total number of digits is $a + b = n + 1$.

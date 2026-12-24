@@ -635,3 +635,213 @@
     - $p = -1$ gives $-1 + 3 + 1 = 3$, not 0.
 
     So the equation has no rational solution, which is a contradiction. Therefore $\sin 10°$ is irrational.
+
+# ─────────────── Extra questions ───────────────
+# Rating: turns the third angle into a sum, then uses the identity; nearest anchor: A + B exactly from tan A and tan B (1450).
+- id: meth.trigonometry.angle-sums.third-angle
+  title: "The Cosine of the Third Angle"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { c: '\frac{5}{13}', d: '\frac{3}{5}', s: '\frac{12}{13}', t: '\frac{4}{5}', C: 5/13, D: 3/5, p: '\frac{48}{65}', q: '\frac{15}{65}', k: '\frac{33}{65}', y: positive, z: acute, o: a }
+    - { c: '\frac{4}{5}', d: '\frac{12}{13}', s: '\frac{3}{5}', t: '\frac{5}{13}', C: 4/5, D: 12/13, p: '\frac{15}{65}', q: '\frac{48}{65}', k: '-\frac{33}{65}', y: negative, z: obtuse, o: b }
+    - { c: '\frac{3}{5}', d: '\frac{8}{17}', s: '\frac{4}{5}', t: '\frac{15}{17}', C: 3/5, D: 8/17, p: '\frac{60}{85}', q: '\frac{24}{85}', k: '\frac{36}{85}', y: positive, z: acute, o: a }
+    - { c: '\frac{15}{17}', d: '\frac{4}{5}', s: '\frac{8}{17}', t: '\frac{3}{5}', C: 15/17, D: 4/5, p: '\frac{24}{85}', q: '\frac{60}{85}', k: '-\frac{36}{85}', y: negative, z: obtuse, o: b }
+  stem: |
+    A triangle has angles $A$, $B$ and $C$, with $\cos A = {{c}}$ and $\cos B = {{d}}$.
+  parts:
+    - id: a
+      prompt: Find the exact value of $\cos C$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: Is $C$ acute or obtuse?
+      rating: 1300
+      options:
+        - { id: a, text: Acute }
+        - { id: b, text: Obtuse }
+      answer: { type: mcq, key: '{{o}}' }
+  solution: |
+    **(a)** The angles add to $180°$, so $C = 180° - (A + B)$. The cosine of $180° - \theta$ is $-\cos\theta$, so
+    $$\cos C = -\cos(A + B) = -(\cos A\cos B - \sin A\sin B) = \sin A\sin B - \cos A\cos B.$$
+
+    Every angle of a triangle is between $0°$ and $180°$, so its sine is positive:
+    $$\sin A = \sqrt{1 - \cos^2 A} = {{s}}, \qquad \sin B = \sqrt{1 - \cos^2 B} = {{t}}.$$
+
+    So $\cos C = {{p}} - {{q}} = {{k}}$.
+
+    **(b)** $\cos C$ is {{y}}, so $C$ is {{z}}.
+  verify: |
+    def answers(C, D, **rest):
+        c, d = Rational(C), Rational(D)
+        # place the triangle: base 1 along the x-axis, with angles A and B at its ends
+        ta, tb = sqrt(1 - c**2)/c, sqrt(1 - d**2)/d
+        x = tb/(ta + tb)
+        P = Matrix([x, x*ta])
+        u, v = -P, Matrix([1, 0]) - P
+        k = simplify(u.dot(v)/sqrt(u.dot(u)*v.dot(v)))
+        return {"a": k, "b": "a" if k > 0 else "b"}
+
+# Rating: writes each fraction as a difference so that the sum cancels; nearest anchor: factor out X on the correct side (1480).
+- id: meth.trigonometry.angle-sums.three-fractions-cancel
+  title: "Three Fractions That Add to Nothing"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Proving further identities"
+  rating: 1490
+  responseSkills: { reasoning: 1480, proof: 1490 }
+  stem: |
+    None of $\sin A$, $\sin B$ and $\sin C$ is 0. Prove that
+    $$\frac{\sin(A - B)}{\sin A\sin B} + \frac{\sin(B - C)}{\sin B\sin C} + \frac{\sin(C - A)}{\sin C\sin A} = 0.$$
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the sine of a difference correctly", points: 1, dimension: reasoning }
+          - { id: split, description: "Simplifies each fraction to a difference of two terms, one for each angle (or writes all three over one denominator)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds the three results and shows that every term cancels", points: 1, dimension: proof }
+  solution: |
+    Expand the top of the first fraction, and divide each term by $\sin A\sin B$:
+    $$\frac{\sin A\cos B - \cos A\sin B}{\sin A\sin B} = \frac{\cos B}{\sin B} - \frac{\cos A}{\sin A}.$$
+
+    The other two fractions have the same pattern, with different letters:
+    $$\frac{\sin(B - C)}{\sin B\sin C} = \frac{\cos C}{\sin C} - \frac{\cos B}{\sin B}, \qquad \frac{\sin(C - A)}{\sin C\sin A} = \frac{\cos A}{\sin A} - \frac{\cos C}{\sin C}.$$
+
+    Add all three. Each of $\dfrac{\cos A}{\sin A}$, $\dfrac{\cos B}{\sin B}$ and $\dfrac{\cos C}{\sin C}$ appears once with a plus sign and once with a minus sign. So the sum is 0.
+
+# Rating: sees the gradient as a tangent and adds or subtracts 45°; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.trigonometry.angle-sums.lines-at-forty-five-degrees
+  title: "Two Lines at 45° to Another"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { m: '2', M: '2', c: 1, a: '\frac{2 + 1}{1 - 2}', b: '\frac{2 - 1}{1 + 2}', u: '-3', v: '\frac{1}{3}' }
+    - { m: '3', M: '3', c: -2, a: '\frac{3 + 1}{1 - 3}', b: '\frac{3 - 1}{1 + 3}', u: '-2', v: '\frac{1}{2}' }
+    - { m: '\frac{1}{2}', M: '1/2', c: 3, a: '\frac{\frac{1}{2} + 1}{1 - \frac{1}{2}}', b: '\frac{\frac{1}{2} - 1}{1 + \frac{1}{2}}', u: '3', v: '-\frac{1}{3}' }
+    - { m: '4', M: '4', c: -1, a: '\frac{4 + 1}{1 - 4}', b: '\frac{4 - 1}{1 + 4}', u: '-\frac{5}{3}', v: '\frac{3}{5}' }
+  stem: |
+    A line that isn't vertical makes an angle $\theta$ with the positive direction of the $x$-axis, and its gradient is $\tan\theta$.
+
+    Two lines pass through the origin and each makes an angle of $45°$ with the line $y = {{m}}x$. Find the exact gradients of both lines.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'], form: [exact] }
+  solution: |
+    Let the line $y = {{m}}x$ make an angle $\theta$ with the positive direction of the $x$-axis, so $\tan\theta = {{m}}$. The other two lines are this one turned through $45°$ one way or the other. So they make angles of $\theta + 45°$ and $\theta - 45°$, and their gradients are the tangents of these angles.
+
+    Since $\tan 45° = 1$,
+    $$\tan(\theta + 45°) = \frac{\tan\theta + 1}{1 - \tan\theta} = {{a}} = {{u}},$$
+    $$\tan(\theta - 45°) = \frac{\tan\theta - 1}{1 + \tan\theta} = {{b}} = {{v}}.$$
+
+    The gradients are ${{u}}$ and ${{v}}$. As a check, their product is $-1$: the two lines are $90°$ apart, so they are perpendicular.
+  verify: |
+    def answers(M, **rest):
+        n = symbols("n", real=True)
+        m = Rational(M)
+        # the angle between the directions (1, m) and (1, n) has a squared cosine of 1/2
+        return {"a": solve(2*(1 + m*n)**2 - (1 + m**2)*(1 + n**2), n)}
+
+# Rating: a proof by the cosine rule with every length written in terms of one height; nearest anchor: Tier 4 proofs near 1580.
+- id: meth.trigonometry.angle-sums.cos-from-one-triangle
+  title: "The cos Identity From One Triangle"
+  skills: { primary: meth.trigonometry.angle-sums, secondary: [meth.trigonometry.triangles] }
+  subsection: "Proving the identities"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1590, synthesis: 1580 }
+  stem: |
+    In the triangle $LMN$, the height from $N$ meets $LM$ at a point $F$ between $L$ and $M$, and $NF = 1$. The height splits the angle at $N$ into two acute angles, $\angle LNF = A$ and $\angle FNM = B$.
+
+    ```diagram
+    view: [-0.6, 6.6, -0.8, 4]
+    width: 320
+    alt: "Triangle LMN with a vertical height of length 1 from N to F on LM, splitting the angle at N into A on the left and B on the right"
+    points: { L: [0, 0], M: [6, 0], N: [3.6, 3.2], F: [3.6, 0] }
+    draw:
+      - { type: polygon, points: [L, M, N] }
+      - { type: segment, from: N, to: F, dashed: true, label: '1' }
+      - { type: angle, at: F, from: M, to: N, right: true }
+      - { type: angle, at: N, from: L, to: F, label: A, radius: 18 }
+      - { type: angle, at: N, from: F, to: M, label: B, radius: 24 }
+      - { type: point, at: L, label: L, pos: sw }
+      - { type: point, at: M, label: M, pos: se }
+      - { type: point, at: N, label: N, pos: n }
+      - { type: point, at: F, label: F, pos: s }
+    ```
+
+    Use the cosine rule in triangle $LMN$ to prove that $\cos(A + B) = \cos A\cos B - \sin A\sin B$ for acute angles $A$ and $B$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: sides, description: "Finds NL and NM in terms of cos A and cos B, and LM in terms of tan A and tan B", points: 1, dimension: reasoning }
+          - { id: rule, description: "Writes the cosine rule for LM² with the angle A + B between NL and NM", points: 1, dimension: synthesis }
+          - { id: simplify, description: "Expands and uses 1/cos²θ − tan²θ = 1 (or the same step with Pythagoras) to remove the squares", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Rearranges to the identity", points: 1, dimension: proof }
+  solution: |
+    **The sides.** In the right-angled triangle $LFN$, $NF = 1$. So $\cos A = \dfrac{1}{NL}$ and $\tan A = LF$. In the same way for triangle $MFN$:
+    $$NL = \frac{1}{\cos A}, \quad LF = \tan A, \quad NM = \frac{1}{\cos B}, \quad FM = \tan B.$$
+
+    **The cosine rule.** The angle between $NL$ and $NM$ is $A + B$, and $LM = \tan A + \tan B$. So
+    $$(\tan A + \tan B)^2 = NL^2 + NM^2 - \frac{2\cos(A + B)}{\cos A\cos B}.$$
+
+    **Simplify.** By Pythagoras in the two small triangles, $NL^2 = 1 + \tan^2 A$ and $NM^2 = 1 + \tan^2 B$. So
+    $$\tan^2 A + 2\tan A\tan B + \tan^2 B = 2 + \tan^2 A + \tan^2 B - \frac{2\cos(A + B)}{\cos A\cos B}.$$
+
+    Take $\tan^2 A + \tan^2 B$ from both sides, and divide by 2:
+    $$\tan A\tan B = 1 - \frac{\cos(A + B)}{\cos A\cos B}, \qquad \text{so} \qquad \frac{\cos(A + B)}{\cos A\cos B} = 1 - \tan A\tan B.$$
+
+    Multiply by $\cos A\cos B$, which turns $\tan A\tan B$ into $\sin A\sin B$:
+    $$\cos(A + B) = \cos A\cos B - \sin A\sin B.$$
+
+# Rating: part (a) sets up the one idea, that such a triangle would make tan 60° rational; nearest anchor: Specialist proofs by contradiction near 1650.
+- id: meth.trigonometry.angle-sums.no-equilateral-triangle-on-a-grid
+  title: "No Equilateral Triangle Fits the Grid"
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Exact values from angle sums"
+  rating: 1740
+  responseSkills: { reasoning: 1720, proof: 1740 }
+  stem: |
+    A number is rational if it can be written as a fraction of two integers. Adding, subtracting, multiplying or dividing rational numbers gives a rational number (as long as you don't divide by 0). You may use the fact that $\sqrt{3}$ isn't rational.
+
+    A line that isn't vertical makes an angle $\theta$ with the positive direction of the $x$-axis, and its gradient is $\tan\theta$.
+  parts:
+    - id: a
+      prompt: |
+        Two lines have rational gradients $m$ and $n$, and they aren't perpendicular. Prove that the tangent of an angle between them is rational.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: identity, description: "Writes an angle between the lines as a difference of their angles with the x-axis, and uses the tangent identity to get (m − n)/(1 + mn)", points: 1, dimension: reasoning }
+          - { id: rational, description: "Explains that this is rational, with 1 + mn not 0 because the lines aren't perpendicular", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that there is no equilateral triangle whose three corners all have integer coordinates.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that there is such a triangle, aiming for a contradiction", points: 1, dimension: proof }
+          - { id: sides, description: "Chooses two sides that aren't vertical, and explains why there are two", points: 1, dimension: reasoning }
+          - { id: gradients, description: "Shows that their gradients are rational because the corners have integer coordinates", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Uses part (a) and tan 60° = √3 (or tan 120° = −√3) to reach a contradiction, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the lines make angles $\alpha$ and $\beta$ with the positive direction of the $x$-axis, so $\tan\alpha = m$ and $\tan\beta = n$. An angle between the lines is $\alpha - \beta$, and
+    $$\tan(\alpha - \beta) = \frac{\tan\alpha - \tan\beta}{1 + \tan\alpha\tan\beta} = \frac{m - n}{1 + mn}.$$
+
+    The lines aren't perpendicular, so $mn \ne -1$ and the bottom isn't 0. The top and bottom are made from rational numbers by multiplying, adding and subtracting, so they are rational, and so is the fraction. (The other angle between the lines has the same tangent with the opposite sign, so it is rational too.)
+
+    **(b)** Suppose that there is an equilateral triangle whose corners all have integer coordinates.
+
+    No two of its sides are parallel, so at most one side is vertical. Choose two sides that aren't vertical. The gradient of each one is
+    $$\frac{\text{difference of two integers}}{\text{difference of two integers}},$$
+    and the bottom isn't 0 because the side isn't vertical. So both gradients are rational.
+
+    These two sides meet at an angle of $60°$, so they aren't perpendicular. By part (a), the tangent of an angle between them is rational. But the angles between them are $60°$ and $120°$, and the tangents of these are $\sqrt{3}$ and $-\sqrt{3}$, which aren't rational. This is a contradiction.
+
+    So there is no equilateral triangle whose corners all have integer coordinates.
