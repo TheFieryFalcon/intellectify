@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 08:38
+Claim: 2026-12-24 08:40
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -42,6 +42,16 @@ Claim: 2026-12-24 08:38
 | `meth.further-differentiation.trig-derivatives` | 2026-12-24 08:07 | `speed-from-the-position`, `building-sine-over-its-angle`, `time-spent-rising-fast`, `line-that-just-touches-a-wave`, `sine-above-its-chord` |
 | `meth.integrals.area-sums` | 2026-12-24 08:07 | `readings-at-uneven-times`, `last-height-from-two-estimates`, `cutting-every-strip-in-half`, `squares-that-never-reach-two`, `same-area-further-along` |
 | `meth.trigonometry.equations` | 2026-12-24 08:07 | `two-angles-one-target`, `shift-from-two-solutions`, `when-is-sine-less-than-cosine`, `tan-meets-the-diagonal`, `never-equal-inside-out` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 08:40 | `equal-tails-give-the-mean`, `longest-guarantee`, `both-of-them-heavy`, `escaped-fish`, `twice-as-wide` |
+| `meth.continuous.pdfs` | 2026-12-24 08:40 | `two-columns-into-one`, `histogram-with-no-scale`, `finishers-each-minute`, `mixing-two-densities`, `middle-of-three` |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-24 08:40 | `brackets-that-collapse`, `how-many-points-with-a-gradient`, `wearing-a-power-down`, `two-separate-seconds`, `average-of-the-zeros` |
+| `meth.discrete.binomial` | 2026-12-24 08:40 | `all-or-none`, `catching-an-unfair-coin`, `visitors-buyers-and-bags`, `value-of-p-that-explains-it-best`, `unequal-chances-less-spread` |
+| `meth.functions.transformations` | 2026-12-24 08:40 | `hyperbola-up-or-down`, `two-ranges`, `crossings-at-one-height`, `sliding-a-cubic`, `sliding-up-the-stairs` |
+| `meth.further-differentiation.concavity` | 2026-12-24 08:40 | `where-it-gets-steeper`, `sign-of-k`, `no-formula-needed`, `limits-from-three-facts`, `between-a-peak-and-a-valley` |
+| `meth.further-differentiation.optimization` | 2026-12-24 08:40 | `rounding-the-wrong-way`, `against-the-current`, `pulling-a-sled`, `two-parts-in-balance`, `tax-that-raises-the-most` |
+| `meth.logarithms.log-laws` | 2026-12-24 08:40 | `everything-in-base-ten`, `rounding-to-the-same-number`, `logarithms-for-free`, `two-enormous-numbers`, `three-neighbors` |
+| `meth.proportions.margin-of-error` | 2026-12-24 08:40 | `which-survey-was-larger`, `five-percent-more-confidence`, `sharing-the-interviews`, `small-margin-large-doubt`, `four-is-enough` |
+| `meth.trigonometry.triangles` | 2026-12-24 08:40 | `hundred-percent-road`, `signal-along-a-road`, `perpendicular-inclinations`, `larger-angle-longer-side`, `greatest-perimeter-from-sixty` |
 
 ## Full
 
@@ -55,3 +65,4 @@ None yet.
 - `meth.integrals.area-sums.same-area-further-along`: it proves A(ab) = A(a) + A(b) for the area under y = 1/x, before natural logarithms in Unit 4. Keep it as a preview, or move it to `meth.logarithms.ln-calculus`?
 - `meth.functions.functions.split-into-two-symmetries`: it defines even and odd functions in the question and proves that every function splits into one of each. The syllabus names neither. Decide whether to keep it.
 - `meth.discrete.random-variables.fair-race-to-a-head`: a game that can go on without end, compared one round at a time. Decide whether to keep it.
+- `meth.discrete.binomial.value-of-p-that-explains-it-best`: it proves that p = x/n makes the result of a binomial experiment most likely, with no name for the method. The syllabus doesn't list this use of a stationary point. Decide whether to keep it.
