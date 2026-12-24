@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 21:38 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -52,6 +52,10 @@ Claim: 2026-12-24 21:38 UTC
 | `chem.rates.collision-theory` | 2026-12-24 19:42 | 27 and the tutorial | 1: `exhaust-gas-in-a-syringe` rated 1420 for the tutorial's Example 2 with other gases, now 1390 (Tier 2). No answers were wrong |
 | `chem.rates.activation-energy` | 2026-12-24 19:42 | 19 and the tutorial | 1: `going-backward` rated 1410 for the tutorial's Example 2 with other values, now 1390 (Tier 2). No answers were wrong |
 | `chem.rates.catalysts` | 2026-12-24 19:42 | 13 and the tutorial | 1: `enzyme-gets-hot` rated 1450 for what the tutorial says almost word for word, now 1390 (Tier 2). No answers were wrong |
+| Intermolecular forces and gases: section quiz | 2026-12-24 21:42 | 16 | 0 |
+| Intermolecular forces and gases: Section Challenge | 2026-12-24 21:42 | 10 | 2: part (b) of `gas-that-triples` left out the steam, which is a gas under the stated conditions, so 60 mL would remain and not 20 mL, and the prompt now says that the water is removed; `sorting-uranium-atoms` said that no chemical reaction can separate uranium's isotopes, which is false, as in `separating-uranium` |
+| Aqueous solutions and acidity: section quiz | 2026-12-24 21:42 | 16 | 1: `iodine-chooses-a-solvent` was the practice question `purple-in-one-layer` in `chem.gases.intermolecular-forces`, and the tutorial gives its answer (it wasn't wrong), so `fertilizer-and-mothballs` (1380) replaces it (written in this review, so nobody has checked it) |
+| Aqueous solutions and acidity: Section Challenge | 2026-12-24 21:42 | 10 | 0 |
 
 ## Needs the Owner
 
@@ -93,3 +97,7 @@ Claim: 2026-12-24 21:38 UTC
 - `chem.rates.activation-energy` (`two-products-compete`, 1800): its percentages don't fit its activation energies. By the formula in `ten-times-for-each-step`, a gap of 19 kJ makes B form thousands of times as fast as C at 0°C, not about 16 times (94% and 6%), unless orientation matters far more for C. The explanations are right. It was left alone because no part uses the percentages in a calculation. Decide whether to change the data, for example to 68 kJ and −41 kJ for C, which fits about 93% and 7% at 0°C, and 91% C at 90°C.
 - `chem.rates.catalysts`: with `enzyme-gets-hot` at Tier 2, only `find-it-in-the-steps` and `gold-that-works` are left at Tier 3. Decide whether to add more there.
 - The 4 skills on rates, from measuring rates to catalysts, logged last on 2026-12-24, took about 5 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, mostly by hand, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them.
+- Gases Section Challenge (`sorting-uranium-atoms`, 1830): part (d), its hardest, asks almost the same as part (c) of the practice question `separating-uranium` (1600) in `chem.atoms.isotopes`, with chlorine for fluorine. It was left alone because the other parts are new. Decide whether to replace the part or lower the rating.
+- Solutions Section Challenge (`conductivity-falls-to-zero`, 1885): part (b) uses the same reaction and reason as the practice question `nothing-left-in-solution` in `chem.solutions.acid-reactions`. It was left alone because parts (c) and (d) are new. Decide whether the overlap is fine for a Challenge.
+- Solutions section quiz (`fertilizer-and-mothballs`, 1380): written during a review, so nobody else has solved it. Check the question and its rating.
+- The 4 items from the gases section quiz to the solutions Section Challenge, logged last on 2026-12-24, took under 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, by hand and without a script, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them.
