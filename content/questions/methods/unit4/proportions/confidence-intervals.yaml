@@ -2902,3 +2902,265 @@
         tries = [s.subs(p, c) for c in [a, b] + [c for c in solve(diff(s, p), p) if a < c < b]]
         assert min(tries) <= s.subs(p, Rational(62, 100)) <= max(tries)
         return {"a": [min(tries), max(tries)]}
+
+# Rating: compares two intervals from the same answers with letters; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.proportions.confidence-intervals.yes-interval-no-interval
+  title: "One Interval for Yes and One for No"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1490
+  responseSkills: { reasoning: 1480, proof: 1480 }
+  stem: |
+    Everybody in a random sample answers yes or no to a question, and $\hat{p}$ is the proportion who say yes. One student uses the sample to find a 95% confidence interval for $p$, the proportion of the population who would say *yes*. Another uses the same sample to find a 95% confidence interval for $q = 1 - p$, the proportion who would say *no*.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the two intervals have the same width.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: other, description: "Says that the sample proportion for no is 1 − p̂", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that p̂(1 − p̂) is the same product for both, with the same n and z", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that if the first interval contains the true value of $p$, then the second must contain the true value of $q$. So the two students are either both right or both wrong.
+      marks: 3
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: statement, description: "Writes what it means for the first interval to contain p (e.g. p̂ − E ≤ p ≤ p̂ + E, or p is within E of p̂)", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts from 1 correctly, or shows that q is exactly as far from 1 − p̂ as p is from p̂", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Recognizes the result as the second interval and concludes that it contains q", points: 1, dimension: proof }
+  solution: |
+    **(a)** If a proportion $\hat{p}$ of the sample say yes, then $1 - \hat{p}$ say no. The margin of error for yes is
+    $$E = 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}.$$
+    For no, put $1 - \hat{p}$ in place of $\hat{p}$. Then $1 - (1 - \hat{p}) = \hat{p}$, so the product inside the root is $(1 - \hat{p})\hat{p}$, which is the same. So both margins are $E$, and both intervals are $2E$ wide.
+
+    **(b)** The first interval contains $p$, so
+    $$\hat{p} - E \le p \le \hat{p} + E.$$
+    Subtract each part from 1. This turns the inequalities around:
+    $$1 - \hat{p} - E \le 1 - p \le 1 - \hat{p} + E.$$
+    The middle is $q$, and the two ends are the ends of the second interval. So the second interval contains $q$.
+
+# Rating: works out the hidden group sizes from three percentages; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.proportions.confidence-intervals.size-of-a-group-in-the-sample
+  title: "Working Out How Many Were Under 30"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Working back from an interval"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  requiresCalculator: true
+  variants:
+    - { N: 1000, P: 52, A: 60, B: 40, n: 600, p: '0.6', q: '0.4', c: '0.52', l: '0.5608007203092', L: '0.5608', u: '0.6391992796908', U: '0.6392' }
+    - { N: 1200, P: 45, A: 35, B: 65, n: 800, p: '0.35', q: '0.65', c: '0.45', l: '0.316948300314', L: '0.3169', u: '0.383051699686', U: '0.3831' }
+    - { N: 800, P: 60, A: 70, B: 45, n: 480, p: '0.7', q: '0.45', c: '0.6', l: '0.6590044120172', L: '0.6590', u: '0.7409955879828', U: '0.7410' }
+    - { N: 1500, P: 36, A: 28, B: 52, n: 1000, p: '0.28', q: '0.52', c: '0.36', l: '0.2521712720691', L: '0.2522', u: '0.3078287279309', U: '0.3078' }
+  stem: |
+    A report on a random sample of {{N}} adults says that {{P}}% of them watch the news on television. It also says that this is {{A}}% of the people under 30 in the sample, and {{B}}% of the people aged 30 or over. All of these percentages are exact. The report doesn't say how many people in the sample were under 30.
+  parts:
+    - id: a
+      prompt: |
+        How many people in the sample were under 30?
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find the lower end of an approximate 95% confidence interval for the proportion of all adults *under 30* who watch the news on television.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: |
+        Find the upper end.
+      rating: 1500
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+  solution: |
+    **(a)** Let $n$ people be under 30. Then ${{N}} - n$ are 30 or over. Count everyone who watches the news in two ways:
+    $${{p}}n + {{q}}({{N}} - n) = {{c}} \times {{N}} \quad\Rightarrow\quad n = {{n}}.$$
+
+    **(b), (c)** Only the people under 30 give information about this proportion. So the sample size is {{n}}, not {{N}}, and $\hat{p} = {{p}}$:
+    $${{p}} \pm 1.96\sqrt{\frac{ {{p}}(1 - {{p}})}{ {{n}} }}, \qquad \text{which is} \qquad {{L}} \le p \le {{U}}.$$
+  verify: |
+    def answers(N, P, A, B, **rest):
+        n = symbols("n")
+        s = solve(Rational(A, 100)*n + Rational(B, 100)*(N - n) - Rational(P, 100)*N, n)[0]
+        p = Rational(A, 100)
+        e = sqrt(2)*erfinv(Rational(95, 100))*sqrt(p*(1 - p)/s)
+        return {"a": s, "b": (p - e).evalf(15), "c": (p + e).evalf(15)}
+
+# Rating: combines limits from two intervals about a group that nobody counted; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.confidence-intervals.the-question-nobody-asked
+  title: "The Question That Nobody Asked"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interval estimates"
+  rating: 1540
+  responseSkills: { calculation: 1480, reasoning: 1540 }
+  variants:
+    - { a: '0.7', b: '0.8', c: '0.6', d: '0.7', s: '1.3', l: '0.3', u: '0.7' }
+    - { a: '0.55', b: '0.65', c: '0.65', d: '0.75', s: '1.2', l: '0.2', u: '0.65' }
+    - { a: '0.82', b: '0.9', c: '0.4', d: '0.5', s: '1.22', l: '0.22', u: '0.5' }
+    - { a: '0.6', b: '0.72', c: '0.7', d: '0.78', s: '1.3', l: '0.3', u: '0.72' }
+  stem: |
+    Two surveys of the adults in a city give these 95% confidence intervals.
+    - The proportion who drink coffee is from ${{a}}$ to ${{b}}$.
+    - The proportion who eat breakfast is from ${{c}}$ to ${{d}}$.
+
+    Neither survey found out how many adults do *both*. Suppose that both intervals contain the true proportions.
+  parts:
+    - id: a
+      prompt: |
+        What is the least possible proportion of the city's adults who do both?
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: b
+      prompt: |
+        What is the greatest possible proportion who do both?
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "Just ask many more people in each survey. Then we will know the proportion who do both quite accurately." Explain why this is wrong, and say what the surveys should do.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: overlap, description: "Says that even exact values of the two proportions don't tell us how the two groups overlap", points: 1, dimension: reasoning }
+          - { id: both, description: "Says that the same people must be asked both questions, so that those who do both can be counted", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    Let the true proportions be $p$ for coffee and $q$ for breakfast, and let $b$ be the proportion who do both.
+
+    **(a)** The proportion who do at least one is $p + q - b$, and it can't be more than 1. So $b \ge p + q - 1$. This is least when $p$ and $q$ are as small as possible:
+    $${{a}} + {{c}} - 1 = {{l}}.$$
+    This can happen, if everybody in the city does at least one of the two.
+
+    **(b)** The people who do both are part of each group, so $b$ can't be more than $p$ or more than $q$. The largest values are ${{b}}$ and ${{d}}$, and the smaller of these is ${{u}}$. This can happen, if everybody in the smaller group is also in the larger one.
+
+    **(c)** More people would make each interval narrower. But even if we knew $p$ and $q$ exactly, the two groups could overlap a lot or only a little, so there would still be a wide range of possible values for $b$. The surveys should ask the *same* people both questions, and count the people who do both.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        a, b, c, d = [int(100*Rational(v)) for v in (a, b, c, d)]
+        # every way to share the city between both, coffee only, breakfast only and neither, in steps of 1%
+        ok = [k for k in range(101) if any(
+            a <= k + m <= b and c <= k + n <= d
+            for m in range(101 - k) for n in range(101 - k - m))]
+        return {"a": Rational(min(ok), 100), "b": Rational(max(ok), 100)}
+
+# Rating: rewrites the margin so that only the number of cases matters; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.proportions.confidence-intervals.count-the-cases
+  title: "Count the Cases, Not the People"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1640, proof: 1630 }
+  requiresCalculator: true
+  variants:
+    - { P: 10, r: '0.1', q: '384.16', k: 385 }
+    - { P: 20, r: '0.2', q: '96.04', k: 97 }
+    - { P: 5, r: '0.05', q: '1536.64', k: 1537 }
+    - { P: 25, r: '0.25', q: '61.4656', k: 62 }
+  stem: |
+    For a rare disease, a margin of error of $0.01$ is useless if only a proportion of $0.002$ of people have the disease. It makes more sense to compare the margin with the estimate itself.
+
+    In a random sample of $n$ people, $x$ have the disease, where $0 < x < n$, so $\hat{p} = \dfrac{x}{n}$. The margin of error of the 95% confidence interval is $E = 1.96\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. Let the *relative margin* be $R = \dfrac{E}{\hat{p} }$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $R = 1.96\sqrt{\dfrac{1 - \hat{p} }{x}}$, and deduce that $R < \dfrac{1.96}{\sqrt{x} }$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides E by p̂ correctly, taking p̂ inside the root as p̂²", points: 1, dimension: reasoning }
+          - { id: cases, description: "Replaces np̂ by x to reach the first result", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses 1 − p̂ < 1, because p̂ > 0, to reach the inequality", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        What is the smallest number of cases, $x$, that makes sure that the margin of error is less than {{P}}% of the estimate, however rare the disease is?
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Take $\hat{p}$ inside the square root, where it becomes $\hat{p}^2$:
+    $$R = \frac{1.96}{\hat{p} }\sqrt{\frac{\hat{p}(1 - \hat{p})}{n} } = 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{n\hat{p}^2} } = 1.96\sqrt{\frac{1 - \hat{p} }{n\hat{p} } }.$$
+    Since $\hat{p} = \dfrac{x}{n}$, $n\hat{p} = x$. This gives the first result. Also, $\hat{p} > 0$, so $1 - \hat{p} < 1$, and
+    $$R < 1.96\sqrt{\frac{1}{x} } = \frac{1.96}{\sqrt{x} }.$$
+
+    **(b)** For a very rare disease, $1 - \hat{p}$ is almost 1, so $R$ is almost $\dfrac{1.96}{\sqrt{x} }$. To be safe for any disease, we need
+    $$\frac{1.96}{\sqrt{x} } \le {{r}} \quad\Rightarrow\quad \sqrt{x} \ge \frac{1.96}{ {{r}} } \quad\Rightarrow\quad x \ge {{q}}.$$
+    So {{k}} cases are needed. The number of people in the sample doesn't matter by itself. What matters is how many *cases* it contains, so for a rare disease the sample must be huge.
+  verify: |
+    def answers(P, **rest):
+        r = Rational(P, 100)
+        z = Rational(196, 100)
+        x = 1
+        while z**2/x > r**2:
+            x += 1
+        return {"b": x}
+
+# Rating: one idea, describing "the higher one contains p" by both samples at once; nearest: Specialist questions near 1660.
+- id: meth.proportions.confidence-intervals.publishing-the-higher-result
+  title: "Publishing Only the Higher Result"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Intervals that miss p"
+  rating: 1730
+  responseSkills: { calculation: 1640, reasoning: 1730, proof: 1710 }
+  variants:
+    - { C: 95, m: 5, t: '0.025', b: '0.975', a: '0.95', k: '0.92684375', K: '0.9268' }
+    - { C: 90, m: 10, t: '0.05', b: '0.95', a: '0.9', k: '0.85725', K: '0.8573' }
+    - { C: 80, m: 20, t: '0.1', b: '0.9', a: '0.8', k: '0.728', K: '0.728' }
+    - { C: 98, m: 2, t: '0.01', b: '0.99', a: '0.98', k: '0.970298', K: '0.9703' }
+  stem: |
+    A company takes several independent random samples of the same large size, to estimate the same proportion $p$. It finds a {{C}}% confidence interval from each one. Then it publishes only the interval from the sample with the *highest* sample proportion, and doesn't mention the others.
+
+    Assume that each interval misses $p$ by being completely above it with probability ${{t}}$, and by being completely below it with probability ${{t}}$. Assume also that all the intervals have the same width, so a higher sample proportion means a higher interval.
+  parts:
+    - id: a
+      prompt: |
+        The company takes two samples. Find the probability that the published interval contains $p$.
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The company takes three samples. Find the probability that the published interval contains $p$.
+      marks: 2
+      rating: 1690
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        Now let each interval be completely above $p$ with probability $t$ and completely below it with probability $t$, where $0 < t < \dfrac{1}{2}$. Prove that with *two* samples, publishing only the higher result doesn't change the probability that the interval contains $p$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: express, description: "Finds the probability for the higher of two intervals in terms of t (e.g. (1 − t)² − t²)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to 1 − 2t", points: 1, dimension: reasoning }
+          - { id: compare, description: "Says that 1 − 2t is also the probability that a single interval contains p", points: 1, dimension: proof }
+  solution: |
+    The published interval is the highest one.
+    - It is completely above $p$ if *at least one* interval is. So it isn't completely above $p$ only if none of them is. Each one isn't with probability $1 - {{t}} = {{b}}$.
+    - It is completely below $p$ only if *all* of the intervals are.
+
+    So start with "no interval is completely above $p$", and take away "all of them are completely below $p$".
+
+    **(a)** With two samples, the probability is ${{b}}^2 - {{t}}^2 = {{a}}$.
+
+    **(b)** With three samples, it is ${{b}}^3 - {{t}}^3 \approx {{K}}$. This is lower than for one honest interval, and with more samples it keeps falling.
+
+    **(c)** With two samples, the probability is
+    $$(1 - t)^2 - t^2 = 1 - 2t + t^2 - t^2 = 1 - 2t.$$
+    A single interval misses $p$ with probability $t + t = 2t$, so it contains $p$ with probability $1 - 2t$. The two are equal, whatever $t$ is.
+
+    (Choosing the higher of two makes an interval that is too high more likely, but one that is too low less likely by exactly the same amount.)
+  verify: |
+    def answers(t, **rest):
+        from itertools import product
+        t = Rational(t)
+        w = {-1: t, 0: 1 - 2*t, 1: t}
+        good = lambda n: sum(prod([w[s] for s in c]) for c in product(w, repeat=n) if max(c) == 0)
+        return {"a": good(2), "b": good(3)}

@@ -2783,3 +2783,212 @@
         depth = nsimplify(solve(A**2 - (A.subs(h, 2)/2)**2, h)[0])
         X = symbols("x", real=True)
         return {"b": k*X**2, "c": depth}
+
+# Rating: finds a total area with letters, then solves for the zero; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.how-far-apart-are-the-zeros
+  title: "From the Shaded Area Back to the Zeros"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1460 }
+  variants:
+    - { A: 8, F: 16, k: 2 }
+    - { A: '40.5', F: 81, k: 3 }
+    - { A: 128, F: 256, k: 4 }
+    - { A: '312.5', F: 625, k: 5 }
+  stem: |
+    The curve $y = x(x - k)(x + k)$, where $k > 0$, crosses the $x$-axis three times. The curve and the axis enclose two regions, with a total area of ${{A}}$.
+  parts:
+    - id: a
+      prompt: "Find $k$. $k =$"
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        By what exact factor must $k$ be multiplied to double the total area?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '\sqrt[4]{2}', form: [exact] }
+  solution: |
+    **(a)** Expanding, $y = x^3 - k^2x$. The curve crosses the axis at $-k$, 0 and $k$. It is above the axis for $-k < x < 0$ and below it for $0 < x < k$. For the first region,
+    $$\int_{-k}^0 (x^3 - k^2x)\,dx = \left[\frac{x^4}{4} - \frac{k^2x^2}{2}\right]_{-k}^0 = 0 - \left(\frac{k^4}{4} - \frac{k^4}{2}\right) = \frac{k^4}{4}.$$
+    For the second, the integral from 0 to $k$ is $-\dfrac{k^4}{4}$, so the area is $\dfrac{k^4}{4}$ again. The total area is
+    $$\frac{k^4}{2} = {{A}} \quad\Rightarrow\quad k^4 = {{F}} \quad\Rightarrow\quad k = {{k}}.$$
+    (One integral from $-k$ to $k$ would give 0, because the two parts cancel.)
+
+    **(b)** The total area is $\dfrac{k^4}{2}$. If $k$ is multiplied by $m$, the area is multiplied by $m^4$. So $m^4 = 2$ and $m = \sqrt[4]{2} \approx 1.19$.
+  verify: |
+    def answers(A, **rest):
+        x, k, m = symbols("x k m", positive=True)
+        f = x*(x - k)*(x + k)
+        g = f.subs(x, -x)
+        area = integrate(expand(g), (x, 0, k)) - integrate(expand(f), (x, 0, k))
+        s = solve(area - Rational(str(A)), k)
+        assert len(s) == 1
+        r = solve(simplify(area.subs(k, m*k)/area) - 2, m)
+        assert len(r) == 1
+        return {"a": s[0], "b": r[0]}
+
+# Rating: finds three crossings and uses symmetry; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.parabola-against-a-fourth-power
+  title: "A Parabola Against a Fourth Power"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1400 }
+  variants:
+    - { f: 'x^2', c: 1, k: 1, l: '\frac{x^3}{3} - \frac{x^5}{5}', h: '\frac{2}{15}', a: '\frac{4}{15}' }
+    - { f: '4x^2', c: 4, k: 2, l: '\frac{4x^3}{3} - \frac{x^5}{5}', h: '\frac{64}{15}', a: '\frac{128}{15}' }
+    - { f: '9x^2', c: 9, k: 3, l: '3x^3 - \frac{x^5}{5}', h: '\frac{162}{5}', a: '\frac{324}{5}' }
+    - { f: '25x^2', c: 25, k: 5, l: '\frac{25x^3}{3} - \frac{x^5}{5}', h: '\frac{1250}{3}', a: '\frac{2500}{3}' }
+  stem: |
+    Find the exact total area of the regions enclosed by the curves $y = {{f}}$ and $y = x^4$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+  solution: |
+    The curves meet where $x^4 = {{f}}$, which is $x^2(x^2 - {{c}}) = 0$. So $x = 0$ or $x = \pm{{k}}$.
+
+    Between $-{{k}}$ and ${{k}}$, $x^2 < {{c}}$, so $x^4 < {{f}}$ except at 0, where the curves touch. So the parabola is on top in both regions. Both curves are symmetrical in the $y$-axis, so the two regions have equal areas. The one on the right is
+    $$\int_0^{ {{k}} } \left({{f}} - x^4\right)dx = \left[{{l}}\right]_0^{ {{k}} } = {{h}}.$$
+
+    The total area is twice this, ${{a}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        s = sorted(solve(x**4 - c*x**2, x))
+        assert len(s) == 3
+        return {"a": sum(Abs(integrate(c*x**2 - x**4, (x, p, q))) for p, q in zip(s, s[1:]))}
+
+# Rating: turns "area equals height" into an equation, linear and then quadratic; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.areas.when-area-catches-up-with-height
+  title: "When the Area Catches Up With the Height"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  variants:
+    - { f: '5x^2', c: 5, n: 2, I: '\frac{5k^3}{3}', H: '5k^2', k: 3, p: 3, q: 4, l: '3x + 4', J: '\frac{3m^2}{2} + 4m', L: '3m + 4', Q: '3m^2 + 2m - 8', F: '(3m - 4)(m + 2)', m: '\frac{4}{3}' }
+    - { f: '2x^3', c: 2, n: 3, I: '\frac{2k^4}{4}', H: '2k^3', k: 4, p: 4, q: 3, l: '4x + 3', J: '2m^2 + 3m', L: '4m + 3', Q: '2m^2 - m - 3', F: '(2m - 3)(m + 1)', m: '\frac{3}{2}' }
+    - { f: '7x^4', c: 7, n: 4, I: '\frac{7k^5}{5}', H: '7k^4', k: 5, p: 12, q: 5, l: '12x + 5', J: '6m^2 + 5m', L: '12m + 5', Q: '6m^2 - 7m - 5', F: '(3m - 5)(2m + 1)', m: '\frac{5}{3}' }
+    - { f: '3x^5', c: 3, n: 5, I: '\frac{3k^6}{6}', H: '3k^5', k: 6, p: 8, q: 15, l: '8x + 15', J: '4m^2 + 15m', L: '8m + 15', Q: '4m^2 + 7m - 15', F: '(4m - 5)(m + 3)', m: '\frac{5}{4}' }
+  stem: |
+    Look at the area under a graph from $x = 0$ to a point further along. At first this area is a smaller number than the height of the graph at that point. Later the two numbers are equal.
+  parts:
+    - id: a
+      prompt: |
+        The area under $y = {{f}}$ from $x = 0$ to $x = k$ is equal to the height of the curve at $x = k$, where $k > 0$. $k =$
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        The area under $y = {{l}}$ from $x = 0$ to $x = m$ is equal to the height of the line at $x = m$, where $m > 0$. Find the exact value of $m$. $m =$
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+  solution: |
+    **(a)** The area is $\displaystyle\int_0^k {{f}}\,dx = {{I}}$, and the height is ${{H}}$. Set them equal, and divide both sides by ${{H}}$, which isn't 0:
+    $${{I}} = {{H}} \quad\Rightarrow\quad \frac{k}{ {{k}} } = 1 \quad\Rightarrow\quad k = {{k}}.$$
+
+    **(b)** The area is $\displaystyle\int_0^m ({{l}})\,dx = {{J}}$. So
+    $${{J}} = {{L}} \quad\Rightarrow\quad {{Q}} = 0 \quad\Rightarrow\quad {{F}} = 0.$$
+    (In some cases both sides were multiplied by 2 to clear a fraction.) Since $m > 0$, $m = {{m}}$.
+  verify: |
+    def answers(c, n, p, q, **rest):
+        x, k = symbols("x k", positive=True)
+        one = solve(simplify((integrate(c*x**n, (x, 0, k)) - c*k**n)/k**n), k)
+        two = solve(integrate(p*x + q, (x, 0, k)) - (p*k + q), k)
+        assert len(one) == 1 and len(two) == 1
+        return {"a": one[0], "b": two[0]}
+
+# Rating: a limit in terms of the unknown gradient, then a cube root; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.line-that-shares-an-arch
+  title: "A Line Through the Origin That Shares an Arch"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  variants:
+    - { c: 6, C: 216, h: 108, k: '6 - \frac{6}{\sqrt[3]{2}}', d: '1.24' }
+    - { c: 4, C: 64, h: 32, k: '4 - \frac{4}{\sqrt[3]{2}}', d: '0.83' }
+    - { c: 3, C: 27, h: '\frac{27}{2}', k: '3 - \frac{3}{\sqrt[3]{2}}', d: '0.62' }
+    - { c: 5, C: 125, h: '\frac{125}{2}', k: '5 - \frac{5}{\sqrt[3]{2}}', d: '1.03' }
+  stem: |
+    The curve $y = {{c}}x - x^2$ and the $x$-axis enclose a region. The line $y = mx$, where $0 < m < {{c}}$, cuts it into two parts with equal areas. Find the exact value of $m$.
+  parts:
+    - id: a
+      prompt: "$m =$"
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The whole region goes from $x = 0$ to $x = {{c}}$. Its area is
+    $$\int_0^{ {{c}} } ({{c}}x - x^2)\,dx = \frac{ {{c}}^3}{2} - \frac{ {{c}}^3}{3} = \frac{ {{c}}^3}{6} = \frac{ {{C}} }{6}.$$
+
+    The line meets the curve where ${{c}}x - x^2 = mx$, so $x = 0$ or $x = {{c}} - m$. Let $w = {{c}} - m$. The part above the line has area
+    $$\int_0^w ({{c}}x - x^2 - mx)\,dx = \int_0^w (wx - x^2)\,dx = \frac{w^3}{2} - \frac{w^3}{3} = \frac{w^3}{6}.$$
+
+    This must be half of the whole area:
+    $$w^3 = \frac{ {{C}} }{2} \quad\Rightarrow\quad w = \frac{ {{c}} }{\sqrt[3]{2} }.$$
+    So $m = {{c}} - w = {{k}} \approx {{d}}$.
+  verify: |
+    def answers(c, **rest):
+        x, w = symbols("x w", positive=True)
+        whole = integrate(c*x - x**2, (x, 0, c))
+        part = integrate(expand(c*x - x**2 - (c - w)*x), (x, 0, w))
+        s = [v for v in solve(part - whole/2, w) if v.is_real]
+        assert len(s) == 1
+        return {"a": N(c - s[0], 20)}
+
+# Rating: one idea, that the chords to the highest point are below the curve; nearest: Specialist questions near 1650.
+- id: meth.integrals.areas.more-than-half-the-box
+  title: "Always More Than Half of the Box"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1710
+  responseSkills: { calculation: 1560, reasoning: 1700, proof: 1700 }
+  stem: |
+    A curve $y = f(x)$ has no breaks for $0 \le x \le w$. It starts at $(0, 0)$, ends at $(w, 0)$, and is concave down all the way. Its highest point is $(c, h)$, with $0 < c < w$. The curve just fits inside a box: the rectangle with width $w$ and height $h$ that stands on the $x$-axis.
+
+    You may use this fact: when a curve is concave down, the straight line joining two of its points is below the curve between those points.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area under the curve is more than half of the area of the box, whatever the curve is.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds a region with an area that can be found and that the curve stays above (e.g. the triangle with corners (0, 0), (c, h) and (w, 0))", points: 1, dimension: reasoning }
+          - { id: below, description: "Uses the given fact to say that the curve is above both of its sloping sides", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds that this region has area wh/2, whatever c is", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the area under the curve is greater than half of wh", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The area can be as close to the *whole* box as you like. Let $n$ be an even whole number, and look at the curve $y = 1 - x^n$ from $x = -1$ to $x = 1$, which has a box of width 2 and height 1. Find the fraction of the box that is under this curve, in terms of $n$.
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '\frac{n}{n + 1}', vars: { n: { domain: [2, 20] } } }
+    - id: c
+      prompt: |
+        Find the smallest even number $n$ for which more than 95% of the box in part (b) is under the curve.
+      rating: 1450
+      answer: { type: numeric, key: '20' }
+  solution: |
+    **(a)** Join $(0, 0)$ to the highest point $(c, h)$, and join $(c, h)$ to $(w, 0)$. Both ends of each line are on the curve. The curve is concave down, so it is above both lines, except at the ends.
+
+    So the area under the curve is greater than the area under the two lines. Together with the $x$-axis, the lines make a triangle with base $w$ and height $h$. Its area is $\dfrac{1}{2}wh$, and $c$ makes no difference. The box has area $wh$. So the area under the curve is more than half of the area of the box.
+
+    **(b)** Since $n$ is even, the curve is symmetrical in the $y$-axis:
+    $$\int_{-1}^1 (1 - x^n)\,dx = 2\left[x - \frac{x^{n+1} }{n + 1}\right]_0^1 = 2\left(1 - \frac{1}{n + 1}\right) = \frac{2n}{n + 1}.$$
+    The box has area 2, so the fraction is $\dfrac{n}{n + 1}$. As $n$ increases, this gets closer and closer to 1.
+
+    **(c)** We need $\dfrac{n}{n + 1} > 0.95$. Multiply by $n + 1$, which is positive: $n > 0.95n + 0.95$, so $0.05n > 0.95$ and $n > 19$. The smallest even number is 20.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        part = simplify(integrate(1 - x**n, (x, 0, 1)))
+        least = next(m for m in range(2, 200, 2) if part.subs(n, m) > Rational(95, 100))
+        return {"b": part, "c": least}

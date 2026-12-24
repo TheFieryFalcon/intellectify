@@ -2684,3 +2684,229 @@
     Since $\ln(n + 1) > \ln n$, we have $H_n > \ln n$, so $G_n > 0$.
 
     So the gap keeps falling, but it can never reach 0. It settles down to a number, which is about $0.577$.
+
+# Rating: uses two laws before differentiating, then an exact value; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.ln-calculus.wave-inside-a-logarithm
+  title: "A Logarithm That Swallows an Exponential"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1400 }
+  variants:
+    - { f: 'e^{3x}\sin^2 x', s: '3x + 2\ln(\sin x)', d: '3 + 2 \times \frac{\cos x}{\sin x}', v: '3 + 2 \times 1', a: 3, n: 2, t: 1, k: 5 }
+    - { f: 'e^{5x}\cos^3 x', s: '5x + 3\ln(\cos x)', d: '5 + 3 \times \frac{-\sin x}{\cos x}', v: '5 - 3 \times 1', a: 5, n: 3, t: 0, k: 2 }
+    - { f: 'e^{2x}\sin^4 x', s: '2x + 4\ln(\sin x)', d: '2 + 4 \times \frac{\cos x}{\sin x}', v: '2 + 4 \times 1', a: 2, n: 4, t: 1, k: 6 }
+    - { f: 'e^{9x}\cos^2 x', s: '9x + 2\ln(\cos x)', d: '9 + 2 \times \frac{-\sin x}{\cos x}', v: '9 - 2 \times 1', a: 9, n: 2, t: 0, k: 7 }
+  stem: |
+    Find the gradient of $y = \ln\left({{f}}\right)$ at $x = \dfrac{\pi}{4}$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Near $x = \dfrac{\pi}{4}$ both factors are positive, so use the laws first. The logarithm of the product is the sum of the logarithms, the power comes to the front, and $\ln$ undoes the exponential:
+    $$y = {{s}}.$$
+
+    Now differentiate. In the second term, put the derivative of the inside over the inside:
+    $$\frac{dy}{dx} = {{d}}.$$
+
+    At $x = \dfrac{\pi}{4}$, $\sin x$ and $\cos x$ are equal, so the gradient is ${{v}} = {{k}}$.
+  verify: |
+    def answers(a, n, t, **rest):
+        x = symbols("x")
+        f = exp(a*x)*(sin(x) if t else cos(x))**n
+        return {"a": simplify((diff(f, x)/f).subs(x, pi/4))}
+
+# Rating: a region between two curves with a logarithm in the answer; nearest anchor: the area between x = y² − 2y and the y-axis (1400), with more steps.
+- id: meth.logarithms.ln-calculus.line-cuts-a-hyperbola
+  title: "The Region Between a Line and a Hyperbola"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1470
+  responseSkills: { calculation: 1460, reasoning: 1440 }
+  variants:
+    - { c: '\frac{5}{2}', n: 2, q: '2x^2 - 5x + 2', F: '(2x - 1)(x - 2)', r: '\frac{1}{2}', k: '\frac{15}{8} - 2\ln 2' }
+    - { c: '\frac{10}{3}', n: 3, q: '3x^2 - 10x + 3', F: '(3x - 1)(x - 3)', r: '\frac{1}{3}', k: '\frac{40}{9} - 2\ln 3' }
+    - { c: '\frac{26}{5}', n: 5, q: '5x^2 - 26x + 5', F: '(5x - 1)(x - 5)', r: '\frac{1}{5}', k: '\frac{312}{25} - 2\ln 5' }
+    - { c: '\frac{37}{6}', n: 6, q: '6x^2 - 37x + 6', F: '(6x - 1)(x - 6)', r: '\frac{1}{6}', k: '\frac{1295}{72} - 2\ln 6' }
+  stem: |
+    Find the exact area of the region enclosed by the curve $y = \dfrac{1}{x}$, where $x > 0$, and the line $y = {{c}} - x$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    They meet where $\dfrac{1}{x} = {{c}} - x$. Multiply by $x$ and clear the fraction:
+    $${{q}} = 0 \quad\Rightarrow\quad {{F}} = 0 \quad\Rightarrow\quad x = {{r}} \text{ or } x = {{n}}.$$
+
+    Between these, at $x = 1$ for example, the line is higher than the curve. So the area is
+    $$\int_{ {{r}} }^{ {{n}} } \left({{c}} - x - \frac{1}{x}\right)dx = \left[{{c}}x - \frac{x^2}{2} - \ln x\right]_{ {{r}} }^{ {{n}} }.$$
+
+    The logarithms give $\ln {{n}} - \ln {{r}} = 2\ln {{n}}$, because $\ln {{r}} = -\ln {{n}}$. Put the limits into the other two terms and subtract. The area is
+    $${{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x", positive=True)
+        c = n + Rational(1, n)
+        s = sorted(solve(x**2 - c*x + 1, x))
+        assert len(s) == 2
+        return {"a": N(integrate(c - x - 1/x, (x, s[0], s[1])), 20)}
+
+# Rating: splits an equation into two cases, then compares sizes of two gradients; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.ln-calculus.same-gradient-as-its-logarithm
+  title: "Where a Curve and Its Logarithm Are Parallel"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  variants:
+    - { f: 'x^2 - 6x + 9.75', b: 6, q: '9.75', d: '2x - 6', e: 'x^2 - 6x + 8.75', h: '3', s: '(x - 3)^2 + 0.75', u: '2.5', v: '3.5' }
+    - { f: 'x^2 - 4x + 4.64', b: 4, q: '4.64', d: '2x - 4', e: 'x^2 - 4x + 3.64', h: '2', s: '(x - 2)^2 + 0.64', u: '1.4', v: '2.6' }
+    - { f: 'x^2 - 10x + 25.36', b: 10, q: '25.36', d: '2x - 10', e: 'x^2 - 10x + 24.36', h: '5', s: '(x - 5)^2 + 0.36', u: '4.2', v: '5.8' }
+    - { f: 'x^2 - 2x + 1.91', b: 2, q: '1.91', d: '2x - 2', e: 'x^2 - 2x + 0.91', h: '1', s: '(x - 1)^2 + 0.91', u: '0.7', v: '1.3' }
+  stem: |
+    A function $f$ is positive and can be differentiated for every real $x$. We compare the gradients of two graphs, $y = f(x)$ and $y = \ln f(x)$, at the same value of $x$.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = {{f}} = {{s}}$. Find all the values of $x$ at which the two graphs have equal gradients. $x =$
+      marks: 3
+      rating: 1530
+      answer: { type: set, key: ['{{u}}', '{{h}}', '{{v}}'] }
+    - id: b
+      prompt: |
+        Now let $f$ be any function like this, and suppose that $f'(a) \ne 0$. Prove that at $x = a$ the graph of $y = \ln f(x)$ is steeper than the graph of $y = f(x)$ exactly when $f(a) < 1$. (*Steeper* means that the gradient is a larger number when any minus sign is ignored.)
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: gradients, description: "Gives the gradients as f′(a) and f′(a)/f(a)", points: 1, dimension: reasoning }
+          - { id: size, description: "Compares their sizes: one is 1/f(a) times the other, and f(a) is positive", points: 1, dimension: reasoning }
+          - { id: exactly, description: "Shows that 1/f(a) is greater than 1 exactly when f(a) < 1, which covers both directions", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradients are $f'(x)$ and $\dfrac{f'(x)}{f(x)}$. If they are equal, then multiplying by $f(x)$ gives
+    $$f'(x)f(x) = f'(x) \quad\Rightarrow\quad f'(x)\left(f(x) - 1\right) = 0.$$
+    So either $f'(x) = 0$ or $f(x) = 1$.
+    - $f'(x) = {{d}} = 0$ gives $x = {{h}}$. Both graphs are flat there.
+    - $f(x) = 1$ gives ${{e}} = 0$, so $x = {{u}}$ or $x = {{v}}$.
+
+    (Dividing both sides by $f'(x)$ would lose the solution $x = {{h}}$.)
+
+    **(b)** At $x = a$, the gradient of $y = \ln f(x)$ is $\dfrac{1}{f(a)}$ times the gradient of $y = f(x)$. Since $f(a) > 0$, the number $\dfrac{1}{f(a)}$ is positive. So the size of the gradient is also multiplied by $\dfrac{1}{f(a)}$, and this size isn't 0, because $f'(a) \ne 0$.
+
+    So the graph of $y = \ln f(x)$ is steeper exactly when $\dfrac{1}{f(a)} > 1$. Since $f(a)$ is positive, this is the same as $f(a) < 1$.
+  verify: |
+    def answers(b, q, **rest):
+        x = symbols("x", real=True)
+        f = x**2 - b*x + Rational(q)
+        return {"a": sorted(solve(numer(together(diff(log(f), x) - diff(f, x))), x))}
+
+# Rating: turns a rate that depends on height into a time by adding thin layers; nearest anchor: when a separable solution blows up (1580).
+- id: meth.logarithms.ln-calculus.balloon-near-its-ceiling
+  title: "How Long Does the Balloon Take to Rise?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590, reading: 1550 }
+  requiresCalculator: true
+  variants:
+    - { u: 8, k: 500, H: 3000, c: 4000, r: 4, a: '693.1471805599452', A: '693.15' }
+    - { u: 6, k: 500, H: 2000, c: 3000, r: 3, a: '549.3061443340549', A: '549.31' }
+    - { u: 10, k: 500, H: 4000, c: 5000, r: 5, a: '804.7189562170502', A: '804.72' }
+    - { u: 5, k: 1200, H: 4500, c: 6000, r: 4, a: '1663.5532333438687', A: '1663.55' }
+  stem: |
+    A balloon rises from the ground. The higher it gets, the more slowly it rises. At a height of $h$ meters, it rises at
+    $${{u}} - \frac{h}{ {{k}} } \text{ meters per second}, \qquad 0 \le h < {{c}}.$$
+    To rise through a very thin layer of air, $\delta h$ meters thick, it takes about $\delta h$ divided by this speed.
+  parts:
+    - id: a
+      prompt: |
+        How many seconds does the balloon take to reach a height of {{H}} m?
+      marks: 4
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Prove that the balloon never reaches a height of {{c}} m, although it gets as close as you like.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: time, description: "Finds the time to reach a general height below the ceiling, or solves for the height at a general time", points: 1, dimension: reasoning }
+          - { id: finite, description: "Says that every height below the ceiling is reached, because its time is a finite number", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that the time grows without limit as the height approaches the ceiling (e.g. ln of a number that approaches 0), so the ceiling is never reached", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Write the speed as one fraction: ${{u}} - \dfrac{h}{ {{k}} } = \dfrac{ {{c}} - h}{ {{k}} }$. So a layer of thickness $\delta h$ takes about $\dfrac{ {{k}} }{ {{c}} - h}\,\delta h$ seconds. Add up all the layers from 0 to {{H}} m. As they get thinner, the sum becomes an integral:
+    $$T = \int_0^{ {{H}} } \frac{ {{k}} }{ {{c}} - h}\,dh = \Big[-{{k}}\ln({{c}} - h)\Big]_0^{ {{H}} } = {{k}}\ln\frac{ {{c}} }{ {{c}} - {{H}} } = {{k}}\ln {{r}} \approx {{A}} \text{ seconds}.$$
+    (The minus sign comes from the derivative of ${{c}} - h$, which is $-1$.)
+
+    **(b)** In the same way, the time to reach a height of $y$ meters, where $0 \le y < {{c}}$, is
+    $$T(y) = {{k}}\ln\frac{ {{c}} }{ {{c}} - y}.$$
+    This is a finite number for every $y$ below {{c}}. So the balloon does reach every height below {{c}} m, however close.
+
+    As $y$ approaches {{c}}, the bottom of the fraction approaches 0. So the fraction grows without limit, and so does its logarithm. However long you wait, the balloon is still below {{c}} m. It never gets there.
+  verify: |
+    def answers(u, k, H, **rest):
+        h = symbols("h")
+        total = Integral(1/(u - h/Integer(k)), (h, 0, H))
+        return {"a": total.evalf(20)}
+
+# Rating: one idea, comparing a sum of logarithms with an area; nearest: Specialist questions near 1660.
+- id: meth.logarithms.ln-calculus.how-large-is-a-factorial
+  title: "How Large Is 100 Factorial?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1740
+  responseSkills: { calculation: 1600, reasoning: 1730, proof: 1730 }
+  requiresCalculator: true
+  stem: |
+    The number $n! = 1 \times 2 \times 3 \times \cdots \times n$ grows so fast that many calculators can't work out $100!$ at all. This question finds how large it must be, with an area. You may use
+    $$\frac{d}{dx}(x\ln x - x) = \ln x.$$
+  parts:
+    - id: a
+      prompt: |
+        By comparing areas under the graph of $y = \ln x$, prove that for every whole number $n \ge 2$,
+        $$\ln 2 + \ln 3 + \cdots + \ln n > \int_1^n \ln x\,dx.$$
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: strip, description: "Compares each logarithm with the area of a strip 1 wide (e.g. ln k is the area of a rectangle from k − 1 to k)", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Uses the fact that ln x is increasing to say that the rectangle is larger than the area under the curve", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the strips from 1 to n to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Deduce that $n! > e\left(\dfrac{n}{e}\right)^n$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: law, description: "Writes the sum of the logarithms as ln(n!)", points: 1, dimension: reasoning }
+          - { id: integral, description: "Finds the integral, n ln n − n + 1", points: 1, dimension: reasoning }
+          - { id: back, description: "Returns from logarithms to n! with correct index and logarithm laws, and says that e to a larger number is larger", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Use part (b) to find how many digits, at least, the number $100!$ must have.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '158' }
+  solution: |
+    **(a)** Take any whole number $k$ from 2 to $n$. On the interval from $k - 1$ to $k$, $\ln x$ is increasing, so it is less than $\ln k$ everywhere except at the right end. So the area under the curve is less than the area of a rectangle that is 1 wide and $\ln k$ high:
+    $$\int_{k-1}^k \ln x\,dx < \ln k.$$
+    Add these for $k = 2, 3, \ldots, n$. The strips fit together from 1 to $n$, so
+    $$\int_1^n \ln x\,dx < \ln 2 + \ln 3 + \cdots + \ln n.$$
+
+    **(b)** The sum of the logarithms is the logarithm of the product, so it is $\ln(n!)$. The integral is
+    $$\Big[x\ln x - x\Big]_1^n = (n\ln n - n) - (0 - 1) = n\ln n - n + 1.$$
+    So $\ln(n!) > n\ln n - n + 1$. Since $e^x$ is increasing,
+    $$n! > e^{n\ln n - n + 1} = \left(e^{\ln n}\right)^n \times e^{-n} \times e = e\left(\frac{n}{e}\right)^n.$$
+
+    **(c)** Take the logarithm to base 10 of the right side when $n = 100$:
+    $$\log_{10} e + 100\log_{10}\frac{100}{e} \approx 0.4343 + 156.5706 = 157.0048.$$
+    So $100! > 10^{157}$. The number $10^{157}$ is a 1 followed by 157 zeros, which has 158 digits. So $100!$ has at least 158 digits. (In fact it has exactly 158.)
+  verify: |
+    def answers():
+        low = N(log(E*(100/E)**100, 10), 30)
+        digits = int(floor(low)) + 1
+        assert digits <= len(str(factorial(100)))
+        return {"c": digits}

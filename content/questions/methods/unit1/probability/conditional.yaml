@@ -3061,3 +3061,262 @@
     $$P(A \mid C) = \frac{P(A \cap C)}{P(C)} \ge 0.9 - 0.1 \times \frac{P(B)}{P(C)}.$$
 
     (So {{who}} is safe only if there aren't many more chess players than math teachers. In (a), $P(B)$ is 9 times $P(C)$, and the right side is exactly 0.)
+
+# Rating: turns a rule about who can give to whom into conditions on a table; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.conditional.who-can-give-blood-to-whom
+  title: "Who Can Give Blood to Whom?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1420 }
+  variants:
+    - { o: 40, O: 9, a: 31, A: 7, b: 8, B: 2, c: 2, C: 1, s: 49, u: 38, t: 87, k: '\frac{9}{49}', j: '\frac{49}{87}' }
+    - { o: 44, O: 4, a: 32, A: 6, b: 9, B: 1, c: 3, C: 1, s: 48, u: 38, t: 86, k: '\frac{1}{12}', j: '\frac{24}{43}' }
+    - { o: 34, O: 6, a: 28, A: 6, b: 18, B: 2, c: 5, C: 1, s: 40, u: 34, t: 74, k: '\frac{3}{20}', j: '\frac{20}{37}' }
+    - { o: 37, O: 7, a: 35, A: 6, b: 9, B: 2, c: 3, C: 1, s: 44, u: 41, t: 85, k: '\frac{7}{44}', j: '\frac{44}{85}' }
+  stem: |
+    Blood has one of four types (O, A, B or AB) and is also positive or negative. The table shows the percentage of people of each kind in a certain country.
+
+    | | O | A | B | AB |
+    |---|---|---|---|---|
+    | **Positive** | {{o}} | {{a}} | {{b}} | {{c}} |
+    | **Negative** | {{O}} | {{A}} | {{B}} | {{C}} |
+
+    A person with type A blood can be given blood only from donors of type O or type A. Also, a person whose blood is negative can't be given positive blood. A donor is chosen at random from this country. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        The donor has type O blood. Find the probability that the donor can give blood to a person who is A negative.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        The donor can give blood to a person who is A *positive*. Find the probability that the donor has type O blood.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}', form: [exact] }
+  solution: |
+    **(a)** Look only at type O donors, who are ${{o}} + {{O}} = {{s}}$% of people. The person is A negative, so the donor must be negative. That is {{O}}% of people. So the probability is $\dfrac{ {{O}} }{ {{s}} }$, which in simplest form is ${{k}}$.
+
+    **(b)** A person who is A positive can be given blood of type O or type A, positive or negative. These donors are ${{s}} + {{a}} + {{A}} = {{t}}$% of people, and {{s}}% are type O. So the probability is $\dfrac{ {{s}} }{ {{t}} }$, which in simplest form is ${{j}}$.
+  verify: |
+    def answers(o, O, a, A, b, B, c, C, **rest):
+        people = {("O", 1): o, ("O", 0): O, ("A", 1): a, ("A", 0): A, ("B", 1): b, ("B", 0): B, ("AB", 1): c, ("AB", 0): C}
+        assert sum(people.values()) == 100
+        can = lambda d, sign: d[0] in ("O", "A") and (sign == 1 or d[1] == 0)
+        total = lambda test: sum(v for d, v in people.items() if test(d))
+        return {"a": Rational(total(lambda d: d[0] == "O" and can(d, 0)), total(lambda d: d[0] == "O")),
+                "b": Rational(total(lambda d: d[0] == "O" and can(d, 1)), total(lambda d: can(d, 1)))}
+
+# Rating: finds which die was used, then uses the answer to predict the next roll; nearest anchor: a projection used to find a distance (1500).
+- id: meth.probability.conditional.which-die-was-rolled
+  title: "Which Die Was Rolled?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1500
+  responseSkills: { calculation: 1470, reasoning: 1490 }
+  variants:
+    - { a: 4, b: 6, c: 12, r: 4, T: '\frac{1}{6}', k: '\frac{1}{2}', x: '\frac{1}{2}', y: '\frac{1}{3}', z: '\frac{1}{6}', j: '\frac{7}{36}' }
+    - { a: 4, b: 8, c: 12, r: 3, T: '\frac{11}{72}', k: '\frac{6}{11}', x: '\frac{6}{11}', y: '\frac{3}{11}', z: '\frac{2}{11}', j: '\frac{49}{264}' }
+    - { a: 6, b: 12, c: 20, r: 5, T: '\frac{1}{10}', k: '\frac{5}{9}', x: '\frac{5}{9}', y: '\frac{5}{18}', z: '\frac{1}{6}', j: '\frac{67}{540}' }
+    - { a: 6, b: 8, c: 12, r: 2, T: '\frac{1}{8}', k: '\frac{4}{9}', x: '\frac{4}{9}', y: '\frac{1}{3}', z: '\frac{2}{9}', j: '\frac{29}{216}' }
+  stem: |
+    A box holds three fair dice. One has {{a}} sides, one has {{b}} and one has {{c}}, and each die is numbered from 1. {{who}} takes a die at random without showing it to you, rolls it and says, "It's a {{r}}." Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that it is the die with {{a}} sides.
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        {{who}} rolls the same die again. Find the probability that it shows {{r}} again.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{j}}', form: [exact] }
+  words: { who: person }
+  solution: |
+    **(a)** Each die is chosen with probability $\dfrac{1}{3}$. The three paths on a tree diagram that lead to a {{r}} add to
+    $$P({{r}}) = \frac{1}{3}\left(\frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{ {{c}} }\right) = {{T}}.$$
+    So the probability that the die has {{a}} sides, given that it showed {{r}}, is
+    $$\frac{\frac{1}{3} \times \frac{1}{ {{a}} } }{P({{r}})} = {{k}}.$$
+
+    **(b)** In the same way, the probabilities of the three dice are now ${{x}}$, ${{y}}$ and ${{z}}$. (They add to 1.) Use these in place of $\dfrac{1}{3}$ on a new tree diagram for the second roll:
+    $${{x}} \times \frac{1}{ {{a}} } + {{y}} \times \frac{1}{ {{b}} } + {{z}} \times \frac{1}{ {{c}} } = {{j}}.$$
+    This is higher than the probability for the first roll, ${{T}}$, because a {{r}} makes a die with few sides more likely.
+  verify: |
+    def answers(a, b, c, r, **rest):
+        assert r <= a
+        once = twice = small = 0
+        for s in (a, b, c):
+            for i in range(1, s + 1):
+                w = Rational(1, 3*s)
+                if i == r:
+                    once += w
+                    small += w if s == a else 0
+                    twice += w*Rational(1, s)
+        return {"a": small/once, "b": twice/once}
+
+# Rating: multiplies a chain of changing conditions and compares neighboring terms; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.probability.conditional.chance-that-grows-every-try
+  title: "A Chance That Grows With Every Try"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { n: 4, a: '\frac{3}{4}', b: '\frac{2}{4}', p1: '0.25', p2: '0.375', p3: '0.28125', p4: '0.09375', k: '\frac{9}{32}', m: 2 }
+    - { n: 5, a: '\frac{4}{5}', b: '\frac{3}{5}', p1: '0.2', p2: '0.32', p3: '0.288', p4: '0.1536', k: '\frac{36}{125}', m: 2 }
+    - { n: 8, a: '\frac{7}{8}', b: '\frac{6}{8}', p1: '0.125', p2: '0.2188', p3: '0.2461', p4: '0.2051', k: '\frac{63}{256}', m: 3 }
+    - { n: 10, a: '\frac{9}{10}', b: '\frac{8}{10}', p1: '0.1', p2: '0.18', p3: '0.216', p4: '0.2016', k: '\frac{27}{125}', m: 3 }
+  stem: |
+    In a video game, a player opens boxes until one holds a prize. The first box holds a prize with probability $\dfrac{1}{ {{n}} }$. If it doesn't, the second holds one with probability $\dfrac{2}{ {{n}} }$. If that one doesn't either, the third holds one with probability $\dfrac{3}{ {{n}} }$, and so on. So a prize is certain by box {{n}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the player's first prize is in the third box. Give an exact answer.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Which box is the most likely to hold the first prize? Give its number.
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The first two boxes must have no prize. By the multiplication rule,
+    $${{a}} \times {{b}} \times \frac{3}{ {{n}} } = {{k}}.$$
+
+    **(b)** Do the same for the first few boxes:
+    - Box 1: ${{p1}}$
+    - Box 2: ${{p2}}$
+    - Box 3: ${{p3}}$
+    - Box 4: ${{p4}}$
+
+    (Some of these are rounded to 4 decimal places.) After box 4 the probabilities keep falling. To see why, go from box $j$ to box $j + 1$. The probability is multiplied by $\left(1 - \dfrac{j}{ {{n}} }\right) \times \dfrac{j + 1}{j}$. Both factors get smaller as $j$ increases. So once the product is less than 1, it stays less than 1.
+
+    So the most likely box is number {{m}}. The last box is certain to hold a prize if the player gets that far, but the player almost never does.
+  verify: |
+    def answers(n, **rest):
+        left, p = Integer(1), {}
+        for j in range(1, n + 1):
+            p[j] = left*Rational(j, n)
+            left *= 1 - Rational(j, n)
+        assert sum(p.values()) == 1
+        top = [j for j in p if p[j] == max(p.values())]
+        assert len(top) == 1
+        return {"a": p[3], "b": top[0]}
+
+# Rating: a condition on a union, then an inequality for every p; nearest anchor: derangements of 5 (1600).
+- id: meth.probability.conditional.one-test-for-two-people
+  title: "One Test for Two People"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1580, proof: 1580 }
+  variants:
+    - { p: '0.1', q: '0.9', Q: '0.81', u: '0.19', b: '0.01', k: '\frac{10}{19}', j: '\frac{1}{19}' }
+    - { p: '0.2', q: '0.8', Q: '0.64', u: '0.36', b: '0.04', k: '\frac{5}{9}', j: '\frac{1}{9}' }
+    - { p: '0.05', q: '0.95', Q: '0.9025', u: '0.0975', b: '0.0025', k: '\frac{20}{39}', j: '\frac{1}{39}' }
+    - { p: '0.4', q: '0.6', Q: '0.36', u: '0.64', b: '0.16', k: '\frac{5}{8}', j: '\frac{1}{4}' }
+  stem: |
+    To save money, a laboratory mixes blood samples from two people and tests the mixture once. The test is positive if at least one of the two has a certain virus, and negative if neither has it. Each person has the virus with probability $p$, where $0 < p < 1$, whether or not the other one does.
+  parts:
+    - id: a
+      prompt: |
+        Let $p = {{p}}$. The mixture tests positive. Find the exact probability that the first person has the virus.
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Let $p = {{p}}$. The mixture tests positive. Find the exact probability that *both* people have the virus.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{j}}', form: [exact] }
+    - id: c
+      prompt: |
+        Prove that after a positive test, the first person is more likely to have the virus than not, however small $p$ is.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: express, description: "Finds the conditional probability in terms of p (e.g. p/(1 − (1 − p)²)), or sets up a comparison of the possible cases", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to 1/(2 − p), or shows which cases have equal probabilities", points: 1, dimension: reasoning }
+          - { id: half, description: "Shows that it is greater than 1/2 for every p between 0 and 1", points: 1, dimension: proof }
+  solution: |
+    Let $F$ be "the first person has the virus" and $T$ be "the mixture tests positive". The test is negative only if neither person has the virus, so
+    $$P(T) = 1 - (1 - p)^2.$$
+
+    **(a)** $P(T) = 1 - {{q}}^2 = 1 - {{Q}} = {{u}}$. If the first person has the virus, the test is certain to be positive. So $P(F \cap T) = P(F) = {{p}}$, and
+    $$P(F \mid T) = \frac{ {{p}} }{ {{u}} } = {{k}}.$$
+
+    **(b)** Both people have it with probability ${{p}}^2 = {{b}}$, and then the test is positive. So the probability is $\dfrac{ {{b}} }{ {{u}} } = {{j}}$.
+
+    **(c)** $1 - (1 - p)^2 = 2p - p^2 = p(2 - p)$. So, since $p \ne 0$,
+    $$P(F \mid T) = \frac{p}{p(2 - p)} = \frac{1}{2 - p}.$$
+    Since $0 < p < 1$, the bottom is between 1 and 2, so the fraction is greater than $\dfrac{1}{2}$.
+
+    (A positive test means that at least one of the two has the virus. By symmetry, "only the first" and "only the second" are equally likely. The small extra chance that both have it takes the probability above $\frac{1}{2}$.)
+  verify: |
+    def answers(p, **rest):
+        p = Rational(p)
+        w = {(x, y): (p if x else 1 - p)*(p if y else 1 - p) for x in (0, 1) for y in (0, 1)}
+        pos = sum(v for (x, y), v in w.items() if x or y)
+        return {"a": sum(v for (x, y), v in w.items() if x)/pos, "b": w[1, 1]/pos}
+
+# Rating: one idea, imagining that the drawing goes on until the bag is empty; nearest: Specialist questions near 1650.
+- id: meth.probability.conditional.color-left-in-the-bag
+  title: "Which Color Is Left in the Bag?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1700, proof: 1700 }
+  variants:
+    - { r: 5, b: 3, r1: 4, n: 7, k: '\frac{4}{7}' }
+    - { r: 4, b: 6, r1: 3, n: 9, k: '\frac{1}{3}' }
+    - { r: 7, b: 3, r1: 6, n: 9, k: '\frac{2}{3}' }
+    - { r: 3, b: 5, r1: 2, n: 7, k: '\frac{2}{7}' }
+  stem: |
+    A bag holds $r$ red counters and $b$ blue counters, where $r$ and $b$ are positive. Counters are drawn at random, one at a time, and not put back. The drawing stops as soon as all the counters left in the bag are the same color.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the counters left in the bag are red with probability $\dfrac{r}{r + b}$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: extend, description: "Finds a way to handle every stopping time at once (e.g. imagines drawing the rest of the counters too)", points: 1, dimension: reasoning }
+          - { id: last, description: "Shows that the counters left are red exactly when the last counter of all is red", points: 1, dimension: proof }
+          - { id: equal, description: "Says that every counter is equally likely to be the last one", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the probability is r/(r + b)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A bag starts with {{r}} red and {{b}} blue counters. The first counter drawn is red. Find the exact probability that the counters left at the end are red.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** A tree diagram would have a huge number of paths. Instead, imagine that after the drawing stops, somebody goes on and draws the rest of the counters too, until the bag is empty.
+
+    When the drawing stops, all the counters left are the same color, and there is at least one. So all the counters drawn after that are this color, and the very last one is too. So the counters left are red exactly when the *last* of all the counters is red.
+
+    The counters come out in a random order, so each of the $r + b$ counters is equally likely to be the last one. Of these, $r$ are red. So the probability is $\dfrac{r}{r + b}$.
+
+    **(b)** After a red counter is drawn, the bag holds {{r1}} red and {{b}} blue counters. The rest of the drawing is the same as starting with this bag. By part (a), the probability is
+    $$\frac{ {{r1}} }{ {{r1}} + {{b}} } = \frac{ {{r1}} }{ {{n}} },$$
+    which in simplest form is ${{k}}$.
+  verify: |
+    def answers(r, b, **rest):
+        from functools import lru_cache
+        @lru_cache(None)
+        def red(x, y):
+            if y == 0: return Integer(1)
+            if x == 0: return Integer(0)
+            return Rational(x, x + y)*red(x - 1, y) + Rational(y, x + y)*red(x, y - 1)
+        assert red(r, b) == Rational(r, r + b)
+        return {"b": red(r - 1, b)}
