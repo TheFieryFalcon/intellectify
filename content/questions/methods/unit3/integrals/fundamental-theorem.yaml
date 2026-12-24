@@ -1280,3 +1280,209 @@
     def answers(m, n, **rest):
         x = symbols("x")
         return {"a": integrate(expand(x**m*(1 - x)**n), (x, 0, 1))}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns a condition on an integral into a quadratic inequality; nearest anchor: a three-set Venn count (1420) and tan A, tan B (1450).
+- id: meth.integrals.fundamental-theorem.integral-at-least
+  title: "Keeping an Integral Large Enough"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 6, c: 5, p: 1, q: 5, h: 3 }
+    - { a: 8, c: 12, p: 2, q: 6, h: 4 }
+    - { a: 10, c: 16, p: 2, q: 8, h: 5 }
+    - { a: 7, c: 10, p: 2, q: 5, h: '3.5' }
+  stem: |
+    Find all the values of $k > 0$ for which $\displaystyle\int_0^k ({{a}} - 2x)\,dx \ge {{c}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[{{p}}, {{q}}]' }
+  solution: |
+    Evaluate the integral with $k$ in place:
+    $$\int_0^k ({{a}} - 2x)\,dx = \Big[{{a}}x - x^2\Big]_0^k = {{a}}k - k^2.$$
+
+    So we need ${{a}}k - k^2 \ge {{c}}$, which is
+    $$k^2 - {{a}}k + {{c}} \le 0, \qquad (k - {{p}})(k - {{q}}) \le 0.$$
+
+    The graph of this quadratic opens upward, so it is 0 or negative between its zeros: ${{p}} \le k \le {{q}}$.
+
+    This makes sense. The integrand is positive until $x = {{h}}$ and negative after that. So the integral grows at first, and then gets smaller again.
+  verify: |
+    def answers(a, c, **rest):
+        x, k = symbols("x k", real=True)
+        I = integrate(a - 2*x, (x, 0, k))
+        s = solveset(I >= c, k, Interval.open(0, oo))
+        return {"a": "[%s, %s]" % (s.start, s.end)}
+
+# Rating: subtracts values of an area function and reasons about a sign; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.moving-the-start
+  title: "Moving the Start of an Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 5, q: 9, r: 7, k: 2, j: -5, d: -2 }
+    - { p: 8, q: 11, r: 4, k: -4, j: -8, d: -7 }
+    - { p: 3, q: 10, r: 6, k: 3, j: -3, d: -4 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. Let $F(x) = \displaystyle\int_0^x f(t)\,dt$. The table gives some values of $F$.
+
+    | $x$ | 0 | 2 | 4 | 6 |
+    |---|---|---|---|---|
+    | $F(x)$ | 0 | {{p}} | {{q}} | {{r}} |
+
+    Let $G(x) = \displaystyle\int_2^x f(t)\,dt$.
+  parts:
+    - id: a
+      prompt: Find $G(6)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $G(0)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}' }
+    - id: c
+      prompt: Explain why $f(t)$ must be negative for some value of $t$ between 4 and 6.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: integral, description: "Finds that the integral of f from 4 to 6 is negative, or that F is smaller at 6 than at 4", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains that this couldn't happen if f(t) were never negative there (e.g. F′ = f, so F would never decrease)", points: 1, dimension: reasoning }
+  solution: |
+    The area from 2 to $x$ is the area from 0 to $x$ without the part from 0 to 2. So $G(x) = F(x) - F(2) = F(x) - {{p}}$ for every $x$.
+
+    **(a)** $G(6) = {{r}} - {{p}} = {{k}}$.
+
+    **(b)** $G(0) = 0 - {{p}} = {{j}}$. The limits go from right to left here, which changes the sign.
+
+    **(c)** $\displaystyle\int_4^6 f(t)\,dt = F(6) - F(4) = {{r}} - {{q}} = {{d}}$. This is negative. If $f(t)$ were 0 or positive for every $t$ from 4 to 6, its graph would never be below the axis there, and the integral couldn't be negative. So $f(t)$ is negative somewhere between 4 and 6.
+  verify: |
+    def answers(p, q, r, **rest):
+        t, c1, c2, c3 = symbols("t c1 c2 c3")
+        F = c1*t + c2*t**2 + c3*t**3
+        s = solve([F.subs(t, 2) - p, F.subs(t, 4) - q, F.subs(t, 6) - r], [c1, c2, c3])
+        f = diff(F.subs(s), t)
+        return {"a": integrate(f, (t, 2, 6)), "b": integrate(f, (t, 2, 0))}
+
+# Rating: recognizes a limit as the derivative of an area function; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.fundamental-theorem.shrinking-strip
+  title: "A Strip That Shrinks to Nothing"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1480
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { G: 'sqrt(t**3 - 2)', g: '\sqrt{t^3 - 2}', s: '\sqrt{3^3 - 2}', a: 3, k: 5 }
+    - { G: 'sqrt(t**3 + 1)', g: '\sqrt{t^3 + 1}', s: '\sqrt{2^3 + 1}', a: 2, k: 3 }
+    - { G: 'sqrt(t**4 + 9)', g: '\sqrt{t^4 + 9}', s: '\sqrt{2^4 + 9}', a: 2, k: 5 }
+    - { G: 'sqrt(t**5 + 4)', g: '\sqrt{t^5 + 4}', s: '\sqrt{2^5 + 4}', a: 2, k: 6 }
+  stem: |
+    Find $\displaystyle\lim_{h \to 0} \frac{1}{h}\int_{ {{a}} }^{ {{a}} + h} {{g}}\,dt$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    There is no need to find an antiderivative. Let $F(x) = \displaystyle\int_{ {{a}} }^x {{g}}\,dt$. Then $F({{a}}) = 0$, and
+    $$\frac{1}{h}\int_{ {{a}} }^{ {{a}} + h} {{g}}\,dt = \frac{F({{a}} + h) - F({{a}})}{h}.$$
+
+    As $h \to 0$, this approaches the derivative of $F$ at $x = {{a}}$. By the fundamental theorem, $F'(x)$ is the integrand with $x$ in place of $t$. So the limit is
+    $$F'({{a}}) = {{s}} = {{k}}.$$
+
+    In terms of areas, this is the area of a thin strip divided by its width, which is its average height. As the strip gets thinner, the average height approaches the height of the graph at $t = {{a}}$.
+  verify: |
+    def answers(G, a, **rest):
+        t = symbols("t", positive=True)
+        x = symbols("x", positive=True)
+        g = sympify(G, locals={"t": t})
+        d = diff(Integral(g, (t, a, x)), x).doit().subs(x, a)
+        h = Rational(1, 10**5)
+        assert abs(N(Integral(g, (t, a, a + h))/h) - N(d)) < 1e-3
+        return {"a": d}
+
+# Rating: bounds a change from both sides of an unknown value; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.fundamental-theorem.limits-on-the-gradient
+  title: "How Far Can the Function Get?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { a: 2, m: 1, M: 4, b: 5, k: 7, j: 22, B: 20, c: 2, w: 3, u: 4, v: 10, s: 8, t: 17, p: 8, q: 10 }
+    - { a: 1, m: 2, M: 5, b: 6, k: 13, j: 31, B: 28, c: 4, w: 2, u: 9, v: 21, s: 18, t: 24, p: 18, q: 21 }
+    - { a: 10, m: -3, M: 1, b: 8, k: -14, j: 18, B: -8, c: 3, w: 5, u: 1, v: 13, s: -13, t: 7, p: 1, q: 7 }
+  stem: |
+    A function $f$ has $f(0) = {{a}}$, and ${{m}} \le f'(x) \le {{M}}$ for every $x$. The graph of $y = f'(x)$ has no breaks.
+  parts:
+    - id: a
+      prompt: Find the least and the greatest possible values of $f({{b}})$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{k}}', '{{j}}'] }
+    - id: b
+      prompt: Suppose that $f({{b}}) = {{B}}$ as well. Find the least and the greatest possible values of $f({{c}})$, in that order.
+      rating: 1570
+      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    **(a)** The change in $f$ is the integral of its derivative: $f({{b}}) - f(0) = \displaystyle\int_0^{ {{b}} } f'(x)\,dx$.
+
+    The graph of $f'$ is between the heights ${{m}}$ and ${{M}}$ all the way. So this integral is between ${{m}} \times {{b}}$ and ${{M}} \times {{b}}$. Add these to $f(0) = {{a}}$: the least value of $f({{b}})$ is ${{k}}$ and the greatest is ${{j}}$. A straight line reaches each of them.
+
+    **(b)** There are now two conditions on $f({{c}})$.
+
+    - From $x = 0$, there are {{c}} units to go. So $f({{c}})$ is between ${{a}} + ({{m}}) \times {{c}} = {{u}}$ and ${{a}} + ({{M}}) \times {{c}} = {{v}}$.
+    - From $x = {{c}}$ to $x = {{b}}$, there are {{w}} units to go, and $f$ must end at ${{B}}$. So $f({{c}})$ is between ${{B}} - ({{M}}) \times {{w}} = {{s}}$ and ${{B}} - ({{m}}) \times {{w}} = {{t}}$.
+
+    Both must be true. So $f({{c}})$ is between ${{p}}$ and ${{q}}$. Both ends are possible. At each end, one part of the graph has the steepest or least steep gradient allowed all the way, and the gradient in the other part can change to fit.
+  verify: |
+    def answers(a, m, M, b, B, c, **rest):
+        lo, hi = a + m*b, a + M*b
+        ys = [Rational(i, 4) for i in range(4*min(lo, a) - 4, 4*max(hi, a) + 5)]
+        fits = lambda y: m <= (y - a)/Rational(c) <= M and m <= (B - y)/Rational(b - c) <= M
+        ok = [y for y in ys if fits(y)]
+        ends = [y for y in ys if m <= (y - a)/Rational(b) <= M]
+        return {"a": [min(ends), max(ends)], "b": [min(ok), max(ok)]}
+
+# Rating: sees that x must be taken out of the integral before differentiating; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.fundamental-theorem.x-inside-and-on-top
+  title: "When x Is Inside the Integral Too"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Differentiating an integral"
+  rating: 1710
+  responseSkills: { calculation: 1560, reasoning: 1700, proof: 1700, synthesis: 1710 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. For every real $x$, let
+    $$G(x) = \int_0^x (x - t)f(t)\,dt.$$
+    Here $x$ is the top limit, and it is inside the integral as well. So $G'(x)$ isn't just the integrand with $x$ in place of $t$, which would always be 0.
+  parts:
+    - id: a
+      prompt: Prove that $G'(x) = \displaystyle\int_0^x f(t)\,dt$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: split, description: "Writes G(x) as x times one integral, minus another integral that has no x inside it", points: 1, dimension: reasoning }
+          - { id: product, description: "Differentiates the first term with the product rule and the fundamental theorem", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Differentiates the second term, and shows that the two terms x f(x) cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to find $\displaystyle\int_0^x (x - t)\cos t\,dt$ in terms of $x$, without an integral sign.
+      rating: 1560
+      answer: { type: expression, key: '1 - \cos x', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    **(a)** The integral is over $t$, and $x$ stays the same while $t$ changes. So $x$ can be taken outside, like any constant:
+    $$G(x) = \int_0^x xf(t)\,dt - \int_0^x tf(t)\,dt = x\int_0^x f(t)\,dt - \int_0^x tf(t)\,dt.$$
+
+    Now $x$ is only in front of the first integral and at the top of each. Use the product rule on the first term. By the fundamental theorem, the derivative of $\int_0^x f(t)\,dt$ is $f(x)$, and the derivative of $\int_0^x tf(t)\,dt$ is $xf(x)$. So
+    $$G'(x) = 1 \times \int_0^x f(t)\,dt + x \times f(x) - xf(x) = \int_0^x f(t)\,dt.$$
+
+    **(b)** Let $f(t) = \cos t$. By part (a),
+    $$G'(x) = \int_0^x \cos t\,dt = \sin x.$$
+
+    So $G(x) = -\cos x + c$. When $x = 0$ the integral has no width, so $G(0) = 0$. This gives $c = 1$, and
+    $$\int_0^x (x - t)\cos t\,dt = 1 - \cos x.$$
+  verify: |
+    def answers():
+        x, t = symbols("x t", real=True)
+        return {"b": simplify(integrate(expand((x - t)*cos(t)), (t, 0, x)))}

@@ -1305,3 +1305,202 @@
         assert cost(r).evalf() < cost(r + Rational(1, 10)).evalf() and cost(r).evalf() < cost(r - Rational(1, 10)).evalf()
         best = N(cost(r), 30)
         return {"a": r, "b": 100*best, "c": N(cost(100), 30)/best}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: two conditional normal probabilities and what they say about age; nearest anchor: a three-set Venn count (1420).
+- id: meth.continuous.normal-probabilities.old-pump-or-new
+  title: "Is a Pump That Has Lasted Longer More Reliable?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: 1000, s: 100, a: 900, d: 100, b: 1000, c: 1100, A: '0.8413', B: '0.5', C: '0.1587', k: '0.59428670867253', j: '0.317310507862914', r: '0.5943', t: '0.3173' }
+    - { m: 500, s: 40, a: 450, d: 50, b: 500, c: 550, A: '0.8944', B: '0.5', C: '0.1056', k: '0.559065101431249', j: '0.211299547333711', r: '0.5591', t: '0.2113' }
+    - { m: 2000, s: 150, a: 1850, d: 150, b: 2000, c: 2150, A: '0.8413', B: '0.5', C: '0.1587', k: '0.59428670867253', j: '0.317310507862914', r: '0.5943', t: '0.3173' }
+  stem: |
+    The number of hours that a pump works before it breaks is normally distributed with mean {{m}} and standard deviation {{s}}.
+  parts:
+    - id: a
+      prompt: A pump is still working after {{a}} hours. Find the probability that it works for at least {{d}} hours more.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Another pump is still working after {{b}} hours. Find the probability that it works for at least {{d}} hours more.
+      rating: 1410
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: '{{who}} says, "A pump that has worked for longer has shown that it is reliable. So it is more likely to work for another {{d}} hours." Do your answers support this? Explain.'
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the two probabilities and says that they don't support the claim, because the one for the older pump is smaller", points: 1, dimension: reasoning }
+          - { id: context, description: "Explains what this means for the pumps (e.g. in this model a pump wears out, so the older it is, the sooner it is likely to break)", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    Let $X$ be the number of hours that a pump works.
+
+    **(a)** The pump has to reach ${{a}} + {{d}} = {{b}}$ hours:
+    $$P(X > {{b}} \mid X > {{a}}) = \frac{P(X > {{b}})}{P(X > {{a}})} \approx \frac{ {{B}} }{ {{A}} } \approx {{r}}.$$
+
+    **(b)** This pump has to reach {{c}} hours:
+    $$P(X > {{c}} \mid X > {{b}}) = \frac{P(X > {{c}})}{P(X > {{b}})} \approx \frac{ {{C}} }{ {{B}} } \approx {{t}}.$$
+
+    **(c)** No. The older pump is *less* likely to work for another {{d}} hours: ${{t}}$ is less than ${{r}}$. In this model, most pumps break at around {{m}} hours. A pump that is still working at that age is close to the end of its life, however well it has worked so far.
+  verify: |
+    def answers(m, s, a, d, **rest):
+        up = lambda x: (1 - erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(up(a + d)/up(a), 30), "b": N(up(a + 2*d)/up(a + d), 30)}
+
+# Rating: turns equal areas into a sum with the mean in the middle, then a quadratic; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.balanced-tails
+  title: "Two Tails With Equal Areas"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: 6, t: 12, a: 3, b: -4, c: 4, a2: 9, b2: 16 }
+    - { m: 10, t: 20, a: 4, b: -5, c: 5, a2: 16, b2: 25 }
+    - { m: 15, t: 30, a: 5, b: -6, c: 6, a2: 25, b2: 36 }
+    - { m: 3, t: 6, a: 2, b: -3, c: 3, a2: 4, b2: 9 }
+  stem: |
+    $X$ is normally distributed with mean {{m}}. Find every value of $k$ for which $P(X < k^2) = P(X > k)$. No calculator is needed.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    The normal curve is symmetrical about its mean. The area to the left of one value equals the area to the right of another only when the two values are the same distance from the mean, on opposite sides (or both at the mean). So the mean is halfway between $k^2$ and $k$:
+    $$\frac{k^2 + k}{2} = {{m}}, \qquad k^2 + k - {{t}} = 0, \qquad (k - {{a}})(k + {{c}}) = 0.$$
+
+    So $k = {{a}}$ or $k = {{b}}$.
+
+    Check: for $k = {{a}}$ the two values are {{a2}} and {{a}}, and for $k = {{b}}$ they are {{b2}} and ${{b}}$. Each pair has {{m}} in the middle.
+  verify: |
+    def answers(m, **rest):
+        k = symbols("k", real=True)
+        F = lambda x, s: (1 + erf((x - m)/(s*sqrt(2))))/2
+        ks = solve(k**2 - m - (m - k), k)
+        for s in (1, 7):
+            assert all(abs(N(F(v**2, s) - (1 - F(v, s)), 30)) < 1e-20 for v in ks)
+        return {"a": ks}
+
+# Rating: writes two quantiles with one unknown mean and sets one as twice the other; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.continuous.normal-probabilities.twice-the-percentile
+  title: "Is the 90th Percentile Twice the 45th?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { m: 100, s: 15, a: '98.1150797971739', b: '119.223273483169', A: '98.12', B: '119.22', k: '22.9931138888212', r: '22.99' }
+    - { m: 60, s: 10, a: '58.7433865314493', b: '72.815515655446', A: '58.74', B: '72.82', k: '15.3287425925475', r: '15.33' }
+    - { m: 200, s: 20, a: '197.486773062899', b: '225.631031310892', A: '197.49', B: '225.63', k: '30.657485185095', r: '30.66' }
+  words: { who: person }
+  stem: |
+    {{who}} says, "90 is twice 45, so the 90th percentile of a normal distribution is always twice the 45th percentile."
+  parts:
+    - id: a
+      prompt: For a normal distribution with mean {{m}} and standard deviation {{s}}, find the 45th percentile.
+      rating: 1350
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find the 90th percentile of the same distribution.
+      rating: 1350
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: For one other mean, and still with a standard deviation of {{s}}, the 90th percentile really is twice the 45th. Find this mean.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a), (b)** The inverse normal gives ${{A}}$ for an area of $0.45$ to the left, and ${{B}}$ for an area of $0.9$. The second is nowhere near twice the first. A percentile measures the area to the left of a value, and the value itself isn't proportional to that area.
+
+    **(c)** On the standard normal distribution, the two percentiles are about $-0.12566$ and $1.28155$. So with mean $\mu$ they are $\mu - 0.12566 \times {{s}}$ and $\mu + 1.28155 \times {{s}}$. One is twice the other:
+    $$\mu + 1.28155 \times {{s}} = 2(\mu - 0.12566 \times {{s}}).$$
+
+    So $\mu = (1.28155 + 2 \times 0.12566) \times {{s}} \approx {{r}}$.
+  verify: |
+    def answers(m, s, **rest):
+        z = lambda a: N(sqrt(2)*erfinv(2*a - 1), 40)
+        lo, hi = z(Rational(45, 100)), z(Rational(90, 100))
+        u = symbols("u")
+        return {"a": m + lo*s, "b": m + hi*s, "c": solve(u + hi*s - 2*(u + lo*s), u)[0]}
+
+# Rating: three areas, then the number of orders for one of each; nearest anchor: groups with an order to count, below derangements of 5 (1600).
+- id: meth.continuous.normal-probabilities.one-of-each-size
+  title: "One Potato of Each Size"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { m: 150, s: 20, a: 140, b: 170, p: '0.30854', q: '0.53281', r: '0.15866', k: '0.156488998291838', t: '0.1565' }
+    - { m: 60, s: 5, a: 55, b: 64, p: '0.15866', q: '0.62949', r: '0.21186', k: '0.126950270154649', t: '0.1270' }
+    - { m: 200, s: 30, a: 185, b: 230, p: '0.30854', q: '0.53281', r: '0.15866', k: '0.156488998291838', t: '0.1565' }
+  stem: |
+    The masses of the potatoes from a farm are normally distributed with mean {{m}} g and standard deviation {{s}} g. A potato is *small* if its mass is less than {{a}} g, *large* if it is more than {{b}} g, and *medium* otherwise. Three potatoes are chosen at random from a very large pile. Find the probability that one is small, one is medium and one is large.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the mass of a potato. For one potato,
+    $$P(\text{small}) = P(X < {{a}}) \approx {{p}}, \qquad P(\text{large}) = P(X > {{b}}) \approx {{r}},$$
+    $$P(\text{medium}) = P({{a}} \le X \le {{b}}) \approx {{q}}.$$
+
+    The potatoes are independent. The probability of small, then medium, then large is the product of these three. But the three sizes can come in any order, and there are $3 \times 2 \times 1 = 6$ orders, each with the same probability. So the probability is
+    $$6 \times {{p}} \times {{q}} \times {{r}} \approx {{t}}.$$
+
+    This isn't a binomial probability, because each potato has three possible results and not two.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        from itertools import product
+        F = lambda x: N((1 + erf((x - m)/(s*sqrt(2))))/2, 30)
+        size = [F(a), F(b) - F(a), 1 - F(b)]
+        return {"a": sum(size[i]*size[j]*size[l] for i, j, l in product(range(3), repeat=3) if {i, j, l} == {0, 1, 2})}
+
+# Rating: writes the probability with F and differentiates in σ, which the student hasn't been shown; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.not-too-steady
+  title: "When Being Less Accurate Wins the Prize"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.logarithms.natural-log] }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1720 }
+  stem: |
+    A ball is rolled at a line on the ground. It stops $X$ meters past the line, where $X \sim N(0, \sigma^2)$. (A negative value means that it stops before the line.) The player wins a prize if the ball stops between 1 m and 2 m past the line. A very steady player, with a tiny $\sigma$, almost never wins. A wild player, with a huge $\sigma$, almost never wins either.
+
+    Let $F$ be the cumulative distribution function of the standard normal distribution. You may use the fact that $F'(z) = ce^{-\frac{z^2}{2} }$, where $c$ is a constant.
+  parts:
+    - id: a
+      prompt: Find the exact value of $\sigma$ that gives the greatest probability of winning.
+      rating: 1720
+      answer: { type: numeric, key: '\sqrt{\frac{3}{2\ln 2}}', form: [exact] }
+    - id: b
+      prompt: Find this greatest probability.
+      rating: 1400
+      answer: { type: numeric, key: '0.161337284417384', rounding: probability }
+  solution: |
+    **(a)** The standard scores of 1 and 2 are $\dfrac{1}{\sigma}$ and $\dfrac{2}{\sigma}$. So the probability of winning is
+    $$W = P(1 < X < 2) = F\left(\frac{2}{\sigma}\right) - F\left(\frac{1}{\sigma}\right).$$
+
+    This is a function of $\sigma$. Differentiate it with the chain rule. The derivative of $\dfrac{2}{\sigma}$ is $-\dfrac{2}{\sigma^2}$, so
+    $$\frac{dW}{d\sigma} = -\frac{2}{\sigma^2}ce^{-\frac{4}{2\sigma^2} } + \frac{1}{\sigma^2}ce^{-\frac{1}{2\sigma^2} } = \frac{c}{\sigma^2}e^{-\frac{2}{\sigma^2} }\left(e^{\frac{3}{2\sigma^2} } - 2\right).$$
+
+    Everything outside the bracket is positive. The bracket is 0 when
+    $$e^{\frac{3}{2\sigma^2} } = 2, \qquad \frac{3}{2\sigma^2} = \ln 2, \qquad \sigma^2 = \frac{3}{2\ln 2}.$$
+
+    For a smaller $\sigma$ the bracket is positive, and for a larger $\sigma$ it is negative. So $W$ rises and then falls, and it is greatest when $\sigma = \sqrt{\dfrac{3}{2\ln 2} } \approx 1.47$.
+
+    **(b)** With this $\sigma$, the calculator gives $P(1 < X < 2) \approx 0.1613$.
+  verify: |
+    def answers():
+        s = symbols("s", positive=True)
+        W = (erf(2/(s*sqrt(2))) - erf(1/(s*sqrt(2))))/2
+        r = nsolve(diff(W, s), s, 1.4, prec=40)
+        assert all(N(W.subs(s, r), 30) > N(W.subs(s, v), 30) for v in (r - 0.1, r + 0.1, 0.3, 10))
+        return {"a": r, "b": N(W.subs(s, r), 30)}

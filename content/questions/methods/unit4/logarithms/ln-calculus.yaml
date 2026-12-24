@@ -1183,3 +1183,212 @@
 
     These are the same function, so this fraction is negative. Its bottom is positive, so its top is negative:
     $$p''(x)p(x) - \left(p'(x)\right)^2 < 0, \qquad \left(p'(x)\right)^2 > p(x)p''(x).$$
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: reads f′/f from the gradient of ln f; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.ln-calculus.gradient-of-a-log-graph
+  title: "Reading a Growth Rate From a Logarithmic Graph"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { m: '0.04', T: 10, P: 500, k: 20, r: 4 }
+    - { m: '0.03', T: 6, P: 800, k: 24, r: 3 }
+    - { m: '0.05', T: 4, P: 1200, k: 60, r: 5 }
+    - { m: '0.02', T: 15, P: 3500, k: 70, r: 2 }
+  stem: |
+    $P$ is the number of animals in a park after $t$ years. A scientist draws the graph of $y = \ln P$ against $t$. The tangent to this graph at $t = {{T}}$ has gradient ${{m}}$, and there are {{P}} animals at that time.
+  parts:
+    - id: a
+      prompt: At what rate is the number of animals increasing when $t = {{T}}$, in animals per year?
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: What is this rate as a percentage of the number of animals at that time?
+      rating: 1350
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** $P$ depends on $t$, so the derivative of $\ln P$ is
+    $$\frac{dy}{dt} = \frac{1}{P} \times \frac{dP}{dt}.$$
+
+    At $t = {{T}}$ this is ${{m}}$, and $P = {{P}}$. So $\dfrac{dP}{dt} = {{m}} \times {{P}} = {{k}}$ animals per year.
+
+    **(b)** $\dfrac{ {{k}} }{ {{P}} } = {{m}}$, which is {{r}}%. So the gradient of the graph of $\ln P$ gives the growth rate as a fraction of $P$, whatever $P$ is.
+  verify: |
+    def answers(m, T, P, **rest):
+        t, r = symbols("t r")
+        f = P + r*(t - T) + 7*(t - T)**2
+        R = solve(diff(log(f), t).subs(t, T) - Rational(m), r)[0]
+        return {"a": R, "b": 100*R/P}
+
+# Rating: treats unknown limits as logarithms without finding them; nearest anchor: tan A, tan B (1450).
+- id: meth.logarithms.ln-calculus.areas-that-add
+  title: "Adding Areas Under a Hyperbola"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { A: 2, B: 3, k: 5, u: 6, j: 4 }
+    - { A: 4, B: 7, k: 11, u: 14, j: 10 }
+    - { A: '1.5', B: 4, k: '5.5', u: 8, j: '6.5' }
+    - { A: 5, B: 6, k: 11, u: 12, j: 7 }
+  stem: |
+    The numbers $a$ and $b$ are greater than 1, with
+    $$\int_1^a \frac{1}{x}\,dx = {{A}} \qquad \text{and} \qquad \int_1^b \frac{1}{x}\,dx = {{B}}.$$
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_1^{ab} \frac{1}{x}\,dx$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\displaystyle\int_a^{b^2} \frac{1}{x}\,dx$.
+      rating: 1440
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    An antiderivative of $\dfrac{1}{x}$ is $\ln x$, and $\ln 1 = 0$. So the two integrals say that $\ln a = {{A}}$ and $\ln b = {{B}}$. There is no need to find $a$ and $b$.
+
+    **(a)** $\displaystyle\int_1^{ab} \frac{1}{x}\,dx = \ln(ab) = \ln a + \ln b = {{A}} + {{B}} = {{k}}$.
+
+    **(b)** $\displaystyle\int_a^{b^2} \frac{1}{x}\,dx = \ln(b^2) - \ln a = 2\ln b - \ln a = {{u}} - {{A}} = {{j}}$.
+  verify: |
+    def answers(A, B, **rest):
+        x = symbols("x", positive=True)
+        a, b = exp(Rational(str(A))), exp(Rational(str(B)))
+        area = lambda p, q: simplify(expand_log(integrate(1/x, (x, p, q)), force=True))
+        return {"a": area(1, a*b), "b": area(a, b**2)}
+
+# Rating: a new route to a known rule, then growth rates that add; nearest anchor: solve XA = X + B (1480).
+- id: meth.logarithms.ln-calculus.product-rule-from-logarithms
+  title: "The Product Rule From a Logarithm Law"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1490
+  responseSkills: { calculation: 1400, reasoning: 1480, proof: 1480 }
+  variants:
+    - { p: 5, q: 2, a: '0.05', b: '0.02', c: '0.03', k: 3 }
+    - { p: 8, q: 3, a: '0.08', b: '0.03', c: '0.05', k: 5 }
+    - { p: 7, q: 1, a: '0.07', b: '0.01', c: '0.06', k: 6 }
+  stem: |
+    $u$ and $v$ are positive functions of $t$ that can be differentiated. Suppose that you have forgotten the product rule. You still know the laws of logarithms and the derivative of $\ln f(t)$, and you may assume that $uv$ can be differentiated.
+  parts:
+    - id: a
+      prompt: Start from $\ln(uv) = \ln u + \ln v$, and prove that $\dfrac{d}{dt}(uv) = \dfrac{du}{dt}v + u\dfrac{dv}{dt}$.
+      marks: 3
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: left, description: "Differentiates ln(uv) as the derivative of uv, divided by uv", points: 1, dimension: reasoning }
+          - { id: right, description: "Differentiates ln u + ln v correctly", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Multiplies by uv and simplifies to the product rule", points: 1, dimension: proof }
+    - id: b
+      prompt: A shop's income is $I = uv$, where $u$ is the price of its only product and $v$ is the number it sells per week. At this moment $u$ is increasing at a rate of {{p}}% of its value per year, and $v$ is decreasing at a rate of {{q}}% of its value per year. At what rate is $I$ increasing, as a percentage of its value per year?
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Differentiate both sides of $\ln(uv) = \ln u + \ln v$ with respect to $t$. Each term has the form $\ln f(t)$, so its derivative is the derivative of the inside, over the inside:
+    $$\frac{1}{uv} \times \frac{d}{dt}(uv) = \frac{1}{u}\frac{du}{dt} + \frac{1}{v}\frac{dv}{dt}.$$
+
+    Multiply both sides by $uv$. In the first term on the right $u$ cancels, and in the second $v$ cancels:
+    $$\frac{d}{dt}(uv) = v\frac{du}{dt} + u\frac{dv}{dt}.$$
+
+    **(b)** The first equation in part (a) is about rates as fractions of the value. It says that they add:
+    $$\frac{1}{I}\frac{dI}{dt} = \frac{1}{u}\frac{du}{dt} + \frac{1}{v}\frac{dv}{dt} = {{a}} - {{b}} = {{c}}.$$
+
+    So the income is increasing at a rate of {{k}}% of its value per year.
+  verify: |
+    def answers(p, q, **rest):
+        t = symbols("t")
+        U, V = symbols("U V", positive=True)
+        I = U*(1 + Rational(p, 100)*t)*V*(1 - Rational(q, 100)*t)
+        return {"b": simplify(100*diff(I, t).subs(t, 0)/I.subs(t, 0))}
+
+# Rating: takes logarithms of a product with many factors, then adds an arithmetic series; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.ln-calculus.many-factors-at-zero
+  title: "The Gradient of a Very Long Product"
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.sequences.arithmetic-series] }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { n: 20, m: 21, k: 210 }
+    - { n: 30, m: 31, k: 465 }
+    - { n: 40, m: 41, k: 820 }
+    - { n: 50, m: 51, k: 1275 }
+  stem: |
+    For $x \ge 0$, let
+    $$f(x) = (1 + x)(1 + 2x)(1 + 3x) \cdots (1 + {{n}}x).$$
+    There are {{n}} brackets. Find $f'(0)$.
+  parts:
+    - id: a
+      prompt: $f'(0) =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Every bracket is positive, so take logarithms. The product becomes a sum:
+    $$\ln f(x) = \ln(1 + x) + \ln(1 + 2x) + \ln(1 + 3x) + \cdots + \ln(1 + {{n}}x).$$
+
+    Differentiate both sides:
+    $$\frac{f'(x)}{f(x)} = \frac{1}{1 + x} + \frac{2}{1 + 2x} + \frac{3}{1 + 3x} + \cdots + \frac{ {{n}} }{1 + {{n}}x}.$$
+
+    Put $x = 0$. Every bracket is 1, so $f(0) = 1$ and
+    $$f'(0) = 1 + 2 + 3 + \cdots + {{n}} = \frac{ {{n}} \times {{m}} }{2} = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x")
+        f = Poly(1, x)
+        for j in range(1, n + 1):
+            f = f*Poly(1 + j*x, x)
+        return {"a": f.diff(x).eval(0)}
+
+# Rating: the last part needs the bound to be used on √x in place of x; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.ln-calculus.how-slowly-ln-grows
+  title: "How Slowly Does ln x Grow?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    The graph of $y = \ln x$ keeps rising and has no greatest value. But it rises very slowly.
+  parts:
+    - id: a
+      prompt: By comparing the areas under $y = \dfrac{1}{t}$ and $y = \dfrac{1}{\sqrt{t} }$ from $t = 1$ to $t = x$, prove that $\ln x < 2\sqrt{x}$ for every $x > 1$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "Shows that 1/t is less than 1/√t for t > 1", points: 1, dimension: reasoning }
+          - { id: areas, description: "Writes both areas correctly, as ln x and 2√x − 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that ln x < 2√x", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that $\dfrac{\ln x}{x}$ approaches 0 as $x$ increases without limit.
+      marks: 1
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: squeeze, description: "Shows that for x > 1 the fraction is between 0 and 2/√x, which approaches 0", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Now use part (a) in another way to prove that even $\dfrac{\ln x}{\sqrt{x} }$ approaches 0.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: replace, description: "Finds a way to use the bound on a smaller power of x (e.g. puts √x in place of x)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses a logarithm law to get a stronger bound on ln x, such as ln x < 4x^(1/4)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the fraction is between 0 and something that approaches 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** If $t > 1$, then $\sqrt{t} < t$, so $\dfrac{1}{t} < \dfrac{1}{\sqrt{t} }$. The first graph is below the second for every $t > 1$, so it has the smaller area:
+    $$\int_1^x \frac{1}{t}\,dt < \int_1^x t^{-\frac{1}{2} }\,dt, \qquad \ln x < \Big[2\sqrt{t}\Big]_1^x = 2\sqrt{x} - 2 < 2\sqrt{x}.$$
+
+    **(b)** For $x > 1$, $\ln x$ is positive. Divide the inequality in (a) by $x$:
+    $$0 < \frac{\ln x}{x} < \frac{2\sqrt{x} }{x} = \frac{2}{\sqrt{x} }.$$
+    As $x$ increases without limit, $\dfrac{2}{\sqrt{x} }$ approaches 0. The fraction in the middle is trapped, so it approaches 0 too.
+
+    **(c)** Dividing the same inequality by $\sqrt{x}$ gives only $\dfrac{\ln x}{\sqrt{x} } < 2$. This isn't enough, so we need a better bound.
+
+    The inequality in (a) is true for every number greater than 1. If $x > 1$ then $\sqrt{x} > 1$, so put $\sqrt{x}$ in place of $x$:
+    $$\ln\sqrt{x} < 2\sqrt{\sqrt{x} } = 2x^{\frac{1}{4} }.$$
+
+    By the power law, $\ln\sqrt{x} = \dfrac{1}{2}\ln x$. So $\ln x < 4x^{\frac{1}{4} }$, and
+    $$0 < \frac{\ln x}{\sqrt{x} } < \frac{4x^{\frac{1}{4} } }{x^{\frac{1}{2} } } = \frac{4}{x^{\frac{1}{4} } }.$$
+    The right side approaches 0 as $x$ increases without limit, so $\dfrac{\ln x}{\sqrt{x} }$ does too.

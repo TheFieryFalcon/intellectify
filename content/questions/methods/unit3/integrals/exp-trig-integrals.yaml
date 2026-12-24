@@ -733,3 +733,171 @@
     At $x = 0$ this gives $a = -b$. Then both sides are $a\cos x - a\sin x$, so the equation is true for every $x$. So the functions are
     $$f(x) = a(\cos x - \sin x),$$
     where $a$ is any constant.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: uses the rule for f(ax − b) with a function that is never written down; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.exp-trig-integrals.integral-you-are-given
+  title: "Shifting an Integral You Already Know"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrals of f(ax − b)"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { G: 'x**2*exp(x)', g: 'x^2e^x', a: 3, b: 2, u: '3x - 2', h: '(3x - 2)^2e^{3x - 2}', k: '\frac{1}{3}(3x - 2)^2e^{3x - 2}' }
+    - { G: 'x*sin(x)', g: 'x\sin x', a: 2, b: 5, u: '2x - 5', h: '(2x - 5)\sin(2x - 5)', k: '\frac{1}{2}(2x - 5)\sin(2x - 5)' }
+    - { G: 'x**3*cos(x)', g: 'x^3\cos x', a: 4, b: 1, u: '4x - 1', h: '(4x - 1)^3\cos(4x - 1)', k: '\frac{1}{4}(4x - 1)^3\cos(4x - 1)' }
+  stem: |
+    A function $f$ has $\displaystyle\int f(x)\,dx = {{g}} + c$. Find $\displaystyle\int f({{u}})\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    There is no need to find $f$. Let $F(x) = {{g}}$, so that $F'(x) = f(x)$.
+
+    Differentiate $F({{u}})$ with the chain rule. The derivative is ${{a}}f({{u}})$, which is {{a}} times too big. So
+    $$\int f({{u}})\,dx = \frac{1}{ {{a}} }F({{u}}) + c.$$
+
+    To find $F({{u}})$, put ${{u}}$ in place of *every* $x$ in $F(x)$. This gives
+    $${{k}} + c.$$
+  verify: |
+    def answers(G, a, b, **rest):
+        x = symbols("x")
+        F = sympify(G, locals={"x": x})
+        K = F.subs(x, a*x - b)/a
+        assert simplify(diff(K, x) - diff(F, x).subs(x, a*x - b)) == 0
+        return {"a": K}
+
+# Rating: an identity and a difference of two squares make the fraction cancel; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.integrals.exp-trig-integrals.fraction-that-cancels
+  title: "A Trigonometric Fraction That Cancels"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { G: 'sin(x)**2/(1 + cos(x))', g: '\frac{\sin^2 x}{1 + \cos x}', i: '\sin^2 x = 1 - \cos^2 x', n: '(1 - \cos x)(1 + \cos x)', d: '1 + \cos x', r: '1 - \cos x', k: 'x - \sin x' }
+    - { G: 'cos(x)**2/(1 - sin(x))', g: '\frac{\cos^2 x}{1 - \sin x}', i: '\cos^2 x = 1 - \sin^2 x', n: '(1 - \sin x)(1 + \sin x)', d: '1 - \sin x', r: '1 + \sin x', k: 'x - \cos x' }
+    - { G: 'sin(x)**2/(1 - cos(x))', g: '\frac{\sin^2 x}{1 - \cos x}', i: '\sin^2 x = 1 - \cos^2 x', n: '(1 - \cos x)(1 + \cos x)', d: '1 - \cos x', r: '1 + \cos x', k: 'x + \sin x' }
+    - { G: 'cos(x)**2/(1 + sin(x))', g: '\frac{\cos^2 x}{1 + \sin x}', i: '\cos^2 x = 1 - \sin^2 x', n: '(1 - \sin x)(1 + \sin x)', d: '1 + \sin x', r: '1 - \sin x', k: 'x + \cos x' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$, for $0 < x < \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.2, 1.4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The integrand can't be integrated as it is, so rewrite it. From $\sin^2 x + \cos^2 x = 1$, we get ${{i}}$. This is a difference of two squares, so
+    $${{g}} = \frac{ {{n}} }{ {{d}} } = {{r}}.$$
+
+    Now integrate each term:
+    $$\int ({{r}})\,dx = {{k}} + c.$$
+  verify: |
+    def answers(G, **rest):
+        x = symbols("x")
+        g = sympify(G, locals={"x": x})
+        r = {"sin(x)**2/(1 + cos(x))": 1 - cos(x), "cos(x)**2/(1 - sin(x))": 1 + sin(x), "sin(x)**2/(1 - cos(x))": 1 + cos(x), "cos(x)**2/(1 + sin(x))": 1 - sin(x)}[G]
+        assert all(abs(N((g - r).subs(x, v), 25)) < 1e-18 for v in (Rational(1, 3), Rational(4, 5), Rational(13, 10)))
+        return {"a": integrate(r, x)}
+
+# Rating: sees a perfect square under the root; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.exp-trig-integrals.square-hidden-under-a-root
+  title: "A Square Hidden Under a Root"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { G: 'exp(2*x) + 2 + exp(-2*x)', g: 'e^{2x} + 2 + e^{-2x}', p: 'e^x', q: 'e^{-x}', m: '2 \times e^x \times e^{-x} = 2', k: 'e^x - e^{-x}' }
+    - { G: 'exp(4*x) + 2 + exp(-4*x)', g: 'e^{4x} + 2 + e^{-4x}', p: 'e^{2x}', q: 'e^{-2x}', m: '2 \times e^{2x} \times e^{-2x} = 2', k: '\frac{1}{2}e^{2x} - \frac{1}{2}e^{-2x}' }
+    - { G: 'exp(2*x) + 6 + 9*exp(-2*x)', g: 'e^{2x} + 6 + 9e^{-2x}', p: 'e^x', q: '3e^{-x}', m: '2 \times e^x \times 3e^{-x} = 6', k: 'e^x - 3e^{-x}' }
+    - { G: '4*exp(2*x) + 4 + exp(-2*x)', g: '4e^{2x} + 4 + e^{-2x}', p: '2e^x', q: 'e^{-x}', m: '2 \times 2e^x \times e^{-x} = 4', k: '2e^x - e^{-x}' }
+  stem: |
+    Find $\displaystyle\int \sqrt{ {{g}} }\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-1.5, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    We have no rule for the root of a sum. But the first and last terms are squares, of ${{p}}$ and ${{q}}$. Twice the product of these is ${{m}}$, because $e^{x} \times e^{-x} = e^0 = 1$ and the indices always add to 0. This is the middle term. So the expression under the root is a perfect square:
+    $${{g}} = \left({{p}} + {{q}}\right)^2.$$
+
+    The bracket is always positive, so the root is just ${{p}} + {{q}}$. Then
+    $$\int \left({{p}} + {{q}}\right)dx = {{k}} + c.$$
+
+    The minus sign comes from dividing by the negative coefficient of $x$ in the second index.
+  verify: |
+    def answers(G, **rest):
+        x = symbols("x", real=True)
+        g = sympify(G, locals={"x": x})
+        u = symbols("u", positive=True)
+        root = sqrt(factor(together(expand(g.subs(x, log(u))))))
+        root = simplify(root).subs(u, exp(x))
+        assert all(abs(N((root**2 - g).subs(x, v), 25)) < 1e-15 for v in (-1, Rational(1, 2), 1))
+        return {"a": integrate(expand(root), x)}
+
+# Rating: adds two angle identities to turn a product into a sum; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.integrals.exp-trig-integrals.product-of-two-waves
+  title: "Turning a Product of Waves Into a Sum"
+  skills: { primary: meth.integrals.exp-trig-integrals, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Integrating sin x and cos x"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { m: 3, n: 1, A: '3x', B: 'x', s: '4x', d: '2x', S: 4, D: 2, k: '-\frac{1}{8}\cos 4x - \frac{1}{4}\cos 2x' }
+    - { m: 5, n: 2, A: '5x', B: '2x', s: '7x', d: '3x', S: 7, D: 3, k: '-\frac{1}{14}\cos 7x - \frac{1}{6}\cos 3x' }
+    - { m: 4, n: 1, A: '4x', B: 'x', s: '5x', d: '3x', S: 5, D: 3, k: '-\frac{1}{10}\cos 5x - \frac{1}{6}\cos 3x' }
+  stem: |
+    Simplify $\sin(A + B) + \sin(A - B)$, and use the result to find $\displaystyle\int \sin {{A}}\cos {{B}}\,dx$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int \sin {{A}}\cos {{B}}\,dx =$
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-3, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Expand both with the angle sum and difference identities:
+    $$\sin(A + B) + \sin(A - B) = (\sin A\cos B + \cos A\sin B) + (\sin A\cos B - \cos A\sin B) = 2\sin A\cos B.$$
+
+    Put $A = {{A}}$ and $B = {{B}}$:
+    $$\sin {{A}}\cos {{B}} = \frac{1}{2}\left(\sin {{s}} + \sin {{d}}\right).$$
+
+    The product is now a sum, and each term can be integrated:
+    $$\int \sin {{A}}\cos {{B}}\,dx = \frac{1}{2}\left(-\frac{1}{ {{S}} }\cos {{s}} - \frac{1}{ {{D}} }\cos {{d}}\right) + c = {{k}} + c.$$
+  verify: |
+    def answers(m, n, **rest):
+        x = symbols("x")
+        K = integrate(sin(m*x)*cos(n*x), x)
+        assert simplify(diff(K, x) - sin(m*x)*cos(n*x)) == 0
+        return {"a": K}
+
+# Rating: rewrites the top so that a function and its derivative both appear beside eˣ; nearest anchor: Specialist questions from 1620 to 1690, judged below this skill's Tier 5s.
+- id: meth.integrals.exp-trig-integrals.fraction-beside-an-exponential
+  title: "Splitting a Fraction Beside an Exponential"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1670
+  responseSkills: { calculation: 1620, reasoning: 1660 }
+  variants:
+    - { G: 'x/(x + 1)**2', b: 1, g: '\frac{x}{(x + 1)^2}', t: 'x = (x + 1) - 1', s: '\frac{1}{x + 1} - \frac{1}{(x + 1)^2}', h: '\frac{1}{x + 1}', H: '-\frac{1}{(x + 1)^2}', k: '\frac{e^x}{x + 1}' }
+    - { G: '(x + 1)/(x + 2)**2', b: 2, g: '\frac{x + 1}{(x + 2)^2}', t: 'x + 1 = (x + 2) - 1', s: '\frac{1}{x + 2} - \frac{1}{(x + 2)^2}', h: '\frac{1}{x + 2}', H: '-\frac{1}{(x + 2)^2}', k: '\frac{e^x}{x + 2}' }
+    - { G: '(x + 3)/(x + 4)**2', b: 4, g: '\frac{x + 3}{(x + 4)^2}', t: 'x + 3 = (x + 4) - 1', s: '\frac{1}{x + 4} - \frac{1}{(x + 4)^2}', h: '\frac{1}{x + 4}', H: '-\frac{1}{(x + 4)^2}', k: '\frac{e^x}{x + 4}' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,e^x\,dx$, for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.2, 3] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    By the product rule, the derivative of $e^xh(x)$ is $e^x\left(h(x) + h'(x)\right)$. So look for a function $h$ such that the fraction is $h(x) + h'(x)$.
+
+    Write the top in terms of the bracket below it: ${{t}}$. Then
+    $${{g}} = {{s}}.$$
+
+    Let $h(x) = {{h}}$. Its derivative is $h'(x) = {{H}}$, which is exactly the second term. So the integrand is $e^x\left(h(x) + h'(x)\right)$, and
+    $$\int {{g}}\,e^x\,dx = {{k}} + c.$$
+
+    You can check this with the quotient rule.
+  verify: |
+    def answers(G, b, **rest):
+        x, p = symbols("x p")
+        g = sympify(G, locals={"x": x})
+        h = p/(x + b)
+        s = solve(simplify((h + diff(h, x) - g)*(x + b)**2).subs(x, 1), p)
+        K = exp(x)*h.subs(p, s[0])
+        assert simplify(diff(K, x) - g*exp(x)) == 0
+        return {"a": K}

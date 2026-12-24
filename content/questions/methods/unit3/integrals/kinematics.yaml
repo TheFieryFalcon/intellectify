@@ -903,3 +903,196 @@
         tw = log(Rational(u, w))/k
         K = solve(simplify(x.subs(t, tw)) - d, k)[0]
         return {"a": K, "b": limit(x.subs(k, K), t, oo)}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: finds a velocity, then where it is positive; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.integrals.kinematics.moving-forward-between
+  title: "Between Which Times Is It Moving Forward?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { a: 6, u: 5, p: 1, q: 5 }
+    - { a: 8, u: 12, p: 2, q: 6 }
+    - { a: 10, u: 16, p: 2, q: 8 }
+    - { a: 6, u: 8, p: 2, q: 4 }
+  stem: |
+    A particle moves in a straight line. Its initial velocity is $-{{u}}$ m/s, and its acceleration after $t$ seconds is $a = {{a}} - 2t$ m/s². For which values of $t$ is the particle moving in the positive direction?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '({{p}}, {{q}})' }
+  solution: |
+    Integrate the acceleration: $v = {{a}}t - t^2 + c$. When $t = 0$, $v = -{{u}}$, so $c = -{{u}}$.
+
+    The particle moves in the positive direction when $v > 0$:
+    $${{a}}t - t^2 - {{u}} > 0, \qquad t^2 - {{a}}t + {{u}} < 0, \qquad (t - {{p}})(t - {{q}}) < 0.$$
+
+    This is true between the zeros, so for ${{p}} < t < {{q}}$.
+  verify: |
+    def answers(a, u, **rest):
+        t, s = symbols("t s", real=True)
+        v = -u + integrate(a - 2*s, (s, 0, t))
+        S = solveset(v > 0, t, Interval(0, oo))
+        return {"a": "(%s, %s)" % (S.start, S.end)}
+
+# Rating: works out the time left for the second stone, then an unknown starting velocity; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.kinematics.two-stones-one-splash
+  title: "Two Stones and One Splash"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  variants:
+    - { h: '44.1', T: 3, d: 1, r: 2, s: '19.6', w: '24.5', k: '12.25' }
+    - { h: '78.4', T: 4, d: 2, r: 2, s: '19.6', w: '58.8', k: '29.4' }
+    - { h: '44.1', T: 3, d: 2, r: 1, s: '4.9', w: '39.2', k: '39.2' }
+    - { h: '122.5', T: 5, d: 3, r: 2, s: '19.6', w: '102.9', k: '51.45' }
+  stem: |
+    A stone is dropped from rest from a bridge, {{h}} m above a river. A second stone is thrown straight down from the bridge {{d}} s later. Both stones hit the water at the same moment. Each stone has a downward acceleration of $9.8$ m/s². Find the velocity with which the second stone was thrown.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm/s' }
+  solution: |
+    Take down as the positive direction, and measure $x$ from the bridge.
+
+    **The first stone.** $v = 9.8t$, because it starts from rest. So $x = 4.9t^2$. It hits the water when $4.9t^2 = {{h}}$, so $t^2 = {{h}} \div 4.9$ and $t = {{T}}$.
+
+    **The second stone.** It is in the air for only ${{T}} - {{d}} = {{r}}$ s. Let it be thrown at $u$ m/s, and let $t$ now be the time since it was thrown. Then $v = u + 9.8t$ and $x = ut + 4.9t^2$. It has to fall {{h}} m in {{r}} s:
+    $$u \times {{r}} + 4.9 \times {{r}}^2 = {{h}}, \qquad u \times {{r}} = {{h}} - {{s}} = {{w}}, \qquad u = {{k}}.$$
+
+    The second stone was thrown at ${{k}}$ m/s.
+  verify: |
+    def answers(h, d, **rest):
+        t, s, u = symbols("t s u", positive=True)
+        g, h = Rational(98, 10), Rational(str(h))
+        fall = lambda v0: integrate(v0 + integrate(g, (s, 0, t)), t)
+        T = solve(fall(0) - h, t)[0]
+        return {"a": solve(fall(u).subs(t, T - d) - h, u)[0]}
+
+# Rating: finds where the turn comes in the total, then a time after it; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.integrals.kinematics.total-distance-reached
+  title: "When Has It Traveled This Far Altogether?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { a: 10, s: 5, e: 25, D: 34, w: 9, r: 3, k: 8 }
+    - { a: 8, s: 4, e: 16, D: 20, w: 4, r: 2, k: 6 }
+    - { a: 12, s: 6, e: 36, D: 61, w: 25, r: 5, k: 11 }
+    - { a: 6, s: 3, e: 9, D: 25, w: 16, r: 4, k: 7 }
+  stem: |
+    A particle moves in a straight line with velocity $v = {{a}} - 2t$ m/s after $t$ seconds. After how many seconds has it traveled a total distance of {{D}} m?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The particle turns when $v = 0$, at $t = {{s}}$. Until then it travels
+    $$\int_0^{ {{s}} } ({{a}} - 2t)\,dt = \Big[{{a}}t - t^2\Big]_0^{ {{s}} } = {{e}} \text{ m}.$$
+
+    This is less than {{D}} m, so it has to travel another ${{D}} - {{e}} = {{w}}$ m after it turns. From then on the velocity is negative, so the distance after the turn is
+    $$-\int_{ {{s}} }^T ({{a}} - 2t)\,dt = \Big[t^2 - {{a}}t\Big]_{ {{s}} }^T = T^2 - {{a}}T + {{e}} = (T - {{s}})^2.$$
+
+    So $(T - {{s}})^2 = {{w}}$. Since $T > {{s}}$, $T - {{s}} = {{r}}$ and $T = {{k}}$. The total distance is {{D}} m after {{k}} seconds.
+  verify: |
+    def answers(a, D, **rest):
+        t, T = symbols("t T", positive=True)
+        v = a - 2*t
+        s = solve(v, t)[0]
+        d = integrate(v, (t, 0, s)) - integrate(v, (t, s, T))
+        ks = [k for k in solve(d - D, T) if k > s]
+        assert len(ks) == 1
+        return {"a": ks[0]}
+
+# Rating: the least speed for which a quadratic has a solution; nearest anchor: the smallest starting stock (1580).
+- id: meth.integrals.kinematics.running-for-the-bus
+  title: "Running for a Bus That Is Leaving"
+  skills: { primary: meth.integrals.kinematics, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Position from acceleration"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540, synthesis: 1580 }
+  variants:
+    - { d: 16, A: 2, H: 1, c: '', D: 64, k: 8, j: 4 }
+    - { d: 18, A: 1, H: '\frac{1}{2}', c: '\frac{1}{2}', D: 36, k: 6, j: 6 }
+    - { d: 25, A: 2, H: 1, c: '', D: 100, k: 10, j: 5 }
+    - { d: 8, A: 1, H: '\frac{1}{2}', c: '\frac{1}{2}', D: 16, k: 4, j: 4 }
+  words: { who: person }
+  stem: |
+    {{who}} is running toward a bus at a constant velocity of $u$ m/s. When {{who}} is still {{d}} m behind the door of the bus, the bus starts from rest and drives away in the same direction, with a constant acceleration of {{A}} m/s².
+  parts:
+    - id: a
+      prompt: Find the least value of $u$ for which {{who}} reaches the door.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: At this velocity, how many seconds after the bus starts does {{who}} reach the door?
+      rating: 1530
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    Measure $x$ from the place where {{who}} is when the bus starts, and let $t$ be the time in seconds after that.
+
+    - {{who}} is at $x = ut$.
+    - The velocity of the bus is ${{A}}t$, so the door is at $x = {{d}} + {{c}}t^2$.
+
+    **(a)** {{who}} reaches the door when $ut = {{d}} + {{c}}t^2$, which is
+    $${{c}}t^2 - ut + {{d}} = 0.$$
+
+    There is a solution only if the discriminant isn't negative:
+    $$u^2 - 4 \times {{H}} \times {{d}} \ge 0, \qquad u^2 \ge {{D}}.$$
+
+    Since $u > 0$, the least value is $u = {{k}}$. (The sum and the product of the solutions are both positive, so the solutions are positive times.)
+
+    **(b)** When $u = {{k}}$ the discriminant is 0, so there is one solution:
+    $$t = \frac{u}{2 \times {{H}} } = {{j}}.$$
+
+    At that moment the velocity of the bus is ${{A}} \times {{j}} = {{k}}$ m/s, the same as {{who}}'s. One moment later the bus is faster.
+  verify: |
+    def answers(d, A, **rest):
+        t, s, u = symbols("t s u", positive=True)
+        bus = d + integrate(integrate(A, (s, 0, t)), t)
+        need = bus/t
+        ts = solve(diff(need, t), t)
+        assert len(ts) == 1 and diff(need, t, 2).subs(t, ts[0]) > 0
+        return {"a": simplify(need.subs(t, ts[0])), "b": ts[0]}
+
+# Rating: traps the velocity graph under a triangle; nearest anchor: Specialist proofs near 1660.
+- id: meth.integrals.kinematics.hard-enough-at-some-moment
+  title: "No Way to Be Gentle on This Trip"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    A car starts from rest and is at rest again 20 seconds later, 100 m farther along a straight road. The driver can speed up and slow down in any way. The graph of the acceleration $a$ against time has no breaks. Suppose that the size of the acceleration is *always* less than 1 m/s², so $-1 < a < 1$ at every moment.
+  parts:
+    - id: a
+      prompt: Let $v(t)$ be the velocity after $t$ seconds, in m/s. Prove that $v(t) < t$ and $v(t) < 20 - t$ for $0 < t < 20$.
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: start, description: "Uses a < 1 from time 0 to time t, and v(0) = 0, to show that v(t) < t", points: 1, dimension: reasoning }
+          - { id: end, description: "Uses a > −1 from time t to time 20, and v(20) = 0, to show that v(t) < 20 − t", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Use part (a) to prove that the car can't have moved 100 m, so the size of its acceleration must be at least 1 m/s² at some moment.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: split, description: "Uses each bound where it is the smaller one (e.g. v < t for the first 10 seconds and v < 20 − t for the last 10), or draws the triangle that they make", points: 1, dimension: reasoning }
+          - { id: area, description: "Shows that the change in displacement is less than 50 + 50 = 100 m", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Points out the contradiction and concludes about the acceleration", points: 1, dimension: proof }
+  solution: |
+    **(a)** The integral of the acceleration is the change in velocity. The car starts from rest, and $a < 1$, so
+    $$v(t) = \int_0^t a\,ds < \int_0^t 1\,ds = t.$$
+    (The letter inside the integral is $s$, because $t$ is used for the top limit.)
+
+    The car ends at rest, so from time $t$ to time 20 its velocity changes by $0 - v(t)$. Since $a > -1$,
+    $$0 - v(t) = \int_t^{20} a\,ds > \int_t^{20} (-1)\,ds = -(20 - t).$$
+    So $v(t) < 20 - t$.
+
+    **(b)** On a velocity-time graph, $v = t$ and $v = 20 - t$ are two sides of a triangle with its base on the $t$-axis from 0 to 20. They meet at $t = 10$, at a height of 10. The graph of $v(t)$ is below both of them. So
+    $$\int_0^{20} v(t)\,dt < \int_0^{10} t\,dt + \int_{10}^{20} (20 - t)\,dt = 50 + 50 = 100.$$
+
+    So the car's displacement changes by less than 100 m. But the car did move 100 m. This is a contradiction, so the acceleration can't always be between $-1$ and $1$. At some moment, its size is at least 1 m/s².

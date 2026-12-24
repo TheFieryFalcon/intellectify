@@ -795,3 +795,216 @@
         one = p*Rational(2, 400)**2 - (p*Rational(2, 400))**2
         pair, simple = 200*one, p*(1 - p)/400
         return {"a": 2*Y/400, "b": sqrt(pair/simple), "c": solve(p*(1 - p)/m - simple, m)[0]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: reads a rule both ways, for n and for p; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.sample-proportions.when-the-rule-allows-it
+  title: "When Does the Rule Allow a Normal Curve?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { p: '0.03', w: 'np', e: '333.3', k: 334, n: 50, a: '0.2', b: '0.8' }
+    - { p: '0.04', w: 'np', e: '250', k: 250, n: 40, a: '0.25', b: '0.75' }
+    - { p: '0.985', w: 'n(1 - p)', e: '666.7', k: 667, n: 100, a: '0.1', b: '0.9' }
+    - { p: '0.07', w: 'np', e: '142.9', k: 143, n: 200, a: '0.05', b: '0.95' }
+  stem: |
+    A rule says that $\hat{p}$ is close enough to a normal distribution when $np$ and $n(1 - p)$ are both at least 10.
+  parts:
+    - id: a
+      prompt: The population proportion is ${{p}}$. Find the smallest sample size that the rule allows.
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The sample size is {{n}}. For which values of $p$ does the rule allow a normal distribution?
+      rating: 1420
+      answer: { type: interval, variable: p, key: '[{{a}}, {{b}}]' }
+  solution: |
+    **(a)** The smaller of $np$ and $n(1 - p)$ here is ${{w}}$, so this one decides. It is at least 10 when $n \ge {{e}}$ (to 1 decimal place). The smallest whole number is {{k}}.
+
+    **(b)** Both conditions must be true:
+    $${{n}}p \ge 10, \text{ so } p \ge {{a}}, \qquad \text{and} \qquad {{n}}(1 - p) \ge 10, \text{ so } p \le {{b}}.$$
+
+    So the rule allows ${{a}} \le p \le {{b}}$. If $p$ is closer to 0 or 1 than this, a sample of {{n}} is too small.
+  verify: |
+    def answers(p, n, **rest):
+        P = Rational(p)
+        k = next(m for m in range(1, 5000) if m*P >= 10 and m*(1 - P) >= 10)
+        ok = [Rational(i, 100) for i in range(101) if n*Rational(i, 100) >= 10 and n*(1 - Rational(i, 100)) >= 10]
+        return {"a": k, "b": "[%s, %s]" % (float(min(ok)), float(max(ok)))}
+
+# Rating: three binomial probabilities and a careful statement of what a larger sample improves; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.proportions.sample-proportions.exactly-right-or-close
+  title: "Exactly Right, or Just Close?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  words: { who: person }
+  stem: |
+    Exactly half of the people in a very large city have a pet. {{who}} says, "The larger the random sample, the more likely it is that exactly half of the sample have a pet."
+  parts:
+    - id: a
+      prompt: Find the probability that $\hat{p} = 0.5$ for a random sample of 4 people.
+      rating: 1310
+      answer: { type: numeric, key: '0.375', rounding: probability }
+    - id: b
+      prompt: Find the probability that $\hat{p} = 0.5$ for a random sample of 16 people.
+      rating: 1310
+      answer: { type: numeric, key: '0.196380615234375', rounding: probability }
+    - id: c
+      prompt: Find the probability that $\hat{p}$ is within $0.15$ of $0.5$ for a random sample of 16 people.
+      rating: 1440
+      answer: { type: numeric, key: '0.789886474609375', rounding: probability }
+    - id: d
+      prompt: Use the binomial distribution to compare the two sample sizes, and explain in what way a larger sample is better.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: wrong, description: "Says that the claim is wrong, because the probability of exactly half is smaller for the larger sample", points: 1, dimension: reasoning }
+          - { id: close, description: "Says that a larger sample is more likely to have a proportion close to p, and supports it (e.g. within 0.15 of 0.5, the probabilities are 0.375 and about 0.79)", points: 1, dimension: reasoning }
+  solution: |
+    Let $X$ be the number of people in the sample with a pet, so $X \sim \text{Bin}(n, 0.5)$ and $\hat{p} = \dfrac{X}{n}$.
+
+    **(a)** Half of 4 is 2: $P(X = 2) = \binom{4}{2} \times 0.5^4 = \dfrac{6}{16} = 0.375$.
+
+    **(b)** Half of 16 is 8: $P(X = 8) = \binom{16}{8} \times 0.5^{16} \approx 0.1964$.
+
+    **(c)** $\hat{p}$ must be from $0.35$ to $0.65$. So $X$ is from $16 \times 0.35 = 5.6$ to $16 \times 0.65 = 10.4$, which means $6 \le X \le 10$. The binomial distribution gives $P(6 \le X \le 10) \approx 0.7899$.
+
+    **(d)** The claim is wrong. The larger sample is *less* likely to be exactly half and half, because its proportion can take many more values, and they share the probability.
+
+    But the larger sample is more likely to be *close*. For 4 people, the only possible proportion within $0.15$ of $0.5$ is $0.5$ itself, so the probability of being that close is $0.375$. For 16 people it is about $0.79$.
+  verify: |
+    def answers():
+        P = lambda n, d: sum(binomial(n, x)*Rational(1, 2)**n for x in range(n + 1) if abs(Rational(x, n) - Rational(1, 2)) <= d)
+        assert P(4, Rational(15, 100)) == P(4, 0)
+        return {"a": P(4, 0), "b": P(16, 0), "c": P(16, Rational(15, 100))}
+
+# Rating: joins results that are fixed with results still to come; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.sample-proportions.halfway-through-the-survey
+  title: "Halfway Through a Survey"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { P: 50, p: '0.5', N: 50, a: 20, x: 12, f: '0.6', m: 30, e: 15, E: 27, k: '0.54', y: 30, z: 18, j: '0.180797304026783', r: '0.1808' }
+    - { P: 40, p: '0.4', N: 50, a: 25, x: 12, f: '0.48', m: 25, e: 10, E: 22, k: '0.44', y: 24, z: 12, j: '0.267717826638798', r: '0.2677' }
+    - { P: 30, p: '0.3', N: 80, a: 40, x: 16, f: '0.4', m: 40, e: 12, E: 28, k: '0.35', y: 32, z: 16, j: '0.115146650581388', r: '0.1151' }
+  stem: |
+    {{P}}% of the people in a very large city support a plan. A survey will ask a random sample of {{N}} people, one after another. After the first {{a}} people, {{x}} have said that they support it, so the proportion so far is ${{f}}$. Let $\hat{p}$ be the proportion at the end, when all {{N}} people have been asked.
+  parts:
+    - id: a
+      prompt: Find the expected value of $\hat{p}$ from this point on.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the probability that $\hat{p}$ is at least as large as the proportion so far.
+      rating: 1560
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    The first {{a}} answers are already known. The other {{m}} are still random. They are independent of the first {{a}}, so nothing makes them "balance out" the early results. Let $X$ be the number of supporters among these {{m}} people. $X \sim \text{Bin}({{m}}, {{p}})$, and
+    $$\hat{p} = \frac{ {{x}} + X}{ {{N}} }.$$
+
+    **(a)** $E(X) = {{m}} \times {{p}} = {{e}}$. So the expected value of $\hat{p}$ is $\dfrac{ {{x}} + {{e}} }{ {{N}} } = \dfrac{ {{E}} }{ {{N}} } = {{k}}$. This is between the proportion so far and the population proportion.
+
+    **(b)** $\hat{p} \ge {{f}}$ means that ${{x}} + X \ge {{f}} \times {{N}} = {{y}}$, so $X \ge {{z}}$. The binomial distribution gives $P(X \ge {{z}}) \approx {{r}}$.
+  verify: |
+    def answers(P, N, a, x, **rest):
+        p, m = Rational(P, 100), N - a
+        w = [binomial(m, i)*p**i*(1 - p)**(m - i) for i in range(m + 1)]
+        end = [Rational(x + i, N) for i in range(m + 1)]
+        return {"a": sum(u*v for u, v in zip(w, end)), "b": sum(u for u, v in zip(w, end) if v >= Rational(x, a))}
+
+# Rating: works with standard scores when neither p nor n is known; nearest anchor: z⁴ = −4 (1580).
+- id: meth.proportions.sample-proportions.better-odds-with-more-people
+  title: "A Larger Sample With p and n Unknown"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { q: '0.5', b: '0.75', f: 4, r: 2, z: '0.6745', w: '1.3490', k: '0.822656449347648', K: '0.8227', j: '8.44394650653078', J: '8.44' }
+    - { q: '0.6', b: '0.8', f: 4, r: 2, z: '0.8416', w: '1.6832', k: '0.907671837130931', K: '0.9077', j: '5.42328982610301', J: '5.42' }
+    - { q: '0.4', b: '0.7', f: 9, r: 3, z: '0.5244', w: '1.5732', k: '0.884327840710928', K: '0.8843', j: '13.9691495488684', J: '13.97' }
+  stem: |
+    For large random samples of a certain size from a large population, the probability that $\hat{p}$ is within $0.03$ of $p$ is ${{q}}$. You aren't told $p$ or the sample size. Use normal approximations.
+  parts:
+    - id: a
+      prompt: Find the probability that $\hat{p}$ is within $0.03$ of $p$ for samples that are {{f}} times as large.
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: How many times as large as the first samples must a sample be, to make this probability $0.95$?
+      rating: 1590
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    Let $\sigma$ be the standard deviation of $\hat{p}$ for the first samples. The middle ${{q}}$ of the distribution is within $0.03$ of $p$. So the area to the left of $p + 0.03$ is ${{b}}$, and its standard score is about ${{z}}$. This means that $\dfrac{0.03}{\sigma} \approx {{z}}$. We don't need $p$ or $n$.
+
+    **(a)** $\sigma$ has $\sqrt{n}$ on the bottom. So with {{f}} times as many people, the standard deviation is divided by $\sqrt{ {{f}} } = {{r}}$. The distance $0.03$ is now ${{r}} \times {{z}} \approx {{w}}$ standard deviations, and
+    $$P(-{{w}} < Z < {{w}}) \approx {{K}}.$$
+
+    **(b)** For a probability of $0.95$, the distance $0.03$ must be about $1.96$ standard deviations. So the standard deviation must be divided by $\dfrac{1.96}{ {{z}} }$. For this, the number of people must be multiplied by
+    $$\left(\frac{1.96}{ {{z}} }\right)^2 \approx {{J}}.$$
+  verify: |
+    def answers(q, f, **rest):
+        inv = lambda A: N(sqrt(2)*erfinv(Rational(A)), 40)
+        z = inv(q)
+        s = Rational(3, 100)/z
+        k = symbols("k", positive=True)
+        return {"a": N(erf(Rational(3, 100)/(s/sqrt(f))/sqrt(2)), 30), "b": solve(Rational(3, 100)/s*sqrt(k) - inv("0.95"), k)[0]}
+
+# Rating: variances of two estimates in letters, compared through a perfect square; nearest anchor: Specialist questions near 1650.
+- id: meth.proportions.sample-proportions.averaging-two-percentages
+  title: "Should You Average Two Percentages?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1700
+  responseSkills: { calculation: 1530, reasoning: 1690, proof: 1690 }
+  stem: |
+    Two teams take independent random samples of $m$ and $n$ people from the same large population, with proportion $p$, where $0 < p < 1$. Their sample proportions are $\hat{p}_1$ and $\hat{p}_2$. There are two ways to combine them.
+
+    - **Average the percentages:** $A = \dfrac{\hat{p}_1 + \hat{p}_2}{2}$.
+    - **Put all the people together:** $B$ is the proportion in one sample of $m + n$ people.
+
+    Both have mean $p$. You may use the fact that the variance of the sum of two independent random variables is the sum of their variances.
+  parts:
+    - id: a
+      prompt: When $m = 100$ and $n = 400$, the standard deviation of $A$ is $k$ times the standard deviation of $B$. Find $k$.
+      rating: 1580
+      answer: { type: numeric, key: '1.25' }
+    - id: b
+      prompt: Prove that whenever $m \ne n$, $A$ has a larger standard deviation than $B$, whatever $p$ is.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: variances, description: "Writes both variances in terms of p, m and n", points: 1, dimension: reasoning }
+          - { id: reduce, description: "Reduces the comparison to an inequality in m and n only, such as (m + n)² > 4mn", points: 1, dimension: reasoning }
+          - { id: prove, description: "Proves this inequality (e.g. because (m − n)² > 0), and concludes about the standard deviations", points: 1, dimension: proof }
+  solution: |
+    The variances of $\hat{p}_1$ and $\hat{p}_2$ are $\dfrac{p(1 - p)}{m}$ and $\dfrac{p(1 - p)}{n}$. Halving a random variable divides its variance by 4. So
+    $$\text{Var}(A) = \frac{p(1 - p)}{4}\left(\frac{1}{m} + \frac{1}{n}\right) = p(1 - p) \times \frac{m + n}{4mn}, \qquad \text{Var}(B) = \frac{p(1 - p)}{m + n}.$$
+
+    Divide the first by the second. Everything with $p$ cancels:
+    $$\frac{\text{Var}(A)}{\text{Var}(B)} = \frac{(m + n)^2}{4mn}.$$
+
+    **(a)** With $m = 100$ and $n = 400$, this is $\dfrac{500^2}{4 \times 100 \times 400} = \dfrac{25}{16}$. The standard deviations are the square roots of the variances, so $k = \sqrt{\dfrac{25}{16} } = 1.25$.
+
+    **(b)** We need to show that $(m + n)^2 > 4mn$. The difference is
+    $$(m + n)^2 - 4mn = m^2 - 2mn + n^2 = (m - n)^2,$$
+    which is greater than 0 when $m \ne n$. So the fraction is greater than 1. Therefore $\text{Var}(A) > \text{Var}(B)$, and $A$ has the larger standard deviation, whatever $p$ is.
+
+    Averaging the percentages gives the small sample as much weight as the large one. Putting all the people together gives every *person* the same weight, which is better.
+  verify: |
+    def answers():
+        p, m, n = symbols("p m n", positive=True)
+        v = p*(1 - p)
+        r = simplify((v/m + v/n)/4/(v/(m + n)))
+        return {"a": sqrt(r.subs({m: 100, n: 400}))}

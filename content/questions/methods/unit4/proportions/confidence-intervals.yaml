@@ -1377,3 +1377,210 @@
     def answers(**rest):
         c = symbols("c", positive=True)
         return {"a": Rational(95, 100)**10, "b": 100*Rational(95, 100)**Rational(1, 10)}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: says what a confidence interval is for when nobody was left out; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.confidence-intervals.everybody-was-asked
+  title: "A Confidence Interval When Everybody Was Asked"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1420
+  responseSkills: { reasoning: 1410, clarity: 1370 }
+  words: { who: person }
+  stem: |
+    A school has 900 students. *Every* student is asked, "Would you like a longer lunch break?" and 540 say yes. {{who}} uses the usual formula with $n = 900$, and writes:
+
+    "We are 95% confident that between 56.8% and 63.2% of the students at this school would like a longer lunch break."
+  parts:
+    - id: a
+      prompt: The arithmetic is right. Explain why the sentence makes no sense here, say what should be written in its place, and describe a situation in which a confidence interval would be needed.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: known, description: "Says that the whole population was asked, so the population proportion is known exactly and there is nothing to estimate", points: 1, dimension: reasoning }
+          - { id: correct, description: "Gives the correct statement: 60% of the students at the school would like a longer lunch break", points: 1, dimension: clarity }
+          - { id: when, description: "Describes a random sample used to estimate the proportion in a larger population (e.g. asking 100 of the 900 students)", points: 1, dimension: reasoning }
+  solution: |
+    A confidence interval is an estimate of an unknown population proportion, made from a sample. It allows for the luck of which people were chosen.
+
+    Here nobody was chosen, because every student was asked. The 900 students are the whole population. So the population proportion is known: $p = \dfrac{540}{900} = 0.6$. There is no luck and nothing to estimate.
+
+    {{who}} should write, "60% of the students at this school would like a longer lunch break."
+
+    An interval would be needed if only some of the students had been asked. For example, the school could ask a random sample of 100 of them. Then $\hat{p}$ would depend on who was in the sample, and an interval would show how far from $p$ it is likely to be.
+
+# Rating: two intervals, and a larger percentage that is weaker evidence; nearest anchor: tan A, tan B (1450).
+- id: meth.proportions.confidence-intervals.smaller-lead-stronger-evidence
+  title: "A Smaller Percentage That Says More"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: 50, x: 30, P: '60', p: '0.6', q: '0.4', n: 2000, y: 1080, R: '54', r: '0.54', s: '0.46', k: '0.464209711910859', K: '0.4642', j: '0.518157170844183', J: '0.5182' }
+    - { m: 100, x: 58, P: '58', p: '0.58', q: '0.42', n: 2500, y: 1325, R: '53', r: '0.53', s: '0.47', k: '0.483264310168321', K: '0.4833', j: '0.510435671315019', J: '0.5104' }
+    - { m: 80, x: 46, P: '57.5', p: '0.575', q: '0.425', n: 2000, y: 1080, R: '54', r: '0.54', s: '0.46', k: '0.466674304796419', K: '0.4667', j: '0.518157170844183', J: '0.5182' }
+  stem: |
+    Two large cities each want to know if more than half of their adults support a new train line. In city $A$, {{x}} of a random sample of {{m}} adults support it. In city $B$, {{y}} of a random sample of {{n}} adults support it.
+  parts:
+    - id: a
+      prompt: Find the lower end of an approximate 95% confidence interval for the proportion of adults in city $A$ who support it.
+      rating: 1340
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the lower end of the same kind of interval for city $B$.
+      rating: 1340
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: Which city has better evidence that more than half of its adults support the train line? Explain how this fits with the two sample percentages.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: city, description: "Chooses city B because its whole interval is above 0.5, while the interval for city A contains 0.5 and values below it", points: 1, dimension: reasoning }
+          - { id: size, description: "Explains that city A has the higher percentage, but its sample is so small that this could easily be due to chance", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{ {{x}} }{ {{m}} } = {{p}}$. The lower end is
+    $${{p}} - 1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{m}} }} \approx {{K}}.$$
+
+    **(b)** $\hat{p} = \dfrac{ {{y}} }{ {{n}} } = {{r}}$. The lower end is
+    $${{r}} - 1.96\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }} \approx {{J}}.$$
+
+    **(c)** City $B$. Its interval starts at ${{J}}$, so all of it is above $0.5$. The interval for city $A$ starts at ${{K}}$, so it includes values below $0.5$. The sample from city $A$ is consistent with only half of its adults, or a little less, supporting the train line.
+
+    City $A$ has the higher percentage in its sample, {{P}}% against {{R}}%. But it asked only {{m}} people, so its $\hat{p}$ could easily be this far from $p$ by chance. With {{n}} people, a much smaller lead is convincing.
+  verify: |
+    def answers(m, x, n, y, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        def low(a, b):
+            p = Rational(a, b)
+            return N(p - z*sqrt(p*(1 - p)/b), 30)
+        assert low(x, m) < 0.5 < low(y, n)
+        return {"a": low(x, m), "b": low(y, n)}
+
+# Rating: an inequality for the sample size, then a condition on whole numbers of people; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.confidence-intervals.smallest-sample-for-a-percentage
+  title: "The Smallest Survey Behind a Headline"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { P: 60, p: '0.6', q: '0.4', c: '0.5', d: '0.1', e: '92.2', F: '\frac{3}{5}', m: 5, k: 95 }
+    - { P: 70, p: '0.7', q: '0.3', c: '0.6', d: '0.1', e: '80.7', F: '\frac{7}{10}', m: 10, k: 90 }
+    - { P: 55, p: '0.55', q: '0.45', c: '0.5', d: '0.05', e: '380.3', F: '\frac{11}{20}', m: 20, k: 400 }
+    - { P: 80, p: '0.8', q: '0.2', c: '0.75', d: '0.05', e: '245.9', F: '\frac{4}{5}', m: 5, k: 250 }
+  stem: |
+    In a random sample of voters, *exactly* {{P}}% support a plan. The whole of the approximate 95% confidence interval for the proportion of all voters who support it is above ${{c}}$. Find the smallest possible number of voters in the sample.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let there be $n$ voters in the sample. The lower end of the interval must be above ${{c}}$:
+    $${{p}} - 1.96\sqrt{\frac{ {{p}} \times {{q}} }{n}} > {{c}}, \qquad 1.96\sqrt{\frac{ {{p}} \times {{q}} }{n}} < {{d}}.$$
+
+    Square both sides and solve for $n$:
+    $$n > \frac{1.96^2 \times {{p}} \times {{q}} }{ {{d}}^2} \approx {{e}}.$$
+
+    But not every sample size is possible. Exactly {{P}}% of the voters is ${{F}}$ of them, and this must be a whole number of people. So $n$ must be a multiple of {{m}}. The smallest multiple of {{m}} that is greater than ${{e}}$ is {{k}}.
+  verify: |
+    def answers(P, c, **rest):
+        z, p, c = N(sqrt(2)*erfinv(Rational(95, 100)), 30), Rational(P, 100), Rational(c)
+        return {"a": next(n for n in range(1, 2000) if (n*P) % 100 == 0 and p - z*sqrt(N(p*(1 - p)/n, 30)) > c)}
+
+# Rating: a tree for the test result, then an interval carried back through a linear equation; nearest anchor: ∫ tan⁴x dx (1560) and z⁴ = −4 (1580).
+- id: meth.proportions.confidence-intervals.test-that-makes-mistakes
+  title: "An Interval From a Test That Makes Mistakes"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.probability.conditional] }
+  subsection: "Interval estimates"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580, synthesis: 1590 }
+  variants:
+    - { s: 90, S: '0.9', f: 5, F: '0.05', g: '0.85', n: 2000, x: 304, h: '0.152', H: '0.848', lo: '0.13627', hi: '0.16773', k: '0.101488829218444', K: '0.1015', j: '0.138511170781556', J: '0.1385' }
+    - { s: 80, S: '0.8', f: 10, F: '0.1', g: '0.7', n: 1000, x: 310, h: '0.31', H: '0.69', lo: '0.28133', hi: '0.33867', k: '0.259049855056286', K: '0.2590', j: '0.340950144943714', J: '0.3410' }
+    - { s: 95, S: '0.95', f: 2, F: '0.02', g: '0.93', n: 1500, x: 309, h: '0.206', H: '0.794', lo: '0.18553', hi: '0.22647', k: '0.177992871752083', K: '0.1780', j: '0.222007128247917', J: '0.2220' }
+  stem: |
+    A test for a disease in sheep makes mistakes. It is positive for {{s}}% of the sheep that have the disease, but also for {{f}}% of the sheep that don't. In a very large flock, a proportion $p$ of the sheep have the disease. A random sample of {{n}} sheep from the flock is tested, and {{x}} of the tests are positive.
+  parts:
+    - id: a
+      prompt: Find the probability that the test is positive for a sheep chosen at random from the flock, in terms of $p$.
+      rating: 1430
+      answer: { type: expression, key: '{{F}} + {{g}}p', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find the lower end of an approximate 95% confidence interval for $p$, the proportion of the flock with the disease.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: Find the upper end.
+      rating: 1590
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** A positive test comes from a sheep with the disease, or from one without it:
+    $${{S}}p + {{F}}(1 - p) = {{F}} + {{g}}p.$$
+
+    **(b), (c)** The sample tells us directly about the proportion of *positive tests*, not about $p$. Call this proportion $y$. Its estimate is $\hat{y} = \dfrac{ {{x}} }{ {{n}} } = {{h}}$. The approximate 95% confidence interval for $y$ is
+    $${{h}} \pm 1.96\sqrt{\frac{ {{h}} \times {{H}} }{ {{n}} }}, \qquad \text{so} \qquad {{lo}} \le y \le {{hi}}.$$
+
+    By part (a), $y = {{F}} + {{g}}p$, so $p = \dfrac{y - {{F}} }{ {{g}} }$. When $y$ increases, $p$ increases. So the ends of the interval for $y$ give the ends of the interval for $p$:
+    $$\frac{ {{lo}} - {{F}} }{ {{g}} } \approx {{K}}, \qquad \frac{ {{hi}} - {{F}} }{ {{g}} } \approx {{J}}.$$
+
+    The interval for $p$ is ${{K}} \le p \le {{J}}$. It contains the true $p$ exactly when the interval for $y$ contains the true $y$, so it has the same confidence level.
+  verify: |
+    def answers(s, f, n, x, **rest):
+        p = symbols("p")
+        y = Rational(s, 100)*p + Rational(f, 100)*(1 - p)
+        z, h = N(sqrt(2)*erfinv(Rational(95, 100)), 30), Rational(x, n)
+        e = z*sqrt(N(h*(1 - h)/n, 30))
+        return {"a": expand(y), "b": solve(y - (h - e), p)[0], "c": solve(y - (h + e), p)[0]}
+
+# Rating: compares two strips of equal width under the normal curve to show that 95% is never reached; nearest anchor: Specialist proofs near 1650.
+- id: meth.proportions.confidence-intervals.where-the-next-sample-lands
+  title: "Will the Next Sample Land in the Interval?"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Interpreting a confidence interval"
+  rating: 1730
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1720, proof: 1720, synthesis: 1730 }
+  words: { who: person }
+  stem: |
+    {{who}} takes a large random sample from a population with proportion $p$, finds a 95% confidence interval, and says, "If someone else takes a sample of the same size, there is a 95% chance that their sample proportion will be inside *my* interval."
+
+    To test this, assume that every sample proportion $\hat{p}$ is normally distributed with mean $p$ and standard deviation $\sigma$, and that every 95% interval goes from $\hat{p} - 1.96\sigma$ to $\hat{p} + 1.96\sigma$.
+  parts:
+    - id: a
+      prompt: '{{who}}''s sample proportion happens to be $p + \sigma$. Find the probability that the next sample proportion is inside {{who}}''s interval.'
+      rating: 1580
+      answer: { type: numeric, key: '0.829934197321424', rounding: probability }
+    - id: b
+      prompt: Now let {{who}}'s sample proportion be $p + u\sigma$, for any number $u > 0$. Prove that the probability is always less than what it would be if {{who}}'s sample proportion were exactly $p$, which is about $0.95$. (Compare areas under the normal curve.)
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: interval, description: "Describes the interval in standard scores, from u − 1.96 to u + 1.96, and compares it with −1.96 to 1.96", points: 1, dimension: reasoning }
+          - { id: strips, description: "Shows that moving the interval loses one strip and gains another of the same width (or differentiates the probability with respect to u)", points: 1, dimension: reasoning }
+          - { id: smaller, description: "Proves that the strip gained has the smaller area, because it is farther from the mean (or that the derivative is negative), and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The interval goes from $p + \sigma - 1.96\sigma = p - 0.96\sigma$ to $p + \sigma + 1.96\sigma = p + 2.96\sigma$. The standard scores of its ends are $-0.96$ and $2.96$. So the probability is
+    $$P(-0.96 < Z < 2.96) \approx 0.8299.$$
+
+    This is a lot less than 95%.
+
+    **(b)** In standard scores, {{who}}'s interval goes from $u - 1.96$ to $u + 1.96$. If the sample proportion were exactly $p$, the interval would go from $-1.96$ to $1.96$, and the probability would be about $0.95$.
+
+    Start with the interval from $-1.96$ to $1.96$, and slide it a distance $u$ to the right. It loses a strip of width $u$ at the left end, and gains a strip of width $u$ at the right end. Compare the heights of the curve over the two strips. Let $0 < s < u$.
+
+    - In the strip gained, look at the point $1.96 + s$. Its distance from the mean, 0, is $1.96 + s$.
+    - In the strip lost, look at the point $-1.96 + s$. Its distance from 0 is less than $1.96 + s$. (If $s < 1.96$ the distance is $1.96 - s$, and if not it is $s - 1.96$.)
+
+    The normal curve gets lower as you move away from the mean. So at each matching pair of points, the curve is lower over the strip gained than over the strip lost. The strips have the same width, so the strip gained has the smaller area. (If $u$ is so large that the strips overlap, the overlap is in both and cancels.) The probability is less than it was before the slide, for every $u > 0$.
+
+    The case $u < 0$ is the same by symmetry. So {{who}} is wrong: the chance is about 95% only if $\hat{p}$ is exactly $p$, and otherwise it is less. The 95% is about how often intervals contain $p$, not about where other sample proportions fall.
+  verify: |
+    def answers():
+        F = lambda z: (1 + erf(z/sqrt(2)))/2
+        z = Rational(196, 100)
+        return {"a": N(F(1 + z) - F(1 - z), 30)}

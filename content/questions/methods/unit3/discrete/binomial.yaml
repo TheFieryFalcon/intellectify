@@ -1457,3 +1457,214 @@
     def answers(**rest):
         c = [binomial(5, k) for k in range(6)]
         return {"c": Rational(sum(c[i]*c[j] for i in range(6) for j in range(6) if i > j), 4**5)}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: a product of two complements, then one event inside another; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.binomial.a-whale-in-each-half
+  title: "A Whale in Each Half of the Trip"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { N: 6, h: 3, p: '0.3', q: '0.7', u: '0.657', k: '0.431649', r: '0.4316', j: '0.579825', t: '0.5798' }
+    - { N: 8, h: 4, p: '0.2', q: '0.8', u: '0.5904', k: '0.34857216', r: '0.3486', j: '0.49668352', t: '0.4967' }
+    - { N: 4, h: 2, p: '0.4', q: '0.6', u: '0.64', k: '0.4096', r: '0.4096', j: '0.5248', t: '0.5248' }
+    - { N: 10, h: 5, p: '0.2', q: '0.8', u: '0.67232', k: '0.4520141824', r: '0.4520', j: '0.6241903616', t: '0.6242' }
+  stem: |
+    A boat trip lasts {{N}} days. On each day, the passengers see a whale with probability ${{p}}$, independently of the other days.
+  parts:
+    - id: a
+      prompt: Find the probability that they see a whale on at least one of the first {{h}} days, and also on at least one of the last {{h}} days.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that they see a whale on at least two of the {{N}} days.
+      rating: 1340
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: Suppose that the daily probability is $p$, where $0 < p < 1$. Without calculating, explain why the answer to (b) is greater than the answer to (a) for every $p$.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: inside, description: "Says that whenever the event in (a) happens, there are whales on at least two days, so the event in (b) happens too", points: 1, dimension: reasoning }
+          - { id: extra, description: "Gives a way for (b) to happen without (a) (e.g. whales on the first two days only)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** In one half, the probability of no whales is ${{q}}^{ {{h}} }$. So the probability of at least one is $1 - {{q}}^{ {{h}} } = {{u}}$. The two halves are independent, so multiply:
+    $${{u}} \times {{u}} \approx {{r}}.$$
+
+    **(b)** Let $X$ be the number of days with a whale. $X \sim \text{Bin}({{N}}, {{p}})$, and $P(X \ge 2) \approx {{t}}$.
+
+    **(c)** If there is a whale in the first half and a whale in the second half, then there are whales on at least two different days. So whenever (a) happens, (b) happens.
+
+    But (b) can also happen without (a). For example, there may be whales on the first two days and on no others. This has a probability greater than 0, so (b) is more likely than (a).
+  verify: |
+    def answers(N, h, p, **rest):
+        from itertools import product
+        p = Rational(p)
+        a = b = 0
+        for days in product((0, 1), repeat=N):
+            w = p**sum(days)*(1 - p)**(N - sum(days))
+            a += w if any(days[:h]) and any(days[h:]) else 0
+            b += w if sum(days) >= 2 else 0
+        return {"a": a, "b": b}
+
+# Rating: an unusual condition for the formulas, solved in letters; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.discrete.binomial.mean-equals-spread
+  title: "When the Mean Equals the Standard Deviation"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Mean and variance"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { n: 4, p: '\frac{1}{5}', q: '\frac{4}{5}', k: '0.5904', r: '0.5904' }
+    - { n: 9, p: '\frac{1}{10}', q: '\frac{9}{10}', k: '0.612579511', r: '0.6126' }
+    - { n: 3, p: '\frac{1}{4}', q: '\frac{3}{4}', k: '0.578125', r: '0.5781' }
+  stem: |
+    $X \sim \text{Bin}(n, p)$, where $0 < p < 1$. The mean of $X$ is equal to its standard deviation.
+  parts:
+    - id: a
+      prompt: Find $p$ in terms of $n$.
+      rating: 1470
+      answer: { type: expression, key: '\frac{1}{n + 1}', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: Find $P(X \ge 1)$ when $n = {{n}}$.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The mean is $np$ and the standard deviation is $\sqrt{np(1 - p)}$. Both are positive, so square them:
+    $$n^2p^2 = np(1 - p).$$
+
+    Divide both sides by $np$, which isn't 0:
+    $$np = 1 - p, \qquad p(n + 1) = 1, \qquad p = \frac{1}{n + 1}.$$
+
+    **(b)** When $n = {{n}}$, $p = {{p}}$. So
+    $$P(X \ge 1) = 1 - P(X = 0) = 1 - \left({{q}}\right)^{ {{n}} } \approx {{r}}.$$
+  verify: |
+    def answers(n, **rest):
+        m, p = symbols("m p", positive=True)
+        s = [v for v in solve(m**2*p**2 - m*p*(1 - p), p) if v != 0]
+        assert len(s) == 1
+        P = s[0].subs(m, n)
+        return {"a": s[0].subs(m, symbols("n")), "b": sum(binomial(n, x)*P**x*(1 - P)**(n - x) for x in range(1, n + 1))}
+
+# Rating: argues that the probability is the same whatever is guessed, then finds the condition that fails; nearest anchor: solve XA = X + B (1480).
+- id: meth.discrete.binomial.guessing-the-die
+  title: "Can You Learn to Guess a Die?"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "When a binomial model fits"
+  rating: 1490
+  responseSkills: { calculation: 1370, reasoning: 1480 }
+  variants:
+    - { N: 10, h: 5, E: 3, u: '2.5', v: '0.5' }
+    - { N: 20, h: 10, E: 6, u: '5', v: '1' }
+    - { N: 40, h: 20, E: 12, u: '10', v: '2' }
+  words: { who: person }
+  stem: |
+    A die is rolled {{N}} times. Before each roll, {{who}} guesses which number it will show. $X$ is the number of right guesses.
+  parts:
+    - id: a
+      prompt: The die is fair. {{who}} studies all the earlier results before choosing each guess. Explain why $X$ still has the distribution $\text{Bin}\left({{N}}, \frac{1}{6}\right)$.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: same, description: "Says that whatever number is guessed, the probability that a fair die shows it is 1/6", points: 1, dimension: reasoning }
+          - { id: independent, description: "Says that the earlier rolls don't affect the next one, so whether a guess is right is independent of the earlier results (and the number of rolls is fixed)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Another die is biased. It shows 6 with probability $0.5$, and each of the other numbers with probability $0.1$. {{who}} guesses 6 for the first {{h}} rolls and 1 for the last {{h}} rolls. Explain why $X$ isn't a binomial random variable.
+      marks: 1
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: changes, description: "Says that the probability of a right guess isn't the same for every roll (0.5, then 0.1)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Find the mean of $X$ in part (b).
+      rating: 1400
+      answer: { type: numeric, key: '{{E}}' }
+  solution: |
+    **(a)** There is a fixed number of rolls, {{N}}, and each guess is right or wrong. A fair die has no memory, so the earlier results tell {{who}} nothing about the next roll. Whatever number is guessed, for whatever reason, the die shows it with probability $\dfrac{1}{6}$. So every guess is right with the same probability, whatever happened before. These are Bernoulli trials, and $X \sim \text{Bin}\left({{N}}, \frac{1}{6}\right)$.
+
+    **(b)** A guess of 6 is right with probability $0.5$, and a guess of 1 with probability $0.1$. In a binomial distribution, the probability of success has to be the same in every trial.
+
+    **(c)** Each half is binomial on its own. The means are ${{h}} \times 0.5 = {{u}}$ and ${{h}} \times 0.1 = {{v}}$. So the mean of $X$ is ${{u}} + {{v}} = {{E}}$.
+  verify: |
+    def answers(N, h, **rest):
+        t = symbols("t")
+        g = (Rational(1, 2) + t/2)**h*(Rational(9, 10) + t/10)**(N - h)
+        return {"c": diff(g, t).subs(t, 1)}
+
+# Rating: splits by where the first run of three starts, so that nothing is counted twice; nearest anchor: a pentagon angle (1550) and derangements of 5 (1600).
+- id: meth.discrete.binomial.three-in-a-row
+  title: "At Least Three Goals in a Row"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { p: '0.6', q: '0.4', c: '0.216', d: '0.0864', k: '0.3888' }
+    - { p: '0.4', q: '0.6', c: '0.064', d: '0.0384', k: '0.1408' }
+    - { p: '0.3', q: '0.7', c: '0.027', d: '0.0189', k: '0.0648' }
+    - { p: '0.8', q: '0.2', c: '0.512', d: '0.1024', k: '0.7168' }
+  stem: |
+    A player takes 5 shots. Each one is a goal with probability ${{p}}$, independently of the others. Find the probability that the player scores at least 3 goals *in a row* at some point.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Write S for a goal and F for a miss. Split the ways by where the first run of three goals starts. (There is no room for two separate runs of three.)
+
+    - **At shot 1:** SSS, then anything. The probability is ${{p}}^3 = {{c}}$.
+    - **At shot 2:** shot 1 must be a miss, or the run would have started there. So FSSS, then anything. The probability is ${{q}} \times {{p}}^3 = {{d}}$.
+    - **At shot 3:** shot 2 must be a miss, and shot 1 can be anything. So shots 2 to 5 are FSSS. The probability is again ${{q}} \times {{p}}^3 = {{d}}$.
+
+    These can't happen together, so add them:
+    $${{c}} + {{d}} + {{d}} = {{k}}.$$
+  verify: |
+    def answers(p, **rest):
+        from itertools import product
+        p = Rational(p)
+        return {"a": sum(p**w.count("S")*(1 - p)**w.count("F") for w in ("".join(x) for x in product("SF", repeat=5)) if "SSS" in w)}
+
+# Rating: one list of random numbers gives both counts, so the events can be compared directly; nearest anchor: Specialist proofs near 1650.
+- id: meth.discrete.binomial.better-players-score-more
+  title: "Proving That a Better Player Scores More"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Let $0 < p < r < 1$, with $X \sim \text{Bin}(n, p)$ and $Y \sim \text{Bin}(n, r)$. It seems obvious that $Y$ is more likely than $X$ to be at least $k$. But each probability is a long sum, and it is hard to compare them.
+
+    Here is another way. A computer makes $n$ independent random numbers, each equally likely to be anywhere from 0 to 1. So each number is less than $p$ with probability $p$, and less than $r$ with probability $r$.
+  parts:
+    - id: a
+      prompt: Explain how *one* list of $n$ random numbers can give both a value of $X$ and a value of $Y$, so that the value of $X$ is never greater than the value of $Y$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: counts, description: "Lets X be how many of the numbers are less than p, and Y how many are less than r, and says that these have the right distributions", points: 1, dimension: reasoning }
+          - { id: order, description: "Says that every number less than p is also less than r, so X can't be greater than Y", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Let $k$ be a whole number from 1 to $n$. Prove that $P(X \ge k) < P(Y \ge k)$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: inside, description: "Shows that whenever X ≥ k, Y ≥ k too, so P(X ≥ k) is not more than P(Y ≥ k)", points: 1, dimension: reasoning }
+          - { id: gap, description: "Finds a case with Y ≥ k but not X ≥ k (e.g. all n numbers are between p and r)", points: 1, dimension: reasoning }
+          - { id: strict, description: "Shows that this case has a probability greater than 0, and concludes that the inequality is strict", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $X$ be how many of the $n$ numbers are less than $p$, and let $Y$ be how many are less than $r$. The numbers are independent. Each is less than $p$ with probability $p$, so $X \sim \text{Bin}(n, p)$. In the same way, $Y \sim \text{Bin}(n, r)$.
+
+    Since $p < r$, every number that is less than $p$ is also less than $r$. So every number that is counted in $X$ is counted in $Y$ as well, and $X \le Y$.
+
+    **(b)** Suppose that $X \ge k$. By part (a), $Y \ge X \ge k$. So whenever the event $X \ge k$ happens, the event $Y \ge k$ happens too. This means that $P(X \ge k) \le P(Y \ge k)$.
+
+    To see that they aren't equal, look for a case where only $Y \ge k$ happens. Suppose that all $n$ numbers are between $p$ and $r$. Then $X = 0$, which is less than $k$, and $Y = n$, which is at least $k$. The probability of this case is $(r - p)^n$, which is greater than 0. So
+    $$P(Y \ge k) \ge P(X \ge k) + (r - p)^n > P(X \ge k).$$
+
+    It doesn't matter that $X$ and $Y$ here come from the same list. Each has the right distribution on its own, and the two probabilities depend only on that.

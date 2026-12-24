@@ -1388,3 +1388,193 @@
     $$\frac{2(k + 1)^3}{3} = \frac{1}{2} \times \frac{4(k + 1)^3}{3}.$$
 
     This is half of the area cut off by the chord, for every $k > 0$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns an integral and a total area into two simple equations; nearest anchor: at least one of a group by the complement (1380).
+- id: meth.integrals.areas.above-and-below
+  title: "How Much Is Above and How Much Is Below?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { a: 0, b: 6, I: 5, T: 17, s: 22, k: 11, j: 6 }
+    - { a: 1, b: 8, I: -4, T: 20, s: 16, k: 8, j: 12 }
+    - { a: -2, b: 5, I: 9, T: 15, s: 24, k: 12, j: 3 }
+    - { a: 2, b: 9, I: -7, T: 13, s: 6, k: 3, j: 10 }
+  stem: |
+    The graph of $y = f(x)$ crosses the $x$-axis several times between $x = {{a}}$ and $x = {{b}}$. The total area between the graph and the $x$-axis from $x = {{a}}$ to $x = {{b}}$ is {{T}}, and $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$.
+  parts:
+    - id: a
+      prompt: Find the total area of the regions that are above the $x$-axis.
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the total area of the regions that are below the $x$-axis.
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    Let $A$ be the total area above the axis and $B$ the total area below it. The total area counts both as positive. The integral counts the area below the axis as negative. So
+    $$A + B = {{T}}, \qquad A - B = {{I}}.$$
+
+    Add the equations: $2A = {{s}}$, so $A = {{k}}$. Then $B = {{T}} - {{k}} = {{j}}$.
+  verify: |
+    def answers(I, T, **rest):
+        A, B = symbols("A B")
+        s = solve([A + B - T, A - B - I], [A, B])
+        return {"a": s[A], "b": s[B]}
+
+# Rating: two crossings from tan x, then an exact integral; nearest anchor: ∫ (1 + tan x)² dx (1450).
+- id: meth.integrals.areas.two-waves-crossing
+  title: "One Region Between Two Waves"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  stem: |
+    The curves $y = \sin x$ and $y = \sqrt{3}\cos x$ cross again and again. Between each crossing and the next, they enclose a region.
+  parts:
+    - id: a
+      prompt: Find the smallest positive value of $x$ where the curves cross.
+      rating: 1340
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+    - id: b
+      prompt: Find the exact area of the region that starts at this crossing and ends at the next one.
+      rating: 1470
+      answer: { type: numeric, key: '4', form: [exact] }
+  solution: |
+    **(a)** The curves cross when $\sin x = \sqrt{3}\cos x$. Here $\cos x$ can't be 0, because then $\sin x$ would be 1 or $-1$. So divide by it: $\tan x = \sqrt{3}$. The smallest positive solution is $x = \dfrac{\pi}{3}$.
+
+    **(b)** The solutions of $\tan x = \sqrt{3}$ are $\pi$ apart, so the next crossing is at $x = \dfrac{4\pi}{3}$. At $x = \pi$, which is between them, $\sin x = 0$ and $\sqrt{3}\cos x = -\sqrt{3}$. So $y = \sin x$ is on top. The area is
+    $$\int_{\frac{\pi}{3} }^{\frac{4\pi}{3} } \left(\sin x - \sqrt{3}\cos x\right)dx = \Big[-\cos x - \sqrt{3}\sin x\Big]_{\frac{\pi}{3} }^{\frac{4\pi}{3} }.$$
+
+    At the top limit, the value is $\dfrac{1}{2} + \dfrac{3}{2} = 2$. At the bottom limit it is $-\dfrac{1}{2} - \dfrac{3}{2} = -2$. The area is $2 - (-2) = 4$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        s = sorted(solveset(tan(x) - sqrt(3), x, Interval(0, 2*pi)), key=N)
+        assert len(s) == 2
+        return {"a": s[0], "b": Abs(simplify(integrate(sin(x) - sqrt(3)*cos(x), (x, s[0], s[1]))))}
+
+# Rating: sees that equal areas make one integral 0, then solves in letters; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.areas.equal-hump-and-dip
+  title: "A Hump and a Dip With Equal Areas"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Let $0 < a < b$. The curve $y = x(x - a)(x - b)$ is above the $x$-axis for $0 < x < a$ and below it for $a < x < b$. The two regions enclosed by the curve and the $x$-axis have equal areas. Find $b$ in terms of $a$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: expression, key: '2a', vars: { a: { domain: [0.5, 5] } } }
+  solution: |
+    The integral from 0 to $b$ counts the first region as positive and the second as negative. Their areas are equal, so
+    $$\int_0^b x(x - a)(x - b)\,dx = 0.$$
+
+    There is no need to find either area. Expand and integrate:
+    $$\int_0^b \left(x^3 - (a + b)x^2 + abx\right)dx = \frac{b^4}{4} - \frac{(a + b)b^3}{3} + \frac{ab^3}{2} = 0.$$
+
+    Multiply by 12 and divide by $b^3$, which isn't 0:
+    $$3b - 4(a + b) + 6a = 0, \qquad 2a - b = 0, \qquad b = 2a.$$
+
+    So the middle intercept has to be exactly halfway between the other two.
+  verify: |
+    def answers():
+        x, a, b = symbols("x a b", positive=True)
+        f = expand(x*(x - a)*(x - b))
+        up, down = integrate(f, (x, 0, a)), -integrate(f, (x, a, b))
+        s = [v for v in solve(up - down, b) if v.subs(a, 1).is_real and v.subs(a, 1) > 1]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: sees a circle, then cuts the region into a sector and a triangle; nearest anchor: a pentagon angle (1550) and z⁴ = −4 (1580).
+- id: meth.integrals.areas.piece-of-a-circle
+  title: "An Area With No Antiderivative to Find"
+  skills: { primary: meth.integrals.areas, secondary: [meth.trigonometry.radians] }
+  subsection: "Area under a curve"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1580 }
+  variants:
+    - { r: 2, q: 4, h: 1, y: '\sqrt{3}', s: '\frac{\pi}{3}', t: '\frac{\sqrt{3}}{2}', k: '\frac{\pi}{3} + \frac{\sqrt{3}}{2}' }
+    - { r: 4, q: 16, h: 2, y: '2\sqrt{3}', s: '\frac{4\pi}{3}', t: '2\sqrt{3}', k: '\frac{4\pi}{3} + 2\sqrt{3}' }
+    - { r: 6, q: 36, h: 3, y: '3\sqrt{3}', s: '3\pi', t: '\frac{9\sqrt{3}}{2}', k: '3\pi + \frac{9\sqrt{3}}{2}' }
+  stem: |
+    The rules in this course don't give an antiderivative of $\sqrt{ {{q}} - x^2}$. Even so, find the exact area under the curve $y = \sqrt{ {{q}} - x^2}$ from $x = 0$ to $x = {{h}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Square both sides: $x^2 + y^2 = {{q}}$. So the curve is the top half of a circle with center $O$ and radius {{r}}.
+
+    ```diagram
+    view: [-0.5, 2.6, -0.45, 2.45]
+    width: 260
+    axes: { x: x, y: y }
+    alt: "A quarter of a circle with center O. A radius OP goes to the point P on the circle, directly above A on the x-axis. It cuts the region under the curve into a sector next to the y-axis and a right-angled triangle OAP"
+    points: { O: [0, 0], A: [1, 0], P: [1, 'sqrt(3)'], B: [0, 2] }
+    draw:
+      - { type: region, fn: 'sqrt(4 - x^2)', from: 0, to: 1, color: good }
+      - { type: function, fn: 'sqrt(4 - x^2)', domain: [0, 2], color: accent }
+      - { type: segment, from: O, to: P }
+      - { type: segment, from: A, to: P }
+      - { type: point, at: A, label: 'A', pos: s }
+      - { type: point, at: P, label: 'P', pos: ne }
+      - { type: point, at: B, label: 'B', pos: w }
+    ```
+
+    Let $P$ be the point on the curve where $x = {{h}}$. Its height is $\sqrt{ {{q}} - {{h}}^2} = {{y}}$. The radius $OP$ cuts the region into two parts.
+
+    - **The triangle $OAP$** has base {{h}} and height ${{y}}$. Its area is ${{t}}$.
+    - **The sector $BOP$.** Let $\theta$ be its angle, between the $y$-axis and $OP$. Then $\sin\theta = \dfrac{ {{h}} }{ {{r}} } = \dfrac{1}{2}$, so $\theta = \dfrac{\pi}{6}$. The area of the sector is $\dfrac{1}{2} \times {{r}}^2 \times \dfrac{\pi}{6} = {{s}}$.
+
+    The total area is ${{k}}$.
+  verify: |
+    def answers(r, q, h, **rest):
+        x = symbols("x", nonnegative=True)
+        return {"a": simplify(integrate(sqrt(q - x**2), (x, 0, h)))}
+
+# Rating: finds the second crossing in letters and sees that the area depends only on the width; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.areas.least-area-at-right-angles
+  title: "Cutting a Parabola at Right Angles"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Finding a limit from an area"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  stem: |
+    $P$ is the point on the parabola $y = x^2$ where $x = a$, with $a > 0$. The line through $P$ at right angles to the tangent at $P$ meets the parabola again at $Q$, and cuts off a region from the parabola.
+
+    You may use this fact without proving it: when a line meets $y = x^2$ at two points whose $x$-coordinates differ by $w$, the area between the line and the parabola is $\dfrac{w^3}{6}$.
+  parts:
+    - id: a
+      prompt: Find the value of $a$ for which the area of the region is least.
+      rating: 1700
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: Find the least area.
+      rating: 1690
+      answer: { type: numeric, key: '\frac{4}{3}' }
+  solution: |
+    **Where the line meets the parabola again.** The tangent at $P$ has gradient $2a$, so the line has gradient $-\dfrac{1}{2a}$. Its equation is $y - a^2 = -\dfrac{1}{2a}(x - a)$. On the parabola $y = x^2$, so
+    $$x^2 - a^2 = -\frac{1}{2a}(x - a), \qquad (x - a)(x + a) = -\frac{1}{2a}(x - a).$$
+
+    One solution is $x = a$, which is $P$. For $Q$, divide by $x - a$:
+    $$x + a = -\frac{1}{2a}, \qquad x = -a - \frac{1}{2a}.$$
+
+    **The width.** $Q$ is to the left of $P$, and the $x$-coordinates differ by
+    $$w = a - \left(-a - \frac{1}{2a}\right) = 2a + \frac{1}{2a}.$$
+
+    **(a)** The area is $\dfrac{w^3}{6}$, which is least when $w$ is least. So there is no need to differentiate the cube.
+    $$\frac{dw}{da} = 2 - \frac{1}{2a^2},$$
+    which is 0 when $a^2 = \dfrac{1}{4}$, so $a = \dfrac{1}{2}$. The second derivative is $\dfrac{1}{a^3}$, which is positive for every $a > 0$. So this is the global minimum.
+
+    **(b)** When $a = \dfrac{1}{2}$, $w = 1 + 1 = 2$. The least area is $\dfrac{2^3}{6} = \dfrac{4}{3}$.
+  verify: |
+    def answers():
+        x, a = symbols("x a", positive=True)
+        X = symbols("X", real=True)
+        line = a**2 - (X - a)/(2*a)
+        q = [v for v in solve(X**2 - line, X) if simplify(v - a) != 0][0]
+        A = simplify(integrate(expand(line - X**2), (X, q, a)))
+        s = [v for v in solve(diff(A, a), a) if v.is_positive]
+        assert len(s) == 1 and A.subs(a, s[0]) < min(A.subs(a, s[0]/2), A.subs(a, 2*s[0]))
+        return {"a": s[0], "b": A.subs(a, s[0])}
