@@ -321,3 +321,195 @@
         r = nsimplify(N((atan(Rational(1, 7)) + 2*asin(1/sqrt(10)))/pi, 50))
         assert r == Rational(1, 4)
         return {"a": r*pi}
+
+# Rating: writing both sides with sine and cosine without dividing by sin x; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420), with a factor to keep.
+- id: spec.trigonometry.compound-angles.sin-double-equals-tan
+  title: "Solving sin 2x = tan x"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Equations with double angles"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    Solve $\sin 2x = \tan x$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['0', '\frac{\pi}{4}', '\frac{3\pi}{4}', '\pi', '\frac{5\pi}{4}', '\frac{7\pi}{4}', '2\pi'], form: [exact] }
+  solution: |
+    Write both sides with $\sin x$ and $\cos x$: $2\sin x\cos x = \dfrac{\sin x}{\cos x}$, where $\cos x \ne 0$.
+
+    Multiply by $\cos x$ and collect on one side: $\sin x\left(2\cos^2 x - 1\right) = 0$. Dividing by $\sin x$ instead would lose solutions.
+
+    - $\sin x = 0$ gives $x = 0$, $\pi$ or $2\pi$.
+    - $\cos^2 x = \dfrac{1}{2}$ gives $\cos x = \pm\dfrac{1}{\sqrt{2}}$, so $x = \dfrac{\pi}{4}$, $\dfrac{3\pi}{4}$, $\dfrac{5\pi}{4}$ or $\dfrac{7\pi}{4}$.
+
+    None of these makes $\cos x$ zero, so all seven are solutions.
+  verify: |
+    def answers():
+        # Every multiple of pi/24 in the interval is tested, and the sign changes are counted between them.
+        f = lambda v: sin(2*v) - tan(v)
+        roots = [k*pi/24 for k in range(49) if k % 24 != 12 and simplify(f(k*pi/24)) == 0]
+        g = lambda v: float(N(sin(v)*(2*cos(v)**2 - 1)))
+        pts = [2*3.141592653589793*k/2000 - 0.0051 for k in range(2004)]
+        assert sum(1 for p, q in zip(pts, pts[1:]) if g(p)*g(q) < 0) == len(roots)
+        return {"a": roots}
+
+# Rating: setting up tan of an angle and of its double from one unknown distance; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: spec.trigonometry.compound-angles.building-and-its-mast
+  title: "Where a Building and Its Mast Look Equally Tall"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1520, reading: 1490 }
+  variants:
+    - { h: 4, p: 5, s: 9, d: 12, q: 144 }
+    - { h: 6, p: 10, s: 16, d: 12, q: 144 }
+    - { h: 9, p: 15, s: 24, d: 18, q: 324 }
+    - { h: 8, p: 10, s: 18, d: 24, q: 576 }
+    - { h: 10, p: 26, s: 36, d: 15, q: 225 }
+  stem: |
+    A building is {{h}} m tall, with a vertical mast {{p}} m tall standing on its roof. From a point on level ground, the angle between the lines to the bottom and the top of the building is equal to the angle between the lines to the bottom and the top of the mast.
+
+    How far is the point from the foot of the building?
+  parts:
+    - id: a
+      prompt: Distance
+      answer: { type: numeric, key: '{{d}}', unit: m }
+  solution: |
+    Let the distance be $d$ meters and each of the two equal angles be $\theta$. The top of the building is {{h}} m up and the top of the mast is ${{h}} + {{p}} = {{s}}$ m up, so
+    $$\tan\theta = \frac{ {{h}} }{d} \qquad\text{and}\qquad \tan 2\theta = \frac{ {{s}} }{d}.$$
+
+    The double-angle identity gives
+    $$\tan 2\theta = \frac{2 \times \frac{ {{h}} }{d} }{1 - \frac{ {{h}}^2}{d^2} } = \frac{2 \times {{h}}d}{d^2 - {{h}}^2}.$$
+
+    So $\dfrac{ {{s}} }{d} = \dfrac{2 \times {{h}}d}{d^2 - {{h}}^2}$, which gives ${{s}}\left(d^2 - {{h}}^2\right) = 2 \times {{h}}d^2$. Then $({{s}} - 2 \times {{h}})d^2 = {{s}} \times {{h}}^2$, so $d^2 = {{q}}$ and $d = {{d}}$.
+
+    The point is {{d}} m from the foot of the building.
+  verify: |
+    def answers(h, p, s, d, q):
+        t = symbols("t", positive=True)
+        # Cosines of the two angles at the point, from the three lines of sight.
+        o, a, b = Matrix([t, 0]), Matrix([t, h]), Matrix([t, h + p])
+        c1 = o.dot(a)**2 * b.dot(b)
+        c2 = a.dot(b)**2 * o.dot(o)
+        sol = [r for r in solve(expand(c1 - c2), t) if r > 0]
+        assert len(sol) == 1
+        return {"a": sol[0]}
+
+# Rating: the sine rule turns the sides into double angles, then a case to find and one to reject; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.trigonometry.compound-angles.sides-times-cosines
+  title: "When a cos A Equals b cos B"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Proving compound-angle results"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    In triangle $ABC$, the sides opposite the angles $A$ and $B$ have lengths $a$ and $b$, and
+    $$a\cos A = b\cos B.$$
+    Prove that the triangle is isosceles or right-angled.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: angles, description: "Replaces the sides so that only angles are left (e.g. sine rule: sin A cos A = sin B cos B)", points: 1, dimension: reasoning }
+          - { id: equation, description: "Reaches an equation that can be solved for the angles (e.g. sin 2A = sin 2B)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Finds both possibilities, A = B and A + B = 90° (e.g. 2A = 2B or 2A + 2B = 180°)", points: 2, dimension: reasoning }
+          - { id: complete, description: "Shows that nothing else is possible for the angles of a triangle (e.g. A + B < 180° rules out 2A + 2B = 540°)", points: 1, dimension: proof }
+          - { id: clear, description: "Links each case to isosceles or right-angled, clearly set out", points: 1, dimension: clarity }
+  solution: |
+    By the sine rule, $a = k\sin A$ and $b = k\sin B$ for the same positive number $k$. The given equation becomes $\sin A\cos A = \sin B\cos B$. Doubling both sides,
+    $$\sin 2A = \sin 2B.$$
+
+    Expand with $2A = (A + B) + (A - B)$ and $2B = (A + B) - (A - B)$. The terms in $\sin(A + B)\cos(A - B)$ cancel, leaving
+    $$\sin 2A - \sin 2B = 2\cos(A + B)\sin(A - B) = 0.$$
+
+    So one of the two factors is zero.
+
+    - If $\sin(A - B) = 0$, then $A = B$, because $A - B$ is between $-180^\circ$ and $180^\circ$. The triangle is isosceles.
+    - If $\cos(A + B) = 0$, then $A + B = 90^\circ$, because $A + B$ is between $0^\circ$ and $180^\circ$. Then $C = 90^\circ$, and the triangle is right-angled.
+
+# Rating: turning side lengths into sines and rebuilding sin 3A; nearest anchor: z⁴ + 4 as two real quadratics (1620), with an extra step.
+- id: spec.trigonometry.compound-angles.one-angle-twice-another
+  title: "A Triangle With One Angle Twice Another"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Proving compound-angle results"
+  rating: 1670
+  responseSkills: { reasoning: 1660, proof: 1660, clarity: 1620 }
+  stem: |
+    In triangle $ABC$, the sides opposite the angles $A$, $B$ and $C$ have lengths $a$, $b$ and $c$. The angle $B$ is twice the angle $A$. Prove that
+    $$b^2 = a(a + c).$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: sines, description: "Writes the sides in terms of angles (e.g. sine rule: a = k sin A, b = k sin 2A, c = k sin C)", points: 1, dimension: reasoning }
+          - { id: third, description: "Writes the third angle in terms of A (e.g. C = 180° − 3A, so sin C = sin 3A)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands and simplifies the side with the sum (e.g. sin A + sin 3A = 2 sin 2A cos A)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Shows that both sides are equal, completing the proof (e.g. both are k² sin² 2A)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step", points: 1, dimension: clarity }
+  solution: |
+    By the sine rule, $a = k\sin A$, $b = k\sin B$ and $c = k\sin C$ for the same positive number $k$. Here $B = 2A$ and $C = 180^\circ - 3A$, so $\sin B = \sin 2A$ and $\sin C = \sin 3A$.
+
+    Expand $\sin 3A = \sin(2A + A)$:
+    $$\sin A + \sin 3A = \sin A + \sin 2A\cos A + \cos 2A\sin A = \sin A(1 + \cos 2A) + \sin 2A\cos A.$$
+
+    Since $1 + \cos 2A = 2\cos^2 A$, the first term is $2\sin A\cos^2 A = \sin 2A\cos A$. So
+    $$\sin A + \sin 3A = 2\sin 2A\cos A.$$
+
+    Then
+    $$a(a + c) = k^2\sin A(\sin A + \sin 3A) = k^2 \times 2\sin A\cos A \times \sin 2A = k^2\sin^2 2A = b^2.$$
+
+# Rating: finding 2θ in the folded figure, then adding two lengths along the edge; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.trigonometry.compound-angles.folded-strip-of-paper
+  title: "The Crease in a Folded Strip of Paper"
+  skills: { primary: spec.trigonometry.compound-angles }
+  subsection: "Double-angle identities"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690, clarity: 1650 }
+  stem: |
+    A long strip of paper has width $w$. Its bottom left corner $A$ is folded over so that it lands on the right edge, at $D$. The crease runs from $P$ on the bottom edge to $Q$ on the left edge, and it makes an angle $\theta$ with the left edge, where $\theta < 45^\circ$.
+
+    ```diagram
+    view: [-0.5, 4.6, -0.6, 6.4]
+    width: 230
+    points: { A: [0, 0], B: [4, 0], P: [2.6, 0], Q: [0, 4.747], D: [4, 2.191], L: [0, 6.2], R: [4, 6.2] }
+    alt: "A vertical strip of width w with bottom corners A and B. P is on the bottom edge, Q on the left edge and D on the right edge. PQ is the crease, and the angle at Q between QA and QP is theta."
+    draw:
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: A, to: L }
+      - { type: segment, from: B, to: R }
+      - { type: segment, from: P, to: Q, dashed: true }
+      - { type: segment, from: P, to: D }
+      - { type: segment, from: Q, to: D }
+      - { type: angle, at: Q, from: A, to: P, label: '\theta', radius: 34 }
+      - { type: point, at: A, label: 'A', pos: sw }
+      - { type: point, at: B, label: 'B', pos: se }
+      - { type: point, at: P, label: 'P', pos: s }
+      - { type: point, at: Q, label: 'Q', pos: w }
+      - { type: point, at: D, label: 'D', pos: e }
+    ```
+
+    Prove that the length of the crease is
+    $$PQ = \frac{w}{\sin 2\theta\cos\theta}.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: fold, description: "Uses the fold to give equal lengths and angles (e.g. PD = PA and ∠DPQ = ∠APQ = 90° − θ)", points: 1, dimension: reasoning }
+          - { id: double, description: "Finds an angle of 2θ in the figure (e.g. ∠DPB = 180° − 2(90° − θ) = 2θ)", points: 1, dimension: reasoning }
+          - { id: lengths, description: "Writes the width in terms of the crease and θ (e.g. w = PQ sin θ + PQ sin θ cos 2θ)", points: 2, dimension: reasoning }
+          - { id: identity, description: "Uses double-angle identities to reach the required form (e.g. 1 + cos 2θ = 2 cos² θ)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step", points: 1, dimension: clarity }
+  solution: |
+    Let $PQ = L$. Triangle $PAQ$ has a right angle at $A$ and an angle $\theta$ at $Q$, so $PA = L\sin\theta$ and $\angle APQ = 90^\circ - \theta$.
+
+    **The fold.** Triangle $PDQ$ is triangle $PAQ$ folded over, so $PD = PA = L\sin\theta$ and $\angle DPQ = 90^\circ - \theta$. The angles at $P$ on the bottom edge add to $180^\circ$, so
+    $$\angle DPB = 180^\circ - 2(90^\circ - \theta) = 2\theta.$$
+
+    **The width.** Let $B$ be the bottom right corner. Triangle $PBD$ has a right angle at $B$, so $PB = PD\cos 2\theta = L\sin\theta\cos 2\theta$. Then
+    $$w = PA + PB = L\sin\theta(1 + \cos 2\theta).$$
+
+    **Simplify.** Since $1 + \cos 2\theta = 2\cos^2\theta$,
+    $$w = 2L\sin\theta\cos^2\theta = L\sin 2\theta\cos\theta.$$
+
+    Dividing by $\sin 2\theta\cos\theta$, which isn't zero, gives $PQ = L = \dfrac{w}{\sin 2\theta\cos\theta}$.

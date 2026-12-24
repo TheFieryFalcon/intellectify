@@ -636,3 +636,198 @@
         G = integrate(1/sqrt(m2), Y)
         rel = expand((G - G.subs(Y, 2))**2 - x**2)
         return {"a": Eq(rel.subs(Y, symbols("y")), 0)}
+
+# Rating: splitting at the corner of |x − 2| and matching the two pieces, or areas; nearest anchor: sec²x = 2 tan x on [0, 2π] (1420).
+- id: spec.differential-equations.separable.gradient-with-a-corner
+  title: "Solving dy/dx = |x − 2| With y(0) = 1"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { c: 1, X: 5, m: 3, e: 4.5, y: 7.5 }
+    - { c: 3, X: 6, m: 5, e: 8, y: 13 }
+    - { c: 4, X: 7, m: 6, e: 12.5, y: 18.5 }
+    - { c: 2, X: 8, m: 4, e: 18, y: 22 }
+    - { c: 5, X: 3, m: 7, e: 0.5, y: 7.5 }
+  stem: |
+    $\dfrac{dy}{dx} = |x - 2|$ for every $x$, and $y = {{c}}$ when $x = 0$. Find $y$ when $x = {{X}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    $|x - 2|$ is $2 - x$ when $x \le 2$, and $x - 2$ when $x \ge 2$. Solve each piece, and make them meet at $x = 2$.
+
+    **For $x \le 2$:** $y = 2x - \dfrac{x^2}{2} + {{c}}$, which fits $y = {{c}}$ at $x = 0$. At $x = 2$ this gives $y = 4 - 2 + {{c}} = {{m}}$.
+
+    **For $x \ge 2$:** $y = \dfrac{(x - 2)^2}{2} + {{m}}$, where the constant makes $y = {{m}}$ at $x = 2$.
+
+    When $x = {{X}}$, $y = \dfrac{({{X}} - 2)^2}{2} + {{m}} = {{e}} + {{m}} = {{y}}$.
+  verify: |
+    def answers(c, X, m, e, y):
+        x = symbols("x", real=True)
+        return {"a": c + integrate(Piecewise((2 - x, x < 2), (x - 2, True)), (x, 0, X))}
+
+# Rating: turning a midpoint into the gradient −y/x; nearest anchor: ∫ tan⁴x dx (1560).
+- id: spec.differential-equations.separable.tangent-cut-in-half
+  title: "Tangents Cut in Half Where They Touch"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 2, b: 3, k: 6 }
+    - { a: 1, b: 4, k: 4 }
+    - { a: 5, b: 2, k: 10 }
+    - { a: 3, b: 5, k: 15 }
+    - { a: 4, b: 3, k: 12 }
+  stem: |
+    A curve lies in the first quadrant and passes through $({{a}}, {{b}})$. At every point $P$ on it, the tangent meets the $x$-axis at $A$ and the $y$-axis at $B$, and $P$ is the midpoint of $AB$. Find $y$ in terms of $x$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{ {{k}} }{x}', vars: { x: { domain: [0.5, 8] } } }
+  solution: |
+    Let $P$ be $(x, y)$. It is the midpoint of $A$, on the $x$-axis, and $B$, on the $y$-axis, so $A$ is $(2x, 0)$ and $B$ is $(0, 2y)$.
+
+    The gradient of the tangent is the gradient of $AB$:
+    $$\frac{dy}{dx} = \frac{2y - 0}{0 - 2x} = -\frac{y}{x}.$$
+
+    Separate the variables: $\displaystyle\int \frac{1}{y}\,dy = -\int \frac{1}{x}\,dx$, so $\ln y = -\ln x + c$, because $x$ and $y$ are positive. Then $\ln(xy) = c$, so $xy$ is constant.
+
+    At $({{a}}, {{b}})$, $xy = {{k}}$. The curve is $y = \dfrac{ {{k}} }{x}$.
+  verify: |
+    def answers(a, b, k):
+        x = symbols("x", positive=True)
+        f = Function("f")
+        s = dsolve(Eq(f(x).diff(x), -f(x)/x), f(x), ics={f(a): b})
+        # The tangent at x = u meets the axes at points whose midpoint is the point of contact.
+        u = symbols("u", positive=True)
+        g = s.rhs
+        m = diff(g, x).subs(x, u)
+        assert simplify(g.subs(x, u)/2 - m*u/2 - g.subs(x, u)) == 0
+        return {"a": g}
+
+# Rating: a quotient whose derivative is zero, or separating both; nearest anchor: ∫ tan⁴x dx (1560).
+- id: spec.differential-equations.separable.ratio-of-two-solutions
+  title: "The Ratio of Two Solutions Never Changes"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = f(x)g(y)"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    $f(x)$ is a function defined for every $x$. The functions $u(x)$ and $v(x)$ are both solutions of
+    $$\frac{dy}{dx} = f(x)\,y,$$
+    and $v(x)$ is never 0.
+
+    Prove that $\dfrac{u(x)}{v(x)}$ is constant. Hence prove that if $u$ and $v$ are equal at one value of $x$, they are equal at every value of $x$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: rate, description: "Finds the derivative of u/v (e.g. quotient rule)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the differential equation for both functions to show that the derivative is 0 (e.g. (v·fu − u·fv)/v² = 0)", points: 2, dimension: reasoning }
+          - { id: constant, description: "Concludes that u/v is constant", points: 1, dimension: proof }
+          - { id: equal, description: "Finds the constant from the value where they are equal, and concludes u = v everywhere (e.g. the constant is 1)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Both functions are solutions, so $\dfrac{du}{dx} = f(x)u$ and $\dfrac{dv}{dx} = f(x)v$. Since $v$ is never 0, the quotient is defined for every $x$. By the quotient rule,
+    $$\frac{d}{dx}\left(\frac{u}{v}\right) = \frac{v\dfrac{du}{dx} - u\dfrac{dv}{dx}}{v^2} = \frac{v f(x)u - u f(x)v}{v^2} = 0.$$
+
+    The derivative is 0 for every $x$, so $\dfrac{u}{v}$ is constant.
+
+    If $u$ and $v$ are equal at one value of $x$, then $\dfrac{u}{v} = 1$ there. The ratio is constant, so it is 1 at every $x$. So $u(x) = v(x)$ for every $x$.
+
+    (Dividing by $u$ to separate the variables would need $u \ne 0$ as well, and the problem doesn't say that.)
+
+# Rating: a given substitution that still has to be differentiated, then an inverse tangent; nearest anchor: when a separable solution blows up (1580).
+- id: spec.differential-equations.separable.gradient-from-a-squared-sum
+  title: "Solving dy/dx = (x + y)² Through the Origin"
+  skills: { primary: spec.differential-equations.separable }
+  subsection: "dy/dx = g(y)"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    The variables in $\dfrac{dy}{dx} = (x + y)^2$ can't be separated as they are. Let $u = x + y$ and find a differential equation for $u$. Hence find $y$ in terms of $x$, given that $y = 0$ when $x = 0$.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\tan x - x', vars: { x: { domain: [-1.4, 1.4] } } }
+  solution: |
+    Differentiate $u = x + y$ with respect to $x$: $\dfrac{du}{dx} = 1 + \dfrac{dy}{dx} = 1 + u^2$. The variables in this equation can be separated:
+    $$\int \frac{1}{1 + u^2}\,du = \int dx.$$
+
+    To integrate the left side, let $u = \tan\theta$ with $-\dfrac{\pi}{2} < \theta < \dfrac{\pi}{2}$. Then $\dfrac{du}{d\theta} = \sec^2\theta = 1 + u^2$, so the integral is $\displaystyle\int 1\,d\theta = \theta$. So $\theta = x + c$ and $u = \tan(x + c)$.
+
+    When $x = 0$, $u = 0$, so $c = 0$ and $u = \tan x$. Then $y = u - x = \tan x - x$.
+
+    Check: $\dfrac{dy}{dx} = \sec^2 x - 1 = \tan^2 x$, which is $(x + y)^2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        u = Function("u")
+        s = dsolve(Eq(u(x).diff(x), 1 + u(x)**2), u(x))
+        s = s[0] if isinstance(s, list) else s
+        C1 = symbols("C1")
+        c = solve(s.rhs.subs(x, 0), C1)[0]
+        y = simplify(s.rhs.subs(C1, c)) - x
+        assert simplify(diff(y, x) - (x + y)**2) == 0
+        return {"a": y}
+
+# Rating: equal angles become a quadratic in the gradient, then the distance to O unlocks it; nearest anchor: no ordering of the complex numbers (1760), with a hint for the last step.
+- id: spec.differential-equations.separable.mirror-from-a-lamp
+  title: "The Mirror That Sends Every Ray Out Level"
+  skills: { primary: spec.differential-equations.separable, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Initial conditions and explicit solutions"
+  rating: 1780
+  responseSkills: { calculation: 1730, reasoning: 1770, synthesis: 1780 }
+  stem: |
+    A lamp is at the origin $O$. A curved mirror lies above the $x$-axis and passes through $(0, 2)$. At every point $P(x, y)$ of the mirror, a ray from $O$ is reflected so that it travels parallel to the $x$-axis, in the positive direction. So the tangent at $P$ makes the same angle $\theta$ with the line $OP$ as it does with the horizontal, and the line $OP$ makes an angle of $2\theta$ with the positive $x$-axis.
+
+    ```diagram
+    view: [-1.6, 4.4, -0.5, 4.6]
+    width: 270
+    axes: { ticks: [1, 1] }
+    points: { O: [0, 0], P: [1.25, 3], R: [4, 3], S: [-0.55, 1.8], T: [3.05, 4.2] }
+    alt: "A curve rising through (0, 2) and P. A ray goes from the origin to P and then to the right, parallel to the x-axis. The tangent at P is dashed"
+    draw:
+      - { type: function, fn: '2sqrt(x + 1)', domain: [-1, 4.2] }
+      - { type: segment, from: S, to: T, dashed: true, color: muted }
+      - { type: vector, from: O, to: P }
+      - { type: vector, from: P, to: R }
+      - { type: point, at: O, label: 'O', pos: sw }
+      - { type: point, at: P, label: 'P', pos: nw }
+    ```
+
+    Let $r = \sqrt{x^2 + y^2}$. Find $\dfrac{dy}{dx}$ in terms of $x$, $y$ and $r$, and show that $\dfrac{dr}{dx}$ is constant. Hence find the equation of the mirror, giving $y^2$ in terms of $x$.
+  parts:
+    - id: a
+      prompt: $y^2 =$
+      answer: { type: expression, key: '4x + 4', vars: { x: { domain: [-0.9, 5] } } }
+  solution: |
+    **The gradient.** The gradient of the tangent is $m = \tan\theta$, and the gradient of $OP$ is $\tan 2\theta = \dfrac{y}{x}$. So
+    $$\frac{2m}{1 - m^2} = \frac{y}{x}, \qquad\text{which gives}\qquad ym^2 + 2xm - y = 0.$$
+    By the quadratic formula, $m = \dfrac{-x \pm \sqrt{x^2 + y^2}}{y}$. The angle $2\theta$ is between 0 and $\pi$, so $\theta$ is acute and $m > 0$. So
+    $$\frac{dy}{dx} = \frac{r - x}{y}.$$
+
+    When $x = 0$, $OP$ is vertical and $\theta = \dfrac{\pi}{4}$. The formula gives $\dfrac{r}{y} = 1$, which agrees.
+
+    **The distance $r$.** Differentiate $r^2 = x^2 + y^2$ with respect to $x$:
+    $$2r\frac{dr}{dx} = 2x + 2y\frac{dy}{dx} = 2x + 2(r - x) = 2r.$$
+    So $\dfrac{dr}{dx} = 1$, which is constant, and $r = x + c$.
+
+    **The mirror.** At $(0, 2)$, $r = 2$, so $c = 2$ and $\sqrt{x^2 + y^2} = x + 2$. Square both sides: $x^2 + y^2 = x^2 + 4x + 4$, so
+    $$y^2 = 4x + 4, \qquad y > 0.$$
+    This is a parabola, the shape used for the mirrors in headlights.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        Y = 2*sqrt(x + 1)
+        m = diff(Y, x)
+        # The tangent angle is half the angle of OP at several points, and the curve passes through (0, 2).
+        for v in (-Rational(1, 2), Rational(1, 4), 2, 5):
+            t = atan(m.subs(x, v))
+            assert abs(N(2*t - atan2(Y.subs(x, v), v), 30)) < 1e-20
+        assert Y.subs(x, 0) == 2
+        # Rebuild the curve from dr/dx = 1 with r = 2 at x = 0.
+        return {"a": expand((x + 2)**2 - x**2)}

@@ -634,3 +634,153 @@
         y2 = nsimplify(im(s)**2, tolerance=1e-40, rational=True)
         assert abs(N(im(s) - sqrt(y2), 50)) < 1e-40
         return {"a": x + sqrt(y2)*I}
+
+# Rating: turning a polygon of roots changes the argument of w by five times as much; nearest anchor: A + B exactly from two tangents (1450).
+- id: spec.complex.roots.turning-a-pentagon-of-roots
+  title: "Turning One Pentagon of Roots Onto Another"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots as regular polygons"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    The solutions of $z^5 = 32$ are the corners of a regular pentagon, and so are the solutions of $z^5 = -32i$.
+
+    Find the smallest angle, turning anticlockwise about 0, that takes the first pentagon onto the second.
+  parts:
+    - id: a
+      prompt: Angle
+      answer: { type: numeric, key: '\frac{3\pi}{10}', form: [exact] }
+  solution: |
+    A turn through $\phi$ about 0 multiplies each solution $z$ by $\operatorname{cis}\phi$. The new corner has fifth power
+    $$(z\operatorname{cis}\phi)^5 = z^5\operatorname{cis} 5\phi = 32\operatorname{cis} 5\phi.$$
+
+    This must be $-32i = 32\operatorname{cis}\dfrac{3\pi}{2}$. So $5\phi = \dfrac{3\pi}{2} + 2k\pi$, where $k$ is an integer.
+
+    The smallest positive value is with $k = 0$ (with $k = -1$ the turn is clockwise), so $\phi = \dfrac{3\pi}{10}$. Both pentagons have corners of modulus 2, so one lands exactly on the other.
+  verify: |
+    def answers():
+        A = [Rational(2*k, 5) for k in range(5)]
+        B = [(Rational(3, 2) + 2*k)/5 for k in range(5)]
+        turns = [(b - a) % 2 for a in A for b in B]
+        good = [t for t in set(turns) if t > 0 and {(a + t) % 2 for a in A} == {b % 2 for b in B}]
+        return {"a": min(good)*pi}
+
+# Rating: taking moduli first, then using z z̄ to reach a pure power; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.roots.cube-equal-to-a-conjugate
+  title: "Solving z³ = 4z̄"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of any complex number"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    Find every complex number $z$ for which $z^3 = 4\bar{z}$.
+  parts:
+    - id: a
+      prompt: $z =$
+      answer: { type: set, key: ['0', '2', '-2', '2i', '-2i'] }
+  solution: |
+    **The modulus.** Take the modulus of both sides: $|z|^3 = 4|z|$. So $|z| = 0$ or $|z| = 2$.
+
+    If $|z| = 0$, then $z = 0$, which is a solution.
+
+    **The other solutions.** If $|z| = 2$, multiply both sides by $z$ and use $z\bar{z} = |z|^2 = 4$:
+    $$z^4 = 4z\bar{z} = 16.$$
+    So $z$ is a fourth root of 16: $z = 2$, $2i$, $-2$ or $-2i$. All four have modulus 2, so they satisfy the original equation too.
+
+    The solutions are $0$, $2$, $-2$, $2i$ and $-2i$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        e = expand((x + I*y)**3 - 4*(x - I*y))
+        sols = solve([re(e), im(e)], [x, y])
+        return {"a": [s[0] + I*s[1] for s in sols]}
+
+# Rating: which powers of cis(2πk/12) first reach 1, by common factors; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.roots.not-one-until-the-twelfth
+  title: "Roots of z¹² = 1 That Take All Twelve Powers"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Some solutions of $z^{12} = 1$ have a smaller power equal to 1. For example, $i^4 = 1$. For the others, **none** of $z, z^2, z^3, \dots, z^{11}$ is equal to 1.
+
+    Find the principal arguments of all these others.
+  parts:
+    - id: a
+      prompt: $\operatorname{Arg}(z) =$
+      answer: { type: set, key: ['\frac{\pi}{6}', '-\frac{\pi}{6}', '\frac{5\pi}{6}', '-\frac{5\pi}{6}'], form: [exact] }
+  solution: |
+    The solutions are $z = \operatorname{cis}\dfrac{2\pi k}{12}$ for $k = 0, 1, \dots, 11$. Then $z^m = \operatorname{cis}\dfrac{2\pi km}{12}$, which is 1 exactly when $km$ is a multiple of 12.
+
+    If $k$ and 12 have a common factor $d > 1$, then $m = \dfrac{12}{d}$ makes $km = 12 \times \dfrac{k}{d}$ a multiple of 12. So a smaller power is already 1. This rules out $k = 0, 2, 3, 4, 6, 8, 9$ and $10$.
+
+    If $k$ and 12 have no common factor, $km$ is a multiple of 12 only when $m$ is. So the first power equal to 1 is the twelfth. This happens for $k = 1, 5, 7$ and $11$.
+
+    Their arguments are $\dfrac{\pi}{6}$, $\dfrac{5\pi}{6}$, $\dfrac{7\pi}{6}$ and $\dfrac{11\pi}{6}$. The principal arguments are $\dfrac{\pi}{6}$, $\dfrac{5\pi}{6}$, $-\dfrac{5\pi}{6}$ and $-\dfrac{\pi}{6}$.
+  verify: |
+    def answers():
+        out = []
+        for k in range(-5, 7):
+            # cis(k pi/6) to the power m is 1 when k*m/12 is a whole number.
+            if all((k*m) % 12 != 0 for m in range(1, 12)):
+                out.append(k*pi/6)
+        return {"a": out}
+
+# Rating: pairing each root with its conjugate, which is its reciprocal; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.roots.four-reciprocals
+  title: "Adding Four Reciprocals of 1 + αᵏ"
+  skills: { primary: spec.complex.roots }
+  subsection: "Using the roots"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  stem: |
+    $\alpha = \operatorname{cis}\dfrac{2\pi}{5}$. Find the exact value of
+    $$\frac{1}{1 + \alpha} + \frac{1}{1 + \alpha^2} + \frac{1}{1 + \alpha^3} + \frac{1}{1 + \alpha^4}.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2' }
+  solution: |
+    $\alpha^5 = 1$, so $\alpha^4 = \dfrac{1}{\alpha}$ and $\alpha^3 = \dfrac{1}{\alpha^2}$. Pair each term with the one that has the reciprocal power.
+
+    For any $u \ne 0$ and $u \ne -1$,
+    $$\frac{1}{1 + u} + \frac{1}{1 + \frac{1}{u}} = \frac{1}{1 + u} + \frac{u}{u + 1} = 1.$$
+
+    With $u = \alpha$, the first and last terms add to 1. With $u = \alpha^2$, the middle two terms add to 1. So the sum is 2.
+  verify: |
+    def answers():
+        x = symbols("x")
+        # The sum over the roots of p(x) = x^4 + x^3 + x^2 + x + 1 of 1/(1 + root) is -p'(-1)/p(-1).
+        p = x**4 + x**3 + x**2 + x + 1
+        return {"a": -diff(p, x).subs(x, -1)/p.subs(x, -1)}
+
+# Rating: two unit moduli fix z, then an argument condition in both directions; nearest anchor: squares have an odd number of divisors, an iff proof (1760).
+- id: spec.complex.roots.neighbors-both-roots-of-unity
+  title: "When z and z + 1 Are Both Roots of Unity"
+  skills: { primary: spec.complex.roots }
+  subsection: "Roots of unity"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700 }
+  stem: |
+    $n$ is a positive integer. Prove that some complex number $z$ satisfies both
+    $$z^n = 1 \qquad\text{and}\qquad (z + 1)^n = 1$$
+    if and only if $n$ is a multiple of 6.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: moduli, description: "Uses the moduli of z and z + 1 (e.g. both are 1)", points: 1, dimension: reasoning }
+          - { id: find, description: "Finds the only possible values of z (e.g. real part −1/2, so z = cis(±2π/3))", points: 2, dimension: reasoning }
+          - { id: other, description: "Writes z + 1 in polar form (e.g. cis(±π/3))", points: 1, dimension: reasoning }
+          - { id: only, description: "Shows that n must be a multiple of 6 (e.g. nπ/3 is a multiple of 2π)", points: 1, dimension: proof }
+          - { id: if, description: "Shows that every multiple of 6 works, by checking both equations", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with both directions separate", points: 1, dimension: clarity }
+  solution: |
+    **Finding $z$.** Suppose $z^n = 1$ and $(z + 1)^n = 1$. Then $|z| = 1$ and $|z + 1| = 1$. Let $z = x + yi$. So
+    $$x^2 + y^2 = 1 \qquad\text{and}\qquad (x + 1)^2 + y^2 = 1.$$
+    Subtracting gives $2x + 1 = 0$, so $x = -\dfrac{1}{2}$ and $y = \pm\dfrac{\sqrt{3}}{2}$. In polar form,
+    $$z = \operatorname{cis}\left(\pm\frac{2\pi}{3}\right) \qquad\text{and}\qquad z + 1 = \frac{1}{2} \pm \frac{\sqrt{3}}{2}i = \operatorname{cis}\left(\pm\frac{\pi}{3}\right).$$
+
+    **Only multiples of 6.** By de Moivre's theorem, $(z + 1)^n = \operatorname{cis}\left(\pm\dfrac{n\pi}{3}\right)$. This is 1 only if $\dfrac{n\pi}{3}$ is a multiple of $2\pi$, so $n$ is a multiple of 6.
+
+    **Every multiple of 6.** Let $n = 6m$ and take $z = \operatorname{cis}\dfrac{2\pi}{3}$. Then $z^n = \operatorname{cis} 4m\pi = 1$ and $(z + 1)^n = \operatorname{cis} 2m\pi = 1$. So both equations hold.

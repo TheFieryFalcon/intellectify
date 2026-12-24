@@ -155,3 +155,204 @@
         T = A*cos(k*(t - h)) + D
         assert T.subs(t, t_lo) == lo and T.subs(t, t_hi) == hi
         return {"a": A, "b": D, "c": k, "d": h, "e": T.subs(t, 9)}
+
+# Rating: finding when a sine model first peaks and matching the period; nearest anchor: cos²(π/8) from a double-angle identity (1300).
+- id: spec.trigonometry.periodic-models.sine-written-as-cosine
+  title: "One Buoy, Two Models"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Reading period and amplitude"
+  rating: 1330
+  responseSkills: { calculation: 1280, reasoning: 1320 }
+  variants:
+    - { D: 3, A: 2, k: '\frac{\pi t}{4}', T: 8, h: 2 }
+    - { D: 5, A: 4, k: '\frac{\pi t}{6}', T: 12, h: 3 }
+    - { D: 4, A: 3, k: '\frac{\pi t}{8}', T: 16, h: 4 }
+    - { D: 6, A: 1, k: '\frac{\pi t}{2}', T: 4, h: 1 }
+    - { D: 7, A: 5, k: '\frac{\pi t}{10}', T: 20, h: 5 }
+  stem: |
+    The height of a buoy above the sea bed, $t$ seconds after a timer starts, is
+    $$y = {{D}} + {{A}}\sin\left({{k}}\right) \text{ meters.}$$
+
+    The same height can be written as $y = {{D}} + {{A}}\cos(k(t - h))$, where $k > 0$ and $h$ is the smallest possible positive number. Find $h$.
+  parts:
+    - id: a
+      prompt: $h =$
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    The cosine model is at its greatest when $t = h$, so $h$ is the first time the sine model is at its greatest.
+
+    That is when the angle is $\dfrac{\pi}{2}$: ${{k}} = \dfrac{\pi}{2}$, so $t = {{h}}$.
+
+    So $h = {{h}}$. This is a quarter of the period, which is {{T}} seconds.
+  verify: |
+    def answers(D, A, k, T, h):
+        t = Symbol("t")
+        # The cosine model needs the same values as the sine model at t = 0 and at a quarter period.
+        w = 2*pi/T
+        cand = [v for v in [Rational(j, 4) for j in range(1, 4*T + 1)]
+                if simplify(cos(-w*v)) == 0 and simplify(cos(w*(Rational(T, 4) - v)) - 1) == 0]
+        return {"a": min(cand)}
+
+# Rating: expanding cos(θ ± 120°) so that everything but the center cancels; nearest anchor: ∫ tan⁴x dx (1560), with the values to use suggested by the setting.
+- id: spec.trigonometry.periodic-models.three-seats-on-a-wheel
+  title: "Three Seats on a Turning Wheel"
+  skills: { primary: spec.trigonometry.periodic-models }
+  subsection: "Building a model from data"
+  rating: 1540
+  responseSkills: { reasoning: 1530, proof: 1530, clarity: 1490 }
+  stem: |
+    A Ferris wheel has radius $r$ meters and its center is $c$ meters above the ground. It turns at a steady rate, once every $T$ minutes. Three of its seats, $P$, $Q$ and $R$, are equally spaced around the wheel. At $t = 0$, $P$ is at the lowest point.
+
+    Write a model for the height of each seat after $t$ minutes. Hence prove that the average of the three heights never changes.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: first, description: "Writes a correct model for P (e.g. c − r cos(2πt/T))", points: 1, dimension: reasoning }
+          - { id: others, description: "Writes models for Q and R that are a third of a turn ahead and behind (e.g. angles 2πt/T ± 2π/3)", points: 1, dimension: reasoning }
+          - { id: expand, description: "Shows that the three varying terms add to 0 for every t (e.g. compound angle formulas give cos θ + 2 cos θ cos(2π/3) = 0)", points: 2, dimension: proof }
+          - { id: conclude, description: "Concludes that the average is c at every time", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the angle defined", points: 1, dimension: clarity }
+  solution: |
+    Let $\theta = \dfrac{2\pi t}{T}$, the angle the wheel has turned after $t$ minutes.
+
+    **The models.** $P$ starts at the lowest point, so its height is $c - r\cos\theta$. The other two seats are a third of a turn ahead of $P$ and a third of a turn behind it, so their heights are
+    $$c - r\cos\left(\theta + \frac{2\pi}{3}\right) \qquad\text{and}\qquad c - r\cos\left(\theta - \frac{2\pi}{3}\right).$$
+
+    **The sum.** Expand with the compound angle formulas. The terms in $\sin\theta$ cancel:
+    $$\cos\left(\theta + \frac{2\pi}{3}\right) + \cos\left(\theta - \frac{2\pi}{3}\right) = 2\cos\theta\cos\frac{2\pi}{3} = -\cos\theta.$$
+
+    So the three heights add to
+    $$3c - r\left(\cos\theta - \cos\theta\right) = 3c.$$
+
+    Their average is $c$, the height of the center, whatever the value of $t$.
+
+# Rating: writing the model as two waves so that three readings give D, a and b; nearest anchor: the vector projection found from the projection and the length (1600).
+- id: spec.trigonometry.periodic-models.three-depths-six-hours
+  title: "High Tide From Three Depths"
+  skills: { primary: spec.trigonometry.periodic-models, secondary: [spec.trigonometry.harmonic-form] }
+  subsection: "Building a model from data"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  variants:
+    - { d0: 9, d3: 10, d6: 3, D: 6, a: 3, b: 4, A: 5, hi: 11 }
+    - { d0: 12, d3: 11, d6: 4, D: 8, a: 4, b: 3, A: 5, hi: 13 }
+    - { d0: 4, d3: 12, d6: 10, D: 7, a: -3, b: 5, A: '\sqrt{34}', hi: '7+\sqrt{34}' }
+    - { d0: 7, d3: 3, d6: 3, D: 5, a: 2, b: -2, A: '2\sqrt{2}', hi: '5+2\sqrt{2}' }
+    - { d0: 6, d3: 11, d6: 12, D: 9, a: -3, b: 2, A: '\sqrt{13}', hi: '9+\sqrt{13}' }
+  stem: |
+    The depth of water in a harbor follows a sine or cosine wave with a period of 12 hours. It is {{d0}} m at midnight, {{d3}} m at 3 am and {{d6}} m at 6 am.
+
+    Find the exact depth at high tide.
+  parts:
+    - id: a
+      prompt: Depth
+      answer: { type: numeric, key: '{{hi}}', form: [exact], unit: m }
+  solution: |
+    The time of high tide isn't known, so write the depth $t$ hours after midnight as
+    $$d = D + a\cos\frac{\pi t}{6} + b\sin\frac{\pi t}{6}.$$
+    Any wave with this period can be written like this, by the auxiliary angle method.
+
+    The angles at the three times are $0$, $\dfrac{\pi}{2}$ and $\pi$, so
+    $$D + a = {{d0}}, \qquad D + b = {{d3}}, \qquad D - a = {{d6}}.$$
+
+    Adding the first and third gives $D = {{D}}$. Then $a = {{a}}$ and $b = {{b}}$.
+
+    The amplitude is $\sqrt{a^2 + b^2} = \sqrt{({{a}})^2 + ({{b}})^2} = {{A}}$, so the depth at high tide is ${{hi}}$ m.
+  verify: |
+    def answers(d0, d3, d6, D, a, b, A, hi):
+        # Depth m + r cos(pi t/6 - p): the three readings fix m, r cos p and r sin p.
+        m, u, v = symbols("m u v")
+        f = lambda t: m + u*cos(pi*t/6) + v*sin(pi*t/6)
+        s = solve([f(0) - d0, f(3) - d3, f(6) - d6], [m, u, v])
+        x = symbols("x", real=True)
+        p = atan2(s[v], s[u])
+        return {"a": simplify(s[m] + s[u]*cos(p) + s[v]*sin(p))}
+
+# Rating: a product-to-sum identity shows a constant plus one wave, then a share of its cycle; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.trigonometry.periodic-models.power-that-flows-back
+  title: "Electric Power That Flows Back"
+  skills: { primary: spec.trigonometry.periodic-models, secondary: [spec.trigonometry.identities] }
+  subsection: "Reading period and amplitude"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, synthesis: 1630 }
+  stem: |
+    The power used by a motor after $t$ seconds is $P = VI$ watts, where $V$ is the voltage and $I$ is the current:
+    $$V = 300\sin(100\pi t) \qquad\text{and}\qquad I = 4\sin\left(100\pi t - \frac{\pi}{3}\right).$$
+
+    When $P$ is negative, the motor sends power back to the supply.
+  parts:
+    - id: mean
+      prompt: Find the mean value of $P$, the value it swings equally above and below.
+      rating: 1600
+      answer: { type: numeric, key: '300' }
+    - id: share
+      prompt: For what fraction of the time is $P$ negative?
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+  solution: |
+    (a) Use $2\sin A\sin B = \cos(A - B) - \cos(A + B)$ to turn the product into a single wave:
+    $$P = 1200\sin(100\pi t)\sin\left(100\pi t - \frac{\pi}{3}\right) = 600\left(\cos\frac{\pi}{3} - \cos\left(200\pi t - \frac{\pi}{3}\right)\right).$$
+    So
+    $$P = 300 - 600\cos\left(200\pi t - \frac{\pi}{3}\right),$$
+    and the mean value is 300 watts.
+
+    (b) $P < 0$ when $\cos u > \dfrac{1}{2}$, where $u = 200\pi t - \dfrac{\pi}{3}$. In each cycle of $u$, of length $2\pi$, this is for $-\dfrac{\pi}{3} < u < \dfrac{\pi}{3}$, a length of $\dfrac{2\pi}{3}$.
+
+    The angle $u$ grows steadily, so the fraction of the time is $\dfrac{2\pi}{3} \div 2\pi = \dfrac{1}{3}$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        P = 1200*sin(100*pi*t)*sin(100*pi*t - pi/3)
+        T = Rational(1, 100)
+        # P repeats every half turn of u = 100 pi t, so its mean is the mean over 0 to pi.
+        u = symbols("u", real=True)
+        s = 1200*sin(u)*(sin(u)*cos(pi/3) - cos(u)*sin(pi/3))
+        mean = simplify(integrate(expand(s), (u, 0, pi))/pi)
+        # P has the sign of the product of the two sines; both zeros in one period are known.
+        z = [Rational(0), Rational(1, 300)]
+        assert all(simplify(P.subs(t, v)) == 0 for v in z)
+        assert P.subs(t, Rational(1, 600)).evalf() < 0 and P.subs(t, Rational(1, 200)).evalf() > 0
+        return {"mean": mean, "share": (z[1] - z[0])/T}
+
+# Rating: a model with two terms whose peak isn't at the top of the turn, found as a quadratic in cos θ; nearest anchor: when two reflections through the origin commute (1700).
+- id: spec.trigonometry.periodic-models.wheel-on-a-turning-arm
+  title: "A Ride With a Dip at the Top"
+  skills: { primary: spec.trigonometry.periodic-models, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Solving problems with models"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1700 }
+  stem: |
+    On a fairground ride, a long arm turns steadily about a fixed point, once every 6 minutes. A seat turns on a shorter arm at its end, twice as fast. The height of the seat after $t$ minutes is
+    $$h = 15 - 8\cos\left(\frac{\pi t}{3}\right) - 4\cos\left(\frac{2\pi t}{3}\right) \text{ meters.}$$
+
+    The seat is at its lowest at $t = 0$, but it is **not** at its highest halfway through the turn, at $t = 3$.
+  parts:
+    - id: h
+      prompt: Find the greatest height of the seat.
+      answer: { type: numeric, key: '21', unit: m }
+    - id: t
+      prompt: When is the seat first at this height?
+      rating: 1600
+      answer: { type: numeric, key: '2', unit: min }
+  solution: |
+    Let $\theta = \dfrac{\pi t}{3}$ and $c = \cos\theta$. The second angle is $2\theta$, and $\cos 2\theta = 2c^2 - 1$, so
+    $$h = 15 - 8c - 4\left(2c^2 - 1\right) = 19 - 8c - 8c^2.$$
+
+    This is a quadratic in $c$, where $-1 \le c \le 1$. Complete the square:
+    $$h = 21 - 8\left(c + \frac{1}{2}\right)^2.$$
+
+    So the greatest height is 21 m, when $c = -\dfrac{1}{2}$. This is one of the values that $c$ takes.
+
+    The first time that $\cos\theta = -\dfrac{1}{2}$ is at $\theta = \dfrac{2\pi}{3}$, so $\dfrac{\pi t}{3} = \dfrac{2\pi}{3}$ and $t = 2$ minutes.
+
+    At $t = 3$, $c = -1$ and $h = 19$, so the seat dips by 2 m at the middle of the turn.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        h = lambda v: 15 - 8*cos(pi*v/3) - 4*cos(2*pi*v/3)
+        # h'(t) is proportional to sin(theta)(1 + 2cos(theta)), so its zeros in a turn are t = 0, 2, 3, 4, 6.
+        d = diff(h(t), t)
+        zeros = [Rational(k, 4) for k in range(25) if simplify(d.subs(t, Rational(k, 4))) == 0]
+        assert zeros == [0, 2, 3, 4, 6]
+        top = max(simplify(h(v)) for v in zeros)
+        return {"h": top, "t": min(v for v in zeros if simplify(h(v)) == top)}

@@ -610,3 +610,182 @@
         x = integrate(k/(t + T), (t, 0, u))
         kv = solve(x.subs(u, 1) - 2, k)[0]
         return {"a": N(nsolve(x.subs(u, 2).subs(k, kv) - 3, T, 0.6), 30)}
+
+# Rating: the symmetry of a logistic growth rate about K/2, or two equations; nearest anchor: A + B exactly from two tangents (1450).
+- id: spec.differential-equations.modeling.two-sizes-one-growth-rate
+  title: "Two Population Sizes With the Same Growth Rate"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 200, q: 600, g: 30, K: 800, r: 0.2, u: '\frac{3}{4}', a: 150 }
+    - { p: 100, q: 400, g: 24, K: 500, r: 0.3, u: '\frac{4}{5}', a: 80 }
+    - { p: 300, q: 900, g: 90, K: 1200, r: 0.4, u: '\frac{3}{4}', a: 225 }
+    - { p: 500, q: 1500, g: 150, K: 2000, r: 0.4, u: '\frac{3}{4}', a: 375 }
+    - { p: 200, q: 800, g: 80, K: 1000, r: 0.5, u: '\frac{4}{5}', a: 160 }
+  stem: |
+    A population of $P$ animals follows the logistic equation
+    $$\frac{dP}{dt} = rP\left(1 - \frac{P}{K}\right),$$
+    with $t$ in years. It grows at {{g}} animals per year when there are {{p}} animals, and again at {{g}} animals per year when there are {{q}}. Find $K$ and $r$.
+  parts:
+    - id: K
+      prompt: $K =$
+      answer: { type: numeric, key: '{{K}}' }
+    - id: r
+      prompt: $r =$
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    As a function of $P$, the growth rate $rP\left(1 - \dfrac{P}{K}\right)$ is a parabola with zeros at $P = 0$ and $P = K$. It is symmetrical about $P = \dfrac{K}{2}$.
+
+    The rate is the same at {{p}} and {{q}}, so $\dfrac{K}{2}$ is halfway between them, and $K = {{p}} + {{q}} = {{K}}$.
+
+    Now use the rate at $P = {{p}}$:
+    $${{g}} = r \times {{p}}\left(1 - \frac{ {{p}} }{ {{K}} }\right) = r \times {{p}} \times {{u}} = {{a}}r,$$
+    so $r = {{r}}$.
+  verify: |
+    def answers(p, q, g, K, r, u, a):
+        # g = rP - sP^2 at both sizes, with s = r/K.
+        x, s = symbols("x s")
+        sol = solve([x*p - s*p**2 - g, x*q - s*q**2 - g], [x, s])
+        return {"K": sol[x]/sol[s], "r": sol[x]}
+
+# Rating: forming the equation from supply and demand, then a linear equation and its solution; nearest anchor: half the terminal speed under a = 2 − v²/8 (1450).
+- id: spec.differential-equations.modeling.price-that-settles
+  title: "A Price Settling Between Supply and Demand"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Writing a differential equation from words"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  stem: |
+    When mangoes cost $p$ dollars per box, customers want to buy $120 - 3p$ boxes a day and farmers want to sell $20 + 2p$ boxes a day. The price rises at a rate of 0.1 dollars per day for each box by which the number customers want is more than the number farmers offer.
+
+    The price is \$8 at first.
+  parts:
+    - id: long
+      prompt: Find the price that it approaches in the long run.
+      rating: 1400
+      answer: { type: numeric, key: '20', rounding: money }
+    - id: t
+      prompt: After how many days is the price \$14? Give the exact value.
+      answer: { type: numeric, key: '2\ln 2', form: [exact] }
+  solution: |
+    **The equation.** Customers want $(120 - 3p) - (20 + 2p) = 100 - 5p$ more boxes than farmers offer, so
+    $$\frac{dp}{dt} = 0.1(100 - 5p) = -0.5(p - 20).$$
+
+    (a) The price rises while $p < 20$, more and more slowly as it gets close to 20. In the long run it approaches \$20.00, where the two numbers of boxes are equal.
+
+    (b) The gap $p - 20$ satisfies $\dfrac{d(p - 20)}{dt} = -0.5(p - 20)$, and it is $8 - 20 = -12$ at $t = 0$. So $p = 20 - 12e^{-0.5t}$.
+
+    When $p = 14$, $e^{-0.5t} = \dfrac{6}{12} = \dfrac{1}{2}$. So $0.5t = \ln 2$ and $t = 2\ln 2$, about 1.39 days.
+  verify: |
+    def answers():
+        p, t = symbols("p t", positive=True)
+        rate = Rational(1, 10)*((120 - 3*p) - (20 + 2*p))
+        return {"long": solve(rate, p)[0], "t": simplify(integrate(1/rate, (p, 8, 14)))}
+
+# Rating: separating a fraction whose top and bottom both hold S; nearest anchor: ∫ 1/(1 + cos x) dx (1560), less.
+- id: spec.differential-equations.modeling.enzyme-breaking-down-a-drug
+  title: "An Enzyme Breaking Down a Drug"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Growth, decay and limiting values"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  stem: |
+    An enzyme breaks down a drug. When $S$ mg of the drug is left, the amount falls at a rate of $\dfrac{6S}{S + 2}$ mg per hour. When $S$ is large, this is close to 6 mg per hour, because the enzyme can't work any faster.
+
+    How many hours does it take for the amount to fall from 20 mg to 2 mg? Give the exact value.
+  parts:
+    - id: a
+      prompt: Time (hours)
+      answer: { type: numeric, key: '3 + \frac{1}{3}\ln 10', form: [exact] }
+  solution: |
+    The amount is falling, so $\dfrac{dS}{dt} = -\dfrac{6S}{S + 2}$. Separate the variables:
+    $$\int \frac{S + 2}{S}\,dS = \int -6\,dt, \qquad\text{so}\qquad S + 2\ln S = -6t + c,$$
+    because $\dfrac{S + 2}{S} = 1 + \dfrac{2}{S}$ and $S > 0$.
+
+    At $t = 0$, $S = 20$, so $c = 20 + 2\ln 20$. When $S = 2$,
+    $$6t = 20 + 2\ln 20 - 2 - 2\ln 2 = 18 + 2\ln 10.$$
+
+    So $t = 3 + \dfrac{1}{3}\ln 10$, about 3.77 hours.
+  verify: |
+    def answers():
+        S = symbols("S", positive=True)
+        return {"a": simplify(integrate(expand((S + 2)/(6*S)), (S, 2, 20)))}
+
+# Rating: the chain rule on 1/P, then recognizing exponential decay toward 1/K; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.differential-equations.modeling.logistic-upside-down
+  title: "Turning the Logistic Equation Upside Down"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "The logistic equation"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1580, clarity: 1540 }
+  stem: |
+    A population satisfies $\dfrac{dP}{dt} = rP\left(1 - \dfrac{P}{K}\right)$, where $r$ and $K$ are positive constants and $P > 0$. Let $Q = \dfrac{1}{P}$.
+
+    Prove that $\dfrac{dQ}{dt} = -r\left(Q - \dfrac{1}{K}\right)$. Use this to find $P$ in terms of $t$, without partial fractions, given that $P = P_0$ when $t = 0$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates Q = 1/P with respect to t (e.g. dQ/dt = −(1/P²) dP/dt)", points: 1, dimension: reasoning }
+          - { id: prove, description: "Substitutes the logistic equation and reaches the required equation for Q", points: 1, dimension: proof }
+          - { id: solve, description: "Solves the equation for Q (e.g. Q − 1/K = Ae^(−rt))", points: 1, dimension: reasoning }
+          - { id: start, description: "Uses P = P₀ at t = 0 to find the constant (e.g. A = 1/P₀ − 1/K)", points: 1, dimension: reasoning }
+          - { id: back, description: "Gives P correctly in terms of t, P₀, K and r", points: 1, dimension: reasoning }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **The equation for $Q$.** By the chain rule, $\dfrac{dQ}{dt} = -\dfrac{1}{P^2}\dfrac{dP}{dt}$. Substitute the logistic equation:
+    $$\frac{dQ}{dt} = -\frac{1}{P^2} \times rP\left(1 - \frac{P}{K}\right) = -\frac{r}{P} + \frac{r}{K} = -r\left(Q - \frac{1}{K}\right).$$
+
+    **Solving it.** The difference $Q - \dfrac{1}{K}$ decreases at a rate proportional to itself, so
+    $$Q - \frac{1}{K} = Ae^{-rt}.$$
+    At $t = 0$, $Q = \dfrac{1}{P_0}$, so $A = \dfrac{1}{P_0} - \dfrac{1}{K}$.
+
+    **Back to $P$.** Then
+    $$\frac{1}{P} = \frac{1}{K} + \left(\frac{1}{P_0} - \frac{1}{K}\right)e^{-rt}.$$
+    Multiply by $K$ and take reciprocals:
+    $$P = \frac{K}{1 + \left(\dfrac{K}{P_0} - 1\right)e^{-rt}}.$$
+
+# Rating: the quotient rule on a share turns two exponential equations into a logistic one, then it is used; nearest anchor: every vector as λa + μb in exactly one way (1700).
+- id: spec.differential-equations.modeling.share-of-a-new-strain
+  title: "The Share Taken by a New Strain"
+  skills: { primary: spec.differential-equations.modeling }
+  subsection: "Logistic models in context"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, proof: 1710, clarity: 1670 }
+  stem: |
+    Two strains of a virus are spreading. After $t$ days, $x$ people have the new strain and $y$ people have the old one, where
+    $$\frac{dx}{dt} = ax \qquad\text{and}\qquad \frac{dy}{dt} = by,$$
+    with constants $a > b > 0$. The new strain's share of all the cases is $p = \dfrac{x}{x + y}$.
+  parts:
+    - id: a
+      prompt: Prove that $p$ satisfies a logistic equation, $\dfrac{dp}{dt} = (a - b)p(1 - p)$.
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates p with respect to t (e.g. quotient rule)", points: 1, dimension: reasoning }
+          - { id: substitute, description: "Replaces dx/dt and dy/dt, and simplifies the top (e.g. (a − b)xy)", points: 1, dimension: reasoning }
+          - { id: share, description: "Recognizes the two shares (e.g. x/(x + y) = p and y/(x + y) = 1 − p)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches the required equation with no gaps", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+    - id: b
+      prompt: At first the new strain's share is $\dfrac{1}{5}$. When $a = 0.3$ and $b = 0.1$, after how many days is its share $\dfrac{1}{2}$? Give the exact value.
+      rating: 1560
+      answer: { type: numeric, key: '10\ln 2', form: [exact] }
+  solution: |
+    (a) By the quotient rule,
+    $$\frac{dp}{dt} = \frac{(x + y)\frac{dx}{dt} - x\left(\frac{dx}{dt} + \frac{dy}{dt}\right)}{(x + y)^2} = \frac{y\frac{dx}{dt} - x\frac{dy}{dt}}{(x + y)^2}.$$
+    Substitute $\dfrac{dx}{dt} = ax$ and $\dfrac{dy}{dt} = by$:
+    $$\frac{dp}{dt} = \frac{axy - bxy}{(x + y)^2} = (a - b) \times \frac{x}{x + y} \times \frac{y}{x + y}.$$
+    The first fraction is $p$. The second is the old strain's share, $1 - p$. So $\dfrac{dp}{dt} = (a - b)p(1 - p)$.
+
+    (b) The share is $\dfrac{1}{2}$ when $x = y$. Here $x = x_0e^{0.3t}$ and $y = y_0e^{0.1t}$. At first the share is $\dfrac{1}{5}$, so $y_0 = 4x_0$. Then $x = y$ when
+    $$e^{0.3t} = 4e^{0.1t}, \qquad\text{so}\qquad e^{0.2t} = 4.$$
+    So $t = 5\ln 4 = 10\ln 2$, about 6.93 days. Solving the logistic equation in part (a) gives the same time.
+  verify: |
+    def answers():
+        p = symbols("p", positive=True)
+        t = integrate(apart(5/(p*(1 - p))), p)
+        F = lambda v: 5*log(v) - 5*log(1 - v)
+        assert simplify(diff(F(p), p) - 5/(p*(1 - p))) == 0
+        return {"b": expand_log(F(Rational(1, 2)) - F(Rational(1, 5)), force=True)}

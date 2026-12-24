@@ -649,3 +649,173 @@
             return len([r for r in Poly(q.subs(k, kv), t).nroots() if abs(complex(r).imag) < 1e-12 and complex(r).real > 1e-12])
         assert count(Rational(1, 2)) == 0 and count(tangent) >= 1 and count(3) == 2 and count(5) == 1 and count(9) == 1
         return {"a": tangent, "b": region}
+
+# Rating: writing 1/z with x and y and completing the square; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: spec.complex.loci.real-part-of-a-reciprocal
+  title: "Area Where Re(1/z) ≥ 1/4"
+  skills: { primary: spec.complex.loci }
+  subsection: "Real and imaginary part conditions"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  stem: |
+    Find the exact area of the region $\left\{z : \operatorname{Re}\left(\dfrac{1}{z}\right) \ge \dfrac{1}{4}\right\}$.
+  parts:
+    - id: a
+      prompt: Area
+      answer: { type: numeric, key: '4\pi', form: [exact] }
+  solution: |
+    Let $z = x + yi$, with $z \ne 0$. Multiply top and bottom by the conjugate:
+    $$\frac{1}{z} = \frac{x - yi}{x^2 + y^2}, \qquad\text{so}\qquad \operatorname{Re}\left(\frac{1}{z}\right) = \frac{x}{x^2 + y^2}.$$
+
+    The condition is $\dfrac{x}{x^2 + y^2} \ge \dfrac{1}{4}$. Since $x^2 + y^2 > 0$, this is $4x \ge x^2 + y^2$, that is
+    $$(x - 2)^2 + y^2 \le 4.$$
+
+    This is a disc with center 2 and radius 2. The point $0$ on its edge is left out, but one point has no area. The area is $\pi \times 2^2 = 4\pi$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        re_part = simplify(re(expand_complex(1/(x + I*y))))
+        edge = expand(numer(together(re_part - Rational(1, 4))))
+        # The edge crosses the real axis at both ends of a diameter.
+        ends = solve(edge.subs(y, 0), x)
+        r = (max(ends) - min(ends))/2
+        c = (max(ends) + min(ends))/2
+        assert simplify(edge.subs(y, sqrt(r**2 - (x - c)**2))) == 0
+        return {"a": pi*r**2}
+
+# Rating: doubling the argument gives a second sector on the other side of 0; nearest anchor: a square from two opposite vertices in the complex plane (1580).
+- id: spec.complex.loci.argument-of-the-square
+  title: "A Region Defined by the Argument of z²"
+  skills: { primary: spec.complex.loci }
+  subsection: "Rays and sectors from arguments"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    Find the exact area of the region
+    $$\left\{z : |z| \le 6 \text{ and } \frac{\pi}{3} \le \operatorname{Arg}\left(z^2\right) \le \frac{\pi}{2}\right\}.$$
+  parts:
+    - id: a
+      prompt: Area
+      answer: { type: numeric, key: '3\pi', form: [exact] }
+  solution: |
+    Let $\theta = \operatorname{Arg}(z)$, so $-\pi < \theta \le \pi$. Then $2\theta$ is an argument of $z^2$, but it may be outside $(-\pi, \pi]$, so the principal argument can differ from it by $2\pi$.
+
+    - If $\operatorname{Arg}\left(z^2\right) = 2\theta$, then $\dfrac{\pi}{6} \le \theta \le \dfrac{\pi}{4}$.
+    - If $\operatorname{Arg}\left(z^2\right) = 2\theta + 2\pi$, then $\dfrac{\pi}{6} - \pi \le \theta \le \dfrac{\pi}{4} - \pi$.
+
+    (Taking $2\theta - 2\pi$ would need $\theta > \pi$.) So the region is two sectors, opposite each other. This makes sense, because $z$ and $-z$ have the same square.
+
+    Each sector has radius 6 and angle $\dfrac{\pi}{4} - \dfrac{\pi}{6} = \dfrac{\pi}{12}$, so its area is $\dfrac{1}{2} \times 36 \times \dfrac{\pi}{12} = \dfrac{3\pi}{2}$. The total area is $3\pi$.
+  verify: |
+    def answers():
+        # Count directions in steps of pi/720, taking the middle of each step.
+        n = 1440
+        hits = 0
+        for k in range(n):
+            z = exp(I*pi*Rational(2*k + 1 - n, n)).evalf(20)
+            a = float(arg(z**2))
+            hits += 3.14159265358979/3 <= a <= 3.14159265358979/2
+        return {"a": Rational(hits, n)*pi*36}
+
+# Rating: six bisectors, each cutting off a corner direction, make a hexagon with a known inner radius; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.loci.closer-to-the-center
+  title: "Closer to the Center Than to Any Corner"
+  skills: { primary: spec.complex.loci }
+  subsection: "Lines from equal distances"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    The six points $4\operatorname{cis}\dfrac{k\pi}{3}$, for $k = 0, 1, 2, 3, 4, 5$, are the corners of a regular hexagon centered at 0. Find the exact area of the region made of every $z$ that is at least as close to 0 as to each of the six corners.
+  parts:
+    - id: a
+      prompt: Area
+      answer: { type: numeric, key: '8\sqrt{3}', form: [exact] }
+  solution: |
+    **One corner.** Let $w$ be one of the corners, so $|w| = 4$. The points with $|z| = |z - w|$ form the perpendicular bisector of the segment from 0 to $w$. It is at right angles to that segment, at a distance of 2 from 0. The points closer to 0 are on the same side of it as 0.
+
+    **All six.** The six bisectors are each 2 units from 0, and their directions are $\dfrac{\pi}{3}$ apart. So the region is a smaller regular hexagon, with center 0, whose sides are 2 units from its center.
+
+    **The area.** Join 0 to the corners of the small hexagon to make six equilateral triangles of height 2. A side $s$ satisfies $\dfrac{\sqrt{3}}{2}s = 2$, so $s = \dfrac{4}{\sqrt{3}}$. The area is
+    $$6 \times \frac{1}{2} \times \frac{4}{\sqrt{3}} \times 2 = \frac{24}{\sqrt{3}} = 8\sqrt{3}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        corners = [(4*cos(k*pi/3), 4*sin(k*pi/3)) for k in range(6)]
+        lines = [expand(x**2 + y**2 - (x - a)**2 - (y - b)**2) for a, b in corners]
+        # Neighboring bisectors meet at the corners of the region.
+        pts = []
+        for k in range(6):
+            s = solve([lines[k], lines[(k + 1) % 6]], [x, y])
+            pts.append((s[x], s[y]))
+        area = sum(pts[k][0]*pts[(k + 1) % 6][1] - pts[(k + 1) % 6][0]*pts[k][1] for k in range(6))/2
+        return {"a": simplify(area)}
+
+# Rating: matching two descriptions of one circle and rejecting k = 1; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.complex.loci.two-points-behind-one-circle
+  title: "Writing |z| = 3 as a Ratio of Distances"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles from a ratio of distances"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    For one real number $a$ and one number $k > 1$, the locus $|z - a| = k|z - 1|$ is exactly the circle $|z| = 3$. Find $a$ and $k$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '9' }
+    - id: k
+      prompt: $k =$
+      answer: { type: numeric, key: '3' }
+  solution: |
+    Every point $z = x + yi$ with $x^2 + y^2 = 9$ must satisfy $|z - a|^2 = k^2|z - 1|^2$. Expand both sides, with $x^2 + y^2 = 9$:
+    $$9 - 2ax + a^2 = k^2(9 - 2x + 1).$$
+
+    This must hold for every $x$ from $-3$ to $3$, so the coefficients of $x$ match and the constants match:
+    $$a = k^2 \qquad\text{and}\qquad 9 + a^2 = 10k^2.$$
+
+    So $9 + a^2 = 10a$, which gives $(a - 1)(a - 9) = 0$. If $a = 1$, then $k = 1$, which isn't allowed. So $a = 9$ and $k = 3$.
+
+    Check: $|z - 9| = 3|z - 1|$ gives $x^2 - 18x + 81 + y^2 = 9x^2 - 18x + 9 + 9y^2$, which is $x^2 + y^2 = 9$, as needed.
+  verify: |
+    def answers():
+        # The circle crosses the real axis at 3 and -3, and passes through 3i.
+        a = symbols("a", real=True)
+        k = symbols("k", positive=True)
+        d = lambda p, q: (p[0] - q)**2 + p[1]**2
+        pts = [(3, 0), (-3, 0), (0, 3)]
+        sols = [s for s in solve([d(p, a) - k**2*d(p, 1) for p in pts], [a, k], dict=True) if s[k] > 1]
+        assert len(sols) == 1
+        return {"a": sols[0][a], "k": sols[0][k]}
+
+# Rating: comparing two squared moduli and finding the factorized difference; nearest anchor: every vector as λa + μb in exactly one way (1700).
+- id: spec.complex.loci.staying-inside-the-unit-circle
+  title: "A Fraction That Stays Inside the Unit Circle"
+  skills: { primary: spec.complex.loci }
+  subsection: "Circles from a ratio of distances"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    $a$ is a complex number with $|a| < 1$. For complex numbers $z$ with $1 - \bar{a}z \ne 0$, let
+    $$w = \frac{z - a}{1 - \bar{a}z}.$$
+    Prove that $|w| = 1$ when $|z| = 1$, and that $|w| < 1$ when $|z| < 1$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: square, description: "Uses |u|² = uū on the top and on the bottom (e.g. |z − a|² = (z − a)(z̄ − ā))", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands both correctly, so that they can be compared", points: 1, dimension: reasoning }
+          - { id: factor, description: "Finds the difference in a form whose sign is clear (e.g. |1 − āz|² − |z − a|² = (1 − |a|²)(1 − |z|²))", points: 2, dimension: reasoning }
+          - { id: both, description: "Uses |a| < 1 to complete both parts, |z| = 1 and |z| < 1", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out and justified", points: 1, dimension: clarity }
+  solution: |
+    Compare the squared moduli of the top and the bottom, using $|u|^2 = u\bar{u}$:
+    $$|z - a|^2 = (z - a)(\bar{z} - \bar{a}) = |z|^2 - \bar{a}z - a\bar{z} + |a|^2,$$
+    $$|1 - \bar{a}z|^2 = (1 - \bar{a}z)(1 - a\bar{z}) = 1 - \bar{a}z - a\bar{z} + |a|^2|z|^2.$$
+
+    Subtract. The middle terms cancel, and the rest factorizes:
+    $$|1 - \bar{a}z|^2 - |z - a|^2 = 1 - |z|^2 - |a|^2 + |a|^2|z|^2 = \left(1 - |a|^2\right)\left(1 - |z|^2\right).$$
+
+    Since $|a| < 1$, the first bracket is positive.
+
+    - If $|z| = 1$, the second bracket is 0. So $|z - a| = |1 - \bar{a}z|$, and $|w| = 1$.
+    - If $|z| < 1$, both brackets are positive. So $|z - a| < |1 - \bar{a}z|$, and $|w| < 1$.

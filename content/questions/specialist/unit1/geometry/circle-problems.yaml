@@ -1060,3 +1060,110 @@
         # Circle through A, B, O: center (a/2, c).
         cc = solve((Rational(a, 2)) ** 2 + c ** 2 - (c - Rational(a, 2)) ** 2, c)[0]
         return {"a": sqrt(Rational(a, 2) ** 2 + cc ** 2)}
+
+# Rating: seeing that the line of centers cuts the common chord in half at right angles, then two uses of Pythagoras; nearest anchor: the distance to a line from a projection (1500).
+- id: spec.geometry.circle-problems.chord-shared-by-two-circles
+  title: "The Chord Shared by Two Circles"
+  skills: { primary: spec.geometry.circle-problems }
+  subsection: "Finding and proving lengths"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { r: 13, s: 15, d: 14, x: 5, h: 12, c: 24, _view: '-2.171, 2.829, -1.893, 1.893', _P: '-0.548, 0', _Q: '0.986, 0', _A: '0, 1.314', _B: '0, -1.314', _u: '1.424', _v: '1.643' }
+    - { r: 10, s: 17, d: 21, x: 6, h: 8, c: 16, _view: '-1.733, 3.267, -1.879, 1.879', _P: '-0.575, 0', _Q: '1.438, 0', _A: '0, 0.767', _B: '0, -0.767', _u: '0.958', _v: '1.629' }
+    - { r: 17, s: 25, d: 28, x: 8, h: 15, c: 30, _view: '-1.843, 3.157, -1.893, 1.893', _P: '-0.526, 0', _Q: '1.314, 0', _A: '0, 0.986', _B: '0, -0.986', _u: '1.117', _v: '1.643' }
+    - { r: 20, s: 13, d: 21, x: 16, h: 12, c: 24, _view: '-3.267, 1.733, -1.954, 1.954', _P: '-1.363, 0', _Q: '0.426, 0', _A: '0, 1.022', _B: '0, -1.022', _u: '1.704', _v: '1.107' }
+    - { r: 15, s: 20, d: 25, x: 9, h: 12, c: 24, _view: '-2.04, 2.96, -1.783, 1.783', _P: '-0.69, 0', _Q: '1.227, 0', _A: '0, 0.92', _B: '0, -0.92', _u: '1.15', _v: '1.533' }
+  stem: |
+    Circles with centers $P$ and $Q$ cross at $A$ and $B$. Their radii are {{r}} cm and {{s}} cm, and $PQ = {{d}}$ cm. Find the length of $AB$.
+
+    ```diagram
+    view: [{{_view}}]
+    width: 290
+    points: { P: [{{_P}}], Q: [{{_Q}}], A: [{{_A}}], B: [{{_B}}] }
+    alt: "Two circles with centers P and Q crossing at A and B, with the segments PA, QA, PQ and AB"
+    draw:
+      - { type: circle, center: P, radius: {{_u}} }
+      - { type: circle, center: Q, radius: {{_v}} }
+      - { type: segment, from: P, to: Q }
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: P, to: A, label: '{{r}}' }
+      - { type: segment, from: Q, to: A, label: '{{s}}', side: right }
+      - { type: point, at: P, label: 'P', pos: sw }
+      - { type: point, at: Q, label: 'Q', pos: se }
+      - { type: point, at: A, label: 'A', pos: n }
+      - { type: point, at: B, label: 'B', pos: s }
+    ```
+  parts:
+    - id: a
+      prompt: $AB$
+      answer: { type: numeric, key: '{{c}}', unit: cm }
+  solution: |
+    Triangles $PAQ$ and $PBQ$ have equal sides ($PA = PB$, $QA = QB$ and $PQ$ is shared), so each is the reflection of the other in $PQ$. So $PQ$ cuts $AB$ at right angles, at its midpoint $M$.
+
+    Let $PM = x$, so $MQ = {{d}} - x$. By Pythagoras in triangles $PMA$ and $QMA$,
+    $$AM^2 = {{r}}^2 - x^2 = {{s}}^2 - ({{d}} - x)^2.$$
+
+    The terms in $x^2$ cancel: ${{r}}^2 = {{s}}^2 - {{d}}^2 + 2 \times {{d}}x$, so $x = {{x}}$.
+
+    Then $AM = \sqrt{ {{r}}^2 - {{x}}^2 } = {{h}}$, and $AB = 2 \times {{h}} = {{c}}$ cm.
+  verify: |
+    def answers(r, s, d, x, h, c):
+        u, v = symbols("u v", real=True)
+        pts = solve([u**2 + v**2 - r**2, (u - d)**2 + v**2 - s**2], [u, v])
+        (a, b), (p, q) = pts
+        return {"a": sqrt((a - p)**2 + (b - q)**2)}
+
+# Rating: the cosine rule twice, joined by opposite angles whose cosines are opposite; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.geometry.circle-problems.diagonal-from-four-sides
+  title: "A Diagonal From Four Sides"
+  skills: { primary: spec.geometry.circle-problems }
+  subsection: "Finding and proving lengths"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { p: 8, q: 5, r: 5, s: 3, e: 89, f: 80, g: 34, h: 30, D: 7, m: 49, _A: '-1.979, -0.286', _B: '1.979, -0.286', _C: '0.742, 1.857', _D: '-1.631, 1.157' }
+    - { p: 8, q: 3, r: 3, s: 5, e: 73, f: 48, g: 34, h: 30, D: 7, m: 49, _A: '-1.979, 0.286', _B: '1.979, 0.286', _C: '1.237, 1.571', _D: '-0.187, 1.991' }
+    - { p: 15, q: 7, r: 7, s: 8, e: 274, f: 210, g: 113, h: 112, D: 13, m: 169, _A: '-1.999, 0.077', _B: '1.999, 0.077', _C: '1.066, 1.692', _D: '-0.794, 1.836' }
+    - { p: 15, q: 8, r: 8, s: 7, e: 289, f: 240, g: 113, h: 112, D: 13, m: 169, _A: '-1.999, -0.077', _B: '1.999, -0.077', _C: '0.933, 1.769', _D: '-1.193, 1.605' }
+    - { p: 21, q: 5, r: 5, s: 16, e: 466, f: 210, g: 281, h: 160, D: 19, m: 361, _A: '-1.914, 0.579', _B: '1.914, 0.579', _C: '1.459, 1.368', _D: '0.7, 1.874' }
+  stem: |
+    The corners of quadrilateral $ABCD$ lie on a circle. Its sides are $AB = {{p}}$, $BC = {{q}}$, $CD = {{r}}$ and $DA = {{s}}$. Find the length of the diagonal $AC$.
+
+    ```diagram
+    view: [-2.5, 2.5, -2.4, 2.4]
+    width: 240
+    points: { O: [0, 0], A: [{{_A}}], B: [{{_B}}], C: [{{_C}}], D: [{{_D}}] }
+    alt: "Quadrilateral ABCD with its corners on a circle, and its diagonal AC dashed"
+    draw:
+      - { type: circle, center: O, radius: 2 }
+      - { type: segment, from: A, to: B, label: '{{p}}', side: right }
+      - { type: segment, from: B, to: C, label: '{{q}}', side: right }
+      - { type: segment, from: C, to: D, label: '{{r}}', side: right }
+      - { type: segment, from: D, to: A, label: '{{s}}', side: right }
+      - { type: segment, from: A, to: C, dashed: true }
+      - { type: point, at: A, label: 'A', pos: w }
+      - { type: point, at: B, label: 'B', pos: e }
+      - { type: point, at: C, label: 'C', pos: ne }
+      - { type: point, at: D, label: 'D', pos: nw }
+    ```
+  parts:
+    - id: a
+      prompt: $AC$
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    Use the cosine rule for $AC$ in triangle $ABC$ and in triangle $ADC$:
+    $$AC^2 = {{p}}^2 + {{q}}^2 - 2({{p}})({{q}})\cos B = {{e}} - {{f}}\cos B,$$
+    $$AC^2 = {{r}}^2 + {{s}}^2 - 2({{r}})({{s}})\cos D = {{g}} - {{h}}\cos D.$$
+
+    $ABCD$ is cyclic, so $D = 180^\circ - B$ and $\cos D = -\cos B$. The second equation becomes $AC^2 = {{g}} + {{h}}\cos B$.
+
+    So ${{e}} - {{f}}\cos B = {{g}} + {{h}}\cos B$, which gives $\cos B = \dfrac{1}{2}$.
+
+    Then $AC^2 = {{g}} + {{h}} \times \dfrac{1}{2} = {{m}}$, and $AC = {{D}}$.
+  verify: |
+    def answers(p, q, r, s, e, f, g, h, D, m):
+        # Four points on a circle are coplanar with AC*BD = AB*CD + BC*DA and AC/BD = (AB*DA + BC*CD)/(AB*BC + CD*DA).
+        prod = p*r + q*s
+        ratio = Rational(p*s + q*r, p*q + r*s)
+        return {"a": sqrt(prod*ratio)}

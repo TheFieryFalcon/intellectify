@@ -949,3 +949,197 @@
         crit = solve(diff(speed2, t), t)
         assert len(crit) == 1
         return {"a": sqrt(simplify(speed2.subs(t, crit[0])))}
+
+# Rating: undoing the current by watching from the hat; nearest anchor: the vector projection found from the projection and the length (1600), less.
+- id: spec.vectors-2d.applications.hat-under-the-bridge
+  title: "The Hat That Fell Under the Bridge"
+  skills: { primary: spec.vectors-2d.applications }
+  subsection: "Relative velocity"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  words: { who: person }
+  variants:
+    - { m: 10, d: 1, T: 20, c: 3 }
+    - { m: 15, d: 1, T: 30, c: 2 }
+    - { m: 12, d: 2, T: 24, c: 5 }
+    - { m: 20, d: 3, T: 40, c: 4.5 }
+    - { m: 30, d: 4, T: 60, c: 4 }
+  stem: |
+    {{who}} rows straight up a river, at a constant speed through the water. While passing under a bridge, {{who}} drops a hat, which floats away with the current. After rowing on for {{m}} minutes, {{who}} notices, turns straight around and rows back at the same speed through the water.
+
+    {{who}} reaches the hat {{d}} km downstream of the bridge. How fast does the river flow?
+  parts:
+    - id: a
+      prompt: Speed
+      answer: { type: numeric, key: '{{c}}', unit: km/h }
+  solution: |
+    Let the boat's speed through the water be $u$ and the river's speed be $c$. Upstream, the boat's velocity is $u - c$ against the current. Downstream, it is $u + c$. The hat's velocity is $c$ downstream.
+
+    **Relative to the hat.** Subtract the hat's velocity. Rowing upstream, the boat moves away from the hat at $(u - c) + c = u$. Rowing back, it moves toward the hat at $(u + c) - c = u$. The two speeds are the same, so the way back to the hat takes as long as the way out: {{m}} minutes.
+
+    **The river.** So the hat floats for {{T}} minutes in total, and in that time it moves {{d}} km. The river's speed is
+    $${{d}} \div \frac{ {{T}} }{60} = {{c}} \text{ km/h}.$$
+  verify: |
+    def answers(m, d, T, c):
+        u, w, s = symbols("u w s", positive=True)
+        h = Rational(m, 60)
+        # Downstream is positive: row up for h hours, back for s hours, and meet the hat d km down.
+        boat = -(u - w)*h + (u + w)*s
+        sols = solve([boat - w*(h + s), w*(h + s) - d], [w, s], dict=True)
+        assert len(sols) == 1
+        return {"a": simplify(sols[0][w])}
+
+# Rating: two velocity triangles, one of them with a heading to correct for the wind; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.vectors-2d.applications.with-the-wind-or-across-it
+  title: "There and Back, With the Wind or Across It"
+  skills: { primary: spec.vectors-2d.applications }
+  subsection: "Navigation with wind and current"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540, reading: 1510 }
+  variants:
+    - { v: 250, w: 70, d: 288, p: 320, q: 180, g: 240, a: 2.5, b: 2.4 }
+    - { v: 260, w: 100, d: 288, p: 360, q: 160, g: 240, a: 2.6, b: 2.4 }
+    - { v: 290, w: 200, d: 441, p: 490, q: 90, g: 210, a: 5.8, b: 4.2 }
+    - { v: 340, w: 160, d: 450, p: 500, q: 180, g: 300, a: 3.4, b: 3 }
+    - { v: 410, w: 90, d: 800, p: 500, q: 320, g: 400, a: 4.1, b: 4 }
+  stem: |
+    Two planes leave the same airport, each with an airspeed of {{v}} km/h. A wind of {{w}} km/h blows from the west all day.
+
+    One plane flies {{d}} km due east, turns around and flies straight back. The other flies {{d}} km due north, turns around and flies straight back. Find the total flying time of each plane.
+  parts:
+    - id: a
+      prompt: East and back
+      answer: { type: numeric, key: '{{a}}', unit: h }
+    - id: b
+      prompt: North and back
+      answer: { type: numeric, key: '{{b}}', unit: h }
+  solution: |
+    The wind blows from the west, so the air moves due east.
+
+    (a) Flying east, the ground speed is ${{v}} + {{w}} = {{p}}$ km/h. Flying back, it is ${{v}} - {{w}} = {{q}}$ km/h. The total time is
+    $$\frac{ {{d}} }{ {{p}} } + \frac{ {{d}} }{ {{q}} } = {{a}} \text{ hours}.$$
+
+    (b) To travel due north, the plane must point partly into the wind. Its velocity through the air ({{v}} km/h) is the hypotenuse of a right-angled triangle, and the wind ({{w}} km/h) is one of the shorter sides. The ground speed is
+    $$\sqrt{ {{v}}^2 - {{w}}^2 } = {{g}} \text{ km/h}.$$
+    It is the same on the way back, so the total time is $2 \times {{d}} \div {{g}} = {{b}}$ hours.
+
+    The wind slows both trips. With the wind along the path, the slow leg lasts longer than the fast leg, so the plane loses more time than it gains.
+  verify: |
+    def answers(v, w, d, p, q, g, a, b):
+        s = symbols("s", positive=True)
+        def ground(ux, uy):
+            # Ground speed s along (ux, uy): the air velocity s(ux, uy) - (w, 0) has size v.
+            return [r for r in solve((s*ux - w)**2 + (s*uy)**2 - v**2, s) if r > 0][0]
+        t = lambda ux, uy: Integer(d)/ground(ux, uy)
+        return {"a": t(1, 0) + t(-1, 0), "b": t(0, 1) + t(0, -1)}
+
+# Rating: reading "same direction, closer" as a multiple of a vector, then solving for a time; nearest anchor: the four solutions of z⁴ = −4 (1580), less.
+- id: spec.vectors-2d.applications.same-bearing-an-hour-later
+  title: "The Warning of an Unchanging Bearing"
+  skills: { primary: spec.vectors-2d.applications }
+  subsection: "Collision and closest approach"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    Ships $A$ and $B$ each move with constant velocity. At noon, the captain of $A$ sees $B$ on a certain bearing. At 1 pm, $B$ is on exactly the same bearing, but closer.
+
+    Use vectors to prove that the ships will collide if neither of them changes its velocity.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: relative, description: "Sets up the position of B relative to A as a function of time (e.g. r = r₀ + tv, with v the constant relative velocity)", points: 1, dimension: reasoning }
+          - { id: bearing, description: "Writes the 1 pm information as a vector equation (e.g. r₀ + v = kr₀ with 0 < k < 1)", points: 2, dimension: reasoning }
+          - { id: time, description: "Finds a time when the relative position is the zero vector (e.g. t = 1/(1 − k))", points: 1, dimension: proof }
+          - { id: later, description: "Shows that this time exists and is after 1 pm (e.g. 0 < 1 − k < 1)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with each vector defined", points: 1, dimension: clarity }
+  solution: |
+    Let $\mathbf{r}$ be the position of $B$ relative to $A$, $t$ hours after noon. Both velocities are constant, so the velocity $\mathbf{v}$ of $B$ relative to $A$ is constant too, and
+    $$\mathbf{r} = \mathbf{r}_0 + t\mathbf{v},$$
+    where $\mathbf{r}_0$ is the relative position at noon.
+
+    **The bearing.** At 1 pm, $\mathbf{r}$ has the same direction as $\mathbf{r}_0$ but is shorter. So $\mathbf{r}_0 + \mathbf{v} = k\mathbf{r}_0$ for a number $k$ with $0 < k < 1$. This gives $\mathbf{v} = -(1 - k)\mathbf{r}_0$.
+
+    **The collision.** Then at time $t$,
+    $$\mathbf{r} = \mathbf{r}_0 - t(1 - k)\mathbf{r}_0 = \left(1 - (1 - k)t\right)\mathbf{r}_0.$$
+    This is the zero vector when $t = \dfrac{1}{1 - k}$. Since $0 < 1 - k < 1$, this time exists and is more than 1, so it is after 1 pm.
+
+    At that time the ships are at the same place, so they collide.
+
+# Rating: seeing that the smallest second force is at right angles to the wanted direction; nearest anchor: the vector projection found from the projection and the length (1600).
+- id: spec.vectors-2d.applications.smallest-second-pull
+  title: "The Smallest Second Pull"
+  skills: { primary: spec.vectors-2d.applications, secondary: [spec.vectors-2d.projection] }
+  subsection: "Forces, equilibrium and work"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, synthesis: 1580 }
+  stem: |
+    A tree stump is pulled by two ropes. The first pulls with a force of 400 N on a bearing of $010^\circ\text{T}$. The stump will move in the direction of the resultant, and it must move on a bearing of $070^\circ\text{T}$.
+
+    The second rope can pull in any direction. Find the smallest force that it can use, and the bearing of that force.
+  parts:
+    - id: f
+      prompt: Smallest force
+      answer: { type: numeric, key: '200\sqrt{3}', form: [exact], unit: N }
+    - id: b
+      prompt: Bearing (°T)
+      answer: { type: numeric, key: '160' }
+  solution: |
+    Split each force into a part along $070^\circ\text{T}$ and a part at right angles to it. The resultant has no part at right angles, so the second force must cancel the sideways part of the first.
+
+    The angle between the first force and $070^\circ\text{T}$ is $60^\circ$, so its sideways part is $400\sin 60^\circ = 200\sqrt{3}$ N. It acts to the left of $070^\circ\text{T}$, on a bearing of $070^\circ - 90^\circ = -20^\circ$, which is $340^\circ\text{T}$.
+
+    The second force needs a sideways part of $200\sqrt{3}$ N the other way, on $160^\circ\text{T}$. Any part along $070^\circ\text{T}$ would only make it larger. So the smallest force is $200\sqrt{3}$ N, on a bearing of $160^\circ\text{T}$.
+
+    Check: the resultant is then the part of the first force along $070^\circ\text{T}$, which is $400\cos 60^\circ = 200$ N in the right direction.
+  verify: |
+    def answers():
+        s = symbols("s", real=True)
+        u = lambda b: Matrix([sin(rad(b)), cos(rad(b))])
+        # The second force is s u(70) - 400 u(10) for some s > 0; minimize its squared size.
+        f = s*u(70) - 400*u(10)
+        q = expand((f.T*f)[0])
+        s0 = solve(diff(q, s), s)[0]
+        g = f.subs(s, s0)
+        size = nsimplify(N(q.subs(s, s0), 40), tolerance=1e-25)
+        assert N(s0) > 0
+        return {"f": sqrt(size), "b": nsimplify(N(deg(atan2(g[0], g[1])), 30), tolerance=1e-20) % 360}
+
+# Rating: the total time as a gradient from a fixed point to a circle, least at a tangent; nearest anchor: how close a slower ship can get (1880), with less to set up.
+- id: spec.vectors-2d.applications.swim-then-walk-back
+  title: "Swim Across, Then Walk Back"
+  skills: { primary: spec.vectors-2d.applications }
+  subsection: "Navigation with wind and current"
+  rating: 1850
+  responseSkills: { calculation: 1800, reasoning: 1840, synthesis: 1850 }
+  stem: |
+    A river is 50 m wide with straight, parallel banks, and flows at 1.1 m/s. A swimmer moves at 1 m/s through the water, so the current always carries the swimmer downstream. On reaching the far bank, the swimmer walks back upstream along it at 1.5 m/s, to the point directly opposite the start.
+
+    The swimmer chooses one direction to point in for the whole crossing. Find the least possible total time.
+  parts:
+    - id: a
+      prompt: Least time
+      answer: { type: numeric, key: '80', unit: s }
+  solution: |
+    Suppose the swimmer points at an angle $\theta$ upstream from straight across. The velocity over the ground is $\cos\theta$ m/s across the river and $1.1 - \sin\theta$ m/s downstream.
+
+    **The total time.** The crossing takes $\dfrac{50}{\cos\theta}$ seconds. The swimmer is carried $\dfrac{50(1.1 - \sin\theta)}{\cos\theta}$ meters downstream, and walks this at 1.5 m/s. So the total time is
+    $$T = \frac{50}{\cos\theta} + \frac{50(1.1 - \sin\theta)}{1.5\cos\theta} = \frac{50}{1.5} \times \frac{2.6 - \sin\theta}{\cos\theta}.$$
+
+    **The least value.** Draw the points $K(0, 2.6)$ and $S(\cos\theta, \sin\theta)$. The fraction $\dfrac{2.6 - \sin\theta}{\cos\theta}$ is how steeply the line from $K$ goes down to $S$. As $\theta$ varies, $S$ moves on the right half of the unit circle. The line is least steep when it only just touches the circle, so that $KS$ is a tangent.
+
+    A tangent is at right angles to the radius, so triangle $OSK$ has a right angle at $S$, with $OS = 1$ and $OK = 2.6$, so $KS = \sqrt{2.6^2 - 1^2} = 2.4$. The steepness is $\dfrac{KS}{OS} = 2.4$, because the angle between $KS$ and the horizontal is equal to $\angle SOK$, whose tangent is $\dfrac{KS}{OS}$.
+
+    So the least time is $\dfrac{50}{1.5} \times 2.4 = 80$ seconds.
+
+    Here $\sin\theta = \dfrac{1}{2.6} = \dfrac{5}{13}$, so the swimmer points about $22.6^\circ$ upstream from straight across.
+  verify: |
+    def answers():
+        # With s = sin(theta), solve T'(theta) = 0 and compare with nearby headings.
+        s = symbols("s")
+        T = 50/sqrt(1 - s**2) + 50*(Rational(11, 10) - s)/sqrt(1 - s**2)/Rational(3, 2)
+        crit = [r for r in solve(numer(together(simplify(diff(T, s)))), s) if abs(r) < 1]
+        assert len(crit) == 1
+        best = simplify(T.subs(s, crit[0]))
+        assert all(N(T.subs(s, Rational(k, 50))) >= N(best) for k in range(-49, 50))
+        return {"a": best}
