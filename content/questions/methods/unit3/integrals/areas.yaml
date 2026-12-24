@@ -1578,3 +1578,226 @@
         s = [v for v in solve(diff(A, a), a) if v.is_positive]
         assert len(s) == 1 and A.subs(a, s[0]) < min(A.subs(a, s[0]/2), A.subs(a, 2*s[0]))
         return {"a": s[0], "b": A.subs(a, s[0])}
+
+# Rating: follows an area through a dilation or a translation; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.areas-after-transformations
+  title: "What Transformations Do to an Area"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1450
+  responseSkills: { calculation: 1380, reasoning: 1440 }
+  variants:
+    - { w: 4, A: 10, m: 3, r: 30, h: 2, s: 5, d: 1, e: 5, u: 2, R: 8, v: 18 }
+    - { w: 6, A: 14, m: 2, r: 28, h: 3, s: 7, d: 2, e: 8, u: 5, R: 30, v: 44 }
+    - { w: 8, A: 18, m: 5, r: 90, h: 4, s: 9, d: 3, e: 11, u: 1, R: 8, v: 26 }
+    - { w: 10, A: 24, m: 4, r: 96, h: 5, s: 12, d: 2, e: 12, u: 3, R: 30, v: 54 }
+  stem: |
+    For $0 \le x \le {{w}}$, the graph of $y = f(x)$ is above the $x$-axis. The area under it from $x = 0$ to $x = {{w}}$ is {{A}}. Find the area under each of these graphs.
+  parts:
+    - id: a
+      prompt: $y = {{m}}f(x)$ from $x = 0$ to $x = {{w}}$
+      rating: 1300
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: $y = f(2x)$ from $x = 0$ to $x = {{h}}$
+      rating: 1440
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: $y = f(x - {{d}}) + {{u}}$ from $x = {{d}}$ to $x = {{e}}$
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** This is a vertical dilation by a factor of {{m}}. Every thin strip becomes {{m}} times as tall and keeps its width, so the area is ${{m}} \times {{A}} = {{r}}$.
+
+    **(b)** This is a horizontal dilation by a factor of $\dfrac{1}{2}$. The graph from 0 to {{w}} is squeezed into the interval from 0 to {{h}}. Every strip keeps its height, but has half its width. So the area is $\dfrac{1}{2} \times {{A}} = {{s}}$.
+
+    **(c)** Moving the graph {{d}} to the right moves the region too: from ${{d}}$ to ${{e}}$ it is the same shape as before, with area {{A}}. Moving it up by {{u}} puts a rectangle under it, with width {{w}} and height {{u}}. So the area is ${{A}} + {{w}} \times {{u}} = {{A}} + {{R}} = {{v}}$.
+  verify: |
+    def answers(w, A, m, h, d, e, u, **rest):
+        x, c = symbols("x c", positive=True)
+        # A rising curve scaled to have the given area.
+        f0 = 1 + x**2
+        f = f0*A/integrate(f0, (x, 0, w))
+        return {"a": integrate(m*f, (x, 0, w)), "b": integrate(f.subs(x, 2*x), (x, 0, h)), "c": integrate(f.subs(x, x - d) + u, (x, d, e))}
+
+# Rating: finds the edges of a three-sided region with one unknown, then uses its symmetry; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.areas.between-two-parabolas-and-the-axis
+  title: "The Space Between Two Bowls"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { A: '18', c: 216, k: 6, a: 18 }
+    - { A: '\frac{9}{4}', c: 27, k: 3, a: '9/4' }
+    - { A: '\frac{2}{3}', c: 8, k: 2, a: '2/3' }
+    - { A: '144', c: 1728, k: 12, a: 144 }
+  stem: |
+    The curves $y = x^2$ and $y = (x - k)^2$, where $k > 0$, each touch the $x$-axis. The region enclosed by the two curves and the $x$-axis has an area of ${{A}}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      marks: 4
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The second curve is the first one moved $k$ to the right. They touch the axis at $x = 0$ and $x = k$. They meet where $x^2 = (x - k)^2$. Since $x \ne x - k$, this means $x = -(x - k)$, so $x = \dfrac{k}{2}$.
+
+    The top edge of the region is $y = x^2$ from 0 to $\dfrac{k}{2}$, and then $y = (x - k)^2$ from $\dfrac{k}{2}$ to $k$. The bottom edge is the axis.
+
+    ```diagram
+    view: [-1.6, 4.6, -0.5, 3.2]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "Two parabolas of the same shape side by side, each touching the x-axis. The region above the axis between them, below the lower of the two curves, is shaded"
+    draw:
+      - { type: region, fn: 'x^2', from: 0, to: 1.5, color: good }
+      - { type: region, fn: '(x - 3)^2', from: 1.5, to: 3, color: good }
+      - { type: function, fn: 'x^2', domain: [-1.4, 1.75], color: accent }
+      - { type: function, fn: '(x - 3)^2', domain: [1.25, 4.4], color: accent }
+    ```
+
+    The two halves are reflections of each other, so they have equal areas:
+    $$\text{area} = 2\int_0^{\frac{k}{2}} x^2\,dx = 2 \times \frac{1}{3}\left(\frac{k}{2}\right)^3 = \frac{k^3}{12}.$$
+
+    So $\dfrac{k^3}{12} = {{A}}$. This gives $k^3 = {{c}}$ and $k = {{k}}$.
+  verify: |
+    def answers(a, **rest):
+        x, k = symbols("x k", positive=True)
+        area = integrate(x**2, (x, 0, k/2)) + integrate(expand((x - k)**2), (x, k/2, k))
+        s = [r for r in solve(area - Rational(str(a)), k) if r.is_real and r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: sets up a general parabola from its width and height; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.areas.two-thirds-of-the-box
+  title: "Two Thirds of the Box"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1500
+  responseSkills: { calculation: 1400, reasoning: 1490, proof: 1500 }
+  variants:
+    - { w: 12, h: 5, A: 40, n: 2, a: 3, b: 2, D: 12, k: 28 }
+    - { w: 9, h: 4, A: 24, n: 1, a: 3, b: 2, D: 6, k: 18 }
+    - { w: 15, h: 6, A: 60, n: 2, a: 4, b: 3, D: 24, k: 36 }
+  stem: |
+    The end wall of a hall is bounded by the ground and a parabola. It is $w$ meters wide at the ground and $h$ meters high in the middle.
+  parts:
+    - id: a
+      prompt: Prove that the area of the wall is exactly $\dfrac{2}{3}$ of the area of a rectangle with the same width and height.
+      marks: 4
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: axes, description: "Chooses axes and writes an equation for the parabola with one unknown constant, e.g. y = kx(w − x)", points: 1, dimension: reasoning }
+          - { id: height, description: "Finds the constant from the height in the middle, e.g. k = 4h/w²", points: 1, dimension: reasoning }
+          - { id: integral, description: "Writes the area as a definite integral with correct limits and finds an antiderivative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets 2wh/3 and compares it with the rectangle's area wh", points: 1, dimension: proof }
+    - id: b
+      prompt: One such wall is {{w}} m wide and {{h}} m high. It has {{n}} rectangular door openings, each {{a}} m high and {{b}} m wide. Find the area of the rest of the wall, in square meters.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put the $x$-axis along the ground, with the wall from $x = 0$ to $x = w$. The parabola crosses the axis at 0 and $w$, so its equation is $y = kx(w - x)$ for some constant $k$.
+
+    In the middle, $x = \dfrac{w}{2}$ and $y = h$. So $k \times \dfrac{w}{2} \times \dfrac{w}{2} = h$, and $k = \dfrac{4h}{w^2}$.
+
+    The area is
+    $$\int_0^w k(wx - x^2)\,dx = k\left[\frac{wx^2}{2} - \frac{x^3}{3}\right]_0^w = k\left(\frac{w^3}{2} - \frac{w^3}{3}\right) = \frac{kw^3}{6}.$$
+
+    Substitute $k$:
+    $$\text{area} = \frac{4h}{w^2} \times \frac{w^3}{6} = \frac{2}{3}wh.$$
+
+    The rectangle has area $wh$, so the wall is exactly $\dfrac{2}{3}$ of it.
+
+    **(b)** The whole wall is $\dfrac{2}{3} \times {{w}} \times {{h}} = {{A}}$ m². The openings take up ${{n}} \times {{a}} \times {{b}} = {{D}}$ m². That leaves ${{A}} - {{D}} = {{k}}$ m².
+  verify: |
+    def answers(w, h, n, a, b, **rest):
+        x, c = symbols("x c")
+        y = c*x*(w - x)
+        y = y.subs(c, solve(y.subs(x, Rational(w, 2)) - h, c)[0])
+        # The openings fit under the curve: together they are lower than it at their outer edges.
+        assert y.subs(x, Rational(w - n*b, 2)) > a
+        return {"b": integrate(y, (x, 0, w)) - n*a*b}
+
+# Rating: solves a trigonometric equation by factorizing, then splits the area where the curves cross; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.integrals.areas.one-wave-twice-as-fast
+  title: "A Wave Against One Twice as Fast"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1480 }
+  stem: |
+    The curves $y = \sin x$ and $y = \sin 2x$ are drawn for $0 \le x \le \pi$. They meet at both ends, and at one point in between. You may use the identity $\sin 2x = 2\sin x\cos x$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the point in between.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+    - id: b
+      prompt: Find the total area between the curves from $x = 0$ to $x = \pi$.
+      marks: 4
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5}{2}' }
+  solution: |
+    **(a)** The curves meet where $2\sin x\cos x = \sin x$, so
+    $$\sin x\,(2\cos x - 1) = 0.$$
+
+    $\sin x = 0$ only at the ends, 0 and $\pi$. Otherwise $\cos x = \dfrac{1}{2}$, and $x = \dfrac{\pi}{3}$.
+
+    **(b)** The curves cross at $\dfrac{\pi}{3}$, so split the area there. At $x = \dfrac{\pi}{4}$, $\sin 2x = 1$ is greater than $\sin x$. So $\sin 2x$ is on top first. At $x = \dfrac{\pi}{2}$, $\sin 2x = 0$ and $\sin x = 1$, so $\sin x$ is on top after the crossing.
+    $$\int_0^{\frac{\pi}{3}} (\sin 2x - \sin x)\,dx = \left[-\frac{\cos 2x}{2} + \cos x\right]_0^{\frac{\pi}{3}} = \left(\frac{1}{4} + \frac{1}{2}\right) - \left(-\frac{1}{2} + 1\right) = \frac{1}{4}$$
+    $$\int_{\frac{\pi}{3}}^{\pi} (\sin x - \sin 2x)\,dx = \left[-\cos x + \frac{\cos 2x}{2}\right]_{\frac{\pi}{3}}^{\pi} = \left(1 + \frac{1}{2}\right) - \left(-\frac{1}{2} - \frac{1}{4}\right) = \frac{9}{4}$$
+
+    The total area is $\dfrac{1}{4} + \dfrac{9}{4} = \dfrac{5}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = sin(2*x) - sin(x)
+        c = pi/3
+        # d changes sign only once inside the interval.
+        s = [sign(N(d.subs(x, pi*Rational(i, 200)))) for i in range(1, 200)]
+        assert sum(1 for i in range(198) if s[i] != s[i + 1]) == 1 and simplify(d.subs(x, c)) == 0
+        return {"a": c, "b": simplify(integrate(d, (x, 0, c)) - integrate(d, (x, c, pi)))}
+
+# Rating: a proof by contradiction that the student sets up, about graphs with no formula; nearest anchor: Specialist proofs by contradiction near 1580.
+- id: meth.integrals.areas.equal-areas-must-meet
+  title: "Equal Areas Force the Graphs to Meet"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1570
+  responseSkills: { reasoning: 1550, proof: 1570 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ are above the $x$-axis and have no breaks for $0 \le x \le 4$. The area under each graph from $x = 0$ to $x = 4$ is 10.
+  parts:
+    - id: a
+      prompt: Prove that the two graphs meet for at least one value of $x$ from 0 to 4.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that they never meet, and deduces that one graph is above the other all the way (since neither has a break)", points: 1, dimension: proof }
+          - { id: area, description: "Says that the area between the graphs is then the integral of top minus bottom, and is greater than 0", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that this integral is also 10 − 10 = 0, and concludes from the contradiction", points: 1, dimension: proof }
+    - id: b
+      prompt: Give two functions like this whose graphs meet exactly once, and show that they satisfy every condition above.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two functions that are positive from 0 to 4 and meet exactly once there, e.g. f(x) = 5/2 and g(x) = x/2 + 3/2", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that both areas are 10 and that the graphs meet only once", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Suppose that the graphs never meet for $0 \le x \le 4$. Neither graph has a break, so one can't get from above the other to below it without meeting it. So one of them is above the other all the way. Say that $f(x) > g(x)$ for every $x$ from 0 to 4.
+
+    Then there is a region between the graphs, and its area is greater than 0. This area is
+    $$\int_0^4 \left(f(x) - g(x)\right)dx = \int_0^4 f(x)\,dx - \int_0^4 g(x)\,dx = 10 - 10 = 0.$$
+
+    An area can't be both 0 and greater than 0. This is a contradiction. If $g$ is above $f$, the same argument works with the two swapped. So the graphs must meet.
+
+    **(b)** There are many examples. Take the horizontal line $f(x) = \dfrac{5}{2}$ and a sloping line that crosses it in the middle, $g(x) = \dfrac{x}{2} + \dfrac{3}{2}$.
+
+    Both are positive from 0 to 4. The first area is a rectangle, $4 \times \dfrac{5}{2} = 10$. The second is
+    $$\int_0^4 \left(\frac{x}{2} + \frac{3}{2}\right)dx = \left[\frac{x^2}{4} + \frac{3x}{2}\right]_0^4 = 4 + 6 = 10.$$
+
+    They meet where $\dfrac{x}{2} + \dfrac{3}{2} = \dfrac{5}{2}$, which is only at $x = 2$.

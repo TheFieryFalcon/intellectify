@@ -1392,3 +1392,221 @@
     By the power law, $\ln\sqrt{x} = \dfrac{1}{2}\ln x$. So $\ln x < 4x^{\frac{1}{4} }$, and
     $$0 < \frac{\ln x}{\sqrt{x} } < \frac{4x^{\frac{1}{4} } }{x^{\frac{1}{2} } } = \frac{4}{x^{\frac{1}{4} } }.$$
     The right side approaches 0 as $x$ increases without limit, so $\dfrac{\ln x}{\sqrt{x} }$ does too.
+
+# Rating: uses the symmetry of a graph where the usual rule doesn't apply; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.ln-calculus.left-side-of-the-axis
+  title: "One Over x on the Left of the Axis"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: 3, p: -6, q: -2, a: 2, b: 6, r: 3, k: '-3\ln 3' }
+    - { m: 4, p: -10, q: -2, a: 2, b: 10, r: 5, k: '-4\ln 5' }
+    - { m: 5, p: -6, q: -3, a: 3, b: 6, r: 2, k: '-5\ln 2' }
+    - { m: 2, p: -21, q: -3, a: 3, b: 21, r: 7, k: '-2\ln 7' }
+  stem: |
+    The rule $\displaystyle\int \frac{1}{x}\,dx = \ln x + c$ works only for $x > 0$, because a negative number has no logarithm. Use the symmetry of the graph of $y = \dfrac{ {{m}} }{x}$ to find the exact value of
+    $$\int_{ {{p}} }^{ {{q}} } \frac{ {{m}} }{x}\,dx.$$
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Replacing $x$ by $-x$ changes only the sign of $\dfrac{ {{m}} }{x}$. So the part of the graph to the left of the $y$-axis is the part on the right turned half a turn about the origin. The region from $x = {{p}}$ to $x = {{q}}$ has the same area as the region from $x = {{a}}$ to $x = {{b}}$, but it is below the $x$-axis.
+
+    On the right, the usual rule works:
+    $$\int_{ {{a}} }^{ {{b}} } \frac{ {{m}} }{x}\,dx = {{m}}(\ln {{b}} - \ln {{a}}) = {{m}}\ln {{r}}.$$
+
+    Below the axis the integral is negative, so
+    $$\int_{ {{p}} }^{ {{q}} } \frac{ {{m}} }{x}\,dx = {{k}}.$$
+  verify: |
+    def answers(m, p, q, **rest):
+        x = symbols("x")
+        v = Integral(m/x, (x, p, q)).evalf(25)
+        e = logcombine(-m*(log(-p) - log(-q)), force=True)
+        assert abs(N(e, 25) - v) < 1e-15
+        return {"a": e}
+
+# Rating: turns a condition on areas into a pattern of equal ratios; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.logarithms.ln-calculus.equal-shares-under-one-over-x
+  title: "Equal Shares Under One Over x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 1, b: 64, R: 64, h: 8, s: 4, p: 4, q: 16 }
+    - { a: 2, b: 128, R: 64, h: 16, s: 4, p: 8, q: 32 }
+    - { a: 5, b: 320, R: 64, h: 40, s: 4, p: 20, q: 80 }
+    - { a: 1, b: 729, R: 729, h: 27, s: 9, p: 9, q: 81 }
+  stem: |
+    A region is bounded by the curve $y = \dfrac{1}{x}$, the $x$-axis and the lines $x = {{a}}$ and $x = {{b}}$.
+  parts:
+    - id: a
+      prompt: The line $x = k$ cuts the region into two parts with equal areas. Find $k$.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: The lines $x = p$ and $x = q$, where $p < q$, cut the region into three parts with equal areas. Find $p$ and $q$, in that order.
+      marks: 3
+      rating: 1470
+      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    The area from $x = u$ to $x = v$ is $\ln v - \ln u = \ln\dfrac{v}{u}$. So two parts have equal areas exactly when their ends have the same *ratio*.
+
+    **(a)** The two ratios must be equal: $\dfrac{k}{ {{a}} } = \dfrac{ {{b}} }{k}$. So $k^2 = {{a}} \times {{b}}$, and $k = {{h}}$, since $k > 0$.
+
+    **(b)** Now each part must multiply its left end by the same number $r$ to reach its right end. Three parts take us from {{a}} to {{b}}, so ${{a}}r^3 = {{b}}$. This gives $r^3 = {{R}}$ and $r = {{s}}$.
+
+    So $p = {{a}} \times {{s}} = {{p}}$ and $q = {{p}} \times {{s}} = {{q}}$. The four boundaries ${{a}}, {{p}}, {{q}}, {{b}}$ form a geometric sequence, not an arithmetic one, because the curve keeps getting lower.
+  verify: |
+    def answers(a, b, **rest):
+        x, k = symbols("x k", positive=True)
+        area = integrate(1/x, (x, a, b))
+        cut = lambda f: [simplify(r) for r in solve(integrate(1/x, (x, a, k)) - f*area, k)][0]
+        near = lambda v: Integer(round(N(v, 25)))
+        out = [near(cut(f)) for f in (Rational(1, 2), Rational(1, 3), Rational(2, 3))]
+        assert all(abs(N(log(Rational(v, a)) - f*area)) < 1e-12 for v, f in zip(out, (Rational(1, 2), Rational(1, 3), Rational(2, 3))))
+        return {"a": out[0], "b": [out[1], out[2]]}
+
+# Rating: combines logarithms, then finds a limit that isn't clear from the integrand; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.ln-calculus.area-that-stops-at-ln-two
+  title: "An Area That Can't Pass ln 2"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1540 }
+  stem: |
+    For $x > 0$, you may use the fact that
+    $$\frac{1}{x(x + 1)} = \frac{1}{x} - \frac{1}{x + 1}.$$
+    For $k > 1$, let $A(k) = \displaystyle\int_1^k \frac{1}{x(x + 1)}\,dx$.
+  parts:
+    - id: a
+      prompt: Find $A(k)$ as a single logarithm.
+      marks: 3
+      rating: 1490
+      answer: { type: expression, key: '\ln\left(\frac{2k}{k + 1}\right)', vars: { k: { domain: [1.1, 30] } } }
+    - id: b
+      prompt: Prove that $A(k) < \ln 2$ for every $k > 1$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: compare, description: "Shows that the number inside the logarithm is less than 2 (e.g. 2k/(k + 1) = 2 − 2/(k + 1), or k/(k + 1) < 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes, using the fact that ln x is an increasing function", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Find the exact value of $k$ for which $A(k)$ is exactly half of $\ln 2$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '\sqrt{2} + 1', form: [exact] }
+  solution: |
+    **(a)** Integrate each part:
+    $$A(k) = \Big[\ln x - \ln(x + 1)\Big]_1^k = \left(\ln k - \ln(k + 1)\right) - (\ln 1 - \ln 2) = \ln\frac{2k}{k + 1}.$$
+
+    **(b)** Since $k < k + 1$, $\dfrac{k}{k + 1} < 1$, and so $\dfrac{2k}{k + 1} < 2$. The function $\ln x$ is increasing, so $A(k) = \ln\dfrac{2k}{k + 1} < \ln 2$.
+
+    (When $k$ is large, $\dfrac{k}{k + 1}$ is very close to 1. So the area gets as close to $\ln 2$ as we like, but it never reaches it.)
+
+    **(c)** Half of $\ln 2$ is $\ln\sqrt{2}$. So $\dfrac{2k}{k + 1} = \sqrt{2}$. Then $2k = \sqrt{2}k + \sqrt{2}$, and
+    $$k = \frac{\sqrt{2}}{2 - \sqrt{2}} = \frac{\sqrt{2}(2 + \sqrt{2})}{4 - 2} = \sqrt{2} + 1.$$
+
+    Half of all the area there will ever be is already between $x = 1$ and $x \approx 2.41$.
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        A = integrate(1/x - 1/(x + 1), (x, 1, k))
+        assert abs(N(A.subs(k, 7)) - Integral(1/(x*(x + 1)), (x, 1, 7)).evalf()) < 1e-12
+        s = nsolve(A - log(2)/2, k, 2, prec=30)
+        e = radsimp(sqrt(2)/(2 - sqrt(2)))
+        assert abs(N(e, 30) - s) < 1e-20
+        return {"a": A, "c": e}
+
+# Rating: splits a logarithm before differentiating, then simplifies with an identity; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.logarithms.ln-calculus.antiderivative-of-one-over-cosine
+  title: "Integrating One Over Cosine"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1570
+  responseSkills: { calculation: 1560, reasoning: 1550 }
+  stem: |
+    For $0 \le x < \dfrac{\pi}{2}$, let $y = \ln\sqrt{\dfrac{1 + \sin x}{1 - \sin x}}$.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{dy}{dx}$, and simplify it to a fraction with a single trigonometric function.
+      marks: 4
+      rating: 1570
+      answer: { type: expression, key: '\frac{1}{\cos x}', vars: { x: { domain: [0.05, 1.5] } } }
+    - id: b
+      prompt: Find the exact value of $\displaystyle\int_0^{\frac{\pi}{6}} \frac{1}{\cos x}\,dx$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '\frac{1}{2}\ln 3', form: [exact] }
+  solution: |
+    **(a)** Use the laws of logarithms first. The square root is a power of $\dfrac{1}{2}$, and the quotient becomes a difference:
+    $$y = \frac{1}{2}\ln(1 + \sin x) - \frac{1}{2}\ln(1 - \sin x).$$
+
+    Now each part is easy to differentiate:
+    $$\frac{dy}{dx} = \frac{1}{2} \times \frac{\cos x}{1 + \sin x} - \frac{1}{2} \times \frac{-\cos x}{1 - \sin x} = \frac{\cos x}{2}\left(\frac{1}{1 + \sin x} + \frac{1}{1 - \sin x}\right).$$
+
+    Put the bracket over a common denominator. The tops add to 2, and the bottom is $1 - \sin^2 x = \cos^2 x$:
+    $$\frac{dy}{dx} = \frac{\cos x}{2} \times \frac{2}{\cos^2 x} = \frac{1}{\cos x}.$$
+
+    **(b)** So $y$ is an antiderivative of $\dfrac{1}{\cos x}$. At $x = \dfrac{\pi}{6}$, $\sin x = \dfrac{1}{2}$, and at $x = 0$, $\sin x = 0$:
+    $$\int_0^{\frac{\pi}{6}} \frac{1}{\cos x}\,dx = \ln\sqrt{\frac{\frac{3}{2}}{\frac{1}{2}}} - \ln 1 = \ln\sqrt{3} = \frac{1}{2}\ln 3.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = log(sqrt((1 + sin(x))/(1 - sin(x))))
+        d = diff(y, x)
+        assert all(abs(N(d.subs(x, v) - 1/cos(v))) < 1e-12 for v in (0.2, 0.7, 1.3))
+        v = Integral(1/cos(x), (x, 0, pi/6)).evalf(25)
+        assert abs(v - N(log(3)/2, 25)) < 1e-15
+        return {"a": 1/cos(x), "b": log(3)/2}
+
+# Rating: proves an inequality from the sign of a derivative, then uses it as a bound; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.logarithms.ln-calculus.trapping-a-logarithm
+  title: "Trapping ln 1.1 Without a Calculator"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1610
+  responseSkills: { calculation: 1450, reasoning: 1600, proof: 1610 }
+  stem: |
+    Even without a calculator, we can find out a lot about $\ln(1 + x)$ when $x$ is small and positive.
+  parts:
+    - id: a
+      prompt: Let $f(x) = \ln(1 + x) - x + \dfrac{x^2}{2}$ for $x \ge 0$. Prove that $\ln(1 + x) > x - \dfrac{x^2}{2}$ for every $x > 0$.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds f′(x) = 1/(1 + x) − 1 + x", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows that f′(x) > 0 for every x > 0 (e.g. by writing it as x²/(1 + x))", points: 1, dimension: reasoning }
+          - { id: start, description: "Finds f(0) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(x) > 0 for x > 0, because f starts at 0 and increases, and rearranges", points: 1, dimension: proof }
+    - id: b
+      prompt: You may also use the fact that $\ln(1 + x) < x$ for every $x > 0$. Use the two inequalities to find two decimals that $\ln 1.1$ is between, the smaller one first.
+      marks: 2
+      rating: 1450
+      answer: { type: list, key: ['0.095', '0.1'] }
+  solution: |
+    **(a)** Differentiate:
+    $$f'(x) = \frac{1}{1 + x} - 1 + x = \frac{1 - (1 - x)(1 + x)}{1 + x} = \frac{x^2}{1 + x}.$$
+
+    For every $x > 0$, the top and the bottom are both positive, so $f'(x) > 0$ and $f$ is increasing.
+
+    Also $f(0) = \ln 1 - 0 + 0 = 0$. The function starts at 0 and increases from there, so $f(x) > 0$ for every $x > 0$. This says that
+    $$\ln(1 + x) - x + \frac{x^2}{2} > 0, \qquad \text{so} \qquad \ln(1 + x) > x - \frac{x^2}{2}.$$
+
+    **(b)** Put $x = 0.1$ in both inequalities:
+    $$0.1 - \frac{0.1^2}{2} < \ln 1.1 < 0.1, \qquad \text{so} \qquad 0.095 < \ln 1.1 < 0.1.$$
+
+    The true value is about $0.0953$, much closer to the lower number.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        low = (x - x**2/2).subs(x, Rational(1, 10))
+        assert low < N(log(Rational(11, 10))) < Rational(1, 10)
+        assert simplify(diff(log(1 + x) - x + x**2/2, x) - x**2/(1 + x)) == 0
+        return {"b": [low, Rational(1, 10)]}

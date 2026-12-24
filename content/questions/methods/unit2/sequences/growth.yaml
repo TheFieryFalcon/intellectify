@@ -576,3 +576,239 @@
     Since $r > 1$, $r^n > 1$. So $2r^n > r^n + 1$, which gives $\dfrac{r^n}{r^n + 1} > \dfrac{1}{2}$.
 
     So more than half of the original loan is still owed after $n$ repayments.
+
+# Rating: sees why a percentage change needs a multiplied middle, not an average; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.growth.count-in-the-missing-year
+  title: "The Count From the Missing Year"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Populations"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { a: 5000, b: 8000, y: 2010, z: 2020, m: 2015, q: '1.6', k: '6324.55532033676', K: 6325, v: 6500 }
+    - { a: 1300, b: 2700, y: 2008, z: 2022, m: 2015, q: '\frac{27}{13}', k: '1873.49939951952', K: 1873, v: 2000 }
+    - { a: 3000, b: 5200, y: 2004, z: 2020, m: 2012, q: '\frac{26}{15}', k: '3949.68353163', K: 3950, v: 4100 }
+    - { a: 2400, b: 1500, y: 2012, z: 2022, m: 2017, q: '0.625', k: '1897.36659610103', K: 1897, v: 1950 }
+  stem: |
+    Scientists counted {{a}} seabirds on an island in {{y}}, and {{b}} in {{z}}. The records from {{m}}, exactly halfway between, were lost. Assume that the number changed by the same percentage every year.
+  parts:
+    - id: a
+      prompt: Estimate the number of seabirds in {{m}}, to the nearest whole number.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', places: 0 }
+    - id: b
+      prompt: The average of {{a}} and {{b}} is {{v}}. Explain why this isn't the right estimate here, and say how the number would have to change each year to make it right.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: multiply, description: "Explains that the same percentage each year means multiplying by the same number, so the two halves of the period multiply by equal amounts and don't add equal amounts", points: 1, dimension: reasoning }
+          - { id: linear, description: "Says that the average would be right if the number changed by the same amount (the same number of birds) each year", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The same percentage change every year means that the number is multiplied by the same amount every year. So it is also multiplied by the same amount, $c$, in each half of the period:
+    $${{a}} \times c \times c = {{b}}, \qquad c^2 = {{q}}, \qquad c = \sqrt{ {{q}} }.$$
+
+    The estimate for {{m}} is ${{a}} \times \sqrt{ {{q}} } \approx {{K}}$.
+
+    **(b)** The average is the number that is the same *distance* from {{a}} and {{b}}. It would be right if the number of birds changed by the same *amount* every year, which gives an arithmetic sequence. Here the number changes by the same *percentage*, so equal times multiply it by equal amounts. The middle value is then lower than the average.
+  verify: |
+    def answers(a, b, y, z, m, **rest):
+        r = symbols("r", positive=True)
+        assert 2*m == y + z
+        s = nsolve(a*r**(z - y) - b, r, 1, prec=30)
+        return {"a": N(a*s**(m - y), 25)}
+
+# Rating: compares a linear and a geometric fall over several years; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.growth.two-ways-to-lose-value
+  title: "Two Ways to Write Down a Machine's Value"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Depreciation"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1420, reading: 1400 }
+  variants:
+    - { P: 40000, sP: '40\,000', i: 20, r: '0.8', d: 5000, sd: 5000, k: 6, u: 5, a: '13107.20', b: '15000', A: '10485.76', B: '10000' }
+    - { P: 60000, sP: '60\,000', i: 15, r: '0.85', d: 6000, sd: 6000, k: 7, u: 6, a: '22628.97', b: '24000', A: '19234.63', B: '18000' }
+    - { P: 50000, sP: '50\,000', i: 25, r: '0.75', d: 8000, sd: 8000, k: 5, u: 4, a: '15820.31', b: '18000', A: '11865.23', B: '10000' }
+    - { P: 30000, sP: '30\,000', i: 18, r: '0.82', d: 3600, sd: 3600, k: 6, u: 5, a: '11122.20', b: '12000', A: '9120.20', B: '8400' }
+  stem: |
+    A business buys a machine for \${{P}}. For its records, it can work out the machine's value in one of two ways:
+
+    - **Method 1:** the value falls by {{i}}% each year.
+    - **Method 2:** the value falls by \${{sd}} each year.
+  parts:
+    - id: a
+      prompt: After 1 year, which method gives the higher value?
+      rating: 1200
+      options:
+        - { id: a, text: 'Method 1' }
+        - { id: b, text: 'Method 2' }
+        - { id: c, text: 'They are equal' }
+      answer: { type: mcq, key: b }
+    - id: b
+      prompt: After how many whole years does the other method first give the higher value?
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    After $n$ years, the values in dollars are
+    $$\text{Method 1: } {{sP}} \times {{r}}^n, \qquad \text{Method 2: } {{sP}} - {{sd}}n.$$
+
+    **(a)** In the first year, {{i}}% of \${{P}} is more than \${{sd}}. So Method 1 takes away more, and Method 2 gives the higher value.
+
+    **(b)** The loss in Method 1 gets smaller every year, because it is a percentage of a smaller value. The loss in Method 2 stays the same. So Method 1 must be higher in the end. Compare the values with a table on a calculator:
+
+    | Years | Method 1 (\$) | Method 2 (\$) |
+    |---|---|---|
+    | {{u}} | {{a}} | {{b}} |
+    | {{k}} | {{A}} | {{B}} |
+
+    Method 1 first gives the higher value after {{k}} years.
+  verify: |
+    def answers(P, i, d, **rest):
+        one = lambda n: P*(1 - Rational(i, 100))**n
+        two = lambda n: P - d*n
+        first = "a" if one(1) > two(1) else "b" if one(1) < two(1) else "c"
+        n = 1
+        while one(n) <= two(n):
+            n += 1
+        return {"a": first, "b": n}
+
+# Rating: joins growth in money with growth in prices by dividing the ratios; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.growth.when-prices-rise-too
+  title: "Interest When Prices Rise Too"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Compound interest"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { P: 20000, sP: '20\,000', i: 6, r: '1.06', j: '3.5', s: '1.035', n: 10, k: '25391.3124913608', K: '25391.31', c: '1.0242', p: '2.41545893719807', e: '2.42', d: '2.5' }
+    - { P: 15000, sP: '15\,000', i: 5, r: '1.05', j: '2', s: '1.02', n: 8, k: '18914.909927', K: '18914.91', c: '1.0294', p: '2.94117647058824', e: '2.94', d: '3' }
+    - { P: 40000, sP: '40\,000', i: 7, r: '1.07', j: '4', s: '1.04', n: 12, k: '56268.488862', K: '56268.49', c: '1.0288', p: '2.88461538461538', e: '2.88', d: '3' }
+  stem: |
+    \${{P}} is invested at {{i}}% per year, compounded yearly. Over the same time, the prices of everything in the shops rise by {{j}}% every year.
+  parts:
+    - id: a
+      prompt: After {{n}} years, the balance can buy a certain amount of goods. How much money would buy the same goods at *today's* prices, in dollars, to the nearest cent?
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: b
+      prompt: By what percentage does the amount of goods that the balance can buy grow each year? Give your answer correct to 2 decimal places, without the % sign.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** After {{n}} years the balance is ${{sP}} \times {{r}}^{ {{n}} }$ dollars. In that time every price has been multiplied by ${{s}}^{ {{n}} }$. So divide by this to go back to today's prices:
+    $$\frac{ {{sP}} \times {{r}}^{ {{n}} }}{ {{s}}^{ {{n}} }} = {{sP}} \times \left(\frac{ {{r}} }{ {{s}} }\right)^{ {{n}} } \approx {{K}}.$$
+
+    So the balance buys what \${{K}} would buy today.
+
+    **(b)** Each year the money is multiplied by ${{r}}$, and prices are multiplied by ${{s}}$. So what the money can buy is multiplied by $\dfrac{ {{r}} }{ {{s}} } \approx {{c}}$. That is growth of about {{e}}% per year.
+
+    Subtracting the two percentages gives {{d}}%, which is close but not exact. Percentage changes multiply and divide; they don't add and subtract.
+  verify: |
+    def answers(P, i, j, n, **rest):
+        money, price = Rational(P), Rational(1)
+        for _ in range(n):
+            money, price = money*(1 + Rational(i, 100)), price*(1 + Rational(j)/100)
+        grow = (1 + Rational(i, 100))/(1 + Rational(j)/100) - 1
+        return {"a": N(money/price, 25), "b": N(100*grow, 25)}
+
+# Rating: finds a loss over several years, then sees that the loss is geometric in the starting age; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.sequences.growth.buying-a-car-that-is-not-new
+  title: "Buying a Car That Isn't New"
+  skills: { primary: meth.sequences.growth }
+  subsection: "Depreciation"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  variants:
+    - { P: 40000, sP: '40\,000', i: 20, r: '0.8', n: 3, L: 19520, sL: '19\,520', kL: '19520', T: 10000, sT: '10\,000', a: 3, b: 2, u: '12492.80', v: '9994.24' }
+    - { P: 50000, sP: '50\,000', i: 15, r: '0.85', n: 4, L: 23899.69, sL: '23\,899.69', kL: '23899.6875', T: 12000, sT: '12\,000', a: 5, b: 4, u: '12475.79', v: '10604.42' }
+    - { P: 36000, sP: '36\,000', i: 25, r: '0.75', n: 2, L: 15750, sL: '15\,750', kL: '15750', T: 8000, sT: '8\,000', a: 3, b: 2, u: '8859.38', v: '6644.53' }
+  stem: |
+    A model of car costs \${{P}} new, and loses {{i}}% of its value every year. {{who}} will buy one of these cars, keep it for exactly {{n}} years, and then sell it. Cars are always bought and sold at their exact value.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: If {{who}} buys the car new, how much value does it lose in the {{n}} years, in dollars, to the nearest cent?
+      rating: 1370
+      answer: { type: numeric, key: '{{kL}}', rounding: money }
+    - id: b
+      prompt: |
+        {{who}} wants to lose less than \${{T}} in the {{n}} years. How many whole years old must the car be when {{who}} buys it, at least?
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The car's value goes from \${{P}} to ${{sP}} \times {{r}}^{ {{n}} }$ dollars. The loss is
+    $${{sP}} - {{sP}} \times {{r}}^{ {{n}} } = {{sP}}(1 - {{r}}^{ {{n}} }) \approx {{sL}} \text{ dollars}.$$
+
+    **(b)** A car that is $a$ years old is worth ${{sP}} \times {{r}}^a$. The loss over the next {{n}} years is the same *fraction* of its value as for a new car. So the loss is
+    $${{sL}} \times {{r}}^a.$$
+
+    So the losses for cars aged 0, 1, 2, … form a geometric sequence. We need ${{sL}} \times {{r}}^a < {{sT}}$. Check the values on either side:
+
+    - $a = {{b}}$ gives a loss of \${{u}}, which is too much.
+    - $a = {{a}}$ gives a loss of \${{v}}.
+
+    So the car must be at least {{a}} years old.
+  verify: |
+    def answers(P, i, n, T, **rest):
+        r = 1 - Rational(i, 100)
+        value = lambda y: P*r**y
+        age = 0
+        while value(age) - value(age + n) >= T:
+            age += 1
+        return {"a": value(0) - value(n), "b": age}
+
+# Rating: finds a steady state, then follows a balance with a geometric series; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.sequences.growth.money-that-lasts-forever
+  title: "How Long Will the Money Last?"
+  skills: { primary: meth.sequences.growth, secondary: [meth.sequences.geometric-series] }
+  subsection: "When a value is reached"
+  rating: 1610
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1600, synthesis: 1600 }
+  variants:
+    - { P: 500000, sP: '500\,000', i: 4, r: '1.04', g: '0.04', F: 20000, W: 30000, sW: '30\,000', C: '750\,000', D: '250\,000', q: 3, e: '28.01', k: 28, x: 29 }
+    - { P: 200000, sP: '200\,000', i: 5, r: '1.05', g: '0.05', F: 10000, W: 16000, sW: '16\,000', C: '320\,000', D: '120\,000', q: '\frac{8}{3}', e: '20.10', k: 20, x: 21 }
+    - { P: 300000, sP: '300\,000', i: 6, r: '1.06', g: '0.06', F: 18000, W: 24000, sW: '24\,000', C: '400\,000', D: '100\,000', q: 4, e: '23.79', k: 23, x: 24 }
+  stem: |
+    A charity is given \${{P}}. It puts the money in an account that pays {{i}}% per year, compounded yearly. At the end of every year, just after the interest is added, it takes out the same amount to spend.
+  parts:
+    - id: a
+      prompt: What is the largest amount it can take out every year without the money ever running out, in dollars?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{F}}' }
+    - id: b
+      prompt: The charity takes out \${{W}} every year instead. How many times can it take out the full \${{W}}?
+      marks: 4
+      rating: 1610
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** If it takes out exactly the interest, the balance goes back to \${{P}} every year and never changes. The interest is ${{g}} \times {{sP}} = {{F}}$ dollars.
+
+    If it takes out any more, the balance falls. Then the next year's interest is smaller, so the balance falls by even more, and the money runs out in the end. So \${{F}} is the largest amount.
+
+    **(b)** Follow each part separately. With no withdrawals, the money would grow to ${{sP}} \times {{r}}^n$ after $n$ years. The withdrawals would have grown too. The last one has earned nothing, the one before it has missed 1 year of interest, and so on. Together they reduce the balance by
+    $${{sW}}(1 + {{r}} + {{r}}^2 + \cdots + {{r}}^{n-1}) = \frac{ {{sW}}({{r}}^n - 1)}{ {{g}} } = {{C}}({{r}}^n - 1).$$
+
+    So the balance after $n$ withdrawals is
+    $${{sP}} \times {{r}}^n - {{C}}({{r}}^n - 1) = {{C}} - {{D}} \times {{r}}^n.$$
+
+    This must not be negative, so ${{r}}^n \le {{q}}$. A calculator gives $n \le {{e}}$. So the charity can take out the full amount {{k}} times. What is left isn't enough for withdrawal number {{x}}.
+  verify: |
+    def answers(P, i, W, **rest):
+        g = Rational(i, 100)
+        keep = symbols("keep")
+        F = solve(P*(1 + g) - keep - P, keep)[0]
+        b, n = Rational(P), 0
+        while b*(1 + g) >= W:
+            b, n = b*(1 + g) - W, n + 1
+        return {"a": F, "b": n}

@@ -1486,3 +1486,219 @@
     def answers():
         x, t = symbols("x t", real=True)
         return {"b": simplify(integrate(expand((x - t)*cos(t)), (t, 0, x)))}
+
+# Rating: names the function that a wrong method really gives; nearest anchor: tape vowels together and arrange (1450), easier because the error is a taught one.
+- id: meth.integrals.fundamental-theorem.subtracting-at-the-start
+  title: "Subtracting the Value at the Start"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  words: { who: person }
+  stem: |
+    Let $F(x) = \displaystyle\int_2^x (3t^2 + 1)\,dt$. To find $F'(x)$, {{who}} puts in both limits and subtracts:
+    $$F'(x) = (3x^2 + 1) - (3 \times 2^2 + 1) = 3x^2 - 12.$$
+  parts:
+    - id: a
+      prompt: Explain what is wrong with this method, and give the correct $F'(x)$.
+      marks: 2
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: wrong, description: "Explains the mistake (e.g. the limits go into an antiderivative to evaluate an integral, but F′(x) is the rate at which the area grows, so the fixed start has no effect on it)", points: 1, dimension: reasoning }
+          - { id: right, description: "Gives F′(x) = 3x² + 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The expression $3x^2 - 12$ does have a meaning. It is equal to $\displaystyle\int_2^x g(t)\,dt$ for a different function $g$. Find $g(t)$.
+      rating: 1430
+      answer: { type: expression, key: '6t', vars: { t: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** Putting in the limits and subtracting is how to *evaluate* an integral, and the limits go into an antiderivative. {{who}} has put them into the integrand.
+
+    $F'(x)$ is the rate at which the area grows as its right end $x$ moves. The left end stays at 2, so it doesn't affect this rate. By the fundamental theorem, $F'(x)$ is the integrand with $x$ in place of $t$:
+    $$F'(x) = 3x^2 + 1.$$
+
+    **(b)** Differentiate both sides of $3x^2 - 12 = \displaystyle\int_2^x g(t)\,dt$. This gives $6x = g(x)$, so $g(t) = 6t$. As a check, $\displaystyle\int_2^x 6t\,dt = \Big[3t^2\Big]_2^x = 3x^2 - 12$.
+
+    So {{who}} has found the integral of the *derivative* of $3t^2 + 1$, not the derivative of its integral.
+  verify: |
+    def answers():
+        t, x = symbols("t x")
+        g = diff(3*x**2 - 12, x).subs(x, t)
+        assert expand(integrate(g, (t, 2, x)) - (3*x**2 - 12)) == 0
+        return {"b": g}
+
+# Rating: reads values of f and f′ from two tangents, then integrates each derivative; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.integrals-from-two-tangents
+  title: "Two Integrals From Two Tangents"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 1, l: '3x - 1', m: 3, y: 2, q: 4, L: '9 - 2x', M: -2, Y: 1, k: -1, j: -5 }
+    - { p: 0, l: '2x + 5', m: 2, y: 5, q: 3, L: '4x - 2', M: 4, Y: 10, k: 5, j: 2 }
+    - { p: 1, l: '6 - x', m: -1, y: 5, q: 5, L: '2x - 3', M: 2, Y: 7, k: 2, j: 3 }
+    - { p: 2, l: '5x - 4', m: 5, y: 6, q: 6, L: 'x + 3', M: 1, Y: 9, k: 3, j: -4 }
+  stem: |
+    The tangent to the curve $y = f(x)$ at $x = {{p}}$ is $y = {{l}}$. The tangent at $x = {{q}}$ is $y = {{L}}$. The graphs of $f'$ and $f''$ have no breaks.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_{ {{p}} }^{ {{q}} } f'(x)\,dx$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\displaystyle\int_{ {{p}} }^{ {{q}} } f''(x)\,dx$.
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    A tangent touches the curve and has the same gradient there. So each tangent gives a value of $f$ and a value of $f'$.
+
+    - At $x = {{p}}$, the tangent has height ${{y}}$ and gradient ${{m}}$. So $f({{p}}) = {{y}}$ and $f'({{p}}) = {{m}}$.
+    - At $x = {{q}}$, the tangent has height ${{Y}}$ and gradient ${{M}}$. So $f({{q}}) = {{Y}}$ and $f'({{q}}) = {{M}}$.
+
+    **(a)** An antiderivative of $f'$ is $f$:
+    $$\int_{ {{p}} }^{ {{q}} } f'(x)\,dx = f({{q}}) - f({{p}}) = {{Y}} - {{y}} = {{k}}.$$
+
+    **(b)** An antiderivative of $f''$ is $f'$:
+    $$\int_{ {{p}} }^{ {{q}} } f''(x)\,dx = f'({{q}}) - f'({{p}}) = {{M}} - ({{m}}) = {{j}}.$$
+  verify: |
+    def answers(p, l, q, L, **rest):
+        x, c0, c1, c2, c3 = symbols("x c0 c1 c2 c3")
+        import re
+        line = lambda s: sympify(re.sub(r"(\d)x", r"\1*x", s))
+        f = c0 + c1*x + c2*x**2 + c3*x**3
+        eqs = [e for a, t in ((p, line(l)), (q, line(L))) for e in (f.subs(x, a) - t.subs(x, a), diff(f, x).subs(x, a) - diff(t, x))]
+        f = f.subs(solve(eqs, [c0, c1, c2, c3]))
+        return {"a": integrate(diff(f, x), (x, p, q)), "b": integrate(diff(f, x, 2), (x, p, q))}
+
+# Rating: differentiates both sides with the unknown function inside a product; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.fundamental-theorem.function-behind-an-exponential
+  title: "A Function Hidden Behind an Exponential"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { g: 'x^2e^x', G: 'x**2*exp(x)', d: '2xe^x + x^2e^x', k: 'x^2 + 2x' }
+    - { g: 'x^3e^x', G: 'x**3*exp(x)', d: '3x^2e^x + x^3e^x', k: 'x^3 + 3x^2' }
+    - { g: 'e^x\sin x', G: 'exp(x)*sin(x)', d: 'e^x\sin x + e^x\cos x', k: '\sin x + \cos x' }
+  stem: |
+    A function $f$, whose graph has no breaks, satisfies
+    $$\int_0^x e^tf(t)\,dt = {{g}}$$
+    for every real $x$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 3
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    The unknown function is inside the integral, so differentiate both sides with respect to $x$. By the fundamental theorem, the left side becomes its integrand with $x$ in place of $t$. On the right, use the product rule:
+    $$e^xf(x) = {{d}}.$$
+
+    Divide by $e^x$, which is never 0:
+    $$f(x) = {{k}}.$$
+
+    Both sides of the original equation are 0 at $x = 0$, so this function does satisfy it.
+  verify: |
+    def answers(G, **rest):
+        x, t = symbols("x t", real=True)
+        g = sympify(G, locals={"x": x})
+        f = simplify(expand(diff(g, x)/exp(x)))
+        assert simplify(integrate(expand(exp(t)*f.subs(x, t)), (t, 0, x)) - g) == 0
+        return {"a": f}
+
+# Rating: sees which parts of a graph to include when both limits are free; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.fundamental-theorem.choosing-both-ends
+  title: "Choosing Both Ends of an Integral"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { f: '6 + x - x^2', F: '6 + x - x**2', a: -2, b: 3, g: '(3 - x)(x + 2)', A: '6x + \frac{x^2}{2} - \frac{x^3}{3}', u: '\frac{27}{2}', v: '-\frac{22}{3}', k: '\frac{125}{6}' }
+    - { f: '8 + 2x - x^2', F: '8 + 2*x - x**2', a: -2, b: 4, g: '(4 - x)(x + 2)', A: '8x + x^2 - \frac{x^3}{3}', u: '\frac{80}{3}', v: '-\frac{28}{3}', k: '36' }
+    - { f: '3 + 2x - x^2', F: '3 + 2*x - x**2', a: -1, b: 3, g: '(3 - x)(x + 1)', A: '3x + x^2 - \frac{x^3}{3}', u: '9', v: '-\frac{5}{3}', k: '\frac{32}{3}' }
+    - { f: '5 + 4x - x^2', F: '5 + 4*x - x**2', a: -1, b: 5, g: '(5 - x)(x + 1)', A: '5x + 2x^2 - \frac{x^3}{3}', u: '\frac{100}{3}', v: '-\frac{8}{3}', k: '36' }
+  stem: |
+    You may choose any two numbers $a$ and $b$ with $a < b$. You want
+    $$\int_a^b ({{f}})\,dx$$
+    to be as large as possible.
+  parts:
+    - id: a
+      prompt: Which $a$ and $b$ should you choose? Give them in that order.
+      marks: 2
+      rating: 1550
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: Find the largest possible value of the integral, exactly.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The integral is a signed area. Every part of the interval where the graph is above the $x$-axis makes it larger, and every part where the graph is below the axis makes it smaller. So include all of the interval where the function is positive, and nothing else.
+
+    Factorize: ${{f}} = {{g}}$. This is a parabola that opens downward and crosses the axis at $x = {{a}}$ and $x = {{b}}$. It is positive only between them. So choose $a = {{a}}$ and $b = {{b}}$.
+
+    If $a$ is moved to the left, the integral takes in a region below the axis. If it is moved to the right, a region above the axis is lost. The same is true for $b$.
+
+    **(b)** $\displaystyle\int_{ {{a}} }^{ {{b}} } ({{f}})\,dx = \left[{{A}}\right]_{ {{a}} }^{ {{b}} } = {{u}} - \left({{v}}\right) = {{k}}.$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        A = integrate(f, x)
+        # Every pair of ends on a grid of quarters that takes in the zeros.
+        pts = [Rational(i, 4) for i in range(-24, 33)]
+        best = max((A.subs(x, q) - A.subs(x, p), p, q) for p in pts for q in pts if p < q)
+        z = sorted(solve(f, x))
+        assert [best[1], best[2]] == z
+        return {"a": z, "b": integrate(f, (x, z[0], z[1]))}
+
+# Rating: finds a function to differentiate that uses the condition on f; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.fundamental-theorem.matching-pairs-from-the-ends
+  title: "Adding a Graph From Both Ends"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Differentiating an integral"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710, synthesis: 1720 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le c$, and
+    $$f(x) + f(c - x) = k \quad \text{for every } x \text{ with } 0 \le x \le c,$$
+    where $k$ is a constant. Apart from this, nothing is known about $f$.
+  parts:
+    - id: a
+      prompt: Prove that $\displaystyle\int_0^c f(x)\,dx = \frac{ck}{2}$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to use the values f(x) and f(c − x) together (e.g. adds the area from 0 to x and the area from c − x to c, or explains that the graph of f(c − x) is a reflection with the same area)", points: 1, dimension: reasoning }
+          - { id: second, description: "Justifies the part with f(c − x) (e.g. the derivative of the second area is f(c − x), by the chain rule)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses the condition to replace the sum by k, and gets ck for the total", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that this total is twice the integral, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to find $\displaystyle\int_0^4 \frac{e^x}{e^x + e^{4 - x}}\,dx$.
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** Let $F$ be an antiderivative of $f$. Add up the area from both ends at once. For $0 \le x \le c$, let
+    $$G(x) = \int_0^x f(t)\,dt + \int_{c - x}^c f(t)\,dt = \big(F(x) - F(0)\big) + \big(F(c) - F(c - x)\big).$$
+
+    Differentiate. By the chain rule, the derivative of $F(c - x)$ is $-f(c - x)$. So
+    $$G'(x) = f(x) + f(c - x) = k.$$
+
+    So $G(x) = kx + d$ for some constant $d$. When $x = 0$ neither interval has any width, so $G(0) = 0$ and $d = 0$.
+
+    When $x = c$, both intervals go all the way from 0 to $c$, so $G(c) = 2\displaystyle\int_0^c f(t)\,dt$. But $G(c) = kc$. Therefore
+    $$\int_0^c f(x)\,dx = \frac{ck}{2}.$$
+
+    **(b)** Let $f(x) = \dfrac{e^x}{e^x + e^{4 - x}}$ and $c = 4$. Replacing $x$ by $4 - x$ swaps the two exponentials:
+    $$f(4 - x) = \frac{e^{4 - x}}{e^{4 - x} + e^x}, \qquad f(x) + f(4 - x) = \frac{e^x + e^{4 - x}}{e^x + e^{4 - x}} = 1.$$
+
+    So $k = 1$, and the integral is $\dfrac{4 \times 1}{2} = 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        v = Integral(exp(x)/(exp(x) + exp(4 - x)), (x, 0, 4)).evalf(20)
+        return {"b": nsimplify(v, rational=True, tolerance=Rational(1, 10**12))}

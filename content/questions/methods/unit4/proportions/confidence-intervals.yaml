@@ -1584,3 +1584,246 @@
         F = lambda z: (1 + erf(z/sqrt(2)))/2
         z = Rational(196, 100)
         return {"a": N(F(1 + z) - F(1 - z), 30)}
+
+# Rating: splits the samples that miss into two equal halves, then works backward; nearest anchor: solve XA = X + B (1480), easier because the numbers are small.
+- id: meth.proportions.confidence-intervals.using-only-the-lower-end
+  title: "Using Only the Lower End"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Intervals that miss p"
+  rating: 1470
+  responseSkills: { calculation: 1410, reasoning: 1470 }
+  variants:
+    - { C: 90, m: 10, h: 5, k: 95, t: 99, u: 1, w: 2, j: 98 }
+    - { C: 80, m: 20, h: 10, k: 90, t: 97, u: 3, w: 6, j: 94 }
+    - { C: 96, m: 4, h: 2, k: 98, t: 95, u: 5, w: 10, j: 90 }
+    - { C: 98, m: 2, h: 1, k: 99, t: 90, u: 10, w: 20, j: 80 }
+  stem: |
+    A researcher often finds {{C}}% confidence intervals for proportions, always from large random samples. The researcher is interested only in how *low* the proportion $p$ could be. So the reports leave out the upper end, and just say, "$p$ is at least $a$", where $a$ is the lower end of the interval.
+
+    Assume that when an interval misses $p$, it is equally likely to be too high or too low.
+  parts:
+    - id: a
+      prompt: What percentage of these reports are true? (Leave out the % sign.)
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The researcher now wants {{t}}% of the reports to be true. What confidence level should the intervals have, as a percentage? (Leave out the % sign.)
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** {{C}}% of the intervals contain $p$, and for these the report is true. The other {{m}}% miss $p$. Half of them, {{h}}% of all intervals, are too low: the whole interval is below $p$. Then $p$ is above the upper end, so it is certainly at least $a$, and the report is still true.
+
+    The report is false only when the whole interval is above $p$. This happens for the other {{h}}%. So $100 - {{h}} = {{k}}$% of the reports are true.
+
+    **(b)** Now only {{u}}% of the reports may be false, so {{u}}% of the intervals are too high. Just as many are too low, so {{w}}% miss altogether. The confidence level should be $100 - {{w}} = {{j}}$%.
+  verify: |
+    def answers(C, t, **rest):
+        c = symbols("c")
+        true = c + (100 - c)/2
+        return {"a": true.subs(c, C), "b": solve(true - t, c)[0]}
+
+# Rating: finds what the missing answers could change at each end; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.proportions.confidence-intervals.people-who-did-not-answer
+  title: "The People Who Didn't Answer"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interval estimates"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1490, reading: 1460 }
+  variants:
+    - { n: 600, r: 450, y: 270, m: 150, Y: 420, a: '0.45', c: '0.55', b: '0.7', d: '0.3', k: '0.410192943295', K: '0.4102', j: '0.736667568603', J: '0.7367' }
+    - { n: 800, r: 600, y: 240, m: 200, Y: 440, a: '0.3', c: '0.7', b: '0.55', d: '0.45', k: '0.268244954095', K: '0.2682', j: '0.584473922357', J: '0.5845' }
+    - { n: 500, r: 400, y: 220, m: 100, Y: 320, a: '0.44', c: '0.56', b: '0.64', d: '0.36', k: '0.396490565312', K: '0.3965', j: '0.682073081948', J: '0.6821' }
+  stem: |
+    A city sends one question to a random sample of {{n}} adults: "Do you use the city's parks?" Only {{r}} of them answer, and {{y}} say yes. Nobody knows what the other {{m}} would have said, and they may be different from the people who answered.
+  parts:
+    - id: a
+      prompt: Suppose that all {{m}} people who didn't answer would have said no. Find the lower end of an approximate 95% confidence interval for the proportion of all adults in the city who use the parks.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Suppose instead that all {{m}} would have said yes. Find the upper end of the 95% confidence interval.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: The city wants an interval that is safe to use, whatever the missing answers are. Explain why it should go from your answer in (a) to your answer in (b), and why a larger sample wouldn't make it much narrower if the same percentage of people didn't answer.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: extremes, description: "Explains that these are the two extreme cases, so the interval for any other set of missing answers is between them", points: 1, dimension: reasoning }
+          - { id: size, description: "Explains that a larger sample reduces only the part due to random sampling, while the gap between the two possible sample proportions stays the same", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Now all {{n}} answers are known, and {{y}} of them are yes. So $\hat{p} = \dfrac{ {{y}} }{ {{n}} } = {{a}}$, and the lower end is
+    $${{a}} - 1.96\sqrt{\frac{ {{a}} \times {{c}} }{ {{n}} }} \approx {{K}}.$$
+
+    **(b)** Now ${{y}} + {{m}} = {{Y}}$ of the {{n}} say yes. So $\hat{p} = \dfrac{ {{Y}} }{ {{n}} } = {{b}}$, and the upper end is
+    $${{b}} + 1.96\sqrt{\frac{ {{b}} \times {{d}} }{ {{n}} }} \approx {{J}}.$$
+
+    **(c)** The missing answers can't make $\hat{p}$ lower than in (a) or higher than in (b). Any other set of missing answers gives a $\hat{p}$ in between, and its interval is in between too. So the interval from {{K}} to {{J}} covers every case.
+
+    Most of its width comes from the gap between {{a}} and {{b}}, not from random sampling. A larger sample shrinks only the margins that are added at each end. If the same percentage of people don't answer, the gap stays the same size. The city needs to get more people to answer, not to ask more people.
+  verify: |
+    def answers(n, r, y, m, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        def end(x, s):
+            p = Rational(x, n)
+            return N(p + s*z*sqrt(p*(1 - p)/n), 30)
+        assert r + m == n
+        lows, highs = zip(*[(end(y + i, -1), end(y + i, 1)) for i in range(0, m + 1, 10)])
+        assert min(lows) == lows[0] and max(highs) == highs[-1]
+        return {"a": lows[0], "b": highs[-1]}
+
+# Rating: sees that answers which always agree aren't separate answers; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.confidence-intervals.asking-whole-households
+  title: "Asking Everybody in the Household"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1540 }
+  variants:
+    - { h: 100, s: 4, n: 400, x: 240, H: 60, p: '0.6', q: '0.4', k: '0.551990883236', K: '0.5520', j: '0.503981766473', J: '0.5040' }
+    - { h: 80, s: 5, n: 400, x: 220, H: 44, p: '0.55', q: '0.45', k: '0.501246511455', K: '0.5012', j: '0.440983885473', J: '0.4410' }
+    - { h: 90, s: 4, n: 360, x: 252, H: 63, p: '0.7', q: '0.3', k: '0.652662372485', K: '0.6527', j: '0.60532474497', J: '0.6053' }
+  stem: |
+    To find the proportion $p$ of people in a city who would use a new swimming pool, a council chooses {{h}} households at random. Each household has {{s}} people, and all {{s}} are asked. Of the {{n}} people, {{x}} say yes.
+  parts:
+    - id: a
+      prompt: The council treats this as a random sample of {{n}} people. Find the lower end of its approximate 95% confidence interval for $p$.
+      marks: 2
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: In fact, suppose that the people in a household always give the same answer as each other. Then the survey tells us no more than asking one person from each household. Find the lower end of the 95% confidence interval that should be used.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: The council's interval is a 95% confidence interval in name only. In the situation of part (b), would intervals found by the council's method contain $p$ for more or fewer than 95% of surveys? Explain.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: narrow, description: "Says that the council's interval has the same middle as the correct one but is narrower, because it uses too large a value of n", points: 1, dimension: reasoning }
+          - { id: fewer, description: "Concludes that it contains p for fewer than 95% of surveys, since the wider, correct interval contains p for about 95%", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{p}}$. With $n = {{n}}$, the lower end is
+    $${{p}} - 1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{K}}.$$
+
+    **(b)** Each household gives only one separate answer, repeated {{s}} times. So this is really a random sample of {{h}} answers, and ${{x}} \div {{s}} = {{H}}$ of them are yes. The sample proportion is still ${{p}}$, but now $n = {{h}}$:
+    $${{p}} - 1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{h}} }} \approx {{J}}.$$
+
+    **(c)** Fewer. Both intervals have ${{p}}$ in the middle. The one that uses $n = {{h}}$ is right, and contains $p$ for about 95% of surveys. The council's interval is narrower, since it divides by {{n}} instead of {{h}}. So in some surveys the correct interval contains $p$ but the council's interval misses it. The formula needs people who are chosen independently, and people in one household aren't.
+  verify: |
+    def answers(h, s, n, x, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        p = Rational(x, n)
+        assert h*s == n and x % s == 0
+        low = lambda m: N(p - z*sqrt(p*(1 - p)/m), 30)
+        return {"a": low(n), "b": low(h)}
+
+# Rating: reasons about two intervals at once, and shows that one event is part of another; nearest anchor: Specialist questions near 1570.
+- id: meth.proportions.confidence-intervals.intervals-that-do-not-meet
+  title: "Two Intervals That Don't Meet"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Intervals that miss p"
+  rating: 1570
+  responseSkills: { calculation: 1430, reasoning: 1560, proof: 1570 }
+  stem: |
+    Two teams take independent random samples from the *same* large population, on the same day. Each finds a 95% confidence interval for the same proportion $p$. The first team gets $0.31 \le p \le 0.39$, and the second gets $0.42 \le p \le 0.5$. The two intervals don't overlap at all.
+  parts:
+    - id: a
+      prompt: Prove that at least one of the two intervals doesn't contain $p$. Can you tell which one?
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: contradiction, description: "Shows that both can't contain p, since no number is in both intervals", points: 1, dimension: proof }
+          - { id: which, description: "Says that we can't tell which one misses, and that both might", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Before any samples are taken, what is the probability that at least one of the two intervals will miss $p$?
+      rating: 1430
+      answer: { type: numeric, key: '0.0975' }
+    - id: c
+      prompt: Prove that the probability of getting two intervals that don't overlap is less than your answer in (b).
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: part, description: "Explains that whenever the intervals don't overlap, at least one misses p, so the first event is part of the second", points: 1, dimension: reasoning }
+          - { id: strict, description: "Explains that sometimes an interval misses p but the two still overlap (e.g. one narrowly misses p and the other contains it), so the probability is strictly less", points: 1, dimension: proof }
+  solution: |
+    **(a)** The number $p$ is the same for both teams. If both intervals contained $p$, then $p$ would be at most $0.39$ and at least $0.42$, which is impossible. So at least one interval misses $p$.
+
+    We can't tell which. Perhaps $p = 0.35$, or $p = 0.45$. It could even be $0.4$, and then both miss.
+
+    **(b)** The samples are independent, so the probability that both intervals contain $p$ is $0.95^2 = 0.9025$. The probability that at least one misses is $1 - 0.9025 = 0.0975$.
+
+    **(c)** By the argument in (a), whenever the two intervals don't overlap, at least one of them misses $p$. So "no overlap" can happen only when "at least one misses" happens, and its probability can't be greater than $0.0975$.
+
+    It is less, because an interval can miss $p$ without losing contact with the other one. Suppose that $p = 0.4$, and the intervals are $0.31 \le p \le 0.39$ and $0.37 \le p \le 0.45$. The first misses $p$, but the two overlap. Such pairs of samples can happen, and they count in (b) but not in (c). So the probability of no overlap is strictly less than $0.0975$.
+  verify: |
+    def answers():
+        both = Rational(95, 100)**2
+        one = 2*Rational(5, 100)*Rational(95, 100) + Rational(5, 100)**2
+        assert one == 1 - both
+        return {"b": one}
+
+# Rating: turns rounding into two inequalities for n, with a condition on whole numbers of people; nearest anchor: derangements of 5 (1600).
+- id: meth.proportions.confidence-intervals.what-rounding-hides
+  title: "What the Rounded Interval Hides"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Working back from an interval"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { P: 40, p: '0.4', q: '0.6', a: 37, b: 43, A: '36.5', B: '37.5', e: '752.6', f: '1475.2', F: '\frac{2}{5}', m: 5, k: 755, j: 1475 }
+    - { P: 30, p: '0.3', q: '0.7', a: 27, b: 33, A: '26.5', B: '27.5', e: '658.6', f: '1290.8', F: '\frac{3}{10}', m: 10, k: 660, j: 1290 }
+    - { P: 20, p: '0.2', q: '0.8', a: 17, b: 23, A: '16.5', B: '17.5', e: '501.8', f: '983.4', F: '\frac{1}{5}', m: 5, k: 505, j: 980 }
+    - { P: 60, p: '0.6', q: '0.4', a: 57, b: 63, A: '56.5', B: '57.5', e: '752.6', f: '1475.2', F: '\frac{3}{5}', m: 5, k: 755, j: 1475 }
+  stem: |
+    In a random sample of voters, *exactly* {{P}}% support a plan. A newspaper reports a 95% confidence interval for the proportion of all voters who support it. The report says "from {{a}}% to {{b}}%", with both ends rounded to the nearest whole percent. It doesn't say how many voters were asked.
+  parts:
+    - id: a
+      prompt: Find the smallest possible number of voters in the sample.
+      marks: 3
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the largest possible number of voters in the sample.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    Let $n$ be the number of voters in the sample. Here $\hat{p} = {{p}}$, and the interval goes the same distance to each side of it:
+    $$E = 1.96\sqrt{\frac{ {{p}} \times {{q}} }{n}}.$$
+
+    The lower end rounds to {{a}}%, so it is between {{A}}% and {{B}}%. So $E$ is between $0.025$ and $0.035$. The upper end gives the same condition. Now find $n$ at each extreme.
+
+    - If $E = 0.035$, then $n = {{p}} \times {{q}} \times \left(\dfrac{1.96}{0.035}\right)^2 \approx {{e}}$. A larger $E$ needs a smaller $n$, so $n$ must be more than this.
+    - If $E = 0.025$, then $n = {{p}} \times {{q}} \times \left(\dfrac{1.96}{0.025}\right)^2 \approx {{f}}$. So $n$ must be less than this.
+
+    There is one more condition. Exactly ${{F}}$ of the sample support the plan, and this must be a whole number of people. So $n$ is a multiple of {{m}}.
+
+    **(a)** The smallest multiple of {{m}} above {{e}} is ${{k}}$.
+
+    **(b)** The largest multiple of {{m}} below {{f}} is ${{j}}$.
+
+    So one sample could be almost twice as large as the other, and the report would look the same.
+  verify: |
+    def answers(P, a, b, **rest):
+        z = float(N(sqrt(2)*erfinv(Rational(95, 100)), 20))
+        ok = []
+        for n in range(20, 3000):
+            if n*P % 100:
+                continue
+            E = 100*z*(P/100*(1 - P/100)/n)**0.5
+            if a - 0.5 <= P - E < a + 0.5 and b - 0.5 <= P + E < b + 0.5:
+                ok.append(n)
+        return {"a": min(ok), "b": max(ok)}

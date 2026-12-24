@@ -548,3 +548,241 @@
     - Since $b \ge 2$, the second factor has at least two terms, so it is at least $1 + 2^a \ge 5$.
 
     So $2^n - 1$ is a product of two whole numbers greater than 1, and it is not prime.
+
+# Rating: separates each day's amount from the running total and solves both with a calculator; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.sequences.geometric-series.ahead-today-ahead-in-total
+  title: "Ahead for the Day, Then Ahead in Total"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Comparing arithmetic and geometric sums"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1440, reading: 1420 }
+  variants:
+    - { A: 20, B: 5, g: 20, r: '1.2', c: 25, R: 4, e: '8.61', k: 9, f: 13, F: '242.48', G: 260, j: 14, J: '295.98', H: 280 }
+    - { A: 50, B: 10, g: 25, r: '1.25', c: 40, R: 5, e: '8.21', k: 9, f: 12, F: '542.08', G: 600, j: 13, J: '687.60', H: 650 }
+    - { A: 40, B: 6, g: 30, r: '1.3', c: 20, R: '\frac{20}{3}', e: '8.23', k: 9, f: 12, F: '445.96', G: 480, j: 13, J: '585.75', H: 520 }
+    - { A: 25, B: 10, g: 10, r: '1.1', c: 100, R: '2.5', e: '10.61', k: 11, f: 17, F: '405.45', G: 425, j: 18, J: '455.99', H: 450 }
+  stem: |
+    Two pumps start on the same day. Pump $A$ pumps {{A}} kiloliters of water every day. Pump $B$ pumps {{B}} kiloliters on the first day, and {{g}}% more each day than on the day before.
+  parts:
+    - id: a
+      prompt: On which day does pump $B$ first pump more water than pump $A$ does that day?
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: On which day does pump $B$'s total since the start first pass pump $A$'s total?
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** On day $n$, pump $B$ pumps ${{B}} \times {{r}}^{n-1}$ kiloliters. This is more than {{A}} when ${{r}}^{n-1} > {{R}}$. A calculator gives $n > {{e}}$, so it first happens on day {{k}}.
+
+    **(b)** After $n$ days, pump $A$'s total is ${{A}}n$. Pump $B$'s total is a geometric series:
+    $$S_n = \frac{ {{B}}({{r}}^n - 1)}{ {{r}} - 1} = {{c}}({{r}}^n - 1).$$
+
+    Compare the two totals with a calculator, near the point where the graphs cross.
+
+    - After {{f}} days, $B$ has pumped about ${{F}}$ and $A$ has pumped ${{G}}$.
+    - After {{j}} days, $B$ has pumped about ${{J}}$ and $A$ has pumped ${{H}}$.
+
+    So $B$'s total first passes $A$'s on day {{j}}. This is later than in (a), because $B$ has to make up everything it lost on the earlier days.
+  verify: |
+    def answers(A, B, g, **rest):
+        r = 1 + Rational(g, 100)
+        day, total, n, first = Rational(B), Rational(B), 1, None
+        while True:
+            if first is None and day > A:
+                first = n
+            if total > A*n:
+                return {"a": first, "b": n}
+            day, n = day*r, n + 1
+            total += day
+
+# Rating: builds a new ratio from a number of pieces and a length; nearest anchor: solve XA = X + B (1480).
+- id: meth.sequences.geometric-series.tree-of-pipes
+  title: "A Pipe That Splits Again and Again"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1450 }
+  variants:
+    - { T: 1, m: 3, f: '0.5', F: 'half', n: 8, w: 7, c: 3280, r: '1.5', k: '49.2578125', K: '49.26' }
+    - { T: 3, m: 2, f: '0.6', F: '0.6 times', n: 10, w: 9, c: 1023, r: '1.2', k: '77.87604634', K: '77.88' }
+    - { T: 5, m: 4, f: '0.4', F: '0.4 times', n: 7, w: 6, c: 5461, r: '1.6', k: '215.3628', K: '215.36' }
+    - { T: 2, m: 3, f: '0.6', F: '0.6 times', n: 6, w: 5, c: 364, r: '1.8', k: '82.53056', K: '82.53' }
+  stem: |
+    Water enters a filter through a single pipe that is {{T}} m long. This is level 1. At its end, the pipe splits into {{m}} smaller pipes, each {{F}} as long. This is level 2. Every one of these splits into {{m}} pipes in the same way, and so on, down to level {{n}}.
+  parts:
+    - id: a
+      prompt: How many pipes are there altogether?
+      rating: 1380
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find the total length of all the pipes, in meters, correct to 2 decimal places.
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The numbers of pipes in the levels are $1, {{m}}, {{m}}^2, \ldots, {{m}}^{ {{w}} }$. Add the {{n}} terms:
+    $$\frac{ {{m}}^{ {{n}} } - 1}{ {{m}} - 1} = {{c}}.$$
+
+    **(b)** From one level to the next, there are {{m}} times as many pipes, and each is ${{f}}$ times as long. So the total length *in a level* is multiplied by ${{m}} \times {{f}} = {{r}}$. The level totals are geometric, with first term {{T}} and ratio ${{r}}$:
+    $$S_{ {{n}} } = \frac{ {{T}}({{r}}^{ {{n}} } - 1)}{ {{r}} - 1} \approx {{K}} \text{ m}.$$
+
+    The pipes get shorter at every level, but there are so many of them that each level uses more pipe than the one before.
+  verify: |
+    def answers(T, m, f, n, **rest):
+        count, length, pipes, total = 1, Rational(T), 0, Rational(0)
+        for _ in range(n):
+            pipes, total = pipes + count, total + count*length
+            count, length = count*m, length*Rational(f)
+        return {"a": pipes, "b": total}
+
+# Rating: links two sums term by term instead of using the formula twice; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.geometric-series.odd-places-and-even-places
+  title: "Adding the Odd Places and the Even Places"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Finding the number of terms"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { a: 1, o: 85, e: 170, r: 2, S: 255, p: 256, n: 8, d: 1 }
+    - { a: 3, o: 1023, e: 2046, r: 2, S: 3069, p: 1024, n: 10, d: 1 }
+    - { a: 2, o: 182, e: 546, r: 3, S: 728, p: 729, n: 6, d: 2 }
+    - { a: 1, o: 820, e: 2460, r: 3, S: 3280, p: 6561, n: 8, d: 2 }
+  stem: |
+    A geometric sequence has an even number of terms, and its first term is {{a}}. The terms in odd places (first, third, and so on) add to {{o}}. The terms in even places (second, fourth, and so on) add to {{e}}.
+  parts:
+    - id: a
+      prompt: Find the common ratio.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: Find the number of terms.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Pair each term in an odd place with the next term. There is an even number of terms, so nothing is left over. In every pair, the second number is $r$ times the first: $t_2 = rt_1$, $t_4 = rt_3$, and so on. Add these up:
+    $$\text{even places} = r \times \text{odd places}.$$
+
+    So ${{e}} = {{o}}r$, and $r = {{r}}$.
+
+    **(b)** All the terms together add to ${{o}} + {{e}} = {{S}}$. So
+    $$\frac{ {{a}}({{r}}^n - 1)}{ {{d}} } = {{S}}, \qquad {{r}}^n = {{p}}, \qquad n = {{n}}.$$
+
+    This is an even number, as it should be.
+  verify: |
+    def answers(a, o, e, **rest):
+        r = Rational(e, o)
+        t, odd, even, n = Rational(a), 0, 0, 0
+        while odd < o or even < e:
+            odd, even, n = odd + t, even + t*r, n + 2
+            t *= r**2
+        assert odd == o and even == e
+        return {"a": r, "b": n}
+
+# Rating: compares a term with a sum, using letters; nearest anchor: Specialist questions near 1590.
+- id: meth.sequences.geometric-series.larger-than-all-before
+  title: "Larger Than Everything Before It"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Sums of n terms"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1580, proof: 1590 }
+  stem: |
+    In the sequence $1, 2, 4, 8, 16, \ldots$, every term after the first is greater than the sum of all the terms before it. For example, $16 > 1 + 2 + 4 + 8 = 15$.
+  parts:
+    - id: a
+      prompt: A geometric sequence has a positive first term $a$ and a common ratio $r \ge 2$. Prove that every term after the first is greater than the sum of all the terms before it.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the sum of the terms before a general term, e.g. S = a(rⁿ − 1)/(r − 1) before the term arⁿ", points: 1, dimension: reasoning }
+          - { id: bottom, description: "Uses r − 1 ≥ 1 to show that the sum is at most a(rⁿ − 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the sum is less than arⁿ", points: 1, dimension: proof }
+    - id: b
+      prompt: This isn't true for $r = 1.9$. Find the smallest $n > 1$ for which the $n$th term is less than the sum of all the terms before it.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '5' }
+  solution: |
+    **(a)** Take any term after the first. It has the form $ar^n$, where $n \ge 1$, and there are $n$ terms before it. Their sum is
+    $$S_n = \frac{a(r^n - 1)}{r - 1}.$$
+
+    Since $r \ge 2$, the bottom is at least 1. The top is positive, so dividing by the bottom can't make it larger:
+    $$S_n \le a(r^n - 1) = ar^n - a.$$
+
+    Since $a > 0$, this is less than $ar^n$. So the term is greater than the sum of all the terms before it.
+
+    **(b)** The first term multiplies every term and every sum, so take it to be 1. The $n$th term is $1.9^{n-1}$, and the $n - 1$ terms before it add to $\dfrac{1.9^{n-1} - 1}{0.9}$.
+
+    | $n$ | $n$th term | Sum of the terms before |
+    |---|---|---|
+    | 2 | 1.9 | 1 |
+    | 3 | 3.61 | 2.9 |
+    | 4 | 6.859 | 6.51 |
+    | 5 | 13.0321 | 13.369 |
+
+    So it first happens at $n = 5$.
+  verify: |
+    def answers():
+        t, total, n = Rational(1), Rational(0), 1
+        while not (n > 1 and t < total):
+            total, t, n = total + t, t*Rational(19, 10), n + 1
+        return {"b": n}
+
+# Rating: finds the one factor that makes a long product collapse; nearest anchor: Specialist questions near 1650.
+- id: meth.sequences.geometric-series.product-that-becomes-a-sum
+  title: "A Product That Opens Into a Series"
+  skills: { primary: meth.sequences.geometric-series }
+  subsection: "Deriving the sum formula"
+  rating: 1710
+  responseSkills: { calculation: 1550, reasoning: 1700, proof: 1710 }
+  stem: |
+    Let $x \ne 1$. Look at products like these, where each index is twice the one before:
+    $$(1 + x)(1 + x^2), \qquad (1 + x)(1 + x^2)(1 + x^4), \qquad (1 + x)(1 + x^2)(1 + x^4)(1 + x^8), \qquad \ldots$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that the product of the first $n$ brackets is equal to
+        $$1 + x + x^2 + x^3 + \cdots + x^{N}, \qquad \text{where } N = 2^n - 1.$$
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to simplify the product for any n (e.g. multiplies it by x − 1, or shows what one extra bracket does to the sum)", points: 1, dimension: reasoning }
+          - { id: step, description: "Carries out one step correctly, e.g. (x − 1)(x + 1) = x² − 1, or (1 + … + x to the power N)(1 + x to the power N + 1) gives every power up to 2N + 1 once", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Explains that the step repeats for every bracket, and finds the final index in terms of n", points: 1, dimension: proof }
+          - { id: conclude, description: "Links the result to the sum (e.g. by the geometric series formula with 2ⁿ terms) and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Without multiplying it out, write $3 \times 5 \times 17 \times 257 \times 65\,537$ in the form $2^k - 1$. What is $k$?
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: '32' }
+  solution: |
+    **(a)** Let $P$ be the product of the first $n$ brackets. Multiply it by $x - 1$. The first bracket gives a difference of two squares:
+    $$(x - 1)(x + 1) = x^2 - 1.$$
+
+    The next bracket is $x^2 + 1$, and $(x^2 - 1)(x^2 + 1) = x^4 - 1$. The next is $x^4 + 1$, and $(x^4 - 1)(x^4 + 1) = x^8 - 1$. Each bracket has exactly what the one before it needs, and doubles the index. After $n$ brackets the index has doubled $n$ times, from 1 to $2^n$. So
+    $$(x - 1)P = x^{2^n} - 1, \qquad P = \frac{x^{2^n} - 1}{x - 1}.$$
+
+    This is the formula for the sum of a geometric series with first term 1, ratio $x$ and $2^n$ terms. Its terms are $1, x, x^2, \ldots$, and the last one has index $2^n - 1$. So
+    $$P = 1 + x + x^2 + \cdots + x^{2^n - 1}.$$
+
+    **(b)** Each number is 1 more than a power of 2:
+    $$3 = 1 + 2, \quad 5 = 1 + 2^2, \quad 17 = 1 + 2^4, \quad 257 = 1 + 2^8, \quad 65\,537 = 1 + 2^{16}.$$
+
+    So this is the product of the first 5 brackets with $x = 2$. By (a), it equals $\dfrac{2^{32} - 1}{2 - 1} = 2^{32} - 1$. So $k = 32$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        assert expand((1 + x)*(1 + x**2)*(1 + x**4)*(1 + x**8)) == sum(x**i for i in range(16))
+        v, k = 3*5*17*257*65537 + 1, 0
+        while v > 1:
+            assert v % 2 == 0
+            v, k = v//2, k + 1
+        return {"b": k}

@@ -514,3 +514,224 @@
     But $5s$ is a whole number, and there is no whole number between the consecutive whole numbers $4n - 1$ and $4n$. This is impossible, so the relative frequency must have been exactly 80% at some moment.
 
     **(b)** Suppose the first throw misses and the next three are successful. After 3 throws the relative frequency is $\dfrac{2}{3} \approx 66.7\%$, which is below 70%. After 4 throws it is $\dfrac{3}{4} = 75\%$, which is above 70%. There is no throw between these two moments, so the relative frequency was never exactly 70%.
+
+# Rating: sets up and solves a quadratic, and rejects a value outside the scale; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.probability-rules.square-on-a-spinner
+  title: "A Spinner With a Squared Probability"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The probability scale"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { c: '\frac{1}{4}', C: '1/4', d: '\frac{3}{4}', k: '\frac{1}{2}', j: '-\frac{3}{2}' }
+    - { c: '\frac{5}{9}', C: '5/9', d: '\frac{4}{9}', k: '\frac{1}{3}', j: '-\frac{4}{3}' }
+    - { c: '\frac{11}{16}', C: '11/16', d: '\frac{5}{16}', k: '\frac{1}{4}', j: '-\frac{5}{4}' }
+    - { c: '\frac{11}{25}', C: '11/25', d: '\frac{14}{25}', k: '\frac{2}{5}', j: '-\frac{7}{5}' }
+  stem: |
+    A spinner always stops on red, blue or green. The probability of blue is the *square* of the probability of red. The probability of green is ${{c}}$. Find the probability of red, as an exact fraction.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $P(\text{red}) = k$, so $P(\text{blue}) = k^2$. The three probabilities add to 1:
+    $$k + k^2 + {{c}} = 1, \qquad \text{so} \qquad k^2 + k - {{d}} = 0.$$
+
+    This quadratic has solutions $k = {{k}}$ and $k = {{j}}$. A probability can't be negative, so $P(\text{red}) = {{k}}$.
+
+    As a check, $k + k^2 = {{d}}$ for this value.
+  verify: |
+    def answers(C, **rest):
+        k = symbols("k")
+        s = [r for r in solve(k + k**2 + Rational(C) - 1, k) if 0 <= r <= 1]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: searches fractions by their denominator with a rounding condition; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.probability-rules.fewest-trials-behind-a-decimal
+  title: "How Few Trials Could There Be?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { r: '0.43', lo: '0.425', hi: '0.435', n: 7, s: 3, v: '0.4286', b: 6, x: '2.55', y: '2.61', X: '2.975', Y: '3.045' }
+    - { r: '0.36', lo: '0.355', hi: '0.365', n: 11, s: 4, v: '0.3636', b: 10, x: '3.55', y: '3.65', X: '3.905', Y: '4.015' }
+    - { r: '0.64', lo: '0.635', hi: '0.645', n: 11, s: 7, v: '0.6364', b: 10, x: '6.35', y: '6.45', X: '6.985', Y: '7.095' }
+    - { r: '0.58', lo: '0.575', hi: '0.585', n: 12, s: 7, v: '0.5833', b: 11, x: '6.325', y: '6.435', X: '6.9', Y: '7.02' }
+  stem: |
+    A website says that the relative frequency of a win in a game is ${{r}}$, correct to 2 decimal places. It doesn't say how many times the game was played. What is the smallest number of games that could give this relative frequency?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    With $s$ wins in $n$ games, the relative frequency is $\dfrac{s}{n}$. It rounds to ${{r}}$ when
+    $${{lo}} \le \frac{s}{n} < {{hi}}, \qquad \text{so} \qquad {{lo}}n \le s < {{hi}}n.$$
+
+    There must be a whole number $s$ in this range. Try $n = 1, 2, 3, \ldots$ in turn. For small $n$ the range is very narrow, and it falls between two whole numbers each time. For example, $n = {{b}}$ gives ${{x}} \le s < {{y}}$, which has no whole number in it.
+
+    The first value that works is $n = {{n}}$. It gives ${{X}} \le s < {{Y}}$, so $s = {{s}}$. As a check, $\dfrac{ {{s}} }{ {{n}} } \approx {{v}}$, which rounds to ${{r}}$.
+
+    So a figure with two decimal places may come from as few as {{n}} games.
+  verify: |
+    def answers(r, **rest):
+        t = Rational(r)
+        half = Rational(1, 200)
+        n = 1
+        while not any(t - half <= Rational(s, n) < t + half for s in range(n + 1)):
+            n += 1
+        return {"a": n}
+
+# Rating: counts the complement, then repeats it to pass a level; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.probability-rules.two-people-choose-the-same
+  title: "When Two People Choose the Same Number"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The complement rule"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { N: 10, w: '10 \times 9 \times 8 \times 7', d: 5040, t: 10000, D: '0.504', k: '\frac{62}{125}', K: '0.496', m: 5, a: 4, A: '0.4960', B: '0.6976' }
+    - { N: 12, w: '12 \times 11 \times 10 \times 9', d: 11880, t: 20736, D: '0.5729', k: '\frac{41}{96}', K: '0.4271', m: 5, a: 4, A: '0.4271', B: '0.6181' }
+    - { N: 15, w: '15 \times 14 \times 13 \times 12', d: 32760, t: 50625, D: '0.6471', k: '\frac{397}{1125}', K: '0.3529', m: 5, a: 4, A: '0.3529', B: '0.5255' }
+    - { N: 25, w: '25 \times 24 \times 23 \times 22', d: 303600, t: 390625, D: '0.7772', k: '\frac{3481}{15625}', K: '0.2228', m: 7, a: 6, A: '0.4777', B: '0.6031' }
+  stem: |
+    In a game, each player secretly writes down a whole number from 1 to {{N}}. Assume that every list of choices is equally likely.
+  parts:
+    - id: a
+      prompt: There are 4 players. Find the probability that at least two of them write the same number.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: What is the smallest number of players for which this probability is more than $0.5$?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** "At least two the same" covers many cases. Its complement is a single case: all the numbers are different.
+
+    There are ${{N}}^4 = {{t}}$ equally likely lists of four choices. For the numbers to be all different, the first player has {{N}} choices, the next has one fewer, and so on. That is ${{w}} = {{d}}$ lists. So
+    $$P(\text{at least two the same}) = 1 - \frac{ {{d}} }{ {{t}} } \approx {{K}}.$$
+
+    **(b)** Every extra player multiplies the probability of "all different" by another fraction less than 1, so the probability of a match goes up. Try each number of players in turn.
+
+    - With {{a}} players it is ${{A}}$, which is less than $0.5$.
+    - With {{m}} players it is ${{B}}$, which is more than $0.5$.
+
+    So the smallest number is {{m}} players, far fewer than the {{N}} numbers there are to choose from.
+  verify: |
+    def answers(N, **rest):
+        from itertools import product
+        match = lambda n: 1 - Rational(ff(N, n), N**n)
+        # Count the lists directly for a small case of the same rule.
+        assert 1 - Rational(sum(1 for t in product(range(5), repeat=3) if len(set(t)) == 3), 125) == 1 - Rational(ff(5, 3), 125)
+        n = 1
+        while match(n) <= Rational(1, 2):
+            n += 1
+        return {"a": match(4), "b": n}
+
+# Rating: finds a link between "both" and "neither" that holds for any two events; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.probability.probability-rules.both-against-neither
+  title: "Both Events Against Neither Event"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Two-way tables"
+  rating: 1550
+  responseSkills: { calculation: 1480, reasoning: 1540, proof: 1550 }
+  variants:
+    - { a: '0.7', b: '0.6', d: '0.3', r: 'four', R: 4, x: '0.1', k: '0.4', m: 3 }
+    - { a: '0.6', b: '0.5', d: '0.1', r: 'two', R: 2, x: '0.1', k: '0.2', m: 1 }
+    - { a: '0.75', b: '0.55', d: '0.3', r: 'three', R: 3, x: '0.15', k: '0.45', m: 2 }
+    - { a: '0.8', b: '0.65', d: '0.45', r: 'ten', R: 10, x: '0.05', k: '0.5', m: 9 }
+  stem: |
+    For any two events $A$ and $B$, let $x = P(\overline{A} \cap \overline{B})$ be the probability that neither of them happens.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(A \cap B) - x = P(A) + P(B) - 1$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: complement, description: "Links x to the other probabilities, e.g. P(A ∪ B) = 1 − x, or by filling in a two-way table", points: 1, dimension: reasoning }
+          - { id: finish, description: "Uses the addition rule (or the totals of the table) to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: On any day, a shop sells out of bread with probability ${{a}}$ and sells out of milk with probability ${{b}}$. It is {{r}} times as likely to sell out of both as to sell out of neither. Find the probability that it sells out of both.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: What must be true about $P(A)$ and $P(B)$ if "both" and "neither" are equally likely? Give an example with a fair die in which $P(A)$ isn't $\dfrac{1}{2}$.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: sum, description: "Says that P(A) + P(B) = 1", points: 1, dimension: reasoning }
+          - { id: example, description: "Gives two events for a fair die whose probabilities add to 1 but aren't 1/2, e.g. A is 'less than 3' and B is 'more than 2', and shows that both and neither are equally likely", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** "Neither" is the complement of "at least one", so $P(A \cup B) = 1 - x$. By the addition rule,
+    $$1 - x = P(A) + P(B) - P(A \cap B).$$
+
+    Rearranging gives $P(A \cap B) - x = P(A) + P(B) - 1$.
+
+    **(b)** Here $P(A) + P(B) - 1 = {{a}} + {{b}} - 1 = {{d}}$. Let $x$ be the probability of neither, so the probability of both is ${{R}}x$. By (a), ${{R}}x - x = {{d}}$. So $x = {{x}}$, and the probability of both is ${{R}} \times {{x}} = {{k}}$.
+
+    **(c)** If the two are equally likely, the left side in (a) is 0. So $P(A) + P(B) = 1$.
+
+    For example, roll a fair die. Let $A$ be "less than 3" and $B$ be "more than 2". Then $P(A) = \dfrac{1}{3}$ and $P(B) = \dfrac{2}{3}$, which add to 1. No number is in both events, and no number is in neither, so both probabilities are 0. For an example where they aren't 0, let $A = \{1, 2\}$ and $B = \{2, 3, 4, 5\}$. Then "both" is $\{2\}$ and "neither" is $\{6\}$, each with probability $\dfrac{1}{6}$.
+  verify: |
+    def answers(a, b, R, **rest):
+        both, onlyA, onlyB, none = symbols("both onlyA onlyB none")
+        s = solve([both + onlyA - Rational(a), both + onlyB - Rational(b), both + onlyA + onlyB + none - 1, both - R*none], [both, onlyA, onlyB, none])
+        assert all(v >= 0 for v in s.values())
+        return {"b": s[both]}
+
+# Rating: proves a bound with letters in two cases, then finds when it can be reached; nearest anchor: Specialist questions near 1580.
+- id: meth.probability.probability-rules.how-much-one-trial-can-change
+  title: "How Much Can One Extra Trial Change?"
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "Relative frequency"
+  rating: 1580
+  responseSkills: { calculation: 1500, reasoning: 1570, proof: 1580 }
+  stem: |
+    An experiment has been repeated $n$ times, with $s$ successes, so the relative frequency of success is $\dfrac{s}{n}$. Then it is done once more.
+  parts:
+    - id: a
+      prompt: Prove that the relative frequency changes by at most $\dfrac{1}{n + 1}$, whether the extra trial is a success or not.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: cases, description: "Writes the new relative frequency in both cases: (s + 1)/(n + 1) and s/(n + 1)", points: 1, dimension: proof }
+          - { id: success, description: "Simplifies the change after a success to (n − s)/(n(n + 1)), or an equal form", points: 1, dimension: reasoning }
+          - { id: failure, description: "Simplifies the change after a failure to s/(n(n + 1)), or an equal form", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses 0 ≤ s ≤ n to show that both are at most 1/(n + 1)", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the smallest $n$ for which one extra trial can never change the relative frequency by more than $0.01$, whatever $s$ is.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '99' }
+  solution: |
+    **(a)** *If the extra trial is a success*, the relative frequency goes up from $\dfrac{s}{n}$ to $\dfrac{s + 1}{n + 1}$. The change is
+    $$\frac{s + 1}{n + 1} - \frac{s}{n} = \frac{n(s + 1) - s(n + 1)}{n(n + 1)} = \frac{n - s}{n(n + 1)}.$$
+
+    Since $s \ge 0$, the top is at most $n$. So the change is at most $\dfrac{n}{n(n + 1)} = \dfrac{1}{n + 1}$.
+
+    *If it is a failure*, the relative frequency goes down from $\dfrac{s}{n}$ to $\dfrac{s}{n + 1}$. The change is
+    $$\frac{s}{n} - \frac{s}{n + 1} = \frac{s(n + 1) - sn}{n(n + 1)} = \frac{s}{n(n + 1)}.$$
+
+    Since $s \le n$, this is also at most $\dfrac{1}{n + 1}$.
+
+    **(b)** The largest change, $\dfrac{1}{n + 1}$, can really happen. For example, if every trial so far failed, then $s = 0$, and a success gives a change of exactly $\dfrac{1}{n + 1}$. So we need $\dfrac{1}{n + 1} \le 0.01$. This means $n + 1 \ge 100$, so the smallest value is $n = 99$.
+
+    This is part of the reason why a relative frequency settles down: the more trials there have been, the less each new one can move it.
+  verify: |
+    def answers():
+        def worst(n):
+            return max(max(abs(Rational(s + 1, n + 1) - Rational(s, n)), abs(Rational(s, n + 1) - Rational(s, n))) for s in range(n + 1))
+        n = 1
+        while worst(n) > Rational(1, 100):
+            n += 1
+        return {"b": n}

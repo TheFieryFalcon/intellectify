@@ -623,3 +623,215 @@
     - **Before $T$, when $h < 0$:** dividing by a negative number reverses the inequality, so $\dfrac{s(T + h) - s(T)}{h} \ge M$.
 
     As $h \to 0$, both of these quotients approach the same number, $s'(T)$. The first shows that $s'(T) \le M$, and the second shows that $s'(T) \ge M$. So $s'(T) = M$: the car's speed is exactly what the display shows.
+
+# Rating: separates a value, a rate and an average rate, one statement at a time; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.ahead-but-slower
+  title: "Ahead, but Not Faster"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1420
+  responseSkills: { reasoning: 1420, reading: 1400 }
+  stem: |
+    Two cyclists start a race together. After $t$ seconds they have ridden $a(t)$ and $b(t)$ meters. At one moment,
+    $$a(60) = 540, \quad a'(60) = 8, \qquad b(60) = 510, \quad b'(60) = 10.$$
+    Which of these statements must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 2
+      options:
+        - { id: a, text: 'After 60 seconds, the first cyclist is ahead' }
+        - { id: b, text: 'At $t = 60$, the gap between them is getting smaller' }
+        - { id: c, text: 'The second cyclist passes the first 15 seconds later' }
+        - { id: d, text: 'Over the first 60 seconds, the first cyclist had the higher average speed' }
+        - { id: e, text: 'The second cyclist has been faster than the first all the way' }
+      answer: { type: multi-select, key: [a, b, d] }
+  solution: |
+    The values $a(60)$ and $b(60)$ are distances. The derivatives $a'(60)$ and $b'(60)$ are speeds at that one moment.
+
+    - **Ahead:** $540 > 510$, so the first cyclist is 30 m ahead. True.
+    - **Gap getting smaller:** at this moment the second cyclist gains $10 - 8 = 2$ meters per second. True.
+    - **Passes 15 seconds later:** the gap would close in $30 \div 2 = 15$ seconds if both kept these speeds. But the derivatives tell us only about the moment $t = 60$, and the speeds may change straight after it. This doesn't have to be true.
+    - **Average speed:** the averages are $540 \div 60 = 9$ m/s and $510 \div 60 = 8.5$ m/s, so the first cyclist's is higher. True.
+    - **Faster all the way:** if this were true, the second cyclist would be ahead. False.
+
+# Rating: turns a constant gradient into changes in height, piece by piece; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.gradient-in-steps
+  title: "A Gradient That Changes in Steps"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { s: 1, m: 2, n: 1, b: 3, c: 7, w: 4, P: 7, E: 3, u: 6, v: 4, h: 5, p: 2, q: 5 }
+    - { s: -2, m: 3, n: 2, b: 4, c: 9, w: 5, P: 10, E: 0, u: 12, v: 10, h: 4, p: 2, q: 7 }
+    - { s: 3, m: 1, n: 3, b: 6, c: 8, w: 2, P: 9, E: 3, u: 6, v: 6, h: 6, p: 3, q: 7 }
+    - { s: -1, m: 4, n: 2, b: 2, c: 7, w: 5, P: 7, E: -3, u: 8, v: 10, h: 3, p: 1, q: 4 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le {{c}}$ has no breaks, and $f(0) = {{s}}$. Its gradient function is
+    $$f'(x) = {{m}} \text{ for } 0 < x < {{b}}, \qquad f'(x) = -{{n}} \text{ for } {{b}} < x < {{c}}.$$
+  parts:
+    - id: a
+      prompt: Find the greatest value of $f(x)$.
+      rating: 1380
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: Find $f({{c}})$.
+      rating: 1390
+      answer: { type: numeric, key: '{{E}}' }
+    - id: c
+      prompt: Find both values of $x$ for which $f(x) = {{h}}$.
+      marks: 2
+      rating: 1440
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    A constant gradient means a straight line. So the graph of $f$ is made of two straight pieces. The first rises with gradient ${{m}}$ and the second falls with gradient $-{{n}}$. They join at $x = {{b}}$, since there are no breaks.
+
+    **(a)** The highest point is where the pieces join. From $f(0) = {{s}}$, the graph rises by ${{m}} \times {{b}} = {{u}}$. So the greatest value is $f({{b}}) = {{P}}$.
+
+    **(b)** From $x = {{b}}$ to $x = {{c}}$ is {{w}} units, so the graph falls by ${{n}} \times {{w}} = {{v}}$. So $f({{c}}) = {{P}} - {{v}} = {{E}}$.
+
+    **(c)** On the way up, ${{s}} + {{m}}x = {{h}}$ gives $x = {{p}}$. On the way down, ${{P}} - {{n}}(x - {{b}}) = {{h}}$ gives $x = {{q}}$.
+  verify: |
+    def answers(s, m, n, b, c, h, **rest):
+        x = symbols("x", real=True)
+        up = s + integrate(m, (x, 0, x))
+        down = up.subs(x, b) + integrate(-n, (x, b, x))
+        assert down.subs(x, c) < up.subs(x, b)
+        ends = [r for r in solve(up - h, x) if 0 <= r <= b] + [r for r in solve(down - h, x) if b < r <= c]
+        return {"a": up.subs(x, b), "b": down.subs(x, c), "c": ends}
+
+# Rating: uses a rate as a prediction, then judges the prediction from how the rate changes; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.if-nothing-changed
+  title: "If the Rate Stayed the Same From Now"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1450
+  responseSkills: { calculation: 1340, reasoning: 1450 }
+  variants:
+    - { a: 10, V: 60, m: 4, d: 15, k: 25 }
+    - { a: 12, V: 90, m: 6, d: 15, k: 27 }
+    - { a: 5, V: 48, m: 3, d: 16, k: 21 }
+    - { a: 8, V: 70, m: 5, d: 14, k: 22 }
+  stem: |
+    Water runs out of a tank through a hole in the bottom. After $t$ minutes the tank holds $V(t)$ liters, with $V({{a}}) = {{V}}$ and $V'({{a}}) = -{{m}}$.
+  parts:
+    - id: a
+      prompt: |
+        If water kept running out at exactly this rate from $t = {{a}}$ onward, at what value of $t$ would the tank be empty?
+      marks: 2
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: On the graph of $V$ against $t$, what line does this prediction follow?
+      rating: 1400
+      options:
+        - { id: a, text: 'The chord from $t = 0$ to $t = {{a}}$, extended to the right' }
+        - { id: b, text: 'The tangent at $t = {{a}}$' }
+        - { id: c, text: 'The horizontal line through the point where $t = {{a}}$' }
+        - { id: d, text: 'The line from the origin through the point where $t = {{a}}$' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: In fact, the water runs out more and more slowly as the level drops. Does the tank become empty before, at or after the time in (a)? Explain, using the graph or the rate.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: after, description: "Says that it becomes empty after the time in (a), or that there is still water in the tank at that time", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains it: after this moment the rate is always slower than the one used in (a), so less water has run out (or the graph flattens and stays above the tangent)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** At $t = {{a}}$ there are {{V}} liters, leaving at {{m}} liters per minute. At this rate they would last ${{V}} \div {{m}} = {{d}}$ more minutes. So the tank would be empty at $t = {{a}} + {{d}} = {{k}}$.
+
+    **(b)** The prediction starts at the point $({{a}}, {{V}})$ and always has the gradient that the curve has there, $-{{m}}$. The line through that point with that gradient is the tangent at $t = {{a}}$.
+
+    **(c)** After. From $t = {{a}}$ on, the true rate is always slower than {{m}} liters per minute. So by $t = {{k}}$, less than {{V}} liters have run out, and there is still water in the tank. On the graph, the curve gets less steep, so it stays above the tangent and reaches the $t$-axis later.
+  verify: |
+    def answers(a, V, m, **rest):
+        t = symbols("t")
+        line = V - m*(t - a)
+        return {"a": solve(line, t)[0], "b": "b"}
+
+# Rating: tests each of two claims against the signs of a graph; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.differentiation.derivative-meaning.which-is-the-gradient
+  title: "Which Curve Is the Other One's Gradient?"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1500
+  responseSkills: { reasoning: 1500, reading: 1480 }
+  stem: |
+    The graph shows two curves, $P$ and $Q$. One of them is the gradient function of the other.
+
+    ```diagram
+    view: [-2.6, 2.6, -2.2, 3.2]
+    width: 320
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "Two curves. P goes up from the bottom left through (−1.7, 0) to a peak at x = −1, down through the origin to a low point at x = 1, and up through (1.7, 0). Q is a parabola that opens upward, crosses the x-axis at −1 and 1, and has its lowest point at (0, −1)"
+    draw:
+      - { type: function, fn: 'x^3/3 - x', domain: [-2.45, 2.45], color: accent }
+      - { type: function, fn: 'x^2 - 1', domain: [-2, 2], color: good }
+      - { type: text, at: [2.35, 1.2], text: 'P' }
+      - { type: text, at: [1.55, 2.4], text: 'Q' }
+    ```
+  parts:
+    - id: a
+      prompt: Which curve is the gradient function of the other? Give a reason from the graph.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: choice, description: "Chooses Q as the gradient function of P", points: 1, dimension: reasoning }
+          - { id: reason, description: "Gives a correct reason, e.g. Q is 0 at x = −1 and x = 1, exactly where P has turning points, or Q is positive where P goes up and negative where P goes down", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        {{who}} says, "$Q$ has its turning point at $x = 0$, and $P$ is 0 there. So $P$ could be the gradient function of $Q$." Use another part of the graph to show that this is impossible.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: place, description: "Chooses a place where the claim fails, e.g. between x = −1 and x = 0, where P is above the axis", points: 1, dimension: reading }
+          - { id: conflict, description: "Explains the conflict: P would say that Q is going up there, but Q is going down", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** $Q$ is the gradient function of $P$. The curve $P$ goes up until $x = -1$, down until $x = 1$, and then up again. $Q$ matches this everywhere: it is above the $x$-axis for $x < -1$, below it from $-1$ to 1, and above it for $x > 1$. It is 0 exactly at the turning points of $P$.
+
+    **(b)** It is true that $P$ is 0 where $Q$ has its turning point. But the signs must match as well, and here they don't. Between $x = -1$ and $x = 0$, $P$ is *above* the $x$-axis. If $P$ were the gradient function of $Q$, then $Q$ would be going up there. In fact, $Q$ is going *down* until $x = 0$. So $P$ can't be the gradient function of $Q$.
+
+    One matching zero isn't enough. The gradient function has to agree with the curve at every point.
+
+# Rating: compares two halves of a trip through one speed, with no formula given; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.derivative-meaning.always-getting-faster
+  title: "A Runner Who Always Gets Faster"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1590 }
+  stem: |
+    A runner covers a course in $T$ seconds and gets faster all the way. After $t$ seconds the runner has gone $s(t)$ meters, so $s'(t)$ is the runner's speed, and it is always increasing.
+
+    You may use this fact: over any period of time, the average rate of change of a function is between the least and the greatest instantaneous rates in that period. If the instantaneous rate isn't constant, the average is strictly between them.
+  parts:
+    - id: a
+      prompt: Prove that when half of the *time* has passed, the runner has covered less than half of the *distance*.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: middle, description: "Compares both halves with the speed v at t = T/2: slower than v before it, and faster after it", points: 1, dimension: reasoning }
+          - { id: averages, description: "Uses the fact to show that the average speed in the first half is less than v, and in the second half is greater than v", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the first half covers less distance, since both halves last the same time, so it is less than half of the total", points: 1, dimension: proof }
+    - id: b
+      prompt: Is the runner faster when half of the time has passed, or when half of the distance has been covered? Prove your answer.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: later, description: "Uses part (a) to show that half of the distance is reached after half of the time", points: 1, dimension: reasoning }
+          - { id: faster, description: "Concludes that the runner is faster at half of the distance, because the speed is always increasing", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $v = s'\left(\dfrac{T}{2}\right)$ be the speed at half-time. The speed is always increasing. So it is less than $v$ all through the first half of the time, and greater than $v$ all through the second half.
+
+    By the fact, the average speed in the first half is less than $v$, and the average speed in the second half is greater than $v$. Both halves last $\dfrac{T}{2}$ seconds, and distance is average speed times time. So the runner covers less than $\dfrac{vT}{2}$ meters in the first half, and more than $\dfrac{vT}{2}$ meters in the second.
+
+    So the first half covers less distance than the second. Together they make the whole course, so the first covers less than half of it.
+
+    **(b)** The runner is faster when half of the distance has been covered. By (a), at time $\dfrac{T}{2}$ the runner hasn't reached the halfway point of the course yet, so it is reached at some later time. The speed is always increasing, so the speed is greater then.
