@@ -1000,3 +1000,233 @@
 
     The widest strip is the first one, with width $1 - r$. As $r \to 1$, this approaches 0, so every strip gets thinner and the rectangles fit the curve better and better. The total approaches the exact area:
     $$\int_0^1 x^2\,dx = \frac{1}{1 + 1 + 1} = \frac{1}{3}.$$
+
+# Rating: counts squares for two bounds, twice; nearest anchor: at least one of a group (1380), with more to read.
+- id: meth.integrals.area-sums.counting-squares-on-a-map
+  title: "Counting Squares on a Map"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Overestimates and underestimates"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410, reading: 1390 }
+  variants:
+    - { i: 14, j: 22, k: 25, m: 23, n: 36, a: 56, b: 144, I: 56, J: 88, p: 40, u: 81, v: 121 }
+    - { i: 20, j: 18, k: 21, m: 19, n: 38, a: 80, b: 152, I: 80, J: 72, p: 32, u: 101, v: 133 }
+    - { i: 9, j: 16, k: 15, m: 21, n: 25, a: 36, b: 100, I: 36, J: 64, p: 28, u: 51, v: 79 }
+    - { i: 31, j: 26, k: 33, m: 27, n: 57, a: 124, b: 228, I: 124, J: 104, p: 44, u: 157, v: 201 }
+  stem: |
+    A map of a lake is covered with a grid. Each square of the grid is 2 km by 2 km in real life. {{i}} squares are completely inside the lake, and the edge of the lake goes through {{j}} others. All the other squares are completely outside.
+  parts:
+    - id: a
+      prompt: |
+        The squares show that the area of the lake is between two numbers of square kilometers. What are they? Write the smaller one first.
+      marks: 2
+      rating: 1390
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        Now each square is cut into four squares of 1 km by 1 km. Of the small squares made from the {{j}} squares on the edge, {{k}} are completely inside the lake and {{m}} are completely outside. Between which two numbers must the area be now? Write the smaller one first.
+      marks: 2
+      rating: 1420
+      answer: { type: list, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    **(a)** Each square has an area of 4 km². The lake contains all of the {{i}} inside squares, so its area is more than ${{i}} \times 4 = {{a}}$. It is contained in the inside squares and the edge squares together, so its area is less than $({{i}} + {{j}}) \times 4 = {{n}} \times 4 = {{b}}$.
+
+    **(b)** Each small square has an area of 1 km². The {{i}} inside squares are now $4 \times {{i}} = {{I}}$ small squares, all inside. The {{j}} edge squares are now $4 \times {{j}} = {{J}}$ small squares. Of these, {{k}} are inside, {{m}} are outside, and the edge goes through the other ${{J}} - {{k}} - {{m}} = {{p}}$.
+
+    The area is more than ${{I}} + {{k}} = {{u}}$ and less than ${{u}} + {{p}} = {{v}}$. The smaller squares give two numbers that are much closer together, just as thinner rectangles do under a curve.
+  verify: |
+    def answers(i, j, k, m, **rest):
+        lo, hi = 4*i, 4*(i + j)
+        return {"a": [lo, hi], "b": [lo + k, hi - m]}
+
+# Rating: sets up an estimate with an unknown constant, then uses it; nearest anchor: tape vowels together (1450).
+- id: meth.integrals.area-sums.constant-from-an-estimate
+  title: "A Constant Hidden in an Estimate"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Rectangles under a curve"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { b: 4, c: 3, w: '1', x1: '1', x2: '2', x3: '3', x4: '4', s: '30k + 12', S: '1^2 + 2^2 + 3^2 + 4^2', q: 30, R: 72, k: '2', f0: 3, f4: 35, L: '40' }
+    - { b: 2, c: 1, w: '0.5', x1: '0.5', x2: '1', x3: '1.5', x4: '2', s: '3.75k + 2', S: '0.5^2 + 1^2 + 1.5^2 + 2^2', q: '7.5', R: 17, k: '4', f0: 1, f4: 17, L: '9' }
+    - { b: 8, c: 5, w: '2', x1: '2', x2: '4', x3: '6', x4: '8', s: '240k + 40', S: '2^2 + 4^2 + 6^2 + 8^2', q: 120, R: 160, k: '0.5', f0: 5, f4: 37, L: '96' }
+    - { b: 4, c: 7, w: '1', x1: '1', x2: '2', x3: '3', x4: '4', s: '30k + 28', S: '1^2 + 2^2 + 3^2 + 4^2', q: 30, R: 118, k: '3', f0: 7, f4: 55, L: '70' }
+  stem: |
+    The area under $y = kx^2 + {{c}}$ from $x = 0$ to $x = {{b}}$ is estimated with 4 rectangles of equal width, where $k$ is a positive constant. With the heights taken at the right ends of the strips, the estimate is {{R}}.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$. $k =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        What is the estimate with the heights taken at the *left* ends?
+      rating: 1410
+      answer: { type: numeric, key: '{{L}}' }
+  solution: |
+    **(a)** Each strip has width ${{b}} \div 4 = {{w}}$, and the right ends are at $x = {{x1}}$, ${{x2}}$, ${{x3}}$ and ${{x4}}$. The estimate is
+    $${{w}} \times \left(k\left({{S}}\right) + 4 \times {{c}}\right) = {{w}} \times ({{q}}k + 4 \times {{c}}) = {{s}}.$$
+    So ${{s}} = {{R}}$, and $k = {{k}}$.
+
+    **(b)** Going from right ends to left ends, three of the heights are used again. Only one changes: the height at $x = {{b}}$ is replaced by the height at $x = 0$. These are ${{k}} \times {{b}}^2 + {{c}} = {{f4}}$ and ${{f0}}$. So the new estimate is
+    $${{R}} - {{w}} \times ({{f4}} - {{f0}}) = {{L}}.$$
+  verify: |
+    def answers(b, c, R, **rest):
+        k = symbols("k")
+        w = Rational(b, 4)
+        f = lambda x: k*x**2 + c
+        v = solve(sum(w*f(w*i) for i in range(1, 5)) - R, k)[0]
+        return {"a": v, "b": sum(w*f(w*i) for i in range(4)).subs(k, v)}
+
+# Rating: sees that equal end heights make the two estimates agree; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.area-sums.two-estimates-that-agree
+  title: "Two Estimates That Always Agree"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "Improving the estimate"
+  rating: 1560
+  responseSkills: { calculation: 1490, reasoning: 1550, proof: 1550 }
+  variants:
+    - { a: 1, b: 7, c: 20, k: 8, w: 3, m: 4, p: 13, q: 4, E: 51, d: 6, A: '49 - 7k + 20', B: '1 - k + 20', e: 48 }
+    - { a: 2, b: 6, c: 18, k: 8, w: 2, m: 4, p: 6, q: 2, E: 16, d: 4, A: '36 - 6k + 18', B: '4 - 2k + 18', e: 32 }
+    - { a: 1, b: 5, c: 11, k: 6, w: 2, m: 3, p: 6, q: 2, E: 16, d: 4, A: '25 - 5k + 11', B: '1 - k + 11', e: 24 }
+    - { a: 2, b: 8, c: 27, k: 10, w: 3, m: 5, p: 11, q: 2, E: 39, d: 6, A: '64 - 8k + 27', B: '4 - 2k + 27', e: 60 }
+  stem: |
+    The area under the graph of a positive function $f$ from $x = a$ to $x = b$ is estimated with $n$ rectangles of equal width $w$. The left ends of the strips give the estimate $L$, and the right ends give $R$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $R - L = w\left(f(b) - f(a)\right)$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: shared, description: "Says that the left ends and right ends share every height except the first and the last", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts, so that only w f(b) and w f(a) are left", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For $f(x) = x^2 - kx + {{c}}$ from $x = {{a}}$ to $x = {{b}}$, the two estimates are equal, whatever $n$ is. Find $k$. $k =$
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        For the function in part (b), find $L$ when $n = 2$. Then find out whether $L$ is equal to the area, and explain how you know.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: value, description: "Finds the estimate {{E}} (heights {{p}} and {{q}}, strips of width {{w}})", points: 1, dimension: calculation }
+          - { id: compare, description: "Compares it with the area in a way that works (e.g. another estimate with more strips, a sketch showing the parabola below the lines that join its points, or the integral)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that L is not equal to the area, so two estimates that agree can both be wrong", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The left ends are $a, a + w, a + 2w, \ldots, b - w$. The right ends are $a + w, a + 2w, \ldots, b - w, b$. The two lists are the same, except that the first has $a$ and the second has $b$. So when we subtract, all the other rectangles cancel:
+    $$R - L = w f(b) - w f(a) = w\left(f(b) - f(a)\right).$$
+
+    **(b)** By part (a), the estimates are equal exactly when $f({{b}}) = f({{a}})$:
+    $${{A}} = {{B}} \quad\Rightarrow\quad {{d}}k = {{e}} \quad\Rightarrow\quad k = {{k}}.$$
+
+    **(c)** With 2 strips, $w = {{w}}$ and the left ends are $x = {{a}}$ and $x = {{m}}$. The heights are $f({{a}}) = {{p}}$ and $f({{m}}) = {{q}}$, so $L = {{w}} \times ({{p}} + {{q}}) = {{E}}$.
+
+    This isn't the area. $L$ and $R$ are equal, so each is also equal to their average. In each strip, the average of the left and right rectangles is the area under the straight line that joins the two points of the curve. The parabola is concave up, so it is below these lines. So the true area is less than {{E}}. The two estimates agree, but both of them are too large.
+  verify: |
+    def answers(a, b, c, w, m, p, q, E, **rest):
+        k, x = symbols("k x")
+        f = lambda t: t**2 - k*t + c
+        s = solve(f(a) - f(b), k)[0]
+        g = f(x).subs(k, s)
+        assert [g.subs(x, a), g.subs(x, m)] == [p, q] and w*(p + q) == E
+        assert integrate(g, (x, a, b)) < E and g.subs(x, s/2) > 0
+        return {"b": s}
+
+# Rating: bounds any choice of heights between the two usual sums; nearest anchor: derangements of 5 (1600).
+- id: meth.integrals.area-sums.a-height-from-anywhere
+  title: "Heights From Anywhere in the Strips"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1610
+  responseSkills: { reasoning: 1600, proof: 1600 }
+  stem: |
+    The function $f$ is positive and increasing. The region under its graph from $x = a$ to $x = b$ has area $A$, and is split into $n$ strips of equal width $w$. In each strip, a computer picks *any* point, takes the height of the graph there, and draws a rectangle with this height on the whole strip. It may pick a different place in every strip. The total area of its rectangles is $S$.
+  parts:
+    - id: a
+      prompt: |
+        Let $L$ be the estimate from the left ends, and $R$ the estimate from the right ends. Prove that $L \le S \le R$.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: strip, description: "Uses that f is increasing: in each strip, the height picked is between the heights at the left and right ends", points: 1, dimension: reasoning }
+          - { id: add, description: "Multiplies by w and adds over all the strips", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the difference between $S$ and $A$ is never more than $\dfrac{(b - a)\left(f(b) - f(a)\right)}{n}$, and say what this means for $S$ as $n \to \infty$.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: area, description: "Says that A is between L and R as well", points: 1, dimension: reasoning }
+          - { id: gap, description: "Concludes that S and A are no farther apart than L and R", points: 1, dimension: reasoning }
+          - { id: size, description: "Shows that R − L = w(f(b) − f(a)), with w = (b − a)/n", points: 1, dimension: reasoning }
+          - { id: limit, description: "Concludes that S approaches A as n increases, wherever the points are picked", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at one strip. $f$ is increasing, so its smallest height in the strip is at the left end and its greatest is at the right end. The height that the computer picks is between them. Multiply by the width $w$: the computer's rectangle has an area between those of the left-end and right-end rectangles.
+
+    This is true in every strip. Add over all the strips to get $L \le S \le R$.
+
+    **(b)** $f$ is increasing, so $L$ is an underestimate of the area and $R$ is an overestimate: $L \le A \le R$. By part (a), $S$ is between $L$ and $R$ too. Two numbers between $L$ and $R$ can't be farther apart than $R - L$.
+
+    The left ends and the right ends use the same heights, except that $L$ uses $f(a)$ and $R$ uses $f(b)$. So
+    $$R - L = w\left(f(b) - f(a)\right) = \frac{(b - a)\left(f(b) - f(a)\right)}{n},$$
+    because $w = \dfrac{b - a}{n}$. So the difference between $S$ and $A$ is never more than this.
+
+    As $n \to \infty$, the top of the fraction stays the same, so the fraction approaches 0. So $S$ approaches $A$, wherever the computer picks its points. That is why the definite integral doesn't depend on where the heights are taken.
+
+# Rating: one idea, adding the bounds for the rings as an arithmetic series; nearest: Specialist questions near 1650.
+- id: meth.integrals.area-sums.a-circle-cut-into-rings
+  title: "A Circle Cut Into Thin Rings"
+  skills: { primary: meth.integrals.area-sums }
+  subsection: "The definite integral as a limit"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Suppose that you know the circumference of a circle, $2\pi r$, but not the formula for its area. A circle with radius $R$ and area $A$ is cut into $n$ rings, all with the same center and the same width $w = \dfrac{R}{n}$. (The ring in the middle is a small circle.)
+
+    You may use these facts.
+    - A ring of width $w$ has an area between $w$ times its inner circumference and $w$ times its outer circumference.
+    - $1 + 2 + 3 + \cdots + n = \dfrac{n(n + 1)}{2}$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\pi R^2\left(1 - \dfrac{1}{n}\right) \le A \le \pi R^2\left(1 + \dfrac{1}{n}\right)$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: ring, description: "Writes the inner and outer radii of a general ring as (i − 1)w and iw, and bounds its area", points: 1, dimension: reasoning }
+          - { id: upper, description: "Adds the upper bounds and uses the sum given to reach πR²(1 + 1/n)", points: 1, dimension: reasoning }
+          - { id: lower, description: "Adds the lower bounds, with the sum 0 + 1 + … + (n − 1), to reach πR²(1 − 1/n)", points: 1, dimension: reasoning }
+          - { id: replace, description: "Replaces w by R/n in both, so that the bounds are proved for every n", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Hence prove that $A = \pi R^2$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: approach, description: "Says that both bounds approach πR² as n increases, while A stays the same", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that A can't be less than or greater than πR², so it is equal to it", points: 1, dimension: proof }
+  solution: |
+    **(a)** Number the rings from the middle, $i = 1, 2, 3, \ldots, n$. Ring $i$ goes from radius $(i - 1)w$ to radius $iw$. By the first fact,
+    $$2\pi(i - 1)w \times w \le \text{area of ring } i \le 2\pi iw \times w.$$
+
+    *Add the upper bounds* for all the rings:
+    $$A \le 2\pi w^2(1 + 2 + \cdots + n) = 2\pi w^2 \times \frac{n(n + 1)}{2} = \pi w^2n(n + 1).$$
+    Since $w = \dfrac{R}{n}$, this is $\pi R^2 \times \dfrac{n(n + 1)}{n^2} = \pi R^2\left(1 + \dfrac{1}{n}\right)$.
+
+    *Add the lower bounds.* Now the sum is $0 + 1 + \cdots + (n - 1)$, which is $\dfrac{(n - 1)n}{2}$. So
+    $$A \ge 2\pi w^2 \times \frac{(n - 1)n}{2} = \pi R^2 \times \frac{(n - 1)n}{n^2} = \pi R^2\left(1 - \frac{1}{n}\right).$$
+
+    **(b)** Part (a) is true for every $n$. As $n \to \infty$, $\dfrac{1}{n} \to 0$, so both bounds approach $\pi R^2$. But $A$ is a fixed number that is always between them.
+
+    If $A$ were less than $\pi R^2$, the lower bound would be greater than $A$ for a large enough $n$. If $A$ were greater than $\pi R^2$, the upper bound would be less than $A$ for a large enough $n$. Neither is possible, so $A = \pi R^2$.

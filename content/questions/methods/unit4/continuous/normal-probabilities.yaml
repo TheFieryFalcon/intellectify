@@ -2699,3 +2699,242 @@
             else:
                 hi = mid
         return {"a": N(lo, 15), "b": N(above(a, lo), 15)}
+
+# Rating: sees that no table or inverse command gives σ directly, so solves with a graph; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.a-band-that-is-off-center
+  title: "A Band That Isn't Centered on the Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { m: 50, lo: 48, hi: 55, p: '0.9', P: 90, u: 5, v: 2, k: '1.5560573202974', K: '1.56' }
+    - { m: 120, lo: 115, hi: 122, p: '0.8', P: 80, u: 2, v: 5, k: '2.2488135969532', K: '2.25' }
+    - { m: 30, lo: 27, hi: 31, p: '0.7', P: 70, u: 1, v: 3, k: '1.6173664603025', K: '1.62' }
+    - { m: 200, lo: 196, hi: 210, p: '0.95', P: 95, u: 10, v: 4, k: '2.4315469143417', K: '2.43' }
+  stem: |
+    A machine fills packets of nuts. The masses of the packets, in grams, are normally distributed with mean {{m}} and standard deviation $\sigma$. {{P}}% of the packets have a mass between {{lo}} g and {{hi}} g.
+  parts:
+    - id: a
+      prompt: |
+        Find $\sigma$. $\sigma =$
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The two ends of the band are not the same distance from the mean: {{lo}} is {{v}} below it, and {{hi}} is {{u}} above it. So the band isn't the middle {{P}}% of the packets, and the inverse normal command can't be used straight away.
+
+    Write the condition with standard scores:
+    $$P\left(-\frac{ {{v}} }{\sigma} < Z < \frac{ {{u}} }{\sigma}\right) = {{p}}.$$
+
+    Solve this with a calculator. For example, let $x$ stand for $\sigma$, draw the graph of the probability on the left against $x$, and find where it reaches ${{p}}$. This gives $\sigma \approx {{K}}$.
+
+    There is only one solution. The mean is inside the band, so when $\sigma$ gets larger, more of the packets are outside the band at both ends, and the probability always falls.
+  verify: |
+    def answers(m, lo, hi, p, **rest):
+        import math
+        F = lambda z: (1 + math.erf(z/math.sqrt(2)))/2
+        g = lambda s: F((hi - m)/s) - F((lo - m)/s) - float(p)
+        a, b = 0.05, 60.0
+        assert g(a) > 0 > g(b)
+        for _ in range(200):
+            c = (a + b)/2
+            if g(c) > 0: a = c
+            else: b = c
+        return {"a": Float(a, 15)}
+
+# Rating: compares two standard scores for very different reject rates; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.one-reject-in-ten-thousand
+  title: "Only One Reject in Ten Thousand"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { d: '0.5', r: 5, g: '0.025', z: '1.9600', a: '0.2551067284623', A: '0.2551', b: '49.6229868935', B: '49.62', t: '0.1285' }
+    - { d: 2, r: 8, g: '0.04', z: '1.7507', a: '1.1424092719088', A: '1.1424', b: '55.002063378', B: '55.00', t: '0.5141' }
+    - { d: '0.3', r: 2, g: '0.01', z: '2.3263', a: '0.1289574974352', A: '0.1290', b: '40.2058107877', B: '40.21', t: '0.0771' }
+    - { d: '1.5', r: 10, g: '0.05', z: '1.6449', a: '0.9119352478677', A: '0.9119', b: '57.72227787', B: '57.72', t: '0.3855' }
+  stem: |
+    The lengths of the screws from a factory are normally distributed. The mean is exactly the length that is wanted. A screw is rejected if its length is wrong by more than ${{d}}$ mm, in either direction. At the moment, {{r}}% of the screws are rejected.
+  parts:
+    - id: a
+      prompt: |
+        Find the standard deviation of the lengths in millimeters, correct to 4 decimal places.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}', places: 4 }
+    - id: b
+      prompt: |
+        The factory wants to reject only 1 screw in 10 000. The mean and the ${{d}}$ mm limit stay the same. By what percentage must the standard deviation be reduced? Give a number, correct to 2 decimal places.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Half of the rejected screws are too long. So $P(X > \mu + {{d}}) = {{g}}$. The standard score with an area of ${{g}}$ above it is about ${{z}}$, so
+    $$\frac{ {{d}} }{\sigma} = {{z}} \quad\Rightarrow\quad \sigma \approx {{A}} \text{ mm}.$$
+
+    **(b)** Now the area above $\mu + {{d}}$ must be half of $\dfrac{1}{10\,000}$, which is $0.00005$. The standard score is about $3.8906$. So the new standard deviation is $\dfrac{ {{d}} }{3.8906} \approx {{t}}$ mm.
+
+    As a fraction of the old one, this is $\dfrac{ {{z}} }{3.8906}$, because ${{d}}$ cancels. So the reduction is
+    $$\left(1 - \frac{ {{z}} }{3.8906}\right) \times 100 \approx {{B}} \text{ percent}.$$
+  verify: |
+    def answers(d, r, **rest):
+        z = lambda out: sqrt(2)*erfinv(1 - out)
+        old = Rational(d)/z(Rational(r, 100))
+        new = Rational(d)/z(Rational(1, 10000))
+        return {"a": N(old, 20), "b": N(100*(old - new)/old, 20)}
+
+# Rating: sets up an equation for an unknown mixture, then turns the condition around; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.how-much-of-each-kind
+  title: "How Many of Them Were Trained?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1470 }
+  requiresCalculator: true
+  variants:
+    - { m: 82, s: 6, n: 70, t: 8, c: 80, Q: 30, q: '0.3', a: '0.6306', b: '0.1056', k: '0.3702551651547', K: '0.3703', j: '0.7782253357691', J: '0.7782' }
+    - { m: 46, s: 5, n: 38, t: 4, c: 45, Q: 25, q: '0.25', a: '0.5793', b: '0.0401', k: '0.3893557640723', K: '0.3894', j: '0.90215242705995', J: '0.9022' }
+    - { m: 90, s: 7, n: 76, t: 10, c: 85, Q: 40, q: '0.4', a: '0.7625', b: '0.1841', k: '0.3733306004715', K: '0.3733', j: '0.7116378794295', J: '0.7116' }
+    - { m: 64, s: 9, n: 55, t: 6, c: 65, Q: 20, q: '0.2', a: '0.4558', b: '0.0478', k: '0.3730868505716', K: '0.3731', j: '0.8501979987218', J: '0.8502' }
+  stem: |
+    Everybody who applies for a job takes a test. Some of them went to a training course first. The scores of the people who trained are normally distributed with mean {{m}} and standard deviation {{s}}. The scores of the others are normally distributed with mean {{n}} and standard deviation {{t}}. Altogether, {{Q}}% of the applicants score more than {{c}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of the applicants went to the course?
+      marks: 3
+      rating: 1510
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        An applicant chosen at random scored more than {{c}}. Find the probability that this person went to the course.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** From a calculator, the probability of a score above {{c}} is about ${{a}}$ for a person who trained, and about ${{b}}$ for anyone else.
+
+    Let $w$ be the proportion who trained. Add the two ways to score more than {{c}}:
+    $${{a}}w + {{b}}(1 - w) = {{q}} \quad\Rightarrow\quad w = \frac{ {{q}} - {{b}} }{ {{a}} - {{b}} } \approx {{K}}.$$
+    (Keep all the decimal places on the calculator until the end.)
+
+    **(b)** Of all the applicants, a proportion of $w \times {{a}}$ trained *and* scored more than {{c}}. So
+    $$P(\text{trained} \mid \text{score} > {{c}}) = \frac{w \times {{a}} }{ {{q}} } \approx {{J}}.$$
+  verify: |
+    def answers(m, s, n, t, c, Q, **rest):
+        up = lambda u, v: erfc((c - u)/(v*sqrt(2)))/2
+        w = symbols("w")
+        a, b, q = N(up(m, s), 30), N(up(n, t), 30), Rational(Q, 100)
+        v = solve(a*w + b*(1 - w) - q, w)[0]
+        return {"a": v, "b": v*a/q}
+
+# Rating: splits a target probability between two independent measurements; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.both-measurements-must-fit
+  title: "Both Measurements Must Fit"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1460 }
+  requiresCalculator: true
+  variants:
+    - { d: '0.5', s: '0.2', e: '0.8', P: 95, p: '0.95', a: '0.9875806693484', A: '0.9876', h: '0.9619', g: '0.9810', z: '2.0743', k: '0.38567589600603', K: '0.3857' }
+    - { d: '1.5', s: '0.8', e: 2, P: 90, p: '0.9', a: '0.9392072764695', A: '0.9392', h: '0.9583', g: '0.9791', z: '2.0361', k: '0.9822928910155', K: '0.9823' }
+    - { d: '0.4', s: '0.15', e: '0.6', P: 98, p: '0.98', a: '0.9923392388648', A: '0.9923', h: '0.9876', g: '0.9938', z: '2.4996', k: '0.2400415155325', K: '0.2400' }
+    - { d: 2, s: '0.9', e: '1.2', P: 92, p: '0.92', a: '0.97373170861796', A: '0.9737', h: '0.9448', g: '0.9724', z: '1.9174', k: '0.6258323078014', K: '0.6258' }
+  stem: |
+    A factory cuts glass for windows. The width and the height of a piece are independent, and both are normally distributed. Their means are exactly the sizes that are wanted. A piece fits if its width is wrong by at most ${{d}}$ mm *and* its height is wrong by at most ${{e}}$ mm. The standard deviation of the widths is ${{s}}$ mm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the width of a piece is acceptable.
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        {{P}}% of the pieces must fit. What is the greatest standard deviation that the heights can have, in millimeters? Give your answer correct to 4 decimal places.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', places: 4 }
+  solution: |
+    **(a)** Let $W$ be the error in the width, so $W \sim N\left(0, {{s}}^2\right)$. From a calculator, $P(-{{d}} \le W \le {{d}}) \approx {{A}}$.
+
+    **(b)** The width and the height are independent, so the probabilities multiply. Let $h$ be the probability that the height is acceptable:
+    $${{A}} \times h = {{p}} \quad\Rightarrow\quad h \approx {{h}}.$$
+
+    The height is centered on the size that is wanted, so this is the middle area. The area below the upper limit is $\dfrac{1 + h}{2} \approx {{g}}$, and its standard score is about ${{z}}$. So
+    $$\frac{ {{e}} }{\sigma} \approx {{z}} \quad\Rightarrow\quad \sigma \approx {{K}} \text{ mm}.$$
+    A larger standard deviation would make fewer heights acceptable, so this is the greatest possible.
+  verify: |
+    def answers(d, s, e, P, **rest):
+        a = erf(Rational(d)/(Rational(s)*sqrt(2)))
+        h = Rational(P, 100)/N(a, 40)
+        return {"a": N(a, 20), "b": N(Rational(e)/(sqrt(2)*erfinv(h)), 20)}
+
+# Rating: one idea, that the two areas at the median must balance, so the standard scores are opposite; nearest: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.median-of-two-groups-together
+  title: "The Median of Two Groups Together"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1720
+  responseSkills: { calculation: 1610, reasoning: 1710, proof: 1710 }
+  variants:
+    - { u: 160, a: 6, v: 174, b: 8, k: 166, x: 6, y: 8 }
+    - { u: 50, a: 4, v: 65, b: 6, k: 56, x: 6, y: 9 }
+    - { u: 20, a: 9, v: 32, b: 3, k: 29, x: 9, y: 3 }
+    - { u: 300, a: 25, v: 335, b: 10, k: 325, x: 25, y: 10 }
+  stem: |
+    Half of a very large population belongs to group 1, and half to group 2. The heights in group 1 are normally distributed with mean $\mu_1$ and standard deviation $\sigma_1$. In group 2 they are normally distributed with mean $\mu_2$ and standard deviation $\sigma_2$, where $\mu_1 < \mu_2$. Let $m$ be the median height of the whole population, so half of all the people are shorter than $m$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\mu_1 < m < \mu_2$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: average, description: "Says that the proportions of the two groups that are shorter than m have an average of 1/2", points: 1, dimension: reasoning }
+          - { id: low, description: "Shows that m ≤ μ₁ is impossible (at most half of group 1, and less than half of group 2, would be shorter)", points: 1, dimension: reasoning }
+          - { id: high, description: "Shows in the same way that m ≥ μ₂ is impossible, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\dfrac{m - \mu_1}{\sigma_1} = \dfrac{\mu_2 - m}{\sigma_2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: balance, description: "Sees that the proportion of group 1 below m equals the proportion of group 2 above m", points: 1, dimension: reasoning }
+          - { id: scores, description: "Writes both with standard scores", points: 1, dimension: reasoning }
+          - { id: symmetry, description: "Uses the symmetry of the standard normal distribution, and that equal areas give equal standard scores, to conclude", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Find $m$ if $\mu_1 = {{u}}$, $\sigma_1 = {{a}}$, $\mu_2 = {{v}}$ and $\sigma_2 = {{b}}$. No calculator is needed.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $p_1$ and $p_2$ be the proportions of group 1 and group 2 that are shorter than $m$. The groups are equally large, so the proportion of everybody who is shorter than $m$ is $\dfrac{p_1 + p_2}{2}$. This is $\dfrac{1}{2}$, so $p_1 + p_2 = 1$.
+
+    **(a)** Suppose that $m \le \mu_1$. Then at most half of group 1 is shorter than $m$, so $p_1 \le \dfrac{1}{2}$. Also $m < \mu_2$, so $p_2 < \dfrac{1}{2}$. Then $p_1 + p_2 < 1$, which is impossible.
+
+    Suppose that $m \ge \mu_2$. In the same way, $p_2 \ge \dfrac{1}{2}$ and $p_1 > \dfrac{1}{2}$, so $p_1 + p_2 > 1$. This is impossible too. So $\mu_1 < m < \mu_2$.
+
+    **(b)** Since $p_1 = 1 - p_2$, the proportion of group 1 that is *below* $m$ equals the proportion of group 2 that is *above* $m$. With standard scores,
+    $$P\left(Z < \frac{m - \mu_1}{\sigma_1}\right) = P\left(Z > \frac{m - \mu_2}{\sigma_2}\right).$$
+    The standard normal distribution is symmetrical about 0, so the right side equals $P\left(Z < \dfrac{\mu_2 - m}{\sigma_2}\right)$. Two equal areas below give the same standard score. So
+    $$\frac{m - \mu_1}{\sigma_1} = \frac{\mu_2 - m}{\sigma_2}.$$
+
+    **(c)** By part (b), the distances from $m$ to the two means are in the ratio ${{a}} : {{b}}$. Together they are ${{v}} - {{u}}$, so they are ${{x}}$ and ${{y}}$. So $m = {{u}} + {{x}} = {{k}}$.
+  verify: |
+    def answers(u, a, v, b, **rest):
+        import math
+        F = lambda z: (1 + math.erf(z/math.sqrt(2)))/2
+        g = lambda x: F((x - u)/a) + F((x - v)/b) - 1
+        lo, hi = float(u), float(v)
+        for _ in range(100):
+            c = (lo + hi)/2
+            if g(c) < 0: lo = c
+            else: hi = c
+        assert abs(lo - round(lo)) < 1e-9
+        return {"c": round(lo)}

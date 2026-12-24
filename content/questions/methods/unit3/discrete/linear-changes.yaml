@@ -1094,3 +1094,239 @@
         m = sum(w*p for w, p in W)
         s = sqrt(sum((w - m)**2*p for w, p in W))
         return {"c": simplify(sum(((w - m)/s)**3*p for w, p in W))}
+
+# Rating: works backward through a linear change for both numbers; nearest anchor: at least one of a group (1380).
+- id: meth.discrete.linear-changes.a-scale-that-reads-wrong
+  title: "Correcting a Kitchen Scale"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1390
+  responseSkills: { calculation: 1350, reasoning: 1380 }
+  variants:
+    - { a: '1.04', o: '+ 6', b: '+6', n: 214, t: 26, m: 200, s: 25, u: 208 }
+    - { a: '1.05', o: '+ 4', b: '+4', n: 319, t: 21, m: 300, s: 20, u: 315 }
+    - { a: '1.02', o: '- 6', b: '-6', n: 504, t: '10.2', m: 500, s: 10, u: 510 }
+    - { a: '0.95', o: '+ 10', b: '+10', n: 162, t: 19, m: 160, s: 20, u: 152 }
+  stem: |
+    A kitchen scale isn't accurate. For an object with a mass of $M$ grams, it shows $R = {{a}}M {{o}}$. Many lemons are weighed on it. The numbers that it shows have a mean of {{n}} and a standard deviation of {{t}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the true mean mass of the lemons, in grams.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the true standard deviation of the masses, in grams.
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The means follow the same rule as the masses:
+    $${{n}} = {{a}}E(M) {{o}} \quad\Rightarrow\quad {{a}}E(M) = {{u}} \quad\Rightarrow\quad E(M) = {{m}}.$$
+
+    **(b)** The added constant has no effect on the spread. Only the multiplier matters:
+    $${{t}} = {{a}}\sigma_M \quad\Rightarrow\quad \sigma_M = {{t}} \div {{a}} = {{s}}.$$
+  verify: |
+    def answers(a, b, n, t, **rest):
+        # turn the rule around: M = R/a - b/a
+        A, B = Rational(a), Rational(b)
+        r = symbols("r")
+        m = solve(A*symbols("M") + B - r, symbols("M"))[0]
+        return {"a": m.subs(r, n), "b": diff(m, r)*Rational(t)}
+
+# Rating: matches two tables by their probabilities and sees that the order is reversed; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.linear-changes.matching-two-tables
+  title: "Which Value Became Which?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1400 }
+  variants:
+    - { x1: 1, x2: 2, x3: 4, p1: '0.2', p2: '0.5', p3: '0.3', y1: 3, y2: 7, y3: 9, a: -2, b: 11, d: 1, g: 2 }
+    - { x1: 2, x2: 3, x3: 7, p1: '0.1', p2: '0.6', p3: '0.3', y1: 4, y2: 16, y3: 19, a: -3, b: 25, d: 1, g: 3 }
+    - { x1: 0, x2: 3, x3: 4, p1: '0.4', p2: '0.25', p3: '0.35', y1: 4, y2: 8, y3: 20, a: -4, b: 20, d: 3, g: 12 }
+    - { x1: 1, x2: 5, x3: 7, p1: '0.45', p2: '0.35', p3: '0.2', y1: -2, y2: 4, y3: 16, a: -3, b: 19, d: 4, g: 12 }
+  stem: |
+    The first table shows the probability distribution of $X$.
+
+    | $x$ | {{x1}} | {{x2}} | {{x3}} |
+    |---|---|---|---|
+    | $P(X = x)$ | {{p1}} | {{p2}} | {{p3}} |
+
+    The second table shows the probability distribution of $Y = aX + b$, where $a$ and $b$ are constants.
+
+    | $y$ | {{y1}} | {{y2}} | {{y3}} |
+    |---|---|---|---|
+    | $P(Y = y)$ | {{p3}} | {{p2}} | {{p1}} |
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$. $b =$
+      rating: 1380
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    A linear change moves the values, but each value keeps its probability. So match the values by their probabilities:
+    $${{x1}} \to {{y3}}, \qquad {{x2}} \to {{y2}}, \qquad {{x3}} \to {{y1}}.$$
+    The larger values of $X$ give the smaller values of $Y$, so $a$ is negative.
+
+    **(a)** When $X$ goes up by {{d}}, from {{x1}} to {{x2}}, $Y$ goes down by {{g}}, from {{y3}} to {{y2}}. So $a = -\dfrac{ {{g}} }{ {{d}} } = {{a}}$.
+
+    **(b)** $X = {{x1}}$ gives $Y = {{y3}}$, so ${{y3}} = {{a}} \times {{x1}} + b$ and $b = {{b}}$.
+
+    Check with the last pair: ${{a}} \times {{x3}} + {{b}} = {{y1}}$.
+  verify: |
+    def answers(x1, x2, x3, p1, p2, p3, y1, y2, y3, **rest):
+        a, b = symbols("a b")
+        X = {p1: x1, p2: x2, p3: x3}
+        Y = {p3: y1, p2: y2, p1: y3}
+        s = solve([a*X[p] + b - Y[p] for p in (p1, p2, p3)], [a, b])
+        return {"a": s[a], "b": s[b]}
+
+# Rating: sees that opposite faces fix the total that is hidden; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.linear-changes.faces-that-you-can-see
+  title: "All the Faces You Can See"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1460
+  responseSkills: { calculation: 1400, reasoning: 1460, reading: 1430 }
+  variants:
+    - { t: 38, h: 4, w: 6, k: '\frac{1}{6}' }
+    - { t: 37, h: 5, w: 10, k: '\frac{5}{18}' }
+    - { t: 39, h: 3, w: 3, k: '\frac{1}{12}' }
+    - { t: 36, h: 6, w: 15, k: '\frac{5}{12}' }
+  stem: |
+    Two fair dice are rolled onto a table and end up apart from each other. If you walk around the table, you can see every face except the two that touch it. Let $H$ be the total of the two hidden numbers, and $S$ the total of the ten numbers that you can see. For the total of two fair dice, the mean is 7 and the variance is $\dfrac{35}{6}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $E(S)$.
+      rating: 1420
+      answer: { type: numeric, key: '35' }
+    - id: b
+      prompt: |
+        Find $\text{Var}(S)$. Give the exact value.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{35}{6}', form: [exact] }
+    - id: c
+      prompt: |
+        Find $P(S \ge {{t}})$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The six numbers on one die add to $1 + 2 + 3 + 4 + 5 + 6 = 21$, so all the numbers on two dice add to 42. Every face is either hidden or seen, so
+    $$S = 42 - H.$$
+    The hidden faces are as random as the top ones, so $H$ has the distribution of the total of two fair dice.
+
+    **(a)** $E(S) = 42 - E(H) = 42 - 7 = 35$.
+
+    **(b)** The multiplier is $-1$, and its square is 1. So $\text{Var}(S) = \text{Var}(H) = \dfrac{35}{6}$.
+
+    **(c)** $S \ge {{t}}$ means that $42 - H \ge {{t}}$, so $H \le {{h}}$. Of the 36 equally likely results for two dice, {{w}} have a total of {{h}} or less. The probability is $\dfrac{ {{w}} }{36} = {{k}}$.
+  verify: |
+    def answers(t, **rest):
+        seen = [42 - (i + j) for i in range(1, 7) for j in range(1, 7)]
+        m = Rational(sum(seen), 36)
+        return {"a": m, "b": Rational(sum(s*s for s in seen), 36) - m**2, "c": Rational(sum(1 for s in seen if s >= t), 36)}
+
+# Rating: sees that the multiplier must be whole, then counts case by case with both signs; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.discrete.linear-changes.how-many-rules-fit
+  title: "How Many Rules Fit on the Cards?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1580 }
+  variants:
+    - { n: 4, l: '1, 2, 3 and 4', N: 9, g: 3, r: 8, A: 2, c: '6 + 3', h: 9, k: 18, s: 6, f: '1, 2, 3, 4, 5 or 6' }
+    - { n: 3, l: '1, 2 and 3', N: 8, g: 2, r: 7, A: 3, c: '6 + 4 + 2', h: 12, k: 24, s: 6, f: '1, 2, 3, 4, 5 or 6' }
+    - { n: 5, l: '1, 2, 3, 4 and 5', N: 12, g: 4, r: 11, A: 2, c: '8 + 4', h: 12, k: 24, s: 8, f: '1, 2, 3, …, 8' }
+    - { n: 4, l: '1, 2, 3 and 4', N: 12, g: 3, r: 11, A: 3, c: '9 + 6 + 3', h: 18, k: 36, s: 9, f: '1, 2, 3, …, 9' }
+  stem: |
+    $X$ is equally likely to be any of the numbers {{l}}. A game needs a new random variable $Y = aX + b$, where $a$ and $b$ are constants and $a \ne 0$. Every value that $Y$ can take must be a whole number from 1 to {{N}}. How many different choices of $a$ and $b$ are there?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    When $X$ goes up by 1, $Y$ changes by $a$. All the values of $Y$ are whole numbers, so $a$ is a whole number too, positive or negative. Then $b$ must also be a whole number.
+
+    From the first value of $X$ to the last, $Y$ changes by ${{g}}a$. The numbers from 1 to {{N}} are at most {{r}} apart. So for positive $a$, ${{g}}a \le {{r}}$, and $a$ is at most {{A}}.
+
+    *If $a$ is positive,* the smallest value of $Y$ is at least 1 and the largest is at most {{N}}. For $a = 1$, the smallest value can be {{f}}, which is {{s}} choices, and each one gives one value of $b$. Each time that $a$ goes up by 1, there are {{g}} fewer choices. Altogether there are ${{c}} = {{h}}$.
+
+    *If $a$ is negative,* the same sets of values are possible, in the opposite order. That is another {{h}}.
+
+    So there are $2 \times {{h}} = {{k}}$ choices.
+  verify: |
+    def answers(n, N, **rest):
+        found = set()
+        # Y is fixed by its values at X = 1 and X = 2
+        for u in range(1, N + 1):
+            for v in range(1, N + 1):
+                a, b = v - u, 2*u - v
+                if a != 0 and all(1 <= a*x + b <= N for x in range(1, n + 1)):
+                    found.add((a, b))
+        return {"a": len(found)}
+
+# Rating: proves what happens to a mixture through E(X²); nearest anchor: derangements of 5 (1600), with the first step given.
+- id: meth.discrete.linear-changes.two-classes-on-one-scale
+  title: "Two Classes on One Scale"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1610
+  responseSkills: { calculation: 1520, reasoning: 1600, proof: 1600 }
+  variants:
+    - { m: 60, s: 12, n: 68, t: 8, a: '1.5', b: -42, c: 102 }
+    - { m: 65, s: 10, n: 50, t: 8, a: '1.25', b: '2.5', c: '62.5' }
+    - { m: 70, s: 9, n: 62, t: 15, a: '0.6', b: '32.8', c: '37.2' }
+    - { m: 58, s: 14, n: 64, t: 10, a: '1.4', b: '-31.6', c: '89.6' }
+  stem: |
+    Class $A$ and class $B$ took different tests. The scores in class $A$ have a mean of {{m}} and a standard deviation of {{s}}. The scores in class $B$ have a mean of {{n}} and a standard deviation of {{t}}. Every score $x$ in class $B$ is changed to $ax + b$, where $a > 0$, so that class $B$ has the same mean and standard deviation as class $A$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$. $b =$
+      rating: 1390
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        After the change, the two classes are put together as one group. The classes may have different numbers of students. Let $\mu$ and $\sigma$ be the mean and standard deviation that both classes now have. Prove that the whole group also has mean $\mu$ and standard deviation $\sigma$.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: weights, description: "Uses the proportions of the group in each class, w and 1 − w (or the numbers of students in each class)", points: 1, dimension: reasoning }
+          - { id: mean, description: "Shows that the mean of the group is wμ + (1 − w)μ = μ", points: 1, dimension: reasoning }
+          - { id: squares, description: "Uses that the mean of the squares is σ² + μ² in each class, so it is also σ² + μ² in the group (or averages the squared distances from the same μ)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds the variance of the group, σ², and concludes for the standard deviation", points: 1, dimension: proof }
+  solution: |
+    **(a)** The standard deviation is multiplied by $a$, so ${{t}}a = {{s}}$ and $a = {{a}}$.
+
+    **(b)** The mean becomes ${{a}} \times {{n}} + b = {{c}} + b$. This must be {{m}}, so $b = {{b}}$.
+
+    **(c)** Let $w$ be the proportion of the group that is in class $A$, so $1 - w$ is in class $B$.
+
+    *The mean.* The mean of the group is $w\mu + (1 - w)\mu = \mu$.
+
+    *The spread.* In each class, the variance is the mean of the squares minus $\mu^2$. So the mean of the squares is $\sigma^2 + \mu^2$ in both classes. For the group it is
+    $$w\left(\sigma^2 + \mu^2\right) + (1 - w)\left(\sigma^2 + \mu^2\right) = \sigma^2 + \mu^2.$$
+    So the variance of the group is $\left(\sigma^2 + \mu^2\right) - \mu^2 = \sigma^2$, and its standard deviation is $\sigma$.
+
+    The sizes of the classes made no difference.
+  verify: |
+    def answers(m, s, n, t, **rest):
+        a, b = symbols("a b", real=True)
+        r = [v for v in solve([a*n + b - m, a**2*t**2 - s**2], [a, b], dict=True) if v[a] > 0]
+        assert len(r) == 1
+        return {"a": r[0][a], "b": r[0][b]}

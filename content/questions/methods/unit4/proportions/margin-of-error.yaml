@@ -1607,3 +1607,279 @@
         ends = [p + s*z*sqrt(p*(1 - p)/n) for s in (-1, 1)]
         T = sorted(N(M/e, 20) for e in ends)
         return {"a": M/p, "b": T[0], "c": T[1]}
+
+# Rating: finds the greatest possible margin for each sample size, then compares; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.margin-of-error.margin-too-large-to-be-true
+  title: "A Margin of Error That Can't Be True"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  requiresCalculator: true
+  variants:
+    - { c: 95, z: '1.96', n1: 400, n2: 900, n3: 1600, n4: 2500, e1: '0.045', e2: '0.036', e3: '0.021', e4: '0.019', k: '0.0489990996135', m1: '0.0490', m2: '0.0327', m3: '0.0245', m4: '0.0196', w: b, W: B }
+    - { c: 90, z: '1.645', n1: 300, n2: 700, n3: 1200, n4: 2000, e1: '0.046', e2: '0.029', e3: '0.026', e4: '0.018', k: '0.0474828342149', m1: '0.0475', m2: '0.0311', m3: '0.0237', m4: '0.0184', w: c, W: C }
+    - { c: 99, z: '2.576', n1: 500, n2: 1000, n3: 1500, n4: 3000, e1: '0.052', e2: '0.038', e3: '0.031', e4: '0.025', k: '0.0575972942117', m1: '0.0576', m2: '0.0407', m3: '0.0333', m4: '0.0235', w: d, W: D }
+  stem: |
+    Four companies each asked a random sample of people one question with the answers yes and no. They all used the {{c}}% confidence level.
+
+    | Company | Number of people | Margin of error |
+    |---|---|---|
+    | $A$ | {{n1}} | ${{e1}}$ |
+    | $B$ | {{n2}} | ${{e2}}$ |
+    | $C$ | {{n3}} | ${{e3}}$ |
+    | $D$ | {{n4}} | ${{e4}}$ |
+
+    None of them says how many people answered yes. But one of the margins must be a mistake.
+  parts:
+    - id: a
+      prompt: |
+        What is the greatest margin of error that company $A$ could have, whatever its sample proportion was? Give your answer correct to 4 decimal places.
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Which company made the mistake?
+      rating: 1430
+      options:
+        - { id: a, text: '$A$' }
+        - { id: b, text: '$B$' }
+        - { id: c, text: '$C$' }
+        - { id: d, text: '$D$' }
+      answer: { type: mcq, key: '{{w}}' }
+  solution: |
+    **(a)** The margin of error is $E = {{z}}\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. For a fixed $n$, it is greatest when $\hat{p} = 0.5$. So for $A$ the greatest possible margin is
+    $${{z}}\sqrt{\frac{0.25}{ {{n1}} }} \approx {{m1}}.$$
+
+    **(b)** Do the same for each company.
+
+    | Company | Greatest possible margin | Reported margin |
+    |---|---|---|
+    | $A$ | ${{m1}}$ | ${{e1}}$ |
+    | $B$ | ${{m2}}$ | ${{e2}}$ |
+    | $C$ | ${{m3}}$ | ${{e3}}$ |
+    | $D$ | ${{m4}}$ | ${{e4}}$ |
+
+    A margin below the greatest one is possible, because $\hat{p}$ may not be $0.5$. But a margin above it isn't possible for any $\hat{p}$. Only ${{W}}$ reports one.
+  verify: |
+    def answers(c, n1, n2, n3, n4, e1, e2, e3, e4, **rest):
+        z = sqrt(2)*erfinv(Rational(c, 100))
+        x = symbols("x")
+        top = solve(diff(x*(1 - x), x), x)[0]
+        most = [N(z*sqrt(top*(1 - top)/n), 20) for n in (n1, n2, n3, n4)]
+        bad = [i for i, m, e in zip("abcd", most, (e1, e2, e3, e4)) if Float(e) > m]
+        assert len(bad) == 1
+        return {"a": most[0], "b": bad[0]}
+
+# Rating: one equation from the difference of two margins; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.margin-of-error.gap-between-two-levels
+  title: "The Gap Between Two Margins"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  requiresCalculator: true
+  variants:
+    - { d: '0.0154', k: '0.0490098150201', j: '0.0411303333265', s: '0.025', K: '0.0490', J: '0.0411' }
+    - { d: '0.0092', k: '0.0292785907912', j: '0.0245713679613', s: '0.01494', K: '0.0293', J: '0.0246' }
+    - { d: '0.0115', k: '0.03659823848903', j: '0.0307142099516', s: '0.01867', K: '0.0366', J: '0.0307' }
+    - { d: '0.0068', k: '0.0216406975413', j: '0.0181614458844', s: '0.01104', K: '0.0216', J: '0.0182' }
+  stem: |
+    For one random sample, the margin of error at the 99% confidence level is ${{d}}$ more than the margin of error at the 95% level. Give both answers correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of error at the 95% level.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the margin of error at the 90% level for the same sample.
+      rating: 1370
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** The sample is the same, so $s = \sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$ is the same at every level. Only $z$ changes. The two margins are $2.576s$ and $1.96s$, so
+    $$2.576s - 1.96s = {{d}} \quad\Rightarrow\quad s = \frac{ {{d}} }{0.616} \approx {{s}}.$$
+    The margin at the 95% level is $1.96s \approx {{K}}$.
+
+    **(b)** At the 90% level, $z = 1.645$. The margin is $1.645s \approx {{J}}$.
+  verify: |
+    def answers(d, **rest):
+        z = lambda c: sqrt(2)*erfinv(Rational(c, 100))
+        s = symbols("s", positive=True)
+        v = solve(N(z(99) - z(95), 30)*s - Rational(d), s)[0]
+        return {"a": N(z(95)*v, 20), "b": N(z(90)*v, 20)}
+
+# Rating: sets up an equation for a drop in 1/√n, and the constant cancels; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.margin-of-error.where-extra-people-help-most
+  title: "Where Extra People Help the Most"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  requiresCalculator: true
+  variants:
+    - { s: 100, t: 200, m: 400, u: 500, k: '0.0287030080095', j: '0.0051729725847', K: '0.0287', J: '0.0052', a: '0.0980', b: '0.0693', c: '0.0490', d: '0.0438', f: '0.029289', g: '0.05', h: '0.020711', r: '2331.4', w: 2332, x: 1932 }
+    - { s: 100, t: 200, m: 625, u: 725, k: '0.0287030080095', j: '0.0028036621984', K: '0.0287', J: '0.0028', a: '0.0980', b: '0.0693', c: '0.0392', d: '0.0364', f: '0.029289', g: '0.04', h: '0.010711', r: '8717.0', w: 8717, x: 8092 }
+    - { s: 50, t: 100, m: 400, u: 450, k: '0.04059218320797', j: '0.0028023054685', K: '0.0406', J: '0.0028', a: '0.1386', b: '0.0980', c: '0.0490', d: '0.0462', f: '0.041421', g: '0.05', h: '0.008579', r: '13588.2', w: 13589, x: 13189 }
+  stem: |
+    A company is planning two surveys, one of {{s}} people and one of {{m}}. It has money to ask {{s}} more people in one of them. Use $\hat{p} = 0.5$ and the 95% confidence level.
+  parts:
+    - id: a
+      prompt: |
+        By how much would the margin of error of the *smaller* survey fall? Give your answer correct to 4 decimal places.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        By how much would the margin of error of the *larger* survey fall? Give your answer correct to 4 decimal places.
+      rating: 1390
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: |
+        How many people must be added to the larger survey, at least, for its margin of error to fall by as much as in part (a)? Don't round before the end.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    With $\hat{p} = 0.5$, the margin of error is $E = \dfrac{1.96 \times 0.5}{\sqrt{n}} = \dfrac{0.98}{\sqrt{n}}$.
+
+    **(a)** The margin falls from $\dfrac{0.98}{\sqrt{ {{s}} }} \approx {{a}}$ to $\dfrac{0.98}{\sqrt{ {{t}} }} \approx {{b}}$. Before rounding, the difference is about ${{K}}$.
+
+    **(b)** The margin falls from $\dfrac{0.98}{\sqrt{ {{m}} }} \approx {{c}}$ to $\dfrac{0.98}{\sqrt{ {{u}} }} \approx {{d}}$, a difference of about ${{J}}$.
+
+    **(c)** Let the larger survey have $n$ people in the end. The two falls must be equal:
+    $$\frac{0.98}{\sqrt{ {{m}} }} - \frac{0.98}{\sqrt{n}} = \frac{0.98}{\sqrt{ {{s}} }} - \frac{0.98}{\sqrt{ {{t}} }}.$$
+    Divide by $0.98$. The right side becomes about ${{f}}$, and $\dfrac{1}{\sqrt{ {{m}} }} = {{g}}$. So
+    $$\frac{1}{\sqrt{n}} \approx {{g}} - {{f}} = {{h}} \quad\Rightarrow\quad n \approx {{r}}.$$
+    The survey needs at least {{w}} people, which is ${{w}} - {{m}} = {{x}}$ more. The same {{s}} people do far more good in the smaller survey.
+  verify: |
+    def answers(s, m, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        E = lambda n: z/(2*sqrt(n))
+        drop = N(E(Integer(s)) - E(Integer(2*s)), 30)
+        n = m
+        lo, hi = m, 10**7
+        while lo < hi:
+            mid = (lo + hi)//2
+            if N(E(Integer(m)) - E(Integer(mid)), 30) >= drop: hi = mid
+            else: lo = mid + 1
+        return {"a": drop, "b": N(E(Integer(m)) - E(Integer(m + s)), 20), "c": lo - m}
+
+# Rating: rearranges a two-factor formula with letters, then compares fractions; nearest anchor: derangements of 5 (1600).
+- id: meth.proportions.margin-of-error.asking-most-of-a-small-town
+  title: "When the Whole Population Is Small"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1630 }
+  requiresCalculator: true
+  variants:
+    - { N: 800, E: '0.05', M: 799, r: '384.16', s: '259.8', k: 260 }
+    - { N: 1200, E: '0.04', M: 1199, r: '600.25', s: '400.3', k: 401 }
+    - { N: 600, E: '0.05', M: 599, r: '384.16', s: '234.4', k: 235 }
+    - { N: 1500, E: '0.03', M: 1499, r: '1067.11', s: '623.8', k: 624 }
+  stem: |
+    The usual formula for the margin of error is for a population that is much larger than the sample. When a random sample of $n$ people is taken from a population of only $N$ people, the margin of error is smaller:
+    $$E = z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} \times \sqrt{\frac{N - n}{N - 1}}.$$
+  parts:
+    - id: a
+      prompt: |
+        A school has {{N}} students. How many of them should be in a random sample, at least, to be certain of a margin of error of at most ${{E}}$ at the 95% confidence level? Use $z = 1.96$.
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        For a certain $z$, $\hat{p}$ and margin of error $E$, the *usual* formula gives a sample size of $n_0$, where $n_0 > 1$. Prove that the formula above gives
+        $$n = \frac{n_0 N}{n_0 + N - 1},$$
+        and that this is less than $n_0$ for every $N$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: usual, description: "Writes n₀ from the usual formula (e.g. n₀ = z²p̂(1 − p̂)/E²)", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares the new formula and replaces z²p̂(1 − p̂)/E² by n₀, reaching an equation such as n(N − 1) = n₀(N − n)", points: 1, dimension: reasoning }
+          - { id: rearrange, description: "Collects the terms in n and reaches the formula given", points: 1, dimension: reasoning }
+          - { id: less, description: "Proves that n < n₀ (e.g. N/(n₀ + N − 1) < 1 because n₀ > 1 makes the bottom greater than N)", points: 1, dimension: proof }
+  solution: |
+    **(a)** To be certain, use $\hat{p} = 0.5$. Square the formula and set $E = {{E}}$:
+    $${{E}}^2 = \frac{1.96^2 \times 0.25}{n} \times \frac{ {{N}} - n}{ {{M}} }.$$
+    Multiply by $n$ and divide by ${{E}}^2$:
+    $$n = {{r}} \times \frac{ {{N}} - n}{ {{M}} } \quad\Rightarrow\quad {{M}}n = {{r}}({{N}} - n) \quad\Rightarrow\quad n = \frac{ {{r}} \times {{N}} }{ {{M}} + {{r}} } \approx {{s}}.$$
+    A larger sample makes $E$ smaller, so round up: {{k}} students.
+
+    **(b)** From the usual formula, $E^2 = \dfrac{z^2\hat{p}(1 - \hat{p})}{n_0}$, so $z^2\hat{p}(1 - \hat{p}) = n_0E^2$.
+
+    Square the new formula and use this:
+    $$E^2 = \frac{n_0E^2}{n} \times \frac{N - n}{N - 1} \quad\Rightarrow\quad n(N - 1) = n_0(N - n).$$
+    Collect the terms in $n$:
+    $$n(N - 1) + n_0n = n_0N \quad\Rightarrow\quad n = \frac{n_0N}{n_0 + N - 1}.$$
+
+    Now write this as $n = n_0 \times \dfrac{N}{N + (n_0 - 1)}$. Since $n_0 > 1$, the bottom of the fraction is greater than the top. So the fraction is less than 1, and $n < n_0$, whatever $N$ is.
+  verify: |
+    def answers(N, E, **rest):
+        z, E = Rational(196, 100), Rational(E)
+        n = 1
+        while z**2*Rational(1, 4)*(N - n) > E**2*n*(N - 1):
+            n += 1
+        return {"a": n}
+
+# Rating: one idea, writing p̂(1 − p̂) for the mixture as an average plus a square; nearest: Specialist questions near 1650.
+- id: meth.proportions.margin-of-error.two-samples-that-disagree
+  title: "Putting Together Two Samples That Disagree"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Two independent random samples have $n$ people each. Their sample proportions are $p_1$ and $p_2$, and at one confidence level their margins of error are $E_1$ and $E_2$. The two samples are put together as one sample of $2n$ people, with sample proportion $\hat{p}$ and margin of error $E$ at the same level.
+  parts:
+    - id: a
+      prompt: |
+        Explain why $\hat{p} = \dfrac{p_1 + p_2}{2}$, and show that
+        $$\hat{p}(1 - \hat{p}) = \frac{p_1(1 - p_1) + p_2(1 - p_2)}{2} + \left(\frac{p_1 - p_2}{2}\right)^2.$$
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: average, description: "Explains p̂ as the total number of successes, np₁ + np₂, divided by 2n", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands both sides, or one side towards the other, correctly", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that the two sides are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $E^2 \ge \dfrac{E_1^2 + E_2^2}{4}$, and say when the two sides are equal.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes E², E₁² and E₂² with the margin of error formula, using 2n for the sample size of E", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses part (a) to write E² as (E₁² + E₂²)/4 plus a term with (p₁ − p₂)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes because the square is never negative, with equality exactly when p₁ = p₂", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The new sample is twice as large as each of the old ones. Must $E$ be less than both $E_1$ and $E_2$? Prove your answer.
+      marks: 2
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: decide, description: "Says no, and looks for a case where one sample proportion is close to 0 or 1 and the other isn't", points: 1, dimension: reasoning }
+          - { id: example, description: "Gives an example with values, and shows with the formula that E is greater than one of E₁ and E₂ (e.g. n = 100, p₁ = 0.02, p₂ = 0.5)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The numbers of successes are $np_1$ and $np_2$. Together that is $np_1 + np_2$ out of $2n$ people, so $\hat{p} = \dfrac{np_1 + np_2}{2n} = \dfrac{p_1 + p_2}{2}$.
+
+    Start with the right side:
+    $$\begin{aligned} \frac{p_1 + p_2}{2} - \frac{p_1^2 + p_2^2}{2} + \frac{p_1^2 - 2p_1p_2 + p_2^2}{4} &= \frac{p_1 + p_2}{2} - \frac{p_1^2 + 2p_1p_2 + p_2^2}{4} \\ &= \hat{p} - \hat{p}^2 = \hat{p}(1 - \hat{p}). \end{aligned}$$
+
+    **(b)** From the formula for the margin of error,
+    $$E_1^2 = \frac{z^2p_1(1 - p_1)}{n}, \qquad E_2^2 = \frac{z^2p_2(1 - p_2)}{n}, \qquad E^2 = \frac{z^2\hat{p}(1 - \hat{p})}{2n}.$$
+    Put part (a) into the last one:
+    $$E^2 = \frac{z^2}{2n} \times \frac{p_1(1 - p_1) + p_2(1 - p_2)}{2} + \frac{z^2}{2n}\left(\frac{p_1 - p_2}{2}\right)^2 = \frac{E_1^2 + E_2^2}{4} + \frac{z^2(p_1 - p_2)^2}{8n}.$$
+    The last term is never negative, so $E^2 \ge \dfrac{E_1^2 + E_2^2}{4}$. The two sides are equal exactly when $p_1 = p_2$.
+
+    **(c)** No. A sample proportion near 0 gives a very small margin of error, and mixing in a sample with another proportion can make it larger.
+
+    For example, let $n = 100$, $p_1 = 0.02$, $p_2 = 0.5$ and $z = 1.96$. Then $\hat{p} = 0.26$, and
+    $$E_1 = 1.96\sqrt{\frac{0.02 \times 0.98}{100}} \approx 0.027, \qquad E = 1.96\sqrt{\frac{0.26 \times 0.74}{200}} \approx 0.061.$$
+    So $E > E_1$, although the sample is twice as large.

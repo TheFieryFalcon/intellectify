@@ -988,3 +988,243 @@
     $$2y = (2n + 1 - 2m)\pi, \qquad \text{so} \qquad y = (2n - 2m + 1) \times \frac{\pi}{2}.$$
 
     The number $2n - 2m + 1$ is one more than an even integer, so it is odd. The height is an odd multiple of $\dfrac{\pi}{2}$.
+
+# Rating: sets two derivatives equal and reaches one tan equation; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.further-differentiation.trig-derivatives.where-two-waves-are-parallel
+  title: "Where Two Waves Run in the Same Direction"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { f: '\sin x', g: '\cos x', l: '\cos x', r: '-\sin x', t: '-1', p: '\frac{3\pi}{4}', q: '\frac{7\pi}{4}', k: '\sqrt{2}', w: '\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}', A: 1, B: 1 }
+    - { f: '\sqrt{3}\sin x', g: '\cos x', l: '\sqrt{3}\cos x', r: '-\sin x', t: '-\sqrt{3}', p: '\frac{2\pi}{3}', q: '\frac{5\pi}{3}', k: '2', w: '\frac{3}{2} + \frac{1}{2}', A: 3, B: 1 }
+    - { f: '\sin x', g: '\sqrt{3}\cos x', l: '\cos x', r: '-\sqrt{3}\sin x', t: '-\frac{1}{\sqrt{3}}', p: '\frac{5\pi}{6}', q: '\frac{11\pi}{6}', k: '2', w: '\frac{1}{2} + \frac{3}{2}', A: 1, B: 3 }
+  stem: |
+    The curves $y = {{f}}$ and $y = {{g}}$ are drawn for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        Find both values of $x$ at which the two curves have the same gradient. Give exact values.
+      marks: 2
+      rating: 1450
+      answer: { type: set, key: ['{{p}}', '{{q}}'], form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact vertical distance between the two curves at the smaller of these values.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The gradients are ${{l}}$ and ${{r}}$. Set them equal and divide by $\cos x$. (Where $\cos x = 0$, $\sin x$ is 1 or $-1$, so the gradients aren't equal there.)
+    $${{l}} = {{r}} \quad\Rightarrow\quad \tan x = {{t}}.$$
+    So $x = {{p}}$ or $x = {{q}}$.
+
+    **(b)** At $x = {{p}}$, $\sin x$ is positive and $\cos x$ is negative. The first curve is above the axis and the second is below it, so the distances from the axis add:
+    $${{w}} = {{k}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        x = symbols("x", real=True)
+        f, g = sqrt(A)*sin(x), sqrt(B)*cos(x)
+        d = diff(f - g, x)
+        roots = [k*pi/12 for k in range(25) if simplify(d.subs(x, k*pi/12)) == 0]
+        # count sign changes, so that no root is missing
+        v = [N(d.subs(x, 0.001 + i*0.01)) for i in range(628)]
+        assert len(roots) == 2 == sum(1 for u, w in zip(v, v[1:]) if u*w < 0)
+        return {"a": roots, "b": simplify(abs((f - g).subs(x, roots[0])))}
+
+# Rating: expands, differentiates and puts the identity back together; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.further-differentiation.trig-derivatives.a-moved-wave-by-expanding
+  title: "Differentiating a Wave That Has Moved"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1500
+  responseSkills: { calculation: 1430, reasoning: 1490, proof: 1490 }
+  variants:
+    - { c: '\frac{\pi}{6}', p: '\frac{\pi}{6}', s: '\frac{\pi}{3}', k: '\frac{1}{2}', C: 2, P: 2 }
+    - { c: '\frac{\pi}{4}', p: '\frac{\pi}{2}', s: '\frac{3\pi}{4}', k: '-\frac{\sqrt{2}}{2}', C: 3, P: 6 }
+    - { c: '\frac{\pi}{3}', p: '\frac{\pi}{2}', s: '\frac{5\pi}{6}', k: '-\frac{\sqrt{3}}{2}', C: 4, P: 6 }
+  stem: |
+    Let $c$ be a constant. You know the derivatives of $\sin x$ and $\cos x$, but suppose that you don't know a rule for the derivative of $\sin(x + c)$.
+  parts:
+    - id: a
+      prompt: |
+        Use the angle sum identities to prove that the derivative of $\sin(x + c)$ is $\cos(x + c)$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands sin(x + c) as sin x cos c + cos x sin c", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates each term, treating cos c and sin c as constants", points: 1, dimension: reasoning }
+          - { id: collect, description: "Recognizes the result, cos x cos c − sin x sin c, as cos(x + c)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the exact gradient of the curve $y = \sin\left(x + {{c}}\right)$ at $x = {{p}}$.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** By the angle sum identity for sine,
+    $$\sin(x + c) = \sin x\cos c + \cos x\sin c.$$
+    Here $\cos c$ and $\sin c$ are constants. So the derivative is
+    $$\cos x\cos c - \sin x\sin c.$$
+    By the angle sum identity for cosine, this is $\cos(x + c)$.
+
+    **(b)** The gradient is $\cos\left({{p}} + {{c}}\right) = \cos {{s}} = {{k}}$.
+  verify: |
+    def answers(C, P, **rest):
+        x = symbols("x")
+        c, p = C*pi/12, P*pi/12
+        g = diff(sin(x)*cos(c) + cos(x)*sin(c), x)
+        return {"b": simplify(g.subs(x, p))}
+
+# Rating: finds two tangents with a letter, and the height doesn't depend on it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.trig-derivatives.a-triangle-over-one-arch
+  title: "A Triangle Over One Arch"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin(kx) and cos(kx)"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  variants:
+    - { d: 12, k: '3' }
+    - { d: 20, k: '5' }
+    - { d: 28, k: '7' }
+    - { d: 2, k: '\frac{1}{2}' }
+  stem: |
+    Let $k > 0$. One arch of the curve $y = \sin kx$ is above the $x$-axis from $x = 0$ to $x = \dfrac{\pi}{k}$. The tangents to the curve at these two points and the $x$-axis enclose a triangle.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the height of the triangle is $\dfrac{\pi}{2}$, whatever $k$ is.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: gradients, description: "Finds the gradients k and −k at the two ends", points: 1, dimension: reasoning }
+          - { id: meet, description: "Finds that the tangents meet at x = π/(2k), from their equations or by symmetry", points: 1, dimension: reasoning }
+          - { id: height, description: "Finds the height kx = π/2 there, and says that there is no k in it", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the value of $k$ for which the triangle has an area of $\dfrac{\pi^2}{ {{d}} }$. $k =$
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The derivative is $k\cos kx$. At $x = 0$ it is $k\cos 0 = k$, and at $x = \dfrac{\pi}{k}$ it is $k\cos\pi = -k$. So the tangents are
+    $$y = kx \qquad \text{and} \qquad y = -k\left(x - \frac{\pi}{k}\right) = \pi - kx.$$
+    They meet where $kx = \pi - kx$, so $kx = \dfrac{\pi}{2}$. At this point $y = kx = \dfrac{\pi}{2}$. There is no $k$ in this, so the height is the same for every $k$.
+
+    **(b)** The base is $\dfrac{\pi}{k}$, so the area is
+    $$\frac{1}{2} \times \frac{\pi}{k} \times \frac{\pi}{2} = \frac{\pi^2}{4k}.$$
+    So $4k = {{d}}$, and $k = {{k}}$.
+  verify: |
+    def answers(d, **rest):
+        x, k = symbols("x k", positive=True)
+        f = sin(k*x)
+        t1 = diff(f, x).subs(x, 0)*x
+        t2 = simplify(diff(f, x).subs(x, pi/k))*(x - pi/k)
+        X = solve(t1 - t2, x)[0]
+        area = simplify(pi/k*t1.subs(x, X)/2)
+        return {"b": solve(area - pi**2/d, k)[0]}
+
+# Rating: finds a greatest value with letters from tan alone; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.trig-derivatives.greatest-value-of-two-waves
+  title: "The Greatest Value of Two Waves Added"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1620
+  responseSkills: { calculation: 1540, reasoning: 1610, proof: 1610 }
+  variants:
+    - { a: 5, c: 13, b: 12, s: 144 }
+    - { a: 8, c: 17, b: 15, s: 225 }
+    - { a: 7, c: 25, b: 24, s: 576 }
+    - { a: 3, c: 7, b: '2\sqrt{10}', s: 40 }
+  stem: |
+    Let $f(x) = a\sin x + b\cos x$, where $a$ and $b$ are positive constants.
+  parts:
+    - id: a
+      prompt: |
+        Show that $\tan x = \dfrac{a}{b}$ at every stationary point of the graph.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds f′(x) = a cos x − b sin x and sets it equal to 0", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by b cos x, with a reason why cos x isn't 0 (if it were, sin x would be 0 too)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the greatest value of $f(x)$ is $\sqrt{a^2 + b^2}$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: exact, description: "Finds sin x and cos x at a stationary point from tan x = a/b (e.g. with a right-angled triangle)", points: 1, dimension: reasoning }
+          - { id: signs, description: "Deals with the signs: sin x and cos x are both positive or both negative at a stationary point", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Puts them into f(x) to get √(a² + b²) and −√(a² + b²), and concludes that the first is the greatest value", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The greatest value of $y = {{a}}\sin x + b\cos x$ is {{c}}, where $b > 0$. Find the exact value of $b$. $b =$
+      rating: 1410
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    **(a)** $f'(x) = a\cos x - b\sin x$. At a stationary point, $a\cos x = b\sin x$. If $\cos x$ were 0, then $\sin x$ would be 0 too, which never happens. So we can divide by $b\cos x$:
+    $$\tan x = \frac{a}{b}.$$
+
+    **(b)** $\tan x$ is positive, so $\sin x$ and $\cos x$ have the same sign.
+
+    *Both positive.* Draw a right-angled triangle with an angle $x$, opposite side $a$ and adjacent side $b$. The hypotenuse is $\sqrt{a^2 + b^2}$. So $\sin x = \dfrac{a}{\sqrt{a^2 + b^2}}$ and $\cos x = \dfrac{b}{\sqrt{a^2 + b^2}}$, and
+    $$f(x) = \frac{a^2 + b^2}{\sqrt{a^2 + b^2}} = \sqrt{a^2 + b^2}.$$
+
+    *Both negative.* Both values change sign, so $f(x) = -\sqrt{a^2 + b^2}$.
+
+    The graph repeats every $2\pi$ and has no breaks, so it has a greatest value, and this is at a stationary point. The only values there are $\sqrt{a^2 + b^2}$ and $-\sqrt{a^2 + b^2}$. So the greatest value is $\sqrt{a^2 + b^2}$.
+
+    **(c)** ${{a}}^2 + b^2 = {{c}}^2$, so $b^2 = {{s}}$. Since $b > 0$, $b = {{b}}$.
+  verify: |
+    def answers(a, c, **rest):
+        import math
+        b = symbols("b", positive=True)
+        v = solve(a**2 + b**2 - c**2, b)[0]
+        # measure the greatest value directly
+        top = max(a*math.sin(i*math.pi/50000) + float(v)*math.cos(i*math.pi/50000) for i in range(50001))
+        assert abs(top - c) < 1e-6
+        return {"c": v}
+
+# Rating: one idea, replacing tan p = p in an expression for the height; nearest: Specialist questions near 1650.
+- id: meth.further-differentiation.trig-derivatives.tangents-from-the-origin-to-a-wave
+  title: "Lines From the Origin That Touch a Wave"
+  skills: { primary: meth.further-differentiation.trig-derivatives }
+  subsection: "Derivatives of sin and cos"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Many straight lines through the origin are tangents to the curve $y = \sin x$. One of them touches the curve at the point $(p, q)$, where $p > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\tan p = p$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: gradients, description: "Writes the gradient of the line in two ways, cos p and sin p / p", points: 1, dimension: reasoning }
+          - { id: equation, description: "Sets them equal to get sin p = p cos p", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by cos p, and explains why cos p isn't 0 (if it were, sin p would be 0 too)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that every one of these points $(p, q)$ is on the curve $y^2 = \dfrac{x^2}{1 + x^2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: link, description: "Finds a link between sin p and p that has no other trigonometric function in it, or a plan for one (e.g. uses sin p = p cos p together with sin² p + cos² p = 1)", points: 1, dimension: reasoning }
+          - { id: algebra, description: "Solves for sin² p correctly in terms of p", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses q = sin p to conclude that q² = p²/(1 + p²)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The point is on the curve, so $q = \sin p$. The derivative of $\sin x$ is $\cos x$, so the tangent has gradient $\cos p$. It also goes through $(0, 0)$ and $(p, \sin p)$, so its gradient is $\dfrac{\sin p}{p}$. So
+    $$\cos p = \frac{\sin p}{p} \quad\Rightarrow\quad \sin p = p\cos p.$$
+    If $\cos p$ were 0, then $\sin p$ would be 0 too, which is impossible. So we can divide by $\cos p$, and $\tan p = p$.
+
+    **(b)** Square $\sin p = p\cos p$, and use $\cos^2 p = 1 - \sin^2 p$:
+    $$\sin^2 p = p^2\cos^2 p = p^2\left(1 - \sin^2 p\right).$$
+    Collect the terms with $\sin^2 p$:
+    $$\sin^2 p\left(1 + p^2\right) = p^2 \quad\Rightarrow\quad \sin^2 p = \frac{p^2}{1 + p^2}.$$
+    Since $q = \sin p$, this says that $q^2 = \dfrac{p^2}{1 + p^2}$. So $(p, q)$ is on the curve $y^2 = \dfrac{x^2}{1 + x^2}$.

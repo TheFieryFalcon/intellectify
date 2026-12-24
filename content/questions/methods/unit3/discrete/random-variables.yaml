@@ -1102,3 +1102,248 @@
         P = dist(m)
         k = next(x for x in range(1, m) if sum(P[i] for i in range(1, x + 1)) >= Rational(1, 2))
         return {"a": dist(5)[2], "c": k}
+
+# Rating: subtracts running totals, then a condition; nearest anchor: a three-set Venn count (1420), but shorter.
+- id: meth.discrete.random-variables.from-running-totals
+  title: "A Distribution Given by Running Totals"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1370 }
+  variants:
+    - { a: '0.15', b: '0.4', c: '0.75', d: '0.9', p: '0.35', q: '0.6', k: '\frac{7}{12}' }
+    - { a: '0.05', b: '0.2', c: '0.45', d: '0.85', p: '0.25', q: '0.8', k: '\frac{5}{16}' }
+    - { a: '0.1', b: '0.3', c: '0.6', d: '0.8', p: '0.3', q: '0.7', k: '\frac{3}{7}' }
+    - { a: '0.25', b: '0.5', c: '0.6', d: '0.95', p: '0.1', q: '0.5', k: '\frac{1}{5}' }
+  stem: |
+    $X$ is the number of bedrooms in a home chosen at random in a certain suburb. The values that it can take are 1, 2, 3, 4 and 5. Read the second row of the table carefully.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $P(X \le x)$ | {{a}} | {{b}} | {{c}} | {{d}} | 1 |
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 3)$.
+      rating: 1370
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X = 3 \mid X \ge 3)$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Each number in the second row is a total: the probability of that value *or any smaller one*.
+
+    **(a)** "3 or fewer" is made up of "2 or fewer" and "exactly 3". So
+    $$P(X = 3) = P(X \le 3) - P(X \le 2) = {{c}} - {{b}} = {{p}}.$$
+
+    **(b)** $P(X \ge 3) = 1 - P(X \le 2) = 1 - {{b}} = {{q}}$. So
+    $$P(X = 3 \mid X \ge 3) = \frac{ {{p}} }{ {{q}} } = {{k}}.$$
+  verify: |
+    def answers(a, b, c, d, **rest):
+        t = [0] + [Rational(v) for v in (a, b, c, d)] + [1]
+        f = {x: t[x] - t[x - 1] for x in range(1, 6)}
+        assert sum(f.values()) == 1 and min(f.values()) >= 0
+        return {"a": f[3], "b": f[3]/(f[3] + f[4] + f[5])}
+
+# Rating: a careful count with repeated faces, then an explanation; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.strange-dice-usual-totals
+  title: "Strange Dice With the Usual Totals"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1480
+  responseSkills: { calculation: 1410, reasoning: 1480, clarity: 1430 }
+  variants:
+    - { t: 5, k: '\frac{1}{9}', c: 4, w: '1 + 4 (once), 2 + 3 (twice) and 4 + 1 (once)' }
+    - { t: 6, k: '\frac{5}{36}', c: 5, w: '1 + 5 (once), 2 + 4 (twice) and 3 + 3 (twice)' }
+    - { t: 8, k: '\frac{5}{36}', c: 5, w: '2 + 6 (twice), 3 + 5 (twice) and 4 + 4 (once)' }
+    - { t: 9, k: '\frac{1}{9}', c: 4, w: '1 + 8 (once), 3 + 6 (twice) and 4 + 5 (once)' }
+  stem: |
+    Two fair dice have unusual numbers on their six faces.
+
+    - The red die has 1, 2, 2, 3, 3 and 4.
+    - The blue die has 1, 3, 4, 5, 6 and 8.
+
+    Both dice are rolled, and $T$ is the total.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(T = {{t}})$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that the two dice show equal numbers.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{1}{9}', rounding: probability }
+    - id: c
+      prompt: |
+        It can be shown that $T$ has exactly the same probability distribution as the total of two ordinary dice. {{who}} says, "So these dice can replace ordinary dice in any game, and nobody's chances will change." Is this right? Explain your answer.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: total, description: "Says that the chances stay the same in a game that uses only the total", points: 1, dimension: reasoning }
+          - { id: other, description: "Says that they can change in other games, and gives an example with a probability (e.g. a rule about doubles: 1/9 with these dice, but 1/6 with ordinary ones)", points: 1, dimension: clarity }
+  words: { who: person }
+  solution: |
+    Each die has 6 equally likely faces, so there are $6 \times 6 = 36$ equally likely pairs of faces. A number that is on two faces counts twice.
+
+    **(a)** Write the red number first. The pairs with a total of {{t}} are {{w}}. That is {{c}} of the 36 pairs, so $P(T = {{t}}) = {{k}}$.
+
+    **(b)** Both dice have a 1, a 3 and a 4. Two 1s can happen in 1 way. Two 3s can happen in 2 ways, because the red die has two 3s. Two 4s can happen in 1 way. The probability is $\dfrac{4}{36} = \dfrac{1}{9}$.
+
+    **(c)** It isn't right for every game. If a game uses only the total, nothing changes, because the totals have the same probabilities. But many games also use something else. For example, some give an extra turn for a double. With ordinary dice, a double has probability $\dfrac{6}{36} = \dfrac{1}{6}$. With these dice it is only $\dfrac{1}{9}$.
+  verify: |
+    def answers(t, **rest):
+        from collections import Counter
+        R, B, O = [1, 2, 2, 3, 3, 4], [1, 3, 4, 5, 6, 8], range(1, 7)
+        T = Counter(r + b for r in R for b in B)
+        assert T == Counter(r + b for r in O for b in O)
+        return {"a": Rational(T[t], 36), "b": Rational(sum(r == b for r in R for b in B), 36)}
+
+# Rating: counts numbers by their digits, with the first digit not 0; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.how-many-different-digits
+  title: "How Many Different Digits?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  stem: |
+    A whole number from 100 to 999 is chosen at random. $D$ is the number of *different* digits in it. For example, 353 has the digits 3 and 5, so $D = 2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(D = 1)$, $P(D = 2)$ and $P(D = 3)$, in that order. Give exact values.
+      marks: 3
+      rating: 1470
+      answer: { type: list, key: ['\frac{1}{100}', '\frac{27}{100}', '\frac{18}{25}'] }
+    - id: b
+      prompt: |
+        The number has three different digits. Find the probability that one of them is 0.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '\frac{2}{9}', rounding: probability }
+  solution: |
+    There are 900 numbers, and they are equally likely.
+
+    **(a)** $D = 1$ for 111, 222, …, 999. That is 9 numbers, so $P(D = 1) = \dfrac{9}{900} = \dfrac{1}{100}$.
+
+    $D = 3$: the first digit can't be 0, so there are 9 choices. The second can be any digit except the first, so there are 9 choices again. The third can't be either of these, so there are 8. That is $9 \times 9 \times 8 = 648$ numbers, and $P(D = 3) = \dfrac{648}{900} = \dfrac{18}{25}$.
+
+    $D$ can only be 1, 2 or 3, so
+    $$P(D = 2) = 1 - \frac{1}{100} - \frac{72}{100} = \frac{27}{100}.$$
+
+    **(b)** Count the numbers with three different digits, one of which is 0. The 0 can be in the second or the third place, which is 2 choices. The other two places have two different digits from 1 to 9, which is $9 \times 8 = 72$ choices. That is $2 \times 72 = 144$ numbers out of 648:
+    $$P(\text{one digit is 0} \mid D = 3) = \frac{144}{648} = \frac{2}{9}.$$
+  verify: |
+    def answers():
+        N = [str(n) for n in range(100, 1000)]
+        P = [Rational(sum(1 for s in N if len(set(s)) == d), 900) for d in (1, 2, 3)]
+        three = [s for s in N if len(set(s)) == 3]
+        return {"a": P, "b": Rational(sum("0" in s for s in three), len(three))}
+
+# Rating: builds every probability from one unknown, then uses the total; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.each-from-the-one-before
+  title: "Each Probability From the One Before"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { r: 2, a: '2c', b: '2c', d: '\frac{4}{3}c', s: '\frac{19}{3}c', k: '\frac{3}{19}', u: '\frac{10}{3}', t: '\frac{10}{19}' }
+    - { r: 3, a: '3c', b: '\frac{9}{2}c', d: '\frac{9}{2}c', s: '13c', k: '\frac{1}{13}', u: '9', t: '\frac{9}{13}' }
+    - { r: 1, a: 'c', b: '\frac{1}{2}c', d: '\frac{1}{6}c', s: '\frac{8}{3}c', k: '\frac{3}{8}', u: '\frac{2}{3}', t: '\frac{1}{4}' }
+    - { r: 6, a: '6c', b: '18c', d: '36c', s: '61c', k: '\frac{1}{61}', u: '54', t: '\frac{54}{61}' }
+  stem: |
+    $X$ can be 0, 1, 2 or 3. Its probabilities are linked by the rule
+    $$P(X = x + 1) = \frac{ {{r}} }{x + 1} \times P(X = x) \quad \text{for } x = 0, 1, 2.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 0)$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X \ge 2)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+  solution: |
+    **(a)** Let $P(X = 0) = c$. The rule gives the others one at a time.
+
+    - With $x = 0$, $P(X = 1) = \dfrac{ {{r}} }{1} \times c = {{a}}$.
+    - With $x = 1$, $P(X = 2) = \dfrac{ {{r}} }{2} \times P(X = 1) = {{b}}$.
+    - With $x = 2$, $P(X = 3) = \dfrac{ {{r}} }{3} \times P(X = 2) = {{d}}$.
+
+    The four probabilities add to 1:
+    $$c + {{a}} + {{b}} + {{d}} = {{s}} = 1 \quad\Rightarrow\quad c = {{k}}.$$
+
+    **(b)** $P(X \ge 2) = {{b}} + {{d}} = {{u}} \times {{k}} = {{t}}$.
+  verify: |
+    def answers(r, **rest):
+        c = symbols("c")
+        f = [c]
+        for x in range(3):
+            f.append(Rational(r, x + 1)*f[-1])
+        v = solve(sum(f) - 1, c)[0]
+        return {"a": v, "b": (f[2] + f[3]).subs(c, v)}
+
+# Rating: one idea, that X = 1 can never be ahead, and an example that reaches the limit; nearest: Specialist questions near 1650.
+- id: meth.discrete.random-variables.ahead-most-of-the-time
+  title: "Ahead Most of the Time, but No Better"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Two screens in a game each show a whole number from 1 to 6. The left screen shows $X$ and the right screen shows $Y$. Each of $X$ and $Y$ has a uniform distribution on the numbers 1 to 6. But the two numbers don't have to be independent: the computer may choose one of them by looking at the other.
+  parts:
+    - id: a
+      prompt: |
+        The computer chooses $X$ by rolling a fair die. If $X > 1$, it shows $Y = X - 1$. If $X = 1$, it shows $Y = 6$. Prove that $Y$ has a uniform distribution, and find $P(X > Y)$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: match, description: "Shows that each value of Y from 1 to 6 comes from exactly one value of X", points: 1, dimension: reasoning }
+          - { id: uniform, description: "Concludes that each value of Y has probability 1/6", points: 1, dimension: proof }
+          - { id: ahead, description: "Finds P(X > Y) = 5/6, because X is ahead unless X = 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The computer may use any other method, as long as $X$ and $Y$ each have a uniform distribution. Prove that $P(X > Y)$ can never be more than $\dfrac{5}{6}$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: never, description: "Sees a case in which X can't be ahead, whatever the method is (e.g. X = 1, or Y = 6)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses the probability of this case, 1/6, to show that P(X > Y) ≤ 1 − 1/6", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        {{who}} says, "In part (a) the left number is higher 5 times out of 6. So the left numbers must be larger on average." Explain why this is wrong.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: same, description: "Says that X and Y have the same distribution, so they have the same average in the long run", points: 1, dimension: reasoning }
+          - { id: balance, description: "Explains the balance: X is usually ahead by only 1, but when it is behind, it is behind by 5", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** The values of $X$ and $Y$ go together like this.
+
+    | $X$ | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|
+    | $Y$ | 6 | 1 | 2 | 3 | 4 | 5 |
+
+    Each number from 1 to 6 appears exactly once in the second row. So each value of $Y$ comes from exactly one value of $X$, and has probability $\dfrac{1}{6}$. So $Y$ has a uniform distribution.
+
+    $X > Y$ in every column except the first. So $P(X > Y) = \dfrac{5}{6}$.
+
+    **(b)** When $X = 1$, $X$ can't be greater than $Y$, because $Y$ is at least 1. This is true for every method. $X$ has a uniform distribution, so $P(X = 1) = \dfrac{1}{6}$. So at least $\dfrac{1}{6}$ of the probability belongs to cases where $X > Y$ is false, and
+    $$P(X > Y) \le 1 - \frac{1}{6} = \frac{5}{6}.$$
+
+    **(c)** $X$ and $Y$ have exactly the same distribution, so in the long run their averages are the same. How often one number is higher doesn't say by how much. In part (a), $X$ is ahead by only 1 in five cases out of six. In the other case it is behind by 5, and this cancels all the small leads.

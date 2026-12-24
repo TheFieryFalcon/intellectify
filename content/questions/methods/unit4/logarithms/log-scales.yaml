@@ -594,3 +594,234 @@
         E = lambda M: N(10, 40)**(Rational(48, 10) + Rational(3, 2)*M)
         assert sum(10**(8 - M)*E(M) for M in range(1, 8)) < E(8)/2
         return {"a": E(8)/E(7)}
+
+# Rating: turns a gap on the scale into an inequality for a ratio; nearest anchor: tape vowels together (1450).
+- id: meth.logarithms.log-scales.marks-that-crowd-together
+  title: "Marks That Crowd Together"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { L: 10, d: '0.5', g: '1.7609125905568', G: '1.76', r: '0.05', t: '1.1220', u: '0.1220', v: '8.19', k: 9, K: 90, J: 100 }
+    - { L: 12, d: '0.75', g: '2.1130951086682', G: '2.11', r: '0.0625', t: '1.1548', u: '0.1548', v: '6.46', k: 7, K: 70, J: 80 }
+    - { L: 20, d: '1.5', g: '3.5218251811136', G: '3.52', r: '0.075', t: '1.1885', u: '0.1885', v: '5.31', k: 6, K: 60, J: 70 }
+    - { L: 6, d: '0.6', g: '1.0565475543341', G: '1.06', r: '0.1', t: '1.2589', u: '0.2589', v: '3.86', k: 4, K: 40, J: 50 }
+  stem: |
+    A logarithmic scale is printed on the edge of a chart. The mark for 10 and the mark for 100 are {{L}} cm apart. Between them there are marks for 20, 30, 40, and so on up to 90.
+  parts:
+    - id: a
+      prompt: |
+        How far apart are the marks for 20 and 30, in centimeters?
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: |
+        Going up the scale, the marks get closer together. The first gap that is less than ${{d}}$ cm wide starts at which mark?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    **(a)** From 10 to 100 the logarithm goes up by 1, and this is {{L}} cm. So a difference of 1 in the logarithm is {{L}} cm on the chart. The gap from 20 to 30 is
+    $${{L}} \times (\log_{10} 30 - \log_{10} 20) = {{L}}\log_{10} 1.5 \approx {{G}} \text{ cm}.$$
+
+    **(b)** Take the gap from the mark for $10k$ to the mark for $10(k + 1)$. Its width is ${{L}}\log_{10}\dfrac{k + 1}{k}$. This is less than ${{d}}$ when
+    $$\log_{10}\left(1 + \frac{1}{k}\right) < {{r}} \quad\Rightarrow\quad 1 + \frac{1}{k} < 10^{ {{r}} } \approx {{t}} \quad\Rightarrow\quad \frac{1}{k} < {{u}} \quad\Rightarrow\quad k > {{v}}.$$
+    The first whole number is $k = {{k}}$, so the gap starts at the mark for {{K}}. It goes from {{K}} to {{J}}.
+  verify: |
+    def answers(L, d, **rest):
+        w = lambda k: N(L*log(Rational(k + 1, k), 10), 20)
+        first = [k for k in range(1, 10) if w(k) < Float(d)][0]
+        return {"a": w(2), "b": 10*first}
+
+# Rating: finds how a scale works from two readings, with no logarithm to evaluate; nearest anchor: tape vowels together (1450).
+- id: meth.logarithms.log-scales.scale-from-two-readings
+  title: "A Scale Worked Out From Two Readings"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Comparing values on a scale"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440 }
+  variants:
+    - { q1: 5, r1: 3, q2: 80, r2: 7, q3: 20, r4: 10, f: 16, p: '2^4', b: 2, n: 4, D: 4, c: 2, e: 'up by 1', g: 4, h: '2^2', a: 5, m: 7, k: 640 }
+    - { q1: 2, r1: 10, q2: 54, r2: 16, q3: 18, r4: 20, f: 27, p: '3^3', b: 3, n: 3, D: 6, c: 2, e: 'up by 2', g: 9, h: '3^2', a: 14, m: 5, k: 486 }
+    - { q1: 3, r1: 1, q2: 48, r2: 13, q3: 12, r4: 19, f: 16, p: '2^4', b: 2, n: 4, D: 12, c: 2, e: 'up by 3', g: 4, h: '2^2', a: 7, m: 6, k: 192 }
+    - { q1: 4, r1: 20, q2: 500, r2: 14, q3: 100, r4: 10, f: 125, p: '5^3', b: 5, n: 3, D: 6, c: 2, e: 'down by 2', g: 25, h: '5^2', a: 16, m: 5, k: 12500 }
+  stem: |
+    An instrument measures a positive quantity $Q$, but shows the number $R = a + b\log_{10} Q$. Nobody remembers the constants $a$ and $b$. When $Q = {{q1}}$ it shows {{r1}}, and when $Q = {{q2}}$ it shows {{r2}}.
+  parts:
+    - id: a
+      prompt: |
+        What does it show when $Q = {{q3}}$?
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        What is $Q$ when it shows {{r4}}?
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    On a logarithmic scale, multiplying the quantity by the same number always changes the reading by the same amount. So look at how the quantities are multiplied.
+
+    ${{q2}} \div {{q1}} = {{f}} = {{p}}$, so $Q$ is multiplied by {{b}} exactly {{n}} times, while the reading changes by {{D}}. Each time that $Q$ is multiplied by {{b}}, the reading goes {{e}}.
+
+    **(a)** ${{q3}} \div {{q1}} = {{g}} = {{h}}$. That is {{c}} multiplications by {{b}}, starting from a reading of {{r1}}. So it shows {{a}}.
+
+    **(b)** To go from {{r1}} to {{r4}} takes {{m}} of these changes. So $Q = {{q1}} \times {{b}}^{ {{m}} } = {{k}}$.
+  verify: |
+    def answers(q1, r1, q2, r2, q3, r4, **rest):
+        a, b = symbols("a b")
+        s = solve([a + b*log(q1) - r1, a + b*log(q2) - r2], [a, b])
+        R = lambda q: s[a] + s[b]*log(q)
+        x = N(exp((r4 - s[a])/s[b]), 30)
+        assert abs(x - round(x)) < 1e-15
+        y = N(R(q3), 30)
+        assert abs(y - round(y)) < 1e-15
+        return {"a": int(round(y)), "b": int(round(x))}
+
+# Rating: turns equal energy into a link between level and time; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.logarithms.log-scales.how-long-is-it-safe-to-listen
+  title: "How Long Is It Safe to Listen?"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Decibels, pH and the Richter scale"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  requiresCalculator: true
+  variants:
+    - { l: 94, d: 9, e: '0.9', t: 15, f: '7.9433', k: '60.428419766', K: '60.43', r: 32, j: '100.051499783', J: '100.05', x: '15.05' }
+    - { l: 91, d: 6, e: '0.6', t: 20, f: '3.9811', k: '120.570548712', K: '120.57', r: 24, j: '98.802112417', J: '98.80', x: '13.80' }
+    - { l: 100, d: 15, e: '1.5', t: 30, f: '31.6228', k: '15.1789327688', K: '15.18', r: 16, j: '97.041199827', J: '97.04', x: '12.04' }
+    - { l: 97, d: 12, e: '1.2', t: 10, f: '15.8489', k: '30.285952535', K: '30.29', r: 48, j: '101.812412374', J: '101.81', x: '16.81' }
+  stem: |
+    The level of a sound with intensity $I$ is $L = 10\log_{10}\dfrac{I}{I_0}$ decibels, where $I_0$ is a constant. The harm that a sound does to the ears depends on the *intensity multiplied by the time*. A sound of 85 dB is just safe for 8 hours a day, so any sound with the same value of intensity × time is just safe too.
+  parts:
+    - id: a
+      prompt: |
+        Headphones play music at {{l}} dB. For how many minutes a day is this safe, at most?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        A worker uses a loud machine for {{t}} minutes a day. What is the highest safe level, in decibels?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    8 hours is 480 minutes.
+
+    **(a)** The level is ${{l}} - 85 = {{d}}$ dB higher, so the intensity is multiplied by $10^{ {{e}} } \approx {{f}}$. For the same intensity × time, the time is divided by this number:
+    $$480 \div 10^{ {{e}} } \approx {{K}} \text{ minutes}.$$
+
+    **(b)** The time is divided by $480 \div {{t}} = {{r}}$, so the intensity can be multiplied by {{r}}. This raises the level by
+    $$10\log_{10} {{r}} \approx {{x}} \text{ dB},$$
+    to about $85 + {{x}} = {{J}}$ dB.
+  verify: |
+    def answers(l, t, **rest):
+        x = symbols("x", positive=True)
+        I = lambda L: 10**(Rational(L)/10)
+        T = N(I(85)*480/I(l), 20)
+        lev = N(10*log(I(85)*480/Integer(t), 10), 20)
+        return {"a": T, "b": lev}
+
+# Rating: takes logarithms of both sides to see a line, then uses the power; nearest anchor: derangements of 5 (1600), but shorter.
+- id: meth.logarithms.log-scales.straight-with-two-logarithmic-axes
+  title: "Straight Lines When Both Axes Are Logarithmic"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1570, proof: 1570 }
+  variants:
+    - { m: 4, h: 150, M: 324, f: 81, r: 3, k: 50 }
+    - { m: 3, h: 180, M: 48, f: 16, r: 2, k: 90 }
+    - { m: 2, h: 186, M: 162, f: 81, r: 3, k: 62 }
+    - { m: 5, h: 160, M: 80, f: 16, r: 2, k: 80 }
+  stem: |
+    On some graphs, *both* axes are logarithmic. The point for a pair of positive numbers $(x, y)$ is then $\log_{10} x$ units to the right of the origin and $\log_{10} y$ units above it.
+  parts:
+    - id: a
+      prompt: |
+        Let $y = Ax^n$ for $x > 0$, where $A$ and $n$ are constants and $A > 0$. Prove that on a graph like this, all the points $(x, y)$ are on one straight line, and find its gradient.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes the logarithm of both sides of y = Axⁿ", points: 1, dimension: reasoning }
+          - { id: laws, description: "Uses the logarithm laws to reach log₁₀ y = log₁₀ A + n log₁₀ x", points: 1, dimension: reasoning }
+          - { id: line, description: "Compares this with the equation of a line in the horizontal distance log₁₀ x and the vertical distance log₁₀ y, and concludes that the points are on a line with gradient n", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A scientist plots the heart rate of many kinds of mammal against their mass on a graph like this. The points are close to a straight line with gradient $-\dfrac{1}{4}$. An animal of {{m}} kg has a heart rate of {{h}} beats per minute, and is on the line. Use the line to estimate the heart rate of an animal of {{M}} kg, in beats per minute.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Take the logarithm of both sides:
+    $$\log_{10} y = \log_{10}\left(Ax^n\right) = \log_{10} A + n\log_{10} x.$$
+    Let $X = \log_{10} x$ and $Y = \log_{10} y$. These are the distances to the right and up on the graph. Then $Y = nX + \log_{10} A$, where $n$ and $\log_{10} A$ are constants. So every point is on one straight line, and its gradient is $n$.
+
+    **(b)** The gradient is $-\dfrac{1}{4}$, so the heart rate is $y = Ax^{-\frac{1}{4}}$. The mass is multiplied by ${{M}} \div {{m}} = {{f}}$, so the heart rate is multiplied by
+    $${{f}}^{-\frac{1}{4}} = \frac{1}{ {{r}} }.$$
+    It is ${{h}} \div {{r}} = {{k}}$ beats per minute.
+  verify: |
+    def answers(m, h, M, **rest):
+        A = symbols("A", positive=True)
+        g = Rational(-1, 4)
+        # the line through the known point, with gradient g
+        c = log(h, 10) - g*log(m, 10)
+        y = N(10**(c + g*log(M, 10)), 30)
+        assert abs(y - round(y)) < 1e-15
+        return {"b": int(round(y))}
+
+# Rating: one idea, comparing a middle point with a chord through the product ac; nearest: Specialist questions near 1620.
+- id: meth.logarithms.log-scales.steady-growth-bends-down
+  title: "Steady Growth Bends Down on a Logarithmic Axis"
+  skills: { primary: meth.logarithms.log-scales }
+  subsection: "Reading logarithmic scales"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    A quantity is always positive. It is plotted against time on a graph with an ordinary horizontal axis and a logarithmic vertical axis, so the height of a point is $\log_{10}$ of the quantity. At three equally spaced times, the quantity is $a$, then $b$, then $c$. The points for these are $P$, $M$ and $N$, in that order.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $M$ is above the straight line $PN$ exactly when $b^2 > ac$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: middle, description: "Uses equal spacing to say that the line PN has the average height, (log₁₀ a + log₁₀ c)/2, at the time of M", points: 1, dimension: reasoning }
+          - { id: laws, description: "Turns the comparison into one between log₁₀ b² and log₁₀ ac with the logarithm laws", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes in both directions, because the logarithm is an increasing function", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that the quantity goes up by the same amount, $d > 0$, from each of the three times to the next. Prove that $M$ is above $PN$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: letters, description: "Writes the three values with one letter and d (e.g. b − d, b, b + d)", points: 1, dimension: reasoning }
+          - { id: product, description: "Shows that ac is less than b² (e.g. b² − d²) and uses part (a)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        On another graph like this, the points for some data bend down in the same way: $M$ is above $PN$. A reporter writes, "So the quantity is going up by smaller and smaller amounts." Prove that the reporter could be wrong.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: values, description: "Gives three positive values where the second increase is greater than the first (e.g. 100, 150, 210)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that b² > ac for these values, so M is above PN although the increases get larger", points: 1, dimension: proof }
+  solution: |
+    **(a)** The time for $M$ is halfway between the times for $P$ and $N$. So at that time, the height of the line $PN$ is the average of the heights of its ends, $\dfrac{\log_{10} a + \log_{10} c}{2}$.
+
+    $M$ has height $\log_{10} b$. So $M$ is above the line exactly when
+    $$\log_{10} b > \frac{\log_{10} a + \log_{10} c}{2} \iff 2\log_{10} b > \log_{10} a + \log_{10} c \iff \log_{10} b^2 > \log_{10} ac.$$
+    The logarithm is an increasing function, so this is true exactly when $b^2 > ac$.
+
+    **(b)** The values are $a = b - d$, $b$ and $c = b + d$. Then
+    $$ac = (b - d)(b + d) = b^2 - d^2 < b^2,$$
+    because $d > 0$. By part (a), $M$ is above $PN$.
+
+    **(c)** Look for values where the second increase is only a little larger than the first. Take 100, 150 and 210. The increases are 50 and then 60, so they get larger. But
+    $$b^2 = 150^2 = 22\,500 \qquad \text{and} \qquad ac = 100 \times 210 = 21\,000.$$
+    So $b^2 > ac$, and by part (a) the points bend down. The reporter could be wrong. On this graph, bending down means that the quantity is multiplied by smaller and smaller numbers, here by $1.5$ and then by $1.4$.

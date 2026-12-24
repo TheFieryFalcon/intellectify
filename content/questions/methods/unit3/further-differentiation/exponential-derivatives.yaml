@@ -1031,3 +1031,223 @@
     Let $f(h) = e^h - e^{-h} - 2h$. The derivative of $e^{-h}$ is $-e^{-h}$, so
     $$f'(h) = e^h + e^{-h} - 2.$$
     By (a), $f'(h) > 0$ for every $h > 0$. So $f$ is increasing for $h \ge 0$. It starts at $f(0) = 1 - 1 - 0 = 0$, so $f(h) > 0$ for every $h > 0$. That is the inequality we need, so the chord is always steeper.
+
+# Rating: reads a base from the value of its limit, then scales by the height; nearest anchor: a three-set Venn count (1420), but shorter.
+- id: meth.further-differentiation.exponential-derivatives.base-behind-a-limit
+  title: "The Base Behind a Limit"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { k: '3', K: '3', a: 'e^3', y: 5, m: 15 }
+    - { k: '\frac{1}{2}', K: '1/2', a: 'e^{\frac{1}{2}}', y: 8, m: 4 }
+    - { k: '-2', K: '-2', a: 'e^{-2}', y: 3, m: -6 }
+    - { k: '4', K: '4', a: 'e^4', y: 7, m: 28 }
+  stem: |
+    For a certain positive number $a$,
+    $$\lim_{h \to 0} \frac{a^h - 1}{h} = {{k}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $a$. $a =$
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the gradient of the graph of $y = a^x$ at the point where $y = {{y}}$.
+      rating: 1400
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The limit is the gradient of $y = a^x$ at $x = 0$. Write $a = e^c$, so that $y = e^{cx}$. Its derivative is $ce^{cx}$, which is $c$ at $x = 0$. So $c = {{k}}$, and $a = {{a}}$.
+
+    **(b)** Now $y = e^{cx}$ with $c = {{k}}$, and $\dfrac{dy}{dx} = ce^{cx} = cy$. At every point, the gradient is ${{k}}$ times the height. When $y = {{y}}$, it is ${{k}} \times {{y}} = {{m}}$.
+  verify: |
+    def answers(K, y, **rest):
+        c, h, x = symbols("c h x", real=True)
+        s = solve(limit((exp(c*h) - 1)/h, h, 0) - Rational(K), c)[0]
+        f = exp(s*x)
+        X = solve(f - y, x)[0]
+        return {"a": exp(s), "b": simplify(diff(f, x).subs(x, X))}
+
+# Rating: two tangents and their crossing point with exact values; nearest anchor: tape vowels together (1450).
+- id: meth.further-differentiation.exponential-derivatives.where-two-tangents-meet
+  title: "Where Two Tangents to eˣ Meet"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1430 }
+  variants:
+    - { c: 1, t: 'ex', q: 'y - e = e(x - 1)', r: '1', k: '\frac{1}{e - 1}', f: 'e - 1' }
+    - { c: 2, t: 'e^2x - e^2', q: 'y - e^2 = e^2(x - 2)', r: '1 + e^2', k: '\frac{e^2 + 1}{e^2 - 1}', f: 'e^2 - 1' }
+    - { c: 3, t: 'e^3x - 2e^3', q: 'y - e^3 = e^3(x - 3)', r: '1 + 2e^3', k: '\frac{2e^3 + 1}{e^3 - 1}', f: 'e^3 - 1' }
+  stem: |
+    One tangent touches the curve $y = e^x$ at $x = 0$, and another touches it at $x = {{c}}$. Find the exact $x$-coordinate of the point where the two tangents meet.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The derivative of $e^x$ is $e^x$, so at each point the gradient equals the height.
+
+    At $x = 0$, the height and the gradient are both 1. The tangent is $y = x + 1$.
+
+    At $x = {{c}}$, the tangent is ${{q}}$, which simplifies to $y = {{t}}$.
+
+    The tangents meet where the two values of $y$ are equal:
+    $$x + 1 = {{t}} \quad\Rightarrow\quad ({{f}})x = {{r}} \quad\Rightarrow\quad x = {{k}}.$$
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x")
+        T = lambda p: exp(p) + diff(exp(x), x).subs(x, p)*(x - p)
+        return {"a": simplify(solve(T(0) - T(c), x)[0])}
+
+# Rating: adds a new amount to what is left and compares rates; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.further-differentiation.exponential-derivatives.just-after-the-second-dose
+  title: "Just After the Second Dose"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Rates of growth and decay"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  requiresCalculator: true
+  variants:
+    - { D: 200, k: '0.1', T: 6, a: '10.9762327219', b: '30.9762327219', c: '4.3748795048589', A: '10.98', B: '30.98', C: '4.37', l: '109.76', n: '309.76', r: '1.5488' }
+    - { D: 150, k: '0.2', T: 4, a: '13.4798689235', b: '43.4798689235', c: '1.8555033297389', A: '13.48', B: '43.48', C: '1.86', l: '67.40', n: '217.40', r: '1.4493' }
+    - { D: 400, k: '0.05', T: 8, a: '13.4064009207', b: '33.4064009207', c: '10.260305048', A: '13.41', B: '33.41', C: '10.26', l: '268.13', n: '668.13', r: '1.6703' }
+    - { D: 300, k: '0.25', T: 3, a: '35.4274914556', b: '110.427491456', c: '1.5474840244596', A: '35.43', B: '110.43', C: '1.55', l: '141.71', n: '441.71', r: '1.4724' }
+  stem: |
+    A patient is given {{D}} mg of a medicine. After $t$ hours, ${{D}}e^{-{{k}}t}$ mg of it is left in the body. At $t = {{T}}$ the patient is given another {{D}} mg, and all the medicine in the body goes on being removed in the same way: at every moment, the rate of removal, in mg per hour, is ${{k}}$ times the amount in the body.
+  parts:
+    - id: a
+      prompt: |
+        Find the rate of removal just *before* the second dose, in mg per hour.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the rate of removal just *after* the second dose, in mg per hour.
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        How many hours after the second dose is the rate of removal the same as it was just after the *first* dose?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The amount left just before $t = {{T}}$ is ${{D}}e^{-{{k}} \times {{T}} } \approx {{l}}$ mg. The rate of removal is ${{k}}$ times this, about ${{A}}$ mg per hour.
+
+    **(b)** The second dose adds {{D}} mg at once, so the amount becomes about ${{n}}$ mg. The rate is ${{k}}$ times this, about ${{B}}$ mg per hour.
+
+    **(c)** The rate depends only on the amount. So the rate is the same as just after the first dose when the amount is {{D}} mg again. Let this be $s$ hours after the second dose. The amount is then
+    $${{D}}\left(1 + e^{-{{k}} \times {{T}} }\right)e^{-{{k}}s} = {{D}} \quad\Rightarrow\quad e^{ {{k}}s} = 1 + e^{-{{k}} \times {{T}} } \approx {{r}}.$$
+    Solve this with a calculator: $s \approx {{C}}$ hours.
+  verify: |
+    def answers(D, k, T, **rest):
+        t, s = symbols("t s", positive=True)
+        k = Rational(k)
+        one = D*exp(-k*t)
+        both = one.subs(t, T + s) + D*exp(-k*s)
+        rate = -diff(both, s)
+        S = nsolve((rate - k*D).subs(s, symbols("z")), symbols("z"), 3, prec=25)
+        return {"a": N(-diff(one, t).subs(t, T), 20), "b": N(rate.subs(s, 0), 20), "c": S}
+
+# Rating: finds both crossing points in terms of a, and a fraction simplifies; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.exponential-derivatives.tangent-and-a-line-at-right-angles
+  title: "A Tangent and a Line at Right Angles to It"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "The derivative of eˣ"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { d: 5, s: 4, k: '2' }
+    - { d: 10, s: 9, k: '3' }
+    - { d: 4, s: 3, k: '\sqrt{3}' }
+    - { d: 17, s: 16, k: '4' }
+  stem: |
+    $P$ is the point on the curve $y = e^x$ where $x = a$. The tangent to the curve at $P$ meets the $x$-axis at $T$. The line through $P$ at right angles to the tangent meets the $x$-axis at $Q$.
+  parts:
+    - id: a
+      prompt: |
+        Show that $TQ = 1 + e^{2a}$.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: tangent, description: "Uses the gradient eᵃ and the point (a, eᵃ) to find that T is at x = a − 1", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Uses the gradient −1/eᵃ for the line PQ", points: 1, dimension: reasoning }
+          - { id: other, description: "Finds that Q is at x = a + e²ᵃ", points: 1, dimension: reasoning }
+          - { id: length, description: "Subtracts to get TQ = 1 + e²ᵃ", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the exact gradient of the tangent when $TQ = {{d}}$.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** $P$ is $\left(a, e^a\right)$, and the gradient of the tangent there is $e^a$. The tangent is $y - e^a = e^a(x - a)$. Set $y = 0$ and divide by $e^a$:
+    $$-1 = x - a \quad\Rightarrow\quad x = a - 1.$$
+    So $T$ is $(a - 1, 0)$.
+
+    The other line is perpendicular, so its gradient is $-\dfrac{1}{e^a}$. It is $y - e^a = -\dfrac{1}{e^a}(x - a)$. Set $y = 0$ and multiply by $-e^a$:
+    $$e^{2a} = x - a \quad\Rightarrow\quad x = a + e^{2a}.$$
+    So $Q$ is $\left(a + e^{2a}, 0\right)$, and
+    $$TQ = a + e^{2a} - (a - 1) = 1 + e^{2a}.$$
+
+    **(b)** $1 + e^{2a} = {{d}}$, so $\left(e^a\right)^2 = {{s}}$. The gradient $e^a$ is positive, so it is ${{k}}$.
+  verify: |
+    def answers(d, **rest):
+        x, m = symbols("x m", positive=True)
+        # m = e^a is the gradient and the height; X is the distance to the right of P
+        X = symbols("X", real=True)
+        T = solve(m + m*X, X)[0]
+        Q = solve(m - X/m, X)[0]
+        s = solve(Q - T - d, m)
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: one idea, trapping a limit between 1 from both sides; nearest: Specialist questions near 1660.
+- id: meth.further-differentiation.exponential-derivatives.only-one-base-stays-above
+  title: "Only One Base Stays Above the Line"
+  skills: { primary: meth.further-differentiation.exponential-derivatives }
+  subsection: "Finding e from a limit"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Let $a$ be a positive number, and suppose that the graph of $y = a^x$ is never below the line $y = 1 + x$. So
+    $$a^x \ge 1 + x \quad \text{for every real number } x.$$
+    You may assume that $\displaystyle\lim_{h \to 0} \frac{a^h - 1}{h}$ exists for every positive $a$.
+  parts:
+    - id: a
+      prompt: |
+        What does the inequality say about $\dfrac{a^h - 1}{h}$ when $h > 0$, and when $h < 0$? Prove your answers.
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: positive, description: "Shows that the fraction is at least 1 when h > 0", points: 1, dimension: reasoning }
+          - { id: negative, description: "Shows that it is at most 1 when h < 0, because dividing by a negative number turns the inequality around", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $a = e$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: right, description: "Uses positive values of h to show that the limit is at least 1", points: 1, dimension: reasoning }
+          - { id: left, description: "Uses negative values of h to show that the same limit is at most 1, so it is exactly 1", points: 1, dimension: proof }
+          - { id: base, description: "Concludes that a = e, because e is the only base for which this limit is 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** Put $x = h$ in the inequality: $a^h - 1 \ge h$.
+
+    - If $h > 0$, dividing by $h$ keeps the direction of the inequality, so $\dfrac{a^h - 1}{h} \ge 1$.
+    - If $h < 0$, dividing by $h$ turns it around, so $\dfrac{a^h - 1}{h} \le 1$.
+
+    **(b)** Let $L$ be the limit of $\dfrac{a^h - 1}{h}$ as $h \to 0$. The fraction gets close to the same number $L$ whether $h$ approaches 0 through positive or through negative values.
+
+    Through positive values, the fraction is always at least 1. So the number that it approaches can't be less than 1: $L \ge 1$.
+
+    Through negative values, the fraction is always at most 1, so $L \le 1$.
+
+    So $L = 1$. By definition, $e$ is the base for which this limit is 1. No other base has this, because $L$ is the gradient of $y = a^x$ at $x = 0$. If $a = e^c$, then this gradient is $c$, and $c = 1$ only when $a = e$. So $a = e$.

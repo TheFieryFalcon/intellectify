@@ -636,3 +636,258 @@
             n += 1
             t += Rational(1, n)
         return {"b": Rational(recs, len(ps)), "c": n}
+
+# Rating: writes the code as 2 minus a Bernoulli variable; nearest anchor: at least one of a group (1380), with a change of variable.
+- id: meth.discrete.bernoulli.coded-as-one-and-two
+  title: "Yes Is 1 and No Is 2"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { m: '1.36', p: '0.64', q: '0.36', s: '0.48' }
+    - { m: '1.2', p: '0.8', q: '0.2', s: '0.4' }
+    - { m: '1.9', p: '0.1', q: '0.9', s: '0.3' }
+    - { m: '1.64', p: '0.36', q: '0.64', s: '0.48' }
+  stem: |
+    A form asks a question with the answers yes and no. The computer stores 1 for yes and 2 for no. One of the forms is chosen at random, and $C$ is the number stored for it. The mean of $C$ is {{m}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of the people said yes?
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the standard deviation of $C$.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Let $X = 1$ if the form says yes, and $X = 0$ if it says no. Then $X$ is a Bernoulli random variable with some probability $p$, and $C = 2 - X$. (Check: yes gives $2 - 1 = 1$, and no gives $2 - 0 = 2$.)
+
+    **(a)** $E(C) = 2 - E(X) = 2 - p$. So $2 - p = {{m}}$, and $p = {{p}}$.
+
+    **(b)** Subtracting from 2 doesn't change the spread, so $C$ has the same standard deviation as $X$:
+    $$\sqrt{p(1 - p)} = \sqrt{ {{p}} \times {{q}} } = {{s}}.$$
+  verify: |
+    def answers(m, **rest):
+        p = symbols("p")
+        v = solve(1*p + 2*(1 - p) - Rational(m), p)[0]
+        var = 1*v + 4*(1 - v) - Rational(m)**2
+        return {"a": v, "b": sqrt(var)}
+
+# Rating: translates "and" and "or" into products, then a condition; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.discrete.bernoulli.a-circuit-in-zeros-and-ones
+  title: "A Circuit Written in Zeros and Ones"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1520
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1480 }
+  variants:
+    - { p: '0.8', q: '0.5', r: '0.6', a: '0.5', b: '0.4', c: '0.2', o: '0.8', e: '0.64', n: '0.36', t: '0.16', k: '\frac{4}{9}' }
+    - { p: '0.9', q: '0.6', r: '0.5', a: '0.4', b: '0.5', c: '0.2', o: '0.8', e: '0.72', n: '0.28', t: '0.18', k: '\frac{9}{14}' }
+    - { p: '0.5', q: '0.2', r: '0.5', a: '0.8', b: '0.5', c: '0.4', o: '0.6', e: '0.3', n: '0.7', t: '0.2', k: '\frac{2}{7}' }
+    - { p: '0.6', q: '0.7', r: '0.5', a: '0.3', b: '0.5', c: '0.15', o: '0.85', e: '0.51', n: '0.49', t: '0.09', k: '\frac{9}{49}' }
+  stem: |
+    A lamp has three switches. It is on when the first switch is closed *and* at least one of the other two is closed. Otherwise it is off. The Bernoulli random variables $X$, $Y$ and $Z$ are 1 when the first, second and third switches are closed, and 0 when they are open. They are independent, with
+    $$P(X = 1) = {{p}}, \qquad P(Y = 1) = {{q}}, \qquad P(Z = 1) = {{r}}.$$
+    Let $W = 1$ when the lamp is on, and $W = 0$ when it is off.
+  parts:
+    - id: a
+      prompt: |
+        Which of these is always equal to $W$?
+      rating: 1470
+      options:
+        - { id: a, text: '$X(Y + Z)$' }
+        - { id: b, text: '$X + YZ$' }
+        - { id: c, text: '$X\left(1 - (1 - Y)(1 - Z)\right)$' }
+        - { id: d, text: '$XYZ$' }
+      answer: { type: mcq, key: c }
+    - id: b
+      prompt: |
+        Find $E(W)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        The lamp is off. Find the probability that the first switch is closed.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $(1 - Y)(1 - Z)$ is 1 only when $Y$ and $Z$ are both 0. So $1 - (1 - Y)(1 - Z)$ is 1 when at least one of them is 1, and 0 otherwise. Multiplying by $X$ gives 1 only when the first switch is closed as well. So $W = X\left(1 - (1 - Y)(1 - Z)\right)$.
+
+    The others fail. When all three switches are closed, $X(Y + Z)$ and $X + YZ$ both equal 2. When only the third is open, the lamp is on but $XYZ = 0$.
+
+    **(b)** The mean of a Bernoulli random variable is the probability that it is 1. The probability that at least one of the last two switches is closed is $1 - {{a}} \times {{b}} = {{o}}$. So
+    $$E(W) = P(W = 1) = {{p}} \times {{o}} = {{e}}.$$
+
+    **(c)** The first switch is closed and the lamp is off when both of the others are open. This has probability ${{p}} \times {{c}} = {{t}}$. The lamp is off with probability $1 - {{e}} = {{n}}$. So
+    $$P(X = 1 \mid W = 0) = \frac{ {{t}} }{ {{n}} } = {{k}}.$$
+  verify: |
+    def answers(p, q, r, **rest):
+        from itertools import product
+        P = [Rational(p), Rational(q), Rational(r)]
+        rules = {"a": lambda x, y, z: x*(y + z), "b": lambda x, y, z: x + y*z,
+                 "c": lambda x, y, z: x*(1 - (1 - y)*(1 - z)), "d": lambda x, y, z: x*y*z}
+        lamp = lambda x, y, z: int(x == 1 and (y == 1 or z == 1))
+        cases = list(product([0, 1], repeat=3))
+        good = [k for k, f in rules.items() if all(f(*c) == lamp(*c) for c in cases)]
+        assert len(good) == 1
+        pr = lambda c: prod([a if v else 1 - a for a, v in zip(P, c)])
+        on = sum(pr(c) for c in cases if lamp(*c))
+        return {"a": good[0], "b": on, "c": sum(pr(c) for c in cases if c[0] == 1 and not lamp(*c))/(1 - on)}
+
+# Rating: compares a square root with p in both directions; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.bernoulli.spread-larger-than-the-mean
+  title: "When the Spread Is Larger Than the Mean"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1540, proof: 1560 }
+  variants:
+    - { k: 3, w: '3 times', s: 9, a: '\frac{1}{10}' }
+    - { k: 2, w: twice, s: 4, a: '\frac{1}{5}' }
+    - { k: 7, w: '7 times', s: 49, a: '\frac{1}{50}' }
+    - { k: 5, w: '5 times', s: 25, a: '\frac{1}{26}' }
+  stem: |
+    $X$ is a Bernoulli random variable with $P(X = 1) = p$, where $0 < p < 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the standard deviation of $X$ is greater than its mean exactly when $p < \dfrac{1}{2}$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes the comparison as √(p(1 − p)) > p", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares both sides, or divides by √p, and says why this is allowed (both sides are positive)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by p, which is positive, reaches p < 1/2, and makes clear that the steps work in both directions", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The standard deviation of $X$ is {{w}} its mean. Find $p$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+  solution: |
+    The mean is $p$ and the standard deviation is $\sqrt{p(1 - p)}$.
+
+    **(a)** Both of these are positive, so comparing them is the same as comparing their squares:
+    $$\sqrt{p(1 - p)} > p \iff p(1 - p) > p^2.$$
+    Divide by $p$, which is positive:
+    $$1 - p > p \iff p < \frac{1}{2}.$$
+    Every step works in both directions. So the standard deviation is greater than the mean exactly when $p < \dfrac{1}{2}$.
+
+    **(b)** $\sqrt{p(1 - p)} = {{k}}p$. Square both sides, and then divide by $p$, which isn't 0:
+    $$p(1 - p) = {{s}}p^2 \quad\Rightarrow\quad 1 - p = {{s}}p \quad\Rightarrow\quad p = {{a}}.$$
+  verify: |
+    def answers(k, **rest):
+        p = symbols("p", positive=True)
+        s = [v for v in solve(p*(1 - p) - k**2*p**2, p) if 0 < v < 1 and sqrt(v*(1 - v)) == k*v]
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: writes a gain as a linear change of a Bernoulli variable, and a sum of letters cancels; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.bernoulli.spread-of-a-fair-bet
+  title: "The Spread of a Fair Bet"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1590 }
+  variants:
+    - { b: 5, s: 15, S: 225, a: 45 }
+    - { b: 4, s: 10, S: 100, a: 25 }
+    - { b: 2, s: 12, S: 144, a: 72 }
+    - { b: 9, s: 12, S: 144, a: 16 }
+  stem: |
+    In a bet, a player wins \$$a$ with probability $p$, and otherwise loses \$$b$, where $a$ and $b$ are positive. The bet is *fair*: the player's mean gain is \$0. Let $X = 1$ if the player wins and $X = 0$ if not.
+  parts:
+    - id: a
+      prompt: |
+        Write the player's gain in terms of $X$, and use it to show that $p = \dfrac{b}{a + b}$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: gain, description: "Writes the gain as (a + b)X − b, or an equal expression", points: 1, dimension: reasoning }
+          - { id: mean, description: "Sets the mean, (a + b)p − b, equal to 0 and solves for p", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the standard deviation of the gain is $\sqrt{ab}$ dollars.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: scale, description: "Says that the standard deviation of the gain is (a + b) times that of X, and that subtracting b has no effect", points: 1, dimension: reasoning }
+          - { id: bernoulli, description: "Uses √(p(1 − p)) with p = b/(a + b) and 1 − p = a/(a + b)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels a + b to reach √(ab)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        In a fair bet, a player can lose \${{b}}. The standard deviation of the gain is \${{s}}. How much can the player win, in dollars?
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The gain is $G = (a + b)X - b$. This is $a$ when $X = 1$ and $-b$ when $X = 0$. The mean is
+    $$E(G) = (a + b)E(X) - b = (a + b)p - b.$$
+    The bet is fair, so $(a + b)p - b = 0$ and $p = \dfrac{b}{a + b}$.
+
+    **(b)** Subtracting $b$ doesn't change the spread, so the standard deviation of $G$ is $(a + b)$ times that of $X$. Also, $1 - p = \dfrac{a}{a + b}$. So
+    $$\sigma_G = (a + b)\sqrt{p(1 - p)} = (a + b)\sqrt{\frac{b}{a + b} \times \frac{a}{a + b}} = (a + b) \times \frac{\sqrt{ab}}{a + b} = \sqrt{ab}.$$
+
+    **(c)** $\sqrt{a \times {{b}} } = {{s}}$, so ${{b}}a = {{S}}$ and $a = {{a}}$. The player can win \${{a}}.
+  verify: |
+    def answers(b, s, **rest):
+        a = symbols("a", positive=True)
+        p = Rational(b)/(a + b)
+        assert simplify(a*p - b*(1 - p)) == 0
+        var = simplify(a**2*p + b**2*(1 - p))
+        v = solve(var - s**2, a)
+        assert len(v) == 1
+        return {"c": v[0]}
+
+# Rating: one idea, counting equally likely results to see that a third is impossible; nearest: Specialist questions near 1640.
+- id: meth.discrete.bernoulli.one-in-three-from-a-fair-coin
+  title: "A One-in-Three Chance From a Fair Coin"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Two-outcome situations"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    You need a Bernoulli random variable $X$ with $P(X = 1) = \dfrac{1}{3}$, but all you have is a fair coin. You may use the fact that 3 doesn't divide any power of 2.
+  parts:
+    - id: a
+      prompt: |
+        {{who}} plans to toss the coin a fixed number of times, $n$. For some of the possible results $X$ will be 1, and for all the others it will be 0. Prove that this can't work, whatever $n$ is and however the results are chosen.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: count, description: "Says that the n tosses have 2ⁿ equally likely results", points: 1, dimension: reasoning }
+          - { id: fraction, description: "Writes P(X = 1) as k/2ⁿ, where the whole number k is how many results give X = 1", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that k/2ⁿ = 1/3 would mean 3k = 2ⁿ, which is impossible because 3 doesn't divide a power of 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Describe a method that does work, if the number of tosses doesn't have to be fixed. Prove that it gives $P(X = 1) = \dfrac{1}{3}$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: method, description: "Describes a complete method, including what to do after every result (e.g. toss twice, start again after TT, and let X = 1 for HH only)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Finds the probability of X = 1 given that the method stops, from equally likely results", points: 1, dimension: reasoning }
+          - { id: every, description: "Says why this gives 1/3 overall (e.g. it is the same in whichever round the method stops)", points: 1, dimension: proof }
+  words: { who: person }
+  solution: |
+    **(a)** Each toss has 2 results, so $n$ tosses have $2^n$ results, and they are all equally likely. Suppose that $k$ of them give $X = 1$. Then
+    $$P(X = 1) = \frac{k}{2^n}.$$
+    If this were $\dfrac{1}{3}$, then $3k = 2^n$. But $k$ is a whole number, so 3 would divide a power of 2. That is impossible. So no choice of $n$ and of the results can work.
+
+    **(b)** Toss the coin twice. The results HH, HT, TH and TT are equally likely.
+    - After HH, let $X = 1$.
+    - After HT or TH, let $X = 0$.
+    - After TT, forget both tosses and start again.
+
+    Look at the round in which the method stops. In that round, the result was not TT, so it was HH, HT or TH, and these three are equally likely:
+    $$P(X = 1 \mid \text{the method stops in this round}) = \frac{\frac{1}{4}}{\frac{3}{4}} = \frac{1}{3}.$$
+    This is the same for every round, whichever one is the last. So $P(X = 1) = \dfrac{1}{3}$.
+
+    (The probability of needing more than $r$ rounds is $\left(\frac{1}{4}\right)^r$, which gets as close to 0 as you like. So the method doesn't go on forever.)
