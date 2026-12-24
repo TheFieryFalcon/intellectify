@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 11:43
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -72,6 +72,16 @@ Claim: 2026-12-24 11:43
 | `meth.differentiation.curve-sketching` | 2026-12-24 11:13 | `exactly-two-intercepts`, `only-one-flat-point`, `greatest-fall-in-two-hours`, `what-a-squared-factor-tells-you`, `level-line-through-the-maximum` |
 | `meth.trigonometry.equations` | 2026-12-24 11:13 | `two-shifted-waves-added`, `when-two-tangents-agree`, `calculator-in-the-wrong-mode`, `evenly-spread-solutions`, `solutions-that-close-up` |
 | `meth.logarithms.log-scales` | 2026-12-24 11:13 | `bars-on-a-logarithmic-axis`, `watering-down`, `rounded-magnitudes`, `quiet-most-of-the-time`, `one-outweighs-all-the-others` |
+| `meth.probability.binomial-expansion` | 2026-12-24 11:44 | `power-close-to-one`, `coefficients-with-a-known-sum`, `stack-of-oranges`, `three-entries-in-a-ratio`, `one-power-against-two` |
+| `meth.probability.combinations` | 2026-12-24 11:44 | `largest-and-middle`, `even-total`, `routes-past-a-closed-crossing`, `half-of-a-group-is-even`, `most-likely-number-of-fish` |
+| `meth.trigonometry.angle-sums` | 2026-12-24 11:44 | `third-angle`, `three-fractions-cancel`, `lines-at-forty-five-degrees`, `cos-from-one-triangle`, `no-equilateral-triangle-on-a-grid` |
+| `meth.trigonometry.radians` | 2026-12-24 11:44 | `nautical-mile`, `coin-over-the-moon`, `goat-at-a-corner`, `circle-inside-a-sector`, `outside-wheels` |
+| `meth.differentiation.motion` | 2026-12-24 11:44 | `farthest-from-the-origin`, `passing-twice`, `stops-but-carries-on`, `where-the-slower-car-stops`, `the-harder-throw-catches-up` |
+| `meth.exponentials.exponential-graphs` | 2026-12-24 11:44 | `line-across-both-curves`, `halfway-across`, `dilated-into-another-base`, `mirror-away-from-the-axis`, `not-a-polynomial` |
+| `meth.exponentials.exponential-models` | 2026-12-24 11:44 | `two-models-two-surveys`, `more-people-less-water`, `back-to-the-start`, `a-little-modern-carbon`, `steady-beats-uneven` |
+| `meth.exponentials.index-laws` | 2026-12-24 11:44 | `two-taps`, `everyone-in-one-city`, `rounding-twice`, `square-and-cube-shares`, `nine-more-than-a-power-of-two` |
+| `meth.integrals.definite-integrals` | 2026-12-24 11:44 | `overlapping-intervals`, `missing-height`, `repeating-graph`, `moving-the-corner`, `one-crossing-is-not-enough` |
+| `meth.integrals.initial-conditions` | 2026-12-24 11:44 | `several-times-as-high`, `members-that-miss-the-axis`, `tangent-through-the-origin`, `enough-to-fix-the-curve`, `closest-member-to-the-axis` |
 
 ## Full
 
@@ -93,3 +103,7 @@ None yet.
 - `meth.further-differentiation.combined-rules.cap-on-growth`: it turns the inequality P′(t) ≤ 0.05P(t) into a limit on P(t), with the function to differentiate given in the stem. Decide whether to keep it.
 - `meth.trigonometry.equations.two-angles-one-target`: the CI gap above had hidden a key that was wrong in its 8th digit. The answer to 1 decimal place was right, and the key is now fixed.
 - Lane order: this lane comes before `extra-specialist.md` and has no end, so a run reaches Specialist only while another run holds this lane. Specialist has no extra questions yet, and the queue ends on 2026-12-28. Decide whether Specialist should go first.
+- `meth.exponentials.exponential-models.steady-beats-uneven`: it proves that four growth factors never do better than their average, by using the result for two years twice. The Exponentials Challenge problem `three-indices-that-cancel` uses the same pairing step on sums. Decide whether to keep both.
+- `meth.trigonometry.angle-sums.no-equilateral-triangle-on-a-grid`: it uses the irrationality of the square root of 3, given in the stem. Decide whether to keep it.
+- `meth.differentiation.motion.farthest-from-the-origin`: `meth.integrals.kinematics.farthest-from-the-origin` asks the same thing in Year 12, starting from the velocity. Decide whether to keep both.
+- Repeats across skills: the build rejects a repeated title, but nothing checks for a repeated idea. This run wrote four questions that another skill already had, and replaced them. A run reads only its own skill, so search all of Methods for the idea before writing.
