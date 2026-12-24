@@ -1031,3 +1031,244 @@
         x = next(n for n in range(1, N + 1) if f(n) == v)
         # between whole numbers the graph is straight, so the first crossing is at a whole number
         return {"a": v, "b": x}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: finds a vertical move from one point, then a second meeting point from a quadratic; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.functions.transformations.hyperbola-up-or-down
+  title: "A Hyperbola Moved Up or Down"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical translations"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { k: 12, p: 3, d: 4, q: 4, h: 3, w: 'up', s: '+ 1', u: 1, Q: 'x^2 - x - 12', F: '(x - 4)(x + 3)', r: -3, a: '4 - 3', g: 1 }
+    - { k: 10, p: 5, d: 2, q: 2, h: 5, w: 'down', s: '- 3', u: 3, Q: 'x^2 + 3x - 10', F: '(x - 2)(x + 5)', r: -5, a: '2 - 5', g: -3 }
+    - { k: 18, p: 6, d: 3, q: 9, h: 2, w: 'up', s: '+ 7', u: 7, Q: 'x^2 - 7x - 18', F: '(x - 9)(x + 2)', r: -2, a: '9 - 2', g: 7 }
+    - { k: 20, p: 4, d: 5, q: 10, h: 2, w: 'up', s: '+ 8', u: 8, Q: 'x^2 - 8x - 20', F: '(x - 10)(x + 2)', r: -2, a: '10 - 2', g: 8 }
+  stem: |
+    The graph of $y = \dfrac{ {{k}} }{x}$ never meets the $x$-axis. It is moved up $a$ units (or down, if $a$ is negative).
+  parts:
+    - id: a
+      prompt: |
+        For which value of $a$ does the new graph cross the $x$-axis at $x = {{p}}$?
+      rating: 1390
+      answer: { type: numeric, key: '-{{d}}' }
+    - id: b
+      prompt: |
+        For another value of $a$, the new graph meets the line $y = x$ at $x = {{q}}$. Find the $x$-coordinate of the other point where it meets this line.
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    The new graph is $y = \dfrac{ {{k}} }{x} + a$.
+
+    **(a)** At $x = {{p}}$ the first graph has a height of $\dfrac{ {{k}} }{ {{p}} } = {{d}}$. To bring this point to the $x$-axis, the graph must move down {{d}} units, so $a = -{{d}}$.
+
+    **(b)** The point on the line with $x = {{q}}$ is $({{q}}, {{q}})$. The first graph has a height of $\dfrac{ {{k}} }{ {{q}} } = {{h}}$ there, so $a = {{a}} = {{g}}$.
+
+    Now solve $\dfrac{ {{k}} }{x} {{s}} = x$. Multiply by $x$ and rearrange:
+    $${{Q}} = 0, \qquad {{F}} = 0.$$
+
+    The other point has $x = {{r}}$.
+  verify: |
+    def answers(k, p, q, **rest):
+        x, a = symbols("x a", real=True)
+        first = solve(Rational(k, p) + a, a)[0]
+        move = solve(Rational(k, q) + a - q, a)[0]
+        other = [r for r in solve(k/x + move - x, x) if r != q]
+        assert len(other) == 1
+        return {"a": first, "b": other[0]}
+
+# Rating: works with two unknown ranges, matching ends the right way round; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.functions.transformations.two-ranges
+  title: "Working Back From Two Ranges"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical dilations"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { l: 2, h: 6, L: -5, H: 7, c: -3, a: 13, e: '6c + a = -5', f: '2c + a = 7', n: 4, d: -12, k: 3, b: -11, C: '-5 - 3 \times 2 = -11', A: '7 - 2 \times (-3) = 13' }
+    - { l: -1, h: 4, L: -3, H: 7, c: -2, a: 5, e: '4c + a = -3', f: '-c + a = 7', n: 5, d: -10, k: 2, b: -1, C: '-3 - 2 \times (-1) = -1', A: '7 - (-1) \times (-2) = 5' }
+    - { l: 1, h: 3, L: 0, H: 8, c: -4, a: 12, e: '3c + a = 0', f: 'c + a = 8', n: 2, d: -8, k: 4, b: -4, C: '0 - 4 \times 1 = -4', A: '8 - 1 \times (-4) = 12' }
+    - { l: -2, h: 8, L: 1, H: 6, c: '-0.5', a: 5, e: '8c + a = 1', f: '-2c + a = 6', n: 10, d: -5, k: '0.5', b: 2, C: '1 - 0.5 \times (-2) = 2', A: '6 - (-2) \times (-0.5) = 5' }
+  stem: |
+    The range of $y = f(x)$ is ${{l}} \le y \le {{h}}$. The range of $y = cf(x) + a$ is ${{L}} \le y \le {{H}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $c$ if it is negative.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find $a$ for this value of $c$.
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: |
+        There is also a positive value of $c$ that gives the same new range. Find $a$ for this value of $c$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** When $c$ is negative, the graph is turned over. So the *highest* value of $f$, {{h}}, gives the *lowest* new value, ${{L}}$, and the lowest value, ${{l}}$, gives the highest, {{H}}:
+    $${{e}}, \qquad {{f}}.$$
+
+    Subtract the second equation from the first: ${{n}}c = {{d}}$, so $c = {{c}}$.
+
+    **(b)** From the second equation, $a = {{A}}$.
+
+    **(c)** The new range has the same length as before, so $c$ has the same size: $c = {{k}}$. When $c$ is positive, the lowest value of $f$ gives the lowest new value. So $a = {{C}}$.
+  verify: |
+    def answers(l, h, L, H, **rest):
+        c, a = symbols("c a", real=True)
+        neg = solve([c*h + a - L, c*l + a - H], [c, a], dict=True)[0]
+        pos = solve([c*l + a - L, c*h + a - H], [c, a], dict=True)[0]
+        assert neg[c] < 0 < pos[c]
+        return {"a": neg[c], "b": neg[a], "c": pos[a]}
+
+# Rating: sets the two heights equal without knowing f, so the crossing height is fixed; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.transformations.crossings-at-one-height
+  title: "Every Crossing Is at the Same Height"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical dilations"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { c: 3, A: 4, w: 'up', s: '+ 4', c1: 2, g: 4, f: 2, y: 6, e: 'x^2 - 7', E: 7, z: 9, m: 3 }
+    - { c: 6, A: 15, w: 'up', s: '+ 15', c1: 5, g: 15, f: 3, y: 18, e: 'x^2 - 13', E: 13, z: 16, m: 4 }
+    - { c: 5, A: 12, w: 'up', s: '+ 12', c1: 4, g: 12, f: 3, y: 15, e: 'x^2 - 1', E: 1, z: 4, m: 2 }
+    - { c: 4, A: 6, w: 'down', s: '- 6', c1: 3, g: -6, f: -2, y: -8, e: 'x^2 - 27', E: 27, z: 25, m: 5 }
+  stem: |
+    Two new graphs are made from the graph of $y = f(x)$. The first is a vertical dilation by a factor of {{c}}. The second is a translation of {{A}} units {{w}}. You aren't told the rule for $f$, but the two new graphs cross each other at some points.
+  parts:
+    - id: a
+      prompt: |
+        All the crossing points have the same $y$-coordinate. Find it.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{y}}' }
+    - id: b
+      prompt: |
+        Now let $f(x) = {{e}}$. Find the $x$-coordinates of the crossing points.
+      marks: 1
+      rating: 1470
+      answer: { type: set, key: ['-{{m}}', '{{m}}'] }
+  solution: |
+    **(a)** The new graphs are $y = {{c}}f(x)$ and $y = f(x) {{s}}$. At a crossing point their heights are equal:
+    $${{c}}f(x) = f(x) {{s}}, \qquad {{c1}}f(x) = {{g}}, \qquad f(x) = {{f}}.$$
+
+    So at every crossing point, the first graph has a height of ${{c}} \times ({{f}}) = {{y}}$. It doesn't depend on $x$ or on the rule for $f$.
+
+    **(b)** The crossing points are where $f(x) = {{f}}$:
+    $$x^2 - {{E}} = {{f}}, \qquad x^2 = {{z}}, \qquad x = \pm {{m}}.$$
+  verify: |
+    def answers(c, g, E, **rest):
+        x = symbols("x", real=True)
+        f = x**2 - E
+        xs = solve(c*f - (f + g), x)
+        ys = {(c*f).subs(x, r) for r in xs}
+        assert len(ys) == 1
+        return {"a": ys.pop(), "b": xs}
+
+# Rating: chooses a translation that removes a term, then moves the solutions back; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.functions.transformations.sliding-a-cubic
+  title: "Sliding a Cubic to a Simpler Place"
+  skills: { primary: meth.functions.transformations, secondary: [meth.functions.polynomials] }
+  subsection: "Horizontal translations"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  variants:
+    - { f: 'x^3 + 6x^2 + 3x - 10', B: 6, C: 3, E: -10, h: 2, g: 'x^3 - 9x', G: 'x(x - 3)(x + 3)', m: 3, p: -5, q: -2, r: 1, X: '(x - 2)^3 + 6(x - 2)^2 + 3(x - 2) - 10', T: 'x^3 - 6x^2 + 12x - 8 + 6x^2 - 24x + 24 + 3x - 6 - 10' }
+    - { f: 'x^3 + 9x^2 + 23x + 15', B: 9, C: 23, E: 15, h: 3, g: 'x^3 - 4x', G: 'x(x - 2)(x + 2)', m: 2, p: -5, q: -3, r: -1, X: '(x - 3)^3 + 9(x - 3)^2 + 23(x - 3) + 15', T: 'x^3 - 9x^2 + 27x - 27 + 9x^2 - 54x + 81 + 23x - 69 + 15' }
+    - { f: 'x^3 + 3x^2 - 22x - 24', B: 3, C: -22, E: -24, h: 1, g: 'x^3 - 25x', G: 'x(x - 5)(x + 5)', m: 5, p: -6, q: -1, r: 4, X: '(x - 1)^3 + 3(x - 1)^2 - 22(x - 1) - 24', T: 'x^3 - 3x^2 + 3x - 1 + 3x^2 - 6x + 3 - 22x + 22 - 24' }
+  stem: |
+    The graph of $f(x) = {{f}}$ is moved $h$ units to the right, and becomes the graph of $y = g(x)$. The value of $h$ is chosen so that $g(x)$ has no $x^2$ term.
+  parts:
+    - id: a
+      prompt: |
+        Find $h$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: |
+        Find $g(x)$ in expanded form, with this value of $h$.
+      marks: 2
+      rating: 1560
+      answer: { type: expression, key: '{{g}}', vars: { x: {} }, form: [expanded] }
+    - id: c
+      prompt: |
+        Use $g$ to solve $f(x) = 0$.
+      marks: 2
+      rating: 1600
+      answer: { type: set, key: ['{{p}}', '{{q}}', '{{r}}'] }
+  solution: |
+    **(a)** Replace every $x$ with $x - h$. The $x^2$ terms come from the first two terms of $f$:
+    $$(x - h)^3 = x^3 - 3hx^2 + \cdots, \qquad {{B}}(x - h)^2 = {{B}}x^2 - \cdots$$
+
+    Together they give $({{B}} - 3h)x^2$. This is 0 when $h = {{h}}$.
+
+    **(b)** Expand and collect terms:
+    $$g(x) = {{X}}$$
+    $$= {{T}} = {{g}}.$$
+
+    **(c)** The new cubic is easy to factorize: $g(x) = {{G}}$. Its graph crosses the $x$-axis at $-{{m}}$, 0 and {{m}}.
+
+    The graph of $f$ is this graph moved {{h}} to the *left*. So subtract {{h}} from each: the solutions are $x = {{p}}$, $x = {{q}}$ and $x = {{r}}$.
+  verify: |
+    def answers(B, C, E, **rest):
+        x, h = symbols("x h", real=True)
+        f = x**3 + B*x**2 + C*x + E
+        s = solve(Poly(expand(f.subs(x, x - h)), x).coeff_monomial(x**2), h)[0]
+        return {"a": s, "b": expand(f.subs(x, x - s)), "c": solve(f, x)}
+
+# Rating: sees that subtracting a line leaves a function that repeats; nearest anchor: Specialist questions near 1660.
+- id: meth.functions.transformations.sliding-up-the-stairs
+  title: "A Graph That Climbs Between Two Lines"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1740
+  responseSkills: { calculation: 1500, proof: 1740, reasoning: 1720 }
+  stem: |
+    A function $f$ is defined for every real number. Its graph is unchanged when it is moved 3 units to the right and 6 units up. For $0 \le x < 3$, $f(x) = x(3 - x)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(20)$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '38' }
+    - id: b
+      prompt: |
+        Prove that the whole graph lies between two parallel lines, and give the equations of two lines that work.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: rule, description: "Writes the given fact as f(x + 3) = f(x) + 6 for every x (or an equivalent form)", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Chooses lines with a gradient of 2, because the graph rises 6 for every 3 across", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Proves that the vertical distance from such a line, e.g. f(x) − 2x, is unchanged when x increases by 3", points: 1, dimension: proof }
+          - { id: bound, description: "Finds bounds for this distance for 0 ≤ x < 3 (e.g. x − x² is more than −6 and at most 1/4)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Extends the bounds to every x and gives the equations of two lines (e.g. y = 2x − 6 and y = 2x + 1)", points: 1, dimension: proof }
+  solution: |
+    The graph moved 3 right and 6 up is $y = f(x - 3) + 6$. It is the same graph, so $f(x) = f(x - 3) + 6$ for every $x$. In other words, $f(x + 3) = f(x) + 6$.
+
+    **(a)** $20 = 2 + 6 \times 3$. Each step of 3 adds 6, so $f(20) = f(2) + 6 \times 6 = 2 \times 1 + 36 = 38$.
+
+    **(b)** On average the graph rises 6 for every 3 across, so compare it with a line of gradient 2. Let $d(x) = f(x) - 2x$. Then
+    $$d(x + 3) = f(x + 3) - 2(x + 3) = f(x) + 6 - 2x - 6 = d(x).$$
+
+    So $d$ repeats every 3 units. Every value that it takes, it already takes for $0 \le x < 3$. There,
+    $$d(x) = x(3 - x) - 2x = x - x^2.$$
+
+    This is a parabola that opens downward, with its turning point at $x = \dfrac{1}{2}$. Its greatest value is $\dfrac{1}{4}$. It is lowest toward the end $x = 3$, where it approaches $3 - 9 = -6$. So $-6 < d(x) \le \dfrac{1}{4}$ for $0 \le x < 3$, and therefore for every $x$.
+
+    This means that $2x - 6 < f(x) \le 2x + \dfrac{1}{4}$ for every $x$. The graph lies between the parallel lines $y = 2x - 6$ and $y = 2x + \dfrac{1}{4}$. (It touches the second one. For lines that it never meets, use $y = 2x + 1$ in place of the second.)
+  verify: |
+    def answers():
+        f = lambda x: x*(3 - x) if 0 <= x < 3 else (f(x - 3) + 6 if x >= 3 else f(x + 3) - 6)
+        ds = [f(Rational(j, 7)) - 2*Rational(j, 7) for j in range(-100, 100)]
+        assert all(-6 < d <= Rational(1, 4) for d in ds)
+        return {"a": f(20)}

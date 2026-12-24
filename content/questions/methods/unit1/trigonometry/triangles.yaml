@@ -1072,3 +1072,203 @@
         exact = lambda z: nsimplify(N(z, 15), rational=True, tolerance=Rational(1, 10**9))
         apb = acos((px**2 + py**2 + (v - px)**2 + py**2 - v**2) / (2 * sqrt(px**2 + py**2) * sqrt((v - px)**2 + py**2)))
         return {"a": exact(sqrt((qx - px)**2 + (qy - py)**2)), "b": exact(apb * 180 / pi), "c": v}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns a road sign into a gradient and keeps the road apart from the horizontal; nearest anchor: a three-set count (1420).
+- id: meth.trigonometry.triangles.hundred-percent-road
+  title: "Is a 100% Road Straight Up?"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Angle of inclination"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1390 }
+  variants:
+    - { P: 15, L: 800, m: '0.15', k: '8.53076560995', r: '8.5', h: '118.672362344', s: '118.67', e: 120 }
+    - { P: 12, L: 1500, m: '0.12', k: '6.84277341263', r: '6.8', h: '178.717830928', s: '178.72', e: 180 }
+    - { P: 20, L: 650, m: '0.2', k: '11.309932474', r: '11.3', h: '127.47548784', s: '127.48', e: 130 }
+    - { P: 9, L: 2400, m: '0.09', k: '5.14276455788', r: '5.1', h: '215.13047879', s: '215.13', e: 216 }
+  stem: |
+    A road sign gives the gradient of a hill as a percentage. On a "{{P}}%" hill, the road rises {{P}} m for every 100 m measured *horizontally*.
+  parts:
+    - id: a
+      prompt: |
+        Find the angle of inclination of a {{P}}% road, correct to 1 decimal place.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        A car drives {{L}} m along the surface of this road. How much higher is it at the end? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{h}}', unit: m }
+    - id: c
+      prompt: |
+        Find the angle of inclination of a 100% road.
+      rating: 1350
+      answer: { type: numeric, key: '45', unit: '°' }
+  solution: |
+    **(a)** The gradient is $\dfrac{ {{P}} }{100} = {{m}}$, so $\tan\theta = {{m}}$ and $\theta \approx {{r}}°$.
+
+    **(b)** The {{L}} m along the road is the hypotenuse of a right-angled triangle, and the height is opposite $\theta$. Use the full calculator value of $\theta$:
+    $$h = {{L}}\sin\theta \approx {{s}} \text{ m}.$$
+
+    This is a little less than {{P}}% of {{L}} m, which is {{e}} m, because the horizontal distance is less than {{L}} m.
+
+    **(c)** The road rises 100 m for every 100 m, so $\tan\theta = 1$ and $\theta = 45°$. A 100% road isn't vertical. A vertical road has no gradient.
+  verify: |
+    def answers(P, L, **rest):
+        # Measure on a road from (0, 0) toward (100, P).
+        d = sqrt(100**2 + P**2)
+        return {"a": N(180*atan2(P, 100)/pi, 20), "b": N(L*P/d, 20), "c": 180*atan2(100, 100)/pi}
+
+# Rating: sees the two ambiguous triangles as the two ends of a stretch of road; nearest anchor: a projection used for a distance (1500).
+- id: meth.trigonometry.triangles.signal-along-a-road
+  title: "Phone Signal Along a Straight Road"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The ambiguous case"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1490, reading: 1460 }
+  variants:
+    - { A: 35, b: 5, r: '3.5', p: '2.8679', h: '2.0063', k: '4.01260603178', s: '4.01' }
+    - { A: 28, b: 8, r: 5, p: '3.7558', h: '3.3006', k: '6.60126439739', s: '6.60' }
+    - { A: 40, b: 6, r: '4.5', p: '3.8567', h: '2.3185', k: '4.63709702206', s: '4.64' }
+    - { A: 25, b: 9, r: '4.8', p: '3.8036', h: '2.9280', k: '5.85590238727', s: '5.86' }
+  stem: |
+    A long straight road starts at $A$. A phone tower $T$ is {{b}} km from $A$, and the line $AT$ makes an angle of ${{A}}°$ with the road. There is a signal everywhere within {{r}} km of the tower.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the part of the road that has a signal, correct to 2 decimal places.
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', unit: km }
+  solution: |
+    The signal starts and ends at the points on the road that are exactly {{r}} km from $T$. Call them $B$ and $C$. Triangles $ATB$ and $ATC$ both have an angle of ${{A}}°$ at $A$, a side of {{b}} km and a side of {{r}} km opposite the angle. This is the ambiguous case, and here both triangles matter.
+
+    Let $F$ be the point on the road closest to $T$. In the right-angled triangle $AFT$,
+    $$TF = {{b}}\sin {{A}}° \approx {{p}} \text{ km}.$$
+
+    This is less than {{r}} km, so the road does reach the signal. In the right-angled triangle $TFC$,
+    $$FC = \sqrt{ {{r}}^2 - {{p}}^2} \approx {{h}} \text{ km}.$$
+
+    $B$ is the same distance from $F$ on the other side. The length is $BC = 2 \times {{h}} \approx {{s}}$ km.
+  verify: |
+    def answers(A, b, r, **rest):
+        x = symbols("x", real=True)
+        t, r = pi*A/180, Rational(str(r))
+        # Third side from the cosine rule: r² = x² + b² − 2bx cos A.
+        s = [N(v, 30) for v in solve(x**2 - 2*b*x*cos(t) + b**2 - r**2, x)]
+        assert min(s) > 0
+        return {"a": max(s) - min(s)}
+
+# Rating: relates an angle to its complement and to the obtuse inclination; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.triangles.perpendicular-inclinations
+  title: "Perpendicular Lines and Their Angles"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Angle of inclination"
+  rating: 1560
+  responseSkills: { proof: 1560, reasoning: 1540 }
+  stem: |
+    A line has gradient $m > 0$ and an angle of inclination $\theta$, so $\theta$ is acute.
+  parts:
+    - id: a
+      prompt: |
+        Use a right-angled triangle to prove that $\tan(90° - \theta) = \dfrac{1}{\tan\theta}$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: angles, description: "Uses a right-angled triangle whose acute angles are θ and 90° − θ", points: 1, dimension: reasoning }
+          - { id: swap, description: "Shows that the opposite and adjacent sides swap, so one ratio is the reciprocal of the other", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A second line is at right angles to the first. Use angles of inclination to prove that its gradient is $-\dfrac{1}{m}$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: inclination, description: "Finds that the angle of inclination of the second line is 90° + θ, which is obtuse", points: 1, dimension: reasoning }
+          - { id: acute, description: "Finds the acute angle that this line makes with the x-axis, 90° − θ, and says that the gradient is negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses part (a) to show that the gradient is −1/m", points: 1, dimension: proof }
+  solution: |
+    **(a)** Draw a right-angled triangle with an angle of $\theta$. Let the side opposite $\theta$ be $p$ and the side adjacent to it be $q$. The angles add to $180°$, so the third angle is $90° - \theta$. From this angle, the opposite side is $q$ and the adjacent side is $p$. So
+    $$\tan(90° - \theta) = \frac{q}{p} = 1 \div \frac{p}{q} = \frac{1}{\tan\theta}.$$
+
+    **(b)** Turn the first line counterclockwise by $90°$ to get the direction of the second. So the angle of inclination of the second line is $90° + \theta$. This is between $90°$ and $180°$, so it is obtuse, and the gradient is negative.
+
+    The acute angle between the second line and the $x$-axis is
+    $$180° - (90° + \theta) = 90° - \theta.$$
+
+    So the size of its gradient is $\tan(90° - \theta) = \dfrac{1}{\tan\theta} = \dfrac{1}{m}$, by part (a). The gradient is negative, so it is $-\dfrac{1}{m}$.
+
+# Rating: handles the obtuse case by replacing an angle with the one that has the same sine; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.trigonometry.triangles.larger-angle-longer-side
+  title: "The Longer Side Faces the Larger Angle"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1620
+  responseSkills: { proof: 1620, reasoning: 1600 }
+  stem: |
+    In triangle $ABC$, the sides opposite $A$ and $B$ have lengths $a$ and $b$. You may use this fact: when an *acute* angle increases, its sine increases.
+  parts:
+    - id: a
+      prompt: |
+        Use the sine rule to prove that if $\angle A > \angle B$, then $a > b$. Make sure that your proof covers obtuse angles.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: rule, description: "Uses the sine rule to change the claim into sin A > sin B", points: 1, dimension: reasoning }
+          - { id: acute, description: "Proves it when A isn't obtuse, from the given fact", points: 1, dimension: proof }
+          - { id: replace, description: "When A is obtuse, replaces it with the acute angle 180° − A, which has the same sine", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that 180° − A is greater than B, using the angle sum, and concludes", points: 1, dimension: proof }
+  solution: |
+    By the sine rule, $\dfrac{a}{\sin A} = \dfrac{b}{\sin B}$, so $\dfrac{a}{b} = \dfrac{\sin A}{\sin B}$. The sines are positive. So $a > b$ exactly when $\sin A > \sin B$. We must prove that $\sin A > \sin B$.
+
+    The angles of a triangle add to $180°$, so at most one of them is $90°$ or more. Since $A > B$, $B$ is acute.
+
+    **If $A$ is acute,** then $A > B$ gives $\sin A > \sin B$ by the given fact.
+
+    **If $A = 90°$,** then $\sin A = 1$, which is greater than the sine of any acute angle.
+
+    **If $A$ is obtuse,** use $\sin A = \sin(180° - A)$. The angle $180° - A$ is acute, and by the angle sum
+    $$180° - A = B + C > B.$$
+    Both of these angles are acute, so $\sin(180° - A) > \sin B$. This means that $\sin A > \sin B$.
+
+    In every case $\sin A > \sin B$, so $a > b$.
+
+# Rating: writes the cosine rule with the sum and product of two sides, then bounds the product; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.triangles.greatest-perimeter-from-sixty
+  title: "The Greatest Perimeter Opposite a 60° Angle"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    In triangle $ABC$, $\angle A = 60°$ and the side opposite it has a fixed length $a$. The other two sides, $b$ and $c$, can change. You may use $\cos 60° = \dfrac{1}{2}$, and the fact that $bc \le \left(\dfrac{b + c}{2}\right)^2$, where the two sides are equal only when $b = c$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the perimeter of the triangle is never more than $3a$, and describe the triangle that has this perimeter.
+      marks: 5
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: rule, description: "Uses the cosine rule to get a² = b² + c² − bc", points: 1, dimension: reasoning }
+          - { id: sum, description: "Rewrites this in terms of the sum and product of b and c (e.g. a² = (b + c)² − 3bc)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses the given fact to get a² ≥ (b + c)²/4 (or an equivalent inequality)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that b + c ≤ 2a, so the perimeter is at most 3a", points: 1, dimension: proof }
+          - { id: equal, description: "Shows that a perimeter of 3a needs b = c, and that the triangle is then equilateral", points: 1, dimension: proof }
+  solution: |
+    By the cosine rule,
+    $$a^2 = b^2 + c^2 - 2bc \times \frac{1}{2} = b^2 + c^2 - bc.$$
+
+    The perimeter depends on $b + c$, so bring in the sum. Since $(b + c)^2 = b^2 + c^2 + 2bc$,
+    $$a^2 = (b + c)^2 - 3bc.$$
+
+    Now use $bc \le \dfrac{(b + c)^2}{4}$. Taking away $3bc$ takes away at most $\dfrac{3(b + c)^2}{4}$, so
+    $$a^2 \ge (b + c)^2 - \frac{3(b + c)^2}{4} = \frac{(b + c)^2}{4}.$$
+
+    All the lengths are positive, so $a \ge \dfrac{b + c}{2}$, or $b + c \le 2a$. So the perimeter $a + b + c$ is at most $3a$.
+
+    A perimeter of exactly $3a$ needs $b + c = 2a$, so the given fact must hold with equal sides. This happens only when $b = c$, and then $b = c = a$. The triangle is equilateral, and an equilateral triangle does have an angle of $60°$ at $A$.

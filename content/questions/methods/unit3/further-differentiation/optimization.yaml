@@ -1722,3 +1722,250 @@
         c = [v for v in solve(diff(L2, x), x) if Rational(s, 2) <= v <= s]
         vals = [sqrt(simplify(L2.subs(x, v))) for v in c + [Rational(s, 2), Integer(s)]]
         return {"a": min(vals)}
+
+# Rating: compares whole-number values on each side of a stationary point, where the nearer one is wrong; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.optimization.rounding-the-wrong-way
+  title: "When Rounding Picks the Wrong Number"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { c: 100, K: 1220, q: '12.2', k: '3.49284983931', r: '3.49', l: 3, h: 4, L: '706.67', H: '705.00', v: '705' }
+    - { c: 50, K: 1010, q: '20.2', k: '4.49444101085', r: '4.49', l: 4, h: 5, L: '452.50', H: '452.00', v: '452' }
+    - { c: 300, K: 1860, q: '6.2', k: '2.4899799196', r: '2.49', l: 2, h: 3, L: '1530.00', H: '1520.00', v: '1520' }
+  stem: |
+    A farm sends its olives to market in $n$ trips a year. The total cost of the trips and of storing the olives between them is
+    $$C(n) = {{c}}n + \frac{ {{K}} }{n} \text{ dollars}.$$
+  parts:
+    - id: a
+      prompt: |
+        First let $n$ be any positive number. Find the value of $n$ that makes $C(n)$ least, correct to 2 decimal places.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Now let $n$ be a whole number, as it really is. Which value of $n$ gives the least cost?
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        Find the least cost, in dollars.
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}', rounding: money }
+  solution: |
+    **(a)** $C'(n) = {{c}} - \dfrac{ {{K}} }{n^2}$, which is 0 when $n^2 = \dfrac{ {{K}} }{ {{c}} } = {{q}}$. So $n \approx {{r}}$. The second derivative, $\dfrac{2 \times {{K}} }{n^3}$, is positive for every $n > 0$, so this gives the least value.
+
+    **(b)** The curve falls until $n \approx {{r}}$ and rises after it. So the best whole number is one of the two on either side, {{l}} or {{h}}. The value in (a) is nearer to {{l}}, but the curve isn't symmetrical, so check both (to the nearest cent):
+    $$C({{l}}) = {{L}}, \qquad C({{h}}) = {{H}}.$$
+
+    The least cost is at $n = {{h}}$, although {{r}} rounds to {{l}}. The curve is steeper on the left of its lowest point than on the right.
+
+    **(c)** The least cost is \${{H}}.
+  verify: |
+    def answers(c, K, **rest):
+        n = symbols("n", positive=True)
+        C = c*n + K/n
+        s = solve(diff(C, n), n)[0]
+        best = min(range(1, 60), key=lambda j: C.subs(n, j))
+        return {"a": N(s, 20), "b": best, "c": C.subs(n, best)}
+
+# Rating: sets up a cost per trip where the current changes the time but not the fuel rate; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.optimization.against-the-current
+  title: "The Best Speed Against a Current"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { c: 6, D: 40, b: 50, v: 9, c3: 18, w: 3, V: 729, C: '194.4' }
+    - { c: 4, D: 30, b: 20, v: 6, c3: 12, w: 2, V: 216, C: '162' }
+    - { c: 8, D: 25, b: 60, v: 12, c3: 24, w: 4, V: 1728, C: '180' }
+    - { c: 10, D: 20, b: 50, v: 15, c3: 30, w: 5, V: 3375, C: '270' }
+  stem: |
+    A river flows at {{c}} km/h. A barge travels {{D}} km against the current. When its speed *through the water* is $v$ km/h, its speed past the river bank is $v - {{c}}$ km/h, and it uses $\dfrac{v^3}{ {{b}} }$ liters of fuel per hour.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $v$ that uses the least fuel for the trip.
+      marks: 4
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Find the least amount of fuel for the trip, in liters.
+      rating: 1480
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    **(a)** The trip takes $\dfrac{ {{D}} }{v - {{c}} }$ hours, where $v > {{c}}$. Multiply by the fuel per hour:
+    $$F = \frac{v^3}{ {{b}} } \times \frac{ {{D}} }{v - {{c}} } = \frac{ {{D}} }{ {{b}} } \times \frac{v^3}{v - {{c}} }.$$
+
+    By the quotient rule,
+    $$\frac{dF}{dv} = \frac{ {{D}} }{ {{b}} } \times \frac{3v^2(v - {{c}}) - v^3}{(v - {{c}})^2} = \frac{ {{D}} }{ {{b}} } \times \frac{v^2(2v - {{c3}})}{(v - {{c}})^2}.$$
+
+    For $v > {{c}}$, the only stationary point is at $v = {{v}}$. The derivative is negative before it and positive after it, so $F$ is least there.
+
+    **(b)** $F = \dfrac{ {{V}} }{ {{b}} } \times \dfrac{ {{D}} }{ {{w}} } = {{C}}$ liters.
+
+    The best speed through the water is one and a half times the speed of the current, whatever the distance is. Any slower, and the trip takes too long.
+  verify: |
+    def answers(c, D, b, **rest):
+        v = symbols("v", positive=True)
+        F = v**3/b*D/(v - c)
+        s = [r for r in solve(diff(F, v), v) if r > c]
+        assert len(s) == 1 and diff(F, v, 2).subs(v, s[0]) > 0
+        return {"a": s[0], "b": F.subs(v, s[0])}
+
+# Rating: minimizes a quotient by studying its bottom, then finds exact sine and cosine; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.further-differentiation.optimization.pulling-a-sled
+  title: "The Easiest Angle for Pulling a Sled"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { a: 4, b: 3, K: 600, h: 5, m: '\frac{3}{4}', co: '\frac{4}{5}', si: '\frac{3}{5}', k: 120 }
+    - { a: 12, b: 5, K: 1300, h: 13, m: '\frac{5}{12}', co: '\frac{12}{13}', si: '\frac{5}{13}', k: 100 }
+    - { a: 15, b: 8, K: 1360, h: 17, m: '\frac{8}{15}', co: '\frac{15}{17}', si: '\frac{8}{17}', k: 80 }
+  stem: |
+    A sled is pulled along level ground with a rope that makes an angle of $\theta$ with the ground, where $0 \le \theta \le \dfrac{\pi}{2}$. The force needed to keep it moving is
+    $$F = \frac{ {{K}} }{ {{a}}\cos\theta + {{b}}\sin\theta} \text{ newtons}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\tan\theta$ for the angle that needs the least force.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the least force, as an exact value in newtons.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The top is a positive constant, so $F$ is least when the bottom, $g(\theta) = {{a}}\cos\theta + {{b}}\sin\theta$, is greatest. (On this interval $g$ is always positive.)
+    $$g'(\theta) = -{{a}}\sin\theta + {{b}}\cos\theta,$$
+    which is 0 when ${{a}}\sin\theta = {{b}}\cos\theta$, so $\tan\theta = {{m}}$.
+
+    Also $g''(\theta) = -{{a}}\cos\theta - {{b}}\sin\theta = -g(\theta)$, which is negative on the whole interval. The graph of $g$ is concave down all the way, so this stationary point is its greatest value.
+
+    **(b)** Draw a right-angled triangle with $\theta$ opposite a side of {{b}} and adjacent to a side of {{a}}. The hypotenuse is $\sqrt{ {{a}}^2 + {{b}}^2} = {{h}}$. So $\cos\theta = {{co}}$ and $\sin\theta = {{si}}$, and
+    $$g(\theta) = \frac{ {{a}}^2 + {{b}}^2}{ {{h}} } = {{h}}.$$
+
+    The least force is $\dfrac{ {{K}} }{ {{h}} } = {{k}}$ newtons.
+  verify: |
+    def answers(a, b, K, **rest):
+        t = symbols("t", positive=True)
+        F = K/(a*cos(t) + b*sin(t))
+        r = nsolve(diff(F, t), t, (0, 1.5), solver="bisect", prec=30)
+        exact = lambda v: nsimplify(N(v, 20), rational=True, tolerance=Rational(1, 10**10))
+        assert F.subs(t, r) < min(N(F.subs(t, 0)), N(F.subs(t, pi/2)))
+        return {"a": exact(tan(r)), "b": exact(F.subs(t, r))}
+
+# Rating: compares two terms at an unknown stationary point, without solving for it; nearest anchor: Specialist questions near 1580.
+- id: meth.further-differentiation.optimization.two-parts-in-balance
+  title: "At the Lowest Point, the Two Parts Balance"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with the second derivative test"
+  rating: 1580
+  responseSkills: { calculation: 1500, proof: 1580, reasoning: 1570 }
+  stem: |
+    The cost of keeping a warehouse at a temperature of $x$ °C is $f(x) = Ae^{px} + Be^{-qx}$ dollars per day, where $A$, $B$, $p$ and $q$ are positive constants. The first part is for heating, and the second is for goods that spoil in the cold. Suppose that $f$ has a stationary point at $x = c$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(c)$ is the least value of $f(x)$ for all real $x$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative and shows that it is positive for every x", points: 1, dimension: reasoning }
+          - { id: global, description: "Explains that the curve is concave up everywhere, so the stationary point is the global minimum", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that at $x = c$, the heating cost and the spoiling cost are in the ratio $q : p$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Sets the first derivative equal to 0 at x = c", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Recognizes the two costs in this equation, and divides to get the ratio q : p", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For one warehouse, $f(x) = Ae^{0.1x} + Be^{-0.3x}$, and the least total cost is \$80 per day. Find the heating cost at this temperature, in dollars per day.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '60' }
+  solution: |
+    **(a)** Differentiate twice:
+    $$f'(x) = pAe^{px} - qBe^{-qx}, \qquad f''(x) = p^2Ae^{px} + q^2Be^{-qx}.$$
+
+    All the constants and exponentials are positive, so $f''(x) > 0$ for every $x$. The curve is concave up everywhere, so it lies above its horizontal tangent at $x = c$. So $f(c)$ is the least value.
+
+    **(b)** Let $H = Ae^{pc}$ be the heating cost and $S = Be^{-qc}$ the spoiling cost at $x = c$. Since $f'(c) = 0$,
+    $$pH - qS = 0, \qquad pH = qS, \qquad \frac{H}{S} = \frac{q}{p}.$$
+
+    So $H : S = q : p$.
+
+    **(c)** Here $p = 0.1$ and $q = 0.3$, so $H : S = 3 : 1$. The heating cost is $\dfrac{3}{4}$ of the total: $\dfrac{3}{4} \times 80 = 60$, or \$60 per day.
+  verify: |
+    def answers():
+        H, S = symbols("H S", positive=True)
+        # At the stationary point the rate of change is 0.1H − 0.3S.
+        r = solve([Rational(1, 10)*H - Rational(3, 10)*S, H + S - 80], [H, S])
+        return {"c": r[H]}
+
+# Rating: finds a best response first, then optimizes over it; nearest anchor: the slowest interception speed (1650).
+- id: meth.further-differentiation.optimization.tax-that-raises-the-most
+  title: "The Tax That Raises the Most Money"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, reading: 1600 }
+  variants:
+    - { N: 900, k: 20, c: 5, s: 25, S: '5 + t' }
+    - { N: 1200, k: 15, c: 4, s: 19, S: '4 + t' }
+    - { N: 2000, k: 12, c: 8, s: 20, S: '8 + t' }
+  stem: |
+    A company sells ${{N}}e^{-\frac{p}{ {{k}} }}$ boxes of candy a day when the price is $p$ dollars per box. Each box costs {{c}} dollars to make. The government also charges the company a tax of $t$ dollars for each box that it sells. The company knows $t$, and it always chooses the price that gives the greatest profit.
+  parts:
+    - id: a
+      prompt: |
+        Find the price that the company chooses, in terms of $t$.
+      marks: 3
+      rating: 1540
+      answer: { type: expression, key: 't + {{s}}', vars: { t: { domain: [0, 30] } } }
+    - id: b
+      prompt: |
+        Find the value of $t$ that raises the greatest total amount of tax per day.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each box brings the company a profit of $p - {{c}} - t$ dollars. For the company, $t$ is a constant. The daily profit is
+    $$P = {{N}}(p - {{c}} - t)e^{-\frac{p}{ {{k}} }}.$$
+
+    By the product rule,
+    $$\frac{dP}{dp} = {{N}}e^{-\frac{p}{ {{k}} }}\left(1 - \frac{p - {{c}} - t}{ {{k}} }\right).$$
+
+    The exponential is never 0, so $p - {{c}} - t = {{k}}$ and $p = t + {{s}}$. The bracket is positive for smaller $p$ and negative for larger $p$, so this gives the greatest profit.
+
+    **(b)** The tax changes the price, and so the number of boxes sold. The total tax is $t$ times this number:
+    $$R = t \times {{N}}e^{-\frac{t + {{s}} }{ {{k}} }}.$$
+
+    Differentiate with respect to $t$:
+    $$\frac{dR}{dt} = {{N}}e^{-\frac{t + {{s}} }{ {{k}} }}\left(1 - \frac{t}{ {{k}} }\right).$$
+
+    This is positive for $t < {{k}}$ and negative for $t > {{k}}$. So the tax that raises the most is $t = {{k}}$, or \${{k}} per box. With a higher tax, the fall in sales costs the government more than the extra tax brings in.
+  verify: |
+    def answers(N, k, c, **rest):
+        p, t = symbols("p t", positive=True)
+        sold = N*exp(-p/k)
+        best = solve(diff((p - c - t)*sold, p), p)[0]
+        R = t*sold.subs(p, best)
+        s = solve(diff(R, t), t)
+        assert len(s) == 1
+        return {"a": best, "b": s[0]}

@@ -890,3 +890,220 @@
     The $x^{n-1}$ terms agree. But the coefficients of $x^{n-2}$ differ by $\binom{n}{2}a$. This isn't 0, because $a \ne 0$ and $n \ge 2$. So the two sides are different polynomials, and they can't be equal for every $x$.
 
     So the polynomials are exactly $f(x) = mx + c$, for any constants $m$ and $c$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: expands to a sum in which the constant is alone, then explains it with a translation; nearest anchor: a three-set count (1420).
+- id: meth.differentiation.polynomial-derivatives.brackets-that-collapse
+  title: "A Constant That Disappears"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1430
+  responseSkills: { reasoning: 1420, clarity: 1380 }
+  stem: |
+    For each constant $a$, there is a curve
+    $$y = (x + a)(x^2 - ax + a^2).$$
+  parts:
+    - id: a
+      prompt: |
+        Show that $\dfrac{dy}{dx}$ is the same for every value of $a$.
+      marks: 2
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands and simplifies to y = x³ + a³", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates to get 3x², using the fact that a³ is a constant, and notes that a doesn't appear", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        What does this say about the curves for different values of $a$?
+      marks: 1
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: shift, description: "Explains that the curves are vertical translations of each other (or of y = x³), so they have the same gradient at the same x", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Expand the brackets:
+    $$y = x^3 - ax^2 + a^2x + ax^2 - a^2x + a^3 = x^3 + a^3.$$
+
+    The number $a^3$ is a constant, so its derivative is 0. This leaves $\dfrac{dy}{dx} = 3x^2$, with no $a$ in it.
+
+    **(b)** Each curve is $y = x^3$ moved vertically by $a^3$. A vertical move doesn't change the gradient at any value of $x$. So at the same $x$, all the curves have the same gradient.
+
+# Rating: completes the square in the derivative and counts solutions for each gradient; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.polynomial-derivatives.how-many-points-with-a-gradient
+  title: "How Many Points Have a Given Gradient?"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1490 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 5x + 2', B: -6, C: 5, d: '3x^2 - 12x + 5', q: '3(x - 2)^2 - 7', l: -7, c: 2, s: 4 }
+    - { f: 'x^3 + 3x^2 + 2x - 1', B: 3, C: 2, d: '3x^2 + 6x + 2', q: '3(x + 1)^2 - 1', l: -1, c: -1, s: -2 }
+    - { f: 'x^3 - 9x^2 + 20x + 4', B: -9, C: 20, d: '3x^2 - 18x + 20', q: '3(x - 3)^2 - 7', l: -7, c: 3, s: 6 }
+    - { f: 'x^3 - 3x^2 + 7x - 5', B: -3, C: 7, d: '3x^2 - 6x + 7', q: '3(x - 1)^2 + 4', l: 4, c: 1, s: 2 }
+  stem: |
+    Consider the points on the curve $y = {{f}}$ where the gradient is $m$.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $m$ are there exactly two such points?
+      marks: 2
+      rating: 1480
+      answer: { type: interval, variable: m, key: '({{l}}, \infty)' }
+    - id: b
+      prompt: |
+        When there are two such points, let their $x$-coordinates be $p$ and $q$. Find $p + q$. (It is the same for every $m$.)
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    The gradient is
+    $$\frac{dy}{dx} = {{d}} = {{q}}.$$
+
+    **(a)** This is a parabola that opens upward, with its lowest point at a height of ${{l}}$. It reaches a height $m$ twice when $m > {{l}}$, once when $m = {{l}}$ and never when $m < {{l}}$. So $m > {{l}}$.
+
+    **(b)** The parabola is symmetrical about $x = {{c}}$. The two points where it has the same height are the same distance from this line, one on each side. So their average is ${{c}}$ and their sum is ${{s}}$.
+  verify: |
+    def answers(B, C, **rest):
+        x, m = symbols("x m", real=True)
+        g = diff(x**3 + B*x**2 + C*x, x)
+        disc = discriminant(g - m, x)
+        edge = solve(disc, m)[0]
+        assert disc.subs(m, edge + 1) > 0
+        return {"a": Interval.open(edge, oo), "b": simplify(sum(solve(g - edge - 5, x)))}
+
+# Rating: sees that only the highest power survives n derivatives; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.polynomial-derivatives.wearing-a-power-down
+  title: "Differentiating Until Only a Number Is Left"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { f: '(2x^2 - 3x + 1)^3', n: 6, t: '8x^6', c: 8, F: 720, k: 5760 }
+    - { f: '(3x - 2)^4', n: 4, t: '81x^4', c: 81, F: 24, k: 1944 }
+    - { f: '(x^2 + 5x - 7)^4', n: 8, t: 'x^8', c: 1, F: 40320, k: 40320 }
+    - { f: '(2x^2 + x - 9)^2', n: 4, t: '4x^4', c: 4, F: 24, k: 96 }
+  stem: |
+    A polynomial is differentiated, then the result is differentiated, and so on.
+  parts:
+    - id: a
+      prompt: |
+        $x^5$ is differentiated 5 times in this way. What is the result?
+      rating: 1380
+      answer: { type: numeric, key: '120' }
+    - id: b
+      prompt: |
+        ${{f}}$ is differentiated {{n}} times in this way. What is the result?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each step brings the index to the front and lowers it by 1:
+    $$x^5 \to 5x^4 \to 20x^3 \to 60x^2 \to 120x \to 120.$$
+    The result is $5 \times 4 \times 3 \times 2 \times 1 = 5! = 120$.
+
+    **(b)** There is no need to expand everything. The highest power is ${{t}}$, from multiplying the first terms of the brackets. All the other terms have an index less than {{n}}. Each step lowers the index by 1, so after {{n}} steps they have all become 0.
+
+    As in (a), $x^{ {{n}} }$ becomes ${{n}}! = {{F}}$. The number in front stays in front, so the result is ${{c}} \times {{F}} = {{k}}$.
+  verify: |
+    def answers(f, n, **rest):
+        import re
+        x = symbols("x")
+        s = re.sub(r"(\d)x", r"\1*x", f).replace("^", "**")
+        return {"a": diff(x**5, x, 5), "b": diff(expand(sympify(s, locals={"x": x})), x, n)}
+
+# Rating: writes the distance in one second from a quadratic, twice, and solves; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.polynomial-derivatives.two-separate-seconds
+  title: "The Speed of a Car From Two Separate Seconds"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { n: 2, n1: 3, m: 5, m1: 6, p: '19', q: '13', i: 5, j: 11, g: 6, h: '-6', a: '-1', b: 24, A: '2', T: '12' }
+    - { n: 1, n1: 2, m: 4, m1: 5, p: '30', q: '18', i: 3, j: 9, g: 6, h: '-12', a: '-2', b: 36, A: '4', T: '9' }
+    - { n: 2, n1: 3, m: 4, m1: 5, p: '27', q: '15', i: 5, j: 9, g: 4, h: '-12', a: '-3', b: 42, A: '6', T: '7' }
+    - { n: 1, n1: 2, m: 5, m1: 6, p: '25.5', q: '13.5', i: 3, j: 11, g: 8, h: '-12', a: '-1.5', b: 30, A: '3', T: '10' }
+  stem: |
+    A driver brakes at $t = 0$. Until the car stops, it has traveled $s = at^2 + bt$ meters after $t$ seconds, where $a$ and $b$ are constants. A camera shows that it travels {{p}} m between $t = {{n}}$ and $t = {{n1}}$, and {{q}} m between $t = {{m}}$ and $t = {{m1}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the speed of the car when the driver starts to brake, in meters per second.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        For how many seconds does the car brake before it stops?
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    **(a)** Between $t = n$ and $t = n + 1$, the car travels
+    $$a(n + 1)^2 + b(n + 1) - an^2 - bn = (2n + 1)a + b \text{ meters.}$$
+
+    The two measurements give
+    $${{i}}a + b = {{p}}, \qquad {{j}}a + b = {{q}}.$$
+
+    Subtract the first from the second: ${{g}}a = {{h}}$, so $a = {{a}}$. Then $b = {{b}}$.
+
+    The speed is $\dfrac{ds}{dt} = 2at + b$. At $t = 0$ this is $b = {{b}}$ m/s.
+
+    **(b)** The speed is ${{b}} - {{A}}t$. It is 0 when $t = {{T}}$, so the car brakes for {{T}} seconds.
+  verify: |
+    def answers(n, m, p, q, **rest):
+        a, b, t = symbols("a b t", real=True)
+        s = a*t**2 + b*t
+        step = lambda k: s.subs(t, k + 1) - s.subs(t, k)
+        r = solve([step(n) - Rational(str(p)), step(m) - Rational(str(q))], [a, b], dict=True)[0]
+        v = diff(s, t).subs(r)
+        return {"a": v.subs(t, 0), "b": solve(v, t)[0]}
+
+# Rating: compares coefficients in two ways of writing the derivative; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.differentiation.polynomial-derivatives.average-of-the-zeros
+  title: "The Zeros of a Cubic and of Its Derivative"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Expanding before differentiating"
+  rating: 1630
+  responseSkills: { proof: 1630, reasoning: 1610, calculation: 1500 }
+  stem: |
+    A cubic function $f(x) = k(x - p)(x - q)(x - r)$ has zeros $p$, $q$ and $r$. Its derivative can be written as $f'(x) = 3k(x - s)(x - t)$, so the zeros of $f'$ are $s$ and $t$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the average of $p$, $q$ and $r$ is equal to the average of $s$ and $t$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(x) far enough to find the coefficient of x² in terms of p, q and r", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates to find the coefficient of x in f′(x) in terms of p, q and r", points: 1, dimension: reasoning }
+          - { id: other, description: "Finds the same coefficient in terms of s and t from the factorized form", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the two and rearranges to show that the averages are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Two of the zeros of a cubic are 1 and 4. The zeros of its derivative have an average of 5. Find the third zero of the cubic.
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '10' }
+  solution: |
+    **(a)** Expand the cubic:
+    $$f(x) = k\left(x^3 - (p + q + r)x^2 + (pq + pr + qr)x - pqr\right).$$
+
+    Differentiate term by term:
+    $$f'(x) = k\left(3x^2 - 2(p + q + r)x + (pq + pr + qr)\right).$$
+
+    Now expand the other form of the derivative:
+    $$f'(x) = 3k\left(x^2 - (s + t)x + st\right).$$
+
+    These are the same quadratic, so the coefficients of $x$ are equal: $-2k(p + q + r) = -3k(s + t)$. Divide both sides by $-6k$, which isn't 0:
+    $$\frac{p + q + r}{3} = \frac{s + t}{2}.$$
+
+    **(b)** The average of the three zeros is also 5, so their sum is 15. The third zero is $15 - 1 - 4 = 10$.
+  verify: |
+    def answers():
+        x, r = symbols("x r", real=True)
+        g = diff(expand((x - 1)*(x - 4)*(x - r)), x)
+        c = Poly(g, x).all_coeffs()
+        return {"b": solve(-c[1]/c[0]/2 - 5, r)[0]}

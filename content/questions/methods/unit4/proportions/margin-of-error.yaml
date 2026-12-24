@@ -848,3 +848,220 @@
             if float(N(win(mid), 20)) >= float(t): hi = mid
             else: lo = mid + 1
         return {"a": N(cut(m), 20), "b": N(win(m), 20), "c": lo}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: compares sample sizes when both the margin and the level differ; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.proportions.margin-of-error.which-survey-was-larger
+  title: "Which Survey Asked More People?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1460, reading: 1420 }
+  variants:
+    - { E: 3, c: 95, F: '3.5', d: 99, z: '1.96', y: '2.576', e: '0.03', f: '0.035', u: '65.33', v: '73.60', k: '1.26894967211', r: '1.27', w: '$B$ asked more people, although its margin of error is larger', cmp: 'more' }
+    - { E: 4, c: 90, F: 3, d: 95, z: '1.645', y: '1.96', e: '0.04', f: '0.03', u: '41.13', v: '65.33', k: '2.5241731436', r: '2.52', w: '$B$ asked more people', cmp: 'more' }
+    - { E: 2, c: 95, F: '2.5', d: 99, z: '1.96', y: '2.576', e: '0.02', f: '0.025', u: '98.00', v: '103.04', k: '1.10539615882', r: '1.11', w: '$B$ asked more people, although its margin of error is larger', cmp: 'more' }
+    - { E: 3, c: 99, F: 2, d: 90, z: '2.576', y: '1.645', e: '0.03', f: '0.02', u: '85.87', v: '82.25', k: '0.917493238821', r: '0.92', w: '$A$ asked more people', cmp: 'less' }
+  stem: |
+    Two companies did the same survey and got the same sample proportion. Company $A$ reports a margin of error of {{E}}% at the {{c}}% confidence level. Company $B$ reports a margin of error of {{F}}% at the {{d}}% confidence level. Neither says how many people it asked.
+  parts:
+    - id: a
+      prompt: |
+        Find the number of people that $B$ asked, divided by the number that $A$ asked. Give your answer correct to 2 decimal places.
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The sample size is $n = \left(\dfrac{z}{E}\right)^2\hat{p}(1 - \hat{p})$. Both surveys have the same $\hat{p}$, so this part cancels when we divide:
+    $$\frac{n_B}{n_A} = \left(\frac{z_B}{E_B}\right)^2 \div \left(\frac{z_A}{E_A}\right)^2.$$
+
+    - For $A$: $\dfrac{ {{z}} }{ {{e}} } \approx {{u}}$.
+    - For $B$: $\dfrac{ {{y}} }{ {{f}} } \approx {{v}}$.
+
+    So $\dfrac{n_B}{n_A} \approx \left(\dfrac{ {{v}} }{ {{u}} }\right)^2 \approx {{r}}$. This is {{cmp}} than 1, so {{w}}.
+  verify: |
+    def answers(E, c, F, d, **rest):
+        z = lambda q: sqrt(2)*erfinv(Rational(q, 100))
+        size = lambda e, q: (z(q)/Rational(str(e)))**2
+        return {"a": N(size(F, d)/size(E, c), 20)}
+
+# Rating: compares two sample sizes in dollars, then finds a growth that doesn't depend on the survey; nearest anchor: a projection used for a distance (1500).
+- id: meth.proportions.margin-of-error.five-percent-more-confidence
+  title: "What Does Another 5% of Confidence Cost?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Confidence level and width"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1440 }
+  variants:
+    - { P: 3, u: 12, E: '0.03', a: '1067.1', b: '751.7', m: 1068, n: 752, d: 316, k: 3792, g: '41.9847393277' }
+    - { P: 4, u: 15, E: '0.04', a: '600.3', b: '422.8', m: 601, n: 423, d: 178, k: 2670, g: '41.9847393277' }
+    - { P: '2.5', u: 8, E: '0.025', a: '1536.6', b: '1082.4', m: 1537, n: 1083, d: 454, k: 3632, g: '41.9847393277' }
+    - { P: 5, u: 20, E: '0.05', a: '384.2', b: '270.6', m: 385, n: 271, d: 114, k: 2280, g: '41.9847393277' }
+  stem: |
+    A survey company charges \${{u}} for each person that it asks. A client wants a margin of error of at most {{P}}%, whatever the sample proportion turns out to be.
+  parts:
+    - id: a
+      prompt: |
+        Find how much more the smallest suitable survey costs at the 95% confidence level than at the 90% level, in dollars.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Ignore rounding to whole people. By what percentage does the sample size go up when the level changes from 90% to 95%, for *any* margin of error and *any* sample proportion? Give the percentage as a whole number.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{g}}', places: 0 }
+  solution: |
+    **(a)** The proportion isn't known in advance, so use $\hat{p} = 0.5$, which needs the largest sample. With $E = {{E}}$:
+
+    - 95% level: $n = \left(\dfrac{1.96}{ {{E}} }\right)^2 \times 0.25 \approx {{a}}$, so {{m}} people.
+    - 90% level: $n = \left(\dfrac{1.645}{ {{E}} }\right)^2 \times 0.25 \approx {{b}}$, so {{n}} people.
+
+    The difference is ${{m}} - {{n}} = {{d}}$ people. This costs ${{d}} \times {{u}} = {{k}}$, or \${{k}} more.
+
+    **(b)** In $n = \left(\dfrac{z}{E}\right)^2\hat{p}(1 - \hat{p})$, only $z$ changes. Divide the new size by the old one, and everything else cancels:
+    $$\left(\frac{1.96}{1.645}\right)^2 \approx 1.42.$$
+
+    So the sample size goes up by about 42%, whatever $E$ and $\hat{p}$ are.
+  verify: |
+    def answers(P, u, **rest):
+        z = lambda q: sqrt(2)*erfinv(Rational(q, 100))
+        size = lambda q: int(ceiling(N((z(q)/Rational(str(P))*100)**2/4, 20)))
+        return {"a": u*(size(95) - size(90)), "b": N(100*((z(95)/z(90))**2 - 1), 20)}
+
+# Rating: sets two margins equal and shares out a total in the right ratio; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.margin-of-error.sharing-the-interviews
+  title: "Sharing the Interviews Between Two Groups"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { p: '0.5', q: '0.1', p1: '0.5', q1: '0.9', A: '0.25', B: '0.09', S: '0.34', T: 680, k: 500, l: 180 }
+    - { p: '0.5', q: '0.2', p1: '0.5', q1: '0.8', A: '0.25', B: '0.16', S: '0.41', T: 820, k: 500, l: 320 }
+    - { p: '0.2', q: '0.1', p1: '0.8', q1: '0.9', A: '0.16', B: '0.09', S: '0.25', T: 500, k: 320, l: 180 }
+    - { p: '0.4', q: '0.1', p1: '0.6', q1: '0.9', A: '0.24', B: '0.09', S: '0.33', T: 440, k: 320, l: 120 }
+  stem: |
+    A health survey can interview {{T}} people in all. Some will be a random sample of smokers and the others a random sample of non-smokers. The survey will estimate the proportion of each group that has a cough. Earlier work suggests that these proportions are about ${{p}}$ for smokers and ${{q}}$ for non-smokers. The two margins of error, at the same confidence level, should be equal.
+  parts:
+    - id: a
+      prompt: |
+        How many smokers should be interviewed?
+      marks: 3
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How many non-smokers should be interviewed?
+      rating: 1500
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    Let $m$ be the number of smokers and $n$ the number of non-smokers. The levels are the same, so $z$ cancels when the two margins of error are set equal:
+    $$\sqrt{\frac{ {{p}} \times {{p1}} }{m}} = \sqrt{\frac{ {{q}} \times {{q1}} }{n}}, \qquad \text{so} \qquad \frac{ {{A}} }{m} = \frac{ {{B}} }{n}.$$
+
+    So the sample sizes are in the ratio $m : n = {{A}} : {{B}}$, and they add to {{T}}.
+
+    **(a)** $m = \dfrac{ {{A}} }{ {{A}} + {{B}} } \times {{T}} = \dfrac{ {{A}} }{ {{S}} } \times {{T}} = {{k}}$.
+
+    **(b)** $n = {{T}} - {{k}} = {{l}}$. The group with a proportion nearer to $0.5$ needs more people.
+  verify: |
+    def answers(p, q, T, **rest):
+        p, q = Rational(str(p)), Rational(str(q))
+        m = symbols("m", positive=True)
+        s = solve(p*(1 - p)*(T - m) - q*(1 - q)*m, m)[0]
+        return {"a": s, "b": T - s}
+
+# Rating: measures the margin against the proportion itself, then solves for n; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.margin-of-error.small-margin-large-doubt
+  title: "A Small Margin That Isn't Small"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { P: 2, n: 2400, p: '0.02', q: '0.98', e: '0.00560106362241', er: '0.0056', f: '28.0053181121', fr: '28.0', t: '0.002', N: 18824, Nr: '18823.8' }
+    - { P: 4, n: 1500, p: '0.04', q: '0.96', e: '0.00991672051687', er: '0.0099', f: '24.7918012922', fr: '24.8', t: '0.004', N: 9220, Nr: '9219.8' }
+    - { P: 8, n: 900, p: '0.08', q: '0.92', e: '0.0177241633309', er: '0.0177', f: '22.1552041637', fr: '22.2', t: '0.008', N: 4418, Nr: '4417.8' }
+  stem: |
+    In a random sample of {{n}} people, {{P}}% have a rare allergy. Use the 95% confidence level.
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of error, correct to 4 decimal places.
+      rating: 1290
+      answer: { type: numeric, key: '{{e}}', places: 4 }
+    - id: b
+      prompt: |
+        The margin looks tiny. But what percentage *of the sample proportion* is it? Give your answer correct to 1 decimal place.
+      rating: 1450
+      answer: { type: numeric, key: '{{f}}', places: 1 }
+    - id: c
+      prompt: |
+        How many people would have to be asked, at least, for a margin of error of at most 10% of the sample proportion? Assume that the sample proportion stays the same.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** $E = 1.96\sqrt{\dfrac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{er}}$.
+
+    **(b)** Divide by $\hat{p}$: $\dfrac{E}{ {{p}} } \approx {{fr}}\%$. So the true proportion could easily be about {{fr}}% more or less than the survey suggests.
+
+    **(c)** Now $E$ can be at most $0.1 \times {{p}} = {{t}}$:
+    $$n = \left(\frac{1.96}{ {{t}} }\right)^2 \times {{p}} \times {{q}} \approx {{Nr}}.$$
+
+    Round up: {{N}} people. For something rare, a margin that is small beside 1 may still be large beside $\hat{p}$.
+  verify: |
+    def answers(n, P, **rest):
+        p = Rational(P, 100)
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        E = z*sqrt(p*(1 - p)/n)
+        return {"a": N(E, 20), "b": N(100*E/p, 20), "c": int(ceiling(N((z/(p/10))**2*p*(1 - p), 20)))}
+
+# Rating: turns "the lower end is positive" into a condition on the count alone; nearest anchor: Specialist questions near 1650.
+- id: meth.proportions.margin-of-error.four-is-enough
+  title: "When an Interval Goes Below Zero"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1660
+  responseSkills: { proof: 1660, reasoning: 1640 }
+  stem: |
+    In a random sample of $n$ people, $x$ say yes, where $0 < x < n$. The 95% confidence interval for the proportion $p$ is found in the usual way, with $z = 1.96$.
+  parts:
+    - id: a
+      prompt: |
+        Find the lower end of the interval when $n = 50$ and $x = 2$. What is strange about it?
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: value, description: "Finds the lower end, about −0.0143", points: 1, dimension: reasoning }
+          - { id: strange, description: "Points out that a proportion can't be negative", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that if $x \ge 4$, the lower end of the interval is positive, however large $n$ is.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: condition, description: "Writes the condition as p̂ > E, with the formula for E", points: 1, dimension: proof }
+          - { id: square, description: "Squares both sides, which are positive, and simplifies", points: 1, dimension: reasoning }
+          - { id: count, description: "Uses np̂ = x to reach a condition on the count (e.g. x > 1.96²(1 − p̂))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that this is always true for x ≥ 4, because 1.96² < 4 and 1 − p̂ < 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{2}{50} = 0.04$, and
+    $$E = 1.96\sqrt{\frac{0.04 \times 0.96}{50}} \approx 0.0543.$$
+    The lower end is about $0.04 - 0.0543 = -0.0143$. A proportion can't be negative, so part of the interval is impossible.
+
+    **(b)** The lower end is positive when $\hat{p} > E$:
+    $$\hat{p} > 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}.$$
+
+    Both sides are positive, so this is true exactly when it is true for their squares:
+    $$\hat{p}^2 > \frac{1.96^2\,\hat{p}(1 - \hat{p})}{n}.$$
+
+    Multiply by $n$ and divide by $\hat{p}$, which are both positive. Since $n\hat{p} = x$,
+    $$x > 1.96^2(1 - \hat{p}) = 3.8416(1 - \hat{p}).$$
+
+    Now $1 - \hat{p} < 1$, so the right side is less than $3.8416$. If $x \ge 4$, the condition is true, whatever $n$ is. So the lower end is positive.
