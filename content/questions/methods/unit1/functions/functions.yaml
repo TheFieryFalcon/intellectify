@@ -1560,3 +1560,230 @@
     So $f(1) = 2$, $f(-2) = 1$, $f(-1) = -2$ and $f(2) = -1$. Each input has one output, and turning the four points gives the same four points.
 
     The other function that works comes from $f(1) = -2$: its pairs are $(1, -2)$, $(2, 1)$, $(-1, 2)$ and $(-2, -1)$.
+
+# Rating: two rules in one function, with the switch found first; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.whichever-line-is-higher
+  title: "Whichever Line Is Higher"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 'x + 1', q: '7 - 2x', P: 'x + 1', Q: '7 - 2*x', c: 2, m: 3, h: 5, u: 4, v: 1 }
+    - { p: 'x + 3', q: '9 - x', P: 'x + 3', Q: '9 - x', c: 3, m: 6, h: 8, u: 5, v: 1 }
+    - { p: '2x - 1', q: '8 - x', P: '2*x - 1', Q: '8 - x', c: 3, m: 5, h: 9, u: 5, v: -1 }
+    - { p: 'x - 2', q: '10 - 3x', P: 'x - 2', Q: '10 - 3*x', c: 3, m: 1, h: 4, u: 6, v: 2 }
+  stem: |
+    For each real number $x$, $f(x)$ is the larger of the two numbers ${{p}}$ and ${{q}}$. If they are equal, $f(x)$ is that number.
+  parts:
+    - id: a
+      prompt: Find the range of $f$.
+      rating: 1430
+      answer: { type: interval, key: '[{{m}}, \infty)', variable: y }
+    - id: b
+      prompt: Solve $f(x) = {{h}}$.
+      rating: 1420
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The lines $y = {{p}}$ and $y = {{q}}$ cross where ${{p}} = {{q}}$, at $x = {{c}}$. Both are {{m}} there.
+
+    - For $x > {{c}}$, the rising line $y = {{p}}$ is higher, so $f(x) = {{p}}$.
+    - For $x < {{c}}$, the falling line $y = {{q}}$ is higher, so $f(x) = {{q}}$.
+
+    So the graph of $f$ is a V shape that comes down one line and goes up the other.
+
+    **(a)** The lowest point of the V is $({{c}}, {{m}})$, and both arms go up forever. So the range is $y \ge {{m}}$.
+
+    **(b)** On the right arm, ${{p}} = {{h}}$ gives $x = {{u}}$. On the left arm, ${{q}} = {{h}}$ gives $x = {{v}}$. Each one is on its own side of $x = {{c}}$, so both count.
+  verify: |
+    def answers(P, Q, h, **rest):
+        x = symbols("x", real=True)
+        p, q = sympify(P, locals={"x": x}), sympify(Q, locals={"x": x})
+        c = solve(p - q, x)[0]
+        f = lambda s: max(p.subs(x, s), q.subs(x, s))
+        assert all(f(c + d) > f(c) for d in (-3, -1, Rational(-1, 9), Rational(1, 9), 1, 3))
+        sol = [s for s in set(solve(p - h, x) + solve(q - h, x)) if f(s) == h]
+        return {"a": r"[%s, \infty)" % latex(f(c)), "b": sol}
+
+# Rating: finds the domain from two conditions and the range from two opposite movements; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.one-root-minus-another
+  title: "One Square Root Minus Another"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 1, b: 5, A: 'x - 1', B: '5 - x', w: 4, d: 2 }
+    - { a: -2, b: 7, A: 'x + 2', B: '7 - x', w: 9, d: 3 }
+    - { a: -4, b: 12, A: 'x + 4', B: '12 - x', w: 16, d: 4 }
+    - { a: 3, b: 4, A: 'x - 3', B: '4 - x', w: 1, d: 1 }
+  stem: |
+    $f(x) = \sqrt{ {{B}} } - \sqrt{ {{A}} }$, with the largest possible domain.
+  parts:
+    - id: a
+      prompt: Find the domain.
+      rating: 1400
+      answer: { type: interval, variable: x, key: '[{{a}}, {{b}}]' }
+    - id: b
+      prompt: Find the range.
+      rating: 1480
+      answer: { type: interval, key: '[-{{d}}, {{d}}]', variable: y }
+  solution: |
+    **(a)** Both square roots must exist, so ${{B}} \ge 0$ and ${{A}} \ge 0$. These give $x \le {{b}}$ and $x \ge {{a}}$. So the domain is ${{a}} \le x \le {{b}}$.
+
+    **(b)** As $x$ increases, $\sqrt{ {{B}} }$ gets smaller, and $\sqrt{ {{A}} }$ gets larger. So the first number falls while the number taken away from it rises, and $f(x)$ falls all the way across the domain.
+
+    So the greatest and least values are at the ends:
+    $$f({{a}}) = \sqrt{ {{w}} } - 0 = {{d}}, \qquad f({{b}}) = 0 - \sqrt{ {{w}} } = -{{d}}.$$
+
+    The graph has no breaks, so every value between these is reached. The range is $-{{d}} \le y \le {{d}}$.
+  verify: |
+    def answers(A, B, **rest):
+        x = symbols("x", real=True)
+        p, q = sympify(A), sympify(B)
+        lo, hi = solve(p.subs(symbols("x"), x), x)[0], solve(q.subs(symbols("x"), x), x)[0]
+        f = lambda s: sqrt(q.subs(symbols("x"), s)) - sqrt(p.subs(symbols("x"), s))
+        v = [f(lo + (hi - lo)*Rational(k, 40)) for k in range(41)]
+        assert all(N(v[k] - v[k + 1]) > 0 for k in range(40))
+        return {"a": "[%s, %s]" % (latex(lo), latex(hi)), "b": "[%s, %s]" % (latex(v[-1]), latex(v[0]))}
+
+# Rating: draws a graph from a rule in words, then counts crossings at each height; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.distance-to-the-nearest-station
+  title: "How Far to the Nearest Station?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1490
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { B: 6, C: 10, p: 3, q: 2, r: 8, u: 2, v: 4, w: 8 }
+    - { B: 10, C: 14, p: 5, q: 2, r: 12, u: 2, v: 8, w: 12 }
+    - { B: 8, C: 14, p: 4, q: 3, r: 11, u: 3, v: 5, w: 11 }
+  words: { who: person }
+  stem: |
+    A straight railway line has three stations. The second is {{B}} km from the first, and the third is {{C}} km from the first. {{who}} is on the line, $x$ km from the first station, with $0 \le x \le {{C}}$. Let $d(x)$ be the distance in kilometers from {{who}} to the *nearest* station.
+  parts:
+    - id: a
+      prompt: Find the range of $d$.
+      rating: 1430
+      answer: { type: interval, key: '[0, {{p}}]', variable: y }
+    - id: b
+      prompt: Find every value of $x$ for which $d(x) = {{q}}$.
+      rating: 1470
+      answer: { type: set, key: ['{{u}}', '{{v}}', '{{w}}'] }
+    - id: c
+      prompt: For which values of $k$ does $d(x) = k$ have exactly two solutions?
+      rating: 1490
+      answer: { type: interval, variable: k, key: '({{q}}, {{p}})' }
+  solution: |
+    Between two stations, the distance to the nearest one goes up steadily to the point halfway between them, and then comes down again. So the graph of $d$ is two triangles standing on the $x$-axis. Their highest points are
+
+    - $({{p}}, {{p}})$, halfway between the first and second stations;
+    - $({{r}}, {{q}})$, halfway between the second and third.
+
+    **(a)** The least distance is 0, at a station. The greatest is {{p}}. So the range is $0 \le d(x) \le {{p}}$.
+
+    **(b)** The first triangle reaches a height of {{q}} twice, at $x = {{u}}$ and at $x = {{B}} - {{q}} = {{v}}$. The second triangle only just reaches it, at its highest point, $x = {{w}}$. So $x = {{u}}$, {{v}} or {{w}}.
+
+    **(c)** Slide a horizontal line $y = k$ up the graph. It meets each triangle twice until it passes the triangle's highest point. So above {{q}} it meets only the first triangle, twice, until it gets to {{p}}. The answer is ${{q}} < k < {{p}}$.
+  verify: |
+    def answers(B, C, q, **rest):
+        d = lambda x: min(abs(x), abs(x - B), abs(x - C))
+        xs = [Rational(k, 20) for k in range(20*C + 1)]
+        top = max(map(d, xs))
+        peaks = sorted(d(Rational(s, 2)) for s in (B, B + C))
+        count = lambda k: sum(1 for i in range(len(xs) - 1) if (d(xs[i]) - k)*(d(xs[i + 1]) - k) < 0)
+        off = Rational(1, 73)
+        assert count(peaks[0] + off) == 2 and count(peaks[1] - off) == 2 and count(peaks[0] - off) == 4
+        return {"a": "[0, %s]" % latex(top), "b": [x for x in xs if d(x) == q], "c": "(%s, %s)" % (latex(peaks[0]), latex(peaks[1]))}
+
+# Rating: sees that a function chooses one output for each input, then that a graph with no break can change sides only at 0; nearest anchor: a non-obvious case split (1550).
+- id: meth.functions.functions.functions-hidden-in-a-relation
+  title: "Functions Hidden Inside a Relation"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { D: '-3, -2, -1, 0, 1, 2, 3', n: 6, k: 64 }
+    - { D: '-2, -1, 0, 1, 2', n: 4, k: 16 }
+    - { D: '-1, 0, 1, 2, 3, 4', n: 5, k: 32 }
+  stem: |
+    The graph of the relation $y^2 = x^2$ isn't the graph of a function. But many functions have a graph that lies completely on it. For example, $f(x) = x$ does.
+  parts:
+    - id: a
+      prompt: How many functions with the domain $\{ {{D}} \}$ have a graph that lies completely on the graph of $y^2 = x^2$?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now the domain is all the real numbers, and the graph of the function must have no breaks. How many functions have a graph like this that lies completely on the graph of $y^2 = x^2$?
+      rating: 1560
+      answer: { type: numeric, key: '4' }
+  solution: |
+    If $y^2 = x^2$, then $y = x$ or $y = -x$. So the relation is a pair of lines that cross at the origin. A function has exactly one output for each input, so at each $x$ it must choose one of the two lines.
+
+    **(a)** At $x = 0$ both lines give 0, so there is only one choice. At each of the other {{n}} inputs there are 2 choices, and the choices are independent. So there are $2^{ {{n}} } = {{k}}$ functions.
+
+    **(b)** The graph can move from one line to the other without a break only where the lines meet, which is at the origin. So the function stays on one line for all $x < 0$, and on one line for all $x > 0$. That is 2 choices on the left and 2 on the right, which gives $2 \times 2 = 4$ functions:
+
+    - $f(x) = x$ and $f(x) = -x$, which stay on one line;
+    - two that change at the origin. One is a V shape, with $f(x) = -x$ for $x < 0$ and $f(x) = x$ for $x \ge 0$. The other is the same shape upside down.
+  verify: |
+    def answers(D, **rest):
+        from itertools import product
+        xs = [int(s) for s in D.split(",")]
+        outs = [[y for y in range(-9, 10) if y*y == x*x] for x in xs]
+        total = len(set(product(*outs)))
+        # on a fine grid, a step between neighbors may not be larger than the grid allows
+        g = [Rational(k, 2) for k in range(-6, 7)]
+        paths = [(y,) for y in {g[0], -g[0]}]
+        for x in g[1:]:
+            paths = [p + (y,) for p in paths for y in {x, -x} if abs(y - p[-1]) <= Rational(1, 2)]
+        return {"a": total, "b": len(set(paths))}
+
+# Rating: follows where one input must go and rules out every case; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.functions.half-of-a-swap
+  title: "Can a Swap Be Done in Two Equal Steps?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1710
+  responseSkills: { calculation: 1500, reasoning: 1700, proof: 1700 }
+  stem: |
+    Some functions $g$ can be done in two equal steps: there is a function $f$ with the same domain, whose outputs are all in that domain, and $f(f(x)) = g(x)$ for every $x$.
+  parts:
+    - id: a
+      prompt: The domain is $\{1, 2, 3\}$, and $g$ swaps 1 and 2 but leaves 3 alone. So $g(1) = 2$, $g(2) = 1$ and $g(3) = 3$. Prove that $g$ can't be done in two equal steps.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: cases, description: "Assumes that f exists and splits into cases for one value (e.g. f(1) is 1, 2 or 3)", points: 1, dimension: proof }
+          - { id: easy, description: "Rules out f(1) = 1 and f(1) = 2 (e.g. f(1) = 2 gives f(2) = 2, but then f(f(2)) isn't 1)", points: 2, dimension: reasoning }
+          - { id: last, description: "Rules out f(1) = 3 (e.g. it forces f(3) = 2, then f(2) = 3, then f(f(2)) = 2) and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: The domain is $\{1, 2, 3, 4\}$. Now $g$ swaps 1 and 2, and also swaps 3 and 4. This time it can be done in two equal steps, with $f(1) = 3$. Find $f(2)$, $f(3)$ and $f(4)$, in that order.
+      rating: 1550
+      answer: { type: list, key: ['4', '2', '1'] }
+  solution: |
+    **(a)** Suppose that there is a function $f$ with $f(f(x)) = g(x)$. Then $f(1)$ is 1, 2 or 3.
+
+    *If $f(1) = 1$:* then $f(f(1)) = f(1) = 1$. But $g(1) = 2$, so this is impossible.
+
+    *If $f(1) = 2$:* then $f(f(1)) = f(2)$, and this must be $g(1) = 2$. So $f(2) = 2$. Then $f(f(2)) = f(2) = 2$. But $g(2) = 1$, so this is impossible.
+
+    *If $f(1) = 3$:* then $f(f(1)) = f(3)$, and this must be $g(1) = 2$. So $f(3) = 2$. Then $f(f(3)) = f(2)$, and this must be $g(3) = 3$. So $f(2) = 3$. Then $f(f(2)) = f(3) = 2$. But $g(2) = 1$, so this is impossible.
+
+    Every case is impossible, so there is no such function $f$.
+
+    **(b)** Follow the values one at a time. Since $f(1) = 3$, $f(3) = f(f(1)) = g(1) = 2$. Then $f(2) = f(f(3)) = g(3) = 4$. Then $f(4) = f(f(2)) = g(2) = 1$.
+
+    So $f$ sends 1 to 3, 3 to 2, 2 to 4 and 4 to 1. Going two steps along this circle swaps 1 with 2, and 3 with 4.
+  verify: |
+    def answers():
+        from itertools import product
+        def roots(g):
+            n = len(g)
+            return [f for f in product(range(1, n + 1), repeat=n) if all(f[f[i] - 1] == g[i] for i in range(n))]
+        assert roots((2, 1, 3)) == []
+        s = [f for f in roots((2, 1, 4, 3)) if f[0] == 3]
+        assert len(s) == 1
+        return {"b": list(s[0][1:])}

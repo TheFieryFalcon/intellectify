@@ -1345,3 +1345,228 @@
         s = [t for t in solve([d.subs(x, 0) - 12, d.subs(x, r) - 6], [k, r], dict=True) if t[r] > 1]
         assert len(s) == 1
         return {"c": simplify(d.subs(x, 1).subs(s[0]))}
+
+# Rating: finds a derivative at a point and an exact difference, then compares them; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.polynomial-derivatives.cost-of-the-next-item
+  title: "The Cost of the Next Item"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Rates of change at a point"
+  rating: 1400
+  responseSkills: { calculation: 1360, reading: 1360 }
+  variants:
+    - { C: '0.1x^3 - 3x^2 + 50x + 200', E: 'x**3/10 - 3*x**2 + 50*x + 200', D: '0.3x^2 - 6x + 50', n: 20, n1: 21, d: 50, a: '1003.1', b: 1000, k: '53.1' }
+    - { C: '0.1x^3 - 2x^2 + 40x + 100', E: 'x**3/10 - 2*x**2 + 40*x + 100', D: '0.3x^2 - 4x + 40', n: 10, n1: 11, d: 30, a: '431.1', b: 400, k: '31.1' }
+    - { C: '0.2x^3 - 3x^2 + 60x + 500', E: 'x**3/5 - 3*x**2 + 60*x + 500', D: '0.6x^2 - 6x + 60', n: 10, n1: 11, d: 60, a: '1063.2', b: 1000, k: '63.2' }
+    - { C: '0.1x^3 - 4x^2 + 80x + 300', E: 'x**3/10 - 4*x**2 + 80*x + 300', D: '0.3x^2 - 8x + 80', n: 20, n1: 21, d: 40, a: '1142.1', b: 1100, k: '42.1' }
+  stem: |
+    It costs $C(x) = {{C}}$ dollars to make $x$ tables. A manager uses the derivative $C'({{n}})$ as a quick estimate of the cost of making one more table after the first {{n}}.
+  parts:
+    - id: a
+      prompt: Find the estimate, $C'({{n}})$, in dollars per table.
+      rating: 1330
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: Find the real cost, in dollars, of making table number {{n1}} after the first {{n}}.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    **(a)** $C'(x) = {{D}}$, so $C'({{n}}) = {{d}}$ dollars per table.
+
+    **(b)** The real cost of one more table is the cost of {{n1}} tables minus the cost of {{n}}:
+    $$C({{n1}}) - C({{n}}) = {{a}} - {{b}} = {{k}},$$
+    which is \${{k}}0.
+
+    The estimate is close, but not exact. The derivative is the rate at the moment when {{n}} tables have been made, and the rate changes a little while the next one is made.
+  verify: |
+    def answers(E, n, **rest):
+        x = symbols("x")
+        C = sympify(E, locals={"x": x})
+        return {"a": diff(C, x).subs(x, n), "b": C.subs(x, n + 1) - C.subs(x, n)}
+
+# Rating: sees what each term of the derivative counts at x = 1; nearest anchor: a found projection (1500).
+- id: meth.differentiation.polynomial-derivatives.a-mean-hidden-in-a-derivative
+  title: "A Mean Hidden in a Derivative"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1490
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { P: '12 + 9x + 15x^2 + 4x^3', D: '9 + 30x + 12x^2', a: 12, b: 9, c: 15, d: 4, b2: 30, d3: 12, F: 40, K: 51, m: '1.275' }
+    - { P: '8 + 14x + 20x^2 + 8x^3', D: '14 + 40x + 24x^2', a: 8, b: 14, c: 20, d: 8, b2: 40, d3: 24, F: 50, K: 78, m: '1.56' }
+    - { P: '5 + 6x + 9x^2 + 5x^3', D: '6 + 18x + 15x^2', a: 5, b: 6, c: 9, d: 5, b2: 18, d3: 15, F: 25, K: 39, m: '1.56' }
+  stem: |
+    The families in a street are counted. In the polynomial
+    $$P(x) = {{P}},$$
+    the coefficient of $x^k$ is the number of families with exactly $k$ children. So {{a}} families have no children, {{b}} have one, and so on.
+  parts:
+    - id: a
+      prompt: $P'(1) =$
+      rating: 1300
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: What does $P(1)$ count, and what does $P'(1)$ count? Explain why.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: families, description: "Says that P(1) is the total number of families, because it adds the coefficients", points: 1, dimension: reasoning }
+          - { id: children, description: "Says that P′(1) is the total number of children, because differentiating multiplies each number of families by its number of children k", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Find the mean number of children per family.
+      rating: 1400
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** $P'(x) = {{D}}$, so $P'(1) = {{b}} + {{b2}} + {{d3}} = {{K}}$.
+
+    **(b)** At $x = 1$ every power of $x$ is 1. So $P(1) = {{a}} + {{b}} + {{c}} + {{d}} = {{F}}$, which is the total number of families.
+
+    Differentiating $x^k$ brings the index $k$ to the front. So the number of families with $k$ children is multiplied by $k$, which gives the number of children in those families. At $x = 1$ these are added:
+    $$P'(1) = 1 \times {{b}} + 2 \times {{c}} + 3 \times {{d}} = {{K}}.$$
+    So $P'(1)$ is the total number of children.
+
+    **(c)** The mean is the number of children divided by the number of families:
+    $$\frac{P'(1)}{P(1)} = \frac{ {{K}} }{ {{F}} } = {{m}}.$$
+  verify: |
+    def answers(a, b, c, d, **rest):
+        families = [0]*a + [1]*b + [2]*c + [3]*d
+        return {"a": sum(families), "c": Rational(sum(families), len(families))}
+
+# Rating: links a derivative to an area through Pythagoras; nearest anchor: the four solutions of z⁴ = −4 and other setups to be seen (1580).
+- id: meth.differentiation.polynomial-derivatives.water-in-a-round-bowl
+  title: "Water in a Round Bowl"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530 }
+  stem: |
+    A bowl is half of a hollow ball with radius $R$ cm. When the water in it is $h$ cm deep at its deepest point, the volume of the water is
+    $$V = \pi\left(Rh^2 - \frac{h^3}{3}\right) \text{ cm}^3, \qquad 0 < h < R.$$
+
+    ```diagram
+    view: [-5.6, 5.6, -5.6, 1]
+    width: 300
+    alt: "A half circle of radius R with center O at the top. Water fills the bottom to a depth h. The surface of the water is a horizontal line with half-width r"
+    points: { O: [0, 0], A: [-4, -3], B: [4, -3], M: [0, -3], L: [0, -5], P: [-5, 0], Q: [5, 0] }
+    draw:
+      - { type: parametric, x: '5cos(t)', y: '5sin(t)', t: [3.1416, 6.2832], color: ink }
+      - { type: segment, from: P, to: Q, color: muted, dashed: true }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: O, to: M, color: muted, dashed: true }
+      - { type: segment, from: M, to: L, color: good }
+      - { type: segment, from: O, to: B, color: muted }
+      - { type: point, at: O, label: O, pos: n }
+      - { type: text, at: [2.3, -1.1], text: R }
+      - { type: text, at: [0.4, -4], text: h }
+      - { type: text, at: [2, -3.5], text: r }
+    ```
+
+    The surface of the water is a circle.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{dV}{dh}$ is equal to the area of the surface of the water, whatever the depth is.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds dV/dh = π(2Rh − h²)", points: 1, dimension: reasoning }
+          - { id: triangle, description: "Sets up a right-angled triangle with sides r, R − h and R", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds the area of the surface, πr² = π(2Rh − h²)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the two are the same expression", points: 1, dimension: proof }
+    - id: b
+      prompt: Explain in words why this isn't a coincidence. Think about what happens when a little more water is added.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: layer, description: "Says that a small increase in depth adds a thin layer whose volume is about the area of the surface times the extra depth", points: 1, dimension: reasoning }
+          - { id: rate, description: "Says that dividing by the extra depth gives the area, and that this becomes exact as the extra depth gets closer to 0", points: 1, dimension: clarity }
+  solution: |
+    **(a)** $R$ is a constant and $\pi$ is a constant, so
+    $$\frac{dV}{dh} = \pi\left(2Rh - h^2\right).$$
+
+    Let $r$ cm be the radius of the surface. The center $O$ of the ball is $R - h$ above the middle of the surface, and it is $R$ from the edge of the surface. These lengths make a right-angled triangle, so
+    $$r^2 = R^2 - (R - h)^2 = R^2 - (R^2 - 2Rh + h^2) = 2Rh - h^2.$$
+
+    So the area of the surface is $\pi r^2 = \pi(2Rh - h^2)$. This is exactly $\dfrac{dV}{dh}$.
+
+    **(b)** When the depth goes up by a very small amount, the new water is a thin layer on top. It is almost flat, so its volume is about the area of the surface times the extra depth. Divide by the extra depth, and the rate of change of the volume with respect to depth is about the area of the surface. The thinner the layer is, the better this is, so in the limit the rate is exactly the area.
+
+    The same is true for a container of any shape.
+
+# Rating: turns "meet at exactly one point" into a condition on b and c, then reads it from the turning point; nearest anchor: derangements of 5 (1600).
+- id: meth.differentiation.polynomial-derivatives.meeting-its-derivative-once
+  title: "A Parabola That Meets Its Derivative Only Once"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  stem: |
+    For $f(x) = x^2 + bx + c$, where $b$ and $c$ are constants, the graphs of $y = f(x)$ and $y = f'(x)$ are drawn on the same axes. They meet at exactly one point.
+
+    Prove that the least value of $f(x)$ is 1, whatever $b$ and $c$ are.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes the equation for where the graphs meet, x² + bx + c = 2x + b", points: 1, dimension: reasoning }
+          - { id: discriminant, description: "Uses exactly one solution to get a condition (e.g. (b − 2)² = 4(c − b), so c = b²/4 + 1)", points: 1, dimension: reasoning }
+          - { id: least, description: "Finds the least value of f(x) in terms of b and c, c − b²/4", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Combines them to show that it is 1", points: 1, dimension: proof }
+  solution: |
+    The derivative is $f'(x) = 2x + b$. The graphs meet where
+    $$x^2 + bx + c = 2x + b, \qquad x^2 + (b - 2)x + (c - b) = 0.$$
+
+    There is exactly one point, so the discriminant is 0:
+    $$(b - 2)^2 - 4(c - b) = 0.$$
+
+    Expand: $b^2 - 4b + 4 - 4c + 4b = 0$. The terms in $b$ cancel, which leaves
+    $$b^2 + 4 - 4c = 0, \qquad c = \frac{b^2}{4} + 1.$$
+
+    Now complete the square in $f(x)$:
+    $$f(x) = \left(x + \frac{b}{2}\right)^2 + c - \frac{b^2}{4} = \left(x + \frac{b}{2}\right)^2 + 1.$$
+
+    The square is at least 0, and it is 0 at $x = -\dfrac{b}{2}$. So the least value of $f(x)$ is 1, whatever $b$ and $c$ are.
+
+# Rating: studies the difference of the two functions and counts the zeros of its gradient; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.polynomial-derivatives.when-two-gradients-agree-too-often
+  title: "When Two Gradients Agree Too Often"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Linearity"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $f$ and $g$ are cubic polynomials. Their graphs cross the $y$-axis at the same point.
+
+    You may use the fact that a polynomial whose derivative is 0 for every $x$ is constant.
+  parts:
+    - id: a
+      prompt: Suppose also that the graphs have the same gradient as each other at three different values of $x$. Prove that $f$ and $g$ are the same polynomial.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference d(x) = f(x) − g(x), or the difference of the two gradients", points: 1, dimension: proof }
+          - { id: degree, description: "Says that f′(x) − g′(x) has degree 2 or less, but is 0 at three values of x", points: 1, dimension: reasoning }
+          - { id: zero, description: "Deduces that it is 0 for every x, because a quadratic or linear equation has at most two solutions", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deduces that f(x) − g(x) is constant, and that the constant is 0 because the graphs meet on the y-axis", points: 1, dimension: proof }
+    - id: b
+      prompt: Show with an example that having the same gradient at two values of $x$ isn't enough.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two different cubics that cross the y-axis at the same point (e.g. x³ − 3x and 2x³ − 6x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that their gradients are equal at two values of x", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $d(x) = f(x) - g(x)$. Then $d'(x) = f'(x) - g'(x)$.
+
+    The derivative of a cubic has degree 2. So $d'(x)$ has the form $px^2 + qx + r$, where some of $p$, $q$ and $r$ may be 0.
+
+    The gradients of $f$ and $g$ are equal at three different values of $x$, so $d'(x) = 0$ at three values of $x$. But a quadratic equation has at most two solutions, and a linear equation has at most one. So $d'(x)$ can be 0 at three values only if $p$, $q$ and $r$ are all 0. Then $d'(x) = 0$ for every $x$.
+
+    By the fact in the question, $d(x)$ is constant. The graphs cross the $y$-axis at the same point, so $f(0) = g(0)$ and $d(0) = 0$. So $d(x) = 0$ for every $x$, and $f$ and $g$ are the same polynomial.
+
+    **(b)** We need a difference whose gradient is 0 at exactly two values of $x$, such as $x^3 - 3x$. Let $f(x) = 2x^3 - 6x$ and $g(x) = x^3 - 3x$. Both graphs pass through the origin.
+
+    The gradients are $f'(x) = 6x^2 - 6$ and $g'(x) = 3x^2 - 3$. At $x = 1$ and at $x = -1$ both are 0, so they are equal at two values of $x$. But $f$ and $g$ are different polynomials.

@@ -1354,3 +1354,244 @@
                 g = lambda t: (t - p)*(t - q)
                 assert all(g(n)*g(n + 1) == g(n + g(n)) for n in range(-10, 11))
         return {"a": s[0]}
+
+# Rating: compares heights by distance from the axis, with no formula; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-graphs.closest-to-the-axis-is-lowest
+  title: "Comparing Heights Without a Formula"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { p: 2, q: 10, h: 6, s: '0, 5, 9 \text{ and } 13', L: '0,5,9,13', o1: 5, o2: 9, o3: 0, o4: 13, d1: 1, d2: 3, d3: 6, d4: 7, r: 0, l: 0, u: 12 }
+    - { p: -1, q: 5, h: 2, s: '-3, 1, 4 \text{ and } 6', L: '-3,1,4,6', o1: 1, o2: 4, o3: 6, o4: -3, d1: 1, d2: 2, d3: 4, d4: 5, r: 6, l: -2, u: 6 }
+    - { p: 1, q: 4, h: '2.5', s: '0, 2, 4 \text{ and } 6', L: '0,2,4,6', o1: 2, o2: 4, o3: 0, o4: 6, d1: '0.5', d2: '1.5', d3: '2.5', d4: '3.5', r: 0, l: 0, u: 5 }
+  stem: |
+    $f(x) = ax^2 + bx + c$, where $a > 0$, and $f({{p}}) = f({{q}})$. You aren't told $a$, $b$ or $c$.
+  parts:
+    - id: a
+      prompt: List the inputs ${{s}}$ in order, from the one with the least output to the one with the greatest output.
+      rating: 1420
+      answer: { type: list, key: ['{{o1}}', '{{o2}}', '{{o3}}', '{{o4}}'] }
+    - id: b
+      prompt: Find every value of $x$ for which $f(x) < f({{r}})$.
+      rating: 1410
+      answer: { type: interval, variable: x, key: '({{l}}, {{u}})' }
+  solution: |
+    A parabola is symmetrical about its axis, so two inputs with the same height are the same distance from it. The axis is halfway between {{p}} and {{q}}, at $x = {{h}}$.
+
+    Since $a > 0$, the turning point is a minimum. The graph gets higher as we move away from the axis on either side. So an input that is closer to the axis has a smaller output.
+
+    **(a)** The distances from $x = {{h}}$ are
+
+    | $x$ | ${{o1}}$ | ${{o2}}$ | ${{o3}}$ | ${{o4}}$ |
+    |---|---|---|---|---|
+    | distance | ${{d1}}$ | ${{d2}}$ | ${{d3}}$ | ${{d4}}$ |
+
+    So the order is ${{o1}}, {{o2}}, {{o3}}, {{o4}}$.
+
+    **(b)** The input ${{r}}$ is ${{d3}}$ from the axis. The input at the same distance on the other side has the same height. So $f(x) < f({{r}})$ for every $x$ between these two, which is ${{l}} < x < {{u}}$.
+  verify: |
+    def answers(p, q, L, r, **rest):
+        xs = [Integer(s) for s in L.split(",")]
+        # b is fixed by f(p) = f(q); try several values of a and c
+        orders, spans = set(), set()
+        x = symbols("x", real=True)
+        for a, c in ((1, 0), (Rational(1, 7), 5), (9, -40)):
+            b = -a*(p + q)
+            f = lambda s: a*s**2 + b*s + c
+            orders.add(tuple(sorted(xs, key=f)))
+            spans.add(tuple(sorted(solve(f(x) - f(Integer(r)), x))))
+        assert len(orders) == len(spans) == 1
+        s = spans.pop()
+        return {"a": list(orders.pop()), "b": "(%s, %s)" % (latex(s[0]), latex(s[1]))}
+
+# Rating: turns two conditions in words into limits on one constant; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.quadratic-graphs.over-the-fence-under-the-roof
+  title: "Over the Fence and Under the Roof"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { W: 40, p: 5, g: '3.5', H: 12, m: 20, R: 35, A: 175, B: 400, l: '0.02', u: '0.03' }
+    - { W: 30, p: 5, g: '2.5', H: 9, m: 15, R: 25, A: 125, B: 225, l: '0.02', u: '0.04' }
+    - { W: 20, p: 2, g: '1.8', H: 8, m: 10, R: 18, A: 36, B: 100, l: '0.05', u: '0.08' }
+    - { W: 50, p: 10, g: '4', H: '12.5', m: 25, R: 40, A: 400, B: 625, l: '0.01', u: '0.02' }
+  stem: |
+    A ball is kicked along the length of a sports hall. It leaves the floor at $x = 0$ and lands at $x = {{W}}$. Its height at a distance of $x$ m is $y = ax({{W}} - x)$ meters, where $a$ is a positive constant.
+
+    The ball passes over a net that is {{g}} m high at $x = {{p}}$, without touching it. It also never touches the flat ceiling, which is {{H}} m high.
+  parts:
+    - id: a
+      prompt: Find all the possible values of $a$.
+      answer: { type: interval, variable: a, key: '({{l}}, {{u}})' }
+  solution: |
+    *The net.* At $x = {{p}}$ the height is $a \times {{p}} \times {{R}} = {{A}}a$. This must be more than {{g}}, so
+    $$a > \frac{ {{g}} }{ {{A}} } = {{l}}.$$
+
+    *The ceiling.* The ball never touches the ceiling if its greatest height is less than {{H}}. The graph crosses the $x$-axis at 0 and {{W}}, so the turning point is halfway between them, at $x = {{m}}$. The height there is $a \times {{m}} \times {{m}} = {{B}}a$. So
+    $$a < \frac{ {{H}} }{ {{B}} } = {{u}}.$$
+
+    Both must be true, so ${{l}} < a < {{u}}$.
+  verify: |
+    def answers(W, p, g, H, **rest):
+        g, H = nsimplify(g), nsimplify(H)
+        y = lambda a, x: a*x*(W - x)
+        lo = g/y(1, Integer(p))
+        hi = H/max(y(1, Rational(k, 4)) for k in range(4*W + 1))
+        return {"a": "(%s, %s)" % (latex(lo), latex(hi))}
+
+# Rating: sees that only the x² and x terms matter, and that the wider and narrower parabolas count differently; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.quadratic-graphs.axis-of-a-sum
+  title: "The Axis of a Sum of Two Parabolas"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1590
+  responseSkills: { calculation: 1520, reasoning: 1580, proof: 1580 }
+  variants:
+    - { a: 2, p: 1, b: 1, q: 7, n: 9, s: 3, k: 3 }
+    - { a: 3, p: 2, b: 1, q: 10, n: 16, s: 4, k: 4 }
+    - { a: 1, p: -5, b: 4, q: 5, n: 15, s: 5, k: 3 }
+    - { a: 5, p: 1, b: 1, q: 13, n: 18, s: 6, k: 3 }
+  stem: |
+    The graphs of the quadratic functions $f(x) = ax^2 + bx + c$ and $g(x) = Ax^2 + Bx + C$ are parabolas with different axes of symmetry. A third function is $h(x) = f(x) + g(x)$.
+  parts:
+    - id: a
+      prompt: Suppose that $a = {{a}}$ and that the axis of $y = f(x)$ is $x = {{p}}$. Suppose also that $A = {{b}}$ and that the axis of $y = g(x)$ is $x = {{q}}$. The axis of $y = h(x)$ is $x = k$. Find $k$.
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now let $a$ and $A$ be any two positive numbers. Let the axis of $y = f(x)$ be $x = p$ and the axis of $y = g(x)$ be $x = q$, with $p < q$. Prove that the axis of $y = h(x)$ is strictly between them.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: link, description: "Links each axis to the coefficients (e.g. b = −2ap and B = −2Aq)", points: 1, dimension: reasoning }
+          - { id: axis, description: "Finds the axis of h, x = (ap + Aq)/(a + A), or another way to locate it", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares it with p and with q (e.g. its distance from p is A(q − p)/(a + A))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses that a and A are positive and p < q to conclude that it is between them", points: 1, dimension: proof }
+  solution: |
+    The axis of $y = ax^2 + bx + c$ is $x = -\dfrac{b}{2a}$. So if the axis is $x = p$, then $b = -2ap$. In the same way, $B = -2Aq$. Adding the functions gives
+    $$h(x) = (a + A)x^2 - (2ap + 2Aq)x + (c + C),$$
+    and its axis is
+    $$x = \frac{2ap + 2Aq}{2(a + A)} = \frac{ap + Aq}{a + A}.$$
+
+    The constants $c$ and $C$ make no difference.
+
+    **(a)** $k = \dfrac{ {{a}} \times ({{p}}) + {{b}} \times {{q}} }{ {{a}} + {{b}} } = \dfrac{ {{n}} }{ {{s}} } = {{k}}$.
+
+    **(b)** Let the axis of $h$ be $x = k$. Its distance to the right of $p$ is
+    $$k - p = \frac{ap + Aq}{a + A} - \frac{ap + Ap}{a + A} = \frac{A(q - p)}{a + A}.$$
+
+    Here $A$, $q - p$ and $a + A$ are all positive, so $k > p$. In the same way,
+    $$q - k = \frac{aq + Aq}{a + A} - \frac{ap + Aq}{a + A} = \frac{a(q - p)}{a + A} > 0,$$
+    so $k < q$. So $p < k < q$, and the axis of $h$ is strictly between the other two.
+  verify: |
+    def answers(a, p, b, q, **rest):
+        x = symbols("x")
+        ks = set()
+        for u, v in ((0, 0), (5, -8), (-3, 11)):
+            h = expand(a*(x - p)**2 + u + b*(x - q)**2 + v)
+            ks.add(solve(diff(h, x), x)[0])
+        assert len(ks) == 1
+        return {"a": ks.pop()}
+
+# Rating: sees that equal leading coefficients leave a linear equation; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.two-parabolas-of-the-same-shape
+  title: "Two Parabolas of the Same Shape"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1550
+  responseSkills: { calculation: 1440, reasoning: 1540, proof: 1540 }
+  variants:
+    - { a: 2, p: 1, u: 3, q: 5, v: 11, e: '2(x - 1)^2 + 3', f: '2(x - 5)^2 + 11', k: '3.5' }
+    - { a: 1, p: 2, u: 1, q: 6, v: 9, e: '(x - 2)^2 + 1', f: '(x - 6)^2 + 9', k: '5' }
+    - { a: 3, p: 1, u: 10, q: 3, v: 4, e: '3(x - 1)^2 + 10', f: '3(x - 3)^2 + 4', k: '1.5' }
+    - { a: 2, p: 4, u: 7, q: 8, v: -1, e: '2(x - 4)^2 + 7', f: '2(x - 8)^2 - 1', k: '5.5' }
+  stem: |
+    The parabolas $y = a(x - p)^2 + u$ and $y = a(x - q)^2 + v$ have the same leading coefficient $a \ne 0$, but different axes, so $p \ne q$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the point where $y = {{e}}$ and $y = {{f}}$ meet.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Prove that two parabolas like these always meet at exactly one point, whatever $a$, $p$, $q$, $u$ and $v$ are.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets the heights equal and shows that the x² terms cancel", points: 1, dimension: reasoning }
+          - { id: linear, description: "Gets a linear equation in x with the coefficient 2a(q − p), or the same thing in another form", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that this coefficient isn't 0, because a ≠ 0 and p ≠ q, so there is exactly one solution", points: 1, dimension: proof }
+  solution: |
+    **(b)** The curves meet where $a(x - p)^2 + u = a(x - q)^2 + v$. Expand both sides:
+    $$ax^2 - 2apx + ap^2 + u = ax^2 - 2aqx + aq^2 + v.$$
+
+    The $ax^2$ terms cancel, which leaves
+    $$2a(q - p)x = aq^2 - ap^2 + v - u.$$
+
+    This is a linear equation. The number in front of $x$ is $2a(q - p)$, and it isn't 0, because $a \ne 0$ and $q \ne p$. So we can divide by it, and there is exactly one solution. The curves meet at exactly one point.
+
+    **(a)** Put the numbers in this equation: $a = {{a}}$, $p = {{p}}$, $q = {{q}}$, $u = {{u}}$ and $v = {{v}}$. It gives $x = {{k}}$.
+  verify: |
+    def answers(a, p, u, q, v, **rest):
+        x = symbols("x")
+        s = solve(a*(x - p)**2 + u - a*(x - q)**2 - v, x)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: treats the height at a fixed x as a quadratic in the starting gradient; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-graphs.how-far-a-hose-can-reach
+  title: "Every Point a Hose Can Reach"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1740
+  responseSkills: { calculation: 1600, reasoning: 1730, proof: 1730 }
+  stem: |
+    Water leaves the end of a hose at the origin, always at the same speed. If the hose points in a direction with gradient $k$, the water follows the curve
+    $$y = kx - \frac{(1 + k^2)x^2}{40}, \qquad x \ge 0,$$
+    with distances in meters. The gradient $k$ can be any real number.
+  parts:
+    - id: a
+      prompt: A wall stands at $x = 10$. What is the greatest height at which the water can hit it, in meters?
+      rating: 1600
+      answer: { type: numeric, key: '7.5' }
+    - id: b
+      prompt: Prove that no choice of $k$ sends the water above the parabola $y = 10 - \dfrac{x^2}{40}$, and that for every $x > 0$, one choice of $k$ sends it to a point on this parabola.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: view, description: "Keeps x fixed and treats the height as a quadratic in k", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Finds the value of k that gives the greatest height, k = 20/x (or completes the square in k)", points: 1, dimension: reasoning }
+          - { id: height, description: "Shows that the greatest height is 10 − x²/40", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes both parts: the height is never more than this, and k = 20/x reaches it", points: 1, dimension: proof }
+  solution: |
+    Each value of $k$ gives a different parabola in $x$. But at one fixed place, $x$ doesn't change and $k$ does. So think of the height as a quadratic in $k$.
+
+    **(a)** At $x = 10$,
+    $$y = 10k - \frac{100(1 + k^2)}{40} = -2.5k^2 + 10k - 2.5.$$
+
+    As a quadratic in $k$, its axis is $k = \dfrac{10}{5} = 2$, and it has a maximum there. The greatest height is $-10 + 20 - 2.5 = 7.5$ m.
+
+    **(b)** Take any fixed $x > 0$. Then
+    $$y = -\frac{x^2}{40}k^2 + xk - \frac{x^2}{40}.$$
+
+    This is a quadratic in $k$, and the coefficient of $k^2$ is negative, so it has a maximum. The maximum is on its axis,
+    $$k = \frac{x}{2 \times \frac{x^2}{40}} = \frac{20}{x}.$$
+
+    Put this in. The first term is $-\dfrac{x^2}{40} \times \dfrac{400}{x^2} = -10$, and the second is $x \times \dfrac{20}{x} = 20$. So the greatest height at this $x$ is
+    $$y = -10 + 20 - \frac{x^2}{40} = 10 - \frac{x^2}{40}.$$
+
+    So whatever $k$ is, the height is never more than $10 - \dfrac{x^2}{40}$, and $k = \dfrac{20}{x}$ makes it exactly this. At $x = 0$ the water is at the origin, which is below the parabola too.
+
+    You are safe from the water at any point above this one parabola, wherever the hose points.
+  verify: |
+    def answers():
+        k, x = symbols("k x", positive=True)
+        y = k*x - (1 + k**2)*x**2/40
+        s = solve(diff(y, k), k)
+        assert len(s) == 1 and simplify(y.subs(k, s[0]) - (10 - x**2/40)) == 0
+        return {"a": y.subs(k, s[0]).subs(x, 10)}

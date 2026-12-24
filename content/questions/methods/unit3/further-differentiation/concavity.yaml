@@ -1504,3 +1504,230 @@
     $$\sin A + \sin B + \sin C \le \frac{3\sqrt{3} }{2}.$$
 
     The two sides are equal only if they are equal in all three inequalities. That needs $A = B = C = \dfrac{\pi}{3}$. So equality happens only for equilateral triangles.
+
+# Rating: reads three features of f from a table of its derivative; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.concavity.a-table-of-gradients
+  title: "Reading a Table of Gradients"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Reading f, f′ and f″ from graphs"
+  rating: 1430
+  responseSkills: { calculation: 1370, reasoning: 1420, reading: 1400 }
+  variants:
+    - { g0: 6, g1: 2, g2: -1, g3: -4, g4: -2, g5: 1, g6: 5, c: 3, u: 1, v: 2, p: 4, q: 5 }
+    - { g0: 9, g1: 5, g2: 3, g3: -2, g4: -6, g5: -1, g6: 4, c: 4, u: 2, v: 3, p: 5, q: 6 }
+    - { g0: 3, g1: -2, g2: -5, g3: -4, g4: -1, g5: 2, g6: 7, c: 2, u: 0, v: 1, p: 4, q: 5 }
+  stem: |
+    The table shows some values of the *derivative* of a function $f$.
+
+    | $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|---|
+    | $f'(x)$ | ${{g0}}$ | ${{g1}}$ | ${{g2}}$ | ${{g3}}$ | ${{g4}}$ | ${{g5}}$ | ${{g6}}$ |
+
+    For $0 < x < 6$, the graph of $y = f'(x)$ has no breaks and only one turning point, which is at $x = {{c}}$.
+  parts:
+    - id: a
+      prompt: For which values of $x$, with $0 < x < 6$, is the graph of $f$ concave up?
+      rating: 1420
+      answer: { type: interval, variable: x, key: '({{c}}, 6)' }
+    - id: b
+      prompt: The graph of $f$ has a local minimum between two whole numbers next to each other. What are they?
+      rating: 1430
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    **(a)** The graph of $f$ is concave up where its gradient is increasing. The values of $f'(x)$ fall until $x = {{c}}$ and rise after that. So the graph of $f$ is concave up for ${{c}} < x < 6$. At $x = {{c}}$ it has a point of inflection.
+
+    **(b)** At a local minimum the gradient changes from negative to positive. In the table this happens only between $x = {{p}}$ and $x = {{q}}$.
+
+    Between $x = {{u}}$ and $x = {{v}}$ the gradient changes from positive to negative, so there is a local maximum there.
+  verify: |
+    def answers(g0, g1, g2, g3, g4, g5, g6, **rest):
+        g = [g0, g1, g2, g3, g4, g5, g6]
+        c = g.index(min(g))
+        assert all(g[i] > g[i + 1] for i in range(c)) and all(g[i] < g[i + 1] for i in range(c, 6))
+        up = [i for i in range(6) if g[i] < 0 < g[i + 1]]
+        assert len(up) == 1
+        return {"a": "(%d, 6)" % c, "b": [up[0], up[0] + 1]}
+
+# Rating: matches a second derivative with its two zeros; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.concavity.quartic-with-two-given-inflections
+  title: "A Quartic With Two Given Points of Inflection"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { p: 1, q: 3, F: '12(x - 1)(x - 3)', G: '12x^2 - 48x + 36', a6: -48, b2: 36, a: -8, b: 18, I: '1 < x < 3', J: '(1, 3)' }
+    - { p: -1, q: 2, F: '12(x + 1)(x - 2)', G: '12x^2 - 12x - 24', a6: -12, b2: -24, a: -2, b: -12, I: '-1 < x < 2', J: '(-1, 2)' }
+    - { p: 1, q: 4, F: '12(x - 1)(x - 4)', G: '12x^2 - 60x + 48', a6: -60, b2: 48, a: -10, b: 24, I: '1 < x < 4', J: '(1, 4)' }
+    - { p: -2, q: 3, F: '12(x + 2)(x - 3)', G: '12x^2 - 12x - 72', a6: -12, b2: -72, a: -2, b: -36, I: '-2 < x < 3', J: '(-2, 3)' }
+  stem: |
+    The curve $y = x^4 + ax^3 + bx^2 + 5x$ has points of inflection at $x = {{p}}$ and $x = {{q}}$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: For which values of $x$ is the curve concave down?
+      rating: 1400
+      answer: { type: interval, variable: x, key: '{{J}}' }
+  solution: |
+    Differentiate twice:
+    $$\frac{d^2y}{dx^2} = 12x^2 + 6ax + 2b.$$
+
+    This is 0 at both points of inflection. It is a quadratic with leading coefficient 12 and zeros ${{p}}$ and ${{q}}$, so it must be
+    $${{F}} = {{G}}.$$
+
+    **(a)** Compare the terms in $x$: $6a = {{a6}}$, so $a = {{a}}$.
+
+    **(b)** Compare the constants: $2b = {{b2}}$, so $b = {{b}}$.
+
+    **(c)** The curve is concave down where the second derivative is negative. This is a parabola that opens upward, so it is negative between its zeros: ${{I}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x, a, b = symbols("x a b", real=True)
+        y = x**4 + a*x**3 + b*x**2 + 5*x
+        d2 = diff(y, x, 2)
+        s = solve([d2.subs(x, p), d2.subs(x, q)], [a, b], dict=True)[0]
+        e = d2.subs(s)
+        z = sorted(solve(e, x))
+        assert e.subs(x, (z[0] + z[1])/2) < 0 < e.subs(x, z[1] + 1)
+        return {"a": s[a], "b": s[b], "c": "(%s, %s)" % (latex(z[0]), latex(z[1]))}
+
+# Rating: finds the greatest size of a second derivative on an interval, then solves for a length; nearest anchor: ∫ tan⁴x dx and other setups to be seen (1560).
+- id: meth.further-differentiation.concavity.a-road-that-bends-gently
+  title: "A Road That Bends Gently"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1550 }
+  variants:
+    - { H: 2, k: '0.03', S: 12, Q: 400, L: 20 }
+    - { H: '1.5', k: '0.01', S: 9, Q: 900, L: 30 }
+    - { H: 4, k: '0.015', S: 24, Q: 1600, L: 40 }
+    - { H: 3, k: '0.02', S: 18, Q: 900, L: 30 }
+  stem: |
+    A road climbs {{H}} m from one level stretch to a higher one. The part between them starts at $x = 0$, ends at $x = L$, and follows the curve
+    $$y = {{H}}\left(\frac{3x^2}{L^2} - \frac{2x^3}{L^3}\right), \qquad 0 \le x \le L,$$
+    with distances in meters.
+
+    For a smooth ride, the size of $\dfrac{d^2y}{dx^2}$ (its value without the sign) mustn't be more than {{k}} anywhere on this part.
+  parts:
+    - id: a
+      prompt: Prove that the greatest size of $\dfrac{d^2y}{dx^2}$ is $\dfrac{ {{S}} }{L^2}$, and that it occurs at both ends of the climb.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative", points: 1, dimension: reasoning }
+          - { id: linear, description: "Sees that it changes steadily with x (it is linear), so its greatest size is at an end", points: 1, dimension: reasoning }
+          - { id: ends, description: "Finds its values at both ends and compares their sizes", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the least possible value of $L$.
+      rating: 1500
+      answer: { type: numeric, key: '{{L}}' }
+  solution: |
+    **(a)** Differentiate twice. $L$ is a constant:
+    $$\frac{dy}{dx} = {{H}}\left(\frac{6x}{L^2} - \frac{6x^2}{L^3}\right), \qquad \frac{d^2y}{dx^2} = {{H}}\left(\frac{6}{L^2} - \frac{12x}{L^3}\right) = \frac{ {{S}} }{L^2}\left(1 - \frac{2x}{L}\right).$$
+
+    This is a linear function of $x$. It falls steadily from $\dfrac{ {{S}} }{L^2}$ at $x = 0$ to $-\dfrac{ {{S}} }{L^2}$ at $x = L$. In between, its value is between these two numbers, so its size is smaller. So the greatest size is $\dfrac{ {{S}} }{L^2}$, at both ends.
+
+    The road is concave up in the first half and concave down in the second, with a point of inflection halfway.
+
+    **(b)** We need $\dfrac{ {{S}} }{L^2} \le {{k}}$, so
+    $$L^2 \ge \frac{ {{S}} }{ {{k}} } = {{Q}}, \qquad L \ge {{L}}.$$
+
+    The least possible value of $L$ is {{L}}.
+  verify: |
+    def answers(H, k, **rest):
+        x, L = symbols("x L", positive=True)
+        H, k = nsimplify(H), nsimplify(k)
+        d2 = diff(H*(3*x**2/L**2 - 2*x**3/L**3), x, 2)
+        size = [abs(simplify(d2.subs(x, L*Rational(i, 10))*L**2)) for i in range(11)]
+        assert max(size) == size[0] == size[10]
+        s = solve(max(size)/L**2 - k, L)
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: differentiates a reciprocal twice, then reads the sign of each piece; nearest anchor: the volume under f with f f′ = x (1640).
+- id: meth.further-differentiation.concavity.one-over-a-concave-down-function
+  title: "One Over a Function That Is Concave Down"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1630
+  responseSkills: { reasoning: 1620, proof: 1620 }
+  stem: |
+    A function $f$ can be differentiated twice, and $f(x) > 0$ for every $x$ in an interval. Let $g(x) = \dfrac{1}{f(x)}$ on this interval.
+  parts:
+    - id: a
+      prompt: Prove that if $f''(x) < 0$ throughout the interval, then $g''(x) > 0$ throughout it.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: first, description: "Finds g′(x) = −f′(x)/(f(x))²", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds g″(x) in terms of f, f′ and f″ (e.g. (2(f′(x))² − f(x)f″(x))/(f(x))³)", points: 1, dimension: reasoning }
+          - { id: signs, description: "Finds the sign of each term, using f(x) > 0 and f″(x) < 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that g″(x) > 0, including where f′(x) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Is it also true that if $f''(x) > 0$ throughout an interval, then $g''(x) < 0$ throughout it? Prove it, or give an example to show that it isn't.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: example, description: "Says that it isn't true and gives an example (e.g. f(x) = eˣ, so g(x) = e⁻ˣ)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that f(x) > 0 and f″(x) > 0, but that g″(x) isn't negative", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Write $g(x) = \left(f(x)\right)^{-1}$. By the chain rule,
+    $$g'(x) = -\left(f(x)\right)^{-2}f'(x) = -\frac{f'(x)}{\left(f(x)\right)^2}.$$
+
+    Differentiate again with the quotient rule:
+    $$g''(x) = -\frac{f''(x)\left(f(x)\right)^2 - f'(x) \times 2f(x)f'(x)}{\left(f(x)\right)^4} = \frac{2\left(f'(x)\right)^2 - f(x)f''(x)}{\left(f(x)\right)^3}.$$
+
+    Look at the signs. The bottom is positive, because $f(x) > 0$. On the top, $2\left(f'(x)\right)^2$ is never negative. Since $f(x) > 0$ and $f''(x) < 0$, the product $f(x)f''(x)$ is negative, so $-f(x)f''(x)$ is positive.
+
+    So the top is a number that is at least 0 plus a positive number. It is positive even where $f'(x) = 0$. So $g''(x) > 0$ throughout the interval.
+
+    **(b)** No. Take $f(x) = e^x$. Then $f(x) > 0$ and $f''(x) = e^x > 0$ for every $x$. But $g(x) = e^{-x}$ and $g''(x) = e^{-x}$, which is positive too.
+
+    In the formula, both $2\left(f'(x)\right)^2$ and $f(x)f''(x)$ are now positive, so their difference can have either sign.
+
+# Rating: studies the gap between the curve and its tangent through the sign of the gap's gradient; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.concavity.a-tangent-that-crosses-the-curve
+  title: "Why the Tangent Crosses the Curve at a Point of Inflection"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ can be differentiated twice. The graph of $y = f(x)$ has a point of inflection at $x = a$, with $f''(x) < 0$ for every $x < a$ and $f''(x) > 0$ for every $x > a$.
+
+    Prove that the graph is below its tangent at $x = a$ for every $x < a$, and above it for every $x > a$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: gap, description: "Defines the gap between the curve and the tangent, e.g. d(x) = f(x) − f(a) − f′(a)(x − a)", points: 1, dimension: proof }
+          - { id: start, description: "Shows that d(a) = 0 and d′(a) = 0", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Uses d″(x) = f″(x) to show that d′(x) is greater than 0 on both sides of a", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Deduces that d(x) is increasing on both sides, so it is negative before a and positive after a", points: 1, dimension: proof }
+  solution: |
+    The tangent at $x = a$ is $y = f(a) + f'(a)(x - a)$. Let $d(x)$ be the height of the curve above the tangent:
+    $$d(x) = f(x) - f(a) - f'(a)(x - a).$$
+    We need to show that $d(x) < 0$ for $x < a$, and $d(x) > 0$ for $x > a$.
+
+    Here $f(a)$ and $f'(a)$ are fixed numbers, so
+    $$d'(x) = f'(x) - f'(a), \qquad d''(x) = f''(x).$$
+    So $d(a) = 0$ and $d'(a) = 0$.
+
+    *The sign of $d'$.*
+
+    - For $x > a$, $d''(x) > 0$, so $d'$ is increasing. It starts from 0 at $x = a$, so $d'(x) > 0$ for every $x > a$.
+    - For $x < a$, $d''(x) < 0$, so $d'$ is decreasing. It comes down to 0 at $x = a$, so before that it was greater than 0. So $d'(x) > 0$ for every $x < a$ as well.
+
+    *The sign of $d$.* Since $d'(x) > 0$ on both sides of $a$, $d$ is increasing on both sides. At $x = a$ it is 0. So $d(x)$ is negative for $x < a$, and positive for $x > a$.
+
+    So the curve is below its tangent before the point of inflection and above it afterward. This is why the tangent at a point of inflection crosses the curve, although it has the same gradient there.

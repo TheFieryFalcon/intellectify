@@ -1459,3 +1459,228 @@
                 if isprime(a**3 - b**3):
                     assert a == b + 1 and (a**3 - b**3) % 6 == 1
         return {"b": list(s[0])}
+
+# Rating: counts two kinds of small cube, then divides a cubic equation by a common factor; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.polynomials.cutting-up-a-painted-cube
+  title: "Cutting Up a Painted Cube"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  variants:
+    - { m: 2, s: 3, n: 5, e: 36 }
+    - { m: 3, s: 2, n: 4, e: 24 }
+    - { m: '1.5', s: 4, n: 6, e: 48 }
+    - { m: '0.5', s: 12, n: 14, e: 144 }
+  stem: |
+    A wooden cube has edges of $n$ cm, where $n$ is a whole number greater than 2. All its faces are painted. Then it is cut into small cubes with edges of 1 cm. The number of small cubes with exactly one painted face is {{m}} times the number with no paint.
+  parts:
+    - id: a
+      prompt: Find $n$.
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: How many of the small cubes have exactly two painted faces?
+      rating: 1430
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    **(a)** The small cubes with no paint form a cube inside, one layer in from every face. Its edges are $n - 2$ cm long, so there are $(n - 2)^3$ of them.
+
+    The small cubes with exactly one painted face are in the middle of a face, away from its edges. There are $(n - 2)^2$ on each of the 6 faces. So
+    $$6(n - 2)^2 = {{m}}(n - 2)^3.$$
+
+    Since $n > 2$, $(n - 2)^2$ isn't 0, and we can divide by it: $6 = {{m}}(n - 2)$. So $n - 2 = {{s}}$ and $n = {{n}}$.
+
+    **(b)** The small cubes with exactly two painted faces are along the edges, but not at the corners. There are $n - 2 = {{s}}$ on each of the 12 edges, so there are $12 \times {{s}} = {{e}}$.
+  verify: |
+    def answers(m, **rest):
+        r = nsimplify(m)
+        def paint(n):
+            c = [0, 0, 0, 0]
+            for x in range(n):
+                for y in range(n):
+                    for z in range(n):
+                        c[sum(v in (0, n - 1) for v in (x, y, z))] += 1
+            return c
+        hits = [n for n in range(3, 18) if paint(n)[1] == r*paint(n)[0]]
+        assert len(hits) == 1
+        return {"a": hits[0], "b": paint(hits[0])[2]}
+
+# Rating: sets up a cubic, finds a whole-number solution and shows it is the only one; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.polynomials.a-slice-off-a-cube
+  title: "A Slice Off a Cube of Cheese"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1390 }
+  variants:
+    - { k: 2, V: 75, x: 5, Q: 'x^2 + 3x + 15', d: '3^2 - 4 \times 15 = -51' }
+    - { k: 1, V: 48, x: 4, Q: 'x^2 + 3x + 12', d: '3^2 - 4 \times 12 = -39' }
+    - { k: 3, V: 108, x: 6, Q: 'x^2 + 3x + 18', d: '3^2 - 4 \times 18 = -63' }
+    - { k: 4, V: 72, x: 6, Q: 'x^2 + 2x + 12', d: '2^2 - 4 \times 12 = -44' }
+  stem: |
+    A piece of cheese is a cube with edges of $x$ cm. A slice {{k}} cm thick is cut off, parallel to one face. The volume of the cheese that is left is {{V}} cm³.
+  parts:
+    - id: a
+      prompt: Find $x$.
+      rating: 1400
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Your equation for $x$ is a cubic equation. How many real solutions does it have?
+      rating: 1430
+      answer: { type: numeric, key: '1' }
+  solution: |
+    **(a)** The cheese that is left is a box, $x$ cm by $x$ cm by $(x - {{k}})$ cm. So
+    $$x^2(x - {{k}}) = {{V}}, \qquad x^3 - {{k}}x^2 - {{V}} = 0.$$
+
+    Try whole numbers greater than {{k}}. When $x = {{x}}$, the left side is ${{x}}^2({{x}} - {{k}}) - {{V}} = 0$. So $x = {{x}}$.
+
+    **(b)** Since {{x}} is a solution, $(x - {{x}})$ is a factor:
+    $$x^3 - {{k}}x^2 - {{V}} = (x - {{x}})({{Q}}).$$
+
+    The discriminant of the quadratic is ${{d}}$, which is negative. So the quadratic is never 0, and {{x}} is the only real solution. There is only 1.
+  verify: |
+    def answers(k, V, **rest):
+        x = symbols("x")
+        r = real_roots(Poly(x**2*(x - k) - V, x))
+        ok = [s for s in r if s > k]
+        assert len(ok) == 1
+        return {"a": ok[0], "b": len(set(r))}
+
+# Rating: sees that putting a changed input in the equation changes every solution in the opposite way; nearest anchor: z⁴ + 4 as a product (1620).
+- id: meth.functions.polynomials.changing-every-solution-at-once
+  title: "Changing Every Solution at Once"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { P: 'x^3 - 4x + 1', a: '\frac{x^3}{8} - 2x + 1', A: 'x^3 - 16x + 8', b: '(x - 1)^3 - 4(x - 1) + 1', B: 'x^3 - 3x^2 - x + 4', c: '\frac{1}{x^3} - \frac{4}{x} + 1', C: 'x^3 - 4x^2 + 1', e: 'x**3 - 4*x + 1' }
+    - { P: 'x^3 - 5x - 1', a: '\frac{x^3}{8} - \frac{5x}{2} - 1', A: 'x^3 - 20x - 8', b: '(x - 1)^3 - 5(x - 1) - 1', B: 'x^3 - 3x^2 - 2x + 3', c: '\frac{1}{x^3} - \frac{5}{x} - 1', C: 'x^3 + 5x^2 - 1', e: 'x**3 - 5*x - 1' }
+    - { P: 'x^3 - 3x + 1', a: '\frac{x^3}{8} - \frac{3x}{2} + 1', A: 'x^3 - 12x + 8', b: '(x - 1)^3 - 3(x - 1) + 1', B: 'x^3 - 3x^2 + 3', c: '\frac{1}{x^3} - \frac{3}{x} + 1', C: 'x^3 - 3x^2 + 1', e: 'x**3 - 3*x + 1' }
+  stem: |
+    The equation ${{P}} = 0$ has three different real solutions, $p$, $q$ and $r$. You don't need to find them.
+
+    In each part, find a cubic polynomial with a leading coefficient of 1 that has the three given zeros.
+  parts:
+    - id: a
+      prompt: $2p$, $2q$ and $2r$
+      rating: 1550
+      answer: { type: expression, key: '{{A}}', vars: { x: {  } } }
+    - id: b
+      prompt: $p + 1$, $q + 1$ and $r + 1$
+      rating: 1550
+      answer: { type: expression, key: '{{B}}', vars: { x: {  } } }
+    - id: c
+      prompt: $\dfrac{1}{p}$, $\dfrac{1}{q}$ and $\dfrac{1}{r}$
+      rating: 1590
+      answer: { type: expression, key: '{{C}}', vars: { x: {  } } }
+  solution: |
+    Let $P(x) = {{P}}$, so $P(p) = 0$, $P(q) = 0$ and $P(r) = 0$. In each part, change the input so that each new zero is turned back into an old one.
+
+    **(a)** If $x = 2p$, then $\dfrac{x}{2} = p$. So $P\left(\dfrac{x}{2}\right)$ is 0 at $2p$, and also at $2q$ and $2r$:
+    $$P\left(\frac{x}{2}\right) = {{a}}.$$
+    Multiply by 8 to make the leading coefficient 1. This doesn't change the zeros: ${{A}}$.
+
+    **(b)** If $x = p + 1$, then $x - 1 = p$. So use
+    $$P(x - 1) = {{b}} = {{B}}.$$
+
+    **(c)** None of $p$, $q$ and $r$ is 0, because $P(0)$ isn't 0. If $x = \dfrac{1}{p}$, then $\dfrac{1}{x} = p$. So $x$ is a solution of
+    $$P\left(\frac{1}{x}\right) = {{c}} = 0.$$
+    Multiply by $x^3$, and change every sign if the leading coefficient is $-1$: ${{C}}$.
+  verify: |
+    def answers(e, **rest):
+        x = symbols("x")
+        rs = Poly(sympify(e), x).nroots(n=40)
+        def cubic(zs):
+            c = Poly(expand((x - zs[0])*(x - zs[1])*(x - zs[2])), x).all_coeffs()
+            k = [Integer(round(re(v))) for v in c]
+            assert all(abs(v - w) < 1e-20 for v, w in zip(c, k))
+            return sum(k[i]*x**(3 - i) for i in range(4))
+        return {"a": cubic([2*r for r in rs]), "b": cubic([r + 1 for r in rs]), "c": cubic([1/r for r in rs])}
+
+# Rating: sees that small whole coefficients can be read as digits, and that larger ones can't; nearest anchor: a non-obvious case split (1550).
+- id: meth.functions.polynomials.two-values-give-it-away
+  title: "Two Values That Give a Polynomial Away"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { s: 7, v: '2032', w: 2032, P: '2x^3 + 3x + 2', d: '2 + 0 + 3 + 2' }
+    - { s: 9, v: '4041', w: 4041, P: '4x^3 + 4x + 1', d: '4 + 0 + 4 + 1' }
+    - { s: 8, v: '1304', w: 1304, P: 'x^3 + 3x^2 + 4', d: '1 + 3 + 0 + 4' }
+    - { s: 6, v: '3120', w: 3120, P: '3x^3 + x^2 + 2x', d: '3 + 1 + 2 + 0' }
+  stem: |
+    All the coefficients of a polynomial $P(x)$, including its constant term, are whole numbers, and none of them is negative. You aren't told its degree.
+  parts:
+    - id: a
+      prompt: $P(1) = {{s}}$ and $P(10) = {{v}}$. Find $P(x)$.
+      rating: 1530
+      answer: { type: expression, key: '{{P}}', vars: { x: {  } } }
+    - id: b
+      prompt: For another polynomial of this kind, $P(1) = 11$ and $P(10) = 110$. There are two polynomials that it could be. Find both.
+      rating: 1580
+      answer: { type: set, key: ['11x', 'x^2 + 10'], vars: { x: {  } } }
+  solution: |
+    **(a)** $P(1)$ is the sum of the coefficients. They add to {{s}} and none is negative, so each one is at most {{s}}. In particular, each one is less than 10.
+
+    $P(10)$ is each coefficient times a power of 10. When every coefficient is a single digit, this is just how we write a number. So the coefficients are the digits of {{v}}:
+    $$P(x) = {{P}}.$$
+    Check: ${{d}} = {{s}}$.
+
+    **(b)** Now the coefficients add to 11, so one of them could be 10 or 11, and then it isn't a single digit.
+
+    Powers from $x^3$ up are impossible, because $10^3$ is already more than 110. So let $P(x) = ax^2 + bx + c$:
+    $$a + b + c = 11, \qquad 100a + 10b + c = 110.$$
+
+    Subtract: $99a + 9b = 99$, so $11a + b = 11$. Neither number is negative, so $a$ is 0 or 1.
+
+    - If $a = 0$, then $b = 11$ and $c = 0$, so $P(x) = 11x$.
+    - If $a = 1$, then $b = 0$ and $c = 10$, so $P(x) = x^2 + 10$.
+  verify: |
+    def answers(s, w, **rest):
+        from itertools import product
+        x = symbols("x")
+        def find(total, value):
+            n = len(str(value))
+            return [sum(c[i]*x**i for i in range(n)) for c in product(range(total + 1), repeat=n) if sum(c) == total and sum(c[i]*10**i for i in range(n)) == value]
+        one = find(s, w)
+        assert len(one) == 1
+        two = find(11, 110)
+        assert len(two) == 2
+        return {"a": one[0], "b": two}
+
+# Rating: compares coefficients in a chosen order, so that each one forces the next; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.polynomials.square-the-output-or-the-input
+  title: "Squaring the Output or Squaring the Input"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    For $P(x) = x^3$, squaring the output gives the same result as squaring the input: $\left(P(x)\right)^2$ and $P(x^2)$ are both $x^6$.
+
+    Prove that no other cubic polynomial has this property. In other words, prove that if $P(x) = ax^3 + bx^2 + cx + d$, with $a \ne 0$, and $\left(P(x)\right)^2 = P(x^2)$ for every $x$, then $P(x) = x^3$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: sides, description: "Writes P(x²) and sees that it has no odd powers of x", points: 1, dimension: reasoning }
+          - { id: leading, description: "Compares the coefficients of x⁶ to get a = 1", points: 1, dimension: reasoning }
+          - { id: chain, description: "Compares the coefficients of lower powers in an order where each one forces the next (e.g. x⁵ gives b = 0, x⁴ gives c = 0, x³ gives d = 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(x) = x³, using that equal polynomials have equal coefficients", points: 1, dimension: proof }
+  solution: |
+    The two sides are equal for every $x$, so they are the same polynomial, and their coefficients match. The right side is
+    $$P(x^2) = ax^6 + bx^4 + cx^2 + d.$$
+    It has no $x^5$ or $x^3$ term.
+
+    The left side is $(ax^3 + bx^2 + cx + d)^2$. Compare the coefficients from the highest power down.
+
+    - **$x^6$:** $a^2 = a$. Since $a \ne 0$, $a = 1$.
+    - **$x^5$:** the left side has $2ab$, and the right side has 0. So $2ab = 0$, and since $a = 1$, $b = 0$.
+    - **$x^4$:** the left side has $2ac + b^2$, and the right side has $b$. With $a = 1$ and $b = 0$, this says that $2c = 0$, so $c = 0$.
+    - **$x^3$:** the left side has $2ad + 2bc$, and the right side has 0. With $a = 1$ and $b = 0$, this says that $2d = 0$, so $d = 0$.
+
+    So $P(x) = x^3$. We know that it has the property, so it is the only cubic that does.

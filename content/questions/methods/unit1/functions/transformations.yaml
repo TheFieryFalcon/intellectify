@@ -1532,3 +1532,235 @@
         s = solve(Poly(expand(c*f(d*x) - x**3 + x), x).coeffs(), [c, d], dict=True)
         assert len(s) == 1
         return {"a": [s[0][c], s[0][d]]}
+
+# Rating: undoes three transformations in the right order; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.transformations.back-to-the-first-graph
+  title: "Back to the First Graph"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { T: '2f(3x) + 1', G: '18x^2 - 12x + 7', I: '9x^2 - 6x + 3', d: '3x', b: '\dfrac{x}{3}', B: '9\left(\frac{x}{3}\right)^2 - 6\left(\frac{x}{3}\right) + 3', f: 'x^2 - 2x + 3', c: 2, e: 3, g: 1, S: '18*x**2 - 12*x + 7' }
+    - { T: '3f(2x) - 1', G: '12x^2 + 24x - 7', I: '4x^2 + 8x - 2', d: '2x', b: '\dfrac{x}{2}', B: '4\left(\frac{x}{2}\right)^2 + 8\left(\frac{x}{2}\right) - 2', f: 'x^2 + 4x - 2', c: 3, e: 2, g: -1, S: '12*x**2 + 24*x - 7' }
+    - { T: '5f(2x) + 2', G: '40x^2 - 30x + 7', I: '8x^2 - 6x + 1', d: '2x', b: '\dfrac{x}{2}', B: '8\left(\frac{x}{2}\right)^2 - 6\left(\frac{x}{2}\right) + 1', f: '2x^2 - 3x + 1', c: 5, e: 2, g: 2, S: '40*x**2 - 30*x + 7' }
+  stem: |
+    The graph of $y = f(x)$ was transformed to give the graph of $y = {{T}}$. The equation of the new graph is $y = {{G}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{f}}', vars: { x: {  } } }
+  solution: |
+    Undo the changes, starting with the last one. For every $x$,
+    $${{T}} = {{G}}.$$
+
+    Undo the translation and then the vertical dilation:
+    $$f({{d}}) = {{I}}.$$
+
+    Undo the horizontal dilation by putting ${{b}}$ in place of $x$. Then the input of $f$ is just $x$:
+    $$f(x) = {{B}} = {{f}}.$$
+  verify: |
+    def answers(c, e, g, S, **rest):
+        x, p, q, r = symbols("x p q r")
+        f = lambda t: p*t**2 + q*t + r
+        s = solve(Poly(c*f(e*x) + g - sympify(S, locals={"x": x}), x).all_coeffs(), [p, q, r], dict=True)
+        assert len(s) == 1
+        return {"a": f(x).subs(s[0])}
+
+# Rating: decides which way each correction goes; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.transformations.wrong-clock-wrong-thermometer
+  title: "A Wrong Clock and a Wrong Thermometer"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal translations"
+  rating: 1430
+  responseSkills: { calculation: 1370, reasoning: 1420, reading: 1410 }
+  variants:
+    - { h: 3, w: 'hours', v: 2, p: 17, q: 31, X: 14, Y: 29 }
+    - { h: 2, w: 'hours', v: '1.5', p: 16, q: 28, X: 14, Y: '26.5' }
+    - { h: 1, w: 'hour', v: 4, p: 15, q: 36, X: 14, Y: 32 }
+  stem: |
+    A weather station records the temperature. When its clock shows $t$ hours after midnight, its thermometer reads $f(t)$ °C. Later, someone finds that the clock was {{h}} {{w}} *fast*, and that every reading was {{v}} °C *too high*.
+
+    Let $g(t)$ °C be the real temperature when the real time is $t$ hours after midnight.
+  parts:
+    - id: a
+      prompt: Which rule is correct?
+      rating: 1430
+      options:
+        - { id: a, text: "$g(t) = f(t - {{h}}) - {{v}}$" }
+        - { id: b, text: "$g(t) = f(t - {{h}}) + {{v}}$" }
+        - { id: c, text: "$g(t) = f(t + {{h}}) - {{v}}$" }
+        - { id: d, text: "$g(t) = f(t + {{h}}) + {{v}}$" }
+      answer: { type: mcq, key: c }
+    - id: b
+      prompt: The highest point of the graph of $y = f(t)$ is $({{p}}, {{q}})$. Find the highest point of the graph of $y = g(t)$.
+      rating: 1400
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{X}}, {{Y}})'] }] }
+  solution: |
+    **(a)** When the real time is $t$, the clock is {{h}} {{w}} ahead, so it shows $t + {{h}}$. At that moment the thermometer reads $f(t + {{h}})$. This is {{v}} °C too high, so the real temperature is
+    $$g(t) = f(t + {{h}}) - {{v}}.$$
+
+    **(b)** The graph of $g$ is the graph of $f$ moved {{h}} to the left and {{v}} down. So its highest point is $({{p}} - {{h}}, {{q}} - {{v}}) = ({{X}}, {{Y}})$.
+
+    This makes sense: with a clock that is fast, the hottest moment was really earlier than the clock said.
+  verify: |
+    def answers(h, v, p, q, **rest):
+        v = nsimplify(v)
+        # an example record with its highest point at (p, q)
+        f = lambda t: q - (t - p)**2
+        real = {}
+        for shown in range(p - 8, p + 9):
+            real[shown - h] = f(shown) - v
+        rules = {"a": lambda t: f(t - h) - v, "b": lambda t: f(t - h) + v, "c": lambda t: f(t + h) - v, "d": lambda t: f(t + h) + v}
+        ok = [k for k, r in rules.items() if all(r(t) == real[t] for t in real)]
+        assert len(ok) == 1
+        top = max(real, key=real.get)
+        return {"a": ok[0], "b": [Tuple(top, real[top])]}
+
+# Rating: applies the same two steps several times and finds the height they never move; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.transformations.the-same-two-steps-again
+  title: "The Same Two Steps, Again and Again"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical dilations"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { d: '\frac{1}{2}', r: 2, u: 3, n: 3, w: three, c: '\frac{1}{8}', a: '\frac{21}{4}', k: 6, s1: '\frac{1}{2}f(x) + 3', s2: '\frac{1}{2}\left(\frac{1}{2}f(x) + 3\right) + 3 = \frac{1}{4}f(x) + \frac{9}{2}', s3: '\frac{1}{2}\left(\frac{1}{4}f(x) + \frac{9}{2}\right) + 3 = \frac{1}{8}f(x) + \frac{21}{4}' }
+    - { d: '\frac{1}{3}', r: 3, u: 4, n: 3, w: three, c: '\frac{1}{27}', a: '\frac{52}{9}', k: 6, s1: '\frac{1}{3}f(x) + 4', s2: '\frac{1}{3}\left(\frac{1}{3}f(x) + 4\right) + 4 = \frac{1}{9}f(x) + \frac{16}{3}', s3: '\frac{1}{3}\left(\frac{1}{9}f(x) + \frac{16}{3}\right) + 4 = \frac{1}{27}f(x) + \frac{52}{9}' }
+    - { d: '\frac{1}{4}', r: 4, u: 3, n: 3, w: three, c: '\frac{1}{64}', a: '\frac{63}{16}', k: 4, s1: '\frac{1}{4}f(x) + 3', s2: '\frac{1}{4}\left(\frac{1}{4}f(x) + 3\right) + 3 = \frac{1}{16}f(x) + \frac{15}{4}', s3: '\frac{1}{4}\left(\frac{1}{16}f(x) + \frac{15}{4}\right) + 3 = \frac{1}{64}f(x) + \frac{63}{16}' }
+  stem: |
+    In one round, a graph is dilated vertically by a factor of ${{d}}$ and then moved up {{u}} units. The graph of $y = f(x)$ goes through {{w}} rounds, one after another.
+  parts:
+    - id: a
+      prompt: The result is the graph of $y = cf(x) + a$. Find $c$ and $a$, in that order.
+      rating: 1500
+      answer: { type: list, key: ['{{c}}', '{{a}}'] }
+    - id: b
+      prompt: One horizontal line isn't moved at all by a round. What is its equation?
+      rating: 1550
+      answer: { type: equation, key: 'y = {{k}}', vars: { x: {}, y: {} } }
+  solution: |
+    **(a)** Go through the rounds one at a time. In each one, the whole expression is multiplied by ${{d}}$, and then {{u}} is added.
+
+    - After one round: ${{s1}}$
+    - After two rounds: ${{s2}}$
+    - After three rounds: ${{s3}}$
+
+    So $c = {{c}}$ and $a = {{a}}$.
+
+    **(b)** A round moves the line $y = h$ to $y = \dfrac{h}{ {{r}} } + {{u}}$. The line doesn't move if these are the same:
+    $$\frac{h}{ {{r}} } + {{u}} = h, \qquad h + {{r}} \times {{u}} = {{r}}h, \qquad h = {{k}}.$$
+
+    So the line is $y = {{k}}$. A round makes the distance from this line {{r}} times smaller at every point. This is why $a$ gets closer and closer to {{k}} as there are more rounds.
+  verify: |
+    def answers(r, u, n, **rest):
+        F, h, y = symbols("F h y")
+        step = lambda v: expand(v/Integer(r) + u)
+        v = F
+        for _ in range(n):
+            v = step(v)
+        s = solve(step(h) - h, h)
+        assert len(s) == 1
+        return {"a": [v.coeff(F, 1), v.coeff(F, 0)], "b": Eq(y, s[0])}
+
+# Rating: finds what dilations do to a general gradient, then uses the product of gradients both ways; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.transformations.do-right-angles-survive
+  title: "Do Right Angles Survive a Dilation?"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  stem: |
+    Every point of the plane is moved by a horizontal dilation by a factor of $d$ and a vertical dilation by a factor of $c$, where $c$ and $d$ are positive. So $(x, y)$ moves to $(dx, cy)$.
+  parts:
+    - id: a
+      prompt: Prove that a line with gradient $m$ becomes a line with gradient $\dfrac{cm}{d}$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: image, description: "Finds the image of a general line, or of two general points on it", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Finds the gradient of the image, cm/d", points: 1, dimension: proof }
+    - id: b
+      prompt: Two lines are perpendicular, and neither of them is horizontal or vertical. Prove that they are still perpendicular after the dilations if $c = d$, but not if $c \ne d$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: gradients, description: "Writes the gradients of the lines as m and −1/m, and finds the new ones", points: 1, dimension: reasoning }
+          - { id: product, description: "Finds the product of the new gradients, −c²/d²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that this is −1 exactly when c = d, using that both are positive", points: 1, dimension: proof }
+    - id: c
+      prompt: Which pairs of perpendicular lines stay perpendicular whatever $c$ and $d$ are? Give a reason.
+      marks: 1
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: axes, description: "Says that it is a horizontal line and a vertical line, because each one stays horizontal or vertical", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Take a line $y = mx + b$. A point $(x, y)$ on it moves to $(X, Y) = (dx, cy)$. So $x = \dfrac{X}{d}$ and $y = \dfrac{Y}{c}$, and
+    $$\frac{Y}{c} = \frac{mX}{d} + b, \qquad Y = \frac{cm}{d}X + cb.$$
+    This is a line with gradient $\dfrac{cm}{d}$.
+
+    **(b)** Let the lines have gradients $m$ and $-\dfrac{1}{m}$, where $m \ne 0$. By (a), the new gradients are $\dfrac{cm}{d}$ and $-\dfrac{c}{dm}$. Their product is
+    $$\frac{cm}{d} \times \left(-\frac{c}{dm}\right) = -\frac{c^2}{d^2}.$$
+
+    The new lines are perpendicular exactly when this is $-1$, which means that $c^2 = d^2$. Since $c$ and $d$ are both positive, this happens exactly when $c = d$. So the right angle survives if $c = d$, and not if $c \ne d$. The value of $m$ makes no difference.
+
+    **(c)** A horizontal line and a vertical line. The dilations keep a horizontal line horizontal and a vertical line vertical, so these two stay perpendicular. By (b), every other perpendicular pair loses its right angle when $c \ne d$.
+
+    So a square drawn on a stretched computer screen keeps its right angles only if its sides are horizontal and vertical.
+
+# Rating: uses the rule on itself to find a hidden half repeat; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.transformations.a-graph-that-has-to-repeat
+  title: "A Graph That Has to Repeat"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal translations"
+  rating: 1710
+  responseSkills: { calculation: 1480, reasoning: 1700, proof: 1700 }
+  variants:
+    - { p: 2, q: 5, t2: 3, t3: -2, t4: -5, t5: -3, N: 2026, r: 4, v: -5 }
+    - { p: 1, q: 4, t2: 3, t3: -1, t4: -4, t5: -3, N: 500, r: 2, v: 3 }
+    - { p: 3, q: 1, t2: -2, t3: -3, t4: -1, t5: 2, N: 101, r: 5, v: 2 }
+  stem: |
+    A function $f$ is defined for every real number, and for every real $x$
+    $$f(x + 2) = f(x + 1) - f(x).$$
+    Nothing else is known about its rule.
+  parts:
+    - id: a
+      prompt: Suppose that $f(0) = {{p}}$ and $f(1) = {{q}}$. Find $f({{N}})$.
+      rating: 1490
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: Prove that the graph of $y = f(x)$ is unchanged when it is moved 6 units to the right, whatever the function $f$ is.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: shift, description: "Uses the rule with a different input (e.g. x + 1 in place of x)", points: 1, dimension: reasoning }
+          - { id: half, description: "Combines two uses of the rule to get f(x + 3) = −f(x), or writes f(x + 3), f(x + 4), … in terms of f(x) and f(x + 1)", points: 1, dimension: reasoning }
+          - { id: full, description: "Deduces that f(x + 6) = f(x) for every x", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Links this to the translation of the graph by 6 units", points: 1, dimension: proof }
+  solution: |
+    **(a)** Each value is the one before it minus the one before that. Starting with {{p}} and {{q}}, the values at 0, 1, 2, 3, … are
+    $${{p}},\ {{q}},\ {{t2}},\ {{t3}},\ {{t4}},\ {{t5}},\ {{p}},\ {{q}},\ \ldots$$
+    They repeat every 6 steps. The remainder when {{N}} is divided by 6 is {{r}}, so $f({{N}}) = f({{r}}) = {{v}}$.
+
+    **(b)** Part (a) works for whole numbers with one pair of starting values. For a proof we need every real $x$.
+
+    The rule holds for every input, so we can use it with $x + 1$ in place of $x$:
+    $$f(x + 3) = f(x + 2) - f(x + 1).$$
+
+    Now replace $f(x + 2)$ with $f(x + 1) - f(x)$:
+    $$f(x + 3) = f(x + 1) - f(x) - f(x + 1) = -f(x).$$
+
+    So moving 3 along changes the sign of the value. Do it again, with $x + 3$ in place of $x$:
+    $$f(x + 6) = -f(x + 3) = f(x).$$
+
+    This is true for every real $x$, so $f(x) = f(x - 6)$ too. The graph of $y = f(x - 6)$ is the graph of $y = f(x)$ moved 6 units to the right. The two rules always give the same value, so the graph is unchanged.
+  verify: |
+    def answers(p, q, N, **rest):
+        a, b = p, q
+        for _ in range(N):
+            a, b = b, b - a
+        return {"a": a}
