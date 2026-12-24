@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
-Claim: 2026-12-24 06:09
+Claim: free
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
@@ -27,11 +27,43 @@ Claim: 2026-12-24 06:09
 | 19 | 6 | 2026-12-24 01:51 | Eve (warmonger), outright | 26 | Eve 54, Cal 23, Bo 19, Fin 7, Dev 3, Ada 0 (out turn 23) | 878k | Eve took Fin's home by sea on turn 7 with Navigation and Bo's on turn 17, then allied with Bo, who marched a stack of about 250 at Cal and left the east empty. Eve broke that pact on turn 25, took six regions from Bo and Cal that turn, and went from 10 cities to 12, then 14 of 27. Cal warned everyone of the 14-city line from turn 22, but refused or got no pact with Bo while Bo kept taking Cal's cities. On the last turn Bo sent 80 at their old home, which would have stopped the win, and Eve held it with 1 left. Fin and Cal stopped both scientists first: Ada went out at 75%, and Dev was cut to one city, so couldn't have won with the 360 Insight they had at the end. |
 | 20 | 7 | 2026-12-24 02:10 | Dev (scientist), science | 28 | Fin 24, Bo 21, Eve 17, Gus 17, Cal 13, Dev 8, Ada 3 | 1,099k | Two scientists researched the Scientific Revolution on the same turn, 27. Dev, who reached each alert a turn or more after Ada, broke the pact with Ada at the 90% alert and got Gus to take the city Ada needed, then won with two cities. On the last turn everyone named Dev's second city, h6, as the target, but only Eve attacked it, with 39 against 50. Gus had 48 beside it and spent them on Ada's home, and sent 1 troop at Dev's support. Ada had won back a second city that turn, so without Gus's attack Ada would have met the science win too. Bo lost their home on turn 18 and never got it back, and nobody had more than 6 of 27 cities. |
 | 21 | 7 | 2026-12-24 06:08 | Cal (schemer), outright | 24 | Cal 52, Fin 18, Ada 9, Dev 9, Bo 8, Eve 8, Gus 2 | 933k | Bo led with 9 of 27 cities on turn 16 while their army was in the south against Gus. Their pact with Cal ran out that turn, and Cal attacked on the next, took Bo's home on turn 20 and went from 5 cities to 14 by turn 23. Most messages from the 60% alert on turn 20 were about Ada's science, and nobody attacked Ada. Everyone could see the win coming on the last turn and that most of Cal's cities had no troops, but Eve took three regions that weren't cities, Fin ordered a march out of reach, and Gus's 41 at b6, held by 2, was refused because Cal had just accepted the alliance Gus offered the turn before. Ada had 312 of 360 Insight and Dev 277. |
-| 22 | 7 | todo | | | | | |
+| 22 | 7 | 2026-12-24 06:22 | Cal (schemer), outright | 20 | Cal 48, Bo 19, Fin 17, Gus 10, Ada 8, Dev 4, Eve 0 (out turn 14) | 786k | Nobody broke a pact in the whole game: Cal let each one run out and attacked soon after. Eve took Bo's home by sea with 1 troop on turn 12, and Cal took all of Eve's cities in the next two turns. Cal led from turn 13, but Bo and Fin fought each other to the end over the south, and Bo asked Cal for a new pact on the turn that Cal took Bo's home. On the last turn everyone knew that Cal needed one more city, and Fin told Dev that g2 was the only one in reach. Dev had already moved their army from g2 to guard their home, and Cal took g2 with 50. Dev had 299 of 360 Insight. |
 
 ## Findings
 
-Written after the last game.
+All 22 games finished and none is blocked. Players are copies of one model, and agendas are dealt by seat, so an agenda's results can't be told apart from its seat's. With 3 games at each size above 3 players, only the overall counts say much.
+
+| Players | Games | Outright | Science | Points | Scientist, warmonger, schemer wins | Last turn, shortest to longest | Average tokens |
+|---|---|---|---|---|---|---|---|
+| 3 | 10 | 7 | 2 | 1 | 1, 3, 6 | 12 to 35, middle about 27 | 412k |
+| 4 | 3 | 1 | 2 | 0 | 2, 1, 0 | 20, 24, 30 | 490k |
+| 5 | 3 | 3 | 0 | 0 | 0, 1, 2 | 26, 30, 32 | 732k |
+| 6 | 3 | 1 | 2 | 0 | 1, 1, 1 | 26, 30, 32 | 934k |
+| 7 | 3 | 2 | 1 | 0 | 1, 0, 2 | 20, 24, 28 | 939k |
+| All | 22 | 14 | 7 | 1 | 5, 6, 11 | 12 to 35, middle about 27 | 609k |
+
+**Win types.** Conquest decides most games: 14 of 22 were outright wins. Six of the 7 science wins came from the winner's own Scientific Revolution, and one from holding a fallen science city (game 3). Only game 4 went to points.
+
+**Agendas.** Schemers won 11 of 22, but bigger games have more than one of some agendas. Counted by seat, schemers won 11 of 28, warmongers 6 of 31 and scientists 5 of 37. The schemer's usual win was to let two rivals fight, then take thinly held cities behind their armies (games 2, 6, 9, 10, 15, 21 and 22).
+
+**Science.** Scientists won 1 of 10 games with 3 players, and 4 of 12 with more. The alerts rarely led to a joint attack in time: in games 1, 11, 18 and 20 rivals told each other to stop the leader and mostly sent their armies elsewhere. Science was stopped after the Scientific Revolution in games 3, 4, 15 and 20, and with at least 220 Insight banked in games 6, 7, 10, 13, 14, 21 and 22, mostly by the same conquest that won the game.
+
+**Pacts.** The rows show the winner breaking a pact in 11 games (2, 3, 4, 7, 9, 10, 14, 15, 16, 19 and 20), often within a few turns of winning. Breaking one looks cheap next to the cities it gains, above all with a low stake and Infamy 0 (game 7). Games 21 and 22 show that waiting for a pact to run out works as well.
+
+**Runaway leaders.** Once a player's army was away, their cities could fall quickly: Cal went from 10 cities to 3 in four turns (game 16), Fin from 12 to 1 in eight (game 18), and Cal gained 9 cities in 7 turns (game 21). The lead often changed hands before that, so an early lead didn't settle the game.
+
+**The last turn.** In 5 games, rivals saw the win coming and a better-placed order might have stopped it (1, 12, 20, 21 and 22). The usual causes were orders that didn't fit together, such as two players each supporting the other's attack, and orders that couldn't work, such as attacking an ally or a region out of reach.
+
+**Suggested changes,** for the owner to decide:
+
+1. Say which win counts first on the same Fall, and how a tie between two science wins is settled (games 12, 18 and 20). This is a gap in the rules, not a matter of balance.
+2. Give the exact turn in the Scientific Revolution announcement (game 1).
+3. Count Insight for the alerts whether or not a player has the Printing Press (game 17).
+4. Announce when a player is one city or one home short of an outright win, as the alerts do for science. Science has three warnings and conquest has none, although conquest wins twice as often.
+5. Give a city with no troops a small defense of its own, so that 1 troop can't take it (games 2, 5, 9 and 22).
+6. Warn a player before the turn ends when an order can't work. In game 21, two orders on the last turn were refused, and one of them might have saved the game.
+
+Changes 1, 2 and 6 only make the rules and orders clearer. Changes 3, 4 and 5 affect balance, so test them with more games first.
 
 ## Needs the Owner
 
@@ -40,3 +72,4 @@ Written after the last game.
 - Games 12 and 18: a player reached the outright win on the same Fall that Ada won by science. The rules say "first one wins" but not which counts first on the same Fall, and the script checks science first. Decide the order and say it in the rules.
 - Game 17: the science alerts skip a player who hasn't researched the Printing Press, so Fin saved for both techs in secret and won. Should the alerts count Insight whether or not they have it?
 - Game 20: two players can meet the science win on the same Fall (Ada would have, if Gus hadn't taken their home). The script gives it to the one in the later seat. Decide the tie-break and say it in the rules.
+- All games: which of the six changes under Findings to make.
