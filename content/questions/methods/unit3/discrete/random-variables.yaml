@@ -846,3 +846,259 @@
     So the game is fair exactly when $p = (1 - p)q$. Since $1 - p \ne 0$, this is $q = \dfrac{p}{1 - p}$.
 
     **(c)** $q$ is a probability, so it can't be more than 1. We need $\dfrac{p}{1 - p} \le 1$, so $p \le 1 - p$ and $p \le \dfrac{1}{2}$. If $p > \dfrac{1}{2}$, no coin makes the game fair: Player 1 wins on the very first toss more than half of the time.
+
+# Rating: turns one random variable into another and collects the probabilities of its values; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.random-variables.last-digit-of-a-square
+  title: "The Last Digit of a Random Square"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A whole number from 1 to 100 is chosen at random and squared. $D$ is the last digit of the square. For example, if the number is 17, the square is 289 and $D = 9$.
+  parts:
+    - id: a
+      prompt: |
+        Find all the values that $D$ can take.
+      marks: 2
+      rating: 1410
+      answer: { type: set, key: ['0', '1', '4', '5', '6', '9'] }
+    - id: b
+      prompt: |
+        Find $P(D = 6)$.
+      rating: 1420
+      answer: { type: numeric, key: '0.2' }
+    - id: c
+      prompt: |
+        Find $P(D = 6 \mid D \ge 5)$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '0.4' }
+  solution: |
+    The last digit of a square depends only on the last digit of the number.
+
+    | Last digit of the number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | $D$ | 0 | 1 | 4 | 9 | 6 | 5 | 6 | 9 | 4 | 1 |
+
+    From 1 to 100, each last digit comes up 10 times. So each column has probability $0.1$.
+
+    **(a)** $D$ can be 0, 1, 4, 5, 6 or 9. A square never ends in 2, 3, 7 or 8.
+
+    **(b)** $D = 6$ in two of the columns, so $P(D = 6) = 0.2$.
+
+    **(c)** $D \ge 5$ means that $D$ is 5, 6 or 9, with probability $0.1 + 0.2 + 0.2 = 0.5$. So
+    $$P(D = 6 \mid D \ge 5) = \frac{0.2}{0.5} = 0.4.$$
+  verify: |
+    def answers():
+        D = [n*n % 10 for n in range(1, 101)]
+        high = [d for d in D if d >= 5]
+        return {"a": sorted(set(D)), "b": Rational(D.count(6), 100), "c": Rational(high.count(6), len(high))}
+
+# Rating: finds a simple probability, then uses it to judge an estimate of 0; nearest anchor: at least one of a group by the complement (1380).
+- id: meth.discrete.random-variables.nothing-has-gone-wrong-yet
+  title: "Nothing Has Gone Wrong Yet"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1450
+  requiresCalculator: true
+  words: { who: person }
+  responseSkills: { calculation: 1390, reasoning: 1450 }
+  variants:
+    - { n: 30, p: '0.04', q: '0.96', k: '0.29385764323071', r: '0.2939', w: 29 }
+    - { n: 40, p: '0.05', q: '0.95', k: '0.1285121565651', r: '0.1285', w: 13 }
+    - { n: 60, p: '0.02', q: '0.98', k: '0.29755314269212', r: '0.2976', w: 30 }
+  stem: |
+    A factory has a new machine. In its first {{n}} days, the number of faults each day was recorded, and there were no faults at all. Let $X$ be the number of faults on a day.
+
+    {{who}} says, "The data gives an estimate of 0 for $P(X \ge 1)$. So this machine can't have a fault."
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $P(X \ge 1)$ is really ${{p}}$ each day, independently of the other days. Find the probability that {{n}} days in a row have no faults.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Is {{who}} right about the estimate? Is {{who}} right about the machine? Explain, using your answer to part (a).
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: estimate, description: "Says that the estimate from the data is 0, because the relative frequency is 0 out of the number of days", points: 1, dimension: reasoning }
+          - { id: conclusion, description: "Says that an estimate of 0 doesn't prove that a fault is impossible", points: 1, dimension: reasoning }
+          - { id: evidence, description: "Uses part (a) to explain that a run with no faults could easily happen even if faults are possible", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each day has no fault with probability $1 - {{p}} = {{q}}$. The days are independent, so the probability is ${{q}}^{ {{n}} } \approx {{r}}$.
+
+    **(b)** The estimate is right. The relative frequency of days with a fault is $\dfrac{0}{ {{n}} } = 0$, and that is the estimate from this data.
+
+    But the conclusion about the machine is wrong. An estimate is only close to the true probability, not equal to it. Part (a) shows that a machine that really does have faults would still have a run like this about {{w}}% of the time. So the data fits a small probability too. All it tells us is that faults aren't common, and more days would give a better estimate.
+  verify: |
+    def answers(n, p, **rest):
+        return {"a": N((1 - Rational(str(p)))**n, 20)}
+
+# Rating: separates "same distribution" from "same value" with a symmetry and a parity; nearest anchor: Specialist questions near 1480.
+- id: meth.discrete.random-variables.same-table-never-equal
+  title: "The Same Distribution, but Never Equal"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1500
+  words: { who: person }
+  responseSkills: { calculation: 1430, reasoning: 1500, clarity: 1450 }
+  stem: |
+    A fair coin is tossed 5 times. $X$ is the number of heads and $Y$ is the number of tails.
+  parts:
+    - id: a
+      prompt: |
+        Explain why $X$ and $Y$ have the same probability distribution, without working out all the probabilities.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: swap, description: "Says that heads and tails are equally likely on each toss, so swapping them changes no probabilities", points: 1, dimension: reasoning }
+          - { id: every, description: "Concludes that P(X = k) = P(Y = k) for every value k", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find $P(X = Y)$.
+      rating: 1430
+      answer: { type: numeric, key: 0 }
+    - id: c
+      prompt: |
+        {{who}} says, "If two random variables have the same distribution, then they are always equal." Use this example to explain what having the same distribution does and doesn't mean.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: does, description: "Says that it means each value is equally likely for both variables (or that both have the same table of probabilities)", points: 1, dimension: clarity }
+          - { id: not, description: "Says that it doesn't mean the two take the same value in one experiment, because here X and Y are never equal", points: 1, dimension: reasoning }
+    - id: d
+      prompt: |
+        Find $P(X > Y)$.
+      rating: 1440
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** The coin is fair, so heads and tails are equally likely on every toss. If every head is swapped with a tail, each list of 5 results changes into another list with the same probability. A list with $k$ heads becomes a list with $k$ tails. So $P(X = k) = P(Y = k)$ for every $k$ from 0 to 5.
+
+    **(b)** There are 5 tosses, so $X + Y = 5$. If $X = Y$, then $2X = 5$, which is impossible for a whole number. So $P(X = Y) = 0$.
+
+    **(c)** Having the same distribution means that both variables have the same table: each value has the same probability for $X$ as for $Y$. It says how likely the values are, not what happens in a single experiment. Here $X$ and $Y$ have the same table, but whenever $X$ is 3, $Y$ is 2. They are never equal.
+
+    **(d)** One of $X$ and $Y$ is always larger. By part (a), each is equally likely to be the larger one. So $P(X > Y) = \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        P = lambda ok: Rational(sum(1 for m in range(32) if ok(bin(m).count("1"), 5 - bin(m).count("1"))), 32)
+        return {"b": P(lambda x, y: x == y), "d": P(lambda x, y: x > y)}
+
+# Rating: counts how often each remainder comes up, then proves an "exactly when"; nearest anchor: Specialist questions near 1550.
+- id: meth.discrete.random-variables.when-are-remainders-fair
+  title: "When Are the Remainders Equally Likely?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1560
+  responseSkills: { calculation: 1480, reasoning: 1550, proof: 1550 }
+  variants:
+    - { N: 22, k: '\frac{3}{11}', c: 6, l: 21 }
+    - { N: 30, k: '\frac{4}{15}', c: 8, l: 29 }
+    - { N: 38, k: '\frac{5}{19}', c: 10, l: 37 }
+    - { N: 14, k: '\frac{2}{7}', c: 4, l: 13 }
+  stem: |
+    To share people out into four teams, numbered 0, 1, 2 and 3, a computer picks a whole number $X$ from 1 to $N$ for each person. All the numbers are equally likely. The person's team is $R$, the remainder when $X$ is divided by 4.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $P(R = 1)$ when $N = {{N}}$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Prove that $R$ has a uniform distribution exactly when $N$ is a multiple of 4.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: blocks, description: "Notices that each block of four numbers in a row contains every remainder once", points: 1, dimension: reasoning }
+          - { id: if, description: "Proves that if N is a multiple of 4, the numbers split into whole blocks, so each remainder has probability 1/4", points: 1, dimension: proof }
+          - { id: extra, description: "For any other N, looks at the one to three numbers left over after the whole blocks (or says that four equal counts must add to a multiple of 4)", points: 1, dimension: reasoning }
+          - { id: onlyif, description: "Concludes that the remainders then don't all come up equally often, so R isn't uniform", points: 1, dimension: proof }
+  solution: |
+    **(a)** The numbers with remainder 1 are $1, 5, 9, \ldots, {{l}}$. There are {{c}} of them, so
+    $$P(R = 1) = \frac{ {{c}} }{ {{N}} } = {{k}}.$$
+    This is a little more than $\dfrac{1}{4}$.
+
+    **(b)** Let each remainder come up $n_0$, $n_1$, $n_2$ and $n_3$ times among the numbers from 1 to $N$. Every number has exactly one remainder, so
+    $$n_0 + n_1 + n_2 + n_3 = N.$$
+
+    *If $N$ is a multiple of 4.* Split the numbers into blocks of four in a row: 1 to 4, 5 to 8, and so on. Nothing is left over. Each block has the remainders 1, 2, 3 and 0, once each. So all four counts are $\dfrac{N}{4}$, and each remainder has probability $\dfrac{1}{4}$. $R$ is uniform.
+
+    *If $R$ is uniform.* Then all four counts are equal to the same whole number, $n$. So $N = 4n$, which is a multiple of 4.
+
+    So $R$ is uniform exactly when $N$ is a multiple of 4.
+  verify: |
+    def answers(N, **rest):
+        return {"a": Rational(sum(1 for x in range(1, N + 1) if x % 4 == 1), N)}
+
+# Rating: finds a pattern for a draw without replacement and proves it for every n; nearest anchor: Specialist questions near 1590.
+- id: meth.discrete.random-variables.first-of-two-winning-tickets
+  title: "Waiting for the First of Two Winning Tickets"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1600 }
+  variants:
+    - { m: 20, k: 6, h: 380, g: 190, x: 5, a: 210, b: 182, u: '15 \times 14', v: '14 \times 13' }
+    - { m: 30, k: 9, h: 870, g: 435, x: 8, a: 462, b: 420, u: '22 \times 21', v: '21 \times 20' }
+    - { m: 12, k: 4, h: 132, g: 66, x: 3, a: 72, b: 56, u: '9 \times 8', v: '8 \times 7' }
+  stem: |
+    A box holds $n$ tickets, and exactly two of them win a prize. The tickets are taken out at random, one at a time, without putting any back. $X$ is the number of tickets taken out up to and including the *first* winning ticket.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 2)$ when $n = 5$.
+      rating: 1400
+      answer: { type: numeric, key: '0.3' }
+    - id: b
+      prompt: |
+        Prove that $P(X = x) = \dfrac{2(n - x)}{n(n - 1)}$ for $x = 1, 2, 3, \ldots, n - 1$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: count, description: "Sets up a correct count or product (e.g. counts the pairs of places that the two winning tickets can have)", points: 1, dimension: reasoning }
+          - { id: first, description: "Shows that, with the first winner in place x, the other can be in any of the n − x later places (or cancels the product correctly)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by the total, n(n − 1)/2 pairs of places, to reach the formula", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For $n = {{m}}$, find the smallest value of $x$ for which $P(X \le x)$ is at least $0.5$.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The first ticket doesn't win and the second does: $\dfrac{3}{5} \times \dfrac{2}{4} = 0.3$.
+
+    **(b)** Imagine all $n$ tickets laid out in the order in which they would be taken. The two winning tickets are equally likely to be in any two of the $n$ places, so there are
+    $$\binom{n}{2} = \frac{n(n - 1)}{2}$$
+    equally likely pairs of places.
+
+    $X = x$ means that the first winner is in place $x$. The other must be in one of the $n - x$ places after it. So $n - x$ of the pairs give $X = x$, and
+    $$P(X = x) = \frac{n - x}{\frac{n(n - 1)}{2} } = \frac{2(n - x)}{n(n - 1)}.$$
+
+    **(c)** It is quicker to find $P(X > x)$. This means that the first $x$ tickets all lose, so both winners are in the last $n - x$ places:
+    $$P(X > x) = \frac{(n - x)(n - x - 1)}{n(n - 1)}.$$
+
+    We want this to be at most $0.5$. With $n = {{m}}$, the bottom is {{h}}, so we need $({{m}} - x)({{m}} - x - 1) \le {{g}}$.
+
+    - $x = {{x}}$ gives ${{u}} = {{a}}$, which is too large.
+    - $x = {{k}}$ gives ${{v}} = {{b}}$, which is small enough.
+
+    So the smallest value is $x = {{k}}$.
+  verify: |
+    def answers(m, **rest):
+        def dist(n):
+            pairs = [(i, j) for i in range(1, n + 1) for j in range(i + 1, n + 1)]
+            return {x: Rational(sum(1 for p in pairs if p[0] == x), len(pairs)) for x in range(1, n)}
+        P = dist(m)
+        k = next(x for x in range(1, m) if sum(P[i] for i in range(1, x + 1)) >= Rational(1, 2))
+        return {"a": dist(5)[2], "c": k}

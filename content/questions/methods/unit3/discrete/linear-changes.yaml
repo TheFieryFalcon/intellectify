@@ -852,3 +852,245 @@
     So $w \le \sqrt{2}$. The number on the card is $x = \mu + w\sigma$, so it is at most $\sqrt{2}$ standard deviations above the mean.
 
     **(c)** For $w^2 = 2$ we need $(u - v)^2 = 0$, so the other two cards must be equal. Try 0, 0 and 3. The mean is 1. The variance is $\dfrac{1 + 1 + 4}{3} = 2$, so $\sigma = \sqrt{2}$. The card with 3 is 2 above the mean, and $2 = \sqrt{2} \times \sqrt{2}$, so it is exactly $\sqrt{2}$ standard deviations above.
+
+# Rating: writes the new variable with a negative multiplier, then uses both rules once; nearest anchor: a committee with exactly 2 of one group (1300).
+- id: meth.discrete.linear-changes.year-of-birth
+  title: "From Ages to Years of Birth"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1300
+  responseSkills: { calculation: 1260, reasoning: 1290 }
+  variants:
+    - { m: '24.3', s: '3.1', M: '2001.7' }
+    - { m: '26.5', s: '4.2', M: '1999.5' }
+    - { m: '19.8', s: '1.6', M: '2006.2' }
+    - { m: '31.4', s: '5.7', M: '1994.6' }
+  stem: |
+    A sports club has many players. The age that a player turns during 2026 has a mean of {{m}} years and a standard deviation of {{s}} years. Let $Y$ be the year in which a player was born.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $Y$.
+      rating: 1280
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $Y$, in years.
+      rating: 1300
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    A player who turns $X$ in 2026 was born in the year $Y = 2026 - X$. This is a linear change, with a multiplier of $-1$ and 2026 added.
+
+    **(a)** $E(Y) = 2026 - {{m}} = {{M}}$.
+
+    **(b)** The standard deviation is multiplied by $|-1| = 1$, and adding 2026 doesn't change it. So it is still {{s}} years. Older players were born earlier, but the years are exactly as spread out as the ages.
+  verify: |
+    def answers(m, s, **rest):
+        m, s = Rational(str(m)), Rational(str(s))
+        # Use a variable that takes m - s and m + s equally often: it has this mean and standard deviation.
+        Y = [2026 - (m - s), 2026 - (m + s)]
+        mean = sum(Y)/2
+        return {"a": mean, "b": sqrt(sum((y - mean)**2 for y in Y)/2)}
+
+# Rating: finds a mean of a nonlinear change from its table and says why the rule fails; nearest anchor: Specialist questions near 1440.
+- id: meth.discrete.linear-changes.time-from-a-random-speed
+  title: "The Mean Time Isn't the Time at the Mean Speed"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1460
+  words: { who: person }
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { d: 120, u: 40, v: 60, s: 3, t: 2, m: 50, w: '2.4', k: '2.5' }
+    - { d: 240, u: 40, v: 80, s: 6, t: 3, m: 60, w: 4, k: '4.5' }
+    - { d: 150, u: 25, v: 75, s: 6, t: 2, m: 50, w: 3, k: 4 }
+    - { d: 180, u: 30, v: 90, s: 6, t: 2, m: 60, w: 3, k: 4 }
+  stem: |
+    Every day a truck makes a trip of {{d}} km at a constant speed. On half of the days, chosen at random, the road is busy and the speed is {{u}} km/h. On the other days it is {{v}} km/h. Let $X$ be the speed in km/h and $T$ the time in hours, so $T = \dfrac{ {{d}} }{X}$.
+
+    {{who}} says, "The mean speed is {{m}} km/h. So the mean time is $\dfrac{ {{d}} }{ {{m}} } = {{w}}$ hours."
+  parts:
+    - id: a
+      prompt: |
+        Find $E(T)$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Explain why {{who}} can't use the rule $E(aX + b) = aE(X) + b$ here.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: form, description: "Says that T isn't a linear change of X, because X is on the bottom of the fraction, so it can't be written as aX + b", points: 1, dimension: reasoning }
+          - { id: unequal, description: "Explains what goes wrong (e.g. equal steps in speed don't give equal steps in time: the slow trip loses more time than the fast trip saves)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Find the time at each speed. At {{u}} km/h it is ${{d}} \div {{u}} = {{s}}$ hours, and at {{v}} km/h it is ${{d}} \div {{v}} = {{t}}$ hours. Each has probability $0.5$, so
+    $$E(T) = 0.5 \times {{s}} + 0.5 \times {{t}} = {{k}}.$$
+
+    **(b)** The rule is only for linear changes, $aX + b$. Here $T = \dfrac{ {{d}} }{X}$ has $X$ on the bottom of a fraction, so it isn't linear.
+
+    With a linear change, going the same distance above or below the mean of $X$ changes the result by the same amount, so the two cancel. That doesn't happen here. Compared with {{w}} hours at the mean speed, the slow trip takes much longer, and the fast trip saves less than that. So the mean time is more than {{w}} hours.
+  verify: |
+    def answers(d, u, v, **rest):
+        return {"a": (Rational(d, u) + Rational(d, v))/2}
+
+# Rating: uses E(Y²) = variance + mean² with an unknown shift, and keeps both square roots; nearest anchor: Specialist questions near 1470.
+- id: meth.discrete.linear-changes.shift-to-a-mean-square
+  title: "How Far to Shift for a Given Mean Square"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Adding a constant"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { m: 4, s: 3, v: 9, T: 34, D: 25, r: 5, k: 1, l: -9 }
+    - { m: 6, s: 2, v: 4, T: 20, D: 16, r: 4, k: -2, l: -10 }
+    - { m: 10, s: 5, v: 25, T: 61, D: 36, r: 6, k: -4, l: -16 }
+    - { m: 3, s: 4, v: 16, T: 20, D: 4, r: 2, k: -1, l: -5 }
+  stem: |
+    A random variable $X$ has a mean of {{m}} and a standard deviation of {{s}}. Let $Y = X + c$, where $c$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find every value of $c$ for which $E(Y^2) = {{T}}$.
+      marks: 3
+      rating: 1480
+      answer: { type: set, key: ['{{k}}', '{{l}}'] }
+    - id: b
+      prompt: |
+        What is the least possible value of $E(Y^2)$, if $c$ can be any number?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Adding a constant changes the mean but not the variance. So $E(Y) = {{m}} + c$ and $\text{Var}(Y) = {{s}}^2 = {{v}}$.
+
+    Since $\text{Var}(Y) = E(Y^2) - (E(Y))^2$,
+    $$E(Y^2) = {{v}} + ({{m}} + c)^2.$$
+
+    **(a)** We need ${{v}} + ({{m}} + c)^2 = {{T}}$, so $({{m}} + c)^2 = {{D}}$. The mean of $Y$ is ${{r}}$ or $-{{r}}$. So $c = {{r}} - {{m}} = {{k}}$ or $c = -{{r}} - {{m}} = {{l}}$.
+
+    **(b)** The square $({{m}} + c)^2$ is never negative, and it is 0 when $c = -{{m}}$. So the least value of $E(Y^2)$ is the variance, {{v}}. It happens when the shift makes the mean 0.
+  verify: |
+    def answers(m, s, T, **rest):
+        c = symbols("c", real=True)
+        # X is m - s or m + s, equally likely, which has this mean and standard deviation.
+        Q = expand(((m - s + c)**2 + (m + s + c)**2)/2)
+        return {"a": solve(Q - T, c), "b": Q.subs(c, solve(diff(Q, c), c)[0])}
+
+# Rating: turns two limits on the values into two conditions on a, and picks the one that matters; nearest anchor: Specialist questions near 1550.
+- id: meth.discrete.linear-changes.stretching-scores-to-the-limit
+  title: "How Far Can the Scores Be Stretched?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { L: 30, H: 75, m: 50, s: 12, M: 70, u: 25, U: 30, d: 20, D: 70, p: '1.2', q: '3.5', a: '1.2', b: 10, S: '14.4' }
+    - { L: 20, H: 60, m: 50, s: 8, M: 45, u: 10, U: 55, d: 30, D: 45, p: '5.5', q: '1.5', a: '1.5', b: -30, S: 12 }
+    - { L: 35, H: 85, m: 60, s: 14, M: 65, u: 25, U: 35, d: 25, D: 65, p: '1.4', q: '2.6', a: '1.4', b: -19, S: '19.6' }
+    - { L: 24, H: 70, m: 40, s: 10, M: 52, u: 30, U: 48, d: 16, D: 52, p: '1.6', q: '3.25', a: '1.6', b: -12, S: 16 }
+  stem: |
+    The scores in a test go from {{L}} to {{H}}, with a mean of {{m}} and a standard deviation of {{s}}. A teacher will change every score $X$ to $Y = aX + b$, where $a > 0$, so that the new mean is {{M}}. Every new score must be from 0 to 100.
+
+    The teacher wants the new scores to be as spread out as possible.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$.
+      rating: 1550
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Find the standard deviation of the new scores.
+      rating: 1550
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    The old mean goes to the new mean, and every distance from the mean is multiplied by $a$. So a larger $a$ gives a larger spread, and we want the largest $a$ that keeps every score from 0 to 100. Only the highest and the lowest scores matter.
+
+    **(a)** The highest score, {{H}}, is {{u}} above the old mean. So its new score is ${{M}} + {{u}}a$, which can be at most 100:
+    $${{u}}a \le {{U}}, \qquad a \le {{p}}.$$
+
+    The lowest score, {{L}}, is {{d}} below the old mean. So its new score is ${{M}} - {{d}}a$, which must be at least 0:
+    $${{d}}a \le {{D}}, \qquad a \le {{q}}.$$
+
+    Both must be true, so the largest possible value is $a = {{a}}$.
+
+    **(b)** The new mean is ${{a}} \times {{m}} + b = {{M}}$, so $b = {{b}}$.
+
+    **(c)** The new standard deviation is ${{a}} \times {{s}} = {{S}}$.
+  verify: |
+    def answers(L, H, m, s, M, **rest):
+        # Scan a in steps of 0.01 and keep the largest one that is allowed.
+        ok = [Rational(k, 100) for k in range(1, 2001) if all(0 <= M + Rational(k, 100)*(v - m) <= 100 for v in (L, H))]
+        a = max(ok)
+        return {"a": a, "b": M - a*m, "c": a*s}
+
+# Rating: sees that a linear change leaves every standardized value alone, apart from a sign, then uses it twice; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.linear-changes.a-number-for-lopsidedness
+  title: "A Number That Measures Lopsidedness"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1720
+  responseSkills: { calculation: 1560, reasoning: 1710, proof: 1720 }
+  stem: |
+    The mean and the standard deviation don't say if a distribution is symmetrical. Here is a number that does. If $X$ has mean $\mu$ and standard deviation $\sigma > 0$, let
+    $$Z = \frac{X - \mu}{\sigma}, \qquad L(X) = E\left(Z^3\right).$$
+    So $L(X)$ is the mean of the cubes of the standardized values. It is positive when a few values are far above the mean.
+  parts:
+    - id: a
+      prompt: |
+        Let $Y = aX + b$, where $a \ne 0$. Prove that $L(Y) = L(X)$ if $a > 0$, and $L(Y) = -L(X)$ if $a < 0$.
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: rules, description: "Uses the mean aμ + b and the standard deviation |a|σ of Y", points: 1, dimension: reasoning }
+          - { id: standard, description: "Finds that the standardized value of Y is a(X − μ)/(|a|σ), with b canceled", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that this is Z when a > 0 and −Z when a < 0", points: 1, dimension: proof }
+          - { id: cube, description: "Uses (−Z)³ = −Z³ and the rule for the mean of a multiple to finish both cases", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The distribution of $X$ is symmetrical about its mean, so $2\mu - X$ has exactly the same distribution as $X$. Use part (a) to prove that $L(X) = 0$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: both, description: "Says that L(2μ − X) = L(X), because the distributions are the same, and that L(2μ − X) = −L(X), by part (a) with a = −1", points: 1, dimension: reasoning }
+          - { id: zero, description: "Concludes that L(X) = −L(X), so L(X) = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A player wins \$50 with probability $0.2$, and loses \$10 with probability $0.8$. Let $W$ be the amount won, in dollars. Find $L(W)$.
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '1.5' }
+  solution: |
+    **(a)** $Y$ has mean $a\mu + b$ and standard deviation $|a|\sigma$. So its standardized value is
+    $$\frac{Y - (a\mu + b)}{|a|\sigma} = \frac{aX + b - a\mu - b}{|a|\sigma} = \frac{a}{|a|} \times \frac{X - \mu}{\sigma} = \frac{a}{|a|}Z.$$
+
+    If $a > 0$, then $\dfrac{a}{|a|} = 1$. The standardized value is still $Z$, so $L(Y) = E(Z^3) = L(X)$.
+
+    If $a < 0$, then $\dfrac{a}{|a|} = -1$. The standardized value is $-Z$, so
+    $$L(Y) = E\left((-Z)^3\right) = E\left(-Z^3\right) = -E\left(Z^3\right) = -L(X).$$
+
+    **(b)** Let $Y = 2\mu - X$. This is a linear change with $a = -1$, so $L(Y) = -L(X)$ by part (a). But $Y$ has the same distribution as $X$, so $L(Y) = L(X)$. So $L(X) = -L(X)$, which means that $2L(X) = 0$ and $L(X) = 0$.
+
+    **(c)** By part (a), we can use a simpler variable. $W = 60B - 10$, where $B$ is 1 with probability $0.2$ and 0 with probability $0.8$. The multiplier is positive, so $L(W) = L(B)$.
+
+    $B$ has mean $0.2$ and standard deviation $\sqrt{0.2 \times 0.8} = 0.4$. Its standardized values are $\dfrac{1 - 0.2}{0.4} = 2$ and $\dfrac{0 - 0.2}{0.4} = -0.5$. So
+    $$L(W) = 0.2 \times 2^3 + 0.8 \times (-0.5)^3 = 1.6 - 0.1 = 1.5.$$
+
+    This is positive, because one value is far above the mean.
+  verify: |
+    def answers():
+        W = [(50, Rational(1, 5)), (-10, Rational(4, 5))]
+        m = sum(w*p for w, p in W)
+        s = sqrt(sum((w - m)**2*p for w, p in W))
+        return {"c": simplify(sum(((w - m)/s)**3*p for w, p in W))}

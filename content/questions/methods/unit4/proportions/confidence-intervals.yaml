@@ -2068,3 +2068,257 @@
         x = next(j for j in range(n//2, n) if low(j) > 0.5)
         p = Rational(P, 100)
         return {"a": x, "b": N(sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(x, n + 1)), 20)}
+
+# Rating: picks the formula with the right z and the square root over the whole fraction; nearest anchor: an inverse normal cut-off (1360).
+- id: meth.proportions.confidence-intervals.pick-the-calculation
+  title: "Which Calculation Gives the Upper End?"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1270
+  responseSkills: { reasoning: 1270 }
+  stem: |
+    In a random sample of 250 drivers, 90 had driven that day for more than an hour. Which calculation gives the upper end of an approximate **90%** confidence interval for the proportion of all drivers who had?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$0.36 + 1.96\sqrt{\dfrac{0.36 \times 0.64}{250}}$' }
+        - { id: b, text: '$0.36 + 1.645\sqrt{\dfrac{0.36 \times 0.64}{250}}$' }
+        - { id: c, text: '$0.36 + 1.645 \times \dfrac{0.36 \times 0.64}{250}$' }
+        - { id: d, text: '$0.36 + 0.9\sqrt{\dfrac{0.36 \times 0.64}{250}}$' }
+        - { id: e, text: '$0.36 + 1.645\sqrt{\dfrac{0.36 \times 0.64}{90}}$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The sample proportion is $\hat{p} = \dfrac{90}{250} = 0.36$, and the sample size is $n = 250$. The upper end is
+    $$\hat{p} + z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}.$$
+
+    For 90%, $z \approx 1.645$, because 90% of the standard normal distribution is between $-1.645$ and $1.645$. So the second calculation is right.
+
+    The others use $z$ for 95%, leave out the square root, use the level itself in place of $z$, or use the number of successes in place of $n$.
+
+# Rating: chooses the right part of the sample as n for each question; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.confidence-intervals.a-group-inside-the-sample
+  title: "Which Sample Size Belongs to Which Group?"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Calculating a confidence interval"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reading: 1440, reasoning: 1430 }
+  variants:
+    - { a: 66, A: 154, m: 220, b: 42, B: 238, n: 280, t: 108, u: 392, N: 500, p: '0.3', q: '0.7', k: '0.23944550341951', l: '0.36055449658049', K: '0.2394', L: '0.3606', P: '0.6111', j: '0.51917014335371', J: '0.5192' }
+    - { a: 72, A: 108, m: 180, b: 48, B: 272, n: 320, t: 120, u: 380, N: 500, p: '0.4', q: '0.6', k: '0.32843223425131', l: '0.47156776574869', K: '0.3284', L: '0.4716', P: '0.6', j: '0.51234774594234', J: '0.5123' }
+    - { a: 105, A: 145, m: 250, b: 45, B: 105, n: 150, t: 150, u: 250, N: 400, p: '0.42', q: '0.58', k: '0.35881897782086', l: '0.48118102217914', K: '0.3588', L: '0.4812', P: '0.7', j: '0.62666486279435', J: '0.6267' }
+    - { a: 90, A: 210, m: 300, b: 60, B: 340, n: 400, t: 150, u: 550, N: 700, p: '0.3', q: '0.7', k: '0.24814422718264', l: '0.35185577281736', K: '0.2481', L: '0.3519', P: '0.6', j: '0.5216014406184', J: '0.5216' }
+  stem: |
+    The table shows the answers of a random sample of {{N}} adults from a large city.
+
+    | | Cycles to work | Doesn't | Total |
+    |---|---|---|---|
+    | **Under 40** | {{a}} | {{A}} | {{m}} |
+    | **40 or over** | {{b}} | {{B}} | {{n}} |
+    | **Total** | {{t}} | {{u}} | {{N}} |
+
+    Find these ends of approximate 95% confidence intervals.
+  parts:
+    - id: a
+      prompt: |
+        The lower end, for the proportion of the city's *adults under 40* who cycle to work
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        The upper end of the same interval
+      rating: 1410
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: |
+        The lower end, for the proportion of the city's *cyclists to work* who are under 40
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    The sample size is the number of people *in the group that the question is about*, not always {{N}}.
+
+    **(a), (b)** The group is adults under 40. There are {{m}} of them in the sample, and {{a}} cycle. So $\hat{p} = \dfrac{ {{a}} }{ {{m}} } = {{p}}$, and the ends are
+    $${{p}} \pm 1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{m}} }}.$$
+
+    The interval is ${{K}} \le p \le {{L}}$.
+
+    **(c)** Now the group is people who cycle to work. There are {{t}} of them, and {{a}} are under 40. So $\hat{p} = \dfrac{ {{a}} }{ {{t}} } \approx {{P}}$ and $n = {{t}}$. The lower end is
+    $$\hat{p} - 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{t}} }} \approx {{J}}.$$
+
+    The same {{a}} people are the successes both times, but the two questions are about different groups.
+  verify: |
+    def answers(a, m, b, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        def ends(x, n):
+            p = Rational(x, n)
+            e = z*sqrt(p*(1 - p)/n)
+            return N(p - e, 20), N(p + e, 20)
+        return {"a": ends(a, m)[0], "b": ends(a, m)[1], "c": ends(a, a + b)[0]}
+
+# Rating: finds a region covered at least twice, then treats the three intervals as a binomial count; nearest anchor: Specialist questions near 1540.
+- id: meth.proportions.confidence-intervals.two-out-of-three-intervals
+  title: "Values That Two Out of Three Intervals Agree On"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Intervals that miss p"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1520 }
+  variants:
+    - { a: '0.30', b: '0.38', c: '0.34', d: '0.42', e: '0.36', f: '0.44', lo: '0.36', hi: '0.38', x: '0.34', y: '0.42' }
+    - { a: '0.51', b: '0.59', c: '0.54', d: '0.62', e: '0.57', f: '0.65', lo: '0.57', hi: '0.59', x: '0.54', y: '0.62' }
+    - { a: '0.12', b: '0.20', c: '0.15', d: '0.23', e: '0.18', f: '0.26', lo: '0.18', hi: '0.20', x: '0.15', y: '0.23' }
+  stem: |
+    Three teams each take their own large random sample from the same population. The samples are independent, and each team finds a 95% confidence interval for the same proportion $p$.
+
+    | Team | Interval |
+    |---|---|
+    | 1 | ${{a}} \le p \le {{b}}$ |
+    | 2 | ${{c}} \le p \le {{d}}$ |
+    | 3 | ${{e}} \le p \le {{f}}$ |
+
+    Someone suggests two ways to report a single interval. The *strict* report gives the values that are in all three intervals. The *majority* report gives the values that are in at least two of the three.
+  parts:
+    - id: a
+      prompt: |
+        Write down the majority report for these samples.
+      rating: 1450
+      answer: { type: interval, variable: p, key: '[{{x}}, {{y}}]' }
+    - id: b
+      prompt: |
+        Before any samples are taken, what is the probability that the strict report will contain $p$?
+      rating: 1440
+      answer: { type: numeric, key: '0.857375', rounding: probability }
+    - id: c
+      prompt: |
+        What is the probability that the majority report will contain $p$?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '0.99275', rounding: probability }
+  solution: |
+    **(a)** Go along the number line and count how many of the intervals each value is in. From ${{x}}$ to ${{lo}}$ there are two (teams 1 and 2), from ${{lo}}$ to ${{hi}}$ there are three, and from ${{hi}}$ to ${{y}}$ there are two (teams 2 and 3). Everywhere else there is one or none. So the majority report is ${{x}} \le p \le {{y}}$.
+
+    **(b)** The strict report contains $p$ only when all three intervals do. The samples are independent, so the probability is $0.95^3 \approx 0.8574$.
+
+    **(c)** The majority report contains $p$ when at least two of the three intervals do. The number of intervals that contain $p$ is binomial, with 3 trials and probability $0.95$:
+    $$0.95^3 + 3 \times 0.95^2 \times 0.05 \approx 0.8574 + 0.1354 = 0.9928.$$
+
+    The strict report is narrow, but it misses $p$ more often than one team's interval. The majority report misses less often than any one of them.
+  verify: |
+    def answers(a, b, c, d, e, f, **rest):
+        I = [Interval(Rational(str(u)), Rational(str(v))) for u, v in ((a, b), (c, d), (e, f))]
+        major = Union(*[Intersection(I[i], I[j]) for i in range(3) for j in range(i)])
+        p = Rational(19, 20)
+        return {"a": major, "b": p**3, "c": 1 - (1 - p)**3 - 3*p*(1 - p)**2}
+
+# Rating: separates the long-run rate of a method from how useful it is; nearest anchor: Specialist questions near 1580.
+- id: meth.proportions.confidence-intervals.a-die-in-place-of-data
+  title: "A 95% Interval From a Die"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Interpreting a confidence interval"
+  rating: 1590
+  words: { who: person }
+  responseSkills: { proof: 1570, reasoning: 1590, clarity: 1540 }
+  stem: |
+    {{who}} has a way to find a "95% confidence interval" for *any* population proportion $p$, without asking anybody.
+
+    - Roll a fair die with 20 sides, numbered 1 to 20.
+    - If it shows 1, report $2 \le p \le 3$.
+    - If it shows anything else, report $0 \le p \le 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that, in the long run, 95% of {{who}}'s intervals contain the true value of $p$, whatever the population is.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: which, description: "Shows that 0 ≤ p ≤ 1 always contains p and 2 ≤ p ≤ 3 never does, because p is a proportion", points: 1, dimension: reasoning }
+          - { id: chance, description: "Finds that the probability of an interval that contains p is 19/20 = 0.95, for every value of p", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        {{who}} gets the interval $2 \le p \le 3$, and says, "I am 95% confident that $p$ is between 2 and 3." How do we know that this interval is wrong, although the method is right 95% of the time?
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: impossible, description: "Says that no proportion can be between 2 and 3, so this interval certainly misses p", points: 1, dimension: reasoning }
+          - { id: method, description: "Explains that the 95% describes the method over many uses, not this one interval", points: 1, dimension: clarity }
+    - id: c
+      prompt: |
+        So a level of 95% isn't enough to make a method useful. Give one more thing that a good method must do, and explain why the usual method, with a large random sample, does it.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: narrow, description: "Names a property that the die method lacks (e.g. the intervals should be narrow, or they should depend on data from the population)", points: 1, dimension: reasoning }
+          - { id: usual, description: "Explains why the usual method has it (e.g. it is centered on the sample proportion, and its width gets smaller as n increases)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Every proportion is from 0 to 1. So the interval $0 \le p \le 1$ always contains $p$, and the interval $2 \le p \le 3$ never does. The die shows something other than 1 with probability $\dfrac{19}{20} = 0.95$. This doesn't depend on $p$. So for every population, 95% of the intervals contain $p$ in the long run.
+
+    **(b)** A proportion can't be more than 1, so this interval certainly misses $p$. The 95% is about the method: over many uses, 95% of the intervals are right. It doesn't say that each interval has the same chance of being right after we have seen it. This is one of the 5% that miss.
+
+    **(c)** A good method should also give *narrow* intervals, which rule out most of the values that $p$ could have. {{who}}'s intervals never use any information from the population. When they are right, they say only what we knew already.
+
+    The usual method is centered on the sample proportion, which is likely to be close to $p$. The width of the interval is
+    $$2z\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}},$$
+    which gets smaller as $n$ increases. So with a large sample it is right about 95% of the time, and it also says a lot about where $p$ is.
+
+# Rating: moves the center of the intervals away from p and standardizes, then explains why a smaller spread makes it worse; nearest anchor: Specialist questions near 1630.
+- id: meth.proportions.confidence-intervals.larger-sample-worse-result
+  title: "When a Larger Sample Misses More Often"
+  skills: { primary: meth.proportions.confidence-intervals, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Intervals that miss p"
+  rating: 1650
+  requiresCalculator: true
+  responseSkills: { calculation: 1600, reasoning: 1650, synthesis: 1650 }
+  variants:
+    - { t: '0.44', T: 44, d: '0.06', n: 100, N: 900, s: '0.05', S: '0.0167', k: '0.775583861868', K: '0.7756', l: '0.0505025699854', L: '0.0505', a: '-3.16', b: '0.76', A: '-5.56', B: '-1.64' }
+    - { t: '0.46', T: 46, d: '0.04', n: 400, N: 2500, s: '0.025', S: '0.01', k: '0.640391005821', K: '0.6404', l: '0.0206751616049', L: '0.0207', a: '-3.56', b: '0.36', A: '-5.96', B: '-2.04' }
+    - { t: '0.45', T: 45, d: '0.05', n: 100, N: 1600, s: '0.05', S: '0.0125', k: '0.829934197321', K: '0.8299', l: '0.0206751616049', L: '0.0207', a: '-2.96', b: '0.96', A: '-5.96', B: '-2.04' }
+  stem: |
+    In a large city, {{T}}% of adults want a new stadium, so $p = {{t}}$. A company asks a random sample of the people who answer their phones. But the people who answer aren't typical: 50% of *them* want the stadium.
+
+    So the sample proportion $\hat{p}$ is approximately normal with mean $0.5$ and standard deviation $\sigma = \sqrt{\dfrac{0.25}{n}}$, where $n$ is the sample size. Assume that the company's 95% confidence interval goes from $\hat{p} - 1.96\sigma$ to $\hat{p} + 1.96\sigma$.
+  parts:
+    - id: a
+      prompt: |
+        For $n = {{n}}$, find the probability that the interval contains the city's true proportion, ${{t}}$.
+      marks: 3
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the same probability for $n = {{N}}$.
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: |
+        The company planned to fix its results by asking many more people in the same way. Explain why this makes the intervals miss ${{t}}$ more often, not less.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: center, description: "Says that the intervals are centered near 0.5, not near the true proportion, whatever the sample size is", points: 1, dimension: reasoning }
+          - { id: narrower, description: "Says that a larger sample makes the intervals narrower, so they close in on 0.5 and leave the true proportion outside", points: 1, dimension: reasoning }
+  solution: |
+    The interval contains ${{t}}$ when $\hat{p}$ is within $1.96\sigma$ of ${{t}}$. But $\hat{p}$ has mean $0.5$, which is ${{d}}$ too high. So the standard scores of the two ends are
+    $$z = \frac{ {{t}} - 0.5}{\sigma} \pm 1.96 = -\frac{ {{d}} }{\sigma} \pm 1.96.$$
+
+    **(a)** For $n = {{n}}$, $\sigma = {{s}}$. The standard scores are ${{a}}$ and ${{b}}$, and
+    $$P({{a}} < Z < {{b}}) \approx {{K}}.$$
+
+    **(b)** For $n = {{N}}$, $\sigma \approx {{S}}$. The standard scores are ${{A}}$ and ${{B}}$, and
+    $$P({{A}} < Z < {{B}}) \approx {{L}}.$$
+
+    **(c)** The way of choosing people is biased, so $\hat{p}$ is centered on $0.5$ and not on ${{t}}$. Asking more people in the same way doesn't move the center. It only makes the interval narrower, so it closes in on the wrong number and almost always leaves out the true one. The 95% level is right for the people who answer their phones, not for the whole city. The company needs a better way to choose people, not more of them.
+  verify: |
+    def answers(t, n, N, **rest):
+        def Phi(x):
+            return (1 + erf(x/sqrt(2)))/2
+        def cover(m):
+            s = Rational(1, 2)/sqrt(m)
+            lo, hi = Rational(str(t)) - Rational(196, 100)*s, Rational(str(t)) + Rational(196, 100)*s
+            return (Phi((hi - Rational(1, 2))/s) - Phi((lo - Rational(1, 2))/s)).evalf(20)
+        return {"a": cover(n), "b": cover(N)}

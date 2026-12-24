@@ -1881,3 +1881,273 @@
         R = diff(log(f + g), t)
         assert N(diff(R, t).subs(t, 0)) > 0 and N(diff(R, t).subs(t, 50)) > 0
         return {"a": simplify(R.subs(t, 0))}
+
+# Rating: uses one logarithm law in each part, then sees that f itself is never needed; nearest anchor: Specialist questions near 1420.
+- id: meth.logarithms.ln-calculus.three-changes-to-f
+  title: "Three Changes to a Function Inside ln"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { m: '0.4', p: 2, k: 5, n: 3, B: '1.2', C: '0.1', q: '0.5' }
+    - { m: '0.3', p: 5, k: 2, n: 4, B: '1.2', C: '-0.1', q: '0.2' }
+    - { m: '-0.2', p: 4, k: 7, n: 3, B: '-0.6', C: '0.45', q: '0.25' }
+    - { m: '0.6', p: 2, k: 3, n: 2, B: '1.2', C: '-0.1', q: '0.5' }
+  stem: |
+    The function $f$ is positive and can be differentiated for every $x > 0$. The graph of $y = \ln f(x)$ has gradient ${{m}}$ at $x = {{p}}$. Nothing else is known about $f$.
+
+    Find the gradient of each of these graphs at $x = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        $y = \ln\left({{k}}f(x)\right)$
+      rating: 1370
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        $y = \ln\left((f(x))^{ {{n}} }\right)$
+      rating: 1400
+      answer: { type: numeric, key: '{{B}}' }
+    - id: c
+      prompt: |
+        $y = \ln\left(\dfrac{x}{f(x)}\right)$
+      rating: 1430
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    Use a logarithm law first, so that each function is written with $\ln f(x)$.
+
+    **(a)** $\ln\left({{k}}f(x)\right) = \ln {{k}} + \ln f(x)$. The derivative of the constant $\ln {{k}}$ is 0, so the gradient is still ${{m}}$.
+
+    **(b)** $\ln\left((f(x))^{ {{n}} }\right) = {{n}}\ln f(x)$, so the gradient is ${{n}} \times ({{m}}) = {{B}}$.
+
+    **(c)** $\ln\left(\dfrac{x}{f(x)}\right) = \ln x - \ln f(x)$. At $x = {{p}}$ the gradient is
+    $$\frac{1}{ {{p}} } - ({{m}}) = {{q}} - ({{m}}) = {{C}}.$$
+  verify: |
+    def answers(m, p, k, n, **rest):
+        x = symbols("x", positive=True)
+        m = Rational(str(m))
+        out = []
+        # Two very different functions with this gradient must give the same answers.
+        for f in (exp(m*x), (x/p)**(m*p)*(1 + (x - p)**2)):
+            assert simplify(diff(log(f), x).subs(x, p) - m) == 0
+            out.append([simplify(diff(log(g), x).subs(x, p)) for g in (k*f, f**n, x/f)])
+        assert out[0] == out[1]
+        return dict(zip("abc", out[0]))
+
+# Rating: integrates a constant over V, then turns "twice the area" into a law of logarithms; nearest anchor: Specialist questions near 1440.
+- id: meth.logarithms.ln-calculus.energy-from-a-gas
+  title: "How Far Must a Gas Expand for Twice the Energy?"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { c: 240, u: 2, v: 6, E: '263.6669492803', r: '263.67', k: 3, K: 9, w: 18 }
+    - { c: 300, u: 3, v: 6, E: '207.944154168', r: '207.94', k: 2, K: 4, w: 12 }
+    - { c: 180, u: 4, v: 12, E: '197.7502119603', r: '197.75', k: 3, K: 9, w: 36 }
+    - { c: 400, u: 5, v: 20, E: '554.5177444479', r: '554.52', k: 4, K: 16, w: 80 }
+  stem: |
+    A gas pushes a piston outward. When the volume of the gas is $V$ liters, its pressure is $\dfrac{ {{c}} }{V}$ kPa (kilopascals). The energy that the gas gives to the piston, in joules, is the area under the graph of pressure against volume.
+
+    The gas starts with a volume of {{u}} liters.
+  parts:
+    - id: a
+      prompt: |
+        Find the energy given to the piston when the gas expands to {{v}} liters, correct to 2 decimal places.
+      marks: 2
+      rating: 1380
+      answer: { type: numeric, key: '{{E}}', unit: J }
+    - id: b
+      prompt: |
+        To what volume must the gas expand, from {{u}} liters, to give *twice* this energy?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{w}}', unit: L }
+  solution: |
+    **(a)** The energy is
+    $$\int_{ {{u}} }^{ {{v}} } \frac{ {{c}} }{V}\,dV = {{c}}\left[\ln V\right]_{ {{u}} }^{ {{v}} } = {{c}}\ln\frac{ {{v}} }{ {{u}} } = {{c}}\ln {{k}} \approx {{r}} \text{ J}.$$
+
+    **(b)** Expanding to $w$ liters gives ${{c}}\ln\dfrac{w}{ {{u}} }$. For twice the energy,
+    $${{c}}\ln\frac{w}{ {{u}} } = 2 \times {{c}}\ln {{k}} = {{c}}\ln {{k}}^2.$$
+
+    So $\dfrac{w}{ {{u}} } = {{K}}$, and $w = {{w}}$ L.
+
+    The first expansion made the volume {{k}} times as large. The same energy comes from making it {{k}} times as large again.
+  verify: |
+    def answers(c, u, v, **rest):
+        V = symbols("V", positive=True)
+        E = integrate(c/V, (V, u, v))
+        # Area grows with the end volume, so the end that gives twice the area is found by halving an interval.
+        lo, hi = Float(u, 30), Float(1000, 30)
+        for _ in range(95):
+            mid = (lo + hi)/2
+            if N(c*log(mid/u) - 2*E, 30) < 0:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(E, 20), "b": N(lo, 20)}
+
+# Rating: recognizes an antiderivative from part (a) with the sign changed, then takes a limit with a given fact; nearest anchor: Specialist questions near 1540.
+- id: meth.logarithms.ln-calculus.endless-region-of-size-one
+  title: "An Endless Region With a Limited Area"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1530
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  stem: |
+    For $x > 1$, the graph of $y = \dfrac{\ln x}{x^2}$ is above the $x$-axis, and it never meets the axis again.
+  parts:
+    - id: a
+      prompt: |
+        Differentiate $\dfrac{1 + \ln x}{x}$, and simplify your answer.
+      marks: 2
+      rating: 1420
+      answer: { type: expression, key: '-\frac{\ln x}{x^2}', vars: { x: { domain: [0.5, 5], avoid: [1] } } }
+    - id: b
+      prompt: |
+        Find, in terms of $k$, the area under the graph of $y = \dfrac{\ln x}{x^2}$ from $x = 1$ to $x = k$, where $k > 1$.
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '1 - \frac{1 + \ln k}{k}', vars: { k: { domain: [1.5, 9] } } }
+    - id: c
+      prompt: |
+        What number does this area get closer and closer to as $k$ increases without limit? You may use the fact that $\dfrac{\ln k}{k}$ gets closer and closer to 0.
+      rating: 1530
+      answer: { type: numeric, key: 1 }
+  solution: |
+    **(a)** By the quotient rule,
+    $$\frac{\frac{1}{x} \times x - (1 + \ln x)}{x^2} = \frac{1 - 1 - \ln x}{x^2} = -\frac{\ln x}{x^2}.$$
+
+    **(b)** Part (a) shows that $-\dfrac{1 + \ln x}{x}$ is an antiderivative of $\dfrac{\ln x}{x^2}$. So the area is
+    $$\left[-\frac{1 + \ln x}{x}\right]_1^k = -\frac{1 + \ln k}{k} + \frac{1 + \ln 1}{1} = 1 - \frac{1 + \ln k}{k}.$$
+
+    **(c)** Split the fraction: the area is $1 - \dfrac{1}{k} - \dfrac{\ln k}{k}$. As $k$ increases, both fractions get closer to 0, so the area gets closer to 1.
+
+    The region goes on forever to the right, but its area is never as large as 1.
+  verify: |
+    def answers():
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        x, k = symbols("x k", positive=True)
+        A = integrate(log(x)/x**2, (x, 1, k))
+        return {"a": simplify(diff((1 + log(x))/x, x)).replace(log, ln), "b": expand(A).replace(log, ln), "c": limit(A, k, oo)}
+
+# Rating: sees that the rate is the derivative of ln P, so only the two ends matter, then bounds the integral; nearest anchor: Specialist questions near 1560.
+- id: meth.logarithms.ln-calculus.only-the-ends-matter
+  title: "An Average Growth Rate From Two Counts"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1570, proof: 1550 }
+  variants:
+    - { a: 200, b: 300, T: 12, k: '3.3788759009014', r: '3.38', f: '\frac{3}{2}' }
+    - { a: 150, b: 240, T: 10, k: '4.7000362924574', r: '4.70', f: '\frac{8}{5}' }
+    - { a: 80, b: 100, T: 8, k: '2.7892943914276', r: '2.79', f: '\frac{5}{4}' }
+    - { a: 50, b: 130, T: 20, k: '4.7775572251372', r: '4.78', f: '\frac{13}{5}' }
+  stem: |
+    A city has $P(t)$ people after $t$ years. Its growth rate is
+    $$r(t) = \frac{P'(t)}{P(t)}.$$
+    For example, $r = 0.03$ means that the city is growing at 3% per year. The growth rate changes all the time, and its graph has no breaks.
+
+    The *average* growth rate over the first $T$ years is $\displaystyle\frac{1}{T}\int_0^T r(t)\,dt$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\displaystyle\int_0^T r(t)\,dt = \ln\frac{P(T)}{P(0)}$.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: antiderivative, description: "Recognizes P′(t)/P(t) as the derivative of ln P(t), where P(t) is positive", points: 1, dimension: reasoning }
+          - { id: law, description: "Substitutes both limits and uses a logarithm law to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The city grew from {{a}} 000 to {{b}} 000 people in {{T}} years. Find its average growth rate as a percentage per year, correct to 2 decimal places. (Leave out the % sign.)
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        A newspaper says of another city, "Its growth rate was never more than 5% per year, but its population doubled in 12 years." Prove that this can't be true.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: needed, description: "Uses part (a) to show that doubling needs the integral of r(t) to be ln 2, about 0.693", points: 1, dimension: reasoning }
+          - { id: most, description: "Shows that r(t) ≤ 0.05 makes the integral at most 0.05 × 12 = 0.6", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Concludes that both can't be true, because 0.6 is less than ln 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivative of $\ln P(t)$ is $\dfrac{P'(t)}{P(t)}$, because $P(t) > 0$. So
+    $$\int_0^T r(t)\,dt = \left[\ln P(t)\right]_0^T = \ln P(T) - \ln P(0) = \ln\frac{P(T)}{P(0)}.$$
+
+    **(b)** The average growth rate is
+    $$\frac{1}{ {{T}} }\ln\frac{ {{b}}\,000}{ {{a}}\,000} = \frac{1}{ {{T}} }\ln {{f}},$$
+    which is about ${{r}}$% per year. Only the two counts matter, not how the growth rate changed in between.
+
+    **(c)** If the population doubled in 12 years, then by part (a),
+    $$\int_0^{12} r(t)\,dt = \ln 2 \approx 0.693.$$
+
+    But if $r(t) \le 0.05$ all the time, then the area under the graph of $r$ is at most that of a rectangle:
+    $$\int_0^{12} r(t)\,dt \le 0.05 \times 12 = 0.6.$$
+
+    Since $0.6 < \ln 2$, both can't be true.
+  verify: |
+    def answers(a, b, T, **rest):
+        t = symbols("t", positive=True)
+        # A population that doesn't grow steadily, but has the right start and end.
+        P = a + (b - a)*(t/T)**2
+        r = diff(P, t)/P
+        return {"b": N(100*Integral(r, (t, 0, T)).evalf(25)/T, 20)}
+
+# Rating: studies the logarithm of a power, then sees the sign of its derivative as an area against a rectangle; nearest anchor: Specialist questions near 1660.
+- id: meth.logarithms.ln-calculus.more-often-is-always-better
+  title: "Why Adding Interest More Often Always Pays More"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Logarithm laws before differentiating"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    An account pays 100% interest per year, split into $x$ equal payments during the year. After one year, each \$1 becomes
+    $$A(x) = \left(1 + \frac{1}{x}\right)^x \text{ dollars}.$$
+    For example, $A(1) = 2$ and $A(2) = 1.5^2 = 2.25$. In this question, $x$ can be any positive number.
+  parts:
+    - id: a
+      prompt: |
+        Let $L(x) = \ln A(x)$. Prove that
+        $$L'(x) = \ln\left(\frac{x + 1}{x}\right) - \frac{1}{x + 1}.$$
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: laws, description: "Uses logarithm laws to write L(x) without a power or a fraction inside (e.g. x(ln(x + 1) − ln x))", points: 1, dimension: reasoning }
+          - { id: product, description: "Differentiates with the product rule", points: 1, dimension: proof }
+          - { id: simplify, description: "Simplifies x(1/(x + 1) − 1/x) to −1/(x + 1) and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        By comparing an area under the graph of $y = \dfrac{1}{t}$ with a rectangle, prove that $A(x)$ always increases as $x$ increases.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: area, description: "Writes ln((x + 1)/x) as the area under y = 1/t from t = x to t = x + 1", points: 1, dimension: reasoning }
+          - { id: rectangle, description: "Compares it with a rectangle of width 1 and height 1/(x + 1), which fits under the decreasing curve", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that L′(x) > 0, so L is increasing", points: 1, dimension: proof }
+          - { id: back, description: "Explains why A is increasing too (e.g. A = e^L, and eˣ is an increasing function)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Use the laws of logarithms before differentiating:
+    $$L(x) = x\ln\left(\frac{x + 1}{x}\right) = x\left(\ln(x + 1) - \ln x\right).$$
+
+    By the product rule,
+    $$L'(x) = \ln(x + 1) - \ln x + x\left(\frac{1}{x + 1} - \frac{1}{x}\right) = \ln\left(\frac{x + 1}{x}\right) + \frac{x}{x + 1} - 1 = \ln\left(\frac{x + 1}{x}\right) - \frac{1}{x + 1}.$$
+
+    **(b)** The area under $y = \dfrac{1}{t}$ from $t = x$ to $t = x + 1$ is
+    $$\int_x^{x + 1} \frac{1}{t}\,dt = \ln(x + 1) - \ln x = \ln\left(\frac{x + 1}{x}\right).$$
+
+    The curve is decreasing, so its lowest height on this interval is $\dfrac{1}{x + 1}$, at the right end. A rectangle with width 1 and this height fits under the curve, with some area left over. So
+    $$\ln\left(\frac{x + 1}{x}\right) > \frac{1}{x + 1}, \qquad \text{which means that} \qquad L'(x) > 0.$$
+
+    So $L$ is increasing for every $x > 0$. Since $A(x) = e^{L(x)}$, and a larger index gives a larger power of $e$, $A$ is increasing too. Splitting the interest into more payments always gives more money.

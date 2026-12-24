@@ -422,3 +422,241 @@
     - **If $p = 0$,** then $\ln r = 0$ and $r = 1$, which was left out.
 
     Every case is impossible, so $\ln r$ is irrational.
+
+# Rating: compares two rules that simplify to the same thing but have different domains; nearest anchor: Specialist questions near 1410.
+- id: meth.logarithms.natural-log.same-rule-different-graph
+  title: "Do These Two Rules Give the Same Graph?"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1420
+  words: { who: person }
+  responseSkills: { reasoning: 1420, clarity: 1370 }
+  stem: |
+    Let $f(x) = \ln\left(e^x\right)$ and $g(x) = e^{\ln x}$. {{who}} says, "$e^x$ and $\ln x$ undo each other, so both rules simplify to $x$. Both graphs are the whole line $y = x$."
+  parts:
+    - id: a
+      prompt: |
+        Is {{who}} right about each graph? Explain.
+      marks: 3
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: first, description: "Says that the graph of f is the whole line y = x, because eˣ is positive for every x and so ln(eˣ) always exists", points: 1, dimension: reasoning }
+          - { id: second, description: "Says that g(x) exists only for x > 0, because ln x exists only for x > 0", points: 1, dimension: reasoning }
+          - { id: graph, description: "Describes the graph of g as only the part of y = x with x > 0 (or to the right of the origin)", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        Solve $f(x) = -3$ and $g(x) = -3$, or explain why there is no solution.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: solves, description: "Finds that f(x) = −3 has the solution x = −3", points: 1, dimension: reasoning }
+          - { id: none, description: "Explains that g(x) = −3 has no solution (e.g. because e to any power is positive, or −3 isn't in the domain of g)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** {{who}} is right about $f$ but not about $g$.
+
+    For $f(x) = \ln\left(e^x\right)$, start with any number $x$. Then $e^x$ is positive, so its logarithm exists, and it is $x$. The graph is the whole line $y = x$.
+
+    For $g(x) = e^{\ln x}$, the first step is to find $\ln x$. This is possible only when $x > 0$. So the graph is only the part of the line $y = x$ to the right of the origin. The origin itself isn't on it.
+
+    **(b)** $f(x) = -3$ gives $x = -3$. Check: $\ln\left(e^{-3}\right) = -3$.
+
+    $g(x) = -3$ has no solution. A power of $e$ is always positive, so $e^{\ln x}$ can't be $-3$.
+
+# Rating: traps a number between powers of numbers just below and above e, then sees when this isn't enough; nearest anchor: Specialist questions near 1440.
+- id: meth.logarithms.natural-log.trapped-between-whole-numbers
+  title: "Trapping ln x Between Two Whole Numbers"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440 }
+  variants:
+    - { N: 10, a: 2, b: 3, u: '2.8^2 = 7.84', v: '2.7^3 = 19.683' }
+    - { N: 50, a: 3, b: 4, u: '2.8^3 = 21.952', v: '2.7^4 = 53.1441' }
+    - { N: 15, a: 2, b: 3, u: '2.8^2 = 7.84', v: '2.7^3 = 19.683' }
+    - { N: 40, a: 3, b: 4, u: '2.8^3 = 21.952', v: '2.7^4 = 53.1441' }
+  stem: |
+    Suppose that the only thing you know about $e$ is that $2.7 < e < 2.8$. You may find powers of $2.7$ and $2.8$, but you may not use an **ln** key.
+  parts:
+    - id: a
+      prompt: |
+        $\ln {{N}}$ is between two consecutive whole numbers. Find them, with the smaller one first.
+      marks: 2
+      rating: 1410
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        Explain why this method can't tell you whether $\ln 20$ is more than 3.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: compare, description: "Says that the question is whether 20 is more than e³", points: 1, dimension: reasoning }
+          - { id: between, description: "Finds that e³ could be anywhere from 2.7³ ≈ 19.68 to 2.8³ ≈ 21.95, and that 20 is between these", points: 1, dimension: reasoning }
+  solution: |
+    $\ln {{N}}$ is the power of $e$ that gives {{N}}. A larger power of $e$ gives a larger number, so compare {{N}} with whole number powers of $e$.
+
+    **(a)** Since $e < 2.8$, we know that $e^{ {{a}} } < {{u}}$, which is less than {{N}}. Since $e > 2.7$, we know that $e^{ {{b}} } > {{v}}$, which is more than {{N}}. So
+    $$e^{ {{a}} } < {{N}} < e^{ {{b}} }, \qquad \text{which means that} \qquad {{a}} < \ln {{N}} < {{b}}.$$
+
+    **(b)** $\ln 20 > 3$ exactly when $20 > e^3$. All we know is that $e^3$ is between $2.7^3 = 19.683$ and $2.8^3 = 21.952$. The number 20 is between these two, so $e^3$ could be less than 20 or more than 20. We need to know $e$ more accurately.
+
+    In fact $e^3 \approx 20.09$, so $\ln 20$ is just below 3.
+  verify: |
+    def answers(N, **rest):
+        lo, hi = Rational(27, 10), Rational(28, 10)
+        a = max(k for k in range(0, 12) if hi**k < N)
+        b = min(k for k in range(0, 12) if lo**k > N)
+        assert a < log(N) < b
+        return {"a": [a, b]}
+
+# Rating: multiplies and divides two equations so that one unknown disappears, then uses ln; nearest anchor: Specialist questions near 1440.
+- id: meth.logarithms.natural-log.multiply-then-divide
+  title: "Two Equations With Two Unknown Indices"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { A: 12, B: 3, P: 36, Q: 4, u: 6, v: 2, x: '\ln 6', y: '\ln 2' }
+    - { A: 20, B: 5, P: 100, Q: 4, u: 10, v: 2, x: '\ln 10', y: '\ln 2' }
+    - { A: 18, B: 2, P: 36, Q: 9, u: 6, v: 3, x: '\ln 6', y: '\ln 3' }
+    - { A: 36, B: 4, P: 144, Q: 9, u: 12, v: 3, x: '\ln 12', y: '\ln 3' }
+  stem: |
+    Solve these simultaneous equations exactly. Write each answer as a single logarithm.
+    $$e^{x + y} = {{A}}, \qquad e^{x - y} = {{B}}$$
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: $y =$
+      rating: 1450
+      answer: { type: numeric, key: '{{y}}', form: [exact] }
+  solution: |
+    Multiply the equations. The indices add, and $y$ disappears:
+    $$e^{(x + y) + (x - y)} = {{A}} \times {{B}}, \qquad e^{2x} = {{P}}.$$
+
+    So $\left(e^x\right)^2 = {{P}}$. Since $e^x$ is positive, $e^x = {{u}}$ and $x = {{x}}$.
+
+    Now divide the first equation by the second. The indices subtract, and $x$ disappears:
+    $$e^{2y} = \frac{ {{A}} }{ {{B}} } = {{Q}}.$$
+
+    So $e^y = {{v}}$ and $y = {{y}}$.
+
+    (Or take $\ln$ of both sides first, and solve $x + y = \ln {{A}}$ and $x - y = \ln {{B}}$.)
+  verify: |
+    def answers(A, B, **rest):
+        x, y = symbols("x y", real=True)
+        s = solve([x + y - log(A), x - y - log(B)], [x, y])
+        assert abs(N(exp(s[x] + s[y]) - A, 20)) < 1e-15 and abs(N(exp(s[x] - s[y]) - B, 20)) < 1e-15
+        return {"a": N(s[x], 25), "b": N(s[y], 25)}
+
+# Rating: solves for a variable that is on the top and the bottom inside ln, then uses the logarithm law on three values; nearest anchor: Specialist questions near 1560.
+- id: meth.logarithms.natural-log.unknown-on-top-and-bottom
+  title: "Undoing a Logarithm of a Fraction"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  stem: |
+    Let $f(x) = \ln\left(\dfrac{1 + x}{1 - x}\right)$, with the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find the domain of $f$.
+      marks: 2
+      rating: 1510
+      answer: { type: interval, variable: x, key: '(-1, 1)' }
+    - id: b
+      prompt: |
+        Find the inverse function of $f$, which is $g$. $g(x) =$
+      marks: 3
+      rating: 1570
+      answer: { type: expression, key: '\frac{e^x - 1}{e^x + 1}', vars: { x: { domain: [-3, 3] } } }
+    - id: c
+      prompt: |
+        Find the exact value of $c$ for which $f(c) = f\left(\dfrac{1}{2}\right) + f\left(\dfrac{1}{3}\right)$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '\frac{5}{7}', form: [exact] }
+  solution: |
+    **(a)** The fraction must be positive, so $1 + x$ and $1 - x$ must have the same sign. Both are positive when $-1 < x < 1$. Both can't be negative, because that would need $x < -1$ and $x > 1$. So the domain is $-1 < x < 1$.
+
+    **(b)** Swap $x$ and $y$, and make $y$ the subject:
+    $$x = \ln\left(\frac{1 + y}{1 - y}\right), \qquad e^x = \frac{1 + y}{1 - y}, \qquad e^x - ye^x = 1 + y.$$
+
+    Put the terms with $y$ together: $e^x - 1 = y + ye^x = y(1 + e^x)$. So
+    $$g(x) = \frac{e^x - 1}{e^x + 1}.$$
+
+    **(c)** $f\left(\dfrac{1}{2}\right) = \ln\left(\dfrac{3}{2} \div \dfrac{1}{2}\right) = \ln 3$, and $f\left(\dfrac{1}{3}\right) = \ln\left(\dfrac{4}{3} \div \dfrac{2}{3}\right) = \ln 2$. They add to $\ln 6$. So $f(c) = \ln 6$, and
+    $$c = g(\ln 6) = \frac{6 - 1}{6 + 1} = \frac{5}{7}.$$
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        dom = Interval.open(-1, 1)
+        for v in (Rational(-3), Rational(-101, 100), Rational(-99, 100), Rational(99, 100), Rational(101, 100), Rational(4)):
+            assert ((1 + v)/(1 - v) > 0) == bool(dom.contains(v))
+        g = solve((1 + y) - exp(x)*(1 - y), y)[0]
+        E = Rational(3)*Rational(2)
+        c = solve((1 + y) - E*(1 - y), y)[0]
+        return {"a": dom, "b": g, "c": c}
+
+# Rating: finds a symmetry that swaps the two halves of a graph, then uses it so that one bound covers both; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.natural-log.rounding-off-a-corner
+  title: "A Curve That Rounds Off a Corner"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    The graph of $y = h(x)$ has a sharp corner at the origin: $h(x) = 0$ for $x < 0$, and $h(x) = x$ for $x \ge 0$. Engineers often replace it with the smooth curve
+    $$f(x) = \ln\left(1 + e^x\right).$$
+
+    ```diagram
+    view: [-4.4, 4.4, -0.8, 4.4]
+    width: 340
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "The graph of h runs along the negative x-axis and then up the line y = x, with a corner at the origin. The smooth curve y = f(x) is just above it and is farthest from it at x = 0"
+    points: { O: [0, 0], L: [-4.4, 0], R: [4.2, 4.2] }
+    draw:
+      - { type: segment, from: L, to: O, color: ink }
+      - { type: segment, from: O, to: R, color: ink }
+      - { type: function, fn: 'ln(1 + e^x)', domain: [-4.4, 4.1], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(x) - f(-x) = x$ for every real $x$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: law, description: "Writes the difference as one logarithm, ln((1 + eˣ)/(1 + e⁻ˣ))", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the fraction to eˣ (e.g. by multiplying the top and the bottom by eˣ)", points: 1, dimension: reasoning }
+          - { id: undo, description: "Concludes with ln(eˣ) = x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the curve is always above the graph of $h$, but never by more than $\ln 2$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: left, description: "For x < 0, shows that 1 < 1 + eˣ < 2, so f(x) − h(x) = f(x) is between 0 and ln 2", points: 1, dimension: reasoning }
+          - { id: swap, description: "For x ≥ 0, uses part (a) to write f(x) − h(x) = f(x) − x = f(−x)", points: 1, dimension: reasoning }
+          - { id: right, description: "Uses the first case (or 0 < e⁻ˣ ≤ 1) to show that f(−x) is more than 0 and at most ln 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that 0 < f(x) − h(x) ≤ ln 2 for every real x", points: 1, dimension: proof }
+  solution: |
+    **(a)** Use the law for the logarithm of a quotient, then multiply the top and the bottom by $e^x$:
+    $$f(x) - f(-x) = \ln\frac{1 + e^x}{1 + e^{-x} } = \ln\frac{e^x\left(1 + e^x\right)}{e^x + 1} = \ln e^x = x.$$
+
+    **(b)** *When $x < 0$.* Here $h(x) = 0$, so the vertical distance is $f(x)$. Since $0 < e^x < 1$, we have $1 < 1 + e^x < 2$. The logarithm of a larger number is larger, so
+    $$0 < f(x) < \ln 2.$$
+
+    *When $x \ge 0$.* Here $h(x) = x$, so the vertical distance is $f(x) - x$. By part (a), this is $f(-x) = \ln\left(1 + e^{-x}\right)$. Since $0 < e^{-x} \le 1$, we have $1 < 1 + e^{-x} \le 2$, so
+    $$0 < f(x) - x \le \ln 2.$$
+
+    So for every real $x$, the curve is above the graph of $h$ by more than 0 and at most $\ln 2 \approx 0.69$. The distance is exactly $\ln 2$ only at the corner, where $x = 0$.

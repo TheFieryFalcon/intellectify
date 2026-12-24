@@ -487,3 +487,242 @@
         p = p.subs(s)
         pts = [(m, sum(i**2 for i in range(1, m + 1))) for m in range(1, 6)]
         return {"b": p, "c": factor(interpolate(pts, n))}
+
+# Rating: uses the fact that two antiderivatives differ by a constant, then explains what it means for the graphs; nearest anchor: Specialist questions near 1410.
+- id: meth.differentiation.antiderivatives.two-functions-one-derivative
+  title: "Two Functions That Share a Derivative"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420 }
+  variants:
+    - { p: 4, q: 9, r: 20, g: 5, k: 25 }
+    - { p: 7, q: 1, r: 12, g: -6, k: 6 }
+    - { p: -2, q: 6, r: 11, g: 8, k: 19 }
+    - { p: 3, q: -4, r: 5, g: -7, k: -2 }
+  stem: |
+    $F$ and $G$ are both antiderivatives of the same polynomial $f$. The polynomial isn't given, but $F(1) = {{p}}$, $G(1) = {{q}}$ and $F(3) = {{r}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $G(3)$.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Do the graphs of $y = F(x)$ and $y = G(x)$ meet anywhere? Explain.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: constant, description: "Says that G(x) − F(x) is the same number for every x, because the two functions have the same derivative", points: 1, dimension: reasoning }
+          - { id: never, description: "Concludes that the graphs never meet, because this number isn't 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two antiderivatives of the same function differ by a constant. At $x = 1$,
+    $$G(1) - F(1) = {{q}} - ({{p}}) = {{g}}.$$
+
+    So $G(x) = F(x) + ({{g}})$ for every $x$, and $G(3) = {{r}} + ({{g}}) = {{k}}$.
+
+    **(b)** No. The vertical distance between the graphs is the same at every $x$. It isn't 0 at $x = 1$, so it is never 0. One graph is a copy of the other, moved straight up or down.
+  verify: |
+    def answers(p, q, r, **rest):
+        x, a, b, c = symbols("x a b c")
+        # Any polynomial through the two known values of F will do; G is F plus the constant that fits G(1).
+        F = a*x**2 + b
+        s = solve([F.subs(x, 1) - p, F.subs(x, 3) - r], [a, b])
+        F = F.subs(s) + (x - 1)*(x - 3)*x
+        G = integrate(diff(F, x), x) + c
+        return {"a": G.subs(c, solve(G.subs(x, 1) - q, c)[0]).subs(x, 3)}
+
+# Rating: reads a surface area as the derivative of a volume, then finds the pattern for another solid; nearest anchor: Specialist questions near 1450.
+- id: meth.differentiation.antiderivatives.volume-from-surface-area
+  title: "Building a Volume From Thin Layers"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Reversing differentiation"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470, reading: 1440 }
+  variants:
+    - { x: 3, V: 36, S: 36, C: 4 }
+    - { x: 4, V: 60, S: 45, C: '\frac{45}{16}' }
+    - { x: 6, V: 90, S: 45, C: '\frac{5}{4}' }
+    - { x: 5, V: 150, S: 90, C: '\frac{18}{5}' }
+  stem: |
+    A ball of radius $r$ cm grows by adding thin layers all over its surface. Each layer has a volume of about (surface area) × (thickness). So the rate of change of the volume $V$ with respect to $r$ is the surface area:
+    $$\frac{dV}{dr} = 4\pi r^2.$$
+  parts:
+    - id: a
+      prompt: |
+        When $r = 0$, there is no ball. Find $V$ in terms of $r$. $V =$
+      rating: 1390
+      answer: { type: expression, key: '\frac{4}{3}\pi r^3', vars: { r: { domain: [0.5, 4] } } }
+    - id: b
+      prompt: |
+        A crystal grows in the same way and keeps its shape. When its flat faces are all $x$ cm from its center, its surface area is $kx^2$ cm², where $k$ is a constant, and $\dfrac{dV}{dx} = kx^2$. When $x = {{x}}$, its volume is {{V}} cm³. Find its surface area at that time.
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{S}}', unit: cm^2 }
+  solution: |
+    **(a)** Antidifferentiate: $V = \dfrac{4}{3}\pi r^3 + c$. Since $V = 0$ when $r = 0$, $c = 0$. So $V = \dfrac{4}{3}\pi r^3$, the usual formula for a sphere.
+
+    **(b)** In the same way, $V = \dfrac{kx^3}{3}$, with no constant, because the volume is 0 when $x = 0$. Put in the known values:
+    $$\frac{k \times {{x}}^3}{3} = {{V}}, \qquad k = {{C}}.$$
+
+    So the surface area is $kx^2 = {{C}} \times {{x}}^2 = {{S}}$ cm².
+
+    There is a pattern. $V = \dfrac{kx^3}{3} = \dfrac{x}{3} \times kx^2$, so for solids like these the volume is always $\dfrac{x}{3}$ times the surface area.
+  verify: |
+    def answers(x, V, **rest):
+        r, t, k = symbols("r t k", positive=True)
+        ball = integrate(4*pi*t**2, (t, 0, r))
+        K = solve(integrate(k*t**2, (t, 0, x)) - V, k)[0]
+        return {"a": ball, "b": K*x**2}
+
+# Rating: finds a separate constant for each piece, then matches the gradients at the join; nearest anchor: Specialist questions near 1480.
+- id: meth.differentiation.antiderivatives.gradient-rule-that-switches
+  title: "A Gradient Rule That Switches Halfway"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { G: '2x + 1', s: 3, P: 1, j: 2, H: '3x^2 - 8', Q: -8, A: 'x^2 + x + 3', J: 9, B: 'x^3 - 8x + 17', c: 17, m: 5, n: 12, k: -7 }
+    - { G: '2x + 4', s: 1, P: 4, j: 1, H: '3x^2 - 2', Q: -2, A: 'x^2 + 4x + 1', J: 6, B: 'x^3 - 2x + 7', c: 7, m: 6, n: 3, k: 3 }
+    - { G: '2x', s: 5, P: 0, j: 2, H: '3x^2 - 5', Q: -5, A: 'x^2 + 5', J: 9, B: 'x^3 - 5x + 11', c: 11, m: 4, n: 12, k: -8 }
+    - { G: '2x + 6', s: -4, P: 6, j: 1, H: '3x^2 + 1', Q: 1, A: 'x^2 + 6x - 4', J: 3, B: 'x^3 + x + 1', c: 1, m: 8, n: 3, k: 5 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks, and it passes through $(0, {{s}})$. Its gradient follows two rules:
+    $$f'(x) = {{G}} \ \text{ for } x < {{j}}, \qquad f'(x) = {{H}} \ \text{ for } x > {{j}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the rule for $f(x)$ when $x > {{j}}$. $f(x) =$
+      marks: 3
+      rating: 1470
+      answer: { type: expression, key: '{{B}}', vars: { x: {} } }
+    - id: b
+      prompt: |
+        The graph has a corner at $x = {{j}}$, because the two rules give different gradients there. The second rule is changed to $f'(x) = 3x^2 + k$. For which value of $k$ is there no corner?
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each piece has its own constant. For $x < {{j}}$, the point $(0, {{s}})$ gives
+    $$f(x) = {{A}}.$$
+
+    The graph has no breaks, so both pieces have the same height at $x = {{j}}$. The first piece gives $f({{j}}) = {{J}}$.
+
+    For $x > {{j}}$, antidifferentiate the second rule and choose the constant that gives the height {{J}} at $x = {{j}}$:
+    $$f(x) = {{B}}.$$
+
+    The point $(0, {{s}})$ can't be used for this piece, because it is on the other one.
+
+    **(b)** At $x = {{j}}$ the first rule gives a gradient of {{m}}. The second gives $3 \times {{j}}^2 + k = {{n}} + k$. There is no corner when these are equal, so $k = {{m}} - {{n}} = {{k}}$.
+  verify: |
+    def answers(P, Q, s, j, **rest):
+        x, c, k = symbols("x c k")
+        first = integrate(2*x + P, x) + s
+        second = integrate(3*x**2 + Q, x) + c
+        C = solve(second.subs(x, j) - first.subs(x, j), c)[0]
+        return {"a": second.subs(c, C), "b": solve(3*j**2 + k - (2*j + P), k)[0]}
+
+# Rating: keeps the constant as an unknown and turns a count of intercepts into signs of two heights; nearest anchor: Specialist questions near 1550.
+- id: meth.differentiation.antiderivatives.which-heights-give-three-crossings
+  title: "How High Must the Curve Start to Cross Three Times?"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { G: '6x^2 - 6x - 12', a: -1, b: 2, F: '2x^3 - 3x^2 - 12x', D: '6(x + 1)(x - 2)', U: 'c + 7', V: 'c - 20', key: '(-7, 20)', lo: -7, hi: 20 }
+    - { G: '3x^2 - 12x + 9', a: 1, b: 3, F: 'x^3 - 6x^2 + 9x', D: '3(x - 1)(x - 3)', U: 'c + 4', V: 'c', key: '(-4, 0)', lo: -4, hi: 0 }
+    - { G: '3x^2 + 6x - 24', a: -4, b: 2, F: 'x^3 + 3x^2 - 24x', D: '3(x + 4)(x - 2)', U: 'c + 80', V: 'c - 28', key: '(-80, 28)', lo: -80, hi: 28 }
+    - { G: '6x^2 - 30x + 24', a: 1, b: 4, F: '2x^3 - 15x^2 + 24x', D: '6(x - 1)(x - 4)', U: 'c + 11', V: 'c - 16', key: '(-11, 16)', lo: -11, hi: 16 }
+  stem: |
+    A function has $f'(x) = {{G}}$, and $f(0) = c$. For which values of $c$ does the graph of $y = f(x)$ cross the $x$-axis at three different points?
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: interval, variable: c, key: '{{key}}' }
+  solution: |
+    Antidifferentiate, using $f(0) = c$:
+    $$f(x) = {{F}} + c.$$
+
+    Changing $c$ moves the graph up or down. It doesn't move the turning points left or right. They are where
+    $$f'(x) = {{D}} = 0,$$
+    so there is a local maximum at $x = {{a}}$ and a local minimum at $x = {{b}}$. Their heights are $f({{a}}) = {{U}}$ and $f({{b}}) = {{V}}$.
+
+    The graph comes up from far below, turns at the maximum, goes down to the minimum, and then rises forever. It crosses the $x$-axis three times exactly when the maximum is above the axis and the minimum is below it:
+    $${{U}} > 0 \qquad \text{and} \qquad {{V}} < 0.$$
+
+    So ${{lo}} < c < {{hi}}$. At either end, a turning point is on the axis, and there are only two points.
+  verify: |
+    def answers(G, **rest):
+        x = symbols("x")
+        d = sympify(G.replace("x", "*x").replace("^", "**"))
+        F = integrate(d, x)
+        lo, hi = sorted(-F.subs(x, r) for r in solve(d, x))
+        for v, n in ((lo - 1, 1), ((lo + hi)/2, 3), (hi + 1, 1), (lo, 2), (hi, 2)):
+            assert len(set(real_roots(F + v))) == n
+        return {"a": Interval.open(lo, hi)}
+
+# Rating: compares degrees to find that the polynomial is a quadratic, then compares coefficients; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.antiderivatives.tied-to-the-square-of-its-derivative
+  title: "A Polynomial Tied to the Square of Its Derivative"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Reversing differentiation"
+  rating: 1700
+  responseSkills: { calculation: 1640, reasoning: 1690, proof: 1700 }
+  stem: |
+    A polynomial $p$ isn't constant, and it satisfies
+    $$\left(p'(x)\right)^2 = 4p(x) \qquad \text{for every } x.$$
+  parts:
+    - id: a
+      prompt: |
+        Suppose that the degree of $p$ is $n$. By comparing the degrees of the two sides, prove that $n = 2$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: left, description: "Finds that p′ has degree n − 1, so the left side has degree 2(n − 1)", points: 1, dimension: reasoning }
+          - { id: equal, description: "Sets this equal to n, the degree of the right side, and solves to get n = 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $p(x) = (x + k)^2$ for some constant $k$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: general, description: "Writes p as a general quadratic (e.g. ax² + bx + c with a ≠ 0) and substitutes it and its derivative into the equation", points: 1, dimension: reasoning }
+          - { id: leading, description: "Compares the coefficients of x² to show that a = 1", points: 1, dimension: reasoning }
+          - { id: constant, description: "Compares the constant terms to show that c = b²/4", points: 1, dimension: reasoning }
+          - { id: square, description: "Concludes that p(x) = (x + b/2)², a perfect square", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Also, $p(0) = 9$ and $p'(0) < 0$. Find $p(x)$. $p(x) =$
+      rating: 1560
+      answer: { type: expression, key: '(x - 3)^2', vars: { x: {} } }
+  solution: |
+    **(a)** Differentiating lowers the degree by 1, so $p'(x)$ has degree $n - 1$. Squaring it doubles the degree. So the left side has degree $2(n - 1)$, and the right side has degree $n$. Two polynomials that are equal for every $x$ have the same degree:
+    $$2(n - 1) = n, \qquad \text{so} \qquad n = 2.$$
+
+    **(b)** Let $p(x) = ax^2 + bx + c$ with $a \ne 0$. Then $p'(x) = 2ax + b$, and the equation says
+    $$4a^2x^2 + 4abx + b^2 = 4ax^2 + 4bx + 4c.$$
+
+    This is true for every $x$, so the coefficients match.
+
+    - $x^2$: $4a^2 = 4a$, so $a = 1$ (because $a \ne 0$).
+    - $x$: $4ab = 4b$, which is true when $a = 1$.
+    - Constant: $b^2 = 4c$, so $c = \dfrac{b^2}{4}$.
+
+    So
+    $$p(x) = x^2 + bx + \frac{b^2}{4} = \left(x + \frac{b}{2}\right)^2,$$
+    which is $(x + k)^2$ with $k = \dfrac{b}{2}$.
+
+    **(c)** $p(0) = k^2 = 9$, so $k = 3$ or $k = -3$. The derivative is $p'(x) = 2(x + k)$, so $p'(0) = 2k$. This is negative, so $k = -3$ and $p(x) = (x - 3)^2$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c", real=True)
+        p = a*x**2 + b*x + c
+        s = solve(Poly(diff(p, x)**2 - 4*p, x).coeffs() + [p.subs(x, 0) - 9], [a, b, c], dict=True)
+        s = [t for t in s if t[a] != 0 and t[b] < 0]
+        assert len(s) == 1
+        return {"c": factor(p.subs(s[0]))}
