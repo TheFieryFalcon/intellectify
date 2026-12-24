@@ -39,7 +39,7 @@ Two different gases at the same temperature have the same average kinetic energy
 
 **Hotter gas, higher pressure.** Heat a gas in a container that can't expand. The particles move faster, so they hit the walls harder *and* more often. The pressure increases.
 
-**Hotter gas, larger volume.** Now let the container expand, so that the pressure stays the same. The hotter particles hit the walls harder. The volume increases until they hit each unit of area less often by just enough to balance this. So a hot-air balloon swells as it is heated.
+**Hotter gas, larger volume.** Now let the container expand, so that the pressure stays the same. The hotter particles hit the walls harder. The volume increases until they hit each unit of area less often by just enough to balance this. So a sealed bag of air swells when it is heated.
 
 **More gas, higher pressure.** Pump more particles into the same volume at the same temperature. The particles hit the walls just as hard, but there are more of them, so there are more collisions every second.
 
