@@ -2485,3 +2485,306 @@
         prize = [i < k for i in range(n)]
         empty = [i for i in range(n) if not prize[i]]
         return {"a": Rational(sum(1 for i in empty if prize[(i + 1) % n]), len(empty))}
+
+# Rating: turns a condition around in time by listing the equally likely pairs; nearest anchor: Specialist questions near 1440.
+- id: meth.probability.conditional.looking-back-at-the-first-card
+  title: "Looking Back at the First Card"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1450
+  words: { who: person }
+  responseSkills: { calculation: 1390, reasoning: 1450 }
+  variants:
+    - { r: 5, b: 4, n: 9, m: 8, s: 4, v: '\frac{1}{2}', w: '\frac{5}{9}', x: '\frac{5}{18}', y: '\frac{5}{18}' }
+    - { r: 7, b: 3, n: 10, m: 9, s: 6, v: '\frac{2}{3}', w: '\frac{7}{10}', x: '\frac{7}{15}', y: '\frac{7}{30}' }
+    - { r: 4, b: 8, n: 12, m: 11, s: 3, v: '\frac{3}{11}', w: '\frac{1}{3}', x: '\frac{1}{11}', y: '\frac{8}{33}' }
+    - { r: 6, b: 9, n: 15, m: 14, s: 5, v: '\frac{5}{14}', w: '\frac{2}{5}', x: '\frac{1}{7}', y: '\frac{9}{35}' }
+  stem: |
+    A pack has {{r}} red cards and {{b}} black cards. Two cards are drawn at random, one after the other, and the first one isn't put back. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        The first card is red. Find the probability that the second card is red.
+      rating: 1260
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: b
+      prompt: |
+        Instead, the first card is put face down, and nobody sees its color. Then the second card is drawn, and it is red. Find the probability that the first card is red.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        {{who}} says, "The second card can't change the first one. So in part (b) the probability must be ${{w}}$, the same as before any card was drawn." Explain why {{who}} is wrong.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: information, description: "Says that the second card doesn't change the first card, but it gives information about it", points: 1, dimension: reasoning }
+          - { id: which, description: "Says what the information is (e.g. the first card can't be the red card that was drawn second, so it is equally likely to be any of the other cards)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** After a red card is taken, {{s}} of the other {{m}} cards are red. The probability is ${{v}}$.
+
+    **(b)** Multiply along the branches of a tree:
+
+    - red then red: $\dfrac{ {{r}} }{ {{n}} } \times \dfrac{ {{s}} }{ {{m}} } = {{x}}$;
+    - black then red: $\dfrac{ {{b}} }{ {{n}} } \times \dfrac{ {{r}} }{ {{m}} } = {{y}}$.
+
+    So $P(\text{second is red}) = {{x}} + {{y}} = {{w}}$, and
+    $$P(\text{first is red} \mid \text{second is red}) = {{x}} \div {{w}} = {{v}}.$$
+
+    **(c)** It is true that the second card doesn't change the first one. But it tells us something about it. The first card can't be the red card that was drawn second. So it is equally likely to be any of the other {{m}} cards, and {{s}} of these are red. That is why the answer to part (b) is the same as the answer to part (a).
+  verify: |
+    def answers(r, b, **rest):
+        cards = [1]*r + [0]*b
+        pairs = [(i, j) for i in range(r + b) for j in range(r + b) if i != j]
+        both = sum(1 for i, j in pairs if cards[i] and cards[j])
+        return {"a": Rational(both, sum(1 for i, j in pairs if cards[i])), "b": Rational(both, sum(1 for i, j in pairs if cards[j]))}
+
+# Rating: multiplies a chain of conditional probabilities, then finds where the product falls below one half; nearest anchor: Specialist questions near 1480.
+- id: meth.probability.conditional.sooner-than-you-expect
+  title: "How Soon Do Two People Match?"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The multiplication rule"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { n: 12, j: 4, M: 'birth month', D: 'Each person was born in one of the 12 months.', d: 'were all born in different months', k: '0.5729166667', K: '0.5729', e: '\approx', v: '\frac{1}{3}', p: '\frac{11}{12} \times \frac{10}{12} \times \frac{9}{12}', m: 5, h: 4, Q: '0.5729', R: '0.3819' }
+    - { n: 7, j: 3, M: 'day of birth', D: 'Each person was born on one of the 7 days of the week.', d: 'were all born on different days of the week', k: '0.612244898', K: '0.6122', e: '\approx', v: '\frac{3}{7}', p: '\frac{6}{7} \times \frac{5}{7}', m: 4, h: 3, Q: '0.6122', R: '0.3499' }
+    - { n: 10, j: 4, M: 'last digit', D: 'Each person has a phone number that ends in one of the 10 digits.', d: 'have phone numbers that all end in different digits', k: '0.504', K: '0.504', e: '=', v: '\frac{2}{5}', p: '\frac{9}{10} \times \frac{8}{10} \times \frac{7}{10}', m: 5, h: 4, Q: '0.5040', R: '0.3024' }
+    - { n: 20, j: 4, M: 'number', D: 'Each person has picked a number from 1 to 20 in secret.', d: 'have all picked different numbers', k: '0.72675', K: '0.7268', e: '\approx', v: '\frac{1}{5}', p: '\frac{19}{20} \times \frac{18}{20} \times \frac{17}{20}', m: 6, h: 5, Q: '0.5814', R: '0.4360' }
+  stem: |
+    People come into a room one at a time. {{D}} All {{n}} possibilities are equally likely for each person, whatever they are for the others.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the first {{j}} people {{d}}.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        The first {{j}} people {{d}}. Find the exact probability that the next person has the same {{M}} as somebody already in the room.
+      rating: 1380
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        What is the smallest number of people for which it is more likely than not that at least two of them have the same {{M}}?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The first person can have any of the {{n}} possibilities. Each new person must be different from everyone before. Use the multiplication rule, where each probability is conditional on no match so far:
+    $${{p}} {{e}} {{K}}.$$
+
+    **(b)** The {{j}} people already have {{j}} of the {{n}} possibilities, and the next person is equally likely to have any of them. The probability is ${{v}}$.
+
+    **(c)** At least two people match unless all of them are different. So we need the probability that all are different to be less than $0.5$. Carry on multiplying as in part (a):
+
+    - for {{h}} people, all are different with probability about {{Q}};
+    - for {{m}} people, with probability about {{R}}.
+
+    So {{m}} people are enough, and {{h}} aren't. This is fewer than most people expect, because each new person is compared with *everyone* already in the room.
+  verify: |
+    def answers(n, j, **rest):
+        def different(k):
+            return Rational(ff(n, k), n**k)
+        m = 1
+        while 1 - different(m) <= Rational(1, 2):
+            m += 1
+        return {"a": N(different(j), 20), "b": 1 - different(j + 1)/different(j), "c": m}
+
+# Rating: finds the extreme overlaps of two groups, then proves a bound for any two events; nearest anchor: Specialist questions near 1570.
+- id: meth.probability.conditional.how-low-can-a-condition-go
+  title: "The Least a Conditional Probability Can Be"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1590
+  responseSkills: { calculation: 1520, reasoning: 1580, proof: 1590 }
+  variants:
+    - { a: '0.7', b: '0.8', A: 70, B: 80, C: 30, l: 50, g: 70, u: '\frac{5}{8}', v: '\frac{7}{8}', s: 'all the bike owners have a helmet' }
+    - { a: '0.6', b: '0.75', A: 60, B: 75, C: 40, l: 35, g: 60, u: '\frac{7}{15}', v: '\frac{4}{5}', s: 'all the bike owners have a helmet' }
+    - { a: '0.9', b: '0.6', A: 90, B: 60, C: 10, l: 50, g: 60, u: '\frac{5}{6}', v: '1', s: 'all the helmet owners have a bike' }
+    - { a: '0.8', b: '0.5', A: 80, B: 50, C: 20, l: 30, g: 50, u: '\frac{3}{5}', v: '1', s: 'all the helmet owners have a bike' }
+  stem: |
+    In a town, {{A}}% of adults own a bike and {{B}}% own a helmet. Nobody has asked how many own both, and the two groups may overlap in any way that is possible. An adult who owns a helmet is chosen at random. Let $H$ be the probability that this person owns a bike.
+  parts:
+    - id: a
+      prompt: |
+        Find the least possible value of $H$, as an exact fraction.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{u}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the greatest possible value of $H$, exactly.
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        $A$ and $B$ are any two events with $P(B) > 0$. Prove that
+        $$P(A \mid B) \ge 1 - \frac{P(\overline{A})}{P(B)}.$$
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: split, description: "Splits B into the part inside A and the part outside A (e.g. P(A ∩ B) = P(B) − P(A′ ∩ B))", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses the fact that the part outside A has probability at most P(A′)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by P(B) to reach the result", points: 1, dimension: proof }
+  solution: |
+    Imagine a town of 100 adults. Then {{A}} own a bike and {{B}} own a helmet.
+
+    | | Bike | No bike | Total |
+    |---|---|---|---|
+    | **Helmet** | $x$ | ${{B}} - x$ | {{B}} |
+    | **No helmet** | ${{A}} - x$ | | |
+    | **Total** | {{A}} | {{C}} | 100 |
+
+    Then $H = \dfrac{x}{ {{B}} }$, and no entry of the table can be negative.
+
+    **(a)** Only {{C}} adults have no bike. So at most {{C}} of the {{B}} helmet owners have no bike, and at least ${{B}} - {{C}} = {{l}}$ of them have one. The least value of $H$ is $\dfrac{ {{l}} }{ {{B}} } = {{u}}$.
+
+    **(b)** The overlap is as large as possible when {{s}}. Then $x = {{g}}$, and $H = \dfrac{ {{g}} }{ {{B}} } = {{v}}$.
+
+    **(c)** Every outcome in $B$ is either in $A$ or in $\overline{A}$, so
+    $$P(A \cap B) = P(B) - P(\overline{A} \cap B).$$
+    The outcomes in $\overline{A} \cap B$ are all in $\overline{A}$, so $P(\overline{A} \cap B) \le P(\overline{A})$. This gives
+    $$P(A \cap B) \ge P(B) - P(\overline{A}).$$
+    Divide by $P(B)$, which is positive:
+    $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} \ge 1 - \frac{P(\overline{A})}{P(B)}.$$
+  verify: |
+    def answers(A, B, **rest):
+        ok = [x for x in range(0, 101) if x <= A and x <= B and 100 - A - B + x >= 0]
+        return {"a": Rational(min(ok), B), "b": Rational(max(ok), B)}
+
+# Rating: proves that independent-looking clues multiply a ratio, then uses it several times over; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.conditional.clues-that-multiply-the-odds
+  title: "Clues That Multiply the Odds"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1650
+  responseSkills: { calculation: 1600, reading: 1590, reasoning: 1640, proof: 1610 }
+  variants:
+    - { g: '0.9', h: '0.3', r: 3, n: 99, N: 100, k: 5, j: 4, J: 81, t: 243, v: '\frac{27}{38}', w: 342 }
+    - { g: '0.8', h: '0.2', r: 4, n: 99, N: 100, k: 4, j: 3, J: 64, t: 256, v: '\frac{256}{355}', w: 355 }
+    - { g: '0.9', h: '0.18', r: 5, n: 49, N: 50, k: 3, j: 2, J: 25, t: 125, v: '\frac{125}{174}', w: 174 }
+    - { g: '0.8', h: '0.4', r: 2, n: 49, N: 50, k: 6, j: 5, J: 32, t: 64, v: '\frac{64}{113}', w: 113 }
+  stem: |
+    The *odds* on an event $A$ are the fraction $\dfrac{P(A)}{P(\overline{A})}$. For example, if $P(A) = \dfrac{1}{4}$, the odds on $A$ are $\dfrac{1}{3}$. After an event $E$ is known to have happened, the odds are $\dfrac{P(A \mid E)}{P(\overline{A} \mid E)}$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$\frac{P(A \mid E)}{P(\overline{A} \mid E)} = \frac{P(E \mid A)}{P(E \mid \overline{A})} \times \frac{P(A)}{P(\overline{A})}.$$
+        (Assume that none of the probabilities on the bottoms is 0.)
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: condition, description: "Writes both conditional probabilities on the left as fractions over P(E), which cancels", points: 1, dimension: reasoning }
+          - { id: multiplication, description: "Uses the multiplication rule for P(A ∩ E) and for the matching probability with the complement of A", points: 1, dimension: reasoning }
+          - { id: finish, description: "Rearranges to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A treasure hunter knows that 1 box in every {{N}} on a beach holds gold. A cheap detector beeps with probability ${{g}}$ when a box holds gold, and with probability ${{h}}$ when it doesn't, whatever happened on earlier tests of the box.
+
+        The detector is used again and again on one box, and it beeps every time. After how many beeps is it first more likely than not that the box holds gold?
+      marks: 3
+      rating: 1650
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Find the exact probability that the box holds gold after this many beeps.
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** By the definition of conditional probability, $P(A \mid E) = \dfrac{P(A \cap E)}{P(E)}$ and $P(\overline{A} \mid E) = \dfrac{P(\overline{A} \cap E)}{P(E)}$. Divide the first by the second. $P(E)$ cancels:
+    $$\frac{P(A \mid E)}{P(\overline{A} \mid E)} = \frac{P(A \cap E)}{P(\overline{A} \cap E)} = \frac{P(E \mid A)P(A)}{P(E \mid \overline{A})P(\overline{A})},$$
+    by the multiplication rule on the top and on the bottom. This is the product that we want.
+
+    **(b)** The odds on gold start at $\dfrac{1}{ {{N}} } \div \dfrac{ {{n}} }{ {{N}} } = \dfrac{1}{ {{n}} }$. By part (a), each beep multiplies the odds by the same number:
+    $$\frac{ {{g}} }{ {{h}} } = {{r}}.$$
+
+    Gold is more likely than not when the odds are more than 1. After $k$ beeps the odds are $\dfrac{ {{r}}^k}{ {{n}} }$, so we need ${{r}}^k > {{n}}$. Since ${{r}}^{ {{j}} } = {{J}}$ and ${{r}}^{ {{k}} } = {{t}}$, this first happens after {{k}} beeps.
+
+    **(c)** The odds are now $\dfrac{ {{t}} }{ {{n}} }$. So the probabilities of gold and no gold are in the ratio ${{t}} : {{n}}$, and
+    $$P(\text{gold}) = \frac{ {{t}} }{ {{t}} + {{n}} } = \frac{ {{t}} }{ {{w}} } = {{v}}.$$
+  verify: |
+    def answers(g, h, N, **rest):
+        g, h = Rational(str(g)), Rational(str(h))
+        def gold(k):
+            yes, no = Rational(1, N)*g**k, Rational(N - 1, N)*h**k
+            return yes/(yes + no)
+        k = 0
+        while gold(k) <= Rational(1, 2):
+            k += 1
+        return {"b": k, "c": gold(k)}
+
+# Rating: finds a good arrangement, then proves that nothing beats it with one split into cases; nearest anchor: Specialist questions near 1660.
+- id: meth.probability.conditional.sharing-counters-between-two-bags
+  title: "The Best Way to Share Counters Between Two Bags"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1730
+  responseSkills: { calculation: 1590, reasoning: 1720, proof: 1730 }
+  variants:
+    - { n: 6, m: 5, t: 11, k: '\frac{8}{11}', d: '0.727', N: 7, c: '\frac{19}{28}', e: '0.679' }
+    - { n: 8, m: 7, t: 15, k: '\frac{11}{15}', d: '0.733', N: 9, c: '\frac{25}{36}', e: '0.694' }
+    - { n: 10, m: 9, t: 19, k: '\frac{14}{19}', d: '0.737', N: 11, c: '\frac{31}{44}', e: '0.705' }
+  stem: |
+    You have {{n}} red counters and {{n}} blue counters. You put all of them into two bags, in any way you like, as long as neither bag is empty. Then one of the bags is chosen by tossing a fair coin, and a counter is drawn from it at random. You win if it is red.
+  parts:
+    - id: a
+      prompt: |
+        You put one red counter in the first bag and everything else in the second. Find the exact probability that you win.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Prove that, however the counters are shared, in at least one of the bags no more than half of the counters are red.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: suppose, description: "Considers what would follow if more than half of the counters were red in both bags", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that there would then be more red than blue altogether, which isn't so", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that no way of sharing the counters is better than the one in part (a). (Hint: look separately at the ways in which some bag has no blue counters, and the ways in which both bags have blue counters.)
+      marks: 5
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: noblue, description: "Case 1: if a bag has no blue counters, all the blue ones are in the other bag, with at most {{m}} red ones", points: 1, dimension: reasoning }
+          - { id: first, description: "Concludes that in case 1 the probability is at most the answer to part (a)", points: 1, dimension: proof }
+          - { id: half, description: "Case 2: uses part (b) for one of the bags", points: 1, dimension: reasoning }
+          - { id: other, description: "Case 2: finds an upper bound for the other bag, which has at least one blue counter and at most {{n}} red ones", points: 1, dimension: reasoning }
+          - { id: second, description: "Shows that in case 2 the probability is less than the answer to part (a)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The first bag always gives red. The second has {{m}} red and {{n}} blue counters, so it gives red with probability $\dfrac{ {{m}} }{ {{t}} }$. Altogether,
+    $$\frac{1}{2} \times 1 + \frac{1}{2} \times \frac{ {{m}} }{ {{t}} } = {{k}} \approx {{d}}.$$
+
+    **(b)** Suppose that more than half of the counters were red in both bags. Then each bag would have more red counters than blue ones, so there would be more red than blue altogether. But there are {{n}} of each. So in at least one bag, no more than half are red.
+
+    **(c)** Let $p$ and $q$ be the probabilities of red from the two bags. The probability that you win is $\dfrac{p + q}{2}$.
+
+    *Case 1: some bag has no blue counters.* It has only red ones, so $p = 1$ for this bag. The other bag has all {{n}} blue counters, and at most {{m}} red ones. Fewer red ones would only make $q$ smaller, so $q \le \dfrac{ {{m}} }{ {{t}} }$. The probability is at most the one in part (a).
+
+    *Case 2: both bags have blue counters.* By part (b), one of the bags has $q \le \dfrac{1}{2}$. The other has at least 1 blue counter and at most {{n}} red ones, so $p \le \dfrac{ {{n}} }{ {{N}} }$. The probability is at most
+    $$\frac{1}{2}\left(\frac{ {{n}} }{ {{N}} } + \frac{1}{2}\right) = {{c}} \approx {{e}},$$
+    which is less than ${{k}}$.
+
+    So nothing is better than putting one red counter on its own.
+  verify: |
+    def answers(n, **rest):
+        best = Integer(0)
+        for r in range(n + 1):
+            for b in range(n + 1):
+                if 0 < r + b < 2*n:
+                    best = max(best, (Rational(r, r + b) + Rational(n - r, 2*n - r - b))/2)
+        a = (1 + Rational(n - 1, 2*n - 1))/2
+        assert a == best
+        return {"a": a}

@@ -2151,3 +2151,293 @@
     $$\ln\left(\frac{x + 1}{x}\right) > \frac{1}{x + 1}, \qquad \text{which means that} \qquad L'(x) > 0.$$
 
     So $L$ is increasing for every $x > 0$. Since $A(x) = e^{L(x)}$, and a larger index gives a larger power of $e$, $A$ is increasing too. Splitting the interest into more payments always gives more money.
+
+# Rating: works with an even power for negative x too, then solves for the point of contact; nearest anchor: Specialist questions near 1500.
+- id: meth.logarithms.ln-calculus.both-sides-of-the-axis
+  title: "A Logarithm That Works for Negative x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1500
+  words: { who: person }
+  responseSkills: { calculation: 1450, reasoning: 1500, clarity: 1410 }
+  variants:
+    - { n: 2 }
+    - { n: 4 }
+    - { n: 6 }
+  stem: |
+    Let $y = \ln\left(x^{ {{n}} }\right)$, where $x$ can be any number except 0.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      rating: 1300
+      answer: { type: expression, key: '\frac{ {{n}} }{x}', vars: { x: { domain: [-5, 5], avoid: [0] } } }
+    - id: b
+      prompt: |
+        At some points of the curve, the tangent passes through the origin. Find the exact $x$-coordinates of all these points. $x =$
+      marks: 2
+      rating: 1500
+      answer: { type: set, key: ['e', '-e'], form: [exact] }
+    - id: c
+      prompt: |
+        {{who}} says, "By the power law, $\ln\left(x^{ {{n}} }\right) = {{n}}\ln x$. So these are two ways to write the same function." Explain why they aren't the same function.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: domain, description: "Compares the domains: the first is defined for every x except 0, and the second only for x > 0", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why (an even power of a negative number is positive, but the logarithm of a negative number isn't defined)", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Since {{n}} is even, $x^{ {{n}} }$ is positive for every $x \ne 0$, so the logarithm is always defined. The derivative of $\ln f(x)$ is $\dfrac{f'(x)}{f(x)}$:
+    $$\frac{dy}{dx} = \frac{ {{n}}x^{ {{n}} - 1} }{x^{ {{n}} } } = \frac{ {{n}} }{x}.$$
+
+    **(b)** At $x = a$, the tangent has gradient $\dfrac{ {{n}} }{a}$. If it passes through the origin and through $\left(a, \ln\left(a^{ {{n}} }\right)\right)$, then
+    $$\frac{\ln\left(a^{ {{n}} }\right)}{a} = \frac{ {{n}} }{a}, \qquad \text{so} \qquad \ln\left(a^{ {{n}} }\right) = {{n}} \quad \text{and} \quad a^{ {{n}} } = e^{ {{n}} }.$$
+
+    The power is even, so there are two solutions, $a = e$ and $a = -e$. The curve is symmetrical in the $y$-axis, and so are its two tangents.
+
+    **(c)** The power law needs a positive $x$. The function $\ln\left(x^{ {{n}} }\right)$ is defined for every $x$ except 0, because an even power of a negative number is positive. But ${{n}}\ln x$ is defined only for $x > 0$. The two functions are equal for $x > 0$, but they have different domains, so they aren't the same function.
+  verify: |
+    def answers(n):
+        x = symbols("x", real=True)
+        y = log(x**n)
+        a = symbols("a", positive=True)
+        r = solve(log(a**n) - a*diff(y, x).subs(x, a), a)
+        assert len(r) == 1
+        for s in (r[0], -r[0]):
+            assert simplify(y.subs(x, s) - s*diff(y, x).subs(x, s)) == 0
+        return {"a": simplify(diff(y, x)), "b": [r[0], -r[0]]}
+
+# Rating: recognizes the top as a derivative, then again with the sign changed; nearest anchor: Specialist questions near 1500.
+- id: meth.logarithms.ln-calculus.two-integrals-with-one-value
+  title: "Two Trigonometric Fractions With One Value"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1500 }
+  variants:
+    - { k: 1, m: 2, v: '\ln 2' }
+    - { k: 2, m: 3, v: '\ln\frac{3}{2}' }
+    - { k: 3, m: 4, v: '\ln\frac{4}{3}' }
+    - { k: 4, m: 5, v: '\ln\frac{5}{4}' }
+  stem: |
+    You may use the identity $\sin 2x = 2\sin x\cos x$.
+  parts:
+    - id: a
+      prompt: |
+        Differentiate $\sin^2 x$, and write your answer with a single trigonometric function.
+      rating: 1370
+      answer: { type: expression, key: '\sin(2x)', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $\displaystyle\int_0^{\frac{\pi}{2} } \frac{\sin 2x}{ {{k}} + \sin^2 x}\,dx$, as a single logarithm.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the exact value of $\displaystyle\int_0^{\frac{\pi}{2} } \frac{\sin 2x}{ {{k}} + \cos^2 x}\,dx$, as a single logarithm.
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** By the chain rule, the derivative of $(\sin x)^2$ is $2\sin x\cos x = \sin 2x$.
+
+    **(b)** By part (a), the top is exactly the derivative of the bottom. So the integral is
+    $$\left[\ln({{k}} + \sin^2 x)\right]_0^{\frac{\pi}{2} } = \ln {{m}} - \ln {{k}} = {{v}}.$$
+
+    **(c)** The derivative of $\cos^2 x$ is $2\cos x \times (-\sin x) = -\sin 2x$. So the top is $-1$ times the derivative of the bottom, and the integral is
+    $$\left[-\ln({{k}} + \cos^2 x)\right]_0^{\frac{\pi}{2} } = -\ln {{k}} + \ln {{m}} = {{v}}.$$
+
+    The two values are the same. From $x = 0$ to $x = \dfrac{\pi}{2}$, $\cos^2 x$ takes the same values as $\sin^2 x$, but in the opposite order.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", real=True)
+        def area(f):
+            return Integral(sin(2*x)/(k + f), (x, 0, pi/2)).evalf(25)
+        return {"a": 2*sin(x)*cos(x), "b": area(sin(x)**2), "c": area(cos(x)**2)}
+
+# Rating: integrates a rate with a linear bottom, then proves that a logarithm passes every value; nearest anchor: Specialist questions near 1640.
+- id: meth.logarithms.ln-calculus.ant-on-a-stretching-band
+  title: "An Ant on a Stretching Band"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1640
+  requiresCalculator: true
+  responseSkills: { calculation: 1590, reading: 1590, reasoning: 1640, proof: 1620 }
+  variants:
+    - { L: 10, s: 4, w: 2, q: '\frac{1}{2}', r: 2, h: '\frac{5}{2}', k: '15.97264025', K: '15.97' }
+    - { L: 12, s: 6, w: 2, q: '\frac{1}{3}', r: 3, h: '2', k: '38.17107385', K: '38.17' }
+    - { L: 40, s: 10, w: 5, q: '\frac{1}{2}', r: 2, h: '4', k: '25.5562244', K: '25.56' }
+    - { L: 18, s: 6, w: 3, q: '\frac{1}{2}', r: 2, h: '3', k: '19.1671683', K: '19.17' }
+  stem: |
+    An elastic band is {{L}} cm long. One end is fixed, and the other end is pulled away at {{s}} cm/s, so after $t$ seconds the band is ${{L}} + {{s}}t$ centimeters long. It always stretches evenly.
+
+    At $t = 0$ an ant starts at the fixed end. It walks along the band toward the other end at {{w}} cm/s.
+
+    Let $F(t)$ be the fraction of the band that is behind the ant. Stretching moves the ant forward, but it doesn't change $F$, because every part of the band is stretched by the same factor. Only walking changes $F$, so
+    $$F'(t) = \frac{ {{w}} }{ {{L}} + {{s}}t}.$$
+  parts:
+    - id: a
+      prompt: $F(t) =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '{{q}}\ln\left(\frac{ {{L}} + {{s}}t}{ {{L}} }\right)', vars: { t: { domain: [0, 10] } } }
+    - id: b
+      prompt: |
+        How many seconds does the ant take to reach the other end? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', unit: s }
+    - id: c
+      prompt: |
+        Now the band is $L$ cm long at the start, its end is pulled away at $s$ cm/s, and the ant walks at $w$ cm/s, where $L$, $s$ and $w$ are any positive numbers. Prove that the ant always reaches the other end, even if $w$ is much smaller than $s$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: general, description: "Integrates to find F(t) in terms of L, s and w, with F(0) = 0", points: 1, dimension: reasoning }
+          - { id: reach, description: "Says that the ant reaches the end when F(t) = 1", points: 1, dimension: reasoning }
+          - { id: exists, description: "Shows that there is always such a time (e.g. solves to get t = (L/s)(e^(s/w) − 1), which is positive)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivative of ${{L}} + {{s}}t$ is ${{s}}$, so
+    $$F(t) = {{q}}\ln({{L}} + {{s}}t) + c.$$
+    At the start nothing is behind the ant, so $F(0) = 0$ and $c = -{{q}}\ln {{L}}$. By a logarithm law,
+    $$F(t) = {{q}}\ln\left(\frac{ {{L}} + {{s}}t}{ {{L}} }\right).$$
+
+    **(b)** The ant reaches the other end when all of the band is behind it, so $F(t) = 1$:
+    $$\ln\left(\frac{ {{L}} + {{s}}t}{ {{L}} }\right) = {{r}}, \qquad {{L}} + {{s}}t = {{L}}e^{ {{r}} }, \qquad t = {{h}}\left(e^{ {{r}} } - 1\right) \approx {{K}} \text{ s}.$$
+
+    **(c)** In the same way, $F'(t) = \dfrac{w}{L + st}$ and $F(0) = 0$ give
+    $$F(t) = \frac{w}{s}\ln\left(\frac{L + st}{L}\right).$$
+
+    The ant is at the end when $F(t) = 1$. This means
+    $$\ln\left(\frac{L + st}{L}\right) = \frac{s}{w}, \qquad \text{so} \qquad t = \frac{L}{s}\left(e^{\frac{s}{w} } - 1\right).$$
+
+    Since $\dfrac{s}{w} > 0$, the power of $e$ is greater than 1, and this time is positive. So there is always a time when the ant arrives. If $w$ is small, the time is enormous, but the ant still gets there.
+  verify: |
+    def answers(L, s, w, **rest):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        t, T = symbols("t T", positive=True)
+        F = Rational(w, s)*(log(L + s*t) - log(L))
+        assert simplify(diff(F, t) - Rational(w)/(L + s*t)) == 0
+        end = solve(Eq(log(1 + Rational(s, L)*T), Rational(s, w)), T)
+        assert len(end) == 1
+        return {"a": F.replace(log, ln), "b": N(end[0], 25)}
+
+# Rating: reads a sum over unknown zeros as p′/p, then differentiates it once more; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.ln-calculus.zeros-you-never-find
+  title: "Adding Reciprocals Without Finding the Zeros"
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.functions.polynomials] }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1660
+  responseSkills: { calculation: 1600, reasoning: 1650, proof: 1480, synthesis: 1650 }
+  variants:
+    - { f: 'x^3 - 4x + 1', F: 'x**3 - 4*x + 1', d: '3x^2 - 4', D: '6x', k: 2, P: 1, Q: 8, S: 12, u: '8', v: '52', n: 52, m: 1 }
+    - { f: 'x^3 - 6x^2 + 9x - 1', F: 'x**3 - 6*x**2 + 9*x - 1', d: '3x^2 - 12x + 9', D: '6x - 12', k: 4, P: 3, Q: 9, S: 12, u: '3', v: '5', n: 45, m: 9 }
+    - { f: 'x^3 - 5x + 3', F: 'x**3 - 5*x + 3', d: '3x^2 - 5', D: '6x', k: 2, P: 1, Q: 7, S: 12, u: '7', v: '37', n: 37, m: 1 }
+    - { f: 'x^3 - 7x + 5', F: 'x**3 - 7*x + 5', d: '3x^2 - 7', D: '6x', k: 3, P: 11, Q: 20, S: 18, u: '\frac{20}{11}', v: '\frac{202}{121}', n: 202, m: 121 }
+  stem: |
+    Let $p(x) = (x - a)(x - b)(x - c)$, and let $x$ be greater than $a$, $b$ and $c$, so that all three factors are positive.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $\ln p(x)$ in two ways, prove that
+        $$\frac{1}{x - a} + \frac{1}{x - b} + \frac{1}{x - c} = \frac{p'(x)}{p(x)}.$$
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: laws, description: "Splits ln p(x) into three logarithms and differentiates each one", points: 1, dimension: reasoning }
+          - { id: direct, description: "Differentiates ln p(x) directly as p′(x)/p(x), and says that the two results are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The polynomial $p(x) = {{f}}$ has three real zeros, $a$, $b$ and $c$, and they are all less than {{k}}. None of them is a rational number. Find the exact value of
+        $$\frac{1}{ {{k}} - a} + \frac{1}{ {{k}} - b} + \frac{1}{ {{k}} - c}.$$
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{u}}', form: [exact] }
+    - id: c
+      prompt: |
+        For the same polynomial, find the exact value of
+        $$\frac{1}{({{k}} - a)^2} + \frac{1}{({{k}} - b)^2} + \frac{1}{({{k}} - c)^2}.$$
+      marks: 3
+      rating: 1660
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** By the logarithm laws, $\ln p(x) = \ln(x - a) + \ln(x - b) + \ln(x - c)$. Differentiating this gives
+    $$\frac{1}{x - a} + \frac{1}{x - b} + \frac{1}{x - c}.$$
+    But the derivative of $\ln p(x)$ is also $\dfrac{p'(x)}{p(x)}$, so the two are equal.
+
+    **(b)** Put $x = {{k}}$ in part (a). We need only $p({{k}}) = {{P}}$ and, from $p'(x) = {{d}}$, $p'({{k}}) = {{Q}}$. The sum is
+    $$\frac{ {{Q}} }{ {{P}} } = {{u}}.$$
+
+    **(c)** Differentiate both sides of part (a). On the left, the derivative of $\dfrac{1}{x - a}$ is $-\dfrac{1}{(x - a)^2}$. On the right, use the quotient rule. After changing all the signs,
+    $$\frac{1}{(x - a)^2} + \frac{1}{(x - b)^2} + \frac{1}{(x - c)^2} = \frac{\left(p'(x)\right)^2 - p(x)\,p''(x)}{\left(p(x)\right)^2}.$$
+
+    Here $p''(x) = {{D}}$, so $p''({{k}}) = {{S}}$. At $x = {{k}}$ the sum is
+    $$\frac{ {{Q}}^2 - {{P}} \times {{S}} }{ {{P}}^2} = \frac{ {{n}} }{ {{m}} } = {{v}}.$$
+  verify: |
+    def answers(F, k, **rest):
+        x = symbols("x")
+        z = Poly(sympify(F), x).nroots(n=40)
+        assert len(z) == 3 and all(abs(im(r)) < 1e-30 and re(r) < k for r in z)
+        s1 = sum(1/(k - re(r)) for r in z)
+        s2 = sum(1/(k - re(r))**2 for r in z)
+        return {"b": N(s1, 25), "c": N(s2, 25)}
+
+# Rating: one idea, comparing degrees after replacing x by x²; nearest anchor: Specialist questions near 1660.
+- id: meth.logarithms.ln-calculus.no-formula-from-powers
+  title: "Why ln x Can't Be Made From Powers of x"
+  skills: { primary: meth.logarithms.ln-calculus, secondary: [meth.functions.polynomials] }
+  subsection: "The derivative of ln x"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730, synthesis: 1720 }
+  stem: |
+    Could there be a formula for $\ln x$ that uses only powers of $x$? This question proves that there isn't one, even if fractions are allowed.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $\ln x = p(x)$ for every $x > 0$, where $p$ is a polynomial. Differentiate both sides, and prove that this is impossible.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: derivative, description: "Gets 1/x = p′(x), so x p′(x) = 1 for every x > 0", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Explains why no polynomial p′ can do this (e.g. 1/x has no limit as x approaches 0, or x p′(x) is either 0 or has degree at least 1)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now suppose that $\ln x = \dfrac{p(x)}{q(x)}$ for every $x > 0$, where $p$ and $q$ are polynomials with degrees $m$ and $n$. You may use this fact: as $x \to \infty$, the fraction $\dfrac{p(x)}{q(x)}$ gets closer and closer to $Cx^{m - n}$, in the sense that
+        $$\frac{p(x)}{q(x)} \div \left(Cx^{m - n}\right) \to 1,$$
+        where $C$ is a constant that isn't 0. By comparing $\ln(x^2)$ with $\ln x$, prove that $m = n$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: law, description: "Uses ln(x²) = 2 ln x to get p(x²)/q(x²) = 2p(x)/q(x)", points: 1, dimension: reasoning }
+          - { id: sizes, description: "Compares how the two sides behave for large x, as Cx^(2(m − n)) and 2Cx^(m − n)", points: 1, dimension: reasoning }
+          - { id: equal, description: "Concludes that the two powers must be the same, so m = n", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Finish the proof that $\ln x$ can't be equal to $\dfrac{p(x)}{q(x)}$ for every $x > 0$.
+      marks: 2
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: constant, description: "Says that with m = n the fraction approaches a constant C as x → ∞", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Says that ln x increases without limit instead, so the two can't be equal (or gets C = 2C, although C isn't 0)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Differentiating gives $\dfrac{1}{x} = p'(x)$, where $p'$ is also a polynomial. As $x$ gets closer to 0, a polynomial gets closer to its constant term. But $\dfrac{1}{x}$ increases without limit. So they can't be equal for every $x > 0$.
+
+    **(b)** We know that $\ln(x^2) = 2\ln x$. If $\ln x = \dfrac{p(x)}{q(x)}$ for every $x > 0$, then replacing $x$ by $x^2$ gives
+    $$\frac{p(x^2)}{q(x^2)} = 2 \times \frac{p(x)}{q(x)}.$$
+
+    Let $x$ be very large. The right side behaves like $2Cx^{m - n}$. The left side behaves like $C(x^2)^{m - n} = Cx^{2(m - n)}$. So
+    $$\frac{Cx^{2(m - n)} }{2Cx^{m - n} } = \frac{x^{m - n} }{2} \to 1 \quad \text{as } x \to \infty.$$
+
+    If $m > n$, this increases without limit, and if $m < n$, it approaches 0. Neither is 1, so $m = n$.
+
+    **(c)** Now $m = n$, so $x^{m - n} = 1$, and the fraction $\dfrac{p(x)}{q(x)}$ approaches the constant $C$ as $x \to \infty$. But $\ln x$ increases without limit. For example, it is greater than $C + 1$ for every $x > e^{C + 1}$. So the two can't be equal for every $x > 0$, and $\ln x$ has no formula of this kind.
+
+    (With $m = n$, part (b) also gives $\dfrac{1}{2} \to 1$, which is impossible by itself.)

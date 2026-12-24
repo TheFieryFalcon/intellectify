@@ -2446,3 +2446,317 @@
     Since $a \ne b$, this is negative. So the curve is already falling at $x = m$.
 
     The derivative is a quadratic in $x$ with a positive leading coefficient, so it is negative only between its two zeros. These are the $x$-coordinates of the local maximum and the local minimum. So $m$ is between them, and the local maximum is to the left of $m$. It is between $a$ and $m$, so it is closer to $a$ than to $b$.
+
+# Rating: finds when a derivative with a constant in it never changes sign; nearest anchor: Specialist questions near 1450.
+- id: meth.differentiation.curve-sketching.tilting-until-it-stops-turning
+  title: "Tilting a Cubic Until It Stops Turning"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { b: 6, d: 12, m: 2, D: 144, k: 12, y: 8, p: 1, P: 3, q: 9, s: 3 }
+    - { b: 3, d: 6, m: 1, D: 36, k: 3, y: 1, p: 0, P: 0, q: 0, s: 2 }
+    - { b: 9, d: 18, m: 3, D: 324, k: 27, y: 27, p: 1, P: 3, q: 15, s: 5 }
+    - { b: 12, d: 24, m: 4, D: 576, k: 48, y: 64, p: 2, P: 12, q: 36, s: 6 }
+  stem: |
+    The curve $y = x^3 - {{b}}x^2$ has a local maximum and a local minimum. When $kx$ is added, where $k$ is a constant, the curve becomes
+    $$y = x^3 - {{b}}x^2 + kx.$$
+    A turning point is a local maximum or a local minimum.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the new curve have no turning points?
+      marks: 2
+      rating: 1470
+      answer: { type: interval, variable: k, key: '[{{k}}, \infty)' }
+    - id: b
+      prompt: |
+        For the smallest of these values of $k$, the curve has a horizontal point of inflection. Find its coordinates.
+      marks: 2
+      rating: 1450
+      answer: { type: set, element: point, key: ['({{m}}, {{y}})'] }
+    - id: c
+      prompt: |
+        For which value of $k$ is the local maximum at $x = {{p}}$?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 - {{d}}x + k$, a quadratic that opens upward.
+
+    **(a)** A turning point needs the gradient to change sign. This happens only if the quadratic has two different zeros. So there are no turning points when its discriminant isn't positive:
+    $${{d}}^2 - 12k \le 0, \qquad k \ge \frac{ {{D}} }{12} = {{k}}.$$
+
+    **(b)** When $k = {{k}}$, $\dfrac{dy}{dx} = 3(x - {{m}})^2$. This is 0 at $x = {{m}}$ and positive on both sides. At $x = {{m}}$,
+    $$y = {{m}}^3 - {{b}} \times {{m}}^2 + {{k}} \times {{m}} = {{y}}.$$
+    So the horizontal point of inflection is at $({{m}}, {{y}})$.
+
+    **(c)** The gradient must be 0 at $x = {{p}}$:
+    $$3 \times {{p}}^2 - {{d}} \times {{p}} + k = 0, \qquad \text{so} \qquad k = {{q}}.$$
+
+    Check the kind of point. With this $k$, $\dfrac{dy}{dx} = 3(x - {{p}})(x - {{s}})$. This changes from positive to negative at $x = {{p}}$, so it is a local maximum.
+  verify: |
+    def answers(b, p, **rest):
+        x, k = symbols("x k", real=True)
+        f = x**3 - b*x**2 + k*x
+        kmin = solve(discriminant(diff(f, x), x), k)[0]
+        assert discriminant(diff(f, x), x).subs(k, kmin + 1) < 0
+        at = solve(diff(f, x).subs(k, kmin), x)[0]
+        q = solve(diff(f, x).subs(x, p), k)[0]
+        g = diff(f, x).subs(k, q)
+        assert g.subs(x, p - Rational(1, 100)) > 0 and g.subs(x, p + Rational(1, 100)) < 0
+        return {"a": Interval(kmin, oo), "b": [Tuple(at, f.subs({k: kmin, x: at}))], "c": q}
+
+# Rating: finds the extremes, then sees that the best level is halfway between them and proves it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.level-line-that-stays-closest
+  title: "The Level Line That Stays Closest to a Curve"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1570, proof: 1580 }
+  variants:
+    - { f: 'x^3 - 3x^2 + 5', F: 'x**3 - 3*x**2 + 5', d: '3x(x - 2)', s: 0, t: 2, S: 5, T: 1, a: -1, b: 4, A: 1, B: 21, M: 21, m: 1, c: '11', D: '10' }
+    - { f: 'x^3 - 12x', F: 'x**3 - 12*x', d: '3(x + 2)(x - 2)', s: -2, t: 2, S: 16, T: -16, a: -3, b: 5, A: 9, B: 65, M: 65, m: -16, c: '24.5', D: '40.5' }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', d: '3(x - 1)(x - 3)', s: 1, t: 3, S: 4, T: 0, a: 0, b: 5, A: 0, B: 20, M: 20, m: 0, c: '10', D: '10' }
+    - { f: 'x^3 - 3x', F: 'x**3 - 3*x', d: '3(x + 1)(x - 1)', s: -1, t: 1, S: 2, T: -2, a: -3, b: 2, A: -18, B: 2, M: 2, m: -18, c: '-8', D: '10' }
+  stem: |
+    A computer replaces the curve $y = {{f}}$, for ${{a}} \le x \le {{b}}$, by one horizontal line $y = c$. The *error* of the line is the greatest vertical distance between the line and the curve on this interval.
+  parts:
+    - id: a
+      prompt: |
+        Find the global maximum and the global minimum of ${{f}}$ on this interval, in that order.
+      marks: 2
+      rating: 1420
+      answer: { type: list, key: ['{{M}}', '{{m}}'] }
+    - id: b
+      prompt: |
+        Find the value of $c$ for which the error is as small as possible. $c =$
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: |
+        Prove that every other horizontal line has a greater error.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: distances, description: "Finds the error of the line in part (b), or says that the distances to the highest and lowest points are equal", points: 1, dimension: reasoning }
+          - { id: move, description: "Shows that moving the line up or down makes it farther from the lowest or the highest point", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivative is ${{d}}$, so the stationary points are at $x = {{s}}$ and $x = {{t}}$, where the heights are {{S}} and {{T}}. At the ends, $x = {{a}}$ gives {{A}} and $x = {{b}}$ gives {{B}}. So the global maximum is {{M}} and the global minimum is {{m}}.
+
+    **(b)** The curve takes every height from {{m}} to {{M}}, so the point farthest from the line is always the highest or the lowest one. To keep both distances small, put the line halfway between them:
+    $$c = \frac{ {{M}} + ({{m}})}{2} = {{c}}.$$
+
+    **(c)** With this $c$, the highest and lowest points are both {{D}} units from the line, and no point of the curve is farther. So the error is {{D}}.
+
+    Now take another line. If it is higher, then it is more than {{D}} units above the lowest point. If it is lower, then it is more than {{D}} units below the highest point. Both of these points are on the curve. So the error is more than {{D}} in either case.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        pts = [Integer(a), Integer(b)] + [r for r in solve(diff(f, x), x) if a < r < b]
+        v = [f.subs(x, p) for p in pts]
+        error = lambda c: max(abs(max(v) - c), abs(min(v) - c))
+        c = min((Rational(i, 4) for i in range(-200, 400)), key=error)
+        assert error(c - Rational(1, 1000)) > error(c) and error(c + Rational(1, 1000)) > error(c)
+        return {"a": [max(v), min(v)], "b": c}
+
+# Rating: classifies four stationary points, then reads the crossings of a level line where a peak is lower than a valley; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.curve-sketching.peak-lower-than-a-valley
+  title: "A Local Maximum Below a Local Minimum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1600 }
+  stem: |
+    Let $f(x) = 3x^5 - 25x^3 + 60x$. You may use
+    $$f'(x) = 15(x^2 - 1)(x^2 - 4).$$
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of all the local maximums of the graph of $f$.
+      marks: 2
+      rating: 1430
+      answer: { type: set, element: point, key: ['(-2, -16)', '(1, 38)'] }
+    - id: b
+      prompt: |
+        Find the coordinates of all the local minimums.
+      marks: 2
+      rating: 1430
+      answer: { type: set, element: point, key: ['(-1, -38)', '(2, 16)'] }
+    - id: c
+      prompt: |
+        For which values of $k$ does the equation $f(x) = k$ have exactly three real solutions?
+      marks: 3
+      rating: 1580
+      answer: { type: interval, variable: k, key: '(-38, -16) \cup (16, 38)' }
+    - id: d
+      prompt: |
+        A polynomial of degree 5 can have five real zeros. Prove that $f(x) - k$ never has five different real zeros, whatever the value of $k$ is.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: needed, description: "Finds what five solutions would need (e.g. one on each side of every stationary point, so k is less than both local maximums and greater than both local minimums)", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Shows that this is impossible, because k would be less than −16 and greater than 16", points: 1, dimension: proof }
+  solution: |
+    **(a), (b)** $f'(x) = 0$ at $x = -2$, $-1$, $1$ and $2$. The sign of $f'(x)$ between them is
+
+    | $x$ | $x < -2$ | $-2 < x < -1$ | $-1 < x < 1$ | $1 < x < 2$ | $x > 2$ |
+    |---|---|---|---|---|---|
+    | $f'(x)$ | $+$ | $-$ | $+$ | $-$ | $+$ |
+
+    So there are local maximums at $x = -2$ and $x = 1$, and local minimums at $x = -1$ and $x = 2$. The heights are $f(-2) = -16$, $f(-1) = -38$, $f(1) = 38$ and $f(2) = 16$.
+
+    The local maximum at $(-2, -16)$ is *lower* than the local minimum at $(2, 16)$. A local maximum only has to be higher than the points close to it.
+
+    **(c)** Follow the graph from left to right. It rises to $-16$, falls to $-38$, rises to $38$, falls to $16$, then rises forever. A horizontal line at height $k$ crosses
+
+    - the first two pieces once each if $-38 < k < -16$, and neither of them if $k > -16$;
+    - the middle piece once if $-38 < k < 38$;
+    - the last two pieces once each if $16 < k < 38$, and neither of them if $k < 16$.
+
+    So there are three crossings when $-38 < k < -16$ or $16 < k < 38$. If $-16 < k < 16$, there is only the one on the middle piece. If $k > 38$ or $k < -38$, there is only one, on the last or the first piece. If $k$ is one of the four heights $\pm 16$ or $\pm 38$, the line touches the graph at one stationary point and crosses it once, so there are two solutions.
+
+    **(d)** The graph is made of five pieces that always rise or always fall. So each piece meets a horizontal line at most once, and five different solutions would need one on every piece. The first piece never goes above $-16$, so $k \le -16$. The last piece never goes below $16$, so $k \ge 16$. No number does both, so there are never five.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = 3*x**5 - 25*x**3 + 60*x
+        assert expand(diff(f, x) - 15*(x**2 - 1)*(x**2 - 4)) == 0
+        s = sorted(solve(diff(f, x), x))
+        e = Rational(1, 1000)
+        up = [Tuple(r, f.subs(x, r)) for r in s if f.subs(x, r - e) < f.subs(x, r) > f.subs(x, r + e)]
+        low = [Tuple(r, f.subs(x, r)) for r in s if f.subs(x, r - e) > f.subs(x, r) < f.subs(x, r + e)]
+        h = sorted(f.subs(x, r) for r in s)
+        count = lambda k: Poly(f - k, x).count_roots()
+        ends = [-oo] + h + [oo]
+        three = [Interval.open(p, q) for p, q in zip(ends, ends[1:]) if count(p + 1 if p != -oo else q - 1) == 3]
+        assert all(count(v) != 3 for v in h) and max(count(v + e) for v in h) == 3
+        return {"a": up, "b": low, "c": Union(*three)}
+
+# Rating: sees that touching the axis twice makes the quartic a perfect square, then works back from a height; nearest anchor: Specialist questions near 1590.
+- id: meth.differentiation.curve-sketching.resting-on-the-axis-twice
+  title: "A Quartic That Rests on the Axis Twice"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, proof: 1550 }
+  variants:
+    - { m: 1, H: 16, h: 2, p: -1, q: 3, s: 2, P: -3, A: -4 }
+    - { m: 2, H: 81, h: 3, p: -1, q: 5, s: 4, P: -5, A: -8 }
+    - { m: 5, H: 16, h: 2, p: 3, q: 7, s: 10, P: 21, A: -20 }
+    - { m: 4, H: 1, h: 1, p: 3, q: 5, s: 8, P: 15, A: -16 }
+  stem: |
+    A curve $y = x^4 + ax^3 + bx^2 + cx + d$ has two local minimums, and both are on the $x$-axis. So the curve touches the axis at two points and never goes below it. You may use the fact that its equation can then be written as
+    $$y = (x - p)^2(x - q)^2, \qquad \text{where } p < q.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $p = -h$ and $q = h$, where $h > 0$, so that the two points are the same distance from the $y$-axis. Prove that the curve has one local maximum, at $(0, h^4)$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: derivative, description: "Expands the product and differentiates it", points: 1, dimension: reasoning }
+          - { id: points, description: "Finds all three stationary points", points: 1, dimension: reasoning }
+          - { id: nature, description: "Shows that only the one at x = 0 is a local maximum, with height h⁴", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The curve is moved to the right or to the left, so that its local maximum is at $({{m}}, {{H}})$. Find the $x$-coordinates of the two local minimums. $x =$
+      marks: 2
+      rating: 1580
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: c
+      prompt: |
+        Find the coefficient $a$ of $x^3$ in the equation of the curve in part (b). $a =$
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** Here $y = (x + h)^2(x - h)^2 = (x^2 - h^2)^2 = x^4 - 2h^2x^2 + h^4$. So
+    $$\frac{dy}{dx} = 4x^3 - 4h^2x = 4x(x + h)(x - h),$$
+    which is 0 at $x = -h$, $0$ and $h$. The curve is never below the axis, and it is on the axis at $x = \pm h$, so these two are local minimums. For $x$ just less than 0 the derivative is positive, and for $x$ just more than 0 it is negative. So the only local maximum is at $x = 0$, where $y = h^4$.
+
+    **(b)** Moving the curve sideways doesn't change any heights. So the local maximum is halfway between the two local minimums, and its height is $h^4$, where $h$ is the distance from the middle to each of them. Now $h^4 = {{H}}$ gives $h = {{h}}$. The local minimums are at $x = {{m}} - {{h}} = {{p}}$ and $x = {{m}} + {{h}} = {{q}}$.
+
+    **(c)** The two factors multiply to
+    $$(x - p)(x - q) = x^2 - (p + q)x + pq = x^2 - {{s}}x + ({{P}}).$$
+
+    The equation of the curve is the square of this. In the square, $x^3$ comes only from $x^2 \times (-{{s}}x)$, twice. So $a = -2 \times {{s}} = {{A}}$.
+  verify: |
+    def answers(m, H, **rest):
+        x, h = symbols("x h", positive=True)
+        r = [v for v in solve(h**4 - H, h) if v.is_positive]
+        assert len(r) == 1
+        X = symbols("X", real=True)
+        f = expand(((X - m)**2 - r[0]**2)**2)
+        low = [v for v in solve(diff(f, X), X) if f.subs(X, v) == 0]
+        assert f.subs(X, m) == H
+        return {"b": low, "c": Poly(f, X).coeff_monomial(X**3)}
+
+# Rating: one idea, looking at the lowest point of the sum, where its derivative is 0; nearest anchor: Specialist questions near 1660.
+- id: meth.differentiation.curve-sketching.adding-every-derivative
+  title: "A Polynomial Plus All of Its Derivatives"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1740
+  responseSkills: { calculation: 1450, reasoning: 1720, proof: 1740 }
+  stem: |
+    Start with a polynomial $p(x)$ and differentiate it again and again. Each derivative has a lower degree than the one before, so in the end we get 0. Let $s(x)$ be the sum of $p(x)$ and all of these derivatives.
+
+    For example, if $p(x) = x^3$, the derivatives are $3x^2$, $6x$, $6$ and $0$, so $s(x) = x^3 + 3x^2 + 6x + 6$.
+  parts:
+    - id: a
+      prompt: |
+        Find $s(x)$ when $p(x) = x^4 + 1$. $s(x) =$
+      rating: 1390
+      answer: { type: expression, key: 'x^4 + 4x^3 + 12x^2 + 24x + 25', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: |
+        Prove that for every polynomial $p(x)$, $s(x) - s'(x) = p(x)$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: shift, description: "Finds that s′(x) is the sum of all the derivatives, without p(x) itself", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts and concludes that only p(x) is left", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose that $p(x) \ge 0$ for every real number $x$. Prove that $s(x) \ge 0$ for every real number $x$. You may use the fact that $s(x)$ then has a global minimum.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: lowest, description: "Considers the value of x at which s(x) has its global minimum", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the fact that s′ is 0 there", points: 1, dimension: reasoning }
+          - { id: value, description: "Uses part (b) to find that s and p are equal at this point, so the least value of s isn't negative", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that s(x) ≥ 0 for every x, because no value of s is less than its global minimum", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivatives of $x^4 + 1$ are $4x^3$, $12x^2$, $24x$, $24$ and $0$. Add them all to $x^4 + 1$:
+    $$s(x) = x^4 + 4x^3 + 12x^2 + 24x + 25.$$
+
+    **(b)** Write $p_1$ for the derivative of $p$, $p_2$ for the derivative of $p_1$, and so on, until $p_n$ is the last one that isn't 0. Then
+    $$s(x) = p(x) + p_1(x) + p_2(x) + \cdots + p_n(x).$$
+
+    Differentiate each term. Each one becomes the next, and the last becomes 0:
+    $$s'(x) = p_1(x) + p_2(x) + \cdots + p_n(x).$$
+
+    Subtract. Everything cancels except $p(x)$, so $s(x) - s'(x) = p(x)$.
+
+    **(c)** Let the global minimum of $s$ be at $x = m$. The domain is all real numbers, so it has no ends, and the global minimum is at a stationary point. So $s'(m) = 0$. By part (b),
+    $$s(m) = p(m) + s'(m) = p(m) \ge 0.$$
+
+    So the least value of $s$ isn't negative. Every other value of $s$ is at least as large, so $s(x) \ge 0$ for every real number $x$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        p = x**4 + 1
+        s, d = p, diff(p, x)
+        while d != 0:
+            s, d = s + d, diff(d, x)
+        assert expand(s - diff(s, x) - p) == 0
+        return {"a": expand(s)}
