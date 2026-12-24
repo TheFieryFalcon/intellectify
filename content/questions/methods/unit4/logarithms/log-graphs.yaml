@@ -777,3 +777,235 @@
     Take two opposite sides. They are parallel, so they have the same gradient. They also have the same length. Two segments with the same length and the same gradient have the same width, $w$.
 
     By part (a), chords of width $w$ have different gradients if their left ends have different $x$-coordinates. So these two sides must have left ends with the same $x$-coordinate, which means the same left end. But opposite sides of a parallelogram have no corner in common. This is a contradiction, so there is no such parallelogram.
+
+# Rating: one evaluation, one reflection and one inequality with a decreasing logarithm; nearest anchor: a three-set Venn count (1420), simplified.
+- id: meth.logarithms.log-graphs.a-base-smaller-than-one
+  title: "A Logarithm With a Base Smaller Than 1"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { a: 2, x: 8, n: 3 }
+    - { a: 3, x: 81, n: 4 }
+    - { a: 5, x: 25, n: 2 }
+    - { a: 2, x: 32, n: 5 }
+  stem: |
+    Let $f(x) = \log_{\frac{1}{ {{a}} }} x$, for $x > 0$.
+  parts:
+    - id: a
+      prompt: Find $f({{x}})$.
+      rating: 1330
+      answer: { type: numeric, key: '-{{n}}' }
+    - id: b
+      prompt: The graph of $y = f(x)$ is a reflection of the graph of $y = \log_{ {{a}} } x$. In which line?
+      rating: 1400
+      options:
+        - { id: a, text: 'The $x$-axis' }
+        - { id: b, text: 'The $y$-axis' }
+        - { id: c, text: 'The line $y = x$' }
+        - { id: d, text: 'The line $x = 1$' }
+      answer: { type: mcq, key: a }
+    - id: c
+      prompt: For which values of $x$ is $f(x) > -{{n}}$?
+      rating: 1410
+      answer: { type: interval, variable: x, key: '(0, {{x}})' }
+  solution: |
+    **(a)** We need the index that turns $\dfrac{1}{ {{a}} }$ into {{x}}. Since ${{x}} = {{a}}^{ {{n}} } = \left(\dfrac{1}{ {{a}} }\right)^{-{{n}}}$, $f({{x}}) = -{{n}}$.
+
+    **(b)** The same thing happens for every $x$. If $x = {{a}}^q$, then $x = \left(\dfrac{1}{ {{a}} }\right)^{-q}$. So
+    $$\log_{\frac{1}{ {{a}} }} x = -\log_{ {{a}} } x.$$
+    Every height changes its sign, which is a reflection in the $x$-axis.
+
+    **(c)** The graph of $y = \log_{ {{a}} } x$ always rises, so its reflection always falls. It is at height $-{{n}}$ when $x = {{x}}$, so it is higher than this to the *left* of {{x}}. The domain starts at 0, so $0 < x < {{x}}$.
+  verify: |
+    def answers(a, x, n, **rest):
+        t = symbols("t", positive=True)
+        f = lambda v: log(v)/log(Rational(1, a))
+        g = lambda v: log(v)/log(a)
+        assert all(abs(N(f(v) + g(v))) < 1e-12 for v in (Rational(1, 3), 2, 7, 50))
+        assert N(f(x - 1)) > -n > N(f(x + 1))
+        return {"a": nsimplify(N(f(x), 30), rational=True, tolerance=1e-15), "b": "a", "c": Interval.open(0, x)}
+
+# Rating: links the points with whole-number heights to powers of the base, then counts; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.logarithms.log-graphs.points-with-integer-coordinates
+  title: "Integer Points on a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 2, b: 3, N: 1000, S: 1003, K: 9, P: 512, Q: 1024, c: 10, l: 509 }
+    - { a: 3, b: 5, N: 2000, S: 2005, K: 6, P: 729, Q: 2187, c: 7, l: 724 }
+    - { a: 2, b: 10, N: 500, S: 510, K: 8, P: 256, Q: 512, c: 9, l: 246 }
+    - { a: 5, b: 4, N: 3000, S: 3004, K: 4, P: 625, Q: 3125, c: 5, l: 621 }
+  stem: |
+    Look at the graph of $y = \log_{ {{a}} }(x + {{b}})$ for all $x$ in its domain with $x \le {{N}}$. Some points on it have two integer coordinates.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the last of these points, the one farthest to the right.
+      rating: 1420
+      answer: { type: numeric, key: '{{l}}' }
+    - id: b
+      prompt: How many of these points are there?
+      rating: 1450
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    If the height $y$ is an integer, then $x + {{b}} = {{a}}^y$. For $x$ to be an integer too, ${{a}}^y$ must be an integer. A negative index gives a fraction between 0 and 1, so $y$ must be $0, 1, 2, \ldots$
+
+    **(a)** Since $x \le {{N}}$, we need ${{a}}^y \le {{S}}$. The largest power that fits is ${{a}}^{ {{K}} } = {{P}}$, because ${{a}}^{ {{K}} + 1} = {{Q}}$ is too large. So the last point has $x = {{P}} - {{b}} = {{l}}$.
+
+    **(b)** The heights go from 0 to {{K}}, and each one gives one point. There are ${{K}} + 1 = {{c}}$ points. The first ones are to the left of the $y$-axis, where $x$ is negative but $x + {{b}}$ is still positive.
+  verify: |
+    def answers(a, b, N, **rest):
+        xs = []
+        for x in range(-b + 1, N + 1):
+            v = x + b
+            while v % a == 0:
+                v //= a
+            if v == 1:
+                xs.append(x)
+        return {"a": max(xs), "b": len(xs)}
+
+# Rating: swaps the coordinates in a translated equation and rearranges; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.logarithms.log-graphs.reflecting-a-moved-graph
+  title: "The Reflection of a Translated Exponential Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { a: 2, b: 3, c: 1, f: '2^{x - 3} + 1', g: '\log_2(x - 1) + 3' }
+    - { a: 3, b: 1, c: 4, f: '3^{x - 1} + 4', g: '\log_3(x - 4) + 1' }
+    - { a: 5, b: 2, c: 6, f: '5^{x - 2} + 6', g: '\log_5(x - 6) + 2' }
+    - { a: 2, b: 5, c: 3, f: '2^{x - 5} + 3', g: '\log_2(x - 3) + 5' }
+  stem: |
+    The graph of $y = {{f}}$ is reflected in the line $y = x$.
+  parts:
+    - id: a
+      prompt: Find the equation of the image, $y =$
+      rating: 1470
+      answer: { type: expression, key: '{{g}}', vars: { x: { domain: [7, 15] } } }
+    - id: b
+      prompt: Find the equation of the asymptote of the image.
+      rating: 1410
+      answer: { type: equation, key: 'x = {{c}}', vars: { x: {}, y: {} } }
+    - id: c
+      prompt: Which translation takes the graph of $y = \log_{ {{a}} } x$ to the image?
+      rating: 1440
+      options:
+        - { id: a, text: '{{b}} right and {{c}} up' }
+        - { id: b, text: '{{c}} right and {{b}} up' }
+        - { id: c, text: '{{b}} left and {{c}} down' }
+        - { id: d, text: '{{c}} left and {{b}} down' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** The reflection in $y = x$ swaps the coordinates of every point. So swap $x$ and $y$ in the equation, then make $y$ the subject:
+    $$x = {{a}}^{y - {{b}} } + {{c}}, \qquad x - {{c}} = {{a}}^{y - {{b}} }, \qquad y - {{b}} = \log_{ {{a}} }(x - {{c}}).$$
+    So $y = {{g}}$.
+
+    **(b)** The original graph has the horizontal asymptote $y = {{c}}$. The reflection turns it into the vertical line $x = {{c}}$.
+
+    **(c)** From part (a), the image is $y = \log_{ {{a}} } x$ moved {{c}} right and {{b}} up. The exponential graph was moved {{b}} right and {{c}} up. The reflection swaps "right" with "up", so the two distances swap as well.
+  verify: |
+    def answers(a, b, c, **rest):
+        x, y = symbols("x y", real=True)
+        g = log(x - c)/log(a) + b
+        assert simplify(N((a**(g - b) + c - x).subs(x, c + 3))) < 1e-12
+        return {"a": g, "b": Eq(x, c), "c": "b"}
+
+# Rating: turns a vertical gap into a ratio and solves for it in general; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.log-graphs.one-gap-closes-one-stays
+  title: "One Gap Closes and the Other Stays"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { a: 2, k: 6, g: 2, G: 4, m: 3, x: 2, h: '0.01', X: '862.6', B: 863 }
+    - { a: 3, k: 16, g: 2, G: 9, m: 8, x: 2, h: '0.01', X: '1448.4', B: 1449 }
+    - { a: 2, k: 21, g: 3, G: 8, m: 7, x: 3, h: '0.01', X: '3019.2', B: 3020 }
+    - { a: 5, k: 48, g: 2, G: 25, m: 24, x: 2, h: '0.01', X: '2958.5', B: 2959 }
+  requiresCalculator: true
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ is moved {{k}} units to the left.
+  parts:
+    - id: a
+      prompt: At which $x$ is the new graph exactly {{g}} units above the original?
+      rating: 1520
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Find the smallest whole number $x$ at which the new graph is less than {{h}} units above the original.
+      rating: 1550
+      answer: { type: numeric, key: '{{B}}' }
+    - id: c
+      prompt: As the graphs rise, what happens to the *horizontal* distance between them?
+      rating: 1480
+      options:
+        - { id: a, text: It gets closer and closer to 0 }
+        - { id: b, text: It stays the same }
+        - { id: c, text: It grows }
+      answer: { type: mcq, key: b }
+  solution: |
+    The new graph is $y = \log_{ {{a}} }(x + {{k}})$. For $x > 0$, the vertical gap is
+    $$\log_{ {{a}} }(x + {{k}}) - \log_{ {{a}} } x = \log_{ {{a}} } \frac{x + {{k}} }{x} = \log_{ {{a}} }\left(1 + \frac{ {{k}} }{x}\right).$$
+
+    **(a)** The gap is {{g}} when $1 + \dfrac{ {{k}} }{x} = {{a}}^{ {{g}} } = {{G}}$. So $\dfrac{ {{k}} }{x} = {{m}}$ and $x = {{x}}$.
+
+    **(b)** As $x$ increases, $\dfrac{ {{k}} }{x}$ decreases, so the gap decreases too. It is {{h}} when
+    $$1 + \frac{ {{k}} }{x} = {{a}}^{ {{h}} }, \qquad x = \frac{ {{k}} }{ {{a}}^{ {{h}} } - 1} \approx {{X}}.$$
+    So the first whole number with a smaller gap is {{B}}.
+
+    **(c)** Every point was moved {{k}} units to the left. So at every height the graphs are {{k}} units apart horizontally, and this never changes. The vertical gap closes only because the graphs get flatter and flatter.
+  verify: |
+    def answers(a, k, g, h, **rest):
+        x = symbols("x", positive=True)
+        s = solve(x + k - a**g*x, x)[0]
+        gap = lambda n: log(1 + Rational(k, n))/log(a)
+        h = Rational(h)
+        B = int(floor(N(k/(Integer(a)**h - 1), 30))) + 1
+        assert N(gap(B)) < h < N(gap(B - 1))
+        return {"a": s, "b": B, "c": "b"}
+
+# Rating: counts the points in rows by reading the graph as an exponential; nearest anchor: no equal neighbors in 112233 (1650), simplified by part (a).
+- id: meth.logarithms.log-graphs.counting-dots-under-the-graph
+  title: "Counting the Dots Under a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs, secondary: [meth.sequences.geometric-series] }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640, synthesis: 1630 }
+  variants:
+    - { n: 10, M: 1024, h: 3, H: 8, r: 1017, A: 10250, S: 2046, k: 8204 }
+    - { n: 8, M: 256, h: 4, H: 16, r: 241, A: 2056, S: 510, k: 1546 }
+    - { n: 9, M: 512, h: 5, H: 32, r: 481, A: 4617, S: 1022, k: 3595 }
+    - { n: 7, M: 128, h: 3, H: 8, r: 121, A: 903, S: 254, k: 649 }
+  stem: |
+    A dot is drawn at every point whose coordinates are both positive whole numbers. Look at the dots that are on or under the graph of $y = \log_2 x$, with $x \le {{M}}$.
+  parts:
+    - id: a
+      prompt: How many of these dots have a height of {{h}}?
+      rating: 1500
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: How many of these dots are there altogether?
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A dot at height {{h}} is on or under the graph when ${{h}} \le \log_2 x$, which means $x \ge 2^{ {{h}} } = {{H}}$. So $x$ goes from {{H}} to {{M}}, and there are ${{M}} - {{H}} + 1 = {{r}}$ dots.
+
+    **(b)** Count row by row. By the same argument, the dots at height $k$ have $x$ from $2^k$ to {{M}}, so there are
+    $${{M}} - 2^k + 1 = {{M}} + 1 - 2^k$$
+    of them. Since ${{M}} = 2^{ {{n}} }$, the greatest height is {{n}}, where there is only one dot. So $k$ goes from 1 to {{n}}.
+
+    Add the {{n}} rows:
+    $${{n}} \times ({{M}} + 1) - \left(2^1 + 2^2 + \cdots + 2^{ {{n}} }\right).$$
+
+    The brackets contain a geometric series with first term 2, common ratio 2 and {{n}} terms. Its sum is $2\left(2^{ {{n}} } - 1\right) = {{S}}$. So the number of dots is
+    $${{A}} - {{S}} = {{k}}.$$
+
+    Counting column by column is harder, because many columns next to each other have the same number of dots. Reading the graph sideways turns the logarithm into powers of 2.
+  verify: |
+    def answers(M, h, **rest):
+        total = sum(x.bit_length() - 1 for x in range(1, M + 1))
+        row = sum(1 for x in range(1, M + 1) if x.bit_length() - 1 >= h)
+        return {"a": row, "b": total}

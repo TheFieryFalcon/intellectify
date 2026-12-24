@@ -765,3 +765,216 @@
         far = lambda c: max(abs(F.subs(x, p) + c) for p in pts)
         best = min((Rational(i, 2) for i in range(-100, 101)), key=far)
         return {"a": F + best, "b": far(best)}
+
+# Rating: finds the crossing point from the gradient, then the constant; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.initial-conditions.gradient-where-it-crosses
+  title: "The Gradient Where a Curve Crosses the Axis"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { d: '4x - 3', D: '4*x - 3', dom: 'for every real $x$', m: 5, p: '2', F: '2x^2 - 3x', v: '2', f: '2x^2 - 3x - 2' }
+    - { d: '3\sqrt{x}', D: '3*sqrt(x)', dom: 'for $x > 0$', m: 6, p: '4', F: '2x^{\frac{3}{2}}', v: '16', f: '2x^{\frac{3}{2}} - 16' }
+    - { d: '-\frac{12}{x^2}', D: '-12/x**2', dom: 'for $x > 0$', m: -3, p: '2', F: '\frac{12}{x}', v: '6', f: '\frac{12}{x} - 6' }
+    - { d: 'e^{\frac{x}{2}}', D: 'exp(x/2)', dom: 'for every real $x$', m: 1, p: '0', F: '2e^{\frac{x}{2}}', v: '2', f: '2e^{\frac{x}{2}} - 2' }
+  stem: |
+    A curve $y = f(x)$ has $f'(x) = {{d}}$ {{dom}}. It crosses the $x$-axis at a point where its gradient is ${{m}}$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [1, 6] } } }
+  solution: |
+    We aren't given a point, but the gradient tells us where it is. The gradient is ${{m}}$ where
+    $${{d}} = {{m}}, \qquad \text{so} \qquad x = {{p}}.$$
+
+    The curve crosses the $x$-axis there, so $f({{p}}) = 0$.
+
+    Integrate: $f(x) = {{F}} + c$. At $x = {{p}}$ the first part is ${{v}}$, so ${{v}} + c = 0$ and $c = -{{v}}$. So
+    $$f(x) = {{f}}.$$
+  verify: |
+    def answers(D, m, **rest):
+        x, c = symbols("x c", positive=True) if "sqrt" in D or "/x**2" in D else symbols("x c", real=True)
+        d = sympify(D, locals={"x": x})
+        p = solve(d - m, x)[0]
+        F = integrate(d, x)
+        return {"a": F - F.subs(x, p)}
+
+# Rating: three facts give three linear equations; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.integrals.initial-conditions.three-unknowns-three-points
+  title: "Two Unknown Numbers in the Gradient"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Finding the constant from a point"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { p: '2', q: '5 + 2\pi', r: '2 + 4\pi', Q: '5 + 2*pi', R: '2 + 4*pi', P: 2, a: 3, b: 4, bh: '2\pi' }
+    - { p: '1', q: '6 + \pi', r: '1 + 2\pi', Q: '6 + pi', R: '1 + 2*pi', P: 1, a: 5, b: 2, bh: '\pi' }
+    - { p: '-3', q: '1 + 3\pi', r: '-3 + 6\pi', Q: '1 + 3*pi', R: '-3 + 6*pi', P: -3, a: 4, b: 6, bh: '3\pi' }
+    - { p: '4', q: '2 + \pi', r: '4 + 2\pi', Q: '2 + pi', R: '4 + 2*pi', P: 4, a: -2, b: 2, bh: '\pi' }
+  stem: |
+    A function has $f'(x) = a\cos x + b$ for every real $x$, where $a$ and $b$ are constants. Its graph passes through $(0, {{p}})$, $\left(\dfrac{\pi}{2}, {{q}}\right)$ and $(\pi, {{r}})$.
+  parts:
+    - id: a
+      prompt: $b =$
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: $a =$
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    Integrate, treating $a$ and $b$ as numbers:
+    $$f(x) = a\sin x + bx + c.$$
+
+    There are three unknown numbers, so we need all three points.
+
+    - At $x = 0$: $0 + 0 + c = {{p}}$, so $c = {{p}}$.
+    - At $x = \pi$, $\sin \pi = 0$, so $b\pi + c = {{r}}$. This gives $b\pi = {{b}}\pi$, so $b = {{b}}$.
+    - At $x = \dfrac{\pi}{2}$, $\sin\dfrac{\pi}{2} = 1$, so $a + \dfrac{b\pi}{2} + c = {{q}}$. Here $\dfrac{b\pi}{2} = {{bh}}$, so $a = {{a}}$.
+
+    Use the points where $\sin x$ is 0 first, because $a$ disappears there.
+  verify: |
+    def answers(P, Q, R, **rest):
+        x, a, b, c = symbols("x a b c")
+        F = integrate(a*cos(x) + b, x) + c
+        s = solve([F.subs(x, 0) - P, F.subs(x, pi/2) - sympify(Q), F.subs(x, pi) - sympify(R)], [a, b, c])
+        return {"a": simplify(s[b]), "b": simplify(s[a])}
+
+# Rating: integrates twice with an unknown length kept as a letter; nearest anchor: a projection used to find a distance (1500).
+- id: meth.integrals.initial-conditions.a-diving-board-that-bends
+  title: "How Far Does a Diving Board Bend?"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1500
+  responseSkills: { calculation: 1460, reasoning: 1490, reading: 1480 }
+  variants:
+    - { k: '0.02', L: 3, C: 27, s: '0.18', m: 2, M: 8 }
+    - { k: '0.03', L: 3, C: 27, s: '0.27', m: 3, M: 27 }
+    - { k: '0.015', L: 4, C: 64, s: '0.32', m: 2, M: 8 }
+    - { k: '0.006', L: 5, C: 125, s: '0.25', m: 4, M: 64 }
+  stem: |
+    A diving board of length $L$ meters is fixed at one end, where it is level. Someone stands on the other end, and the board bends. At a distance of $x$ meters from the fixed end, the board is $y$ meters lower than it was. For $0 \le x \le L$,
+    $$\frac{d^2y}{dx^2} = {{k}}(L - x), \qquad \text{with } y = 0 \text{ and } \frac{dy}{dx} = 0 \text{ at } x = 0.$$
+  parts:
+    - id: a
+      prompt: Find $y$ at the free end, where $x = L$, in terms of $L$.
+      rating: 1490
+      answer: { type: expression, key: '\frac{ {{k}}L^3}{3}', vars: { L: { domain: [1, 9] } } }
+    - id: b
+      prompt: How far down does the free end move when the board is {{L}} m long?
+      rating: 1420
+      answer: { type: numeric, key: '{{s}}', unit: m }
+    - id: c
+      prompt: Another board is the same, but {{m}} times as long. How many times as far does its free end move?
+      rating: 1500
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    **(a)** $L$ is a constant. Integrate once:
+    $$\frac{dy}{dx} = {{k}}\left(Lx - \frac{x^2}{2}\right) + c.$$
+    At $x = 0$ the board is level, so $\dfrac{dy}{dx} = 0$ and $c = 0$. Integrate again:
+    $$y = {{k}}\left(\frac{Lx^2}{2} - \frac{x^3}{6}\right) + d.$$
+    At $x = 0$, $y = 0$, so $d = 0$. At the free end $x = L$:
+    $$y = {{k}}\left(\frac{L^3}{2} - \frac{L^3}{6}\right) = \frac{ {{k}}L^3}{3}.$$
+
+    **(b)** With $L = {{L}}$, $y = \dfrac{ {{k}} \times {{C}} }{3} = {{s}}$ m.
+
+    **(c)** The distance is a constant times $L^3$. A board {{m}} times as long has $L^3$ multiplied by ${{m}}^3 = {{M}}$, so its end moves {{M}} times as far.
+  verify: |
+    def answers(k, L, m, **rest):
+        x, l, c, d = symbols("x l c d", positive=True)
+        v = integrate(Rational(k)*(l - x), x)
+        v = v - v.subs(x, 0)
+        y = integrate(v, x)
+        end = simplify((y - y.subs(x, 0)).subs(x, l))
+        return {"a": end.subs(l, symbols("L")), "b": end.subs(l, L), "c": simplify(end.subs(l, m*l)/end)}
+
+# Rating: sees that a line can touch the family at two different x-values; nearest anchor: a circle touching the opposite side (1550).
+- id: meth.integrals.initial-conditions.one-line-two-curves
+  title: "One Line That Touches Two Curves of a Family"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { d: '3x^2 - 3', D: '3*x**2 - 3', m: 9, l: '9x + 2', B: 2, F: 'x^3 - 3x', p: 2, y1: 20, f1: 2, c1: 18, y2: -16, f2: -2, c2: -14, g: 32 }
+    - { d: '3x^2 - 12', D: '3*x**2 - 12', m: 15, l: '15x + 4', B: 4, F: 'x^3 - 12x', p: 3, y1: 49, f1: -9, c1: 58, y2: -41, f2: 9, c2: -50, g: 108 }
+    - { d: '3x^2 + 1', D: '3*x**2 + 1', m: 4, l: '4x - 5', B: -5, F: 'x^3 + x', p: 1, y1: -1, f1: 2, c1: -3, y2: -9, f2: -2, c2: -7, g: 4 }
+    - { d: '6x^2 - 4', D: '6*x**2 - 4', m: 20, l: '20x + 1', B: 1, F: '2x^3 - 4x', p: 2, y1: 41, f1: 8, c1: 33, y2: -39, f2: -8, c2: -31, g: 64 }
+  stem: |
+    A family of curves has $\dfrac{dy}{dx} = {{d}}$. The line $y = {{l}}$ is a tangent to exactly two curves of the family.
+  parts:
+    - id: a
+      prompt: The two curves cross the $y$-axis at $(0, c)$ and $(0, d)$. Find $c$ and $d$.
+      rating: 1560
+      answer: { type: set, key: ['{{c1}}', '{{c2}}'] }
+    - id: b
+      prompt: How far apart are the two curves, measured vertically?
+      rating: 1540
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** Where the line touches a curve, the gradients are equal:
+    $${{d}} = {{m}}, \qquad \text{so} \qquad x = {{p}} \text{ or } x = -{{p}}.$$
+
+    Every curve of the family has gradient {{m}} at both of these values. A curve touches the line if it also has the same *height* as the line there.
+
+    Integrate: $y = {{F}} + C$.
+    - At $x = {{p}}$ the line has height ${{y1}}$. So ${{f1}} + C = {{y1}}$, and $C = {{c1}}$.
+    - At $x = -{{p}}$ the line has height ${{y2}}$. So ${{f2}} + C = {{y2}}$, and $C = {{c2}}$.
+
+    At $x = 0$, $y = C$. So the curves cross the $y$-axis at heights ${{c1}}$ and ${{c2}}$.
+
+    **(b)** Two curves of a family are the same vertical distance apart everywhere: ${{c1}} - ({{c2}}) = {{g}}$.
+  verify: |
+    def answers(D, m, B, **rest):
+        x = symbols("x", real=True)
+        d = sympify(D, locals={"x": x})
+        F = integrate(d, x)
+        cs = [m*p + B - F.subs(x, p) for p in solve(d - m, x)]
+        assert len(set(cs)) == 2
+        return {"a": cs, "b": abs(cs[0] - cs[1])}
+
+# Rating: sees that adding the function to its reflection gives a zero derivative; nearest anchor: Specialist proofs near 1650.
+- id: meth.integrals.initial-conditions.when-the-gradient-has-a-mirror
+  title: "When the Gradient Is the Same on Both Sides"
+  skills: { primary: meth.integrals.initial-conditions, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Finding the constant from a point"
+  rating: 1700
+  responseSkills: { calculation: 1550, reasoning: 1690, proof: 1700, synthesis: 1690 }
+  variants:
+    - { g: '\frac{1}{1 + x^2}', k: 3, X: 2, v: '4.107', w: '1.893', t: 6, G: '1/(1 + x**2)' }
+    - { g: '\sqrt{1 + x^4}', k: 1, X: 1, v: '2.089', w: '-0.089', t: 2, G: 'sqrt(1 + x**4)' }
+    - { g: 'e^{-x^2}', k: 5, X: 1, v: '5.747', w: '4.253', t: 10, G: 'exp(-x**2)' }
+  stem: |
+    A function $f$ has a gradient with mirror symmetry about the $y$-axis: $f'(-x) = f'(x)$ for every real $x$.
+  parts:
+    - id: a
+      prompt: Prove that $f(x) + f(-x) = 2f(0)$ for every real $x$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: combine, description: "Looks at the sum f(x) + f(−x) as one function of x", points: 1, dimension: proof }
+          - { id: differentiate, description: "Differentiates it with the chain rule and uses the symmetry of f′ to get 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Concludes that the sum is constant, and finds the constant from x = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: You can't find an antiderivative of ${{g}}$ in this course. A function has $f'(x) = {{g}}$ and $f(0) = {{k}}$, and a computer gives $f({{X}}) \approx {{v}}$. Find $f(-{{X}})$, correct to 3 decimal places.
+      rating: 1550
+      answer: { type: numeric, key: '{{w}}', places: 3 }
+  solution: |
+    **(a)** Let $s(x) = f(x) + f(-x)$. By the chain rule, the derivative of $f(-x)$ is $-f'(-x)$. So
+    $$s'(x) = f'(x) - f'(-x) = 0,$$
+    because $f'(-x) = f'(x)$. This is true for every $x$, so $s(x)$ is a constant.
+
+    To find the constant, put $x = 0$: $s(0) = f(0) + f(0) = 2f(0)$. So $f(x) + f(-x) = 2f(0)$ for every real $x$.
+
+    This says that $(0, f(0))$ is always halfway between the points of the graph at $x$ and $-x$. So the graph looks the same after a half turn about this point.
+
+    **(b)** The gradient ${{g}}$ contains only even powers of $x$, so it has the same value at $x$ and at $-x$. Part (a) applies:
+    $$f({{X}}) + f(-{{X}}) = 2 \times {{k}} = {{t}}, \qquad f(-{{X}}) \approx {{t}} - {{v}} = {{w}}.$$
+  verify: |
+    def answers(G, k, X, **rest):
+        x = symbols("x", real=True)
+        g = sympify(G, locals={"x": x})
+        val = k + Integral(g, (x, 0, -X)).evalf(20)
+        return {"b": Rational(int(round(float(val)*1000)), 1000)}
