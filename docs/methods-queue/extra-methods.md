@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 17:42
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -182,6 +182,16 @@ Claim: 2026-12-24 17:42
 | `meth.functions.transformations` | 2026-12-24 17:11 | `back-to-the-first-graph`, `wrong-clock-wrong-thermometer`, `the-same-two-steps-again`, `do-right-angles-survive`, `a-graph-that-has-to-repeat` |
 | `meth.differentiation.polynomial-derivatives` | 2026-12-24 17:11 | `cost-of-the-next-item`, `a-mean-hidden-in-a-derivative`, `water-in-a-round-bowl`, `meeting-its-derivative-once`, `when-two-gradients-agree-too-often` |
 | `meth.further-differentiation.concavity` | 2026-12-24 17:11 | `a-table-of-gradients`, `quartic-with-two-given-inflections`, `a-road-that-bends-gently`, `one-over-a-concave-down-function`, `a-tangent-that-crosses-the-curve` |
+| `meth.continuous.pdfs` | 2026-12-24 17:43 | `how-many-so-far`, `squeezed-and-moved`, `two-pieces-that-join-smoothly`, `floods-with-no-usual-size`, `shortest-interval-for-the-same-chance` |
+| `meth.trigonometry.triangles` | 2026-12-24 17:43 | `which-measurements-are-enough`, `cutting-a-corner-off-a-box`, `bouncing-off-a-sloping-wall`, `half-a-degree-far-out-at-sea`, `only-the-heights-are-known` |
+| `meth.logarithms.log-laws` | 2026-12-24 17:43 | `an-eighth-is-not-more-than-a-quarter`, `one-number-four-bases`, `greatest-product-of-two-logarithms`, `how-long-can-a-product-be`, `three-logarithms-in-a-loop` |
+| `meth.proportions.margin-of-error` | 2026-12-24 17:43 | `planned-with-the-wrong-guess`, `how-many-minds-must-change`, `nobody-said-yes`, `one-over-the-square-root`, `how-many-turtles` |
+| `meth.functions.circles` | 2026-12-24 17:43 | `line-that-just-touches`, `triangle-inside-a-sideways-parabola`, `what-the-letters-tell-you`, `four-distances-that-share-a-total`, `a-family-through-two-points` |
+| `meth.discrete.binomial` | 2026-12-24 17:43 | `crab-that-walks-sideways`, `how-many-answers-match`, `three-columns-without-a-scale`, `blocks-of-heads-and-tails`, `one-more-toss-than-the-other` |
+| `meth.further-differentiation.optimization` | 2026-12-24 17:43 | `when-both-ends-tie`, `brightest-lamp-for-a-battery`, `one-percent-at-the-best-price`, `bending-a-strip-into-a-gutter`, `drum-cut-from-a-ball` |
+| `meth.integrals.fundamental-theorem` | 2026-12-24 17:43 | `the-table-knows-the-answer`, `stationary-but-not-turning`, `three-heights-are-enough`, `window-whose-area-never-changes`, `how-far-a-curve-leaves-its-tangent` |
+| `meth.continuous.normal-probabilities` | 2026-12-24 17:43 | `spread-that-grows-with-the-mean`, `too-long-or-too-short`, `equally-wrong-both-ways`, `normal-speeds-strange-times`, `only-the-top-half-goes-through` |
+| `meth.integrals.areas` | 2026-12-24 17:43 | `floor-that-changes`, `strips-that-shrink-by-one-factor`, `leveling-a-heap-of-sand`, `how-far-until-the-area-is-reached`, `path-with-one-width` |
 
 ## Full
 
@@ -268,3 +278,11 @@ None yet.
 - `meth.functions.quadratic-graphs.how-far-a-hose-can-reach`: it finds the curve above every path of the water (an envelope, not named) from the greatest value of a quadratic in the gradient. Decide whether to keep it.
 - `meth.differentiation.polynomial-derivatives.cost-of-the-next-item`: `meth.integrals.total-change.cost-of-one-more` compares the same two costs in Year 12, with an integral. Decide whether to keep both.
 - `meth.differentiation.polynomial-derivatives.water-in-a-round-bowl`: it shows that dV/dh is the area of the water's surface. It isn't a related rates question, because time isn't involved. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.three-heights-are-enough`: it proves an exact rule for the integral of a cubic from three heights (Simpson's rule, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.how-far-a-curve-leaves-its-tangent`: it limits the gap between a curve and its tangent with the second derivative (the error in a Taylor polynomial, not named). The expression to differentiate is given in the stem. Decide whether to keep it.
+- `meth.further-differentiation.optimization.one-percent-at-the-best-price`: it proves that at the price with the greatest income, a 1% rise in price means about 1% fewer sales (elasticity, not named). Decide whether to keep it.
+- `meth.proportions.margin-of-error.nobody-said-yes`: when the sample proportion is 0, it replaces the margin of error by a binomial probability. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.proportions.margin-of-error.how-many-turtles`: it turns an interval for a proportion into one for the size of a population. `meth.probability.probability-rules.counting-fish` uses the same story in Year 11, without an interval. Decide whether to keep both.
+- `meth.discrete.binomial.one-more-toss-than-the-other`: a known puzzle, but part (a) gives the student the idea to prove first. Decide whether to keep it.
+- `meth.continuous.pdfs.shortest-interval-for-the-same-chance`: it finds the shortest interval with a given probability for a density shaped like a triangle, from equal heights at the two ends. The syllabus doesn't list it. Decide whether to keep it.
+- Checker, probability keys: the content build rejected the key 0.679107549601 with "Leave off the trailing zeros", although 0.6791 is the right rounded answer. This run changed the numbers to avoid it. Decide whether to look at the check.
