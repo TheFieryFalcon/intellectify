@@ -1008,3 +1008,266 @@
         v = p*(1 - p)
         r = simplify((v/m + v/n)/4/(v/(m + n)))
         return {"a": sqrt(r.subs({m: 100, n: 400}))}
+
+# Rating: a short distribution without replacement, then its spread; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.proportions.sample-proportions.sampling-a-small-club
+  title: "Sampling From a Club of Only Six People"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  stem: |
+    A club has only 6 members, and 2 of them are left-handed. Three different members are chosen at random. Let $\hat{p}$ be the proportion of the three who are left-handed.
+  parts:
+    - id: a
+      prompt: Find $P\left(\hat{p} = \dfrac{1}{3}\right)$.
+      rating: 1410
+      answer: { type: numeric, key: '\frac{3}{5}' }
+    - id: b
+      prompt: Find the mean of $\hat{p}$.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{1}{3}' }
+    - id: c
+      prompt: Find the exact standard deviation of $\hat{p}$.
+      rating: 1460
+      answer: { type: numeric, key: '\sqrt{\frac{2}{45}}', form: [exact] }
+    - id: d
+      prompt: Show that the formula $\sqrt{\dfrac{p(1 - p)}{n}}$ gives a larger value than this, and explain why it doesn't fit here.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: value, description: "Uses p = 1/3 and n = 3 to get √(2/27) ≈ 0.27, which is larger than 0.21", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that the choices aren't independent (e.g. the club is small, and choosing one left-handed member leaves fewer for the next choice), so the number of left-handed people isn't binomial", points: 1, dimension: reasoning }
+  solution: |
+    There are $\dbinom{6}{3} = 20$ ways to choose the three members. The number who are left-handed is 0, 1 or 2.
+
+    | $\hat{p}$ | $0$ | $\frac{1}{3}$ | $\frac{2}{3}$ |
+    |---|---|---|---|
+    | Ways | $\binom{4}{3} = 4$ | $\binom{2}{1}\binom{4}{2} = 12$ | $\binom{2}{2}\binom{4}{1} = 4$ |
+    | Probability | $\frac{1}{5}$ | $\frac{3}{5}$ | $\frac{1}{5}$ |
+
+    **(a)** $P\left(\hat{p} = \dfrac{1}{3}\right) = \dfrac{3}{5}$.
+
+    **(b)** The mean is $0 \times \dfrac{1}{5} + \dfrac{1}{3} \times \dfrac{3}{5} + \dfrac{2}{3} \times \dfrac{1}{5} = \dfrac{1}{3}$. This is the population proportion, $\dfrac{2}{6}$.
+
+    **(c)** The mean of $\hat{p}^2$ is $\dfrac{1}{9} \times \dfrac{3}{5} + \dfrac{4}{9} \times \dfrac{1}{5} = \dfrac{7}{45}$. So the variance is
+    $$\frac{7}{45} - \left(\frac{1}{3}\right)^2 = \frac{2}{45},$$
+    and the standard deviation is $\sqrt{\dfrac{2}{45}} \approx 0.21$.
+
+    **(d)** With $p = \dfrac{1}{3}$ and $n = 3$, the formula gives
+    $$\sqrt{\frac{\frac{1}{3} \times \frac{2}{3}}{3}} = \sqrt{\frac{2}{27}} \approx 0.27,$$
+    which is larger.
+
+    The formula comes from the binomial distribution, which needs independent choices with the same probability each time. That is nearly true for a very large population. In a club of 6 it isn't. Once a left-handed member has been chosen, only 1 is left among 5 people, so another one is less likely. This makes extreme samples rarer, and the spread smaller.
+  verify: |
+    def answers():
+        from itertools import combinations as pick
+        got = [Rational(sum(c), 3) for c in pick([1, 1, 0, 0, 0, 0], 3)]
+        n = len(got)
+        m = sum(got)/n
+        return {"a": Rational(got.count(Rational(1, 3)), n), "b": m, "c": sqrt(sum((g - m)**2 for g in got)/n)}
+
+# Rating: turns counts into proportions for two sample sizes and separates two statements; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.proportions.sample-proportions.count-drifts-away
+  title: "Does the Number of Heads Even Out?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Probabilities for p̂"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1460 }
+  words: { who: person }
+  stem: |
+    A fair coin is tossed $n$ times, and $\hat{p}$ is the proportion of heads. Use a normal approximation to the distribution of $\hat{p}$ in parts (a) and (b).
+  parts:
+    - id: a
+      prompt: |
+        For $n = 100$, find the probability that the number of heads is within 10 of half the number of tosses.
+      rating: 1430
+      answer: { type: numeric, key: '0.954499736103642', rounding: probability }
+    - id: b
+      prompt: |
+        For $n = 10\,000$, find the probability that the number of heads is within 10 of half the number of tosses.
+      rating: 1450
+      answer: { type: numeric, key: '0.158519418878206', rounding: probability }
+    - id: c
+      prompt: |
+        {{who}} says, "If you toss a coin for long enough, the number of heads gets closer and closer to half the number of tosses." Explain what is wrong with this, and what is true instead.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: count, description: "Says that the number of heads is likely to be farther from half the number of tosses when n is large, using (a) and (b) or the spread of the count", points: 1, dimension: reasoning }
+          - { id: proportion, description: "Says that it is the proportion of heads that is likely to get close to 0.5, because its standard deviation gets smaller as n increases", points: 1, dimension: reasoning }
+  solution: |
+    The mean of $\hat{p}$ is $0.5$ and its standard deviation is $\sqrt{\dfrac{0.5 \times 0.5}{n}} = \dfrac{0.5}{\sqrt{n}}$.
+
+    **(a)** Within 10 heads of 50 out of 100 means that $\hat{p}$ is within $\dfrac{10}{100} = 0.1$ of $0.5$. The standard deviation is $0.05$, so this is within 2 standard deviations:
+    $$P(-2 < Z < 2) \approx 0.9545.$$
+
+    **(b)** Within 10 heads of 5000 out of 10 000 means that $\hat{p}$ is within $\dfrac{10}{10\,000} = 0.001$ of $0.5$. The standard deviation is $0.005$, so this is within only $0.2$ standard deviations:
+    $$P(-0.2 < Z < 0.2) \approx 0.1585.$$
+
+    **(c)** Parts (a) and (b) show the opposite. After 100 tosses the number of heads is very likely to be within 10 of half. After 10 000 tosses it probably isn't. The *number* of heads tends to move away from half the number of tosses.
+
+    It is the *proportion* of heads that settles down. Its standard deviation, $\dfrac{0.5}{\sqrt{n}}$, gets closer and closer to 0. For example, 40 heads more than half makes $\hat{p} = 0.9$ after 100 tosses, but only $\hat{p} = 0.504$ after 10 000.
+  verify: |
+    def answers():
+        def near(n):
+            s = sqrt(Rational(1, 4)/n)
+            return N(erf(Rational(10, n)/s/sqrt(2)), 25)
+        return {"a": near(100), "b": near(10000)}
+
+# Rating: one normal probability inside a repeated trial, then a judgment; nearest anchor: solve XA = X + B (1480).
+- id: meth.proportions.sample-proportions.one-odd-poll
+  title: "One Survey That Disagrees With the Others"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { P: 54, p: '0.54', n: 400, k: 5, s: '0.0249', a: '0.0542309811694905', ar: '0.0542', b: '0.243297067132733', br: '0.2433' }
+    - { P: 53, p: '0.53', n: 500, k: 6, s: '0.0223', a: '0.0894641241577943', ar: '0.0895', b: '0.430121369302929', br: '0.4301' }
+    - { P: 55, p: '0.55', n: 300, k: 4, s: '0.0287', a: '0.0408613761493297', ar: '0.0409', b: '0.153697701617995', br: '0.1537' }
+  stem: |
+    In a large city, {{P}}% of the voters support a new stadium. Each of {{k}} newspapers takes its own random sample of {{n}} voters. Use a normal approximation to the distribution of $\hat{p}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that less than half of the first newspaper's sample support the stadium.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that this happens to at least one of the {{k}} newspapers.
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        One newspaper reports that less than half of its sample support the stadium. All the others report more than half. Does this show that the first newspaper did its survey badly? Explain.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: no, description: "Says that it doesn't, because sample proportions vary even when every sample is random", points: 1, dimension: reasoning }
+          - { id: evidence, description: "Uses the answer to part (b) to say that at least one result like this isn't surprising among this many surveys", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p}$ is approximately normal with mean ${{p}}$ and standard deviation
+    $$\sqrt{\frac{ {{p}}(1 - {{p}})}{ {{n}} }} \approx {{s}}.$$
+    So $P(\hat{p} < 0.5) \approx {{ar}}$.
+
+    **(b)** The samples are independent, so use the complement. All {{k}} newspapers avoid this with probability $(1 - {{ar}})^{ {{k}} }$, so
+    $$P(\text{at least one}) \approx 1 - (1 - {{ar}})^{ {{k}} } \approx {{br}}.$$
+
+    **(c)** No. A random sample can miss the true proportion just by chance. For one newspaper this is unlikely, but there are {{k}} of them. By part (b), at least one result like this has a probability of about ${{br}}$, so it isn't surprising. It would take other evidence, such as a biased way of choosing people, to show that the survey was done badly.
+  verify: |
+    def answers(p, n, k, **rest):
+        p = Rational(p)
+        z = (Rational(1, 2) - p)/sqrt(p*(1 - p)/n)
+        a = N((1 + erf(z/sqrt(2)))/2, 30)
+        return {"a": a, "b": 1 - (1 - a)**k}
+
+# Rating: turns a rule about counts into a number of standard deviations, in letters; nearest anchor: the smallest starting stock (1580).
+- id: meth.proportions.sample-proportions.why-at-least-ten
+  title: "What the Rule of Ten Protects You From"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Approximate normality"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  stem: |
+    Random samples of size $n$ are taken from a large population with proportion $p$, where $0 < p < 1$. A normal distribution with the same mean and standard deviation as $\hat{p}$ is used as a model for $\hat{p}$.
+  parts:
+    - id: a
+      prompt: |
+        For $p = 0.04$ and $n = 50$, find the probability of a value below 0 in the normal model.
+      rating: 1410
+      answer: { type: numeric, key: '0.0744573365893829', rounding: probability }
+    - id: b
+      prompt: |
+        Explain why the answer to part (a) shows that the model is a poor one here.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: impossible, description: "Says that a proportion can't be negative, but the model gives this a probability that is too large to ignore", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        A common rule is to use the model only when $np \ge 10$ and $n(1 - p) \ge 10$. Prove that whenever $np \ge 10$, the value 0 is more than 3 standard deviations below the mean of the model.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: score, description: "Writes the number of standard deviations from 0 to the mean as p divided by √(p(1 − p)/n)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to √(np/(1 − p)), or squares it to get np/(1 − p)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses 0 < 1 − p < 1 and np ≥ 10 to show that it is more than √10, which is more than 3", points: 1, dimension: proof }
+  solution: |
+    **(a)** The mean is $0.04$ and the standard deviation is $\sqrt{\dfrac{0.04 \times 0.96}{50}} \approx 0.0277$. In the model, the probability of a value below 0 is about $0.0745$.
+
+    **(b)** $\hat{p}$ is a proportion, so it can never be below 0. But the model says that this happens in about 7% of samples. That is too much to ignore.
+
+    **(c)** The number of standard deviations from 0 up to the mean $p$ is
+    $$\frac{p}{\sqrt{\dfrac{p(1 - p)}{n}}} = \sqrt{\frac{p^2 n}{p(1 - p)}} = \sqrt{\frac{np}{1 - p}}.$$
+
+    Since $0 < 1 - p < 1$, dividing by $1 - p$ makes a positive number larger. So $\dfrac{np}{1 - p} > np \ge 10$, and
+    $$\sqrt{\frac{np}{1 - p}} > \sqrt{10} > \sqrt{9} = 3.$$
+
+    So 0 is more than 3 standard deviations below the mean. The model then gives almost no probability to values below 0. In the same way, the condition $n(1 - p) \ge 10$ keeps values above 1 out of reach.
+  verify: |
+    def answers():
+        p, n = Rational(4, 100), 50
+        z = -p/sqrt(p*(1 - p)/n)
+        return {"a": N((1 + erf(z/sqrt(2)))/2, 25)}
+
+# Rating: writes the change from halfway to the end as half a difference; nearest anchor: Specialist questions near 1650.
+- id: meth.proportions.sample-proportions.halfway-result-against-final
+  title: "How Far Can the Final Result Move From Halfway?"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "The sample proportion as a random variable"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1700 }
+  stem: |
+    A survey asks a random sample of 400 people from a large population with proportion $p$, where $0 < p < 1$. The first 200 people have sample proportion $A$, and the other 200 have sample proportion $B$. The proportion for all 400 people is $C$.
+
+    You may use these facts about independent random variables $X$ and $Y$: the variance of $X + Y$ and the variance of $X - Y$ are both $\text{Var}(X) + \text{Var}(Y)$, and if $X$ and $Y$ are approximately normal, so is $X - Y$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $A - C$ has the same standard deviation as $C$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: final, description: "Writes C as (A + B)/2, because the two halves are the same size", points: 1, dimension: reasoning }
+          - { id: difference, description: "Writes A − C in terms of the independent variables A and B, as (A − B)/2", points: 1, dimension: reasoning }
+          - { id: variances, description: "Finds the variance of A − C, dividing by 4 for the factor of one half", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that Var(C) is the same and concludes about the standard deviations", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $p = 0.5$. Use a normal approximation to find the probability that the halfway result $A$ is more than $0.05$ away from the final result $C$, in either direction.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '0.0455002638963584', rounding: probability }
+  solution: |
+    **(a)** The two halves have the same number of people, so $C = \dfrac{A + B}{2}$. Then
+    $$A - C = A - \frac{A + B}{2} = \frac{A - B}{2}.$$
+
+    ($A$ and $C$ aren't independent, because the first 200 people are counted in both. That is why we go back to $A$ and $B$.)
+
+    $A$ and $B$ come from different people, so they are independent. Both have variance $\dfrac{p(1 - p)}{200}$. Halving a random variable divides its variance by 4, so
+    $$\text{Var}(A - C) = \frac{\text{Var}(A) + \text{Var}(B)}{4}, \qquad \text{Var}(C) = \frac{\text{Var}(A) + \text{Var}(B)}{4}.$$
+
+    The variances are equal, so the standard deviations are equal too.
+
+    **(b)** The standard deviation of $C$ is $\sqrt{\dfrac{0.5 \times 0.5}{400}} = 0.025$. By part (a), $A - C$ has the same standard deviation. Its mean is $0.5 - 0.5 = 0$, and it is approximately normal because it is half of $A - B$.
+
+    So $0.05$ is 2 standard deviations, and the probability is
+    $$P(Z < -2) + P(Z > 2) \approx 0.0455.$$
+  verify: |
+    def answers():
+        p = Rational(1, 2)
+        half = p*(1 - p)/200
+        s = sqrt((half + half)/4)
+        return {"b": N(1 - erf(Rational(5, 100)/s/sqrt(2)), 25)}

@@ -1174,3 +1174,208 @@
         s = [v for v in solve(X**2 + (t*(X + 1))**2 - 1, X) if simplify(v + 1) != 0]
         assert len(s) == 1
         return {"a": s[0], "b": simplify(t*(s[0] + 1))}
+
+# Rating: turns a distance into a coordinate, then uses the circle; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.trigonometry.unit-circle.distance-gives-the-cosine
+  title: "A Straight-Line Distance That Gives the Cosine"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { d: '\frac{6}{5}', dn: 6, dd: 5, c: '\frac{7}{25}', s: '\frac{24}{25}', q: '\frac{36}{25}' }
+    - { d: '\frac{8}{5}', dn: 8, dd: 5, c: '-\frac{7}{25}', s: '\frac{24}{25}', q: '\frac{64}{25}' }
+    - { d: '\frac{10}{13}', dn: 10, dd: 13, c: '\frac{119}{169}', s: '\frac{120}{169}', q: '\frac{100}{169}' }
+    - { d: '\frac{24}{13}', dn: 24, dd: 13, c: '-\frac{119}{169}', s: '\frac{120}{169}', q: '\frac{576}{169}' }
+  stem: |
+    $A$ is the point $(1, 0)$, and $P$ is the point on the unit circle at the angle $\theta$, where $0 < \theta < \pi$. The straight-line distance from $A$ to $P$ is ${{d}}$. Find the exact values.
+  parts:
+    - id: a
+      prompt: $\cos\theta$
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+    - id: b
+      prompt: $\sin\theta$
+      rating: 1400
+      answer: { type: numeric, key: '{{s}}', form: [exact] }
+  solution: |
+    **(a)** $P$ is $(\cos\theta, \sin\theta)$. The square of the distance from $A(1, 0)$ to $P$ is
+    $$(\cos\theta - 1)^2 + \sin^2\theta = \cos^2\theta - 2\cos\theta + 1 + \sin^2\theta = 2 - 2\cos\theta,$$
+    because $\cos^2\theta + \sin^2\theta = 1$. So
+    $$2 - 2\cos\theta = \left({{d}}\right)^2 = {{q}}, \qquad \cos\theta = 1 - \frac{1}{2} \times {{q}} = {{c}}.$$
+
+    **(b)** $\sin^2\theta = 1 - \cos^2\theta = 1 - \left({{c}}\right)^2$. Since $0 < \theta < \pi$, $P$ is above the $x$-axis, so $\sin\theta$ is positive:
+    $$\sin\theta = {{s}}.$$
+  verify: |
+    def answers(dn, dd, **rest):
+        x, y = symbols("x y", real=True)
+        r = [p for p in solve([x**2 + y**2 - 1, (x - 1)**2 + y**2 - Rational(dn, dd)**2], [x, y]) if p[1] > 0]
+        assert len(r) == 1
+        return {"a": r[0][0], "b": r[0][1]}
+
+# Rating: cuts a shape into equal triangles and finds a height with an exact value; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.unit-circle.area-of-many-triangles
+  title: "The Area Inside Evenly Spaced Points"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Exact values"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { n: 12, t: '30°', h: '\frac{1}{2}', a: '\frac{1}{4}', A: 3, m: 6, u: '60°', H: '\frac{\sqrt{3}}{2}', b: '\frac{\sqrt{3}}{4}', B: '\frac{3\sqrt{3}}{2}' }
+    - { n: 8, t: '45°', h: '\frac{\sqrt{2}}{2}', a: '\frac{\sqrt{2}}{4}', A: '2\sqrt{2}', m: 4, u: '90°', H: 1, b: '\frac{1}{2}', B: 2 }
+  stem: |
+    The {{n}} points on the unit circle at the angles $0°$, ${{t}}$, $2 \times {{t}}$, $3 \times {{t}}$ and so on are evenly spaced. Give exact answers.
+  parts:
+    - id: a
+      prompt: All {{n}} points are joined in order, to make a shape with {{n}} sides. Find its area.
+      rating: 1440
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+    - id: b
+      prompt: Instead, every second point is joined, starting at $(1, 0)$, to make a shape with {{m}} sides. Find its area.
+      rating: 1420
+      answer: { type: numeric, key: '{{B}}', form: [exact] }
+  solution: |
+    **(a)** Join every point to the center $O$. This cuts the shape into {{n}} triangles that are all the same. Look at the one with corners $O$, $(1, 0)$ and the point $P$ at ${{t}}$.
+
+    Its base along the $x$-axis is 1. Its height is the height of $P$, which is $\sin {{t}} = {{h}}$. So its area is $\dfrac{1}{2} \times 1 \times {{h}} = {{a}}$, and the whole area is
+    $${{n}} \times {{a}} = {{A}}.$$
+
+    **(b)** Now there are {{m}} triangles, and the angle of each one at $O$ is ${{u}}$. The height is $\sin {{u}} = {{H}}$, so each area is $\dfrac{1}{2} \times 1 \times {{H}} = {{b}}$, and the whole area is
+    $${{m}} \times {{b}} = {{B}}.$$
+  verify: |
+    def answers(n, m, **rest):
+        def area(k):
+            P = [(cos(2*pi*i/k), sin(2*pi*i/k)) for i in range(k)]
+            return simplify(sum(P[i][0]*P[(i + 1) % k][1] - P[(i + 1) % k][0]*P[i][1] for i in range(k))/2)
+        return {"a": area(n), "b": area(m)}
+
+# Rating: finds the angle of a reflected point and combines two reflections; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.trigonometry.unit-circle.two-mirrors-through-the-center
+  title: "Two Mirrors Through the Center"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1580
+  responseSkills: { calculation: 1450, reasoning: 1570, proof: 1570 }
+  variants:
+    - { m: 70, t: 20, n: 100, g: 50, a: 120, b: 80, r: 60 }
+    - { m: 50, t: 10, n: 90, g: 40, a: 90, b: 90, r: 80 }
+    - { m: 80, t: 30, n: 125, g: 50, a: 130, b: 120, r: 90 }
+    - { m: 65, t: 15, n: 100, g: 50, a: 115, b: 85, r: 70 }
+  stem: |
+    A straight mirror passes through the center of the unit circle and the point at the angle ${{m}}°$. A second mirror passes through the center and the point at ${{n}}°$. $P$ is the point on the circle at ${{t}}°$. All the angles are measured counterclockwise from $(1, 0)$.
+  parts:
+    - id: a
+      prompt: |
+        $P$ is reflected in the first mirror. At what angle is its image, in degrees?
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        The image is then reflected in the second mirror. At what angle does it end up, in degrees? Answer with an angle between $0°$ and $360°$.
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Now let $P$ be the point at any angle $\theta$. Prove that reflecting $P$ in the first mirror, and then in the second, always turns it through the same angle around the circle. Find this angle.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: one, description: "Finds the angle of the first image, twice the mirror's angle minus θ", points: 1, dimension: reasoning }
+          - { id: two, description: "Applies the same rule to the image with the second mirror", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies to θ plus twice the angle between the mirrors, and says that this doesn't depend on θ", points: 1, dimension: proof }
+  solution: |
+    A point and its image are the same angle away from the mirror, on opposite sides of it.
+
+    **(a)** The mirror is ${{m}}° - {{t}}° = {{g}}°$ past $P$. So the image is another ${{g}}°$ past the mirror, at ${{m}}° + {{g}}° = {{a}}°$.
+
+    **(b)** In the same way, the first image is at ${{a}}°$ and the second mirror is at ${{n}}°$. The turn from the image to the mirror is ${{n}}° - {{a}}°$, where a negative turn is clockwise. Making the same turn again gives $2 \times {{n}}° - {{a}}° = {{b}}°$.
+
+    **(c)** Take a mirror at the angle $\alpha$ and a point at $\theta$. The turn from the point to the mirror is $\alpha - \theta$ (negative if it is clockwise). The same turn again leads to the image, so the image is at
+    $$\alpha + (\alpha - \theta) = 2\alpha - \theta.$$
+
+    The first mirror sends $\theta$ to $2 \times {{m}}° - \theta$. The second mirror sends this to
+    $$2 \times {{n}}° - (2 \times {{m}}° - \theta) = \theta + 2({{n}}° - {{m}}°) = \theta + {{r}}°.$$
+
+    So every point is turned ${{r}}°$ counterclockwise, whatever $\theta$ is. This is twice the angle between the mirrors. (In part (b), ${{t}}° + {{r}}° = {{b}}°$.)
+  verify: |
+    def answers(m, t, n, **rest):
+        def image(p, mirror):
+            u = Matrix([cos(mirror*pi/180), sin(mirror*pi/180)]).evalf(30)
+            q = 2*p.dot(u)*u - p
+            return q
+        def angle(p):
+            return nsimplify(round(float(atan2(p[1], p[0])*180/pi) % 360, 8))
+        P = Matrix([cos(t*pi/180), sin(t*pi/180)]).evalf(30)
+        A = image(P, m)
+        return {"a": angle(A), "b": angle(image(A, n))}
+
+# Rating: a triangle inequality in one quadrant and a size argument in the others; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.unit-circle.when-the-sum-passes-one
+  title: "Where Do Sine and Cosine Add to More Than 1?"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540 }
+  stem: |
+    $P$ is the point on the unit circle at the angle $\theta$. Prove that $\sin\theta + \cos\theta > 1$ when $P$ is in the first quadrant, and that $\sin\theta + \cos\theta \le 1$ for every other position of $P$, including the points on the axes.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: first, description: "Chooses a valid approach for the first quadrant (e.g. a right-angled triangle with hypotenuse 1, or squaring the sum)", points: 1, dimension: reasoning }
+          - { id: greater, description: "Completes it to show that the sum is more than 1 in the first quadrant", points: 1, dimension: proof }
+          - { id: others, description: "Says that everywhere else at least one of sin θ and cos θ is 0 or negative", points: 1, dimension: reasoning }
+          - { id: atmost, description: "Uses the fact that the other one is at most 1 to show that the sum is at most 1", points: 1, dimension: proof }
+  solution: |
+    **First quadrant.** Drop a vertical line from $P$ to the $x$-axis. This makes a right-angled triangle whose shorter sides are $\cos\theta$ and $\sin\theta$, and whose hypotenuse is the radius, 1. In any triangle, two sides together are longer than the third side. So
+    $$\cos\theta + \sin\theta > 1.$$
+
+    (Another way: $(\sin\theta + \cos\theta)^2 = 1 + 2\sin\theta\cos\theta$, which is more than 1 when both are positive.)
+
+    **Everywhere else.** If $P$ isn't in the first quadrant, it is on an axis or in one of the other three quadrants. In every case at least one of its coordinates, $\cos\theta$ and $\sin\theta$, is 0 or negative. The other coordinate is at most 1, because $P$ is on the unit circle. So the sum is at most $1 + 0 = 1$.
+
+# Rating: one idea, the line of symmetry of a chord through the center; nearest anchor: Specialist questions near 1640.
+- id: meth.trigonometry.unit-circle.same-total-parallel-chords
+  title: "Two Pairs of Angles With the Same Total"
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "The unit circle in degrees"
+  rating: 1700
+  responseSkills: { calculation: 1600, reasoning: 1690, proof: 1690 }
+  stem: |
+    $P$ and $Q$ are the points on the unit circle at the angles $\alpha$ and $\beta$, with $0° \le \alpha < \beta < 360°$. The point $O$ is the center.
+  parts:
+    - id: a
+      prompt: |
+        Let $\alpha = 10°$ and $\beta = 110°$. Find the exact gradient of the line $PQ$.
+      rating: 1600
+      answer: { type: numeric, key: '-\frac{\sqrt{3}}{3}', form: [exact] }
+    - id: b
+      prompt: |
+        $R$ and $S$ are two other points on the unit circle, at the angles $\gamma$ and $\delta$, and $\gamma + \delta = \alpha + \beta$. Prove that $PQ$ and $RS$ are parallel.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: axis, description: "Considers the line through O at the angle halfway between α and β", points: 1, dimension: reasoning }
+          - { id: perpendicular, description: "Shows that PQ is perpendicular to this line (e.g. by symmetry, or because OPQ is isosceles)", points: 1, dimension: proof }
+          - { id: same, description: "Says that RS has the same halfway angle, so both chords are perpendicular to one line, and concludes that they are parallel", points: 1, dimension: proof }
+  solution: |
+    **(a)** The angle halfway between $10°$ and $110°$ is $60°$. Let $L$ be the line through $O$ at this angle. $P$ and $Q$ are both $50°$ away from $L$, on opposite sides, and both are 1 unit from $O$. So $P$ and $Q$ are reflections of each other in $L$. A line that joins a point to its reflection is perpendicular to the mirror line, so $PQ$ is perpendicular to $L$.
+
+    The gradient of $L$ is $\tan 60° = \sqrt{3}$. So the gradient of $PQ$ is
+    $$-\frac{1}{\sqrt{3}} = -\frac{\sqrt{3}}{3}.$$
+
+    **(b)** The same argument works for any two angles. Let $L$ be the line through $O$ at the angle $\dfrac{\alpha + \beta}{2}$. This angle is halfway between $\alpha$ and $\beta$, so $P$ and $Q$ are the same angle away from $L$ on opposite sides, and the same distance from $O$. So they are reflections of each other in $L$, and $PQ$ is perpendicular to $L$.
+
+    For $R$ and $S$, the halfway angle is $\dfrac{\gamma + \delta}{2}$. This is equal to $\dfrac{\alpha + \beta}{2}$, so it gives the same line $L$. So $RS$ is perpendicular to $L$ as well.
+
+    Both chords are perpendicular to the same line, so they are parallel.
+  verify: |
+    def answers():
+        a, b = pi/18, 11*pi/18
+        g = N((sin(b) - sin(a))/(cos(b) - cos(a)), 30)
+        k = nsimplify(g, [sqrt(3)])
+        assert abs(N(k, 30) - g) < 1e-25
+        return {"a": k}

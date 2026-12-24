@@ -1177,3 +1177,279 @@
     From here on, each time $n$ goes up by 1, the left side doubles and the right side goes up by only 1. The left side is already greater, so it stays greater. So the two sides are never equal again.
 
     $A$ and $B$ are independent only when $n = 3$.
+
+# Rating: names a hidden assumption and tests it with a table; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.probability.independence.beard-and-mustache
+  title: "Multiplying Two Clues That Go Together"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1450
+  responseSkills: { calculation: 1380, reasoning: 1450, reading: 1420 }
+  stem: |
+    A witness saw a man with a beard and a mustache leave a shop. In this city, 10% of men have a beard and 12% have a mustache. A lawyer says, "The probability that a man has both is $0.1 \times 0.12 = 0.012$. That is very rare!"
+
+    A survey of 500 men in the city gave these results.
+
+    | | Mustache | No mustache | Total |
+    |---|---|---|---|
+    | Beard | 40 | 10 | 50 |
+    | No beard | 20 | 430 | 450 |
+    | Total | 60 | 440 | 500 |
+  parts:
+    - id: a
+      prompt: |
+        What does the lawyer assume about the two events? Use the table to decide whether this is reasonable.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: assume, description: "Says that the lawyer assumes that having a beard and having a mustache are independent", points: 1, dimension: reasoning }
+          - { id: test, description: "Compares two probabilities from the table (e.g. 40/50 = 0.8 of men with a beard have a mustache, but only 0.12 of all men do) and says that the assumption isn't reasonable", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Use the table to estimate the probability that a man in this city has both.
+      rating: 1200
+      answer: { type: numeric, key: '0.08' }
+    - id: c
+      prompt: |
+        How many times as large as the lawyer's value is this estimate? Give an exact answer.
+      rating: 1300
+      answer: { type: numeric, key: '\frac{20}{3}', form: [exact] }
+  solution: |
+    **(a)** Multiplying $P(\text{beard})$ by $P(\text{mustache})$ gives the probability of both only if the two events are independent. So the lawyer assumes that they are. From the table,
+    $$P(\text{mustache} \mid \text{beard}) \approx \frac{40}{50} = 0.8, \qquad P(\text{mustache}) \approx \frac{60}{500} = 0.12.$$
+
+    These are very far apart. Men with a beard are much more likely to have a mustache, so the events are not independent, and the assumption isn't reasonable.
+
+    **(b)** Both: $\dfrac{40}{500} = 0.08$.
+
+    **(c)** $\dfrac{0.08}{0.012} = \dfrac{80}{12} = \dfrac{20}{3}$, which is almost 7 times as large. In a city with 100 000 men, about 8000 would fit the description, not 1200.
+  verify: |
+    def answers():
+        both = Rational(40, 500)
+        lawyer = Rational(40 + 10, 500)*Rational(40 + 20, 500)
+        return {"b": both, "c": both/lawyer}
+
+# Rating: sorts three overlaps by the right rule before adding; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.independence.three-events-three-links
+  title: "Three Events With Different Links"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { a: '0.4', b: '0.5', c: '0.3', ac: '0.7', na: '0.3', nb: '0.5', n: '0.15', k: '0.85' }
+    - { a: '0.3', b: '0.4', c: '0.2', ac: '0.5', na: '0.5', nb: '0.6', n: '0.3', k: '0.7' }
+    - { a: '0.5', b: '0.2', c: '0.4', ac: '0.9', na: '0.1', nb: '0.8', n: '0.08', k: '0.92' }
+    - { a: '0.2', b: '0.6', c: '0.5', ac: '0.7', na: '0.3', nb: '0.4', n: '0.12', k: '0.88' }
+  stem: |
+    Three events have probabilities $P(A) = {{a}}$, $P(B) = {{b}}$ and $P(C) = {{c}}$.
+
+    - $A$ and $B$ are independent.
+    - $B$ and $C$ are independent.
+    - $A$ and $C$ are mutually exclusive.
+
+    Find the probability that at least one of the three events happens.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $A$ and $C$ can't both happen, so
+    $$P(A \cup C) = {{a}} + {{c}} = {{ac}}.$$
+
+    Now find how much of $B$ is outside $A$ and $C$. The parts of $B$ inside $A$ and inside $C$ don't overlap each other, so we can add them. Each one is a product, because $B$ is independent of $A$ and of $C$:
+    $$P(A \cap B) + P(B \cap C) = {{a}} \times {{b}} + {{c}} \times {{b}} = {{ac}} \times {{b}}.$$
+
+    So the part of $B$ outside both is ${{b}} - {{ac}} \times {{b}} = {{b}} \times {{na}}$. Add it to $P(A \cup C)$:
+    $$P(\text{at least one}) = {{ac}} + {{b}} \times {{na}} = {{k}}.$$
+
+    (Check: the probability that none of them happens is ${{na}} \times {{nb}} = {{n}}$, and $1 - {{n}} = {{k}}$.)
+  verify: |
+    def answers(a, b, c, **rest):
+        a, b, c = Rational(a), Rational(b), Rational(c)
+        # the regions of a Venn diagram where A and C don't overlap
+        ab, bc = a*b, b*c
+        regions = [ab, a - ab, bc, c - bc, b - ab - bc]
+        assert all(r >= 0 for r in regions) and sum(regions) <= 1
+        return {"a": sum(regions)}
+
+# Rating: splits on the road that spoils the simple pattern, with the split shown by the parts; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.independence.five-roads-in-a-flood
+  title: "Getting Through on Five Roads"
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1530 }
+  variants:
+    - { p: '0.8', q: '0.2', e: '0.96', a: '0.9216', s: '0.64', f: '0.36', b: '0.8704', k: '0.91136', kr: '0.9114' }
+    - { p: '0.9', q: '0.1', e: '0.99', a: '0.9801', s: '0.81', f: '0.19', b: '0.9639', k: '0.97848', kr: '0.9785' }
+    - { p: '0.6', q: '0.4', e: '0.84', a: '0.7056', s: '0.36', f: '0.64', b: '0.5904', k: '0.65952', kr: '0.6595' }
+    - { p: '0.7', q: '0.3', e: '0.91', a: '0.8281', s: '0.49', f: '0.51', b: '0.7399', k: '0.80164', kr: '0.8016' }
+  stem: |
+    Five roads join four towns, as shown. After heavy rain, each road is open with probability ${{p}}$, independently of the others. An ambulance needs to get from $S$ to $T$.
+
+    ```diagram
+    view: [-0.5, 6.5, -1.9, 1.9]
+    width: 340
+    alt: "Four towns. S is on the left, T on the right, A above the middle and B below the middle. Roads join S to A, A to T, S to B, B to T, and A to B"
+    points: { S: [0, 0], A: [3, 1.4], B: [3, -1.4], T: [6, 0] }
+    draw:
+      - { type: segment, from: S, to: A }
+      - { type: segment, from: A, to: T }
+      - { type: segment, from: S, to: B }
+      - { type: segment, from: B, to: T }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: point, at: S, label: 'S', pos: w }
+      - { type: point, at: A, label: 'A', pos: n }
+      - { type: point, at: B, label: 'B', pos: s }
+      - { type: point, at: T, label: 'T', pos: e }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Suppose that the road between $A$ and $B$ is open. Find the probability that the ambulance can get through.
+      rating: 1540
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Suppose instead that the road between $A$ and $B$ is closed. Find the probability that the ambulance can get through.
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        Now nobody knows whether the road between $A$ and $B$ is open. Find the probability that the ambulance can get through.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The ambulance can move freely between $A$ and $B$. So it needs at least one open road out of $S$, and at least one open road into $T$. Each of these has probability $1 - {{q}}^2 = {{e}}$, and they use different roads, so they are independent:
+    $${{e}}^2 = {{a}}.$$
+
+    **(b)** Now there are only two separate routes, through $A$ or through $B$. Each needs two open roads, which has probability ${{p}}^2 = {{s}}$. It fails with probability ${{f}}$. At least one route works with probability
+    $$1 - {{f}}^2 = {{b}}.$$
+
+    **(c)** The road between $A$ and $B$ is open with probability ${{p}}$ and closed with probability ${{q}}$, whatever happens to the other four roads. Use a tree with these two branches:
+    $${{p}} \times {{a}} + {{q}} \times {{b}} = {{k}} \approx {{kr}}.$$
+  verify: |
+    def answers(p, **rest):
+        from itertools import product as every
+        p = Rational(p)
+        roads = [("S", "A"), ("A", "T"), ("S", "B"), ("B", "T"), ("A", "B")]
+        def through(state):
+            seen = {"S"}
+            for _ in range(4):
+                for (u, v), ok in zip(roads, state):
+                    if ok and (u in seen or v in seen):
+                        seen |= {u, v}
+            return "T" in seen
+        def total(middle):
+            t = Integer(0)
+            for s in every([0, 1], repeat=4):
+                if through(list(s) + [middle]):
+                    t += p**sum(s)*(1 - p)**(4 - sum(s))
+            return t
+        a, b = total(1), total(0)
+        return {"a": a, "b": b, "c": p*a + (1 - p)*b}
+
+# Rating: turns the product test into a count of choices from two groups; nearest anchor: derangements of 5 (1600).
+- id: meth.probability.independence.how-many-independent-partners
+  title: "How Many Events Are Independent of This One?"
+  skills: { primary: meth.probability.independence, secondary: [meth.probability.combinations] }
+  subsection: "Testing for independence"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1620 }
+  stem: |
+    A fair die is rolled once. An event is any set of the six outcomes, including the empty set and the set of all six. Two events $A$ and $B$ pass the *product test* if $P(A \cap B) = P(A) \times P(B)$.
+  parts:
+    - id: a
+      prompt: |
+        Let $A = \{1, 2, 3\}$. How many events $B$ pass the product test with $A$?
+      rating: 1590
+      answer: { type: numeric, key: '20' }
+    - id: b
+      prompt: |
+        Let $A = \{1, 2\}$. How many events $B$ pass the product test with $A$?
+      rating: 1620
+      answer: { type: numeric, key: '14' }
+  solution: |
+    Suppose that $B$ has $m$ outcomes, and $k$ of them are in $A$.
+
+    **(a)** Here $P(A) = \dfrac{1}{2}$, so the test says that $\dfrac{k}{6} = \dfrac{1}{2} \times \dfrac{m}{6}$. This gives $m = 2k$. So half of $B$ is inside $A$ and half is outside: $B$ has $k$ outcomes from $\{1, 2, 3\}$ and $k$ from $\{4, 5, 6\}$. Count the choices for each $k$:
+
+    | $k$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | Number of events | $1$ | $3 \times 3 = 9$ | $3 \times 3 = 9$ | $1$ |
+
+    The total is $1 + 9 + 9 + 1 = 20$.
+
+    **(b)** Now $P(A) = \dfrac{1}{3}$, so $\dfrac{k}{6} = \dfrac{1}{3} \times \dfrac{m}{6}$ and $m = 3k$. So $B$ has $k$ outcomes from $\{1, 2\}$ and $2k$ from $\{3, 4, 5, 6\}$:
+
+    | $k$ | 0 | 1 | 2 |
+    |---|---|---|---|
+    | Number of events | $1$ | $\binom{2}{1} \times \binom{4}{2} = 12$ | $\binom{2}{2} \times \binom{4}{4} = 1$ |
+
+    The total is $1 + 12 + 1 = 14$.
+  verify: |
+    def answers():
+        def count(A):
+            t = 0
+            for mask in range(64):
+                B = {i + 1 for i in range(6) if mask >> i & 1}
+                t += Rational(len(A & B), 6) == Rational(len(A), 6)*Rational(len(B), 6)
+            return t
+        return {"a": count({1, 2, 3}), "b": count({1, 2})}
+
+# Rating: compares three conditional probabilities in letters and explains the result; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.probability.independence.looks-and-talent
+  title: "Why Do Good-Looking Actors Seem Less Talented?"
+  skills: { primary: meth.probability.independence, secondary: [meth.probability.conditional] }
+  subsection: "Testing for independence"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, synthesis: 1640 }
+  stem: |
+    One person is chosen at random from the people who want to be film actors. Let $G$ be "the person is good-looking" and $T$ be "the person is talented". Suppose that $G$ and $T$ are independent, with $P(G) = g$ and $P(T) = t$, where $g$ and $t$ are both between 0 and 1 (and not equal to either).
+
+    A person gets film roles if they are good-looking, or talented, or both. Let $F$ be the event $G \cup T$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(T \mid F) > t$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: inside, description: "Says that T ∩ F is just T, because every talented person gets roles", points: 1, dimension: reasoning }
+          - { id: divide, description: "Writes P(T | F) as t divided by P(F)", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that P(F) is less than 1 (e.g. 1 − (1 − g)(1 − t)), so the result is more than t", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now choose a person who gets film roles and is good-looking. Prove that the probability that this person is talented is exactly $t$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: same, description: "Says that being good-looking and getting roles is the same as being good-looking, because every good-looking person gets roles", points: 1, dimension: reasoning }
+          - { id: independent, description: "Uses the independence of G and T to get P(T | G) = t", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A fan notices that among film actors, the good-looking ones are less likely to be talented. Explain, using (a) and (b), why this happens although $G$ and $T$ are independent.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares (b) with (a): good-looking actors are talented with probability t, which is less than for film actors as a whole", points: 1, dimension: reasoning }
+          - { id: selection, description: "Explains that the people with neither quality have been left out, so an actor who isn't good-looking must be talented", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Every talented person gets roles, so $T \cap F$ is the same event as $T$. Therefore
+    $$P(T \mid F) = \frac{P(T \cap F)}{P(F)} = \frac{t}{P(F)}.$$
+
+    A person misses out only by being neither good-looking nor talented. The complements of independent events are independent, so
+    $$P(F) = 1 - (1 - g)(1 - t).$$
+    Both factors are more than 0, so $P(F) < 1$. Dividing $t$ by a positive number less than 1 makes it larger, so $P(T \mid F) > t$.
+
+    **(b)** Every good-looking person gets roles, so $G \cap F$ is the same event as $G$. So the probability is
+    $$P(T \mid G \cap F) = P(T \mid G) = t,$$
+    because $T$ is independent of $G$.
+
+    **(c)** Among film actors as a whole, the proportion who are talented is more than $t$, by (a). Among the good-looking ones it is only $t$, by (b). So good-looking film actors really are less likely to be talented than film actors in general.
+
+    This doesn't mean that looks and talent work against each other. It comes from the way the group was chosen. People with neither quality never become film actors, so an actor who *isn't* good-looking must be talented. That raises the proportion of talent among the others, and makes the good-looking ones seem worse.

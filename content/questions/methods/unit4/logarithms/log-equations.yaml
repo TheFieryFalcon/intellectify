@@ -942,3 +942,216 @@
             while b**(k + 1) <= n: k += 1
             return k
         return {"a": sum(whole(n, 3) == whole(n, 4) for n in range(1, 20000))}
+
+# Rating: compares the numbers inside and keeps the domain; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-equations.comparing-two-logarithms
+  title: "When Is One Logarithm Less Than Another?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Equations with two logarithms"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { b: 2, a: 1, c: 9, s: 10, m: 5 }
+    - { b: 3, a: 2, c: 8, s: 10, m: 5 }
+    - { b: 5, a: 3, c: 11, s: 14, m: 7 }
+    - { b: 10, a: 4, c: 12, s: 16, m: 8 }
+  stem: |
+    For which values of $x$ is $\log_{ {{b}} }(x - {{a}}) < \log_{ {{b}} }({{c}} - x)$?
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '({{a}}, {{m}})' }
+  solution: |
+    Both logarithms must exist, so $x - {{a}} > 0$ and ${{c}} - x > 0$. This means that ${{a}} < x < {{c}}$.
+
+    The graph of $y = \log_{ {{b}} } x$ always rises, so the smaller logarithm has the smaller number inside:
+    $$x - {{a}} < {{c}} - x, \qquad 2x < {{s}}, \qquad x < {{m}}.$$
+
+    Put the two conditions together: ${{a}} < x < {{m}}$.
+  verify: |
+    def answers(a, c, **rest):
+        x = symbols("x", real=True)
+        S = Interval.open(a, c).intersect(solveset(x - a < c - x, x, Reals))
+        return {"a": "(%s, %s)" % (S.start, S.end)}
+
+# Rating: spots a broken index law and gives the correct order of steps; nearest anchor: at least one of a group (1380).
+- id: meth.logarithms.log-equations.multiplied-too-soon
+  title: "The Number That Joined the Base"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1390
+  requiresCalculator: true
+  responseSkills: { calculation: 1340, reasoning: 1390 }
+  variants:
+    - { m: 3, b: 2, N: 60, p: 6, w: '2.29', q: 20, k: '\log_2 20', kr: '4.32' }
+    - { m: 2, b: 5, N: 90, p: 10, w: '1.95', q: 45, k: '\log_5 45', kr: '2.37' }
+    - { m: 4, b: 3, N: 100, p: 12, w: '1.85', q: 25, k: '\log_3 25', kr: '2.93' }
+    - { m: 5, b: 2, N: 70, p: 10, w: '1.85', q: 14, k: '\log_2 14', kr: '3.81' }
+  words: { who: person }
+  stem: |
+    {{who}} solves ${{m}} \times {{b}}^x = {{N}}$ like this:
+
+    > **Line 1:** ${{p}}^x = {{N}}$
+    >
+    > **Line 2:** $x = \log_{ {{p}} } {{N}}$
+    >
+    > **Line 3:** $x \approx {{w}}$
+  parts:
+    - id: a
+      prompt: |
+        Which line has the mistake? Explain what is wrong with it.
+      marks: 2
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: line, description: "Says that the mistake is in Line 1", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that the index applies only to the original base, so the number in front can't be multiplied into the base (e.g. the new base to the power x would raise both factors to the power x)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Solve the equation correctly. Give $x$ correct to 2 decimal places.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The mistake is in Line 1. In ${{m}} \times {{b}}^x$, only the {{b}} is raised to the power $x$. By the index laws, ${{p}}^x = ({{m}} \times {{b}})^x = {{m}}^x \times {{b}}^x$, which raises the {{m}} to the power $x$ as well. That is a different equation.
+
+    **(b)** Divide by {{m}} first, so that the power is alone:
+    $${{b}}^x = \frac{ {{N}} }{ {{m}} } = {{q}}, \qquad x = \log_{ {{b}} } {{q}} \approx {{kr}}.$$
+  verify: |
+    def answers(m, b, N, **rest):
+        x = symbols("x", real=True)
+        return {"b": log(Rational(N, m))/log(b)}
+
+# Rating: turns every base into the unknown with a given fact, then combines; nearest anchor: solve XA = X + B (1480).
+- id: meth.logarithms.log-equations.three-upside-down-logarithms
+  title: "Three Logarithms Turned Upside Down"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530 }
+  variants:
+    - { a: 2, b: 5, c: 10, P: 100, k: 10 }
+    - { a: 2, b: 3, c: 24, P: 144, k: 12 }
+    - { a: 3, b: 5, c: 15, P: 225, k: 15 }
+    - { a: 2, b: 7, c: 14, P: 196, k: 14 }
+  stem: |
+    You may use the fact that $\dfrac{1}{\log_a b} = \log_b a$ when $a$ and $b$ are positive and neither is 1.
+
+    Solve
+    $$\frac{1}{\log_{ {{a}} } x} + \frac{1}{\log_{ {{b}} } x} + \frac{1}{\log_{ {{c}} } x} = 2.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The three logarithms have different bases, so they can't be combined yet. The fact turns each fraction into a logarithm with base $x$:
+    $$\log_x {{a}} + \log_x {{b}} + \log_x {{c}} = 2.$$
+
+    Now all the bases are the same, so use the product law:
+    $$\log_x({{a}} \times {{b}} \times {{c}}) = 2, \qquad \log_x {{P}} = 2, \qquad x^2 = {{P}}.$$
+
+    A base must be positive, so $x = {{k}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", nonzero=True)
+        # t = ln x turns every fraction into a multiple of 1/t
+        s = solve((log(a) + log(b) + log(c))/t - 2, t)
+        assert len(s) == 1
+        v = N(exp(s[0]), 30)
+        assert abs(v - round(v)) < 1e-20
+        return {"a": Integer(round(v))}
+
+# Rating: proves one crossing for every line in a family, then compares two of them; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.logarithms.log-equations.one-crossing-for-every-line
+  title: "A Falling Line Always Finds the Logarithm"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1580 }
+  stem: |
+    Look at the equation $\log_2 x = k - x$, where $k$ is a constant. You may use these facts about $y = \log_2 x$ for $x > 0$: its graph always rises, has no breaks, and takes every real value.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation has exactly one solution, whatever the value of $k$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: most, description: "Shows that there can't be two solutions, because the logarithm rises while k − x falls (or because x + log₂ x always rises)", points: 1, dimension: proof }
+          - { id: signs, description: "Shows that the logarithm is below the line for some x near 0 and above it for some large x (or that x + log₂ x takes values below and above k)", points: 1, dimension: reasoning }
+          - { id: least, description: "Uses the graphs having no breaks to conclude that there is at least one solution, so exactly one", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $s$ be the solution. Prove that $s$ increases when $k$ increases.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: link, description: "Writes k in terms of s, as k = s + log₂ s (or compares the two lines)", points: 1, dimension: reasoning }
+          - { id: order, description: "Uses the fact that s + log₂ s always rises to show that a larger k needs a larger s", points: 1, dimension: proof }
+  solution: |
+    Write the equation as $g(x) = k$, where $g(x) = x + \log_2 x$ for $x > 0$. Both $x$ and $\log_2 x$ always rise, so $g$ always rises too. Its graph has no breaks.
+
+    **(a)** Because $g$ always rises, it can't take the value $k$ twice. So there is at most one solution.
+
+    To see that there is one, find values of $g$ on both sides of $k$.
+
+    - $\log_2 x$ takes every real value, so there is an $x$ between 0 and 1 where $\log_2 x < k - 1$. There, $g(x) < 1 + (k - 1) = k$.
+    - When $x$ is larger than both 1 and $k$, $\log_2 x > 0$, so $g(x) > x > k$.
+
+    The graph of $g$ has no breaks, so between these two places it takes the value $k$. So there is exactly one solution.
+
+    **(b)** Let $s_1$ and $s_2$ be the solutions for $k_1$ and $k_2$, with $k_1 < k_2$. Then $g(s_1) = k_1$ and $g(s_2) = k_2$, so $g(s_1) < g(s_2)$. If $s_1$ were equal to $s_2$ or larger, then $g(s_1)$ would be equal to $g(s_2)$ or larger, because $g$ always rises. So $s_1 < s_2$: a larger $k$ gives a larger solution.
+
+    On the graph, increasing $k$ slides the line up, and the crossing moves up the logarithmic curve to the right.
+
+# Rating: one idea, sorting numbers into families of powers before counting; nearest anchor: Specialist questions near 1640.
+- id: meth.logarithms.log-equations.logarithms-that-are-fractions
+  title: "How Many Logarithms Are Exact Fractions?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Logarithmic equations"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1710 }
+  stem: |
+    Some logarithms are whole numbers or fractions of whole numbers, such as $\log_3 9 = 2$ and $\log_9 3 = \dfrac{1}{2}$. Most, such as $\log_2 3$, are not.
+
+    You may use this fact: if $a$ and $b$ are whole numbers greater than 1, and $a^m = b^n$ for some positive whole numbers $m$ and $n$, then $a$ and $b$ are both powers of the same whole number.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\log_4 8$.
+      rating: 1290
+      answer: { type: numeric, key: '\frac{3}{2}' }
+    - id: b
+      prompt: |
+        $a$ and $b$ are whole numbers from 2 to 100, and they can be equal. For how many ordered pairs $(a, b)$ is $\log_a b$ a whole number or a fraction of whole numbers?
+      marks: 4
+      rating: 1710
+      answer: { type: numeric, key: '149' }
+  solution: |
+    **(a)** Let $\log_4 8 = x$, so $4^x = 8$. As powers of 2, $2^{2x} = 2^3$, so $x = \dfrac{3}{2}$.
+
+    **(b)** Suppose that $\log_a b = \dfrac{m}{n}$. (It is positive, because $a$ and $b$ are both greater than 1.) Then $a^{\frac{m}{n}} = b$, so $a^m = b^n$. By the fact, $a$ and $b$ are powers of the same whole number.
+
+    It works the other way too. If $a = c^r$ and $b = c^s$, then $\log_a b = \dfrac{s}{r}$, as in part (a).
+
+    So sort the numbers from 2 to 100 into families, where each family is all the powers of one number:
+
+    - powers of 2: 2, 4, 8, 16, 32, 64, which is 6 numbers
+    - powers of 3: 3, 9, 27, 81, which is 4 numbers
+    - powers of 5, 6, 7 and 10: 5 and 25, 6 and 36, 7 and 49, 10 and 100, which is 4 families of 2 numbers
+
+    (4, 8 and 9 don't start new families, because they are already powers of 2 or 3.) These use $6 + 4 + 8 = 18$ numbers. There are 99 numbers from 2 to 100, so the other 81 are each alone in a family.
+
+    The pair $(a, b)$ works exactly when both numbers are in the same family. A family of $f$ numbers gives $f \times f$ ordered pairs, so the total is
+    $$6^2 + 4^2 + 4 \times 2^2 + 81 \times 1^2 = 36 + 16 + 16 + 81 = 149.$$
+  verify: |
+    def answers():
+        # log_a b is rational exactly when the prime indices of a and b are in one fixed ratio
+        def shape(n):
+            f = factorint(n)
+            g = 0
+            for e in f.values():
+                g = igcd(g, e)
+            return tuple(sorted((p, e//g) for p, e in f.items()))
+        S = [shape(n) for n in range(2, 101)]
+        return {"a": nsimplify(N(log(8)/log(4), 30), rational=True), "b": sum(1 for u in S for v in S if u == v)}

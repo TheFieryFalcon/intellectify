@@ -1096,3 +1096,252 @@
     $$\int_0^{20} v(t)\,dt < \int_0^{10} t\,dt + \int_{10}^{20} (20 - t)\,dt = 50 + 50 = 100.$$
 
     So the car's displacement changes by less than 100 m. But the car did move 100 m. This is a contradiction, so the acceleration can't always be between $-1$ and $1$. At some moment, its size is at least 1 m/s².
+
+# Rating: halves the sum and difference of two totals, then finds the turn from similar triangles; nearest anchor: the smallest starting stock (1580).
+- id: meth.integrals.kinematics.turn-from-two-totals
+  title: "Finding the Turn From a Distance and a Displacement"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Distance traveled"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { T: 5, D: 13, S: 5, F: 9, B: 4, f: 3, b: 2, s: 3, p: 6 }
+    - { T: 7, D: 25, S: 7, F: 16, B: 9, f: 4, b: 3, s: 4, p: 8 }
+    - { T: 6, D: 20, S: 12, F: 16, B: 4, f: 4, b: 2, s: 4, p: 8 }
+    - { T: 8, D: 34, S: 16, F: 25, B: 9, f: 5, b: 3, s: 5, p: 10 }
+  stem: |
+    A particle moves in a straight line. Its velocity after $t$ seconds is $v = p - qt$ m/s, where $p$ and $q$ are positive constants. In the first {{T}} seconds it travels a total distance of {{D}} m, but it ends up only {{S}} m from where it started, on the positive side.
+  parts:
+    - id: a
+      prompt: How many meters does it travel in the positive direction before it turns around?
+      rating: 1480
+      answer: { type: numeric, key: '{{F}}' }
+    - id: b
+      prompt: After how many seconds does it turn around?
+      rating: 1580
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: Find $p$.
+      rating: 1500
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** The distance is more than the displacement, so the particle turns around. Suppose that it goes $F$ m forward and then $B$ m back. Then
+    $$F + B = {{D}}, \qquad F - B = {{S}}.$$
+
+    Add the two equations: $2F = {{D}} + {{S}}$, so $F = {{F}}$ and $B = {{B}}$. It travels {{F}} m before it turns.
+
+    **(b)** The velocity-time graph is a straight line. It makes a triangle of area {{F}} above the $t$-axis and a triangle of area {{B}} below it. The line has the same gradient on both sides, so the triangles are similar. Their areas are in the ratio ${{F}} : {{B}}$, so their bases are in the ratio $\sqrt{ {{F}} } : \sqrt{ {{B}} } = {{f}} : {{b}}$.
+
+    The two bases add to {{T}} seconds, so the first one is
+    $$\frac{ {{f}} }{ {{f}} + {{b}} } \times {{T}} = {{s}}.$$
+
+    The particle turns around after {{s}} seconds.
+
+    **(c)** The first triangle has height $p$, the velocity at $t = 0$. Its area is $\dfrac{1}{2} \times {{s}} \times p = {{F}}$, so $p = {{p}}$.
+  verify: |
+    def answers(T, D, S, **rest):
+        t, p, q = symbols("t p q", positive=True)
+        s = symbols("s", positive=True)
+        v = p - q*t
+        x = integrate(v, t)
+        # v = q(s - t), where s is the time of the turn
+        go = (q*(s*t - t**2/2)).subs(t, s)
+        end = (q*(s*t - t**2/2)).subs(t, T)
+        found = [r for r in solve([go + (go - end) - D, end - S], [q, s], dict=True) if 0 < r[s] < T]
+        assert len(found) == 1
+        r = found[0]
+        return {"a": go.subs(r), "b": r[s], "c": (q*s).subs(r)}
+
+# Rating: a repeating acceleration that still carries the particle one way; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.kinematics.pushed-forward-and-back
+  title: "Pushed Forward and Back but Always Moving On"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1460 }
+  variants:
+    - { A: 6, n: 1, b: '', c: 6, T: '2\pi', d: '12\pi' }
+    - { A: 8, n: 2, b: 2, c: 4, T: '\pi', d: '4\pi' }
+    - { A: 12, n: 4, b: 4, c: 3, T: '\frac{\pi}{2}', d: '\frac{3\pi}{2}' }
+    - { A: 20, n: 2, b: 2, c: 10, T: '\pi', d: '10\pi' }
+  stem: |
+    A puck slides along a straight line. A machine pushes it forward, then back, again and again, so that its acceleration after $t$ seconds is $a = {{A}}\sin {{b}}t$ m/s². The puck starts from rest at a point $O$.
+  parts:
+    - id: a
+      prompt: Find its velocity in terms of $t$. $v =$
+      rating: 1410
+      answer: { type: expression, key: '{{c}} - {{c}}\cos({{b}}t)', vars: { t: { domain: [0, 6] } } }
+    - id: b
+      prompt: Find its exact distance from $O$, in meters, when $t = {{T}}$.
+      rating: 1460
+      answer: { type: numeric, key: '{{d}}', form: [exact] }
+    - id: c
+      prompt: The machine is started again, but this time the puck passes through $O$ with velocity $u$ m/s when $t = 0$. When $t = {{T}}$ it is back at $O$. Find $u$.
+      rating: 1480
+      answer: { type: numeric, key: '-{{c}}' }
+  solution: |
+    **(a)** Integrate the acceleration: $v = -{{c}}\cos {{b}}t + k$. When $t = 0$, $v = 0$, so $-{{c}} + k = 0$ and $k = {{c}}$. So
+    $$v = {{c}} - {{c}}\cos {{b}}t.$$
+
+    This is never negative, because $\cos {{b}}t$ is at most 1. So the puck never moves backward, although it is pushed backward half of the time.
+
+    **(b)** The puck is always moving forward, so the distance is
+    $$\int_0^{ {{T}} } ({{c}} - {{c}}\cos {{b}}t)\,dt = {{c}} \times {{T}} - 0 = {{d}}.$$
+    (The cosine goes through one whole period, so its integral is 0.)
+
+    **(c)** Starting with velocity $u$ in place of 0 adds $u$ to the velocity at every moment. So the displacement at $t = {{T}}$ is
+    $$(u + {{c}}) \times {{T}}.$$
+
+    This is 0 only when $u = -{{c}}$. The puck must start by moving backward at {{c}} m/s.
+  verify: |
+    def answers(A, n, **rest):
+        t, s, u = symbols("t s u")
+        a = A*sin(n*s)
+        T = 2*pi/n
+        v = integrate(a, (s, 0, t))
+        x = integrate(v, (t, 0, T))
+        y = integrate(u + v, (t, 0, T))
+        return {"a": simplify(v), "b": x, "c": solve(y, u)[0]}
+
+# Rating: two intervals of the same motion give two equations; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.kinematics.two-timed-stretches
+  title: "A Constant Acceleration From Two Timed Stretches"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Position from acceleration"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1430 }
+  variants:
+    - { T: 2, W: 4, d: 12, e: 28, s: 40, h: 2, H: 8, a: 4, u: 2, k: 8 }
+    - { T: 3, W: 6, d: 21, e: 39, s: 60, h: '4.5', H: 18, a: 2, u: 4, k: 9 }
+    - { T: 4, W: 8, d: 28, e: 44, s: 72, h: 8, H: 32, a: 1, u: 5, k: 8 }
+    - { T: 2, W: 4, d: 14, e: 26, s: 40, h: 2, H: 8, a: 3, u: 4, k: 6 }
+  stem: |
+    A motorbike moves along a straight road with a constant acceleration. In one {{T}}-second interval it travels {{d}} m, and in the next {{T}}-second interval it travels {{e}} m.
+  parts:
+    - id: a
+      prompt: Find its acceleration in m/s².
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find its velocity in m/s at the start of the first interval.
+      rating: 1450
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    Let $t = 0$ at the start of the first interval, and measure the displacement $x$ from there. Let the acceleration be $a$ and the velocity at $t = 0$ be $u$. Integrating twice gives
+    $$v = u + at, \qquad x = ut + \frac{1}{2}at^2.$$
+
+    **(a)** When $t = {{T}}$, $x = {{d}}$. When $t = {{W}}$, the two intervals together give $x = {{d}} + {{e}} = {{s}}$. So
+    $${{T}}u + {{h}}a = {{d}}, \qquad {{W}}u + {{H}}a = {{s}}.$$
+
+    Take twice the first equation away from the second. The $u$ terms cancel:
+    $$({{H}} - 2 \times {{h}})a = {{s}} - 2 \times {{d}}, \qquad a = {{a}}.$$
+
+    The acceleration is {{a}} m/s².
+
+    **(b)** From the first equation, ${{T}}u = {{d}} - {{h}} \times {{a}}$, so $u = {{u}}$. The velocity was {{u}} m/s.
+  verify: |
+    def answers(T, d, e, **rest):
+        t, s, a, u = symbols("t s a u")
+        v = u + a*t
+        r = solve([integrate(v, (t, 0, T)) - d, integrate(v, (t, T, 2*T)) - e], [a, u])
+        return {"a": r[a], "b": r[u]}
+
+# Rating: compares an integral average with an average of two values, in letters; nearest anchor: the distance to reach half the terminal speed (1500).
+- id: meth.integrals.kinematics.averaging-two-readings
+  title: "Is the Average of Two Speedometer Readings Enough?"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Displacement from velocity"
+  rating: 1520
+  responseSkills: { reasoning: 1510, proof: 1510 }
+  stem: |
+    A car travels along a straight road for $T$ seconds, with velocity $v(t)$ m/s. To estimate its average velocity, {{who}} reads the speedometer only at the start and at the end, and uses
+    $$E = \frac{v(0) + v(T)}{2}.$$
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: Prove that $E$ is exactly the average velocity if the car's acceleration is constant.
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: velocity, description: "Writes the velocity for a constant acceleration, such as v = u + at", points: 1, dimension: reasoning }
+          - { id: average, description: "Finds the average velocity as the change in displacement divided by T", points: 1, dimension: reasoning }
+          - { id: equal, description: "Finds E and shows that it is the same expression", points: 1, dimension: proof }
+    - id: b
+      prompt: Now suppose that $v(t) = kt^2 + c$, where $k$ and $c$ are positive constants. Prove that $E$ is always too large, and find by how much.
+      marks: 3
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: integral, description: "Finds the average velocity by integration, kT²/3 + c", points: 1, dimension: reasoning }
+          - { id: estimate, description: "Finds E = kT²/2 + c", points: 1, dimension: reasoning }
+          - { id: compare, description: "Subtracts to get kT²/6 and says that this is positive", points: 1, dimension: proof }
+  solution: |
+    The average velocity is the change in displacement divided by the time, $\dfrac{1}{T}\displaystyle\int_0^T v(t)\,dt$.
+
+    **(a)** Let the acceleration be $a$ and the starting velocity $u$. Then $v(t) = u + at$, and the average velocity is
+    $$\frac{1}{T}\int_0^T (u + at)\,dt = \frac{1}{T}\left(uT + \frac{1}{2}aT^2\right) = u + \frac{1}{2}aT.$$
+
+    The estimate is
+    $$E = \frac{u + (u + aT)}{2} = u + \frac{1}{2}aT,$$
+    which is the same.
+
+    **(b)** The average velocity is
+    $$\frac{1}{T}\int_0^T (kt^2 + c)\,dt = \frac{1}{T}\left(\frac{kT^3}{3} + cT\right) = \frac{kT^2}{3} + c.$$
+
+    The estimate is
+    $$E = \frac{c + (kT^2 + c)}{2} = \frac{kT^2}{2} + c.$$
+
+    The difference is $\dfrac{kT^2}{2} - \dfrac{kT^2}{3} = \dfrac{kT^2}{6}$. This is positive because $k > 0$ and $T > 0$, so $E$ is too large by $\dfrac{kT^2}{6}$ m/s.
+
+    The graph shows why. The curve stays low for most of the trip and rises quickly near the end, so it is always below the straight line that joins its two ends.
+
+# Rating: one idea, that the difference of two accelerations changes sign only once; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.kinematics.stronger-start-stays-ahead
+  title: "The Car That Pushes Hardest at the Start"
+  skills: { primary: meth.integrals.kinematics }
+  subsection: "Velocity from acceleration"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Two cars start side by side from rest at $t = 0$ and drive along a straight road. Both have a velocity of 30 m/s when $t = 10$, where $t$ is in seconds.
+
+    - Car A has a constant acceleration.
+    - Car B's acceleration $b(t)$ gets smaller the whole time, and its graph has no breaks.
+  parts:
+    - id: a
+      prompt: |
+        Let $g(t)$ be car B's acceleration minus car A's acceleration. Find the value of $\displaystyle\int_0^{10} g(t)\,dt$, and explain why $g(t)$ is positive at first and negative later.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that the integral is 0, because both cars gain the same velocity in the 10 seconds", points: 1, dimension: reasoning }
+          - { id: both, description: "Says that g can't be positive all the way or negative all the way, because its integral is 0", points: 1, dimension: reasoning }
+          - { id: order, description: "Uses the fact that g is always decreasing to say that it changes sign once, from positive to negative", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that car B is faster than car A at every moment with $0 < t < 10$. Deduce that car B is ahead when $t = 10$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: difference, description: "Writes the difference in velocities at time t as the integral of g from 0 to t", points: 1, dimension: reasoning }
+          - { id: early, description: "Shows that the difference is positive while g is positive", points: 1, dimension: proof }
+          - { id: late, description: "Shows that the difference is still positive after g changes sign (e.g. it equals minus the integral of g from t to 10, or it falls to 0 only at t = 10)", points: 1, dimension: proof }
+          - { id: ahead, description: "Deduces that car B's displacement is greater, because it is the integral of a larger velocity", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The integral of an acceleration is a change in velocity. Both cars go from 0 to 30 m/s, so
+    $$\int_0^{10} g(t)\,dt = 30 - 30 = 0.$$
+
+    Car A's acceleration is constant and car B's gets smaller, so $g$ is always decreasing. If $g$ were never negative, it would be positive until the end, and its integral would be positive. If $g$ were never positive, its integral would be negative in the same way. So $g$ takes both signs. It is decreasing and has no breaks, so it is positive up to some time $s$, is 0 at $t = s$, and is negative after that.
+
+    **(b)** Let $d(t)$ be car B's velocity minus car A's velocity. Both cars start from rest, so $d(t) = \displaystyle\int_0^t g(x)\,dx$.
+
+    - If $0 < t \le s$, then $g$ is positive from 0 up to $t$ (it is 0 only at $s$). So $d(t) > 0$.
+    - If $s < t < 10$, use the other end. The integral from 0 to 10 is 0, so
+    $$d(t) = -\int_t^{10} g(x)\,dx.$$
+    Here $g$ is negative from $t$ to 10, so $d(t) > 0$ again.
+
+    So car B is faster at every moment between the start and $t = 10$.
+
+    The cars start side by side. The distance that B is ahead when $t = 10$ is $\displaystyle\int_0^{10} d(t)\,dt$, which is positive because $d(t) > 0$ for $0 < t < 10$. So car B is ahead.

@@ -1122,3 +1122,248 @@
         for d in (Rational(-1, 10), Rational(1, 10)):
             assert A.subs({p: s[p] + d, q: s[q]}) < A.subs(s)
         return {"a": s[p], "b": solve(diff(A.subs({p: r, q: r}), r), r)[0]}
+
+# Rating: one constraint removes a variable, then a cubic; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.wire-frame-box
+  title: "The Largest Box With a Wire Frame"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400, reading: 1390 }
+  variants:
+    - { L: 72, q: 18, m: 6, w: 4, h: 6, V: 192 }
+    - { L: 36, q: 9, m: 3, w: 2, h: 3, V: 24 }
+    - { L: 108, q: 27, m: 9, w: 6, h: 9, V: 648 }
+    - { L: 144, q: 36, m: 12, w: 8, h: 12, V: 1536 }
+  stem: |
+    The frame of a box is made from exactly {{L}} cm of wire, with one piece of wire along each of its 12 edges. The base is a rectangle that is twice as long as it is wide.
+  parts:
+    - id: a
+      prompt: Find the width of the base, in centimeters, that gives the greatest volume.
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: Find the greatest volume, in cubic centimeters.
+      rating: 1400
+      answer: { type: numeric, key: '{{V}}' }
+  solution: |
+    Let the base be $w$ cm wide and $2w$ cm long, and let the height be $h$ cm. A box has 4 edges in each direction, so
+    $$4w + 4(2w) + 4h = {{L}}, \qquad h = {{q}} - 3w.$$
+
+    The height and the width are positive, so $0 < w < {{m}}$. The volume is
+    $$V = w \times 2w \times ({{q}} - 3w) = 2 \times {{q}}w^2 - 6w^3.$$
+
+    **(a)** Differentiate:
+    $$\frac{dV}{dw} = 4 \times {{q}}w - 18w^2 = 2w(2 \times {{q}} - 9w).$$
+
+    This is 0 at $w = 0$, which gives no box, and at $w = {{w}}$. It is positive before $w = {{w}}$ and negative after it, so $V$ is greatest at $w = {{w}}$. The base should be {{w}} cm wide.
+
+    **(b)** The height is ${{q}} - 3 \times {{w}} = {{h}}$ cm, so the greatest volume is
+    $${{w}} \times (2 \times {{w}}) \times {{h}} = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(L, **rest):
+        w, h = symbols("w h", positive=True)
+        H = solve(4*w + 8*w + 4*h - L, h)[0]
+        V = expand(2*w**2*H)
+        s = solve(diff(V, w), w)
+        assert len(s) == 1 and diff(V, w, 2).subs(w, s[0]) < 0
+        return {"a": s[0], "b": V.subs(w, s[0])}
+
+# Rating: builds an income from a changing price, then finds that the limit decides; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.optimization.tour-group-discount
+  title: "A Bus Tour That Gets Cheaper With More People"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1430 }
+  variants:
+    - { n: 30, p: 50, c: 36, x: 10, k: 40, e: 6, q: 44, I: 1584, P: 1500, d: 20 }
+    - { n: 20, p: 60, c: 35, x: 20, k: 40, e: 15, q: 45, I: 1575, P: 1200, d: 40 }
+    - { n: 40, p: 80, c: 55, x: 20, k: 60, e: 15, q: 65, I: 3575, P: 3200, d: 40 }
+    - { n: 25, p: 45, c: 30, x: 10, k: 35, e: 5, q: 40, I: 1200, P: 1125, d: 20 }
+  stem: |
+    A bus tour for a group of {{n}} people costs \${{p}} each. For every extra person in the group, the price falls by \$1 for **everyone**.
+  parts:
+    - id: a
+      prompt: What size of group would give the tour company the greatest income, if there were no limit on the size?
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The bus holds only {{c}} people. Find the greatest income that the company can get from one group, in dollars.
+      rating: 1450
+      answer: { type: numeric, key: '{{I}}' }
+  solution: |
+    Let there be $x$ extra people, so the group has ${{n}} + x$ people and each pays ${{p}} - x$ dollars. The income in dollars is
+    $$I = ({{n}} + x)({{p}} - x) = {{P}} + {{d}}x - x^2.$$
+
+    **(a)** $\dfrac{dI}{dx} = {{d}} - 2x$, which is 0 at $x = {{x}}$. The graph of $I$ is a parabola that opens downward, so this gives the greatest income. The group has ${{n}} + {{x}} = {{k}}$ people.
+
+    **(b)** With {{c}} seats, $x$ can only go up to ${{c}} - {{n}} = {{e}}$. The stationary point $x = {{x}}$ isn't allowed. For $0 \le x \le {{e}}$, $\dfrac{dI}{dx}$ is positive, so the income rises all the way to the end, at $x = {{e}}$:
+    $$I = {{c}} \times {{q}} = {{I}}.$$
+
+    The greatest income is \${{I}}, from a full bus.
+  verify: |
+    def answers(n, p, c, **rest):
+        x = symbols("x")
+        I = (n + x)*(p - x)
+        s = solve(diff(I, x), x)[0]
+        return {"a": n + s, "b": max((n + j)*(p - j) for j in range(0, c - n + 1))}
+
+# Rating: sets up an area from folded lengths and an exact height; nearest anchor: the slowest interception and the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.folded-water-channel
+  title: "Folding a Metal Sheet to Carry the Most Water"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { W: 30, H: 15, x: 10, A: '75\sqrt{3}', b: 10 }
+    - { W: 24, H: 12, x: 8, A: '48\sqrt{3}', b: 8 }
+    - { W: 36, H: 18, x: 12, A: '108\sqrt{3}', b: 12 }
+    - { W: 18, H: 9, x: 6, A: '27\sqrt{3}', b: 6 }
+  stem: |
+    A long metal sheet is {{W}} cm wide. A strip $x$ cm wide along each side is bent up, to make an open channel that carries water. Each strip leans outward, at $60°$ to the horizontal. The diagram shows the end of the channel.
+
+    ```diagram
+    view: [-1.2, 5.2, -0.8, 2.4]
+    width: 340
+    alt: "A trapezium with no top. The flat bottom is in the middle, and two equal sides of length x lean outward at 60 degrees to the horizontal"
+    points: { A: [0, 1.732], B: [1, 0], C: [3, 0], D: [4, 1.732], E: [4.6, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent, label: 'x', side: right }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent, label: 'x', side: left }
+      - { type: segment, from: C, to: E, dashed: true }
+      - { type: segment, from: A, to: D, dashed: true }
+      - { type: angle, at: C, from: E, to: D, label: '60°', radius: 22 }
+    ```
+
+    The channel carries the most water when the area of this shape is as large as possible.
+  parts:
+    - id: a
+      prompt: Find the best value of $x$.
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Find the exact greatest area, in square centimeters.
+      rating: 1560
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+  solution: |
+    The end of the channel is a trapezium. Find its measurements in terms of $x$.
+
+    - The bottom is ${{W}} - 2x$, so $0 \le x \le {{H}}$.
+    - Each strip rises $x\sin 60° = \dfrac{\sqrt{3}}{2}x$. This is the height.
+    - Each strip goes $x\cos 60° = \dfrac{x}{2}$ outward. So the top is $x$ wider than the bottom: $({{W}} - 2x) + x = {{W}} - x$.
+
+    The area is
+    $$A = \frac{1}{2}\big(({{W}} - 2x) + ({{W}} - x)\big) \times \frac{\sqrt{3}}{2}x = \frac{\sqrt{3}}{4}\left(2 \times {{W}}x - 3x^2\right).$$
+
+    **(a)** Differentiate:
+    $$\frac{dA}{dx} = \frac{\sqrt{3}}{4}(2 \times {{W}} - 6x),$$
+    which is 0 at $x = {{x}}$. This is in the domain, and the graph of $A$ is a parabola that opens downward, so the area is greatest at $x = {{x}}$.
+
+    **(b)** The bottom is ${{W}} - 2 \times {{x}} = {{b}}$ cm, so the sheet is folded into three equal parts. The greatest area is
+    $$\frac{\sqrt{3}}{4}\left(2 \times {{W}} \times {{x}} - 3 \times {{x}}^2\right) = {{A}} \text{ cm}^2.$$
+  verify: |
+    def answers(W, **rest):
+        x = symbols("x", positive=True)
+        # corners of the cross-section, then its area by the shoelace formula
+        u, v = x*cos(pi/3), x*sin(pi/3)
+        P = [(-u, v), (0, 0), (W - 2*x, 0), (W - 2*x + u, v)]
+        A = expand(sum(P[i][0]*P[(i + 1) % 4][1] - P[(i + 1) % 4][0]*P[i][1] for i in range(4))/2)
+        s = solve(diff(A, x), x)[0]
+        assert diff(A, x, 2) < 0 and 0 < s < Rational(W, 2)
+        return {"a": s, "b": simplify(A.subs(x, s))}
+
+# Rating: an income with two different rules and two local maximums to compare; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.one-price-two-crowds
+  title: "One Ticket Price for Adults and Children"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600, reading: 1560 }
+  stem: |
+    A museum charges everyone the same price, $p$ dollars. The number of visitors each day depends on the price.
+
+    - The number of adults is $72 - 2p$ for $0 \le p \le 36$.
+    - The number of children is $60 - 6p$ for $0 \le p \le 10$. If the price is more than \$10, no children come.
+  parts:
+    - id: a
+      prompt: Write the daily income in dollars, $I$, in terms of $p$ for $0 \le p \le 10$. $I =$
+      rating: 1410
+      answer: { type: expression, key: '132p - 8p^2', vars: { p: { domain: [0, 10] } } }
+    - id: b
+      prompt: Which price gives the greatest daily income, in dollars?
+      rating: 1600
+      answer: { type: numeric, key: '18' }
+    - id: c
+      prompt: Find the greatest daily income, in dollars.
+      rating: 1580
+      answer: { type: numeric, key: '648' }
+  solution: |
+    **(a)** Up to \$10, both groups come. The number of visitors is $(72 - 2p) + (60 - 6p) = 132 - 8p$, so
+    $$I = p(132 - 8p) = 132p - 8p^2.$$
+
+    **(b)** The income has a different rule above \$10, so look at the two parts separately.
+
+    - **For $0 \le p \le 10$:** $\dfrac{dI}{dp} = 132 - 16p$, which is 0 at $p = 8.25$. The income there is $8.25 \times 66 = 544.5$ dollars.
+    - **For $10 < p \le 36$:** only adults come, so $I = p(72 - 2p) = 72p - 2p^2$. Then $\dfrac{dI}{dp} = 72 - 4p$, which is 0 at $p = 18$. The income there is $18 \times 36 = 648$ dollars.
+
+    Each part is a piece of a parabola that opens downward, so each of these is the greatest value for its own part. At the join, $p = 10$, the income is $520$ dollars, which is less than both. The best price is \$18.
+
+    **(c)** The greatest daily income is \$648. The museum gets more by losing all the children, even though \$8.25 looks like the best price if you use only the first rule.
+  verify: |
+    def answers():
+        p = symbols("p")
+        both = p*((72 - 2*p) + (60 - 6*p))
+        adults = p*(72 - 2*p)
+        best = []
+        for f, lo, hi in ((both, 0, 10), (adults, 10, 36)):
+            pts = [s for s in solve(diff(f, p), p) if lo <= s <= hi] + [Integer(lo), Integer(hi)]
+            best += [(f.subs(p, s), s) for s in pts]
+        top = max(best)
+        return {"a": expand(both), "b": top[1], "c": top[0]}
+
+# Rating: one idea, testing two well-chosen inputs instead of finding every maximum; nearest anchor: Specialist questions near 1660.
+- id: meth.differentiation.optimization.flattest-cubic
+  title: "The Cubic That Stays Closest to Zero"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    For each real number $k$, look at $f(x) = x^3 - kx$ for $-1 \le x \le 1$. Let $M$ be the greatest distance between the graph of $f$ and the $x$-axis on this interval. In other words, $M$ is the greatest size of $f(x)$, without its sign.
+  parts:
+    - id: a
+      prompt: Show that when $k = \dfrac{3}{4}$, $M = \dfrac{1}{4}$, and find every $x$ in the interval where the graph is this far from the axis.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: stationary, description: "Finds the stationary points x = 1/2 and x = −1/2", points: 1, dimension: reasoning }
+          - { id: values, description: "Finds the values of f at the stationary points and at both ends", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Concludes that M = 1/4, at x = −1, −1/2, 1/2 and 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that for every other value of $k$, $M > \dfrac{1}{4}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: cases, description: "Treats k < 3/4 and k > 3/4 separately (or another split that covers every other k)", points: 1, dimension: proof }
+          - { id: small, description: "For k < 3/4, finds an x where the size of f(x) is more than 1/4 (e.g. x = 1)", points: 1, dimension: proof }
+          - { id: large, description: "For k > 3/4, finds an x where the size of f(x) is more than 1/4 (e.g. x = 1/2)", points: 1, dimension: proof }
+  solution: |
+    **(a)** With $k = \dfrac{3}{4}$, $f'(x) = 3x^2 - \dfrac{3}{4}$, which is 0 when $x^2 = \dfrac{1}{4}$. So the stationary points are at $x = \dfrac{1}{2}$ and $x = -\dfrac{1}{2}$. Compare them with the ends:
+
+    | $x$ | $-1$ | $-\frac{1}{2}$ | $\frac{1}{2}$ | $1$ |
+    |---|---|---|---|---|
+    | $f(x)$ | $-\frac{1}{4}$ | $\frac{1}{4}$ | $-\frac{1}{4}$ | $\frac{1}{4}$ |
+
+    The greatest value is $\dfrac{1}{4}$ and the least is $-\dfrac{1}{4}$. So $M = \dfrac{1}{4}$, and the graph is this far from the axis at all four of these values of $x$.
+
+    **(b)** To show that $M > \dfrac{1}{4}$, it is enough to find *one* place where the graph is farther than $\dfrac{1}{4}$ from the axis. Part (a) suggests where to look: at $x = 1$ and $x = \dfrac{1}{2}$.
+
+    - **If $k < \dfrac{3}{4}$**, use $x = 1$: $f(1) = 1 - k > 1 - \dfrac{3}{4} = \dfrac{1}{4}$.
+    - **If $k > \dfrac{3}{4}$**, use $x = \dfrac{1}{2}$: $f\left(\dfrac{1}{2}\right) = \dfrac{1}{8} - \dfrac{k}{2} < \dfrac{1}{8} - \dfrac{3}{8} = -\dfrac{1}{4}$.
+
+    In both cases the graph is more than $\dfrac{1}{4}$ from the axis somewhere, so $M > \dfrac{1}{4}$. So $k = \dfrac{3}{4}$ keeps the graph closest to zero.

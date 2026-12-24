@@ -1254,3 +1254,221 @@
                     seen.add(w); todo.append(w)
         assert 500 in seen and 501 not in seen
         return {"a": 7}
+
+# Rating: one equation from a ratio of the highest and lowest values; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.graphs.greatest-over-least
+  title: "A Wave Whose Highest Value Is a Multiple of Its Lowest"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { a: 6, b: 2, k: 4, l: 3, r: 30, d: 10, H: 16, L: 4 }
+    - { a: 6, b: 3, k: 3, l: 2, r: 24, d: 12, H: 18, L: 6 }
+    - { a: 4, b: 5, k: 5, l: 4, r: 24, d: 6, H: 10, L: 2 }
+    - { a: 10, b: 2, k: 6, l: 5, r: 70, d: 14, H: 24, L: 4 }
+  stem: |
+    The greatest value of $y = {{a}}\sin {{b}}x + d$ is {{k}} times its least value. Find $d$.
+  parts:
+    - id: a
+      prompt: $d =$
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    The amplitude is {{a}} and the mean line is $y = d$. So the greatest value is $d + {{a}}$ and the least value is $d - {{a}}$. The {{b}} changes only the period.
+
+    So
+    $$d + {{a}} = {{k}}(d - {{a}}), \qquad {{r}} = {{l}}d, \qquad d = {{d}}.$$
+
+    Check: the greatest value is {{H}} and the least is {{L}}, and ${{k}} \times {{L}} = {{H}}$.
+  verify: |
+    def answers(a, b, k, **rest):
+        x, d = symbols("x d", real=True)
+        y = a*sin(b*x) + d
+        top, low = y.subs(x, pi/(2*b)), y.subs(x, -pi/(2*b))
+        return {"a": solve(top - k*low, d)[0]}
+
+# Rating: turns touching and crossing into two simple equations and counts them; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.trigonometry.graphs.wave-that-keeps-growing
+  title: "A Wave That Grows Between Two Lines"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { N: 20, t: 3, z: 6, f: '\frac{13\pi}{2}', fv: '20.4', l: '\frac{9\pi}{2}', g: '6\pi', h: '7\pi' }
+    - { N: 30, t: 5, z: 9, f: '\frac{21\pi}{2}', fv: '33.0', l: '\frac{17\pi}{2}', g: '9\pi', h: '10\pi' }
+    - { N: 15, t: 3, z: 4, f: '\frac{13\pi}{2}', fv: '20.4', l: '\frac{9\pi}{2}', g: '4\pi', h: '5\pi' }
+    - { N: 40, t: 7, z: 12, f: '\frac{29\pi}{2}', fv: '45.6', l: '\frac{25\pi}{2}', g: '12\pi', h: '13\pi' }
+  stem: |
+    The graph of $y = x\sin x$ is a wave that gets taller as $x$ increases. It stays between the lines $y = x$ and $y = -x$. The diagram shows the start of it, with $x$ in radians.
+
+    ```diagram
+    view: [-1.2, 16.5, -13, 16]
+    width: 340
+    axes: { x: x, y: y, ticks: [5, 5] }
+    alt: "A wave through the origin whose peaks and troughs get larger, between the dashed lines y = x and y = −x"
+    points: {}
+    draw:
+      - { type: function, fn: 'x sin(x)', domain: [0, 16], color: accent }
+      - { type: function, fn: 'x', domain: [0, 15], color: muted, dashed: true }
+      - { type: function, fn: '-x', domain: [0, 12.5], color: muted, dashed: true }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        How many times does the graph meet the line $y = x$ for $0 < x \le {{N}}$?
+      rating: 1500
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How many times does it meet the $x$-axis for $0 < x \le {{N}}$?
+      rating: 1450
+      answer: { type: numeric, key: '{{z}}' }
+  solution: |
+    **(a)** The graphs meet when $x\sin x = x$. Since $x > 0$, divide by $x$: $\sin x = 1$. This happens at
+    $$x = \frac{\pi}{2}, \quad \frac{\pi}{2} + 2\pi, \quad \frac{\pi}{2} + 4\pi, \quad \dots$$
+
+    The last of these up to {{N}} is ${{l}}$, because the next one is ${{f}} \approx {{fv}}$. So the graph meets the line {{t}} times.
+
+    **(b)** The graph meets the axis when $x\sin x = 0$. Since $x > 0$, $\sin x = 0$, which happens at $x = \pi, 2\pi, 3\pi, \dots$ The last of these up to {{N}} is ${{g}}$, because ${{h}}$ is more than {{N}}. So it meets the axis {{z}} times.
+  verify: |
+    def answers(N, **rest):
+        top = sum(1 for k in range(0, 60) if pi/2 + 2*pi*k <= N)
+        zero = sum(1 for k in range(1, 60) if pi*k <= N)
+        return {"a": top, "b": zero}
+
+# Rating: reads a mean line from a quarter period; nearest anchor: solve XA = X + B (1480).
+- id: meth.trigonometry.graphs.quarter-of-a-period-later
+  title: "A Wave From Two Highest Points and One More Point"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { p: 1, q: 9, x: 3, y: 5, L: -1, T: 8, b: '\frac{\pi}{4}', g: 2, w: 'a quarter', c: '\frac{\pi}{2}', a: 6 }
+    - { p: 2, q: 14, x: 5, y: 4, L: 1, T: 12, b: '\frac{\pi}{6}', g: 3, w: 'a quarter', c: '\frac{\pi}{2}', a: 3 }
+    - { p: 3, q: 7, x: 4, y: 10, L: 2, T: 4, b: '\frac{\pi}{2}', g: 1, w: 'a quarter', c: '\frac{\pi}{2}', a: 8 }
+    - { p: 1, q: 13, x: 10, y: 6, L: -4, T: 12, b: '\frac{\pi}{6}', g: 9, w: 'three quarters', c: '\frac{3\pi}{2}', a: 10 }
+  stem: |
+    A wave has the equation $y = a\cos b(x - {{p}}) + d$, where $a > 0$ and $b > 0$. Two neighboring highest points are at $x = {{p}}$ and $x = {{q}}$. The wave passes through $({{x}}, {{y}})$, and its least value is ${{L}}$.
+  parts:
+    - id: a
+      prompt: $b =$
+      rating: 1300
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: $d =$
+      rating: 1480
+      answer: { type: numeric, key: '{{y}}' }
+    - id: c
+      prompt: $a =$
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The period is the distance between neighboring highest points, ${{q}} - {{p}} = {{T}}$. So $b = \dfrac{2\pi}{ {{T}} } = {{b}}$.
+
+    **(b)** The point $({{x}}, {{y}})$ is ${{x}} - {{p}} = {{g}}$ to the right of a highest point, which is {{w}} of a period. There, the wave crosses its mean line. In symbols, $b(x - {{p}}) = {{c}}$, and $\cos {{c}} = 0$. So the height is $d$, which gives $d = {{y}}$.
+
+    **(c)** The least value is $d - a = {{L}}$, so $a = {{y}} - ({{L}}) = {{a}}$.
+  verify: |
+    def answers(p, q, x, y, L, **rest):
+        a, d = symbols("a d")
+        b = 2*pi/(q - p)
+        s = solve([a*cos(b*(x - p)) + d - y, d - a - L], [a, d])
+        return {"a": b, "b": s[d], "c": s[a]}
+
+# Rating: a symmetry proof from two unit circle facts, then moved to another wave; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.graphs.balance-at-every-crossing
+  title: "Turning a Wave Upside Down at a Crossing"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1540
+  responseSkills: { reasoning: 1530, proof: 1530 }
+  stem: |
+    Turning a graph through $180°$ about the point $(p, q)$ moves the point $(p + h, q + k)$ to $(p - h, q - k)$, for all $h$ and $k$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $y = \sin x$ looks exactly the same after it is turned through $180°$ about $(\pi, 0)$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: point, description: "Takes a general point of the graph, at a horizontal distance h from x = π, and finds where it goes", points: 1, dimension: reasoning }
+          - { id: facts, description: "Uses sin(π + h) = −sin h and sin(π − h) = sin h (or equivalent facts)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the new point is also on the graph, and concludes for the whole graph", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write down the coordinates of every point about which the graph of $y = 5\sin 2x + 3$ can be turned through $180°$ and look the same. Give a reason.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: points, description: "Gives the points (kπ/2, 3) for every integer k", points: 1, dimension: reasoning }
+          - { id: reason, description: "Gives a reason, e.g. these are the points where the wave crosses its mean line, and the transformations of y = sin x carry its centers to them", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Take any point of the graph, and write its $x$-coordinate as $\pi + h$. Its height is $\sin(\pi + h) = -\sin h$. So the point is $(\pi + h, -\sin h)$, and turning it about $(\pi, 0)$ moves it to
+    $$(\pi - h, \sin h).$$
+
+    On the unit circle, $\sin(\pi - h) = \sin h$. So the new point is on the graph as well. This is true for every $h$, so every point of the graph moves to another point of the graph. Turning twice brings every point back, so no point of the graph is missed. The graph looks exactly the same.
+
+    **(b)** The points are
+    $$\left(\frac{k\pi}{2}, 3\right) \qquad \text{for every integer } k.$$
+
+    The graph of $y = \sin x$ repeats every $2\pi$, and the argument in part (a) also works at $(0, 0)$. So it has a center at every place where it crosses the $x$-axis, $(k\pi, 0)$. (It has no others, because the center must be halfway between the highest and lowest heights, and on the graph.)
+
+    To get $y = 5\sin 2x + 3$, halve all the horizontal distances, multiply the heights by 5 and move up 3. This keeps the symmetry, and moves $(k\pi, 0)$ to $\left(\dfrac{k\pi}{2}, 3\right)$. These are the points where the wave crosses its mean line.
+
+# Rating: one idea, that a sum of two odd conditions leads to an even number equal to an odd one; nearest anchor: Specialist questions near 1640.
+- id: meth.trigonometry.graphs.one-delay-for-two-tones
+  title: "Canceling Two Tones With One Delay"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1710
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1700 }
+  stem: |
+    Noise-canceling headphones play a copy of a sound a little later, so that the sound and its copy add to nothing. A tone is $y = \sin bt$, where $b > 0$ and $t$ is in milliseconds. Its copy is $y = \sin b(t - c)$, where $c > 0$ is the delay. The tone is *canceled* if
+    $$\sin bt + \sin b(t - c) = 0 \qquad \text{for every } t.$$
+    You may use the fact that this happens exactly when $c$ is an odd number of half periods.
+  parts:
+    - id: a
+      prompt: |
+        Find the least delay, in milliseconds, that cancels a tone with a period of 8 milliseconds.
+      rating: 1400
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: |
+        Two tones, with periods of 8 and 24 milliseconds, are played together. Find the least delay, in milliseconds, that cancels both of them.
+      rating: 1580
+      answer: { type: numeric, key: '12' }
+    - id: c
+      prompt: |
+        Prove that no delay cancels two tones with periods of 8 and 12 milliseconds.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: both, description: "Writes the delay as an odd multiple of 4 and also as an odd multiple of 6", points: 1, dimension: reasoning }
+          - { id: equation, description: "Sets the two equal and simplifies, such as 2m = 3n with m and n odd", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that one side is even and the other is odd, and concludes that no delay works", points: 1, dimension: proof }
+  solution: |
+    A delay of half a period turns the wave upside down, so the copy cancels the tone. Adding whole periods to the delay changes nothing, which is why the delay can be any odd number of half periods.
+
+    **(a)** Half of 8 is 4, so the least delay is 4 milliseconds.
+
+    **(b)** The delay must be an odd multiple of 4: 4, 12, 20, 28 and so on. It must also be an odd multiple of 12: 12, 36, 60 and so on. The least number in both lists is 12.
+
+    **(c)** Suppose that a delay $c$ cancels both. The half periods are 4 and 6, so $c = 4m$ and $c = 6n$, where $m$ and $n$ are odd numbers. Then
+    $$4m = 6n, \qquad 2m = 3n.$$
+
+    The left side is even. The right side is the product of two odd numbers, so it is odd. An even number can't equal an odd number, so this is a contradiction. No delay cancels both tones.
+  verify: |
+    def answers():
+        def cancels(T, c):
+            b = 2*pi/T
+            return all(abs(N(sin(b*s) + sin(b*(s - c)), 20)) < 1e-15 for s in (Rational(1, 3), 1, Rational(5, 2)))
+        def least(Ts):
+            return next(c for c in range(1, 200) if all(cancels(T, c) for T in Ts))
+        # check halves as well, so that a delay between two whole numbers isn't missed
+        assert not any(cancels(8, Rational(j, 2)) for j in range(1, 8))
+        return {"a": least([8]), "b": least([8, 24])}
