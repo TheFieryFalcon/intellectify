@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 16:10
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -156,6 +156,12 @@ Claim: 2026-12-24 16:10
 | `meth.integrals.kinematics` | 2026-12-24 16:10 | `two-trains-one-track`, `position-from-three-areas`, `bounces-without-end`, `least-distance-traveled`, `trip-with-mirror-symmetry` |
 | `meth.proportions.sample-proportions` | 2026-12-24 16:10 | `smallest-sample-behind-a-percentage`, `successes-become-failures`, `how-fine-are-the-steps`, `which-box-is-it-from`, `histogram-with-two-humps` |
 | `meth.functions.quadratic-equations` | 2026-12-24 16:10 | `one-solution-squared`, `fraction-inside-a-fraction`, `fading-squared-term`, `landing-on-a-square-number`, `rule-that-forces-two-solutions` |
+| `meth.probability.conditional` | 2026-12-24 16:14 | `same-both-ways-round`, `reply-that-never-came`, `two-tries-to-serve`, `fair-choice-from-an-unfair-coin`, `next-box-or-spin-again` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 16:14 | `graphs-that-never-turn`, `resting-on-the-axis`, `line-without-the-points`, `values-kept-close-together`, `which-side-of-the-middle` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 16:14 | `two-kinds-of-drag`, `trapped-between-two-lines`, `what-symmetry-tells-you`, `power-of-sine-times-multiple-angle`, `bound-that-improves-itself` |
+| `meth.trigonometry.equations` | 2026-12-24 16:14 | `two-equations-one-angle`, `short-shadows`, `wave-against-one-over-x`, `count-for-odd-and-even`, `shift-that-leaves-no-solution` |
+| `meth.probability.independence` | 2026-12-24 16:14 | `what-did-not-happen`, `same-with-or-without`, `three-overlaps`, `adding-to-one-is-not-certain`, `cross-multiplying-a-table` |
+| `meth.trigonometry.graphs` | 2026-12-24 16:14 | `where-sin-and-tan-meet`, `counting-humps`, `triangle-of-turning-points`, `shifted-until-symmetrical`, `points-that-stay-still` |
 
 ## Full
 
@@ -223,3 +229,8 @@ None yet.
 - `meth.discrete.binomial-problems.when-a-bent-coin-is-better`: it writes a probability in terms of u = pq, with the two identities needed given in the stem. Decide whether to keep it.
 - `meth.integrals.exp-trig-integrals.ladder-down-the-powers-of-sine`: it proves a reduction formula (not named) for the integral of a power of sine, with the function to differentiate given in the stem. Decide whether to keep it.
 - Checker, multi-select: the SymPy step joins a list of options into one string, so it can never match a multi-select key. `five-answers-to-check` and `measured-from-the-other-end` had checks that gave the right options, but the checks had to be removed. No other multi-select question has one. Decide whether to change the step.
+- `meth.trigonometry.equations.shift-that-leaves-no-solution`: it turns a sum of two sines into a product, with the first step given in the stem. Sums to products is a named Specialist identity. Decide whether to keep it.
+- `meth.functions.quadratic-equations.fading-squared-term`: it asks what a solution gets closer to as a constant gets closer to 0, in Unit 1, before limits in Unit 2. Decide whether to keep it.
+- `meth.functions.quadratic-equations.landing-on-a-square-number`: it finds integer solutions from the factors of a prime. The syllabus doesn't list this, but Years 7 to 10 cover primes. Decide whether to keep it.
+- `meth.integrals.kinematics.bounces-without-end`: it adds an endless geometric series of times, from Year 11. `meth.sequences.geometric-series.bouncing-ball-distance` adds the distances for a similar ball. Decide whether to keep both.
+- `meth.proportions.sample-proportions.which-box-is-it-from`: it chooses a cut-off that makes two kinds of wrong decision equally likely. The syllabus doesn't list decision rules. Decide whether to keep it.
