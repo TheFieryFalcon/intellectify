@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-24 17:40
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -40,6 +40,10 @@ Claim: 2026-12-24 17:40
 | `chem.gases.chromatography` | 2026-12-24 16:43 | 12 of 16 and the tutorial | 0. The keys of the first 4 questions were seen before they were solved, so they aren't counted; the keys agree with a later calculation |
 | `chem.gases.kinetic-theory` | 2026-12-24 16:43 | 11 and the tutorial | 1: the tutorial said that a hot-air balloon swells as it is heated, but it is open at the bottom, so air leaves it; now a sealed bag of air |
 | `chem.gases.gas-volumes` | 2026-12-24 16:43 | 15 and the tutorial | 2: part (c) of `twice-as-light` asked for the greatest lift with any gas, which reads as hydrogen, but the rubric wants the limit for a gas with no mass, so the prompt now asks for that limit; `metal-with-unknown-valency` gave molybdenum as the nearest metal to 97.9 and left out technetium, now ruled out in the solution and the rubric |
+| `chem.solutions.water` | 2026-12-24 17:42 | 10 and the tutorial | 2: the tutorial gave away the two effects that `densest-at-four` (1750) asks for, so it now gives only the fact that water is densest at 4°C; `lake-from-the-top` rated 1480 for the tutorial's Example 2 with one more point from its text, now 1390 (Tier 2). No answers were wrong |
+| `chem.solutions.concentration` | 2026-12-24 17:42 | 16 and the tutorial | 4: `water-added-to-the-solid` gave 0.83 for 0.826, against the rule of 3 significant figures; `concentration-of-one-ion` rated 1430 for the tutorial's Example 3 with other salts, now 1390 (Tier 2); `three-flasks` rated 1430 for the crystal test that the tutorial describes, now 1380 (Tier 2); part (b) of `blue-standard` rated 1460 for the steps that the tutorial lists, now 1380, and the question 1410. No answers were wrong |
+| `chem.solutions.solubility` | 2026-12-24 17:42 | 15 and the tutorial | 2: part (b) of `soluble-and-insoluble-ionic` asks for any property that shows dissolved magnesium oxide, but its rubric accepted only conductivity, so it now accepts pH too; part (c) of `purify-with-least-loss` asked what the student gains, though the answer is nothing, so it now says "if anything" |
+| `chem.solutions.identifying-ions` | 2026-12-24 17:42 | 16 and the tutorial | 2: `silver-nitrate-too-soon` (1470, now 1390) and `before-and-after` (1420, now 1380) ask for what the tutorial says almost word for word, so both are now Tier 2. No answers were wrong |
 
 ## Needs the Owner
 
@@ -70,3 +74,6 @@ Claim: 2026-12-24 17:40
 - `chem.gases.kinetic-theory` (`tires-after-a-drive`, 1430): the tutorial's Example 2 with a tire for a cylinder, plus a link to the advice, so it may be Tier 2. It was left alone because the link is a real extra step, and only `two-balloons-compared` would be left at Tier 3. Decide the rating.
 - `chem.gases.gas-volumes`: none of its calculated questions asks for the appropriate number of significant figures. The decision above for `chem.atoms.relative-atomic-mass` covers it.
 - The 4 skills from intermolecular forces to gas volumes, logged on 2026-12-24, took about 5 minutes by the clock, CI included. They were checked in the same way: calculated answers from the stems for every variant, by hand and without a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
+- `chem.solutions.water`: the tutorial no longer explains why water is densest at 4°C, so that `densest-at-four` still has something to find. Decide whether to teach it there instead, and rate the question lower.
+- `chem.solutions.water`: with `lake-from-the-top` at Tier 2, only `water-and-methane` and `pipe-that-bursts` are left at Tier 3. Decide whether to add more there.
+- The 4 skills from water to identifying ions, logged on 2026-12-24, took about 5 minutes by the clock, CI included. They were checked in the same way: answers from the stems for every variant, by hand and without a script, and key points for the written ones, noted before the solutions were opened, and facts checked from memory. The same decision as above covers them.
