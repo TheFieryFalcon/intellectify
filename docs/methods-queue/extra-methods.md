@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 13:40
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -112,6 +112,16 @@ Claim: 2026-12-24 13:40
 | `meth.sequences.arithmetic-series` | 2026-12-24 13:14 | `slow-starter-catches-up`, `paper-on-a-roll`, `blocks-of-terms`, `constant-in-the-sum`, `two-fair-piles` |
 | `meth.logarithms.ln-problems` | 2026-12-24 13:14 | `two-points-from-one-logarithm`, `gap-above-the-asymptote`, `two-tanks-leaking`, `rocket-far-from-home`, `how-uncertain-is-a-spinner` |
 | `meth.probability.conditional` | 2026-12-24 13:14 | `twice-very-little`, `one-in-ten-thousand`, `how-common-must-it-be`, `study-with-chosen-groups`, `message-down-a-line` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 13:40 | `how-long-the-medicine-lasts`, `a-curve-for-every-power`, `do-two-peaks-make-a-peak`, `odd-number-of-turning-points`, `same-turning-points-different-curve` |
+| `meth.functions.quadratic-equations` | 2026-12-24 13:40 | `four-missing-corners`, `depth-of-a-well`, `formula-without-fractions`, `solved-by-its-own-coefficients`, `inequality-from-two-squares` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 13:40 | `root-under-a-root`, `input-turned-upside-down`, `derivative-exactly-tan-to-the-fourth`, `exponential-inside-an-exponential`, `each-peak-is-on-the-curve-before` |
+| `meth.functions.functions` | 2026-12-24 13:40 | `how-many-solutions-at-each-height`, `walking-around-a-square`, `a-code-for-digits`, `multiply-inputs-add-outputs`, `unchanged-by-a-quarter-turn` |
+| `meth.functions.polynomials` | 2026-12-24 13:40 | `degree-after-combining`, `number-that-hides-a-cubic`, `four-cubes-in-a-row`, `longer-wider-and-shorter`, `primes-between-two-cubes` |
+| `meth.functions.quadratic-graphs` | 2026-12-24 13:40 | `cutting-a-pizza`, `right-angle-at-the-y-intercept`, `touching-at-an-unknown-point`, `parabola-that-multiplies`, `values-that-multiply` |
+| `meth.continuous.pdfs` | 2026-12-24 13:40 | `where-the-last-column-ends`, `two-constants-one-probability`, `how-tightly-can-values-be-packed`, `hours-to-minutes`, `spinning-lamp` |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-24 13:40 | `finding-the-mix`, `power-from-two-gradients`, `height-equals-gradient`, `only-one-coefficient-matters`, `gradients-at-three-zeros` |
+| `meth.functions.transformations` | 2026-12-24 13:40 | `one-day-in-other-units`, `as-close-to-the-axis-as-possible`, `where-they-must-meet`, `point-that-does-not-move`, `three-kinds-of-cubic` |
+| `meth.further-differentiation.concavity` | 2026-12-24 13:40 | `when-the-test-gives-no-answer`, `falling-but-bending-upward`, `what-two-equal-heights-tell-you`, `which-curve-is-above`, `greatest-sum-of-three-sines` |
 
 ## Full
 
@@ -151,3 +161,8 @@ None yet.
 - `meth.logarithms.ln-problems.how-uncertain-is-a-spinner`: it finds the greatest value of an expression in three variables by keeping one of them fixed. The syllabus names only functions of one variable. Decide whether to keep it.
 - `meth.sequences.arithmetic-series.two-fair-piles` and `meth.trigonometry.modeling.never-quite-the-lowest`: both proofs use odd and even whole numbers. The syllabus doesn't list this, but Year 10 covers it. Decide whether to keep them.
 - `meth.probability.conditional.message-down-a-line`: it finds a formula from a link between one step and the next, in Unit 1, before sequences in Unit 2. Keep it, or move it to `meth.sequences.geometric`?
+- `meth.functions.quadratic-equations.inequality-from-two-squares`: it proves an inequality for four real numbers (Cauchy's, not named) from the discriminant, with the function given in the stem. The syllabus doesn't list this use. Decide whether to keep it.
+- `meth.functions.functions.multiply-inputs-add-outputs`: a function on whole numbers with f(mn) = f(m) + f(n), in Unit 1, before logarithms in Unit 4. Keep it as a preview, or move it to `meth.logarithms.log-laws`?
+- `meth.functions.polynomials.primes-between-two-cubes`: it factorizes a difference of two cubes, then uses primes and even numbers. The syllabus doesn't list these whole-number facts, but Years 7 to 10 cover them. Decide whether to keep it.
+- `meth.continuous.pdfs.spinning-lamp`: it finds the density 1/(π(1 + x²)) by differentiating F(tan a) with respect to a, so inverse tangent isn't needed. This distribution has no mean, which the question doesn't mention. Decide whether to keep it.
+- `meth.further-differentiation.concavity.greatest-sum-of-three-sines`: it uses the fact that a concave down graph is below its tangents, given in the stem. The Trigonometry Challenge problem `sum-of-three-cosines` proves a similar result by another method. Decide whether to keep both.
