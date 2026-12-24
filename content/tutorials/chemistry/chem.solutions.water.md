@@ -29,7 +29,7 @@ The numbers match, so every hydrogen atom can find a lone pair. The four hydroge
 |---|---|---|---|
 | Density (g mL⁻¹) | 0.917 | 0.9998 | 1.0000 |
 
-So ice floats on water. The density of liquid water is highest at 4°C. Between 0°C and 4°C, the last parts of the open structure are still collapsing. Above 4°C, the molecules move faster and spread apart, as in other liquids.
+So ice floats on water. The density of liquid water is highest at 4°C, a little above its melting point.
 
 In a cold winter, a lake freezes from the top. The ice floats, and slows the cooling of the water below, so living things can survive under it.
 
