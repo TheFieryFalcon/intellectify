@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 21:42 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -242,6 +242,16 @@ Claim: 2026-12-24 21:42 UTC
 | `meth.differentiation.curve-sketching` | 2026-12-24 21:16 | `quartic-from-three-stationary-points`, `lower-of-two-graphs`, `line-turning-about-a-point`, `a-valley-between-two-hilltops`, `the-farther-valley-is-deeper` |
 | `meth.further-differentiation.combined-rules` | 2026-12-24 21:16 | `crossings-that-get-steeper`, `behaves-like-tan`, `same-percentage-growth`, `an-extra-exponential`, `product-and-average-from-an-exponential` |
 | `meth.continuous.normal` | 2026-12-24 21:16 | `too-many-extreme-days`, `a-quadratic-in-z`, `width-at-half-the-height`, `two-missing-standard-scores`, `best-place-for-an-interval` |
+| `meth.trigonometry.equations` | 2026-12-24 21:43 | `crossings-at-two-heights`, `solutions-around-the-unit-circle`, `loop-around-a-drum`, `three-waves-in-turn`, `cubic-solved-with-cosines` |
+| `meth.functions.functions` | 2026-12-24 21:43 | `factors-as-a-relation`, `same-height-a-step-later`, `number-on-its-own-in-the-domain`, `partners-in-a-long-sum`, `functions-that-keep-distances` |
+| `meth.functions.polynomials` | 2026-12-24 21:43 | `what-opposite-inputs-tell`, `two-solutions-in-common`, `brackets-that-double-their-powers`, `three-checks-are-a-proof`, `touching-halfway-between-zeros` |
+| `meth.functions.quadratic-graphs` | 2026-12-24 21:43 | `triangle-under-the-axis`, `parabola-built-on-a-line`, `two-balls-one-after-the-other`, `meetings-that-never-move`, `no-parallelogram-on-a-parabola` |
+| `meth.functions.transformations` | 2026-12-24 21:43 | `area-of-a-winding-path`, `fast-playback-catches-up`, `line-at-right-angles-to-its-copy`, `average-of-two-shifts`, `same-height-an-hour-apart` |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-24 21:43 | `gap-between-two-curves`, `moment-of-catching-up`, `when-volume-turns-into-surface`, `almost-its-own-derivative`, `zero-that-is-also-flat` |
+| `meth.further-differentiation.concavity` | 2026-12-24 21:43 | `bowl-with-a-bump`, `three-signs-at-each-point`, `sketch-from-both-ends`, `middle-sags-below-the-average`, `where-the-tangent-comes-back` |
+| `meth.continuous.pdfs` | 2026-12-24 21:43 | `two-histograms-put-together`, `density-that-is-its-own-mirror-image`, `two-levels-with-equal-chances`, `waiting-for-the-next-ferry`, `first-digits-in-another-currency` |
+| `meth.trigonometry.triangles` | 2026-12-24 21:43 | `socket-for-a-nut`, `shade-in-summer-sun-in-winter`, `zigzag-up-a-hill`, `gap-between-three-coins`, `one-angle-double-another` |
+| `meth.logarithms.log-laws` | 2026-12-24 21:43 | `pressing-log-again-and-again`, `multiplying-with-a-table-of-powers`, `bases-that-give-whole-numbers`, `square-roots-in-the-index`, `nothing-but-the-product-law` |
 
 ## Full
 
@@ -369,3 +379,6 @@ None yet.
 - `meth.trigonometry.graphs.camera-that-slows-a-wheel`: it finds a slower wave that agrees with a faster one at every whole number. The syllabus doesn't list this, and the question doesn't name it. Decide whether to keep it.
 - `meth.functions.quadratic-equations.a-test-for-triangular-totals`: one step uses odd and even whole numbers, which Year 10 covers. Decide whether to keep it.
 - `meth.logarithms.log-equations.three-bases-that-factorize`: an equation with powers of 2, 3 and 6 that factorizes by grouping, never into a quadratic. Decide whether it is still too close to the exponential equations that are out of scope.
+- `meth.trigonometry.equations.cubic-solved-with-cosines`: it proves the identity for cos 3x from the angle sum identities, then uses it to solve a cubic equation, with the substitution given. The syllabus doesn't list this use. Decide whether to keep it.
+- `meth.functions.transformations.same-height-an-hour-apart`: it uses the fact that a graph with no breaks can't get past the axis without meeting it, which the question states. The syllabus doesn't name this fact. Decide whether to keep it.
+- `meth.continuous.pdfs.first-digits-in-another-currency`: it finds the distribution of a changed variable in two cases. The syllabus only covers changes of the form aX + b. Decide whether to keep it.
