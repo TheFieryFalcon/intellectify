@@ -1184,3 +1184,240 @@
     **(c)** For the variance to be exactly $0.24$, the sum in (b) must be 0. None of its terms is negative, so every term must be 0. So only values with $(x - 2)(x - 3) = 0$ can have a positive probability, which means that $X$ is 2 or 3.
 
     Let $P(X = 3) = p$. The mean is $2(1 - p) + 3p = 2 + p = 2.4$, so $p = 0.4$. So $P(X = 2) = 0.6$ and $P(X = 3) = 0.4$.
+
+# Rating: sets up a fair game with an unknown amount, in two ways; nearest anchor: Tier 3 questions near 1420.
+- id: meth.discrete.expectation.fair-shares-of-the-pot
+  title: "Fair Shares for a Stronger Player"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1400 }
+  words: { ann: person, bob: person }
+  variants:
+    - { p: '0.6', q: '0.4', A: 30, B: 20, S: 50, T: 80, k: 48 }
+    - { p: '0.75', q: '0.25', A: 24, B: 8, S: 32, T: 60, k: 45 }
+    - { p: '0.4', q: '0.6', A: 12, B: 18, S: 30, T: 90, k: 36 }
+    - { p: '0.8', q: '0.2', A: 40, B: 10, S: 50, T: 75, k: 60 }
+  stem: |
+    {{ann}} beats {{bob}} at chess with probability {{p}}, and there are no draws. Before a game, each puts some money in a pot. The winner takes the whole pot.
+  parts:
+    - id: a
+      prompt: '{{ann}} puts in \${{A}}. How many dollars should {{bob}} put in to make the game fair?'
+      rating: 1420
+      answer: { type: numeric, key: '{{B}}' }
+    - id: b
+      prompt: 'They want a pot of \${{T}} in total. How many dollars should {{ann}} put in to make the game fair?'
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let {{bob}} put in $b$ dollars. {{ann}} gains $b$ with probability ${{p}}$, and loses {{A}} with probability ${{q}}$. The game is fair if the expected gain is 0:
+    $${{p}}b - {{q}} \times {{A}} = 0, \qquad b = \frac{ {{q}} \times {{A}} }{ {{p}} } = {{B}}.$$
+
+    So {{bob}} should put in \${{B}}. The pot is \${{S}}, and {{ann}} paid ${{A}} \div {{S}} = {{p}}$ of it.
+
+    **(b)** The expected amount that {{ann}} takes from the pot is ${{p}} \times {{T}} = {{k}}$ dollars. In a fair game this is what {{ann}} pays, so {{ann}} should put in \${{k}}.
+
+    In a fair game, each player's share of the pot is that player's probability of winning.
+  verify: |
+    def answers(p, A, T, **rest):
+        b, a = symbols("b a")
+        p = Rational(str(p))
+        return {"a": solve(p*b - (1 - p)*A, b)[0], "b": solve(p*(T - a) - (1 - p)*a, a)[0]}
+
+# Rating: builds the distribution of two bets and compares spreads; nearest anchor: Tier 3 questions near 1450.
+- id: meth.discrete.expectation.one-large-bet-or-two-small
+  title: "One Large Bet or Two Small Ones?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { c: 10, L: 20, p: '0.5', q: '0.5', m: '0', pp: '0.25', pq: '0.5', qq: '0.25', L2: 400, VA: '400', EB: '200', VB: '200', s: '20', se: '= 20', t: '14.142135623731', te: '\approx 14.14' }
+    - { c: 5, L: 10, p: '0.4', q: '0.6', m: '-2', pp: '0.16', pq: '0.48', qq: '0.36', L2: 100, VA: '96', EB: '52', VB: '48', s: '9.797958971133', se: '\approx 9.80', t: '6.928203230276', te: '\approx 6.93' }
+    - { c: 20, L: 40, p: '0.45', q: '0.55', m: '-4', pp: '0.2025', pq: '0.495', qq: '0.3025', L2: 1600, VA: '1584', EB: '808', VB: '792', s: '39.799497484265', se: '\approx 39.80', t: '28.142494558941', te: '\approx 28.14' }
+    - { c: 50, L: 100, p: '0.48', q: '0.52', m: '-4', pp: '0.2304', pq: '0.4992', qq: '0.2704', L2: 10000, VA: '9984', EB: '5008', VB: '4992', s: '99.919967974374', se: '\approx 99.92', t: '70.654086930623', te: '\approx 70.65' }
+  stem: |
+    In a game, a player wins with probability {{p}}, independently each time. A player who wins gains the amount of the bet, and a player who loses loses the bet.
+
+    - **Plan A:** make one bet of \${{L}}.
+    - **Plan B:** make two bets of \${{c}}.
+  parts:
+    - id: a
+      prompt: Find the expected gain in dollars, which is the same for both plans. Give a loss as a negative number.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the standard deviation of the gain for Plan A, in dollars.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: Find the standard deviation of the gain for Plan B, in dollars.
+      rating: 1480
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** For Plan A, the expected gain is ${{L}} \times {{p}} - {{L}} \times {{q}} = {{m}}$ dollars.
+
+    For Plan B, the player can gain \${{L}} (two wins), gain nothing (one of each) or lose \${{L}} (two losses).
+
+    | Gain | {{L}} | 0 | $-{{L}}$ |
+    |---|---|---|---|
+    | Probability | {{pp}} | {{pq}} | {{qq}} |
+
+    The expected gain is ${{L}} \times {{pp}} - {{L}} \times {{qq}} = {{m}}$ dollars, the same as for Plan A.
+
+    **(b)** For Plan A, the square of the gain is always ${{L}}^2 = {{L2}}$. So the variance is ${{L2}} - ({{m}})^2 = {{VA}}$, and the standard deviation is $\sqrt{ {{VA}} } {{se}}$ dollars.
+
+    **(c)** For Plan B, the mean of the square is ${{L2}} \times ({{pp}} + {{qq}}) = {{EB}}$. The variance is ${{EB}} - ({{m}})^2 = {{VB}}$, and the standard deviation is $\sqrt{ {{VB}} } {{te}}$ dollars.
+
+    Splitting the money into two bets keeps the mean but makes the result less spread out, because a win can cancel a loss.
+  verify: |
+    from itertools import product
+    def answers(p, c, L, **rest):
+        p = Rational(str(p))
+        def stats(bet, times):
+            m = e = 0
+            for r in product((1, -1), repeat=times):
+                w = prod([p if i == 1 else 1 - p for i in r])
+                m += w*bet*sum(r)
+                e += w*(bet*sum(r))**2
+            return m, sqrt(e - m**2)
+        (ma, sa), (mb, sb) = stats(L, 1), stats(c, 2)
+        assert ma == mb
+        return {"a": ma, "b": sa, "c": sb}
+
+# Rating: spots that the last fuse needs no test, and compares with halving; nearest anchor: Tier 3 questions with a trap (1480).
+- id: meth.discrete.expectation.finding-the-faulty-fuse
+  title: "Finding the One Faulty Fuse"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { n: 8, m: 7, l: 6, s: 28, t: 35, k: '4.375', h: 3, w: '8 to 4, 2 and then 1' }
+    - { n: 4, m: 3, l: 2, s: 6, t: 9, k: '2.25', h: 2, w: '4 to 2 and then 1' }
+    - { n: 16, m: 15, l: 14, s: 120, t: 135, k: '8.4375', h: 4, w: '16 to 8, 4, 2 and then 1' }
+    - { n: 32, m: 31, l: 30, s: 496, t: 527, k: '16.46875', h: 5, w: '32 to 16, 8, 4, 2 and then 1' }
+  stem: |
+    Exactly one of {{n}} fuses is faulty, and each is equally likely to be the faulty one. An electrician tests until it is certain which fuse is faulty.
+
+    - **Plan A:** test the fuses one at a time.
+    - **Plan B:** test half of the fuses together, in one test. The test shows whether the faulty one is among them. Then do the same with the half that contains the faulty fuse, and so on.
+  parts:
+    - id: a
+      prompt: Find the expected number of tests for Plan A.
+      rating: 1490
+      answer: { type: numeric, key: '\frac{ {{t}} }{ {{n}} }' }
+    - id: b
+      prompt: Find the number of tests for Plan B.
+      rating: 1380
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** If the faulty fuse is tested 1st, it takes 1 test. If it is tested 2nd, it takes 2 tests, and so on, up to {{l}} tests.
+
+    The end is different. After {{m}} tests, only one fuse is left. If test {{m}} finds the faulty fuse, that is {{m}} tests. If it doesn't, the last fuse must be faulty, and it doesn't need a test. That is {{m}} tests too. So 1, 2, …, {{l}} tests each have probability $\dfrac{1}{ {{n}} }$, and {{m}} tests have probability $\dfrac{2}{ {{n}} }$. The expected number is
+    $$\frac{1 + 2 + \cdots + {{m}} }{ {{n}} } + \frac{ {{m}} }{ {{n}} } = \frac{ {{s}} + {{m}} }{ {{n}} } = \frac{ {{t}} }{ {{n}} } = {{k}}.$$
+
+    **(b)** Each test cuts the number of possible fuses in half: from {{w}}. That is always {{h}} tests.
+  verify: |
+    def answers(n, **rest):
+        def one_by_one(place):
+            left = n
+            for i in range(1, n + 1):
+                left -= 1
+                if i == place or left == 1: return i
+        tests, k = 0, n
+        while k > 1: k, tests = k//2, tests + 1
+        return {"a": Rational(sum(one_by_one(i) for i in range(1, n + 1)), n), "b": tests}
+
+# Rating: names four probabilities with one step size, then finds how large the step can be; nearest anchor: Tier 4 questions near 1580.
+- id: meth.discrete.expectation.probabilities-in-equal-steps
+  title: "Probabilities That Go Up in Equal Steps"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { m: '2.7', d: '0.04', p: '0.19', k: '0.31', e: '0.2' }
+    - { m: '3', d: '0.1', p: '0.1', k: '0.4', e: '0.5' }
+    - { m: '2.9', d: '0.08', p: '0.13', k: '0.37', e: '0.4' }
+    - { m: '3.1', d: '0.12', p: '0.07', k: '0.43', e: '0.6' }
+  stem: |
+    A random variable $X$ takes the values 1, 2, 3 and 4. The probabilities $P(X = 1)$, $P(X = 2)$, $P(X = 3)$ and $P(X = 4)$, in this order, form an arithmetic sequence.
+  parts:
+    - id: a
+      prompt: Suppose that $E(X) = {{m}}$. Find $P(X = 4)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now $E(X)$ is not given. Find the greatest value that it can have, as a fraction.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{10}{3}', form: [exact] }
+  solution: |
+    Let the probabilities be $p$, $p + d$, $p + 2d$ and $p + 3d$. They add to 1:
+    $$4p + 6d = 1. \qquad (1)$$
+
+    The mean is
+    $$E(X) = p + 2(p + d) + 3(p + 2d) + 4(p + 3d) = 10p + 20d.$$
+
+    From (1), $10p = 2.5 - 15d$. So $E(X) = 2.5 + 5d$.
+
+    **(a)** $2.5 + 5d = {{m}}$ gives $5d = {{e}}$, so $d = {{d}}$. Then $4p = 1 - 6 \times {{d}}$, so $p = {{p}}$. So $P(X = 4) = {{p}} + 3 \times {{d}} = {{k}}$.
+
+    **(b)** The mean is greatest when $d$ is as large as possible. No probability can be negative, so $p \ge 0$. From (1), $6d = 1 - 4p \le 1$, so $d \le \dfrac{1}{6}$.
+
+    When $d = \dfrac{1}{6}$, the probabilities are $0, \dfrac{1}{6}, \dfrac{1}{3}, \dfrac{1}{2}$. These add to 1, so this is allowed. The greatest mean is
+    $$2.5 + 5 \times \frac{1}{6} = \frac{10}{3}.$$
+  verify: |
+    def answers(m, **rest):
+        p, d = symbols("p d")
+        ps = [p + i*d for i in range(4)]
+        mean = sum((i + 1)*q for i, q in enumerate(ps))
+        s = solve([sum(ps) - 1, mean - Rational(str(m))], [p, d])
+        assert all(q.subs(s) >= 0 for q in ps)
+        # the mean is linear in d, so check the ends of the values of d that are allowed
+        pd = solve(sum(ps) - 1, p)[0]
+        ends = [solve(q.subs(p, pd), d)[0] for q in (ps[0], ps[3])]
+        return {"a": ps[3].subs(s), "b": max(mean.subs(p, pd).subs(d, e) for e in ends)}
+
+# Rating: one idea, that only the mean square changes, and a square hidden in the difference; nearest anchor: Specialist proofs near 1660.
+- id: meth.discrete.expectation.moving-two-values-together
+  title: "Replacing Two Values by One Between Them"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1750 }
+  stem: |
+    A random variable $X$ can take several values. Two of them are $a$ and $b$, where $a \ne b$, with probabilities $p$ and $q$, which are both positive.
+
+    Let $c = \dfrac{pa + qb}{p + q}$. A new random variable $Y$ is equal to $c$ whenever $X$ is $a$ or $b$. Otherwise, $Y$ is equal to $X$.
+  parts:
+    - id: a
+      prompt: Prove that $E(Y) = E(X)$.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: mean, description: "Compares only the terms that change: pa + qb is replaced by (p + q)c, which is equal to it", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\text{Var}(Y) < \text{Var}(X)$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: reduce, description: "Uses the equal means to reduce the problem to comparing E(X²) with E(Y²), or pa² + qb² with (p + q)c²", points: 1, dimension: proof }
+          - { id: algebra, description: "Finds the difference in a form whose sign is clear, such as pq(a − b)²/(p + q)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is positive, using p, q > 0 and a ≠ b", points: 1, dimension: proof }
+  solution: |
+    **(a)** In the sum for the mean, only the terms for $a$ and $b$ change. For $X$ they are $pa + qb$. For $Y$ they are replaced by one term, $(p + q)c$, because $Y = c$ has probability $p + q$ from these two cases. By the definition of $c$, $(p + q)c = pa + qb$. So the means are equal.
+
+    **(b)** The variance is the mean of the square minus the square of the mean. The means are equal, so
+    $$\text{Var}(X) - \text{Var}(Y) = E(X^2) - E(Y^2).$$
+
+    Again, only the terms for $a$ and $b$ change, so this is $pa^2 + qb^2 - (p + q)c^2$. Since $(p + q)c = pa + qb$, the last term is $\dfrac{(pa + qb)^2}{p + q}$. Put everything over $p + q$. The top is
+    $$(pa^2 + qb^2)(p + q) - (pa + qb)^2 = p^2a^2 + pqa^2 + pqb^2 + q^2b^2 - p^2a^2 - 2pqab - q^2b^2,$$
+    which simplifies to $pq(a^2 - 2ab + b^2) = pq(a - b)^2$. So
+    $$\text{Var}(X) - \text{Var}(Y) = \frac{pq(a - b)^2}{p + q}.$$
+
+    Since $p$ and $q$ are positive and $a \ne b$, this is positive. So $\text{Var}(Y) < \text{Var}(X)$.
+
+    Pulling two values together keeps the balance point but always reduces the spread.

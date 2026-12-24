@@ -435,3 +435,204 @@
 
     - If they are independent, the difference is 0, so the variances add.
     - If they aren't, then $c \ne pr$ and the difference isn't 0, so the variances don't add.
+
+# ─────────────── Extra questions ───────────────
+# Rating: tests each combination on every pair of values; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.bernoulli.still-zero-or-one
+  title: "Which Combinations Are Still Bernoulli?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Two-outcome situations"
+  rating: 1420
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    $X$ and $Y$ are Bernoulli random variables, and each pair of values of $X$ and $Y$ is possible. Which of these must also be Bernoulli random variables? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$1 - X$' }
+        - { id: b, text: '$X + Y$' }
+        - { id: c, text: '$XY$' }
+        - { id: d, text: '$X + Y - XY$' }
+        - { id: e, text: '$X - Y$' }
+        - { id: f, text: '$\dfrac{X + Y}{2}$' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    A Bernoulli random variable takes only the values 0 and 1. So find the value of each expression for every pair of values of $X$ and $Y$.
+
+    | $X$ | $Y$ | $1 - X$ | $X + Y$ | $XY$ | $X + Y - XY$ | $X - Y$ | $\frac{X + Y}{2}$ |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+    | 0 | 1 | 1 | 1 | 0 | 1 | $-1$ | $\frac{1}{2}$ |
+    | 1 | 0 | 0 | 1 | 0 | 1 | 1 | $\frac{1}{2}$ |
+    | 1 | 1 | 0 | 2 | 1 | 1 | 0 | 1 |
+
+    Only $1 - X$, $XY$ and $X + Y - XY$ are always 0 or 1.
+
+    Each of them has a meaning. $1 - X$ is 1 when the first trial fails. $XY$ is 1 when both trials succeed. $X + Y - XY$ is 1 when at least one succeeds.
+
+# Rating: sees that equal variances mean two probabilities that add to 1; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.bernoulli.better-but-no-steadier
+  title: "A Better Player With the Same Variance"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { d: '0.3', p: '0.35', q: '0.65', w: '0.7' }
+    - { d: '0.12', p: '0.44', q: '0.56', w: '0.88' }
+    - { d: '0.4', p: '0.3', q: '0.7', w: '0.6' }
+    - { d: '0.24', p: '0.38', q: '0.62', w: '0.76' }
+  stem: |
+    Let $X = 1$ if a player scores with a shot, and $X = 0$ if the player misses. After a month of training, the probability that the player scores has gone up by {{d}}, but the variance of $X$ is exactly the same as before. Find the probability that the player scored with a shot before the training.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    Let $p$ be the probability before the training. After it, the probability is $p + {{d}}$. The variances are equal, so
+    $$p(1 - p) = (p + {{d}})(1 - p - {{d}}).$$
+
+    The graph of $p(1 - p)$ is a parabola that is symmetrical about $p = \frac{1}{2}$. Two different probabilities give the same variance only if they are the same distance from $\frac{1}{2}$, on opposite sides. So they add to 1:
+    $$p + (p + {{d}}) = 1, \qquad 2p = {{w}}, \qquad p = {{p}}.$$
+
+    The probability went from ${{p}}$ to ${{q}}$. The player improved, but the result of one shot is just as hard to predict as before.
+  verify: |
+    def answers(d, **rest):
+        p, d = symbols("p"), Rational(str(d))
+        s = [r for r in solve(p*(1 - p) - (p + d)*(1 - p - d), p) if 0 < r < 1 - d]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: a comparison that turns on the standard deviation never passing 1/2; nearest anchor: Tier 4 proofs with a step to see (1550 to 1600).
+- id: meth.discrete.bernoulli.average-distance-from-the-mean
+  title: "The Average Distance From the Mean"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1570 }
+  stem: |
+    $X$ is a Bernoulli random variable with $P(X = 1) = p$, where $0 < p < 1$. Its mean is $p$. Let $D$ be the distance between $X$ and $p$ on the number line, so $D$ is never negative.
+  parts:
+    - id: a
+      prompt: Show that $E(D) = 2p(1 - p)$.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: values, description: "Finds the two values of D and their probabilities: 1 − p with probability p, and p with probability 1 − p", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds E(D) = (1 − p)p + p(1 − p) = 2p(1 − p)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $E(D)$ is never greater than the standard deviation of $X$, and find the value of $p$ for which they are equal.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: link, description: "Writes both in a form that can be compared (e.g. with s for the standard deviation, E(D) = 2s²)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Proves the comparison for every p (e.g. s ≤ 1/2 because p(1 − p) is at most 1/4, so 2s² ≤ s)", points: 1, dimension: proof }
+          - { id: equal, description: "Finds that they are equal only when p = 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If $X = 1$, then $D = 1 - p$. This has probability $p$. If $X = 0$, then $D = p$. This has probability $1 - p$. So
+    $$E(D) = (1 - p) \times p + p \times (1 - p) = 2p(1 - p).$$
+
+    **(b)** Let $s$ be the standard deviation of $X$, so $s = \sqrt{p(1 - p)}$ and $E(D) = 2s^2$.
+
+    The greatest value of $p(1 - p)$ is $\frac{1}{4}$, when $p = \frac{1}{2}$. So $s \le \frac{1}{2}$, which means $2s \le 1$. Multiply both sides by $s$, which is positive:
+    $$2s^2 \le s, \qquad \text{so} \qquad E(D) \le s.$$
+
+    They are equal only if $2s = 1$. Then $p(1 - p) = \frac{1}{4}$, and this happens only for $p = \frac{1}{2}$.
+
+# Rating: sets the distribution of the next day equal to the same distribution; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.discrete.bernoulli.same-chance-every-day
+  title: "A Chance of Rain That Stays the Same"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1550
+  responseSkills: { calculation: 1500, reading: 1510, reasoning: 1540 }
+  variants:
+    - { a: '0.7', b: '0.2', c: '0.5', e: '0.5', p: '0.4', q: '0.6', v: '0.24', s: '0.489897948557', o: '\approx 0.49' }
+    - { a: '0.9', b: '0.15', c: '0.75', e: '0.25', p: '0.6', q: '0.4', v: '0.24', s: '0.489897948557', o: '\approx 0.49' }
+    - { a: '0.85', b: '0.05', c: '0.8', e: '0.2', p: '0.25', q: '0.75', v: '0.1875', s: '0.433012701892', o: '\approx 0.43' }
+    - { a: '0.6', b: '0.1', c: '0.5', e: '0.5', p: '0.2', q: '0.8', v: '0.16', s: '0.4', o: '= 0.4' }
+  stem: |
+    In a certain town, if one day is wet, the next day is wet with probability {{a}}. If one day is dry, the next day is wet with probability {{b}}.
+
+    Let $X = 1$ if today is wet and $X = 0$ if it is dry, with $P(X = 1) = p$. Let $Y = 1$ if tomorrow is wet and $Y = 0$ if it is dry.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$ in terms of $p$.
+      rating: 1440
+      answer: { type: expression, key: '{{c}}p + {{b}}', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find the value of $p$ for which $X$ and $Y$ have the same distribution.
+      rating: 1550
+      answer: { type: numeric, key: '{{p}}' }
+    - id: c
+      prompt: For this value of $p$, find the standard deviation of $Y$.
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The mean of a Bernoulli random variable is its probability of success. Tomorrow can be wet after a wet day or after a dry day:
+    $$E(Y) = P(Y = 1) = {{a}}p + {{b}}(1 - p) = {{c}}p + {{b}}.$$
+
+    **(b)** A Bernoulli distribution is fixed by its probability of success. So the distributions are the same when $P(Y = 1) = P(X = 1)$:
+    $${{c}}p + {{b}} = p, \qquad {{e}}p = {{b}}, \qquad p = {{p}}.$$
+
+    If this is the chance of a wet day today, it is also the chance tomorrow, the day after, and so on.
+
+    **(c)** $Y$ has probability of success ${{p}}$, so its variance is ${{p}} \times {{q}} = {{v}}$. Its standard deviation is $\sqrt{ {{v}} } {{o}}$.
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p")
+        a, b = Rational(str(a)), Rational(str(b))
+        m = a*p + b*(1 - p)
+        r = solve(m - p, p)[0]
+        return {"a": m, "b": r, "c": sqrt(m.subs(p, r) - m.subs(p, r)**2)}
+
+# Rating: turns a count into a sum of 0s and 1s, with the sum rule given; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.bernoulli.how-many-records
+  title: "How Many Rainfall Records Will There Be?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1720
+  responseSkills: { reasoning: 1710, calculation: 1670 }
+  stem: |
+    A town starts to measure its rainfall. The totals for different years are never equal, and every order of the totals, from least to greatest, is equally likely.
+
+    A year sets a *record* if its total is greater than the total of every earlier year. The first year always sets a record. Let $X_k = 1$ if year $k$ sets a record, and $X_k = 0$ if it doesn't.
+
+    You may use the fact that the mean of a sum of random variables is the sum of their means.
+  parts:
+    - id: a
+      prompt: Explain why $E(X_k) = \dfrac{1}{k}$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: largest, description: "Says that year k sets a record exactly when it has the greatest total of the first k years", points: 1, dimension: reasoning }
+          - { id: equal, description: "Explains that each of these k years is equally likely to have the greatest total, so the probability, and the mean of the Bernoulli variable, is 1/k", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Find the expected number of records in the first 5 years, as a fraction.
+      rating: 1660
+      answer: { type: numeric, key: '\frac{137}{60}', form: [exact] }
+    - id: c
+      prompt: What is the smallest number of years for which the expected number of records is more than 3?
+      rating: 1720
+      answer: { type: numeric, key: '11' }
+  solution: |
+    **(a)** Look only at the first $k$ years. Year $k$ sets a record exactly when its total is the greatest of these $k$ totals. All orders are equally likely, so each of the $k$ years has the same chance of having the greatest total. So $P(X_k = 1) = \dfrac{1}{k}$. $X_k$ is a Bernoulli random variable, so this is also its mean.
+
+    **(b)** Each record adds 1 to $X_1 + X_2 + X_3 + X_4 + X_5$, and every other year adds 0. So this sum is the number of records. Its mean is
+    $$1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} = \frac{137}{60} \approx 2.28.$$
+
+    **(c)** Keep adding $\dfrac{1}{6}$, $\dfrac{1}{7}$ and so on. After 10 years the expected number is about $2.929$. After 11 years it is about $2.929 + 0.091 = 3.020$. So 11 years are needed.
+
+    Records become rare very quickly.
+  verify: |
+    from itertools import permutations
+    def answers():
+        ps = list(permutations(range(5)))
+        recs = sum(sum(1 for k in range(5) if q[k] == max(q[:k + 1])) for q in ps)
+        t, n = Rational(0), 0
+        while t <= 3:
+            n += 1
+            t += Rational(1, n)
+        return {"b": Rational(recs, len(ps)), "c": n}

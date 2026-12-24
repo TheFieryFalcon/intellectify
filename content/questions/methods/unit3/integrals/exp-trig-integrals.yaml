@@ -901,3 +901,188 @@
         K = exp(x)*h.subs(p, s[0])
         assert simplify(diff(K, x) - g*exp(x)) == 0
         return {"a": K}
+
+# Rating: differentiates an integral equation and recognizes exponential growth; nearest anchor: Tier 3 questions near 1430.
+- id: meth.integrals.exp-trig-integrals.integral-that-is-a-multiple
+  title: "When the Integral Is a Multiple of the Function"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating eˣ"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: '3', M: '3', A: 5, r: '\frac{1}{3}', k: '5e^{\frac{x}{3} }', e: '3' }
+    - { m: '\frac{1}{4}', M: '1/4', A: 3, r: '4', k: '3e^{4x}', e: '\frac{1}{4}' }
+    - { m: '-2', M: '-2', A: 6, r: '-\frac{1}{2}', k: '6e^{-\frac{x}{2} }', e: '-2' }
+    - { m: '\frac{2}{3}', M: '2/3', A: 7, r: '\frac{3}{2}', k: '7e^{\frac{3x}{2} }', e: '\frac{2}{3}' }
+  stem: |
+    A function $f$ has $f(0) = {{A}}$, and
+    $$\int f(x)\,dx = {{m}}f(x) + c.$$
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Differentiate both sides. The derivative of the integral is $f(x)$, so
+    $$f(x) = {{m}}f'(x), \qquad \text{which is} \qquad f'(x) = {{r}}f(x).$$
+
+    The derivative is a constant multiple of the function, so $f(x) = Ae^{ {{r}}x}$. Since $f(0) = {{A}}$, $A = {{A}}$. So
+    $$f(x) = {{k}}.$$
+
+    Check: integrating divides by the coefficient of $x$ in the index, ${{r}}$, which is the same as multiplying by ${{e}}$.
+  verify: |
+    def answers(M, A, **rest):
+        x, r = symbols("x r", nonzero=True)
+        # f = A e^(rx) has integral f/r, so 1/r must be the given multiple
+        k = solve(1/r - Rational(M), r)[0]
+        f = A*exp(k*x)
+        assert simplify(integrate(f, x) - Rational(M)*f) == 0 and f.subs(x, 0) == A
+        return {"a": f}
+
+# Rating: changes degrees to radians before integrating; nearest anchor: Tier 3 questions near 1450.
+- id: meth.integrals.exp-trig-integrals.integrating-in-degrees
+  title: "Integrating a Wave Measured in Degrees"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrals of f(ax − b)"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { F: 'sin(pi*x/180)', g: '\sin x°', a: '\frac{\pi x}{180}', c: '\frac{\pi}{180}', d: '\frac{180}{\pi}', h: '\sin \left(\frac{\pi x}{180}\right)', k: '-\frac{180}{\pi}\cos \left(\frac{\pi x}{180}\right)', n: 'x°' }
+    - { F: 'cos(pi*x/180)', g: '\cos x°', a: '\frac{\pi x}{180}', c: '\frac{\pi}{180}', d: '\frac{180}{\pi}', h: '\cos \left(\frac{\pi x}{180}\right)', k: '\frac{180}{\pi}\sin \left(\frac{\pi x}{180}\right)', n: 'x°' }
+    - { F: 'sin(pi*x/90)', g: '\sin (2x)°', a: '\frac{\pi x}{90}', c: '\frac{\pi}{90}', d: '\frac{90}{\pi}', h: '\sin \left(\frac{\pi x}{90}\right)', k: '-\frac{90}{\pi}\cos \left(\frac{\pi x}{90}\right)', n: '(2x)°' }
+    - { F: 'cos(pi*x/60)', g: '\cos (3x)°', a: '\frac{\pi x}{60}', c: '\frac{\pi}{60}', d: '\frac{60}{\pi}', h: '\cos \left(\frac{\pi x}{60}\right)', k: '\frac{60}{\pi}\sin \left(\frac{\pi x}{60}\right)', n: '(3x)°' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$. Here the angle is measured in *degrees*. In your answer, write the angle in radians.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0, 200] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The rules for the derivatives and integrals of sine and cosine are true only for angles in radians. So change the angle first. Since $180°$ is $\pi$ radians, ${{n}} = {{a}}$ radians, and
+    $${{g}} = {{h}}.$$
+
+    Now the angle is a linear function of $x$, with coefficient ${{c}}$. Divide by this coefficient, which is the same as multiplying by ${{d}}$:
+    $$\int {{h}}\,dx = {{k}} + c.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        return {"a": integrate(sympify(F, locals={"x": x}), x)}
+
+# Rating: recognizes the quotient rule behind a squared bottom, with no hint; nearest anchor: Tier 4 questions near 1550.
+- id: meth.integrals.exp-trig-integrals.square-on-the-bottom
+  title: "What a Square on the Bottom Can Tell You"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { F: 'exp(x)/(exp(x) + 2)**2', g: '\frac{e^x}{(e^x + 2)^2}', v: 'e^x + 2', w: 'e^x', d: '-\frac{e^x}{(e^x + 2)^2}', t: 'This is $-1$ times the function we want.', k: '-\frac{1}{e^x + 2}' }
+    - { F: 'sin(x)/(2 + cos(x))**2', g: '\frac{\sin x}{(2 + \cos x)^2}', v: '2 + \cos x', w: '-\sin x', d: '\frac{\sin x}{(2 + \cos x)^2}', t: 'This is exactly the function we want.', k: '\frac{1}{2 + \cos x}' }
+    - { F: 'cos(x)/(3 + sin(x))**2', g: '\frac{\cos x}{(3 + \sin x)^2}', v: '3 + \sin x', w: '\cos x', d: '-\frac{\cos x}{(3 + \sin x)^2}', t: 'This is $-1$ times the function we want.', k: '-\frac{1}{3 + \sin x}' }
+    - { F: '6*exp(3*x)/(1 + exp(3*x))**2', g: '\frac{6e^{3x} }{(1 + e^{3x})^2}', v: '1 + e^{3x}', w: '3e^{3x}', d: '-\frac{3e^{3x} }{(1 + e^{3x})^2}', t: 'The function we want is $-2$ times this.', k: '-\frac{2}{1 + e^{3x} }' }
+  stem: |
+    Find $\displaystyle\int {{g}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [-2, 2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom is a square, as it is after the quotient rule. So look at a fraction with the same bottom, but not squared. The simplest one is $\dfrac{1}{ {{v}} }$. The derivative of ${{v}}$ is ${{w}}$, which is a multiple of the top. By the quotient rule,
+    $$\frac{d}{dx}\left(\frac{1}{ {{v}} }\right) = \frac{0 \times ({{v}}) - 1 \times \left({{w}}\right)}{({{v}})^2} = {{d}}.$$
+
+    {{t}} So
+    $$\int {{g}}\,dx = {{k}} + c.$$
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        # integrate numerically from 0 and compare with the candidate found by undoing v'/v^2
+        n, d = fraction(f)
+        v = d.base
+        k = simplify(n/diff(v, x))
+        assert k.is_number
+        G = -k/v
+        for b in (-1, 1):
+            area = Integral(f, (x, 0, b)).evalf(25)
+            assert abs(area - N(G.subs(x, b) - G.subs(x, 0), 25)) < 1e-15
+        return {"a": G}
+
+# Rating: writes 1 as sin²x + cos²x to split the fraction, with nothing to suggest it; nearest anchor: Tier 4 questions near 1640.
+- id: meth.integrals.exp-trig-integrals.replacing-the-top
+  title: "A Better Way to Write the Top"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating sin x and cos x"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { A: 1, k: '\tan x - \frac{1}{\tan x}', p: '', f: '' }
+    - { A: 4, k: '4\tan x - \frac{4}{\tan x}', p: '4\left(', f: '\right)' }
+    - { A: 3, k: '3\tan x - \frac{3}{\tan x}', p: '3\left(', f: '\right)' }
+    - { A: 5, k: '5\tan x - \frac{5}{\tan x}', p: '5\left(', f: '\right)' }
+  stem: |
+    Find $\displaystyle\int \frac{ {{A}} }{\sin^2 x\cos^2 x}\,dx$, for $0 < x < \dfrac{\pi}{2}$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}} + C', vars: { x: { domain: [0.3, 1.2] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    The bottom is made of $\sin^2 x$ and $\cos^2 x$, and these add to 1. So write 1 as $\sin^2 x + \cos^2 x$ and split the fraction:
+    $$\frac{1}{\sin^2 x\cos^2 x} = \frac{\sin^2 x + \cos^2 x}{\sin^2 x\cos^2 x} = \frac{1}{\cos^2 x} + \frac{1}{\sin^2 x}.$$
+
+    **The first term.** The derivative of $\tan x$ is $\dfrac{1}{\cos^2 x}$.
+
+    **The second term.** Try the fraction the other way up, $\dfrac{1}{\tan x} = \dfrac{\cos x}{\sin x}$. By the quotient rule,
+    $$\frac{d}{dx}\left(\frac{\cos x}{\sin x}\right) = \frac{-\sin^2 x - \cos^2 x}{\sin^2 x} = -\frac{1}{\sin^2 x}.$$
+
+    So an antiderivative of $\dfrac{1}{\sin^2 x}$ is $-\dfrac{1}{\tan x}$. Altogether,
+    $$\int \frac{ {{A}} }{\sin^2 x\cos^2 x}\,dx = {{p}}\tan x - \frac{1}{\tan x}{{f}} + c.$$
+  verify: |
+    def answers(A, **rest):
+        x = symbols("x", positive=True)
+        G = A*(sin(x)/cos(x) - cos(x)/sin(x))
+        f = A/(sin(x)**2*cos(x)**2)
+        lo, hi = Rational(1, 2), Integer(1)
+        area = Integral(f, (x, lo, hi)).evalf(25)
+        assert abs(area - N(G.subs(x, hi) - G.subs(x, lo), 25)) < 1e-15
+        return {"a": G}
+
+# Rating: one idea, comparing degrees after the exponential cancels; nearest anchor: Specialist proofs near 1670.
+- id: meth.integrals.exp-trig-integrals.out-of-reach
+  title: "An Integral That No Polynomial Can Reach"
+  skills: { primary: meth.integrals.exp-trig-integrals }
+  subsection: "Integrating by recognizing a derivative"
+  rating: 1750
+  responseSkills: { calculation: 1450, reasoning: 1740, proof: 1750 }
+  stem: |
+    You may use the fact that if two polynomials are equal for every $x$, then they have the same coefficients.
+  parts:
+    - id: a
+      prompt: Differentiate $xe^{x^2}$, and use the result to find $\displaystyle\int (2x^2 + 1)e^{x^2}\,dx$.
+      rating: 1410
+      answer: { type: expression, key: 'xe^{x^2} + C', vars: { x: { domain: [-1.5, 1.5] } }, upToConstant: true, form: [constant-of-integration] }
+    - id: b
+      prompt: A student now looks for $\displaystyle\int e^{x^2}\,dx$ in the same way, in the form $p(x)e^{x^2}$, where $p(x)$ is a polynomial. Prove that there is no such polynomial.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Supposes that there is such a p, and differentiates p(x)e^(x²) to get (p′(x) + 2xp(x))e^(x²)", points: 1, dimension: proof }
+          - { id: equation, description: "Divides by e^(x²), which is never 0, to get p′(x) + 2xp(x) = 1 for every x", points: 1, dimension: reasoning }
+          - { id: degree, description: "Compares the highest powers: if p has degree n, then 2xp(x) has degree n + 1, and p′(x) has a lower degree, so nothing can cancel the highest term", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Concludes that the left side has degree at least 1, so it can't be the constant 1 (and p(x) = 0 doesn't work either)", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product and chain rules,
+    $$\frac{d}{dx}\left(xe^{x^2}\right) = e^{x^2} + x \times 2xe^{x^2} = (2x^2 + 1)e^{x^2}.$$
+    So $\displaystyle\int (2x^2 + 1)e^{x^2}\,dx = xe^{x^2} + c$.
+
+    **(b)** Suppose that $p(x)e^{x^2}$ is an antiderivative of $e^{x^2}$, where $p$ is a polynomial. Differentiate:
+    $$p'(x)e^{x^2} + p(x) \times 2xe^{x^2} = e^{x^2}.$$
+
+    Since $e^{x^2}$ is never 0, divide by it:
+    $$p'(x) + 2xp(x) = 1 \quad \text{for every } x.$$
+
+    If $p(x) = 0$ for every $x$, the left side is 0, not 1. So $p$ has a highest term, $ax^n$, where $a \ne 0$ and $n \ge 0$. Then the highest term of $2xp(x)$ is $2ax^{n + 1}$. Every term of $p'(x)$ has a power lower than $x^n$, so nothing cancels $2ax^{n + 1}$.
+
+    So the left side has a term in $x^{n + 1}$, with $n + 1 \ge 1$, whose coefficient isn't 0. The right side is the constant 1, which has no such term. This is a contradiction, so there is no such polynomial.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = expand(diff(x*exp(x**2), x))
+        assert simplify(f - (2*x**2 + 1)*exp(x**2)) == 0
+        return {"a": x*exp(x**2)}

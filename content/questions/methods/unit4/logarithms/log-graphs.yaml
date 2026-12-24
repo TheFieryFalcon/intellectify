@@ -571,3 +571,209 @@
                     s.append(Tuple(p, q))
         assert len(s) == 1
         return {"a": s}
+
+# ─────────────── Extra questions ───────────────
+# Rating: reads a graph's scale and changes centimeters to kilometers; nearest anchor: Tier 3 questions with two steps to choose (1400).
+- id: meth.logarithms.log-graphs.how-wide-is-the-paper
+  title: "How Wide Must the Paper Be?"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reading: 1390 }
+  variants:
+    - { a: 2, w: 30, h: 30, u: '4.90689059561', r: '4.91', n: '1\,073\,741\,824', k: '10737.41824', o: '10 737' }
+    - { a: 3, w: 50, h: 15, u: '3.56087679501', r: '3.56', n: '14\,348\,907', k: '143.48907', o: '143' }
+    - { a: 2, w: 42, h: 25, u: '5.39231742278', r: '5.39', n: '33\,554\,432', k: '335.54432', o: '336' }
+    - { a: 5, w: 60, h: 12, u: '2.54396121034', r: '2.54', n: '244\,140\,625', k: '2441.40625', o: '2441' }
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ is drawn on a sheet of paper. On both axes, 1 unit is 1 cm. The $y$-axis is along the left edge of the paper.
+  parts:
+    - id: a
+      prompt: The paper is {{w}} cm wide. How far above the $x$-axis is the graph at the right edge of the paper? Give the answer in centimeters, to 2 decimal places.
+      rating: 1310
+      answer: { type: numeric, key: '{{u}}', unit: cm }
+    - id: b
+      prompt: How wide must the paper be for the graph to reach {{h}} cm above the $x$-axis? Give the answer to the nearest kilometer.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', places: 0, unit: km }
+  solution: |
+    **(a)** The right edge is at $x = {{w}}$, so the height is $\log_{ {{a}} } {{w}} \approx {{r}}$ cm.
+
+    **(b)** The graph reaches a height of {{h}} where $\log_{ {{a}} } x = {{h}}$. In index form,
+    $$x = {{a}}^{ {{h}} } = {{n}}.$$
+
+    This is a distance in centimeters. There are $100 \times 1000 = 100\,000$ cm in a kilometer, so the width is ${{k}}$ km, which is {{o}} km to the nearest kilometer.
+
+    The graph has no horizontal asymptote, so it reaches every height in the end. But it rises extremely slowly.
+  verify: |
+    def answers(a, w, h, **rest):
+        return {"a": log(w)/log(a), "b": Rational(a**h, 100*1000)}
+
+# Rating: subtracts two equations to remove one constant, then solves an index equation; nearest anchor: Tier 3 questions near 1480.
+- id: meth.logarithms.log-graphs.translation-from-two-points
+  title: "The Translation From Two Points"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Translated logarithmic graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { a: 2, x1: '1', y1: '0', x2: '13', y2: '2', k: 2, m: 4, b: '-3', c: '-2', z: 4, l: 2, f: '13 - b = 4 - 4b' }
+    - { a: 3, x1: '7', y1: '2', x2: '31', y2: '4', k: 2, m: 9, b: '4', c: '1', z: 3, l: 1, f: '31 - b = 63 - 9b' }
+    - { a: 2, x1: '-3', y1: '4', x2: '11', y2: '7', k: 3, m: 8, b: '-5', c: '3', z: 2, l: 1, f: '11 - b = -24 - 8b' }
+    - { a: 5, x1: '3', y1: '-4', x2: '27', y2: '-2', k: 2, m: 25, b: '2', c: '-4', z: 1, l: 0, f: '27 - b = 75 - 25b' }
+  stem: |
+    The graph of $y = \log_{ {{a}} } x$ is translated so that its new equation is $y = \log_{ {{a}} }(x - b) + c$. The new graph passes through $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$.
+  parts:
+    - id: a
+      prompt: $b =$
+      rating: 1480
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: $c =$
+      rating: 1420
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Write the height at each point, and subtract to remove $c$. From the first point to the second, the graph rises by {{k}}:
+    $$\log_{ {{a}} }({{x2}} - b) - \log_{ {{a}} }({{x1}} - b) = {{k}}.$$
+
+    Use the quotient law, and then index form:
+    $$\frac{ {{x2}} - b}{ {{x1}} - b} = {{a}}^{ {{k}} } = {{m}}.$$
+
+    So ${{f}}$, which gives $b = {{b}}$.
+
+    At the first point, $x - b = {{z}}$, and $\log_{ {{a}} } {{z}} = {{l}}$. So ${{y1}} = {{l}} + c$, and $c = {{c}}$.
+  verify: |
+    def answers(a, x1, y1, x2, y2, **rest):
+        b = symbols("b")
+        x1, y1, x2, y2 = (Integer(int(v)) for v in (x1, y1, x2, y2))
+        s = solve((x2 - b) - a**(y2 - y1)*(x1 - b), b)[0]
+        assert x1 - s > 0
+        return {"a": s, "b": simplify(y1 - log(x1 - s)/log(a))}
+
+# Rating: joins two logarithms and finds the greatest value of the quadratic inside; nearest anchor: Tier 4 questions near 1550.
+- id: meth.logarithms.log-graphs.a-logarithmic-hump
+  title: "The Top of a Logarithmic Hump"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { a: 2, p: '1', q: '9', u: 'x - 1', v: '9 - x', m: '5', d: 4, s: 16, k: '4' }
+    - { a: 2, p: '-3', q: '13', u: 'x + 3', v: '13 - x', m: '5', d: 8, s: 64, k: '6' }
+    - { a: 3, p: '2', q: '20', u: 'x - 2', v: '20 - x', m: '11', d: 9, s: 81, k: '4' }
+    - { a: 10, p: '-4', q: '16', u: 'x + 4', v: '16 - x', m: '6', d: 10, s: 100, k: '2' }
+  stem: |
+    Let $f(x) = \log_{ {{a}} }({{u}}) + \log_{ {{a}} }({{v}})$, with the largest possible domain.
+  parts:
+    - id: a
+      prompt: Find the domain of $f$.
+      rating: 1390
+      answer: { type: interval, key: '({{p}}, {{q}})', variable: x }
+    - id: b
+      prompt: Find the coordinates of the highest point on the graph of $y = f(x)$.
+      rating: 1550
+      answer: { type: features, features: [{ id: p, label: Highest point, element: point, key: ['({{m}}, {{k}})'] }] }
+  solution: |
+    **(a)** Both logarithms must exist. The first needs $x > {{p}}$ and the second needs $x < {{q}}$. So the domain is ${{p}} < x < {{q}}$.
+
+    **(b)** By the product law, $f(x) = \log_{ {{a}} }\left(({{u}})({{v}})\right)$.
+
+    A logarithm with a base greater than 1 increases when the number inside increases. So $f(x)$ is greatest where the quadratic $({{u}})({{v}})$ is greatest. Its graph is a parabola that opens downward, with zeros at ${{p}}$ and ${{q}}$, so its highest point is halfway between them, at $x = {{m}}$.
+
+    There, each bracket is {{d}}. So the greatest value is $\log_{ {{a}} }({{d}} \times {{d}}) = \log_{ {{a}} } {{s}} = {{k}}$, and the highest point is $({{m}}, {{k}})$.
+  verify: |
+    def answers(a, p, q, **rest):
+        x = symbols("x", real=True)
+        p, q = Integer(int(p)), Integer(int(q))
+        g = (x - p)*(q - x)
+        m = solve(diff(g, x), x)[0]
+        return {"a": Interval.open(p, q), "b": [Tuple(m, simplify(log(g.subs(x, m))/log(a)))]}
+
+# Rating: follows a general point through a quarter turn, with no rule given; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.log-graphs.a-quarter-turn
+  title: "A Quarter Turn of a Logarithmic Graph"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Logarithmic and exponential graphs as reflections"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { a: 2, x: 8, y: 3 }
+    - { a: 3, x: 9, y: 2 }
+    - { a: 5, x: 25, y: 2 }
+    - { a: 4, x: 64, y: 3 }
+  stem: |
+    The whole graph of $y = \log_{ {{a}} } x$ is turned by $90°$ about the origin.
+  parts:
+    - id: a
+      prompt: The turn is counterclockwise. Find the image of the point $({{x}}, {{y}})$.
+      rating: 1400
+      answer: { type: features, features: [{ id: p, label: Image, element: point, key: ['(-{{y}}, {{x}})'] }] }
+    - id: b
+      prompt: 'The turn is counterclockwise. Find the equation of the new graph: $y =$'
+      rating: 1550
+      answer: { type: expression, key: '{{a}}^{-x}', vars: { x: { domain: [-2, 2] } } }
+    - id: c
+      prompt: 'The turn is clockwise instead. Find the equation of the new graph: $y =$'
+      rating: 1570
+      answer: { type: expression, key: '-{{a}}^{x}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    **(a)** A counterclockwise quarter turn takes the positive $x$-axis to the positive $y$-axis, and the positive $y$-axis to the negative $x$-axis. So {{x}} units right becomes {{x}} units up, and {{y}} units up becomes {{y}} units left. The image is $(-{{y}}, {{x}})$.
+
+    **(b)** In the same way, any point $(p, q)$ of the graph moves to $(-q, p)$. Since $q = \log_{ {{a}} } p$, we have $p = {{a}}^q$.
+
+    Call the new point $(x, y)$. Then $x = -q$ and $y = p$, so $q = -x$ and
+    $$y = {{a}}^{-x}.$$
+
+    **(c)** A clockwise quarter turn moves $(p, q)$ to $(q, -p)$. Now $x = q$ and $y = -p$. Since $p = {{a}}^q$,
+    $$y = -{{a}}^x.$$
+
+    Both answers are reflections of $y = {{a}}^x$: in the $y$-axis for (b), and in the $x$-axis for (c).
+  verify: |
+    def answers(a, x, y, **rest):
+        X, Y = symbols("x y", real=True)
+        turn = Matrix([[0, -1], [1, 0]])
+        im = turn*Matrix([x, y])
+        # undo each turn and put the point into p = a^q
+        back = turn.inv()*Matrix([X, Y])
+        other = turn*Matrix([X, Y])
+        return {"a": [Tuple(im[0], im[1])], "b": solve(back[0] - a**back[1], Y)[0], "c": solve(other[0] - a**other[1], Y)[0]}
+
+# Rating: one idea, that opposite sides are chords with the same width and gradient; nearest anchor: Specialist proofs near 1650.
+- id: meth.logarithms.log-graphs.no-parallelogram-on-the-curve
+  title: "No Parallelogram on a Logarithmic Curve"
+  skills: { primary: meth.logarithms.log-graphs }
+  subsection: "Graphs of y = logₐ x"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    Let $a > 1$. A chord of the graph of $y = \log_a x$ joins two points on it. Its *width* is the difference between their $x$-coordinates.
+  parts:
+    - id: a
+      prompt: The left end of a chord of width $w > 0$ is at $x = p$. Prove that if $w$ stays the same and $p$ increases, the gradient of the chord decreases.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the gradient and writes it with one logarithm, such as (1/w) logₐ(1 + w/p)", points: 1, dimension: reasoning }
+          - { id: decreases, description: "Explains why it decreases: w/p gets smaller as p increases, and logₐ is increasing for a > 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that no parallelogram has all four of its corners on the graph.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: sides, description: "Uses the fact that opposite sides of a parallelogram are parallel and equal in length", points: 1, dimension: reasoning }
+          - { id: width, description: "Deduces that two opposite sides would be two different chords with the same width and the same gradient (none is vertical, because a vertical line meets the graph at most once)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Uses part (a) to show that these chords must have the same left end, which is impossible, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** The ends of the chord are $(p, \log_a p)$ and $(p + w, \log_a(p + w))$. Its gradient is
+    $$\frac{\log_a(p + w) - \log_a p}{w} = \frac{1}{w}\log_a\frac{p + w}{p} = \frac{1}{w}\log_a\left(1 + \frac{w}{p}\right).$$
+
+    As $p$ increases, $\dfrac{w}{p}$ decreases, so $1 + \dfrac{w}{p}$ decreases. Since $a > 1$, the logarithm decreases too. So the gradient decreases.
+
+    **(b)** Suppose that a parallelogram has all four corners on the graph. Each side is a chord. No side is vertical, because a vertical line meets the graph at most once.
+
+    Take two opposite sides. They are parallel, so they have the same gradient. They also have the same length. Two segments with the same length and the same gradient have the same width, $w$.
+
+    By part (a), chords of width $w$ have different gradients if their left ends have different $x$-coordinates. So these two sides must have left ends with the same $x$-coordinate, which means the same left end. But opposite sides of a parallelogram have no corner in common. This is a contradiction, so there is no such parallelogram.

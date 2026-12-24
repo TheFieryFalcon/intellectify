@@ -641,3 +641,234 @@
         X = symbols("X")
         assert 2*Rational(8 + 20 + 95, 3) - 1 == 81
         return {"a": m, "b": s[a]*X + s[b]}
+
+# ─────────────── Extra questions ───────────────
+# Rating: counts dice totals and names what makes a choice unfair; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.sampling.two-dice-choose-a-member
+  title: "Two Dice Choose a Club Member"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { m: 7, n: 2, u: 6, v: 1, k: '6' }
+    - { m: 6, n: 12, u: 5, v: 1, k: '5' }
+    - { m: 8, n: 11, u: 5, v: 2, k: '2.5' }
+    - { m: 9, n: 3, u: 4, v: 2, k: '2' }
+  stem: |
+    A club has 11 members, numbered from 2 to 12. To choose one member at random, the secretary rolls two fair dice and takes the member whose number is the total.
+  parts:
+    - id: a
+      prompt: Member {{m}} is how many times as likely to be chosen as member {{n}}?
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Explain why this isn't a fair way to choose, although the dice are fair. Describe a fair way that uses only dice or coins.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: unfair, description: "Explains that the totals aren't equally likely, because some totals can be made in more ways than others, so the members don't have equal chances", points: 1, dimension: reasoning }
+          - { id: fair, description: "Describes a method that gives each of the 11 members the same chance (e.g. a die and a coin have 12 equally likely results: give 11 of them to the members, and start again if the last one comes up)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two dice have 36 equally likely results. A total of {{m}} can be made in {{u}} of these ways, and a total of {{n}} can be made in {{v}}. So member {{m}} is ${{u}} \div {{v}} = {{k}}$ times as likely to be chosen.
+
+    **(b)** Each die is fair, but the *total* isn't equally likely to be every number. Totals near 7 can be made in more ways than totals near 2 or 12. So members with numbers near 7 are more likely to be chosen.
+
+    For a fair way, use results that are all equally likely. One die and one coin have $6 \times 2 = 12$ equally likely results. Give a different result to each of the 11 members. If the twelfth result comes up, roll and toss again.
+  verify: |
+    def answers(m, n, **rest):
+        t = [i + j for i in range(1, 7) for j in range(1, 7)]
+        return {"a": Rational(t.count(m), t.count(n))}
+
+# Rating: splits the possible starts into two cases; nearest anchor: Tier 3 questions with two cases (1450).
+- id: meth.proportions.sampling.when-k-does-not-divide-the-list
+  title: "When the List Doesn't Divide Evenly"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { N: 103, k: 10, m: 10, M: 11, r: 3, p: '0.3', q: '0.7', e: '10.3', f: '100' }
+    - { N: 87, k: 12, m: 7, M: 8, r: 3, p: '0.25', q: '0.75', e: '7.25', f: '84' }
+    - { N: 250, k: 20, m: 12, M: 13, r: 10, p: '0.5', q: '0.5', e: '12.5', f: '240' }
+    - { N: 98, k: 8, m: 12, M: 13, r: 2, p: '0.25', q: '0.75', e: '12.25', f: '96' }
+  stem: |
+    A list has {{N}} names, numbered from 1. To take a systematic sample, a random start from 1 to {{k}} is chosen, and then every {{k}}th name after it is taken, until the list runs out.
+  parts:
+    - id: a
+      prompt: The sample can have two different sizes. Find both of them.
+      rating: 1400
+      answer: { type: set, key: ['{{m}}', '{{M}}'] }
+    - id: b
+      prompt: Find the probability that the sample has the larger size.
+      rating: 1450
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: c
+      prompt: Find the mean size of the sample.
+      rating: 1450
+      answer: { type: numeric, key: '{{e}}' }
+    - id: d
+      prompt: Which names are the most likely to be chosen?
+      rating: 1460
+      options:
+        - { id: a, text: 'The names near the start of the list' }
+        - { id: b, text: 'The names near the end of the list' }
+        - { id: c, text: 'The names in the middle of the list' }
+        - { id: d, text: 'None, because every name has the same chance' }
+      answer: { type: mcq, key: d }
+  solution: |
+    **(a)** Since ${{f}} = {{m}} \times {{k}}$, the first {{f}} names make {{m}} complete blocks of {{k}}, and {{r}} names are left over. Every start gives exactly one name in each complete block, which is {{m}} names. If the start is {{r}} or less, there is one more name among those left over. So the size is {{m}} or {{M}}.
+
+    **(b)** The larger size needs a start from 1 to {{r}}. The probability is $\dfrac{ {{r}} }{ {{k}} } = {{p}}$.
+
+    **(c)** The mean is ${{M}} \times {{p}} + {{m}} \times {{q}} = {{e}}$. (This is $\dfrac{ {{N}} }{ {{k}} }$, the number of names divided by $k$.)
+
+    **(d)** Each name is reached from exactly one start, and each start has probability $\dfrac{1}{ {{k}} }$. So every name has the same chance, even at the end of the list.
+  verify: |
+    def answers(N, k, **rest):
+        sizes = [len(range(s, N + 1, k)) for s in range(1, k + 1)]
+        hits = [sum(1 for s in range(1, k + 1) if n in range(s, N + 1, k)) for n in range(1, N + 1)]
+        assert set(hits) == {1}
+        big = max(sizes)
+        return {"a": sorted(set(sizes)), "b": Rational(sizes.count(big), k), "c": Rational(sum(sizes), k), "d": "d"}
+
+# Rating: explains a pattern in two lists by the spread of small samples; nearest anchor: Tier 4 questions with a step to see (1550).
+- id: meth.proportions.sampling.smallest-schools-first-and-last
+  title: "Why Small Schools Come First and Last"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Variability between samples"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    In a state, every student who takes a swimming test passes with probability 0.6, independently, whatever school the student goes to. In each small school 10 students take the test, and in each large school 50 students take it.
+  parts:
+    - id: a
+      prompt: Find the probability that at least 80% of the students pass in one small school.
+      rating: 1420
+      answer: { type: numeric, key: '0.1672897536', rounding: probability }
+    - id: b
+      prompt: Find the probability that at least 80% of the students pass in one large school.
+      rating: 1420
+      answer: { type: numeric, key: '0.002197144757', rounding: probability }
+    - id: c
+      prompt: A newspaper lists the 20 schools with the highest pass rates in the state. Nearly all of them are small, and it says, "Small schools teach swimming better." Explain why this is wrong, and what you would expect in a list of the 20 schools with the *lowest* pass rates.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: spread, description: "Says that the pass rate varies more from school to school when the number of students is small (e.g. uses the probabilities in (a) and (b))", points: 1, dimension: reasoning }
+          - { id: chance, description: "Concludes that small schools can fill the top of the list by chance, although every student has the same probability of passing", points: 1, dimension: reasoning }
+          - { id: lowest, description: "Says that the list of lowest pass rates would also be mostly small schools, for the same reason", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The number of passes is $X \sim \text{Bin}(10, 0.6)$. At least 80% means 8 or more: $P(X \ge 8) \approx 0.1673$.
+
+    **(b)** The number of passes is $Y \sim \text{Bin}(50, 0.6)$. At least 80% means 40 or more: $P(Y \ge 40) \approx 0.0022$.
+
+    **(c)** Each school's result is a random sample from the same distribution. The proportion who pass varies much more in a sample of 10 than in a sample of 50. About 1 small school in 6 has a pass rate of 80% or more, but only about 1 large school in 450 does. So the top of the list fills up with small schools by chance, and this says nothing about the teaching.
+
+    The spread goes in both directions. Small schools are also more likely to have a very low pass rate, so I would expect the 20 lowest schools to be nearly all small as well.
+  verify: |
+    def answers():
+        p = Rational(3, 5)
+        tail = lambda n, k: sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(k, n + 1))
+        return {"a": tail(10, 8), "b": tail(50, 40)}
+
+# Rating: finds the mean of a result whose sample size depends on the answers; nearest anchor: an extraneous case to handle, near 1600.
+- id: meth.proportions.sampling.stopping-when-you-like-the-answer
+  title: "Stopping When You Like the Answer"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.expectation] }
+  subsection: "Sources of bias"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, proof: 1610, synthesis: 1600 }
+  stem: |
+    In a very large population, a proportion $p$ of the people support a plan, where $0 < p < 1$. A researcher who wants a high result uses this method.
+
+    - Ask one person, chosen at random. If the person says yes, stop.
+    - If the person says no, ask one more person, chosen at random, and then stop.
+    - Report the proportion of the people asked who said yes.
+  parts:
+    - id: a
+      prompt: Find the mean of the reported proportion, in terms of $p$.
+      rating: 1570
+      answer: { type: expression, key: 'p + \frac{p(1 - p)}{2}', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Prove that this method is biased for every value of $p$ from 0 to 1, not including the ends. Explain in words where the bias comes from, although each person is chosen at random.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: difference, description: "Compares the mean of the reported proportion with p (e.g. finds the difference p(1 − p)/2)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows that the difference is positive whenever 0 < p < 1, so the results tend to be too high", points: 1, dimension: proof }
+          - { id: words, description: "Explains that the researcher decides when to stop by looking at the answers: a yes ends the survey at once, but a no gets another chance to be balanced", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** There are three possible results.
+
+    | Answers | Reported proportion | Probability |
+    |---|---|---|
+    | yes | 1 | $p$ |
+    | no, yes | $\frac{1}{2}$ | $(1 - p)p$ |
+    | no, no | 0 | $(1 - p)^2$ |
+
+    The mean is $1 \times p + \dfrac{1}{2} \times p(1 - p) + 0 = p + \dfrac{p(1 - p)}{2}$.
+
+    **(b)** The mean is greater than $p$ by $\dfrac{p(1 - p)}{2}$. For $0 < p < 1$, both $p$ and $1 - p$ are positive, so this is positive. So the reported proportion tends to be too high, and the method is biased.
+
+    The people are chosen at random, but the size of the sample isn't fixed in advance. It depends on the answers. If the first answer is yes, the researcher stops at 100%, and nothing can bring the result down. If the first answer is no, the researcher asks again, and a yes can bring the result up.
+  verify: |
+    def answers():
+        p = symbols("p")
+        results = {(1,): p, (0, 1): (1 - p)*p, (0, 0): (1 - p)**2}
+        assert expand(sum(results.values())) == 1
+        return {"a": expand(sum(Rational(sum(r), len(r))*w for r, w in results.items()))}
+
+# Rating: one idea, a product in which nearly everything cancels; nearest anchor: Specialist questions near 1650.
+- id: meth.proportions.sampling.one-name-from-a-moving-line
+  title: "One Random Name From a Line of Unknown Length"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730, proof: 1740 }
+  stem: |
+    People walk through a gate one at a time. You must choose one of them at random, so that everyone has the same chance. But you don't know how many people will come, and your card has room for only one name. So you use this plan.
+
+    - Write down the first person's name.
+    - When the 2nd person comes, replace the name with theirs with probability $\frac{1}{2}$. When the 3rd person comes, replace it with probability $\frac{1}{3}$, and so on. When the $k$th person comes, replace the name with theirs with probability $\frac{1}{k}$, independently of everything before.
+  parts:
+    - id: a
+      prompt: Three people come. Find the exact probability that the *first* person's name is on the card at the end.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+    - id: b
+      prompt: Now $n$ people come. Prove that each of them has probability $\dfrac{1}{n}$ of being the name on the card at the end.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: event, description: "Takes a general person j, and says what must happen: j's name is written down, and it isn't replaced by any later person (or sets up a step from n people to n + 1)", points: 1, dimension: proof }
+          - { id: product, description: "Writes the probability as a product, such as 1/j × j/(j + 1) × (j + 1)/(j + 2) × … × (n − 1)/n", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels to get 1/n, and notes that this is the same for every j", points: 1, dimension: proof }
+  solution: |
+    **(a)** The first name must survive the 2nd person and then the 3rd person. The probability is
+    $$\frac{1}{2} \times \frac{2}{3} = \frac{1}{3}.$$
+
+    **(b)** Take any person, the $j$th to come. This name is on the card at the end if two things happen.
+
+    - It is written down when the $j$th person comes. This has probability $\dfrac{1}{j}$. (For $j = 1$ this is 1, as it should be.)
+    - It isn't replaced by anyone who comes later. The $k$th person leaves the card alone with probability $1 - \dfrac{1}{k} = \dfrac{k - 1}{k}$.
+
+    The choices are independent, so the probability is
+    $$\frac{1}{j} \times \frac{j}{j + 1} \times \frac{j + 1}{j + 2} \times \cdots \times \frac{n - 1}{n}.$$
+
+    Each top cancels with the bottom just before it, and only $\dfrac{1}{n}$ is left. (If $j = n$, there is only the first factor, which is already $\dfrac{1}{n}$.) This doesn't depend on $j$, so everyone has the same chance, whatever $n$ turns out to be.
+  verify: |
+    def answers():
+        # follow the distribution of the name on the card
+        def dist(n):
+            d = [Rational(1)]
+            for k in range(2, n + 1):
+                d = [x*(1 - Rational(1, k)) for x in d] + [Rational(1, k)]
+            return d
+        assert all(set(dist(n)) == {Rational(1, n)} for n in range(1, 12))
+        return {"a": dist(3)[0]}

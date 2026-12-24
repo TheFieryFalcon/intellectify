@@ -1060,3 +1060,213 @@
         f = k*x**3
         assert simplify(x*diff(f, x) - 3*f) == 0
         return {"b": f.subs(x, 3).subs(k, solve(f.subs(x, 2) - 40, k)[0])}
+
+# Rating: two quotient derivatives to match, then a comparison of the functions; nearest anchor: Tier 3 questions near 1420.
+- id: meth.further-differentiation.product-quotient.two-quotients-one-derivative
+  title: "Two Quotients With the Same Derivative"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The quotient rule"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { u: '5x + 2', v: 'x + 1', a: 5, b: 2, c: 1, w: '5(x + 1) - (5x + 2)', n: '3', k: '-3', s: '5x + 2 + 3', y: '5' }
+    - { u: '3x + 10', v: 'x + 2', a: 3, b: 10, c: 2, w: '3(x + 2) - (3x + 10)', n: '-4', k: '4', s: '3x + 10 - 4', y: '3' }
+    - { u: '2x - 1', v: 'x + 4', a: 2, b: -1, c: 4, w: '2(x + 4) - (2x - 1)', n: '9', k: '-9', s: '2x - 1 + 9', y: '2' }
+    - { u: '4x + 1', v: 'x - 2', a: 4, b: 1, c: -2, w: '4(x - 2) - (4x + 1)', n: '-9', k: '9', s: '4x + 1 - 9', y: '4' }
+  stem: |
+    The functions $f(x) = \dfrac{ {{u}} }{ {{v}} }$ and $g(x) = \dfrac{k}{ {{v}} }$ have the same derivative for every $x$ in their domains, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $f(x) - g(x)$ in its simplest form.
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** Use the quotient rule for each function:
+    $$f'(x) = \frac{ {{w}} }{({{v}})^2} = \frac{ {{n}} }{({{v}})^2}, \qquad g'(x) = \frac{0 \times ({{v}}) - k \times 1}{({{v}})^2} = \frac{-k}{({{v}})^2}.$$
+
+    These are equal for every $x$, so $-k = {{n}}$ and $k = {{k}}$.
+
+    **(b)** The bottoms are the same, so
+    $$f(x) - g(x) = \frac{ {{s}} }{ {{v}} } = {{y}}.$$
+
+    The difference is a constant. This is why the derivatives are the same: one graph is a vertical translation of the other.
+  verify: |
+    def answers(a, b, c, **rest):
+        x, k = symbols("x k")
+        f, g = (a*x + b)/(x + c), k/(x + c)
+        s = solve(numer(together(diff(f, x) - diff(g, x))), k)[0]
+        return {"a": s, "b": simplify(f - g.subs(k, s))}
+
+# Rating: extends the product rule to three factors and applies it; nearest anchor: Tier 3 questions near 1450.
+- id: meth.further-differentiation.product-quotient.a-melting-block
+  title: "A Block That Melts on Every Side"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1460
+  responseSkills: { reasoning: 1440, calculation: 1410 }
+  variants:
+    - { u: 40, v: 30, w: 20, a: '2', b: '1', c: '1', A: '1200', B: '800', C: '1200', k: 3200 }
+    - { u: 50, v: 20, w: 10, a: '1', b: '2', c: '1', A: '200', B: '1000', C: '1000', k: 2200 }
+    - { u: 60, v: 40, w: 30, a: '3', b: '2', c: '1', A: '3600', B: '3600', C: '2400', k: 9600 }
+    - { u: 30, v: 30, w: 10, a: '1', b: '1', c: '0.5', A: '300', B: '300', C: '450', k: 1050 }
+  stem: |
+    $u$, $v$ and $w$ are differentiable functions.
+  parts:
+    - id: a
+      prompt: Use the product rule twice to show that $(uvw)' = u'vw + uv'w + uvw'$.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: first, description: "Treats uvw as a product of two functions, such as (uv)w, and uses the product rule", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses the product rule again on the product inside, and expands to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A block of ice has edges of {{u}} cm, {{v}} cm and {{w}} cm. At this moment they are getting shorter at {{a}}, {{b}} and {{c}} cm per hour, in that order. How fast is the volume of the block decreasing, in cm³ per hour?
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Write $uvw$ as $(uv)w$. The product rule gives
+    $$(uvw)' = (uv)'w + (uv)w'.$$
+
+    Use the product rule again, for $(uv)' = u'v + uv'$:
+    $$(uvw)' = (u'v + uv')w + uvw' = u'vw + uv'w + uvw'.$$
+
+    **(b)** The volume is $V = uvw$, where $u$, $v$ and $w$ are the edges and all of them depend on the time, $t$ hours. They are getting shorter, so their derivatives are negative: $-{{a}}$, $-{{b}}$ and $-{{c}}$. So
+    $$\frac{dV}{dt} = -{{a}} \times {{v}} \times {{w}} - {{u}} \times {{b}} \times {{w}} - {{u}} \times {{v}} \times {{c}} = -{{A}} - {{B}} - {{C}} = -{{k}}.$$
+
+    The volume is decreasing at {{k}} cm³ per hour.
+  verify: |
+    def answers(u, v, w, a, b, c, **rest):
+        t = symbols("t")
+        a, b, c = (Rational(str(i)) for i in (a, b, c))
+        V = expand((u - a*t)*(v - b*t)*(w - c*t))
+        return {"b": -diff(V, t).subs(t, 0)}
+
+# Rating: sees that only values and gradients at 0 matter, then one substitution; nearest anchor: Tier 3 questions near 1430.
+- id: meth.further-differentiation.product-quotient.only-a-few-terms-matter
+  title: "Only a Few Terms Matter at Zero"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Choosing a rule"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { P: '3 + 2*x - 9*x**5 + 8*x**7', Q: '2 - 4*x + 7*x**6 + x**12', u: '3 + 2x - 9x^5 + 8x^7', v: '2 - 4x + 7x^6 + x^{12}', a: 3, b: '2', c: 2, d: '(-4)', k: '4' }
+    - { P: '1 + 5*x + 6*x**4 - x**9', Q: '3 + 6*x - 2*x**3 + 5*x**8', u: '1 + 5x + 6x^4 - x^9', v: '3 + 6x - 2x^3 + 5x^8', a: 1, b: '5', c: 3, d: '6', k: '1' }
+    - { P: '6 - x + 4*x**3 + 2*x**10', Q: '2 + 4*x + 5*x**7 - 3*x**9', u: '6 - x + 4x^3 + 2x^{10}', v: '2 + 4x + 5x^7 - 3x^9', a: 6, b: '(-1)', c: 2, d: '4', k: '-6.5' }
+    - { P: '2 + 4*x - 7*x**6 + x**11', Q: '1 - 3*x + 8*x**4 + 6*x**5', u: '2 + 4x - 7x^6 + x^{11}', v: '1 - 3x + 8x^4 + 6x^5', a: 2, b: '4', c: 1, d: '(-3)', k: '10' }
+  stem: |
+    Find the gradient of the curve
+    $$y = \frac{ {{u}} }{ {{v}} }$$
+    at the point where it crosses the $y$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $u$ be the top and $v$ the bottom. The curve crosses the $y$-axis at $x = 0$. There is no need to simplify the whole derivative, because the quotient rule needs only four values: $u$, $v$, $u'$ and $v'$ at $x = 0$.
+
+    At $x = 0$, every term with a power of $x$ is 0, so $u = {{a}}$ and $v = {{c}}$. In the derivatives, the terms from $x^2$ and higher powers still have a factor of $x$, so they are 0 too. Only the terms in $x$ count: $u' = {{b}}$ and $v' = {{d}}$. So
+    $$\frac{dy}{dx} = \frac{u'v - uv'}{v^2} = \frac{ {{b}} \times {{c}} - {{a}} \times {{d}} }{ {{c}}^2} = {{k}}.$$
+  verify: |
+    def answers(P, Q, **rest):
+        x = symbols("x")
+        y = sympify(P, locals={"x": x})/sympify(Q, locals={"x": x})
+        return {"a": diff(y, x).subs(x, 0)}
+
+# Rating: turns "touch" into two conditions for a product with an unknown factor; nearest anchor: Tier 4 questions near 1570.
+- id: meth.further-differentiation.product-quotient.touching-its-own-factor
+  title: "When a Product Touches One of Its Factors"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, calculation: 1500 }
+  stem: |
+    $f$ and $g$ are differentiable functions. Two curves *touch* at a point if they both pass through it and have the same gradient there.
+  parts:
+    - id: a
+      prompt: Suppose that $g(p) = 1$ and $g'(p) = 0$. Prove that the curves $y = f(x)g(x)$ and $y = f(x)$ touch at $x = p$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: point, description: "Shows that both curves have the same height at x = p, because f(p)g(p) = f(p)", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Uses the product rule at x = p to show that the gradient is f′(p) × 1 + f(p) × 0 = f′(p)", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $k$ be a constant, and let $f(x) > 0$ for every $x$. For one value of $k$, the curve $y = f(x)\left(6x - x^2 - k\right)$ touches the curve $y = f(x)$, whatever the function $f$ is. Find $k$.
+      rating: 1580
+      answer: { type: numeric, key: '8' }
+    - id: c
+      prompt: At what value of $x$ do they touch?
+      rating: 1540
+      answer: { type: numeric, key: '3' }
+  solution: |
+    **(a)** At $x = p$, the height of the first curve is $f(p)g(p) = f(p) \times 1 = f(p)$. So both curves pass through $(p, f(p))$.
+
+    By the product rule, the gradient of the first curve at $x = p$ is
+    $$f'(p)g(p) + f(p)g'(p) = f'(p) \times 1 + f(p) \times 0 = f'(p).$$
+
+    This is the gradient of $y = f(x)$ there. So the curves touch.
+
+    **(b)** Let $g(x) = 6x - x^2 - k$. Suppose that the curves touch at $x = p$.
+
+    They have the same height, so $f(p)g(p) = f(p)$. Since $f(p) \ne 0$, $g(p) = 1$. They have the same gradient, so $f'(p) + f(p)g'(p) = f'(p)$, which gives $g'(p) = 0$.
+
+    From $g'(p) = 6 - 2p = 0$, $p = 3$. Then $g(3) = 18 - 9 - k = 1$, so $k = 8$.
+
+    **(c)** From part (b), they touch at $x = 3$.
+  verify: |
+    def answers():
+        x, k, F, D = symbols("x k F D", positive=True)
+        g = 6*x - x**2 - k
+        # F = f(p) and D = f'(p) are free, so match the heights and the gradients
+        s = solve([F*g - F, D*g + F*diff(g, x) - D], [x, k], dict=True)
+        assert len(s) == 1
+        return {"b": s[0][k], "c": s[0][x]}
+
+# Rating: one idea, reading f'/f from where a tangent meets the axis; nearest anchor: Specialist proofs near 1650.
+- id: meth.further-differentiation.product-quotient.tangent-to-a-product
+  title: "Where the Tangent to a Product Meets the Axis"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730, calculation: 1600 }
+  stem: |
+    $f$ and $g$ are differentiable functions. At $x = p$, the values of $f$, $g$, $f'$ and $g'$ are all positive. $N$ is the point $(p, 0)$.
+
+    - The tangent to $y = f(x)$ at $x = p$ meets the $x$-axis at a point $a$ units to the left of $N$.
+    - The tangent to $y = g(x)$ at $x = p$ meets the $x$-axis at a point $b$ units to the left of $N$.
+    - The tangent to $y = f(x)g(x)$ at $x = p$ meets the $x$-axis at a point $c$ units to the left of $N$.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{1}{c} = \dfrac{1}{a} + \dfrac{1}{b}$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: distance, description: "Links each distance to the function, such as f′(p) = f(p)/a, from the gradient of the tangent as rise over run", points: 1, dimension: reasoning }
+          - { id: product, description: "Uses the product rule for the gradient of y = f(x)g(x) at x = p", points: 1, dimension: reasoning }
+          - { id: combine, description: "Divides by f(p)g(p), or substitutes, to reach 1/c = 1/a + 1/b", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose that $a = 6$ and $b = 3$. Find $c$.
+      rating: 1420
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** The tangent to $y = f(x)$ at $x = p$ passes through $(p - a, 0)$ and $(p, f(p))$. It rises $f(p)$ over a run of $a$, so its gradient is
+    $$f'(p) = \frac{f(p)}{a}, \qquad \text{which gives} \qquad \frac{f'(p)}{f(p)} = \frac{1}{a}.$$
+
+    In the same way, $\dfrac{g'(p)}{g(p)} = \dfrac{1}{b}$.
+
+    Let $h(x) = f(x)g(x)$. Then $h(p)$ is positive, and $\dfrac{h'(p)}{h(p)} = \dfrac{1}{c}$. By the product rule,
+    $$\frac{1}{c} = \frac{f'(p)g(p) + f(p)g'(p)}{f(p)g(p)} = \frac{f'(p)}{f(p)} + \frac{g'(p)}{g(p)} = \frac{1}{a} + \frac{1}{b}.$$
+
+    **(b)** $\dfrac{1}{c} = \dfrac{1}{6} + \dfrac{1}{3} = \dfrac{1}{2}$, so $c = 2$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        # two lines through (0, 0) shifted: f = 5(x + 6), g = 7(x + 3), at p = 0
+        h = 5*(x + 6)*7*(x + 3)
+        t = h.subs(x, 0) + diff(h, x).subs(x, 0)*x
+        return {"b": -solve(t, x)[0]}

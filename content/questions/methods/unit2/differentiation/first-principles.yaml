@@ -970,3 +970,223 @@
         # Any function with the given value and gradient at a; the c term shows that nothing else matters.
         f = lambda t: p + d*(t - a) + c*(t - a)**2
         return {"a": limit(expand(((a + h)*f(a) - a*f(a + h))/h), h, 0)}
+
+# Rating: two difference quotients from a table and what they say about the derivative; nearest anchor: Tier 3 questions near 1400.
+- id: meth.differentiation.first-principles.a-step-either-way
+  title: "A Speed Between Two Estimates"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1390, reasoning: 1400 }
+  variants:
+    - { f: '3*t**2 + 2*t', p: 2, l: '1.9', r: '2.1', L: '14.63', M: '16', R: '17.43', u: '1.43', v: '1.37', a: '14.3', b: '13.7' }
+    - { f: 't**3', p: 3, l: '2.9', r: '3.1', L: '24.389', M: '27', R: '29.791', u: '2.791', v: '2.611', a: '27.91', b: '26.11' }
+    - { f: '5*t**2', p: 4, l: '3.9', r: '4.1', L: '76.05', M: '80', R: '84.05', u: '4.05', v: '3.95', a: '40.5', b: '39.5' }
+    - { f: 't**3 + 2*t**2', p: 1, l: '0.9', r: '1.1', L: '2.349', M: '3', R: '3.751', u: '0.751', v: '0.651', a: '7.51', b: '6.51' }
+  stem: |
+    A toy car rolls down a ramp. It gets faster all the time. The table shows the distance $s(t)$ meters that it has rolled after $t$ seconds.
+
+    | $t$ | {{l}} | {{p}} | {{r}} |
+    |---|---|---|---|
+    | $s(t)$ | {{L}} | {{M}} | {{R}} |
+  parts:
+    - id: a
+      prompt: Use the difference quotient $\dfrac{s({{p}} + h) - s({{p}})}{h}$ with $h = 0.1$ to estimate the speed at $t = {{p}}$, in meters per second.
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Use the same quotient with $h = -0.1$.
+      rating: 1350
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: Which statement about the exact speed $s'({{p}})$ must be true?
+      rating: 1410
+      options:
+        - { id: a, text: 'It is less than both estimates' }
+        - { id: b, text: 'It is between the two estimates' }
+        - { id: c, text: 'It is greater than both estimates' }
+        - { id: d, text: 'It is exactly halfway between the two estimates' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** $\dfrac{ {{R}} - {{M}} }{0.1} = \dfrac{ {{u}} }{0.1} = {{a}}$ m/s.
+
+    **(b)** $\dfrac{ {{L}} - {{M}} }{-0.1} = \dfrac{-{{v}} }{-0.1} = {{b}}$ m/s.
+
+    **(c)** The first quotient is the average speed in the $0.1$ seconds *after* $t = {{p}}$. The car gets faster all the time, so this is greater than the speed at $t = {{p}}$. The second is the average speed in the $0.1$ seconds *before* it, which is less. So the exact speed is between the two estimates.
+
+    It is close to halfway between them, but the table doesn't show that it is exactly halfway.
+  verify: |
+    def answers(f, p, **rest):
+        t = symbols("t")
+        s = sympify(f, locals={"t": t})
+        h = Rational(1, 10)
+        q = lambda k: (s.subs(t, p + k) - s.subs(t, p))/k
+        assert q(-h) < diff(s, t).subs(t, p) < q(h)
+        assert diff(s, t, 2).subs(t, 0) >= 0
+        return {"a": q(h), "b": q(-h), "c": "b"}
+
+# Rating: a setup from a constant product that the student expands and takes to a limit; nearest anchor: Tier 4 setups (1550).
+- id: meth.differentiation.first-principles.rectangles-with-one-area
+  title: "Rectangles That All Have the Same Area"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Leibniz notation"
+  rating: 1550
+  responseSkills: { reasoning: 1540, calculation: 1470 }
+  stem: |
+    A rectangle has sides of $x$ cm and $y$ cm. The sides can change, but the area is always 24 cm². When $x$ changes to $x + \delta x$, $y$ changes to $y + \delta y$.
+  parts:
+    - id: a
+      prompt: Prove that $\dfrac{\delta y}{\delta x} = -\dfrac{y + \delta y}{x}$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets up the equal areas before and after the change, xy = (x + δx)(y + δy)", points: 1, dimension: reasoning }
+          - { id: rearrange, description: "Simplifies to xδy + (y + δy)δx = 0 (or an equivalent form) and rearranges to the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Use part (a), and not a rule for differentiating powers, to explain why $\dfrac{dy}{dx} = -\dfrac{y}{x}$.
+      marks: 1
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: limit, description: "Lets δx approach 0 and says that δy approaches 0 too, so the right-hand side approaches −y/x", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Find $\dfrac{dy}{dx}$ when $x = 4$.
+      rating: 1430
+      answer: { type: numeric, key: '-1.5' }
+  solution: |
+    **(a)** The area is 24 before and after the change, so $xy = 24$ and $(x + \delta x)(y + \delta y) = 24$. Expand the second product in two steps:
+    $$x(y + \delta y) + (y + \delta y)\,\delta x = 24, \qquad xy + x\,\delta y + (y + \delta y)\,\delta x = 24.$$
+
+    Since $xy = 24$, this leaves $x\,\delta y = -(y + \delta y)\,\delta x$. Divide both sides by $x\,\delta x$:
+    $$\frac{\delta y}{\delta x} = -\frac{y + \delta y}{x}.$$
+
+    **(b)** Let $\delta x \to 0$. The left-hand side approaches $\dfrac{dy}{dx}$. A very small change in one side makes only a very small change in the other, so $\delta y \to 0$, and the right-hand side approaches $-\dfrac{y}{x}$. So $\dfrac{dy}{dx} = -\dfrac{y}{x}$.
+
+    **(c)** When $x = 4$, $y = \dfrac{24}{4} = 6$. So $\dfrac{dy}{dx} = -\dfrac{6}{4} = -1.5$.
+  verify: |
+    def answers():
+        x, h = symbols("x h")
+        y = lambda t: 24/t
+        return {"c": limit((y(4 + h) - y(4))/h, h, 0)}
+
+# Rating: factorizes a difference of two squares so that the known quotient appears; nearest anchor: Tier 4 questions near 1550.
+- id: meth.differentiation.first-principles.square-inside-the-limit
+  title: "A Limit With the Square of a Function"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { p: 2, P: '2 + h', l: '5x - 3', v: 7, V: 49, m: '5', M: '5', w: 14, k: '70' }
+    - { p: 3, P: '3 + h', l: '2x - 1', v: 5, V: 25, m: '2', M: '2', w: 10, k: '20' }
+    - { p: 1, P: '1 + h', l: '10 - 4x', v: 6, V: 36, m: '-4', M: '(-4)', w: 12, k: '-48' }
+    - { p: 4, P: '4 + h', l: '3x - 8', v: 4, V: 16, m: '3', M: '3', w: 8, k: '24' }
+  stem: |
+    The tangent to the graph of $y = f(x)$ at $x = {{p}}$ is $y = {{l}}$. Nothing else is known about $f$. Find
+    $$\lim_{h \to 0} \frac{\left(f({{P}})\right)^2 - {{V}} }{h}.$$
+
+    You may use that $f({{P}}) \to f({{p}})$ as $h \to 0$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The tangent touches the graph at $x = {{p}}$. So $f({{p}})$ is the height of the line there, which is {{v}}, and $f'({{p}})$ is its gradient, ${{m}}$.
+
+    The top is a difference of two squares, because ${{V}} = {{v}}^2 = \left(f({{p}})\right)^2$:
+    $$\frac{\left(f({{P}})\right)^2 - {{v}}^2}{h} = \left(f({{P}}) + {{v}}\right) \times \frac{f({{P}}) - {{v}} }{h}.$$
+
+    As $h \to 0$, the first factor approaches ${{v}} + {{v}} = {{w}}$. The second factor is the difference quotient of $f$ at $x = {{p}}$, so it approaches $f'({{p}}) = {{m}}$. The limit is ${{w}} \times {{M}} = {{k}}$.
+  verify: |
+    def answers(p, l, V, **rest):
+        x, h, s = symbols("x h s")
+        a, b = {"5x - 3": (5, -3), "2x - 1": (2, -1), "10 - 4x": (-4, 10), "3x - 8": (3, -8)}[l]
+        # any function with this tangent: the line plus s(x - p)^2 + 2(x - p)^3
+        f = a*x + b + s*(x - p)**2 + 2*(x - p)**3
+        assert f.subs(x, p)**2 == V
+        return {"a": limit(expand((f.subs(x, p + h)**2 - V)/h), h, 0)}
+
+# Rating: a quotient that has no limit, and a second one that does, both set up by the student; nearest anchor: Tier 4 proofs near 1550.
+- id: meth.differentiation.first-principles.starts-straight-up
+  title: "A Graph That Starts Straight Up"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1570
+  responseSkills: { calculation: 1470, reasoning: 1560, proof: 1560 }
+  stem: |
+    For $x \ge 0$, let $f(x) = \sqrt{x}$ and $g(x) = x\sqrt{x}$. At $x = 0$, use only positive values of $h$ in the difference quotient.
+  parts:
+    - id: a
+      prompt: Find the value of $\dfrac{f(0 + h) - f(0)}{h}$ when $h = 0.0001$.
+      rating: 1400
+      answer: { type: numeric, key: '100' }
+    - id: b
+      prompt: Prove that this quotient has no limit as $h \to 0$, and say what this means for the graph of $y = \sqrt{x}$ near the origin.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: simplify, description: "Simplifies the quotient to 1/√h and explains that it grows without limit as h approaches 0", points: 1, dimension: proof }
+          - { id: graph, description: "Says that the graph gets steeper and steeper toward the origin, so it leaves the origin in a vertical direction", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Prove from first principles that $g'(0) = 0$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: quotient, description: "Writes the difference quotient of g at 0 and simplifies it to √h", points: 1, dimension: reasoning }
+          - { id: limit, description: "Says that √h approaches 0 as h approaches 0, so g′(0) = 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\dfrac{\sqrt{0.0001} - 0}{0.0001} = \dfrac{0.01}{0.0001} = 100$.
+
+    **(b)** For $h > 0$, $h = \sqrt{h} \times \sqrt{h}$, so
+    $$\frac{\sqrt{h} - \sqrt{0} }{h} = \frac{\sqrt{h} }{\sqrt{h} \times \sqrt{h} } = \frac{1}{\sqrt{h} }.$$
+
+    As $h \to 0$, $\sqrt{h}$ gets as close to 0 as we like, so $\dfrac{1}{\sqrt{h} }$ gets larger than any number. It doesn't approach one value, so there is no limit, and $f'(0)$ doesn't exist.
+
+    The quotient is the gradient of the chord from the origin to the point where $x = h$. So the chords get steeper without limit, and the graph leaves the origin straight up.
+
+    **(c)** For $h > 0$,
+    $$\frac{g(0 + h) - g(0)}{h} = \frac{h\sqrt{h} - 0}{h} = \sqrt{h}.$$
+
+    As $h \to 0$, $\sqrt{h} \to 0$. So $g'(0) = 0$, and the graph of $g$ leaves the origin along the $x$-axis.
+  verify: |
+    def answers():
+        h = Rational(1, 10000)
+        return {"a": sqrt(h)/h}
+
+# Rating: one idea, writing a difference as h times the quotient; nearest anchor: Specialist proofs near 1640.
+- id: meth.differentiation.first-principles.no-room-for-a-jump
+  title: "A Derivative Leaves No Room for a Jump"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Let $f$ be a function for which $f'(a) = \displaystyle\lim_{h \to 0} \frac{f(a + h) - f(a)}{h}$ exists.
+  parts:
+    - id: a
+      prompt: Prove that $f(a + h) \to f(a)$ as $h \to 0$. (So the graph of $f$ has no jump at $x = a$.)
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes f(a + h) − f(a) in terms of the difference quotient, as h times the quotient, for h ≠ 0", points: 1, dimension: reasoning }
+          - { id: limit, description: "Finds the limit as 0 × f′(a) = 0, using the fact that f′(a) exists, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: A function has $g(x) = x^2$ for $x \le 1$ and $g(x) = x^2 + 1$ for $x > 1$. A student says, "The derivative of both rules is $2x$, so $g'(1) = 2$." Use part (a) to explain why the student is wrong.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: jump, description: "Shows that g(1 + h) approaches 2 for h > 0, but g(1) = 1, so g(1 + h) doesn't approach g(1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses part (a) to conclude that g′(1) can't exist", points: 1, dimension: proof }
+  solution: |
+    **(a)** For $h \ne 0$, multiply and divide by $h$:
+    $$f(a + h) - f(a) = h \times \frac{f(a + h) - f(a)}{h}.$$
+
+    As $h \to 0$, the first factor approaches 0. The second factor approaches $f'(a)$, which is a number, because we are told that the limit exists. So the product approaches $0 \times f'(a) = 0$. This means that $f(a + h) \to f(a)$.
+
+    **(b)** For $h > 0$, $g(1 + h) = (1 + h)^2 + 1$, which approaches 2 as $h \to 0$. But $g(1) = 1^2 = 1$. So $g(1 + h)$ doesn't approach $g(1)$: the graph jumps up by 1 just after $x = 1$.
+
+    If $g'(1)$ existed, part (a) says that there would be no jump. So $g'(1)$ doesn't exist. The rule $2x$ gives the gradient on each side of $x = 1$, but not at $x = 1$ itself.

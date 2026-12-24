@@ -1135,3 +1135,208 @@
     $$\frac{4pq^3}{1 - q^4} = \frac{4}{1 + q + q^2 + q^3} \times q^3.$$
 
     Since $0 < q < 1$, each of $q$, $q^2$ and $q^3$ is less than 1. So $1 + q + q^2 + q^3 < 4$, and the fraction in front of $q^3$ is more than 1. Therefore Anna's probability that only one seed grew is more than $q^3$, which is Ben's. So Ben has the higher probability that at least two seeds grew.
+
+# Rating: a binomial count on the guessed questions only, then a search for the smallest number; nearest anchor: Tier 3 questions near 1450.
+- id: meth.discrete.binomial-problems.how-many-answers-to-know
+  title: "How Many Answers Do You Need to Know?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { N: 10, M: 6, o: 4, s: 3, r: 3, g: 7, k: '0.243591308594', d: '0.2436', j: 5, i: 4, ri: 2, gi: 6, di: '0.4661', rj: 1, gj: 5, dj: '0.7627' }
+    - { N: 12, M: 7, o: 5, s: 4, r: 3, g: 8, k: '0.20308224', d: '0.2031', j: 6, i: 5, ri: 2, gi: 7, di: '0.4233', rj: 1, gj: 6, dj: '0.7379' }
+    - { N: 20, M: 12, o: 4, s: 8, r: 4, g: 12, k: '0.351221382618', d: '0.3512', j: 9, i: 8, ri: 4, gi: 12, di: '0.3512', rj: 3, gj: 11, dj: '0.5448' }
+    - { N: 15, M: 9, o: 3, s: 5, r: 4, g: 10, k: '0.440735660214', d: '0.4407', j: 6, i: 5, ri: 4, gi: 10, di: '0.4407', rj: 3, gj: 9, dj: '0.6228' }
+  stem: |
+    A test has {{N}} multiple choice questions, each with {{o}} options. A student needs at least {{M}} right answers to pass. The student is certain of the answers to some of the questions, and guesses the others at random.
+  parts:
+    - id: a
+      prompt: The student is certain of {{s}} answers. Find the probability that the student passes.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: What is the smallest number of answers that the student must be certain of, to have at least a 50% chance of passing?
+      rating: 1450
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** The {{s}} known answers are right, so the student needs at least ${{M}} - {{s}} = {{r}}$ more from the {{g}} guesses. Let $X$ be the number of right guesses, so $X \sim \text{Bin}\left({{g}}, \dfrac{1}{ {{o}} }\right)$. Then $P(X \ge {{r}}) \approx {{d}}$.
+
+    **(b)** Each extra answer that the student knows leaves one guess fewer, and also one right answer fewer to find by guessing. Try each number in turn.
+
+    - With {{i}} known answers: at least {{ri}} right out of {{gi}} guesses, with probability about ${{di}}$, which is too small.
+    - With {{j}} known answers: at least {{rj}} right out of {{gj}} guesses, with probability about ${{dj}}$, which is enough.
+
+    So the student must be certain of {{j}} answers.
+  verify: |
+    def answers(N, M, o, s, **rest):
+        p = Rational(1, o)
+        def passes(c):
+            n = N - c
+            return 1 - sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(0, M - c))
+        c = 0
+        while passes(c) < Rational(1, 2): c += 1
+        return {"a": passes(s), "b": c}
+
+# Rating: sees that couples make one trial out of two people, and compares the two models; nearest anchor: Tier 3 questions near 1470.
+- id: meth.discrete.binomial-problems.when-people-come-in-pairs
+  title: "When Ticket Holders Come in Pairs"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { S: 18, n: 20, p: '0.9', c: 10, t: 19, u: 10, k: '0.391746998125', d: '0.3917', l: '0.3486784401', e: '0.3487' }
+    - { S: 16, n: 20, p: '0.8', c: 10, t: 17, u: 9, k: '0.411448861957', d: '0.4114', l: '0.3758096384', e: '0.3758' }
+    - { S: 9, n: 12, p: '0.6', c: 6, t: 10, u: 5, k: '0.08344332288', d: '0.0834', l: '0.23328', e: '0.2333' }
+    - { S: 24, n: 30, p: '0.7', c: 15, t: 25, u: 13, k: '0.076594752008', d: '0.0766', l: '0.126827714623', e: '0.1268' }
+  stem: |
+    A small theater has {{S}} seats. It sells {{n}} tickets for a show, because each ticket holder comes with probability only {{p}}.
+  parts:
+    - id: a
+      prompt: Suppose that the ticket holders all decide independently. Find the probability that there aren't enough seats.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Suppose instead that the tickets were sold to {{c}} couples. In each couple, both people come (with probability {{p}}) or neither does. The couples decide independently. Find the probability that there aren't enough seats.
+      rating: 1480
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the number of people who come, so $X \sim \text{Bin}({{n}}, {{p}})$. There aren't enough seats if {{t}} or more come: $P(X \ge {{t}}) \approx {{d}}$.
+
+    **(b)** The people aren't independent now, so $X$ isn't binomial. But the *couples* are independent. Let $Y$ be the number of couples who come, so $Y \sim \text{Bin}({{c}}, {{p}})$, and $2Y$ people come.
+
+    There aren't enough seats if $2Y > {{S}}$, which means that $Y \ge {{u}}$. The probability is $P(Y \ge {{u}}) \approx {{e}}$.
+
+    The mean number of people is the same in both parts, but the probabilities are different. Coming in pairs changes the spread.
+  verify: |
+    def answers(S, n, p, c, **rest):
+        p = Rational(str(p))
+        tail = lambda N, size: sum(binomial(N, i)*p**i*(1 - p)**(N - i) for i in range(N + 1) if size*i > S)
+        return {"a": tail(n, 1), "b": tail(c, 2)}
+
+# Rating: a conditional probability in which p cancels, with a count of neighboring pairs; nearest anchor: Tier 4 questions near 1580.
+- id: meth.discrete.binomial-problems.two-late-days-together
+  title: "Two Late Days Side by Side"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { n: 10, p: '0.15', m: 9, c: 45, e: 8, k: '\frac{1}{5}' }
+    - { n: 7, p: '0.2', m: 6, c: 21, e: 5, k: '\frac{2}{7}' }
+    - { n: 12, p: '0.1', m: 11, c: 66, e: 10, k: '\frac{1}{6}' }
+    - { n: 15, p: '0.08', m: 14, c: 105, e: 13, k: '\frac{2}{15}' }
+  stem: |
+    A bus is late on each day with probability {{p}}, independently of the other days. Over {{n}} days in a row, it was late on exactly two days. Find the exact probability that these two days were next to each other.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $p = {{p}}$ and $q = 1 - p$. The probability of exactly two late days is
+    $$\binom{ {{n}} }{2}p^2q^{ {{e}} } = {{c}}p^2q^{ {{e}} }.$$
+
+    Now count the ways for the two days to be next to each other. The first of them can be any day from day 1 to day {{m}}, so there are {{m}} ways. Each way has the same probability, $p^2q^{ {{e}} }$. So
+    $$P(\text{next to each other} \mid \text{exactly two late}) = \frac{ {{m}}p^2q^{ {{e}} } }{ {{c}}p^2q^{ {{e}} } } = \frac{ {{m}} }{ {{c}} } = {{k}}.$$
+
+    The value of $p$ cancels. Once we know that there were exactly two late days, every pair of days is equally likely.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        both = total = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                w = p**2*(1 - p)**(n - 2)
+                total += w
+                both += w if j == i + 1 else 0
+        return {"a": both/total}
+
+# Rating: fixes the last trial and uses a binomial count for the rest, then a conditional count; nearest anchor: Tier 4 setups near 1580.
+- id: meth.discrete.binomial-problems.when-the-third-one-comes
+  title: "The Third Goal Comes at Last"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { n: 8, p: '0.4', q: '0.6', m: 7, e: 5, e2: 6, c: 21, k: '0.10450944', d: '0.1045', l: '\frac{2}{7}' }
+    - { n: 9, p: '0.3', q: '0.7', m: 8, e: 6, e2: 7, c: 28, k: '0.088942644', d: '0.0889', l: '\frac{1}{4}' }
+    - { n: 7, p: '0.5', q: '0.5', m: 6, e: 4, e2: 5, c: 15, k: '0.1171875', d: '0.1172', l: '\frac{1}{3}' }
+    - { n: 11, p: '0.25', q: '0.75', m: 10, e: 8, e2: 9, c: 45, k: '0.070391893387', d: '0.0704', l: '\frac{1}{5}' }
+  stem: |
+    A hockey player practices until scoring 3 goals, and then stops. Each shot is a goal with probability {{p}}, independently of the others.
+  parts:
+    - id: a
+      prompt: Find the probability that the player stops after exactly {{n}} shots.
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The player stopped after exactly {{n}} shots. Find the exact probability that the first shot was a goal.
+      rating: 1590
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+  solution: |
+    **(a)** The player stops after shot {{n}} if two things happen: there are exactly 2 goals in the first {{m}} shots, and shot {{n}} is a goal. These are independent.
+
+    Let $X$ be the number of goals in the first {{m}} shots, so $X \sim \text{Bin}({{m}}, {{p}})$. The probability is
+    $$P(X = 2) \times {{p}} = \binom{ {{m}} }{2} \times {{p}}^2 \times {{q}}^{ {{e}} } \times {{p}} \approx {{d}}.$$
+
+    (Using $\text{Bin}({{n}}, {{p}})$ with 3 goals is wrong, because it includes results where the third goal comes earlier.)
+
+    **(b)** The last shot was a goal, and the other 2 goals can be on any 2 of the first {{m}} shots. All {{c}} choices are equally likely, because each has the same probability. If the first shot was a goal, the other goal is on one of the remaining {{e2}} shots, which gives {{e2}} choices. So the probability is
+    $$\frac{ {{e2}} }{ {{c}} } = {{l}}.$$
+  verify: |
+    from itertools import combinations
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        w = p**3*(1 - p)**(n - 3)
+        ways = [g for g in combinations(range(1, n + 1), 3) if g[-1] == n]
+        return {"a": len(ways)*w, "b": Rational(sum(1 for g in ways if g[0] == 1), len(ways))}
+
+# Rating: mixes two binomial variables through E(X²), then compares with a third; nearest anchor: Specialist questions near 1670.
+- id: meth.discrete.binomial-problems.same-average-more-spread
+  title: "The Same Average With More Spread"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation] }
+  subsection: "Binomial within a larger problem"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1760, synthesis: 1750 }
+  stem: |
+    A factory has two machines that make light bulbs. Machine $A$ makes a faulty bulb with probability $a$ and machine $B$ with probability $b$, where $a \ne b$, and bulbs are independent of each other. Every box holds $n$ bulbs from the *same* machine, where $n \ge 2$, and each machine fills half of the boxes.
+
+    Let $X$ be the number of faulty bulbs in a box chosen at random. Let $m = \dfrac{a + b}{2}$, which is the probability that a bulb chosen at random is faulty.
+  parts:
+    - id: a
+      prompt: Show that $E(X) = nm$.
+      marks: 1
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: mean, description: "Averages the two binomial means na and nb, each with probability 1/2, to get nm", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A manager assumes that $X \sim \text{Bin}(n, m)$. Prove that the true variance of $X$ is greater than the variance of this binomial distribution.
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: square, description: "Finds the mean of the square for one machine from its mean and variance, such as na(1 − a) + n²a²", points: 1, dimension: reasoning }
+          - { id: mix, description: "Averages over the two machines to find E(X²), and subtracts (nm)² to write Var(X)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Finds the difference between Var(X) and nm(1 − m) in a form whose sign is clear, such as n(n − 1)(a − b)²/4", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that it is positive, using a ≠ b and n ≥ 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** For a box from $A$ the number of faulty bulbs is $\text{Bin}(n, a)$, with mean $na$. For a box from $B$ the mean is $nb$. Each has probability $\dfrac{1}{2}$, so $E(X) = \dfrac{1}{2}na + \dfrac{1}{2}nb = nm$.
+
+    **(b)** For any random variable, the mean of the square is the variance plus the square of the mean. For a box from $A$ this is $na(1 - a) + n^2a^2 = na + n(n - 1)a^2$. In the same way it is $nb + n(n - 1)b^2$ for a box from $B$. So
+    $$E(X^2) = \frac{1}{2}\left(na + n(n - 1)a^2 + nb + n(n - 1)b^2\right) = nm + n(n - 1)\frac{a^2 + b^2}{2},$$
+    $$\text{Var}(X) = nm + n(n - 1)\frac{a^2 + b^2}{2} - n^2m^2.$$
+
+    The binomial variance can be written with the same terms: $nm(1 - m) = nm + n(n - 1)m^2 - n^2m^2$. Subtract:
+    $$\text{Var}(X) - nm(1 - m) = n(n - 1)\left(\frac{a^2 + b^2}{2} - m^2\right).$$
+
+    Since $m = \dfrac{a + b}{2}$, the bracket is
+    $$\frac{2a^2 + 2b^2 - (a^2 + 2ab + b^2)}{4} = \frac{(a - b)^2}{4}.$$
+
+    So the difference is $\dfrac{n(n - 1)(a - b)^2}{4}$. This is positive, because $n \ge 2$ and $a \ne b$. So the true variance is greater.
+
+    The bulbs in one box aren't independent if we don't know the machine: one faulty bulb makes it more likely that the box came from the worse machine.

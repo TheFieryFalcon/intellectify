@@ -1056,3 +1056,247 @@
     $$\int_0^b x f(x)\,dx - c\int_0^b f(x)\,dx = E(X) - c \le 0.$$
 
     Therefore $E(X) \le c = \dfrac{b}{2}$.
+
+# Rating: a uniform spread, a change of units and a probability in the new units; nearest anchor: Tier 3 questions near 1430.
+- id: meth.continuous.expectation.error-left-by-rounding
+  title: "The Error Left by Rounding"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1410 }
+  variants:
+    - { u: inch, us: inches, c: cm, f: '2.54', h: '1.27', t: '1', g: '2', s: '0.733234841649', r: '0.73', k: '0.212598425197', d: '0.2126' }
+    - { u: foot, us: feet, c: cm, f: '30.48', h: '15.24', t: '10', g: '20', s: '8.798818099790', r: '8.80', k: '0.343832020997', d: '0.3438' }
+    - { u: yard, us: yards, c: cm, f: '91.44', h: '45.72', t: '20', g: '40', s: '26.396454299371', r: '26.40', k: '0.562554680665', d: '0.5626' }
+    - { u: mile, us: miles, c: km, f: '1.609', h: '0.8045', t: '0.5', g: '1', s: '0.464478291564', r: '0.46', k: '0.378495960224', d: '0.3785' }
+  stem: |
+    Distances in an old report were rounded to the nearest {{u}}. Let $E$ be the true distance minus the rounded distance, in {{us}}. $E$ is equally likely to be anywhere from $-\dfrac{1}{2}$ to $\dfrac{1}{2}$.
+  parts:
+    - id: a
+      prompt: Find the exact standard deviation of $E$.
+      rating: 1310
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{6}', form: [exact] }
+    - id: b
+      prompt: The distances are changed to {{c}}, where 1 {{u}} is {{f}} {{c}}. Find the standard deviation of the error in {{c}}.
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: Find the probability that the true distance is more than {{t}} {{c}} away from the rounded distance.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $E$ has the density function 1 on an interval of width 1, and its mean is 0. So
+    $$\text{Var}(E) = \int_{-\frac{1}{2} }^{\frac{1}{2} } x^2\,dx = \left[\frac{x^3}{3}\right]_{-\frac{1}{2} }^{\frac{1}{2} } = \frac{1}{12},$$
+    and the standard deviation is $\dfrac{1}{\sqrt{12} } = \dfrac{\sqrt{3} }{6}$.
+
+    **(b)** The error in {{c}} is ${{f}}E$. Multiplying by ${{f}}$ multiplies the standard deviation by ${{f}}$, so it is ${{f}} \times \dfrac{\sqrt{3} }{6} \approx {{r}}$ {{c}}.
+
+    **(c)** The error in {{c}} is equally likely to be anywhere from $-{{h}}$ to ${{h}}$, an interval of width ${{f}}$. It is *within* {{t}} {{c}} of 0 on an interval of width {{g}}. So the probability that it is farther away is
+    $$1 - \frac{ {{g}} }{ {{f}} } \approx {{d}}.$$
+  verify: |
+    def answers(f, t, **rest):
+        x = symbols("x")
+        f, t, h = Rational(str(f)), Rational(str(t)), Rational(1, 2)
+        sd = lambda w: sqrt(integrate(x**2/w, (x, -w/2, w/2)))
+        far = 2*integrate(1/f, (x, t, f/2))
+        return {"a": sd(Integer(1)), "b": sd(f), "c": far}
+
+# Rating: a density in two separate pieces, with the mean where the density is 0; nearest anchor: Tier 3 questions with two pieces (1450 to 1470).
+- id: meth.continuous.expectation.an-average-in-an-empty-gap
+  title: "An Average in an Empty Gap"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { u: '0.2', b: 2, v: '0.15', c: 5, d: 9, i: '0.4', j: '4.2', m: '4.6', M: '\frac{17}{3}', w: 1, l: '3.6', r: '5.6', k: '0.09', z: 'The first piece has area $0.4$, which is less than $0.5$. So the median is in the second piece, and it needs another $0.5 - 0.4 = 0.1$:', Z: '0.15(m - 5) = 0.1, \qquad m = 5 + \frac{2}{3} = \frac{17}{3}.', y: 'from 5 to $5.6$, which has area $0.15 \times 0.6$' }
+    - { u: '0.3', b: 2, v: '0.1', c: 6, d: 10, i: '0.6', j: '3.2', m: '3.8', M: '\frac{5}{3}', w: 2, l: '1.8', r: '5.8', k: '0.06', z: 'The first piece has area $0.6$, which is more than $0.5$. So the median is in the first piece:', Z: '0.3m = 0.5, \qquad m = \frac{5}{3}.', y: 'from $1.8$ to 2, which has area $0.3 \times 0.2$' }
+    - { u: '0.1', b: 3, v: '0.35', c: 7, d: 9, i: '0.45', j: '5.6', m: '6.05', M: '\frac{53}{7}', w: 2, l: '4.05', r: '8.05', k: '0.3675', z: 'The first piece has area $0.3$, which is less than $0.5$. So the median is in the second piece, and it needs another $0.5 - 0.3 = 0.2$:', Z: '0.35(m - 7) = 0.2, \qquad m = 7 + \frac{4}{7} = \frac{53}{7}.', y: 'from 7 to $8.05$, which has area $0.35 \times 1.05$' }
+    - { u: '0.35', b: 2, v: '0.1', c: 5, d: 8, i: '0.7', j: '1.95', m: '2.65', M: '\frac{10}{7}', w: 1, l: '1.65', r: '3.65', k: '0.1225', z: 'The first piece has area $0.7$, which is more than $0.5$. So the median is in the first piece:', Z: '0.35m = 0.5, \qquad m = \frac{10}{7}.', y: 'from $1.65$ to 2, which has area $0.35 \times 0.35$' }
+  stem: |
+    The probability density function of $X$ is
+    $$f(x) = \begin{cases} {{u}}, & 0 \le x \le {{b}} \\ {{v}}, & {{c}} \le x \le {{d}} \\ 0, & \text{otherwise.} \end{cases}$$
+  parts:
+    - id: a
+      prompt: Find the mean of $X$.
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the exact median of $X$.
+      rating: 1450
+      answer: { type: numeric, key: '{{M}}', form: [exact] }
+    - id: c
+      prompt: Find the probability that $X$ is within {{w}} of its mean.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Integrate over each piece:
+    $$E(X) = \int_0^{ {{b}} } {{u}}x\,dx + \int_{ {{c}} }^{ {{d}} } {{v}}x\,dx = {{i}} + {{j}} = {{m}}.$$
+
+    **(b)** Let $m$ be the median. {{z}}
+    $${{Z}}$$
+
+    **(c)** The interval is from ${{l}}$ to ${{r}}$. The density is 0 in most of it. The only part that counts is {{y}}. So the probability is ${{k}}$.
+
+    The mean is in the gap, where $X$ can't be. So the mean isn't always a typical value.
+  verify: |
+    def answers(u, b, v, c, d, w, **rest):
+        x, m = symbols("x m")
+        u, v = Rational(str(u)), Rational(str(v))
+        f = Piecewise((u, (x >= 0) & (x <= b)), (v, (x >= c) & (x <= d)), (0, True))
+        part = lambda g, p, q: integrate(g, (x, p, q))
+        assert part(u, 0, b) + part(v, c, d) == 1
+        mu = part(u*x, 0, b) + part(v*x, c, d)
+        first = u*b
+        half = Rational(1, 2)
+        med = solve(u*m - half, m)[0] if first > half else solve(first + v*(m - c) - half, m)[0]
+        lo, hi = mu - w, mu + w
+        near = u*Max(0, b - Max(lo, 0)) + v*Max(0, Min(hi, d) - c)
+        return {"a": mu, "b": med, "c": near}
+
+# Rating: two percentiles from the cumulative function, then the effect of a reversing linear change; nearest anchor: Tier 3 questions near 1450.
+- id: meth.continuous.expectation.width-of-the-middle-half
+  title: "The Width of the Middle Half"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { b: 4, B: 16, D: 8, c: 10, d: 3, l: '2', h: '2\sqrt{3}', k: '2\sqrt{3} - 2', j: '6\sqrt{3} - 6' }
+    - { b: 6, B: 36, D: 18, c: 20, d: 2, l: '3', h: '3\sqrt{3}', k: '3\sqrt{3} - 3', j: '6\sqrt{3} - 6' }
+    - { b: 10, B: 100, D: 50, c: 50, d: 4, l: '5', h: '5\sqrt{3}', k: '5\sqrt{3} - 5', j: '20\sqrt{3} - 20' }
+    - { b: 8, B: 64, D: 32, c: 30, d: 3, l: '4', h: '4\sqrt{3}', k: '4\sqrt{3} - 4', j: '12\sqrt{3} - 12' }
+  stem: |
+    One way to measure the spread of a random variable is the distance from its 25th percentile to its 75th percentile. Call this distance its *middle width*.
+
+    $X$ has the probability density function $f(x) = \dfrac{x}{ {{D}} }$ for $0 \le x \le {{b}}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Find the exact middle width of $X$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: Let $Y = {{c}} - {{d}}X$. Find the exact middle width of $Y$.
+      rating: 1460
+      answer: { type: numeric, key: '{{j}}', form: [exact] }
+  solution: |
+    **(a)** For $0 \le x \le {{b}}$, the cumulative distribution function is $F(x) = \dfrac{x^2}{ {{B}} }$.
+
+    - 25th percentile: $\dfrac{x^2}{ {{B}} } = \dfrac{1}{4}$, so $x = {{l}}$.
+    - 75th percentile: $\dfrac{x^2}{ {{B}} } = \dfrac{3}{4}$, so $x = {{h}}$.
+
+    The middle width is ${{k}}$.
+
+    **(b)** $Y$ decreases as $X$ increases. So the 75th percentile of $X$ gives the 25th percentile of $Y$, and the other way around. The middle width of $Y$ is
+    $$\left({{c}} - {{d}} \times {{l}}\right) - \left({{c}} - {{d}} \times {{h}}\right) = {{d}}\left({{k}}\right) = {{j}}.$$
+
+    Adding a constant doesn't change this spread, and multiplying by $-{{d}}$ multiplies it by {{d}}, just as for the standard deviation.
+  verify: |
+    def answers(b, D, c, d, **rest):
+        x, t = symbols("x t", positive=True)
+        F = integrate(t/D, (t, 0, x))
+        pc = lambda q: solve(F - q, x)[0]
+        # percentiles of Y straight from P(Y <= y) = P(X >= (c - y)/d)
+        y = symbols("y", real=True)
+        def py(q):
+            s = [r for r in solve(1 - F.subs(x, (c - y)/d) - q, y) if 0 <= N((c - r)/d) <= b]
+            assert len(s) == 1
+            return s[0]
+        quarter = Rational(1, 4)
+        return {"a": pc(3*quarter) - pc(quarter), "b": expand(py(3*quarter) - py(quarter))}
+
+# Rating: splits the mean at the median and bounds each half, an untaught step; nearest anchor: Tier 4 proofs with an untaught lemma (1550 to 1680).
+- id: meth.continuous.expectation.what-the-median-says-about-the-mean
+  title: "What a Median Says About the Mean"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Medians and percentiles"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1640, calculation: 1530 }
+  stem: |
+    $X$ is a continuous random variable that takes values only from 0 to 10. Its median is 4. Nothing else is known about it.
+  parts:
+    - id: a
+      prompt: Prove that the mean of $X$ is at least 2 and at most 7.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the integral for the mean at the median, 4", points: 1, dimension: reasoning }
+          - { id: bounds, description: "Bounds x on each piece (0 to 4, and 4 to 10) to bound each integral", points: 1, dimension: reasoning }
+          - { id: half, description: "Uses the fact that each piece has probability 1/2, and adds to reach 2 and 7", points: 1, dimension: proof }
+    - id: b
+      prompt: The scores in an exam are modeled by a continuous random variable with values from 0 to 100 and a median of 70. The same argument gives a least and a greatest value that the mean can't go beyond. Find these two values, in that order.
+      rating: 1540
+      answer: { type: list, key: ['35', '85'] }
+  solution: |
+    **(a)** Let $f$ be the probability density function of $X$. Split the mean at the median:
+    $$E(X) = \int_0^4 xf(x)\,dx + \int_4^{10} xf(x)\,dx.$$
+
+    The median is 4, so $\displaystyle\int_0^4 f(x)\,dx = \int_4^{10} f(x)\,dx = \frac{1}{2}$.
+
+    - In the first integral, $0 \le x \le 4$ and $f(x) \ge 0$, so $0 \le xf(x) \le 4f(x)$. So the integral is from 0 to $4 \times \dfrac{1}{2} = 2$.
+    - In the second integral, $4 \le x \le 10$, so $4f(x) \le xf(x) \le 10f(x)$. So the integral is from $4 \times \dfrac{1}{2} = 2$ to $10 \times \dfrac{1}{2} = 5$.
+
+    Add these: $0 + 2 \le E(X) \le 2 + 5$, so $2 \le E(X) \le 7$.
+
+    **(b)** Half of the probability is from 0 to 70, and the other half is from 70 to 100. So the mean is at least
+    $$\frac{1}{2} \times 0 + \frac{1}{2} \times 70 = 35$$
+    and at most
+    $$\frac{1}{2} \times 70 + \frac{1}{2} \times 100 = 85.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        # half of the probability in a thin strip at one end of each piece, as thin as we like
+        e = symbols("e", positive=True)
+        strip = lambda p, q: integrate(x/(2*(q - p)), (x, p, q))
+        low = limit(strip(0, e) + strip(70, 70 + e), e, 0)
+        high = limit(strip(70 - e, 70) + strip(100 - e, 100), e, 0)
+        return {"b": [low, high]}
+
+# Rating: a guided comparison with the uniform density, where the constant 1/4 does the work; nearest anchor: Specialist proofs near 1680.
+- id: meth.continuous.expectation.never-above-one
+  title: "A Density That Never Goes Above 1"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1770 }
+  stem: |
+    $X$ takes values from $-c$ to $c$, where $c > \dfrac{1}{2}$. Its mean is 0, and its probability density function has $f(x) \le 1$ for every $x$.
+
+    Let $u$ be the uniform density function with $u(x) = 1$ for $-\dfrac{1}{2} \le x \le \dfrac{1}{2}$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Explain why $\left(x^2 - \dfrac{1}{4}\right)\left(f(x) - u(x)\right) \ge 0$ for every $x$ from $-c$ to $c$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: inside, description: "For x from −1/2 to 1/2, shows that both factors are 0 or negative (x² ≤ 1/4, and f(x) ≤ 1 = u(x))", points: 1, dimension: reasoning }
+          - { id: outside, description: "For other x, shows that both factors are 0 or positive (x² > 1/4, and f(x) ≥ 0 = u(x))", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that $\text{Var}(X) \ge \dfrac{1}{12}$.
+      marks: 3
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates the inequality in (a) from −c to c and expands the product", points: 1, dimension: proof }
+          - { id: area, description: "Uses the fact that both densities have area 1, so the terms with 1/4 cancel", points: 1, dimension: reasoning }
+          - { id: variance, description: "Recognizes the integral of x²f(x) as Var(X), because the mean is 0, finds the integral of x²u(x) to be 1/12, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at the two parts of the interval.
+
+    - If $-\dfrac{1}{2} \le x \le \dfrac{1}{2}$, then $x^2 \le \dfrac{1}{4}$, so the first factor is 0 or negative. Also $u(x) = 1$ and $f(x) \le 1$, so the second factor is 0 or negative. Their product is 0 or positive.
+    - For any other $x$, $x^2 > \dfrac{1}{4}$, so the first factor is positive. Also $u(x) = 0$ and $f(x) \ge 0$, so the second factor is 0 or positive. Their product is 0 or positive.
+
+    **(b)** A function that is never negative has an integral that is never negative. So
+    $$\int_{-c}^{c}\left(x^2 - \frac{1}{4}\right)\left(f(x) - u(x)\right)dx \ge 0.$$
+
+    Expand:
+    $$\int_{-c}^{c} x^2f(x)\,dx - \int_{-c}^{c} x^2u(x)\,dx - \frac{1}{4}\left(\int_{-c}^{c} f(x)\,dx - \int_{-c}^{c} u(x)\,dx\right) \ge 0.$$
+
+    Both $f$ and $u$ are density functions, so the last bracket is $1 - 1 = 0$. The mean of $X$ is 0, so the first integral is $\text{Var}(X)$. The second is
+    $$\int_{-\frac{1}{2} }^{\frac{1}{2} } x^2\,dx = \frac{1}{12}.$$
+
+    So $\text{Var}(X) - \dfrac{1}{12} \ge 0$, which is $\text{Var}(X) \ge \dfrac{1}{12}$.
+
+    A density that can't be very high must be wide, and the uniform density is the narrowest one possible.
