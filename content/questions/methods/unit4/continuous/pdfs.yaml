@@ -1415,3 +1415,269 @@
         inside = Rational(1, 1)*(atan(1) - atan(-1))/pi
         assert all(abs(N(F.subs(x, tan(v)) - (v + pi/2)/pi)) < 1e-12 for v in (Rational(-7, 5), Rational(1, 3), Rational(7, 5)))
         return {"a": inside, "b": (a + pi/2)/pi, "c": simplify(f)}
+
+# Rating: takes differences of running totals before finding heights and areas; nearest anchor: a typical exam question near 1440.
+- id: meth.continuous.pdfs.how-many-so-far
+  title: "A Histogram From Running Totals"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Histograms and relative frequency"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1420, reading: 1420 }
+  variants:
+    - { N: 200, p: 10, q: 20, r: 40, s: 60, a: 30, b: 90, c: 170, u: 15, v: 30, f: 80, F: 60, w: 20, W: 10, R: '0.4', h: '0.02', Q: '0.3', H: '0.03', du: 5, dv: 10, pu: '0.15', pv: '0.2', k: '0.35' }
+    - { N: 250, p: 5, q: 15, r: 30, s: 60, a: 25, b: 100, c: 190, u: 10, v: 25, f: 90, F: 75, w: 15, W: 10, R: '0.36', h: '0.024', Q: '0.3', H: '0.03', du: 5, dv: 10, pu: '0.15', pv: '0.24', k: '0.39' }
+    - { N: 400, p: 10, q: 30, r: 40, s: 60, a: 40, b: 200, c: 320, u: 20, v: 36, f: 120, F: 160, w: 10, W: 20, R: '0.3', h: '0.03', Q: '0.4', H: '0.02', du: 10, dv: 6, pu: '0.2', pv: '0.18', k: '0.38' }
+    - { N: 500, p: 20, q: 30, r: 50, s: 60, a: 100, b: 200, c: 400, u: 25, v: 45, f: 200, F: 100, w: 20, W: 10, R: '0.4', h: '0.02', Q: '0.2', H: '0.02', du: 5, dv: 15, pu: '0.1', pv: '0.3', k: '0.4' }
+  stem: |
+    A museum counted its first {{N}} visitors one day. The table shows how many of them had arrived by each time after it opened.
+
+    | Minutes after opening | {{p}} | {{q}} | {{r}} | {{s}} |
+    |---|---|---|---|---|
+    | Visitors so far | {{a}} | {{b}} | {{c}} | {{N}} |
+
+    A histogram of the arrival times is drawn, with a column for each time interval. The area of each column is its relative frequency.
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the column from {{q}} to {{r}} minutes.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: |
+        Use the histogram to estimate the probability that a visitor arrives between {{u}} and {{v}} minutes after opening.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The table gives running totals, so subtract to find how many visitors arrived *during* the interval: ${{c}} - {{b}} = {{f}}$. The relative frequency is ${{f}} \div {{N}} = {{R}}$, and the interval is {{w}} minutes wide. The height is
+    $${{R}} \div {{w}} = {{h}}.$$
+
+    **(b)** The interval from {{u}} to {{v}} covers parts of two columns.
+
+    The column from {{p}} to {{q}} has ${{b}} - {{a}} = {{F}}$ visitors, so its relative frequency is ${{Q}}$ and its height is ${{Q}} \div {{W}} = {{H}}$. The part from {{u}} to {{q}} is {{du}} minutes wide, with an area of ${{du}} \times {{H}} = {{pu}}$.
+
+    The part from {{q}} to {{v}} is {{dv}} minutes wide, with an area of ${{dv}} \times {{h}} = {{pv}}$.
+
+    The probability is about ${{pu}} + {{pv}} = {{k}}$.
+  verify: |
+    def answers(N, p, q, r, s, a, b, c, u, v, **rest):
+        # Running total at any time, joined by straight lines between the counts
+        T, C = [0, p, q, r, s], [0, a, b, c, N]
+        def G(t):
+            for i in range(4):
+                if T[i] <= t <= T[i + 1]:
+                    return C[i] + Rational((C[i + 1] - C[i])*(t - T[i]), T[i + 1] - T[i])
+        return {"a": (G(r) - G(q))/N/(r - q), "b": (G(v) - G(u))/N}
+
+# Rating: sees what a horizontal dilation and translation do to areas; nearest anchor: a typical exam question near 1500.
+- id: meth.continuous.pdfs.squeezed-and-moved
+  title: "Squeezing and Moving a Density"
+  skills: { primary: meth.continuous.pdfs, secondary: [meth.functions.transformations] }
+  subsection: "Probability density functions"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1500, synthesis: 1480 }
+  variants:
+    - { w: 6, a: 3, p: '0.7', m: 2, c: 4, lo: '2', hi: '5', y: '3.5', e: '2x - 4' }
+    - { w: 10, a: 4, p: '0.35', m: 2, c: 6, lo: '3', hi: '8', y: '5', e: '2x - 6' }
+    - { w: 12, a: 6, p: '0.8', m: 3, c: 3, lo: '1', hi: '5', y: '3', e: '3x - 3' }
+    - { w: 8, a: 2, p: '0.15', m: 4, c: 4, lo: '1', hi: '3', y: '1.5', e: '4x - 4' }
+  stem: |
+    The possible values of $X$ are the numbers from 0 to {{w}}. Its probability density function is $f(x)$, which is 0 everywhere else. You don't know the formula for $f$, but $P(X < {{a}}) = {{p}}$.
+
+    Another random variable, $Y$, has the probability density function
+    $$g(x) = k f({{e}}),$$
+    where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the smallest and the largest possible values of $Y$, in that order.
+      marks: 1
+      rating: 1440
+      answer: { type: list, key: ['{{lo}}', '{{hi}}'] }
+    - id: b
+      prompt: |
+        $k =$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: |
+        Find $P(Y < {{y}})$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** $f$ is 0 unless its input is from 0 to {{w}}. So we need $0 \le {{e}} \le {{w}}$, which gives ${{lo}} \le x \le {{hi}}$.
+
+    **(b)** To get the graph of $y = f({{e}})$, move the graph of $f$ to the right and then squeeze it horizontally, so that every width is divided by {{m}}. Moving doesn't change an area, and squeezing divides it by {{m}}. The area under $f$ is 1, so the area under $y = f({{e}})$ is $\dfrac{1}{ {{m}} }$. The total area under $g$ must be 1, so $k = {{m}}$.
+
+    **(c)** At $x = {{y}}$, the input of $f$ is ${{m}} \times {{y}} - {{c}} = {{a}}$. So the area under $g$ to the left of {{y}} is the squeezed copy of the area under $f$ to the left of {{a}}. Squeezing divides it by {{m}}, and $k = {{m}}$ multiplies it by {{m}} again:
+    $$P(Y < {{y}}) = P(X < {{a}}) = {{p}}.$$
+  verify: |
+    def answers(w, a, p, m, c, **rest):
+        x, v = symbols("x v")
+        p = Rational(str(p))
+        # Two different densities that fit the facts must give the same answers
+        out = []
+        for left, right in [(p/a, (1 - p)/(w - a)), (2*p*x/a**2, 2*(1 - p)*(w - x)/(w - a)**2)]:
+            left, right = sympify(left), sympify(right)
+            ends = [solve(m*x - c - e, x)[0] for e in (0, a, w)]
+            A = integrate(left.subs(x, v).subs(v, m*x - c), (x, ends[0], ends[1]))
+            B = integrate(right.subs(x, v).subs(v, m*x - c), (x, ends[1], ends[2]))
+            out.append((ends[0], ends[2], 1/(A + B), A/(A + B)))
+        assert out[0] == out[1]
+        lo, hi, k, q = out[0]
+        return {"a": [lo, hi], "b": k, "c": q}
+
+# Rating: turns two "no jump" conditions into simultaneous equations; nearest anchor: a typical exam question near 1480.
+- id: meth.continuous.pdfs.two-pieces-that-join-smoothly
+  title: "Two Pieces That Join Smoothly"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { c: 2, w: 6, u: 3, c2: 4, d2: 16, g: 4, e: 8, A: '\frac{1}{12}', B: '\frac{1}{24}', n: '2', s: 9, k: '\frac{3}{8}', T: 24, C: 8 }
+    - { c: 3, w: 5, u: 4, c2: 9, d2: 4, g: 6, e: 4, A: '\frac{1}{15}', B: '\frac{1}{10}', n: '\frac{2}{3}', s: 1, k: '\frac{1}{10}', T: 10, C: 6 }
+    - { c: 1, w: 4, u: 2, c2: '', d2: 9, g: '2', e: 6, A: '\frac{1}{4}', B: '\frac{1}{12}', n: '3', s: 4, k: '\frac{1}{3}', T: 12, C: 3 }
+    - { c: 4, w: 10, u: 6, c2: 16, d2: 36, g: 8, e: 12, A: '\frac{1}{40}', B: '\frac{1}{60}', n: '\frac{3}{2}', s: 16, k: '\frac{4}{15}', T: 60, C: 24 }
+  stem: |
+    $X$ takes values from 0 to {{w}}. Its cumulative distribution function is
+    $$F(x) = \begin{cases} ax^2, & 0 \le x \le {{c}} \\ 1 - b({{w}} - x)^2, & {{c}} < x \le {{w}}, \end{cases}$$
+    where $a$ and $b$ are constants. The graph of $F$ has no jump at $x = {{c}}$. The graph of the probability density function has no jump there either.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 4
+      rating: 1490
+      answer: { type: list, key: ['{{A}}', '{{B}}'] }
+    - id: b
+      prompt: |
+        Find $P(X > {{u}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $F$ has no jump, so the two rules give the same value at $x = {{c}}$:
+    $${{c2}}a = 1 - {{d2}}b. \qquad (1)$$
+
+    The density is the derivative of $F$. It is $2ax$ on the first piece and $2b({{w}} - x)$ on the second. These also agree at $x = {{c}}$:
+    $${{g}}a = {{e}}b, \qquad a = {{n}}b. \qquad (2)$$
+
+    Substitute (2) into (1):
+    $${{C}}b = 1 - {{d2}}b, \qquad {{T}}b = 1, \qquad b = {{B}}.$$
+    Then (2) gives $a = {{A}}$.
+
+    **(b)** {{u}} is on the second piece, so
+    $$P(X > {{u}}) = 1 - F({{u}}) = b({{w}} - {{u}})^2 = {{B}} \times {{s}} = {{k}}.$$
+  verify: |
+    def answers(c, w, u, **rest):
+        # The density is made of two straight lines that meet, so it is a triangle with base w, height 2/w and its top at c
+        h = Rational(2, w)
+        x = symbols("x")
+        a = integrate(h*x/c, (x, 0, c))/c**2
+        tail = integrate(h*(w - x)/(w - c), (x, u, w))
+        return {"a": [a, integrate(h*(w - x)/(w - c), (x, c, w))/(w - c)**2], "b": tail}
+
+# Rating: works with a general conditional probability from a cumulative distribution function; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.pdfs.floods-with-no-usual-size
+  title: "Floods With No Usual Size"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1560
+  responseSkills: { calculation: 1450, reasoning: 1550, proof: 1550 }
+  stem: |
+    When a flood hits a certain region, the damage is $X$ million dollars. $X$ is a continuous random variable with cumulative distribution function
+    $$F(x) = 1 - \frac{1}{x^n} \quad \text{for } x \ge 1,$$
+    and $F(x) = 0$ for $x < 1$, where $n$ is a positive constant. One flood in eight does more than 2 million dollars of damage.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability density function of $X$ for $x \ge 1$. $f(x) =$
+      marks: 2
+      rating: 1430
+      answer: { type: expression, key: '\frac{3}{x^4}', vars: { x: { domain: [1, 5] } } }
+    - id: b
+      prompt: |
+        Let $c \ge 1$ and $m > 1$. Prove that $P(X > mc \mid X > c)$ doesn't depend on $c$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: tail, description: "Writes P(X > x) as a power of x (e.g. 1 − F(x) = 1/x³)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Uses that X > mc implies X > c, because m > 1, so the probability of both is P(X > mc)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Divides the two probabilities and shows that c cancels, leaving an expression in m only (e.g. 1/m³)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A flood has already done 40 million dollars of damage. Find the probability that it does more than 80 million dollars in the end.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{1}{8}', rounding: probability }
+  solution: |
+    **(a)** $P(X > 2) = 1 - F(2) = \dfrac{1}{2^n}$. This is $\dfrac{1}{8}$, so $n = 3$ and $F(x) = 1 - x^{-3}$. Differentiate:
+    $$f(x) = 3x^{-4} = \frac{3}{x^4}.$$
+
+    **(b)** For $x \ge 1$, $P(X > x) = 1 - F(x) = \dfrac{1}{x^3}$.
+
+    Since $m > 1$, every value above $mc$ is also above $c$. So
+    $$P(X > mc \mid X > c) = \frac{P(X > mc)}{P(X > c)} = \frac{1}{(mc)^3} \div \frac{1}{c^3} = \frac{c^3}{m^3c^3} = \frac{1}{m^3}.$$
+
+    There is no $c$ in the answer, so the probability is the same for every $c$.
+
+    **(c)** Here $m = 2$, so the probability is $\dfrac{1}{2^3} = \dfrac{1}{8}$, the same as the chance of passing 2 million dollars at the start. However large a flood already is, its chance of doubling never changes.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        k = solve(2**n - 8, n)[0]
+        f = diff(1 - x**(-k), x)
+        assert integrate(f, (x, 1, oo)) == 1
+        return {"a": f, "c": integrate(f, (x, 80, oo))/integrate(f, (x, 40, oo))}
+
+# Rating: sees that the shortest interval has equal heights at its ends; nearest anchor: Specialist questions near 1640.
+- id: meth.continuous.pdfs.shortest-interval-for-the-same-chance
+  title: "The Shortest Interval for the Same Chance"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1730
+  responseSkills: { calculation: 1670, reasoning: 1730 }
+  variants:
+    - { c: 2, w: 6, p: '\frac{3}{4}', q: '\frac{1}{4}', s: '\frac{1}{2}', a: '1', d: 4, e: '2', b: '4' }
+    - { c: 3, w: 12, p: '\frac{8}{9}', q: '\frac{1}{9}', s: '\frac{1}{3}', a: '1', d: 9, e: '3', b: '9' }
+    - { c: 2, w: 10, p: '\frac{3}{4}', q: '\frac{1}{4}', s: '\frac{1}{2}', a: '1', d: 8, e: '4', b: '6' }
+    - { c: 4, w: 12, p: '\frac{15}{16}', q: '\frac{1}{16}', s: '\frac{1}{4}', a: '1', d: 8, e: '2', b: '10' }
+    - { c: 6, w: 15, p: '\frac{5}{9}', q: '\frac{4}{9}', s: '\frac{2}{3}', a: '4', d: 9, e: '6', b: '9' }
+  stem: |
+    A delivery arrives $X$ hours after noon. The graph of the probability density function of $X$ is a triangle. It goes up in a straight line from 0 at $x = 0$ to its highest point at $x = {{c}}$, and then down in a straight line to 0 at $x = {{w}}$.
+
+    The company wants to tell its customer, "The delivery will arrive between $a$ and $b$ hours after noon." This must be true with probability exactly ${{p}}$, and the interval from $a$ to $b$ should be as short as possible.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 4
+      rating: 1730
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    **Compare the heights at the two ends.** Suppose that the graph is higher at $b$ than at $a$. Move the whole interval a tiny distance to the right. The strip gained at $b$ is taller than the strip lost at $a$, so the probability goes up. Then the interval could be made a little shorter and still have probability ${{p}}$. In the same way, if the graph is higher at $a$, move the interval to the left.
+
+    So for the shortest interval, the graph has *equal* heights at $a$ and $b$.
+
+    **Find the ends.** Let this height be the fraction $s$ of the greatest height. The part of the graph outside the interval is two small right-angled triangles. By similar triangles, they have widths
+    $$a = {{c}}s \qquad \text{and} \qquad {{w}} - b = {{d}}s.$$
+    Put together, the two small triangles make a copy of the whole triangle with every length multiplied by $s$. So their total area is $s^2 \times 1 = s^2$.
+
+    The area outside the interval is $1 - {{p}} = {{q}}$. So $s^2 = {{q}}$ and $s = {{s}}$. Then
+    $$a = {{s}} \times {{c}} = {{a}}, \qquad b = {{w}} - {{s}} \times {{d}} = {{b}}.$$
+  verify: |
+    def answers(c, w, p, **rest):
+        t, v, L = symbols("t v L", positive=True)
+        q = 1 - Rational(*[int(n) for n in p.replace("\\frac{", "").replace("}{", " ").replace("}", "").split()])
+        # Areas outside: t wide on the left, v wide on the right. Make t + v as large as possible.
+        left, right = t**2/(c*w), v**2/(w*(w - c))
+        T = solve([1 - L*diff(left, t), 1 - L*diff(right, v), left + right - q], [t, v, L], dict=True)
+        T = [r for r in T if r[t] > 0 and r[v] > 0][0]
+        best = T[t] + T[v]
+        for i in range(1, 60):
+            u = N(sqrt(q*c*w))*i/60
+            assert u + N(sqrt((q - u**2/(c*w))*w*(w - c))) <= best + 1e-9
+        return {"a": [T[t], w - T[v]]}

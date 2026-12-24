@@ -1336,3 +1336,268 @@
         V = lambda x: p*(1 - p)/x + q*(1 - q)/(T - x)
         best = min(range(1, T), key=V)
         return {"a": best, "b": N(Rational(98, 100)*sqrt(V(Integer(best))), 20)}
+
+# Rating: plans with one proportion and finds the margin for another; nearest anchor: a typical exam question near 1440.
+- id: meth.proportions.margin-of-error.planned-with-the-wrong-guess
+  title: "Planned With the Wrong Guess"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1420 }
+  variants:
+    - { p: '0.2', q: '0.8', E: '0.04', P: 20, R: 35, r: '0.35', s: '0.65', x: '384.2', n: 385, e: '0.0476440231246', er: '0.0476' }
+    - { p: '0.1', q: '0.9', E: '0.03', P: 10, R: 25, r: '0.25', s: '0.75', x: '384.2', n: 385, e: '0.0432532118432', er: '0.0433' }
+    - { p: '0.3', q: '0.7', E: '0.05', P: 30, R: 45, r: '0.45', s: '0.55', x: '322.7', n: 323, e: '0.054254333354', er: '0.0543' }
+    - { p: '0.15', q: '0.85', E: '0.02', P: 15, R: 30, r: '0.3', s: '0.7', x: '1224.5', n: 1225, e: '0.0256619523387', er: '0.0257' }
+  stem: |
+    A library wants to know what proportion of its members borrow e-books. It guesses that this is about {{P}}%. It uses the guess to choose the smallest sample that should give a margin of error of at most ${{E}}$ at the 95% confidence level.
+  parts:
+    - id: a
+      prompt: |
+        How many members does it ask?
+      marks: 2
+      rating: 1370
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        In fact, {{R}}% of the members in this sample borrow e-books. What is the margin of error really?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        Which of these guesses is certain to avoid a margin of error above the target, whatever the sample shows?
+      rating: 1400
+      options:
+        - { id: a, text: 'A guess that is a little too low' }
+        - { id: b, text: 'A guess of exactly 50%' }
+        - { id: c, text: 'A guess of 100%, the largest that is possible' }
+        - { id: d, text: 'No guess is certain to do this' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** $n = \left(\dfrac{1.96}{ {{E}} }\right)^2 \times {{p}} \times {{q}} \approx {{x}}$. Round up to {{n}} members.
+
+    **(b)** Use the proportion in the sample:
+    $$1.96\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }} \approx {{er}}.$$
+    This is more than the target of ${{E}}$, because $\hat{p}$ is closer to $0.5$ than the guess was.
+
+    **(c)** $\hat{p}(1 - \hat{p})$ is greatest at $\hat{p} = 0.5$. A sample chosen with 50% is large enough for the worst case, so it is large enough for every other $\hat{p}$. A guess of 100% gives $1 \times 0 = 0$ in the formula, which says that nobody needs to be asked.
+  verify: |
+    def answers(P, E, R, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        E = Rational(str(E))
+        size = lambda p: ceiling(N((z/E)**2*p*(1 - p), 20))
+        n = size(Rational(P, 100))
+        r = Rational(R, 100)
+        worst = size(Rational(1, 2))
+        assert all(N(z*sqrt(Rational(j, 100)*(1 - Rational(j, 100))/worst)) <= E for j in range(101))
+        return {"a": n, "b": N(z*sqrt(r*(1 - r)/n), 20), "c": "b"}
+
+# Rating: finds a least count from an inequality, then counts the changes with care; nearest anchor: Specialist questions near 1550.
+- id: meth.proportions.margin-of-error.how-many-minds-must-change
+  title: "How Many Minds Must Change?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { n: 1000, h: 500, x0: 540, x: 531, xm: 530, c: 10, lx: '0.5001', lm: '0.4991' }
+    - { n: 400, h: 200, x0: 226, x: 220, xm: 219, c: 7, lx: '0.5012', lm: '0.4987' }
+    - { n: 600, h: 300, x0: 333, x: 324, xm: 323, c: 10, lx: '0.5001', lm: '0.4984' }
+    - { n: 1500, h: 750, x0: 802, x: 788, xm: 787, c: 15, lx: '0.5001', lm: '0.4994' }
+  stem: |
+    In a random sample of {{n}} voters, {{x0}} say yes to a new law. A newspaper writes that most voters are in favor, because the whole 95% confidence interval is above $0.5$.
+  parts:
+    - id: a
+      prompt: |
+        Out of {{n}} voters, what is the smallest number who must say yes for the whole interval to be above $0.5$?
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        Some of the {{x0}} people weren't sure. What is the smallest number of them who would have to change from yes to no, so that the whole interval is no longer above $0.5$?
+      rating: 1550
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** If $x$ people say yes, $\hat{p} = \dfrac{x}{ {{n}} }$. We need
+    $$\hat{p} - 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{n}} }} > 0.5.$$
+
+    The left side goes up as $x$ goes up from {{h}}, so try values of $x$ in a table on the calculator:
+
+    | $x$ | {{xm}} | {{x}} |
+    |---|---|---|
+    | Lower end of the interval | ${{lm}}$ | ${{lx}}$ |
+
+    The smallest number is {{x}}.
+
+    **(b)** The number who say yes must go down to {{xm}} or less. That takes ${{x0}} - {{xm}} = {{c}}$ people. The headline depends on only {{c}} of the {{n}} answers.
+  verify: |
+    def answers(n, x0, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        x = symbols("x", positive=True)
+        # The lower end is exactly 1/2 when (x/n - 1/2)**2 = z**2 p(1 - p)/n
+        w = N(z, 30)**2/n
+        d = sqrt(w/(1 + w))/2
+        least = floor(n*(Rational(1, 2) + d)) + 1
+        change = 0
+        while x0 - change >= least:
+            change += 1
+        return {"a": least, "b": change}
+
+# Rating: sees why the formula fails at 0 and replaces it with a direct probability; nearest anchor: Specialist questions near 1560.
+- id: meth.proportions.margin-of-error.nobody-said-yes
+  title: "Nobody Said Yes"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.discrete.binomial] }
+  subsection: "Margin of error"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1550 }
+  variants:
+    - { n: 50, p: '0.04', q: '0.96', b: '0.129885793522', br: '0.1299', c: '0.058155079117', cr: '0.0582', r: '0.9418' }
+    - { n: 80, p: '0.03', q: '0.97', b: '0.0874457569188', br: '0.0874', c: '0.03675419778', cr: '0.0368', r: '0.9632' }
+    - { n: 120, p: '0.02', q: '0.98', b: '0.088537872726', br: '0.0885', c: '0.0246554010557', cr: '0.0247', r: '0.9753' }
+    - { n: 200, p: '0.01', q: '0.99', b: '0.133979674858', br: '0.1340', c: '0.0148670392313', cr: '0.0149', r: '0.9851' }
+  stem: |
+    A new medicine is given to a random sample of {{n}} patients. *None* of them has a bad reaction. Let $p$ be the proportion of all patients who would have a bad reaction.
+  parts:
+    - id: a
+      prompt: |
+        Use the formula to find the margin of error. Then explain why it would be wrong to say, "We are certain that nobody will have a bad reaction."
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: zero, description: "Finds that the margin of error is 0, because the sample proportion is 0", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains that a sample with no bad reactions is still quite possible when p is small but not 0 (e.g. rare reactions can easily be missed by a sample)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Suppose that $p = {{p}}$. Find the probability that none of the {{n}} patients has a bad reaction.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        Find the greatest value of $p$ for which this result, no bad reactions in {{n}} patients, has a probability of at least $0.05$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+  solution: |
+    **(a)** Here $\hat{p} = 0$, so the margin of error is $z\sqrt{\dfrac{0 \times 1}{ {{n}} }} = 0$, at every confidence level. The formula seems to say that $p$ is exactly 0.
+
+    But a sample can easily miss something rare. If a small proportion of all patients have a bad reaction, it is quite possible that none of these {{n}} patients do. The formula isn't a good approximation when $\hat{p}$ is so close to 0.
+
+    **(b)** Each patient has no bad reaction with probability $1 - {{p}} = {{q}}$, so the probability is ${{q}}^{ {{n}} } \approx {{br}}$.
+
+    **(c)** We need $(1 - p)^{ {{n}} } \ge 0.05$. The left side goes down as $p$ goes up, so the greatest $p$ is where the two sides are equal:
+    $$1 - p = 0.05^{\frac{1}{ {{n}} }} \approx {{r}}, \qquad p \approx {{cr}}.$$
+
+    So the result doesn't show that the medicine is perfectly safe. It fits quite well with any proportion of bad reactions up to about ${{cr}}$.
+  verify: |
+    def answers(n, p, **rest):
+        x = symbols("x", positive=True)
+        root = nsolve((1 - x)**n - 0.05, x, 3.0/n, prec=25)
+        return {"b": (1 - Rational(str(p)))**n, "c": root}
+
+# Rating: bounds the formula at both ends of a range of proportions; nearest anchor: Specialist questions near 1560.
+- id: meth.proportions.margin-of-error.one-over-the-square-root
+  title: "One over the Square Root of the Sample Size"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1550, proof: 1570 }
+  stem: |
+    Many reporters use a quick rule: at the 95% confidence level, the margin of error of a survey of $n$ people is about $\dfrac{1}{\sqrt{n}}$. In this question, use $z = 1.96$. Let $E$ be the margin of error from the full formula.
+  parts:
+    - id: a
+      prompt: |
+        Use the quick rule to estimate how many people must be asked for a margin of error of $0.02$.
+      rating: 1420
+      answer: { type: numeric, key: '2500' }
+    - id: b
+      prompt: |
+        Prove that $E$ is always less than the quick rule says, whatever the sample proportion is.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: bound, description: "Uses that p̂(1 − p̂) is at most 0.25 to bound the square root", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that E is at most 0.98 ÷ √n, which is less than 1 ÷ √n", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that if $0.4 \le \hat{p} \le 0.6$, then $E$ is more than 96% of what the quick rule says.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: least, description: "Finds the least value of p̂(1 − p̂) for 0.4 ≤ p̂ ≤ 0.6 (0.24, at the ends) and gives a reason (e.g. the shape of the parabola)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Shows that E is at least 1.96√0.24 ÷ √n, which is more than 0.96 ÷ √n", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\dfrac{1}{\sqrt{n}} = 0.02$, so $\sqrt{n} = 50$ and $n = 2500$.
+
+    **(b)** The graph of $y = \hat{p}(1 - \hat{p})$ is a parabola with its highest point at $\hat{p} = 0.5$, where $y = 0.25$. So
+    $$E = 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} \le 1.96\sqrt{\frac{0.25}{n}} = \frac{1.96 \times 0.5}{\sqrt{n}} = \frac{0.98}{\sqrt{n}} < \frac{1}{\sqrt{n}}.$$
+
+    **(c)** The parabola is symmetrical about $\hat{p} = 0.5$ and falls on both sides. So from $0.4$ to $0.6$ its lowest points are at the two ends, where $\hat{p}(1 - \hat{p}) = 0.4 \times 0.6 = 0.24$. Then
+    $$E \ge 1.96\sqrt{\frac{0.24}{n}} = \frac{1.96\sqrt{0.24} }{\sqrt{n}} \approx \frac{0.9602}{\sqrt{n}} > \frac{0.96}{\sqrt{n}}.$$
+
+    So for a result close to a half, the quick rule is only a few percent too large.
+  verify: |
+    def answers():
+        n = symbols("n", positive=True)
+        assert 1.96*sqrt(0.24) > 0.96 and 1.96*0.5 < 1
+        return {"a": solve(1/sqrt(n) - Rational(2, 100), n)[0]}
+
+# Rating: carries an interval for a proportion through a reciprocal, which swaps the ends; nearest anchor: Specialist questions near 1570.
+- id: meth.proportions.margin-of-error.how-many-turtles
+  title: "How Many Turtles?"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { M: 500, n: 400, x: 80, p: '0.2', q: '0.8', N: 2500, E: '0.0392', a: '0.1608', b: '0.2392', l: '2090.30729794', h: '3109.43880748', lr: 2090, hr: 3109, d: 410, e: 609 }
+    - { M: 300, n: 250, x: 50, p: '0.2', q: '0.8', N: 1500, E: '0.0496', a: '0.1504', b: '0.2496', l: '1202.00204218', h: '1994.46340395', lr: 1202, hr: 1994, d: 298, e: 494 }
+    - { M: 600, n: 500, x: 75, p: '0.15', q: '0.85', N: 4000, E: '0.0313', a: '0.1187', b: '0.1813', l: '3309.46629077', h: '5054.67962649', lr: 3309, hr: 5055, d: 691, e: 1055 }
+    - { M: 400, n: 300, x: 75, p: '0.25', q: '0.75', N: 1600, E: '0.0490', a: '0.2010', b: '0.2990', l: '1337.79667068', h: '1990.04083679', lr: 1338, hr: 1990, d: 262, e: 390 }
+  stem: |
+    To estimate the number of turtles in a large bay, scientists catch {{M}} of them, mark their shells and let them go. A month later the marked turtles have mixed with the others. The scientists then catch a random sample of {{n}} turtles, and {{x}} of these have marks. Let $p$ be the proportion of all the turtles in the bay that have marks.
+  parts:
+    - id: a
+      prompt: |
+        Use the sample proportion to estimate the number of turtles in the bay.
+      rating: 1400
+      answer: { type: numeric, key: '{{N}}' }
+    - id: b
+      prompt: |
+        Use the 95% confidence interval for $p$ to find the least number of turtles that there could be, to the nearest whole number.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{l}}', places: 0 }
+    - id: c
+      prompt: |
+        In the same way, find the greatest number of turtles that there could be, to the nearest whole number.
+      rating: 1570
+      answer: { type: numeric, key: '{{h}}', places: 0 }
+  solution: |
+    **(a)** If there are $T$ turtles in the bay, then $p = \dfrac{ {{M}} }{T}$, so $T = \dfrac{ {{M}} }{p}$. The sample proportion is $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{p}}$, which gives ${{M}} \div {{p}} = {{N}}$ turtles.
+
+    **(b)** The margin of error for $p$ is
+    $$1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{E}}.$$
+    So the interval for $p$ is ${{a}} \le p \le {{b}}$.
+
+    $T = \dfrac{ {{M}} }{p}$ is *smaller* when $p$ is larger. So the least number of turtles comes from the upper end. With full calculator values, ${{M}} \div {{b}} \approx {{lr}}$.
+
+    **(c)** The greatest number comes from the lower end: ${{M}} \div {{a}} \approx {{hr}}$.
+
+    The estimate in (a) isn't in the middle: the interval goes {{d}} turtles below it and {{e}} above it. So there is no single margin of error for the *number* of turtles.
+  verify: |
+    def answers(M, n, x, **rest):
+        z = N(sqrt(2)*erfinv(Rational(95, 100)), 30)
+        p = Rational(x, n)
+        ends = [p + s*z*sqrt(p*(1 - p)/n) for s in (-1, 1)]
+        T = sorted(N(M/e, 20) for e in ends)
+        return {"a": M/p, "b": T[0], "c": T[1]}
