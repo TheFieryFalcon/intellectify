@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 18:15
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -192,6 +192,16 @@ Claim: 2026-12-24 18:15
 | `meth.integrals.fundamental-theorem` | 2026-12-24 17:43 | `the-table-knows-the-answer`, `stationary-but-not-turning`, `three-heights-are-enough`, `window-whose-area-never-changes`, `how-far-a-curve-leaves-its-tangent` |
 | `meth.continuous.normal-probabilities` | 2026-12-24 17:43 | `spread-that-grows-with-the-mean`, `too-long-or-too-short`, `equally-wrong-both-ways`, `normal-speeds-strange-times`, `only-the-top-half-goes-through` |
 | `meth.integrals.areas` | 2026-12-24 17:43 | `floor-that-changes`, `strips-that-shrink-by-one-factor`, `leveling-a-heap-of-sand`, `how-far-until-the-area-is-reached`, `path-with-one-width` |
+| `meth.logarithms.ln-calculus` | 2026-12-24 18:09 | `both-sides-of-the-axis`, `two-integrals-with-one-value`, `ant-on-a-stretching-band`, `zeros-you-never-find`, `no-formula-from-powers` |
+| `meth.proportions.confidence-intervals` | 2026-12-24 18:09 | `checking-a-weather-forecaster`, `larger-sample-same-center`, `middle-half-of-the-interval`, `area-of-a-lake`, `one-more-yes-lower-end` |
+| `meth.functions.quadratic-equations` | 2026-12-24 18:09 | `half-the-sum-plus-and-minus`, `equation-made-by-two-dice`, `root-inside-a-root`, `same-coefficients-both-ways`, `one-solution-in-each-gap` |
+| `meth.probability.conditional` | 2026-12-24 18:09 | `looking-back-at-the-first-card`, `sooner-than-you-expect`, `how-low-can-a-condition-go`, `clues-that-multiply-the-odds`, `sharing-counters-between-two-bags` |
+| `meth.differentiation.curve-sketching` | 2026-12-24 18:09 | `tilting-until-it-stops-turning`, `level-line-that-stays-closest`, `peak-lower-than-a-valley`, `resting-on-the-axis-twice`, `adding-every-derivative` |
+| `meth.further-differentiation.combined-rules` | 2026-12-24 18:15 | `strongest-pull-from-a-ring`, `right-answer-by-a-false-rule`, `applying-f-over-and-over`, `identity-from-a-zero-derivative`, `always-three-crossings` |
+| `meth.probability.combinations` | 2026-12-24 18:15 | `one-from-each-year-first`, `points-on-two-parallel-lines`, `groups-of-every-size`, `no-two-days-in-a-row`, `friends-on-the-same-team` |
+| `meth.probability.binomial-expansion` | 2026-12-24 18:15 | `making-a-term-disappear`, `remainder-of-a-huge-power`, `six-numbers-around-an-entry`, `two-brackets-two-clues`, `squares-of-a-row` |
+| `meth.trigonometry.radians` | 2026-12-24 18:15 | `measuring-earth-with-a-shadow`, `when-the-hands-meet`, `wall-under-a-curved-roof`, `corner-of-a-tipping-box`, `border-around-any-polygon` |
+| `meth.trigonometry.angle-sums` | 2026-12-24 18:15 | `turning-a-point`, `two-shifted-waves`, `from-two-sums-to-a-difference`, `what-two-tangents-decide`, `sum-that-folds-up` |
 
 ## Full
 
@@ -286,3 +296,15 @@ None yet.
 - `meth.discrete.binomial.one-more-toss-than-the-other`: a known puzzle, but part (a) gives the student the idea to prove first. Decide whether to keep it.
 - `meth.continuous.pdfs.shortest-interval-for-the-same-chance`: it finds the shortest interval with a given probability for a density shaped like a triangle, from equal heights at the two ends. The syllabus doesn't list it. Decide whether to keep it.
 - Checker, probability keys: the content build rejected the key 0.679107549601 with "Leave off the trailing zeros", although 0.6791 is the right rounded answer. This run changed the numbers to avoid it. Decide whether to look at the check.
+- `meth.logarithms.ln-calculus.no-formula-from-powers`: it proves that ln x isn't a polynomial or a fraction of two polynomials, with a fact about how such fractions behave for large x given in the stem. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.two-integrals-with-one-value`: it uses sin 2x = 2 sin x cos x, given in the stem. Double angles are a named Specialist identity. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.ant-on-a-stretching-band`: a known puzzle, but the stem gives the rate to integrate. Decide whether to keep it.
+- `meth.proportions.confidence-intervals.area-of-a-lake`: the Proportions Challenge problem `finding-pi-with-random-points` also uses random points for an area. Decide whether to keep both.
+- `meth.probability.conditional.clues-that-multiply-the-odds`: it defines odds in the stem and proves that a clue multiplies them (Bayes' rule in terms of odds, not named). The syllabus doesn't list odds. Decide whether to keep it.
+- `meth.probability.conditional.sharing-counters-between-two-bags`: a known puzzle, but its parts give the best arrangement and the cases for the proof. Decide whether to keep it.
+- `meth.differentiation.curve-sketching.adding-every-derivative`: it differentiates a polynomial again and again in Year 11, before the second derivative in Year 12. Decide whether to keep it.
+- `meth.further-differentiation.combined-rules.identity-from-a-zero-derivative`: it proves the angle sum identity from the derivatives of sine and cosine, which are themselves found with that identity. The stem says so. Decide whether to keep it.
+- `meth.trigonometry.angle-sums.turning-a-point`: it finds the rule for turning a point about the origin. Specialist covers the same rule with matrices. Decide whether to keep it.
+- `meth.trigonometry.angle-sums.sum-that-folds-up`: it proves a formula for a sum of cosines, with the identity to use proved in part (a). Products to sums is a named Specialist identity. Decide whether to keep it.
+- `meth.probability.binomial-expansion.squares-of-a-row`: it finds one coefficient in two ways. The syllabus doesn't list this. Decide whether to keep it.
+- Order of topics: `meth.probability.binomial-expansion.two-brackets-two-clues` solves a quadratic equation in topic 1.1, before quadratics in topic 1.2. Year 10 covers it. Decide whether to keep it there.
