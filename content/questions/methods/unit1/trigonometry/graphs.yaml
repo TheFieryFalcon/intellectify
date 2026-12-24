@@ -1473,3 +1473,218 @@
         # check halves as well, so that a delay between two whole numbers isn't missed
         assert not any(cancels(8, Rational(j, 2)) for j in range(1, 8))
         return {"a": least([8]), "b": least([8, 24])}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: a count along the axis, then a short argument that no others exist; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.trigonometry.graphs.where-sin-and-tan-meet
+  title: "Where Do the sin and tan Graphs Meet?"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Graphs of sin, cos and tan"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, proof: 1450 }
+  variants:
+    - { N: 3, c: 7 }
+    - { N: 4, c: 9 }
+    - { N: 5, c: 11 }
+    - { N: 6, c: 13 }
+  stem: |
+    The graphs of $y = \sin x$ and $y = \tan x$ are drawn on the same axes.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the two graphs meet only on the $x$-axis.
+      marks: 3
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes tan x as sin x/cos x and sets the two functions equal", points: 1, dimension: reasoning }
+          - { id: cases, description: "Deduces that sin x = 0 or cos x = 1, without losing a case by dividing", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that sin x = 0 in both cases, so the height is 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        How many times do they meet for $-{{N}}\pi \le x \le {{N}}\pi$?
+      rating: 1420
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Where the graphs meet, $\sin x = \dfrac{\sin x}{\cos x}$. Multiply by $\cos x$, which isn't 0 where $\tan x$ is defined:
+    $$\sin x\cos x = \sin x, \qquad \text{so} \qquad \sin x(\cos x - 1) = 0.$$
+    So $\sin x = 0$ or $\cos x = 1$. But if $\cos x = 1$, then $\sin^2 x = 1 - 1 = 0$, so $\sin x = 0$ here too. In every case the height of the point is $\sin x = 0$, so it is on the $x$-axis.
+
+    **(b)** The graphs meet wherever $\sin x = 0$, because then $\tan x = 0$ too. This is at every whole-number multiple of $\pi$. From $-{{N}}\pi$ to ${{N}}\pi$ there are {{N}} negative ones, {{N}} positive ones and 0, which makes {{c}}.
+  verify: |
+    def answers(N, **rest):
+        x = symbols("x", real=True)
+        return {"b": sum(1 for k in range(-12*N, 12*N + 1) if cos(k*pi/12) != 0 and simplify(sin(k*pi/12) - tan(k*pi/12)) == 0)}
+
+# Rating: counts half waves across a window to get b; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.trigonometry.graphs.counting-humps
+  title: "Counting Humps to Find an Equation"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Finding the equation from a graph"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1500, reading: 1490 }
+  variants:
+    - { L: 12, m: 5, n: 4, H: 9, hi: 7, lo: '1', a: 3, d: 4, b: '\frac{3\pi}{4}', s: '7 - 1', t: '7 + 1' }
+    - { L: 21, m: 4, n: 3, H: 7, hi: 5, lo: '-3', a: 4, d: 1, b: '\frac{\pi}{3}', s: '5 - (-3)', t: '5 + (-3)' }
+    - { L: 9, m: 3, n: 3, H: 6, hi: 10, lo: '6', a: 2, d: 8, b: '\frac{2\pi}{3}', s: '10 - 6', t: '10 + 6' }
+    - { L: 20, m: 3, n: 2, H: 5, hi: 9, lo: '-1', a: 5, d: 4, b: '\frac{\pi}{4}', s: '9 - (-1)', t: '9 + (-1)' }
+  stem: |
+    A calculator screen shows the graph of $y = a\sin bx + d$, where $a$ and $b$ are positive, for $0 \le x \le {{L}}$. The graph starts on its mean line at the left edge of the screen, and ends on its mean line at the right edge. Between the edges it has exactly {{m}} highest points, at a height of {{hi}}, and exactly {{n}} lowest points, at a height of ${{lo}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $d$. $d =$
+      rating: 1300
+      answer: { type: numeric, key: '{{d}}' }
+    - id: c
+      prompt: |
+        Find the exact value of $b$. $b =$
+      rating: 1510
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    **(a)** The amplitude is half the distance from the lowest height to the highest: $a = \dfrac{ {{s}} }{2} = {{a}}$.
+
+    **(b)** The mean line is halfway between them: $d = \dfrac{ {{t}} }{2} = {{d}}$.
+
+    **(c)** From one crossing of the mean line to the next, the graph has one highest or one lowest point. So the screen shows ${{m}} + {{n}} = {{H}}$ of these half waves, side by side. Each one is $\dfrac{\pi}{b}$ wide, because it is half of a period. So
+    $${{H}} \times \frac{\pi}{b} = {{L}}, \qquad \text{so} \qquad b = \frac{ {{H}}\pi}{ {{L}} } = {{b}}.$$
+  verify: |
+    def answers(L, m, n, hi, lo, **rest):
+        lo = int(lo)
+        a, d = Rational(hi - lo, 2), Rational(hi + lo, 2)
+        good = []
+        for h in range(1, 30):
+            b = h*pi/L
+            # highest points at bx = pi/2 + 2 pi k, lowest at 3 pi/2 + 2 pi k, inside 0 < x < L
+            tops = sum(1 for k in range(30) if Rational(1, 2) + 2*k < h)
+            bottoms = sum(1 for k in range(30) if Rational(3, 2) + 2*k < h)
+            if (tops, bottoms) == (m, n):
+                good.append(b)
+        assert len(good) == 1
+        return {"a": a, "b": d, "c": good[0]}
+
+# Rating: sets up a triangle from a wave's turning points and compares its height and base; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.trigonometry.graphs.triangle-of-turning-points
+  title: "A Triangle Made by Three Turning Points"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1550
+  responseSkills: { calculation: 1510, reasoning: 1540 }
+  variants:
+    - { B: '\frac{\pi x}{2}', P: '4', h: '2', e: '\sqrt{3}', r: '1', p: 4 }
+    - { B: '\pi x', P: '2', h: '1', e: '\frac{\sqrt{3} }{2}', r: '\frac{1}{2}', p: 2 }
+    - { B: '\frac{\pi x}{4}', P: '8', h: '4', e: '2\sqrt{3}', r: '2', p: 8 }
+    - { B: '\frac{\pi x}{6}', P: '12', h: '6', e: '3\sqrt{3}', r: '3', p: 12 }
+  stem: |
+    $P$ and $R$ are two neighboring highest points on the graph of $y = a\sin {{B}}$, where $a > 0$, and $Q$ is the lowest point between them. The scales on the two axes are the same. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $a$ does the triangle $PQR$ have a right angle?
+      rating: 1540
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+    - id: b
+      prompt: |
+        For which value of $a$ is the triangle $PQR$ equilateral?
+      rating: 1550
+      answer: { type: numeric, key: '{{e}}', form: [exact] }
+  solution: |
+    The distance $PR$ is one period, which is ${{P}}$. $Q$ is halfway along horizontally, and $2a$ below the line $PR$. So the triangle is isosceles, with $PQ = QR$. Its height from $Q$ is $2a$, and this height cuts it into two right-angled triangles with a horizontal side of ${{h}}$.
+
+    **(a)** The angles at $P$ and $R$ are equal, so they can't be right angles. The right angle is at $Q$, and the other two angles are $45°$. So the height equals half of the base: $2a = {{h}}$, and $a = {{r}}$.
+
+    **(b)** All the angles are $60°$, so
+    $$\tan 60° = \frac{2a}{ {{h}} }, \qquad 2a = {{h}}\sqrt{3}, \qquad a = {{e}}.$$
+  verify: |
+    def answers(p, **rest):
+        a = symbols("a", positive=True)
+        P, Q, R = Matrix([0, a]), Matrix([Rational(p, 2), -a]), Matrix([p, a])
+        right = solve((P - Q).dot(R - Q), a)
+        equal = solve((P - Q).dot(P - Q) - (P - R).dot(P - R), a)
+        assert len(right) == 1 and len(equal) == 1
+        return {"a": right[0], "b": equal[0]}
+
+# Rating: turns symmetry into a condition on the angle, then on a moved line; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.graphs.shifted-until-symmetrical
+  title: "Shifting a Wave Until It Is Symmetrical"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Phase shifts"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  variants:
+    - { b: 2, p: '\frac{\pi}{6}', m: '\frac{\pi}{3}', u: '\frac{\pi}{6}', v: '\frac{7\pi}{6}', k: 6 }
+    - { b: 4, p: '\frac{\pi}{16}', m: '\frac{\pi}{4}', u: '\frac{\pi}{4}', v: '\frac{5\pi}{4}', k: 16 }
+    - { b: 3, p: '\frac{\pi}{18}', m: '\frac{\pi}{6}', u: '\frac{\pi}{3}', v: '\frac{4\pi}{3}', k: 18 }
+    - { b: 5, p: '\frac{\pi}{15}', m: '\frac{\pi}{3}', u: '\frac{\pi}{6}', v: '\frac{7\pi}{6}', k: 15 }
+  stem: |
+    The graph of $y = \sin({{b}}x + c)$ depends on the constant $c$, where $0 \le c < 2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $c$ is the graph symmetrical in the $y$-axis? $c =$
+      rating: 1500
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}'] }
+    - id: b
+      prompt: |
+        For which values of $c$ is the graph symmetrical in the line $x = {{p}}$? $c =$
+      rating: 1560
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    A sine wave is symmetrical in a vertical line exactly when the line goes through a highest or a lowest point. At these points the angle inside the sine is $\dfrac{\pi}{2}$ or $\dfrac{3\pi}{2}$, give or take full turns.
+
+    **(a)** On the $y$-axis, $x = 0$ and the angle is $c$. So $c = \dfrac{\pi}{2}$ or $c = \dfrac{3\pi}{2}$.
+
+    **(b)** At $x = {{p}}$ the angle is ${{b}} \times {{p}} + c = {{m}} + c$. So
+    $${{m}} + c = \frac{\pi}{2} \qquad \text{or} \qquad {{m}} + c = \frac{3\pi}{2},$$
+    which gives $c = {{u}}$ or $c = {{v}}$. Adding or taking away full turns gives nothing else from 0 to $2\pi$.
+  verify: |
+    def answers(b, k, **rest):
+        def symmetric(line, c):
+            return all(abs(N(sin(b*(line + t) + c) - sin(b*(line - t) + c))) < 1e-9 for t in (0.13, 0.41, 0.77))
+        cs = [j*pi/12 for j in range(24)]
+        return {"a": [c for c in cs if symmetric(0, c)], "b": [c for c in cs if symmetric(pi/k, c)]}
+
+# Rating: turns equally spaced zeros into a largest common divisor; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.trigonometry.graphs.points-that-stay-still
+  title: "Points on a String That Stay Still"
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Period"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1540 }
+  variants:
+    - { L: 100, u: 40, g: 20, P: 40, n: 5, o: 3 }
+    - { L: 90, u: 60, g: 30, P: 60, n: 3, o: 1 }
+    - { L: 120, u: 75, g: 15, P: 30, n: 8, o: 6 }
+    - { L: 84, u: 36, g: 12, P: 24, n: 7, o: 5 }
+  stem: |
+    A guitar string is {{L}} cm long, and its two ends can't move. While it plays one pure note, its shape at each moment is part of a wave $y = a\sin bx$, where $x$ cm is the distance from the left end. The number $a$ keeps changing, but $b$ is a positive constant. The point {{u}} cm from the left end stays still the whole time.
+  parts:
+    - id: a
+      prompt: |
+        Find the longest possible period of the wave, in centimeters.
+      rating: 1560
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: |
+        For this period, how many *other* points of the string stay still, not counting the two ends?
+      rating: 1570
+      answer: { type: numeric, key: '{{o}}' }
+  solution: |
+    **(a)** A point stays still when $\sin bx = 0$ there, because $a$ keeps changing. The zeros of $\sin bx$ are equally spaced, half a period apart, starting at $x = 0$. Let the spacing be $s$ cm.
+
+    Both {{u}} and {{L}} must be zeros, so both must be whole-number multiples of $s$. Then their difference, and any sum or difference of their multiples, is a multiple of $s$ too. The largest number that divides both {{u}} and {{L}} a whole number of times is {{g}}, so the greatest spacing is $s = {{g}}$. (Any other possible spacing is {{g}} divided by a whole number.) The longest period is $2 \times {{g}} = {{P}}$ cm.
+
+    **(b)** The still points are {{g}} cm apart, so they cut the string into ${{L}} \div {{g}} = {{n}}$ equal pieces. This makes ${{n}} - 1$ still points between the ends. One of them is the point at {{u}} cm, so there are ${{n}} - 2 = {{o}}$ others.
+  verify: |
+    def answers(L, u, **rest):
+        # Half-periods that fit the whole string are L/k; keep those that also fit u.
+        s = max(Rational(L, k) for k in range(1, 200) if (u/Rational(L, k)).is_integer)
+        inner = [j*s for j in range(1, 200) if 0 < j*s < L]
+        assert u in inner
+        return {"a": 2*s, "b": len(inner) - 1}

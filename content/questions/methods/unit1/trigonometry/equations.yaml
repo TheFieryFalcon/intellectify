@@ -2138,3 +2138,227 @@
         corners = [(a, b) for a in (0, 2*pi) for b in (0, 2*pi) if a != b]
         assert all(sin(a) == sin(b) for a, b in corners)
         return {"a": [Tuple(*c) for c in corners], "b": sqrt(2)*width}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: keeps only the solutions of one equation that also satisfy another, over two turns; nearest anchor: a cyclic quadrilateral angle (1300).
+- id: meth.trigonometry.equations.two-equations-one-angle
+  title: "Two Equations for One Angle"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solutions in a given domain"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  variants:
+    - { e1: '\sin x = -\frac{\sqrt{3} }{2}', e2: '\tan x = \sqrt{3}', s1: '\frac{4\pi}{3}', s2: '\frac{5\pi}{3}', t1: '\sqrt{3}', t2: '-\sqrt{3}', g: '\tan x', a: '\frac{4\pi}{3}', b: '\frac{10\pi}{3}', F: 'sin(x) + sqrt(3)/2', G: 'tan(x) - sqrt(3)' }
+    - { e1: '\cos x = -\frac{\sqrt{2} }{2}', e2: '\tan x = -1', s1: '\frac{3\pi}{4}', s2: '\frac{5\pi}{4}', t1: '-1', t2: '1', g: '\tan x', a: '\frac{3\pi}{4}', b: '\frac{11\pi}{4}', F: 'cos(x) + sqrt(2)/2', G: 'tan(x) + 1' }
+    - { e1: '\sin x = \frac{1}{2}', e2: '\cos x = -\frac{\sqrt{3} }{2}', s1: '\frac{5\pi}{6}', s2: '\frac{\pi}{6}', t1: '-\frac{\sqrt{3} }{2}', t2: '\frac{\sqrt{3} }{2}', g: '\cos x', a: '\frac{5\pi}{6}', b: '\frac{17\pi}{6}', F: 'sin(x) - Rational(1, 2)', G: 'cos(x) + sqrt(3)/2' }
+    - { e1: '\cos x = \frac{\sqrt{3} }{2}', e2: '\sin x = -\frac{1}{2}', s1: '\frac{11\pi}{6}', s2: '\frac{\pi}{6}', t1: '-\frac{1}{2}', t2: '\frac{1}{2}', g: '\sin x', a: '\frac{11\pi}{6}', b: '\frac{23\pi}{6}', F: 'cos(x) - sqrt(3)/2', G: 'sin(x) + Rational(1, 2)' }
+  stem: |
+    Find all the values of $x$ with $0 \le x \le 4\pi$ that satisfy both equations:
+    $${{e1}} \qquad \text{and} \qquad {{e2}}.$$
+    Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Start with one full turn. For $0 \le x \le 2\pi$, the first equation has two solutions, $x = {{s1}}$ and $x = {{s2}}$. Test them in the second equation.
+
+    - At $x = {{s1}}$, ${{g}} = {{t1}}$. This one works.
+    - At $x = {{s2}}$, ${{g}} = {{t2}}$. This one doesn't.
+
+    So there is one solution in each full turn. The domain covers two turns, so add $2\pi$ to get the other: $x = {{a}}$ or $x = {{b}}$.
+  verify: |
+    def answers(F, G, **rest):
+        x = symbols("x")
+        ns = {"sin": sin, "cos": cos, "tan": tan, "sqrt": sqrt, "Rational": Rational, "x": x}
+        f, g = eval(F, ns), eval(G, ns)
+        s = []
+        for k in range(0, 49):
+            t = k*pi/12
+            if simplify(f.subs(x, t)) == 0 and simplify(g.subs(x, t)) == 0:
+                s.append(t)
+        return {"a": s}
+
+# Rating: turns a shadow into tan and uses the symmetry of the day; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.equations.short-shadows
+  title: "How Long Are the Shadows Short?"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1440 }
+  variants:
+    - { h: 2, s: '2', k: '1', d: 45, D: 135, t: 3, T: 9, H: 6 }
+    - { h: 3, s: '3\sqrt{3}', k: '\frac{1}{\sqrt{3} }', d: 30, D: 150, t: 2, T: 10, H: 8 }
+    - { h: 6, s: '2\sqrt{3}', k: '\sqrt{3}', d: 60, D: 120, t: 4, T: 8, H: 4 }
+    - { h: 5, s: '5\sqrt{3}', k: '\frac{1}{\sqrt{3} }', d: 30, D: 150, t: 2, T: 10, H: 8 }
+  stem: |
+    At a town on the equator, the Sun rises at 6 am one day, passes straight overhead at noon and sets at 6 pm. At $t$ hours after sunrise, it has turned through an angle of $\theta = 15t$ degrees from the eastern horizon, for $0 \le t \le 12$. A vertical pole on level ground is {{h}} m high.
+  parts:
+    - id: a
+      prompt: |
+        How many hours after sunrise is the pole's shadow first exactly ${{s}}$ m long?
+      rating: 1420
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        For how many hours of the day is the shadow shorter than ${{s}}$ m?
+      rating: 1450
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    **(a)** In the morning, the pole, its shadow and the Sun's ray to the end of the shadow make a right-angled triangle, with the angle $\theta$ at the end of the shadow. So
+    $$\tan\theta = \frac{ {{h}} }{ {{s}} } = {{k}}, \qquad \theta = {{d}}°.$$
+    This is $\dfrac{ {{d}} }{15} = {{t}}$ hours after sunrise.
+
+    **(b)** As the Sun climbs, the shadow gets shorter, until there is none at noon. In the afternoon the shadow points the other way. It is ${{s}}$ m long again when the Sun is ${{d}}°$ above the western horizon, so $\theta = 180° - {{d}}° = {{D}}°$. (Here $\tan\theta$ is the negative of its morning value.) This is at $t = \dfrac{ {{D}} }{15} = {{T}}$.
+
+    The shadow is shorter than ${{s}}$ m between these times, for ${{T}} - {{t}} = {{H}}$ hours.
+  verify: |
+    def answers(h, d, **rest):
+        # Find both times from the shadow's exact length, h/|tan(15t)|, on a fine grid of whole minutes.
+        s = {2: sqrt(4), 3: 3*sqrt(3), 6: 2*sqrt(3), 5: 5*sqrt(3)}[h]
+        hit = [Rational(m, 60) for m in range(1, 720) if m != 360 and abs(N(h/abs(tan(pi*m/720)) - s)) < 1e-9]
+        assert len(hit) == 2
+        return {"a": hit[0], "b": hit[1] - hit[0]}
+
+# Rating: counts pairs of crossings, with care at the last wave; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.trigonometry.equations.wave-against-one-over-x
+  title: "A Wave Against the Curve y = 1/x"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  requiresCalculator: true
+  variants:
+    - { N: 10, c: 4, w: 'The waves above the axis on this domain are from 0 to $\pi$ and from $2\pi$ to $3\pi \approx 9.42$. Each gives two solutions.' }
+    - { N: 20, c: 7, w: 'The waves from 0 to $\pi$, from $2\pi$ to $3\pi$ and from $4\pi$ to $5\pi \approx 15.71$ give two solutions each. The next one starts at $6\pi \approx 18.85$. Its first solution is about 18.90, which is inside the domain, but its second is close to $7\pi \approx 21.99$, which is outside.' }
+    - { N: 30, c: 10, w: 'The waves above the axis start at 0, $2\pi$, $4\pi$, $6\pi$ and $8\pi$, and the last of these ends at $9\pi \approx 28.27$. Each of the five gives two solutions.' }
+    - { N: 40, c: 13, w: 'The waves starting at 0, $2\pi$, $4\pi$, $6\pi$, $8\pi$ and $10\pi$ all end before 40, and give two solutions each. The next one starts at $12\pi \approx 37.70$. Its first solution is about 37.73, which is inside the domain, but its second is close to $13\pi \approx 40.84$, which is outside.' }
+  stem: |
+    Consider the equation $\sin x = \dfrac{1}{x}$ for $0 < x \le {{N}}$, where $x$ is in radians.
+  parts:
+    - id: a
+      prompt: |
+        Find the smallest solution, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '1.11415714087193', places: 2 }
+    - id: b
+      prompt: |
+        How many solutions are there?
+      rating: 1500
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Draw $y = \sin x$ and $y = \dfrac{1}{x}$ on a calculator in radian mode. The first point where they meet is at $x \approx 1.11$.
+
+    **(b)** For $x > 0$, $\dfrac{1}{x}$ is positive, so there are solutions only where $\sin x$ is positive. As $x$ increases, the curve $y = \dfrac{1}{x}$ falls toward the axis, below the tops of the waves. So it cuts each complete wave above the axis twice, once on the way up and once on the way down.
+
+    {{w}} So there are {{c}} solutions.
+  verify: |
+    def answers(N, **rest):
+        import math
+        f = lambda t: math.sin(t) - 1/t
+        steps = 200000
+        v = [f(N*(i + 1)/steps) for i in range(steps)]
+        count = sum(1 for a, b in zip(v, v[1:]) if a*b < 0)
+        x = symbols("x")
+        return {"a": nsolve(sin(x) - 1/x, x, 1.1, prec=20), "b": count}
+
+# Rating: counts solutions for a general n by odd and even cases; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.trigonometry.equations.count-for-odd-and-even
+  title: "A Count That Depends on Odd or Even"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Let $n$ be a positive whole number, and count the solutions for $0 \le x \le \pi$.
+  parts:
+    - id: a
+      prompt: |
+        How many solutions does $\sin nx = \dfrac{1}{2}$ have when $n$ is even? Answer in terms of $n$.
+      rating: 1530
+      answer: { type: expression, key: 'n', vars: { n: { domain: [2, 40] } } }
+    - id: b
+      prompt: |
+        How many solutions does $\sin nx = \dfrac{1}{2}$ have when $n$ is odd? Answer in terms of $n$.
+      rating: 1570
+      answer: { type: expression, key: 'n + 1', vars: { n: { domain: [1, 40] } } }
+    - id: c
+      prompt: |
+        How many solutions does $\sin nx = -\dfrac{1}{2}$ have when $n$ is odd? Answer in terms of $n$.
+      rating: 1580
+      answer: { type: expression, key: 'n - 1', vars: { n: { domain: [1, 40] } } }
+  solution: |
+    As $x$ goes from 0 to $\pi$, the angle $nx$ goes from 0 to $n\pi$. This is $n$ half turns of the unit circle. In a half turn from 0 to $\pi$, the sine is $\dfrac{1}{2}$ twice and never $-\dfrac{1}{2}$. In a half turn from $\pi$ to $2\pi$, it is $-\dfrac{1}{2}$ twice and never $\dfrac{1}{2}$. The half turns come in this order again and again. At the points where they join, the sine is 0, so nothing is counted twice.
+
+    **(a)** When $n$ is even, $\dfrac{n}{2}$ of the half turns are of the first kind. The number of solutions is $2 \times \dfrac{n}{2} = n$.
+
+    **(b)** When $n$ is odd, the first and the last half turns are both of the first kind. So there are $\dfrac{n + 1}{2}$ of the first kind, and the number of solutions is $n + 1$.
+
+    **(c)** There are $\dfrac{n - 1}{2}$ half turns of the second kind, so the number of solutions is $n - 1$.
+  verify: |
+    def answers():
+        def count(n, k):
+            # Exact solutions of sin(nx) = k on [0, pi]: x = (a + 2 pi m)/n
+            base = [Rational(1, 6), Rational(5, 6)] if k > 0 else [Rational(7, 6), Rational(11, 6)]
+            return sum(1 for b in base for m in range(0, n + 1) if (b + 2*m)/n <= 1)
+        n = symbols("n")
+        def rule(parity, k):
+            pts = [(j, count(j, k)) for j in range(1, 14) if j % 2 == parity]
+            line = interpolate(pts[:3], n)
+            assert all(line.subs(n, a) == c for a, c in pts)
+            return expand(line)
+        half = Rational(1, 2)
+        return {"a": rule(0, half), "b": rule(1, half), "c": rule(1, -half)}
+
+# Rating: one idea, that the sum is a wave whose height depends on the shift; nearest anchor: Specialist questions near 1640.
+- id: meth.trigonometry.equations.shift-that-leaves-no-solution
+  title: "Shifts That Leave No Solution"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a phase shift"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1690 }
+  stem: |
+    Consider the equation $\sin x + \sin(x + c) = 1$, where $x$ can be any real number and $c$ is a constant with $0 \le c \le 2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        By writing $x$ as $\left(x + \dfrac{c}{2}\right) - \dfrac{c}{2}$, prove that
+        $$\sin x + \sin(x + c) = 2\cos\frac{c}{2}\sin\left(x + \frac{c}{2}\right).$$
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: expand, description: "Uses the angle sum and difference identities for both sines, with x + c/2 and c/2", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds them and shows that the terms with sin(c/2) cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find all the values of $c$ for which the equation has a solution.
+      rating: 1710
+      answer: { type: interval, key: '\left[0, \frac{2\pi}{3}\right] \cup \left[\frac{4\pi}{3}, 2\pi\right]', variable: c }
+  solution: |
+    **(a)** Let $u = x + \dfrac{c}{2}$ and $v = \dfrac{c}{2}$. Then $x = u - v$ and $x + c = u + v$, so
+    $$\begin{aligned}
+    \sin x + \sin(x + c) &= (\sin u\cos v - \cos u\sin v) + (\sin u\cos v + \cos u\sin v) \\
+    &= 2\sin u\cos v \\
+    &= 2\cos\frac{c}{2}\sin\left(x + \frac{c}{2}\right).
+    \end{aligned}$$
+
+    **(b)** For a fixed $c$, the left side is a wave in $x$. The sine takes every value from $-1$ to 1. So the left side takes every value between $-2\cos\dfrac{c}{2}$ and $2\cos\dfrac{c}{2}$, and no others. It takes the value 1 when the size of $2\cos\dfrac{c}{2}$ is at least 1. So we need
+    $$\cos\frac{c}{2} \ge \frac{1}{2} \qquad \text{or} \qquad \cos\frac{c}{2} \le -\frac{1}{2}.$$
+
+    Since $0 \le c \le 2\pi$, $\dfrac{c}{2}$ goes from 0 to $\pi$, where the cosine falls from 1 to $-1$. It is $\dfrac{1}{2}$ at $\dfrac{\pi}{3}$ and $-\dfrac{1}{2}$ at $\dfrac{2\pi}{3}$. So
+    $$0 \le \frac{c}{2} \le \frac{\pi}{3} \qquad \text{or} \qquad \frac{2\pi}{3} \le \frac{c}{2} \le \pi.$$
+    So the equation has a solution when $0 \le c \le \dfrac{2\pi}{3}$ or $\dfrac{4\pi}{3} \le c \le 2\pi$. For shifts strictly between these, the two waves cancel too much for their sum to reach 1.
+  verify: |
+    def answers():
+        import math
+        def top(c):
+            return max(math.sin(2*math.pi*i/3600) + math.sin(2*math.pi*i/3600 + c) for i in range(3600))
+        for c in (0, 1, 2.05, 4.23, 5, 6.28):
+            assert top(c) > 1
+        for c in (2.13, 3, 4.15):
+            assert top(c) < 1
+        edges = [2*acos(Rational(1, 2)), 2*acos(-Rational(1, 2))]
+        return {"b": Union(Interval(0, edges[0]), Interval(edges[1], 2*pi))}

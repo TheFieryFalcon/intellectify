@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 16:02
+Claim: 2026-12-24 16:10
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -152,6 +152,10 @@ Claim: 2026-12-24 16:02
 | `meth.further-differentiation.product-quotient` | 2026-12-24 15:17 | `powers-from-two-rules`, `fraction-from-its-derivative`, `topping-up-a-salty-tank`, `when-a-share-grows`, `best-corner-is-a-midpoint` |
 | `meth.integrals.antidifferentiation` | 2026-12-24 15:17 | `five-answers-to-check`, `index-from-a-multiplied-input`, `removing-the-awkward-term`, `quotient-rule-backward`, `only-one-term-allowed` |
 | `meth.integrals.exp-trig-integrals` | 2026-12-24 15:17 | `when-the-number-in-front-matches`, `integrating-with-another-base`, `every-integral-is-a-shift`, `two-roots-on-the-bottom`, `ladder-down-the-powers-of-sine` |
+| `meth.trigonometry.unit-circle` | 2026-12-24 16:10 | `rectangle-in-a-circle`, `twice-at-one-height`, `must-it-be-right-angled`, `higher-powers-of-both`, `three-points-that-balance` |
+| `meth.integrals.kinematics` | 2026-12-24 16:10 | `two-trains-one-track`, `position-from-three-areas`, `bounces-without-end`, `least-distance-traveled`, `trip-with-mirror-symmetry` |
+| `meth.proportions.sample-proportions` | 2026-12-24 16:10 | `smallest-sample-behind-a-percentage`, `successes-become-failures`, `how-fine-are-the-steps`, `which-box-is-it-from`, `histogram-with-two-humps` |
+| `meth.functions.quadratic-equations` | 2026-12-24 16:10 | `one-solution-squared`, `fraction-inside-a-fraction`, `fading-squared-term`, `landing-on-a-square-number`, `rule-that-forces-two-solutions` |
 
 ## Full
 

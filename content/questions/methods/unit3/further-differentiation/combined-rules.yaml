@@ -2169,3 +2169,253 @@
     $$f_n(n) = f_{n-1}(n) < f_{n-1}(n - 1).$$
 
     The right side is the greatest value of $f_{n-1}$. So each highest point is lower than the one before it.
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: minimizes a sum with a negative power, then proves a general fact about it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.combined-rules.two-kinds-of-drag
+  title: "Two Kinds of Drag on an Airplane"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1550 }
+  variants:
+    - { a: '0.02', b: 200, Q: '10\,000', v: 10, D: 4 }
+    - { a: '0.01', b: 1600, Q: '160\,000', v: 20, D: 8 }
+    - { a: '0.04', b: 400, Q: '10\,000', v: 10, D: 8 }
+    - { a: '0.02', b: 3200, Q: '160\,000', v: 20, D: 16 }
+  stem: |
+    Air slows an airplane down in two ways. One kind of drag comes from pushing the air aside, and it grows with speed. The other comes from holding the airplane up, and it gets smaller with speed. At a speed of $v$ units, the total drag is
+    $$D = av^2 + \frac{b}{v^2}, \qquad v > 0,$$
+    where $a$ and $b$ are positive constants.
+  parts:
+    - id: a
+      prompt: |
+        For one airplane, $a = {{a}}$ and $b = {{b}}$. Find the speed at which the drag is least.
+      rating: 1430
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Find the least drag for this airplane.
+      rating: 1400
+      answer: { type: numeric, key: '{{D}}' }
+    - id: c
+      prompt: |
+        Prove that for every airplane of this kind, whatever $a$ and $b$ are, the two kinds of drag are equal at the speed where the total is least.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds dD/dv for general a and b", points: 1, dimension: reasoning }
+          - { id: equal, description: "Uses dD/dv = 0 to show that av² = b/v²", points: 1, dimension: proof }
+          - { id: least, description: "Justifies that this stationary point gives the least drag (e.g. by the sign of the derivative or the second derivative)", points: 1, dimension: reasoning }
+  solution: |
+    Write the second term as $bv^{-2}$. Then
+    $$\frac{dD}{dv} = 2av - 2bv^{-3} = 2av - \frac{2b}{v^3}.$$
+
+    **(a)** This is 0 when $av = \dfrac{b}{v^3}$, so $v^4 = \dfrac{b}{a} = \dfrac{ {{b}} }{ {{a}} } = {{Q}}$. Since $v > 0$, $v = {{v}}$. Part (c) shows that the drag is least here.
+
+    **(b)** $D = {{a}} \times {{v}}^2 + \dfrac{ {{b}} }{ {{v}}^2} = {{D}}$.
+
+    **(c)** Put a factor of $\dfrac{2}{v}$ outside the derivative:
+    $$\frac{dD}{dv} = \frac{2}{v}\left(av^2 - \frac{b}{v^2}\right).$$
+    So the derivative is 0 exactly when $av^2 = \dfrac{b}{v^2}$, which says that the two kinds of drag are equal.
+
+    As $v$ increases, $av^2$ increases and $\dfrac{b}{v^2}$ decreases. So the bracket is negative before this speed and positive after it. The total drag falls and then rises, so it is least where the two kinds are equal.
+  verify: |
+    def answers(a, b, **rest):
+        v = symbols("v", positive=True)
+        a = Rational(str(a))
+        D = a*v**2 + b/v**2
+        s = solve(diff(D, v), v)
+        assert len(s) == 1 and diff(D, v, 2).subs(v, s[0]) > 0
+        return {"a": s[0], "b": D.subs(v, s[0])}
+
+# Rating: simplifies a quotient with a root, then compares sizes; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.combined-rules.trapped-between-two-lines
+  title: "A Rising Curve Trapped Between Two Lines"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1490, proof: 1490 }
+  variants:
+    - { c: 4, p: '\frac{1}{2}' }
+    - { c: 9, p: '\frac{1}{3}' }
+    - { c: 16, p: '\frac{1}{4}' }
+    - { c: 25, p: '\frac{1}{5}' }
+  stem: |
+    Let $f(x) = \dfrac{x}{\sqrt{x^2 + {{c}} } }$ for every real number $x$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f'(x)$, as simply as possible. $f'(x) =$
+      rating: 1490
+      answer: { type: expression, key: '\frac{ {{c}} }{(x^2 + {{c}})^{\frac{3}{2} } }', vars: { x: { domain: [-5, 5] } } }
+    - id: b
+      prompt: |
+        Find the greatest gradient of the curve $y = f(x)$.
+      rating: 1490
+      answer: { type: numeric, key: '{{p}}' }
+    - id: c
+      prompt: |
+        Prove that $f$ is always increasing, but that $-1 < f(x) < 1$ for every $x$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: increasing, description: "Explains why f′(x) is positive for every x", points: 1, dimension: reasoning }
+          - { id: size, description: "Compares x with the square root on the bottom (e.g. x² < x² + c)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deduces both limits, including for negative x", points: 1, dimension: proof }
+  solution: |
+    **(a)** Use the quotient rule. By the chain rule, the derivative of $(x^2 + {{c}})^{\frac{1}{2} }$ is $\dfrac{1}{2}(x^2 + {{c}})^{-\frac{1}{2} } \times 2x = \dfrac{x}{\sqrt{x^2 + {{c}} } }$. So
+    $$f'(x) = \frac{\sqrt{x^2 + {{c}} } - x \times \dfrac{x}{\sqrt{x^2 + {{c}} } } }{x^2 + {{c}} }.$$
+    Multiply the top and the bottom by $\sqrt{x^2 + {{c}} }$:
+    $$f'(x) = \frac{(x^2 + {{c}}) - x^2}{(x^2 + {{c}})^{\frac{3}{2} } } = \frac{ {{c}} }{(x^2 + {{c}})^{\frac{3}{2} } }.$$
+
+    **(b)** The top is constant, so the gradient is greatest where the bottom is least. This is at $x = 0$, and
+    $$f'(0) = \frac{ {{c}} }{ {{c}}\sqrt{ {{c}} } } = {{p}}.$$
+
+    **(c)** In $f'(x)$, the top and the bottom are both positive for every $x$. So $f'(x) > 0$, and $f$ is always increasing.
+
+    Since $x^2 < x^2 + {{c}}$, the size of $x$ is always less than $\sqrt{x^2 + {{c}} }$. That is, $-\sqrt{x^2 + {{c}} } < x < \sqrt{x^2 + {{c}} }$. Divide by the square root, which is positive: $-1 < f(x) < 1$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        f = x/sqrt(x**2 + c)
+        d = simplify(diff(f, x))
+        s = solve(diff(d, x), x)
+        assert s == [0]
+        return {"a": d, "b": d.subs(x, 0)}
+
+# Rating: turns a symmetry into a value and a gradient, then uses the rules; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.further-differentiation.combined-rules.what-symmetry-tells-you
+  title: "What a Line of Symmetry Tells You"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { a: 4, k: 2, p: 3, d: 5, v: 6, A: 8, B: 1, D: '-5', s: '\frac{(-5) \times (-3) - 6}{9}' }
+    - { a: 5, k: 3, p: 2, d: 4, v: 2, A: 15, B: '\frac{3}{2}', D: '-4', s: '\frac{(-4) \times (-2) - 2}{4}' }
+    - { a: -2, k: 4, p: 2, d: -3, v: 6, A: -8, B: -3, D: '3', s: '\frac{3 \times (-2) - 6}{4}' }
+    - { a: 3, k: 5, p: 4, d: 3, v: -4, A: 15, B: 1, D: '-3', s: '\frac{(-3) \times (-4) - (-4)}{16}' }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and its graph is symmetrical in the $y$-axis. You know only these values: $f(0) = {{a}}$, $f({{p}}) = {{v}}$ and $f'({{p}}) = {{d}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the gradient of $y = e^{ {{k}}x}f(x)$ at $x = 0$.
+      rating: 1460
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the gradient of $y = \dfrac{f(x)}{x}$ at $x = -{{p}}$.
+      rating: 1470
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    Reflecting the graph in the $y$-axis doesn't change it. So points at $x$ and $-x$ have the same height and opposite gradients.
+
+    **(a)** At $x = 0$ the gradient is its own opposite, so $f'(0) = 0$. By the product rule,
+    $$\frac{dy}{dx} = {{k}}e^{ {{k}}x}f(x) + e^{ {{k}}x}f'(x).$$
+    At $x = 0$ this is ${{k}}f(0) + f'(0) = {{k}} \times ({{a}}) + 0 = {{A}}$.
+
+    **(b)** By symmetry, $f(-{{p}}) = {{v}}$ and $f'(-{{p}}) = {{D}}$. By the quotient rule,
+    $$\frac{dy}{dx} = \frac{f'(x) \times x - f(x)}{x^2}.$$
+    At $x = -{{p}}$ this is ${{s}} = {{B}}$.
+  verify: |
+    def answers(a, k, p, d, v, **rest):
+        # An even polynomial with the given values
+        x, m, n = symbols("x m n")
+        f = a + m*x**2 + n*x**4
+        c = solve([f.subs(x, p) - v, diff(f, x).subs(x, p) - d], [m, n])
+        f = f.subs(c)
+        return {"a": diff(exp(k*x)*f, x).subs(x, 0), "b": diff(f/x, x).subs(x, -p)}
+
+# Rating: sees an angle sum in a derivative; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.combined-rules.power-of-sine-times-multiple-angle
+  title: "A Product That Differentiates Neatly"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Trigonometric functions with the rules"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1590 }
+  stem: |
+    Let $n$ be an integer with $n \ge 2$, and let $y = \sin^n x\cos nx$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{dy}{dx} = n\sin^{n - 1} x\cos\left((n + 1)x\right)$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: rules, description: "Uses the product rule and the chain rule correctly", points: 1, dimension: reasoning }
+          - { id: factor, description: "Takes out the common factor n sinⁿ⁻¹x", points: 1, dimension: reasoning }
+          - { id: identity, description: "Recognizes cos x cos nx − sin x sin nx as cos((n + 1)x) to finish", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the exact $x$-coordinates of the stationary points of $y = \sin^3 x\cos 3x$ for $0 < x < \dfrac{\pi}{2}$. $x =$
+      rating: 1530
+      answer: { type: set, key: ['\frac{\pi}{8}', '\frac{3\pi}{8}'] }
+  solution: |
+    **(a)** The derivative of $\sin^n x$ is $n\sin^{n - 1} x\cos x$, and the derivative of $\cos nx$ is $-n\sin nx$. By the product rule,
+    $$\begin{aligned}
+    \frac{dy}{dx} &= n\sin^{n - 1} x\cos x\cos nx - n\sin^n x\sin nx \\
+    &= n\sin^{n - 1} x\left(\cos x\cos nx - \sin x\sin nx\right).
+    \end{aligned}$$
+    The bracket is the angle sum identity for $\cos(x + nx)$. So
+    $$\frac{dy}{dx} = n\sin^{n - 1} x\cos\left((n + 1)x\right).$$
+
+    **(b)** Put $n = 3$: $\dfrac{dy}{dx} = 3\sin^2 x\cos 4x$. For $0 < x < \dfrac{\pi}{2}$, $\sin x$ isn't 0, so $\cos 4x = 0$. Here $4x$ is between 0 and $2\pi$, so $4x = \dfrac{\pi}{2}$ or $4x = \dfrac{3\pi}{2}$. So $x = \dfrac{\pi}{8}$ or $x = \dfrac{3\pi}{8}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        d = diff(sin(x)**3*cos(3*x), x)
+        s = [k*pi/48 for k in range(1, 24) if abs(N(d.subs(x, k*pi/48))) < 1e-12]
+        # Count the sign changes, so that no other zero is missed.
+        v = [float(d.subs(x, 0.001 + i*0.0157)) for i in range(100)]
+        assert sum(1 for a, b in zip(v, v[1:]) if a*b < 0) == len(s)
+        return {"b": s}
+
+# Rating: one idea, feeding a bound back in to get a better one; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.combined-rules.bound-that-improves-itself
+  title: "A Bound for tan x That Improves Itself"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    In this question, $0 < x < \dfrac{\pi}{2}$. You may use the fact that $\tan x > x$, and the identity $\dfrac{1}{\cos^2 x} = 1 + \tan^2 x$.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $\tan x - x - \dfrac{x^3}{3}$, prove that $\tan x > x + \dfrac{x^3}{3}$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds the derivative and writes it as tan²x − x²", points: 1, dimension: reasoning }
+          - { id: positive, description: "Uses tan x > x > 0 to show that it is positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the value 0 at x = 0 and the increasing function to finish", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now prove that $\tan x > x + \dfrac{x^3}{3} + \dfrac{2x^5}{15}$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: derivative, description: "Considers the difference of the two sides and differentiates it", points: 1, dimension: reasoning }
+          - { id: feed, description: "Uses the result of part (a), squared, as a lower bound for tan²x", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows that the derivative is positive (e.g. it is more than x⁶/9)", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses the value 0 at x = 0 to finish", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $g(x) = \tan x - x - \dfrac{x^3}{3}$ for $0 \le x < \dfrac{\pi}{2}$. Then
+    $$g'(x) = \frac{1}{\cos^2 x} - 1 - x^2 = \tan^2 x - x^2.$$
+    For $0 < x < \dfrac{\pi}{2}$, $\tan x > x > 0$, so $\tan^2 x > x^2$ and $g'(x) > 0$. So $g$ is increasing. Since $g(0) = 0$, $g(x) > 0$ for $0 < x < \dfrac{\pi}{2}$. This is the result.
+
+    **(b)** Let $h(x) = \tan x - x - \dfrac{x^3}{3} - \dfrac{2x^5}{15}$. Then
+    $$h'(x) = \tan^2 x - x^2 - \frac{2x^4}{3}.$$
+    Part (a) gives a better lower bound for $\tan x$ than $x$. Both sides are positive, so we can square it:
+    $$\tan^2 x > \left(x + \frac{x^3}{3}\right)^2 = x^2 + \frac{2x^4}{3} + \frac{x^6}{9}.$$
+    So $h'(x) > \dfrac{x^6}{9} > 0$ for $0 < x < \dfrac{\pi}{2}$, and $h$ is increasing. Since $h(0) = 0$, $h(x) > 0$, which is the result.
+
+    (The new bound could be squared in the same way, to find an even better one.)

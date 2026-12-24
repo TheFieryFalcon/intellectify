@@ -2231,3 +2231,218 @@
         edges = sorted(solve(cancel(d/(x*(x - 2))).subs(x, t), c)[0] for t in (0, 2))
         assert good == [v for v in [Rational(j, 20) for j in range(-40, 41)] if edges[0] < v < edges[1]]
         return {"c": Interval.open(edges[0], edges[1])}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: checks the sign of six derivatives, two with a zero that isn't a turning point; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.graphs-that-never-turn
+  title: "Which Graphs Never Turn Around?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1440
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A turning point is a local maximum or a local minimum. Which of these curves have no turning points? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = x^3 + 2x$' }
+        - { id: b, text: '$y = x^3 - 3x^2 + 3x$' }
+        - { id: c, text: '$y = x^5 - 5x$' }
+        - { id: d, text: '$y = x^4 + 4x$' }
+        - { id: e, text: '$y = x^2 - x^3$' }
+        - { id: f, text: '$y = x^5 + x^3$' }
+      answer: { type: multi-select, key: [a, b, f] }
+  solution: |
+    A turning point needs a derivative that changes sign.
+
+    - $y = x^3 + 2x$: $\dfrac{dy}{dx} = 3x^2 + 2$ is always positive. **No turning points.**
+    - $y = x^3 - 3x^2 + 3x$: $\dfrac{dy}{dx} = 3x^2 - 6x + 3 = 3(x - 1)^2$ is 0 at $x = 1$, but positive on both sides. The point is a horizontal point of inflection. **No turning points.**
+    - $y = x^5 - 5x$: $\dfrac{dy}{dx} = 5(x^4 - 1)$ is 0 at $x = \pm 1$, and changes sign at both. **Two turning points.**
+    - $y = x^4 + 4x$: $\dfrac{dy}{dx} = 4(x^3 + 1)$ changes from negative to positive at $x = -1$. **One turning point.**
+    - $y = x^2 - x^3$: $\dfrac{dy}{dx} = x(2 - 3x)$ changes sign at $x = 0$ and at $x = \dfrac{2}{3}$. **Two turning points.**
+    - $y = x^5 + x^3$: $\dfrac{dy}{dx} = x^2(5x^2 + 3)$ is 0 only at $x = 0$, and positive on both sides. **No turning points.**
+
+# Rating: slides the cubic to the origin so that one unknown is left; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.resting-on-the-axis
+  title: "A Cubic That Rests on the x-Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { p: 3, H: 4, c: 27, d: 3, q: '0', m: '1', e: 2 }
+    - { p: 5, H: 32, c: 216, d: 6, q: '-1', m: '1', e: 4 }
+    - { p: 1, H: 32, c: 216, d: 6, q: '-5', m: '-3', e: 4 }
+    - { p: 4, H: 108, c: 729, d: 9, q: '-5', m: '-2', e: 6 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has a local minimum on the $x$-axis, at $({{p}}, 0)$. Its local maximum is at a height of {{H}}.
+  parts:
+    - id: a
+      prompt: |
+        At which other value of $x$ does the curve meet the $x$-axis?
+      rating: 1570
+      answer: { type: numeric, key: '{{q}}' }
+    - id: b
+      prompt: |
+        Find the $x$-coordinate of the local maximum.
+      rating: 1550
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    The curve touches the $x$-axis at $x = {{p}}$, so its equation is $y = (x - {{p}})^2(x - q)$, where $q$ is the other intercept. The local maximum is to the left of the local minimum, so $q < {{p}}$.
+
+    Move the curve {{p}} units to the left. This changes no heights, and puts the local minimum at the origin. The other intercept is now at $-d$, where $d = {{p}} - q > 0$. The moved curve is
+    $$y = x^2(x + d) = x^3 + dx^2, \qquad \frac{dy}{dx} = 3x^2 + 2dx = x(3x + 2d).$$
+    So its local maximum is at $x = -\dfrac{2d}{3}$, and its height is
+    $$\frac{4d^2}{9}\left(-\frac{2d}{3} + d\right) = \frac{4d^3}{27}.$$
+
+    **(a)** This height is {{H}}, so $d^3 = \dfrac{27 \times {{H}} }{4} = {{c}}$ and $d = {{d}}$. So $q = {{p}} - {{d}} = {{q}}$.
+
+    **(b)** The local maximum is $\dfrac{2d}{3} = {{e}}$ units to the left of the local minimum, at $x = {{p}} - {{e}} = {{m}}$.
+  verify: |
+    def answers(p, H, **rest):
+        x, q = symbols("x q", real=True)
+        f = (x - p)**2*(x - q)
+        peak = [r for r in solve(diff(f, x), x) if r != p][0]
+        qs = [s for s in solve(expand(f.subs(x, peak)) - H, q) if s.is_real and s < p]
+        assert len(qs) == 1
+        return {"a": qs[0], "b": peak.subs(q, qs[0])}
+
+# Rating: finds an identity and sees that f′ = 0 leaves only the line; nearest anchor: z⁴ + 4 as a product of two quadratics (1620).
+- id: meth.differentiation.curve-sketching.line-without-the-points
+  title: "The Line Through Two Points You Never Find"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, proof: 1610 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 6x + 4', h: 1, g: 'x^2 - 2x - 2', D: '3x^2 - 6x - 6', E: 'x^3 - 3x^2 + 2', m: -6, c: 2, L: '-6x + 2', F: 'x**3 - 3*x**2 - 6*x + 4' }
+    - { f: 'x^3 - 6x^2 + 3x + 1', h: 2, g: 'x^2 - 4x + 1', D: '3x^2 - 12x + 3', E: 'x^3 - 6x^2 + 9x - 2', m: -6, c: 3, L: '-6x + 3', F: 'x**3 - 6*x**2 + 3*x + 1' }
+    - { f: 'x^3 - 3x^2 - 3x + 5', h: 1, g: 'x^2 - 2x - 1', D: '3x^2 - 6x - 3', E: 'x^3 - 3x^2 + x + 1', m: -4, c: 4, L: '-4x + 4', F: 'x**3 - 3*x**2 - 3*x + 5' }
+    - { f: 'x^3 - 6x^2 + 6x - 3', h: 2, g: 'x^2 - 4x + 2', D: '3x^2 - 12x + 6', E: 'x^3 - 6x^2 + 10x - 4', m: -4, c: 1, L: '-4x + 1', F: 'x**3 - 6*x**2 + 6*x - 3' }
+  stem: |
+    The graph of $f(x) = {{f}}$ has two stationary points, and their $x$-coordinates aren't rational.
+  parts:
+    - id: a
+      prompt: |
+        There are numbers $m$ and $c$ for which
+        $$f(x) = \frac{1}{3}(x - {{h}})f'(x) + mx + c$$
+        for every $x$. Find $m$ and $c$, in that order.
+      rating: 1500
+      answer: { type: list, key: ['{{m}}', '{{c}}'] }
+    - id: b
+      prompt: |
+        Use part (a) to find the equation of the straight line through both stationary points, without finding the points. Explain your reasoning.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: zero, description: "Uses the fact that f′(x) = 0 at each stationary point", points: 1, dimension: reasoning }
+          - { id: line, description: "Deduces that each stationary point satisfies y = mx + c, with the values from part (a)", points: 1, dimension: proof }
+          - { id: only, description: "Concludes that this is the line through both, because only one line passes through two points", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f'(x) = {{D}}$, so $\dfrac{1}{3}f'(x) = {{g}}$. Expand:
+    $$(x - {{h}})({{g}}) = {{E}}.$$
+    Take this away from $f(x)$. What is left is $mx + c = {{L}}$, so $m = {{m}}$ and $c = {{c}}$.
+
+    **(b)** At a stationary point, $f'(x) = 0$. So the first part of the formula in (a) is 0, and
+    $$f(x) = {{L}}.$$
+    So both stationary points are on the line $y = {{L}}$. Only one straight line passes through two different points, so this is the line through them.
+  verify: |
+    def answers(F, h, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        a, b = solve(diff(f, x), x)
+        m = simplify((f.subs(x, b) - f.subs(x, a))/(b - a))
+        c = simplify(f.subs(x, a) - m*a)
+        assert expand(f - (x - h)*diff(f, x)/3 - m*x - c) == 0
+        return {"a": [m, c]}
+
+# Rating: splits into cases by where the turning point is; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.values-kept-close-together
+  title: "Keeping the Greatest and Least Values Close Together"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { f: 'x^2 - 6x + 11', b: 6, c: 11, h: 3, e: 2, w: 4, u: '-1', k: '1', v: 2, d: 4 }
+    - { f: 'x^2 - 10x + 21', b: 10, c: 21, h: 5, e: -4, w: 2, u: '3', k: '4', v: 1, d: 1 }
+    - { f: 'x^2 - 4x + 9', b: 4, c: 9, h: 2, e: 5, w: 6, u: '-4', k: '-1', v: 3, d: 9 }
+    - { f: 'x^2 - 8x + 3', b: 8, c: 3, h: 4, e: -13, w: 8, u: '-4', k: '0', v: 4, d: 16 }
+  stem: |
+    Let $f(x) = {{f}}$ on the interval $k \le x \le k + {{w}}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ is the global minimum of $f$ at a stationary point?
+      rating: 1470
+      answer: { type: interval, key: '[{{u}}, {{h}}]', variable: k }
+    - id: b
+      prompt: |
+        Find the value of $k$ for which the difference between the global maximum and the global minimum is as small as possible. $k =$
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Find this smallest difference.
+      rating: 1560
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** $f'(x) = 2x - {{b}}$, so the only stationary point is at $x = {{h}}$. It is a local minimum, and the lowest point of the whole graph. The global minimum is there exactly when the interval contains {{h}}. This needs $k \le {{h}}$ and $k + {{w}} \ge {{h}}$, so ${{u}} \le k \le {{h}}$.
+
+    **(b)** Write $f(x) = (x - {{h}})^2 + ({{e}})$. The height at each $x$ depends only on its distance from {{h}}.
+
+    - If the interval contains {{h}}, the least value is ${{e}}$. The greatest value is at the end farther from {{h}}. The two ends are {{w}} apart, so one of them is at least {{v}} from {{h}}. So the difference is at least ${{v}}^2 = {{d}}$. It is exactly {{d}} only when both ends are {{v}} from {{h}}, so $k = {{h}} - {{v}} = {{k}}$.
+    - If the interval doesn't contain {{h}}, let the nearer end be a distance $s > 0$ from it. The farther end is at $s + {{w}}$. The difference is $(s + {{w}})^2 - s^2 = {{w}}^2 + 2 \times {{w}}s$, which is more than ${{w}}^2$, so it is more than {{d}}.
+
+    So the difference is smallest when $k = {{k}}$.
+
+    **(c)** From part (b), the smallest difference is {{d}}.
+  verify: |
+    def answers(b, c, w, **rest):
+        x, k = symbols("x k", real=True)
+        f = lambda t: t**2 - b*t + c
+        s = Rational(b, 2)
+        def spread(k):
+            pts = [k, k + w] + ([s] if k <= s <= k + w else [])
+            vals = [f(t) for t in pts]
+            return max(vals) - min(vals)
+        best = min((spread(Rational(i, 8)), Rational(i, 8)) for i in range(-160, 161))
+        # The spread is a quadratic on each piece, so check that both neighbors are larger.
+        assert spread(best[1] - Rational(1, 100)) > best[0] and spread(best[1] + Rational(1, 100)) > best[0]
+        return {"a": Interval(s - w, s), "b": best[1], "c": best[0]}
+
+# Rating: one idea, testing the sign of the derivative at the midpoint; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.which-side-of-the-middle
+  title: "Which Side of the Middle Is the Peak?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    The curve $y = (x - a)(x - b)(x - c)$, where $a < b < c$, crosses the $x$-axis at $a$, $b$ and $c$. It has a local maximum between $a$ and $b$, and a local minimum between $b$ and $c$. Prove that the local maximum is always closer to $x = a$ than to $x = b$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: derivative, description: "Expands and finds the derivative in terms of a, b and c", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Considers the derivative at the midpoint of a and b, or compares the stationary point with the midpoint in another way", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows that the gradient at the midpoint is negative (e.g. it is −(b − a)²/4)", points: 1, dimension: proof }
+          - { id: conclude, description: "Explains why this puts the local maximum to the left of the midpoint", points: 1, dimension: proof }
+  solution: |
+    Expand the product:
+    $$y = x^3 - (a + b + c)x^2 + (ab + bc + ca)x - abc,$$
+    so
+    $$\frac{dy}{dx} = 3x^2 - 2(a + b + c)x + ab + bc + ca.$$
+
+    Let $m = \dfrac{a + b}{2}$ be the middle of the interval from $a$ to $b$. Then $a + b = 2m$, and $bc + ca = c(a + b) = 2mc$. At $x = m$ the gradient is
+    $$\begin{aligned}
+    3m^2 - 2(2m + c)m + ab + 2mc &= ab - m^2 \\
+    &= ab - \frac{(a + b)^2}{4} \\
+    &= -\frac{(b - a)^2}{4}.
+    \end{aligned}$$
+    Since $a \ne b$, this is negative. So the curve is already falling at $x = m$.
+
+    The derivative is a quadratic in $x$ with a positive leading coefficient, so it is negative only between its two zeros. These are the $x$-coordinates of the local maximum and the local minimum. So $m$ is between them, and the local maximum is to the left of $m$. It is between $a$ and $m$, so it is closer to $a$ than to $b$.
