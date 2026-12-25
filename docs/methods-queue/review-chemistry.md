@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-25 14:42 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -76,6 +76,10 @@ Claim: 2026-12-25 14:42 UTC
 | `chem.redox.electrode-potentials` | 2026-12-25 12:44 | 25 and the tutorial | 1: `doubled-by-mistake` rated 1440 for an explanation that the tutorial gives, now 1390 (Tier 2) |
 | `chem.redox.galvanic-cells` | 2026-12-25 12:44 | 40 and the tutorial | 5: the graphite was always positive and always option A in `a-halogen-half-cell`, so one variant now has the options the other way around, and it rated 1450 for the tutorial's Example 3 with other substances, now 1390 (Tier 2); `inside-a-car-battery` (1500, now 1390) and `power-from-hydrogen` (1430, now 1370) ask for half-equations that the tutorial gives; `yellow-ions-on-the-move` gave the formula of potassium chromate, which students should know |
 | `chem.redox.electrolytic-cells` | 2026-12-25 12:44 | 25 and the tutorial | 5: the right option was always B in `set-up-the-plating`, so its variants now have different orders; `where-does-each-metal-go` (1410, now 1350), `pure-at-the-cathode` (1480, now 1390) and `melted-salt` (1410, now 1390) are close to what the tutorial teaches, so all three are now Tier 2; the tutorial said that the cell potential is always negative, but it is 0 V for refining copper, or for plating with an anode of the same metal |
+| `chem.redox.corrosion` | 2026-12-25 14:46 | 14 of 17 and the tutorial | 6: the solution of `oxygen-that-protects` called the part of a post in the air the cathode, but it is outside the electrolyte; `steps-to-rust` (1470, now 1390), `two-kinds-of-oxide` (1430, now 1380), `tin-or-zinc` (1480, now 1390) and `pipeline-power-supply` (1460, now 1390) ask for what the tutorial gives, so all four are now Tier 2; `rust-under-the-drop` (1590, now 1490) is the tutorial's account of a cell under a drop. No keys were wrong. The first 3 questions aren't counted: their solutions were seen before they were solved |
+| Chemical equilibrium systems: section quiz | 2026-12-25 14:46 | 16 | 2: `cooling-an-exothermic-system` had the same system and change as the practice question `describe-the-graph-for-cooling`, so it now has another reaction; `piston-pulled-out` (1470) asked only for what the tutorial says, so it has a new part (b) on the total pressure, and is now 1450. No keys were wrong |
+| Chemical equilibrium systems: Section Challenge | 2026-12-25 14:46 | 10 of 11 | 0. `lake-that-breathed-out` isn't counted: its solution was seen before it was solved |
+| Acids and bases: section quiz | 2026-12-25 14:46 | 16 | 2: `not-enough-base` (1490) was the tutorial's Example 3 with new numbers, so it has a new part (b) on adding more base, and is now 1470; `barium-hydroxide-meets-acid` rated 1500, now 1440, next to `spill-in-the-lab` (1450). No keys were wrong |
 
 ## Needs the Owner
 
@@ -151,3 +155,7 @@ Claim: 2026-12-25 14:42 UTC
 - The 4 skills from displacement and combustion to electrolytic cells: none of their calculated questions asks for the appropriate number of significant figures. The decision above for `chem.atoms.relative-atomic-mass` covers them.
 - The 4 skills from displacement and combustion to electrolytic cells, logged last on 2026-12-25, took under 10 minutes by the clock, CI included. They were checked in the same way: short answers and key points from the stems for every variant, the calculated ones without a script, noted before the solutions were opened, not full working, and facts checked from memory. The same decision as above covers them, and whether to review the 3 uncounted questions in `chem.redox.redox-reactions` again.
 - CI: the push with these fixes (`1ea0743f`) failed because of three questions in the extra Methods lane (`circles-around-the-earth`, `adding-a-mirror-image` and `slower-toward-the-city`), which that lane fixed in its next push. SymPy didn't run on the four Chemistry files in CI, so they were checked with `pnpm verify` afterward, and all passed. This is the same gap in the checks as above.
+- Equilibrium Section Challenge: it has 11 problems, and the build warns that it should have 10. Decide which one to drop, or whether to keep all of them.
+- Equilibrium section quiz (`piston-pulled-out`, part (b)) and acids section quiz (`not-enough-base`, part (b)): written during a review, so nobody else has solved them. Check the parts and their ratings.
+- `chem.redox.corrosion` (`three-ideas-for-a-tank`, 1700): the tutorial gives each of its ideas, so it may be Tier 4. It was left alone because it compares all of them, and the skill has only 3 at Tier 5. Decide the rating. After this review the skill has 7 questions at Tier 2 and only 2 at Tier 4, so more at Tier 4 would help.
+- The 4 items logged on 2026-12-25 at 14:46 took under 10 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the calculated ones checked with a script, before the solutions were opened. For written questions only key points were noted, and proofs only in outline, not full arguments. Facts were checked from memory. The same decision as above covers them.
