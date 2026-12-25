@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-25 17:43
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -80,6 +80,10 @@ Claim: 2026-12-25 17:43
 | Chemical equilibrium systems: section quiz | 2026-12-25 14:46 | 16 | 2: `cooling-an-exothermic-system` had the same system and change as the practice question `describe-the-graph-for-cooling`, so it now has another reaction; `piston-pulled-out` (1470) asked only for what the tutorial says, so it has a new part (b) on the total pressure, and is now 1450. No keys were wrong |
 | Chemical equilibrium systems: Section Challenge | 2026-12-25 14:46 | 10 of 11 | 0. `lake-that-breathed-out` isn't counted: its solution was seen before it was solved |
 | Acids and bases: section quiz | 2026-12-25 14:46 | 16 | 2: `not-enough-base` (1490) was the tutorial's Example 3 with new numbers, so it has a new part (b) on adding more base, and is now 1470; `barium-hydroxide-meets-acid` rated 1500, now 1440, next to `spill-in-the-lab` (1450). No keys were wrong |
+| Acids and bases: Section Challenge | 2026-12-25 17:47 | 9 of 11 | 2: `titrating-a-salt` titrated sodium hypochlorite, but adding hydrochloric acid to it gives off chlorine (as the redox section quiz says), which bleaches the indicator and uses up acid, so it now has sodium phenoxide and new keys in (a) and (c); the rubric of `dial-a-ph` (c) wanted another weak acid named, which the question doesn't ask. No keys were wrong. `clean-rain` and `titration-with-a-thermometer` aren't counted: parts of their solutions were seen before they were solved |
+| Oxidation and reduction: section quiz | 2026-12-25 17:47 | 14 of 16 | 2: `nickel-on-an-iron-key` was the tutorial's Example 1, so `copper-before-the-current` replaces it (written in this review, so nobody else has solved it); `copper-pipe-meets-steel` (1490, now 1430) is close to the tutorial's Example 1. No keys were wrong. `two-reductions-in-acid` and `never-mix-the-cleaners` aren't counted: their keys were seen before they were solved |
+| Oxidation and reduction: Section Challenge | 2026-12-25 17:47 | 13 | 1: the solution of `electricity-in-a-ton-of-aluminum` said that coal power cancels "much or all" of the gain from the new anodes, but it releases more extra carbon dioxide than they save. No keys were wrong |
+| Unit 3 quiz | 2026-12-25 17:47 | 27 of 30 | 4: `scale-in-the-kettle` said 75 times as much, but its pH and the usual *Ka* give 71, so it now says about 70; `hydrogen-that-is-left` was close to the tutorial's Example 2, so `fewer-moles-of-gas` replaces it; `hotter-means-more-hydrogen` was the tutorial's Example 3 with another reaction, so (a) is now 1390 and it has a new part (b); `rod-in-the-water-heater` asked only for what the tutorial says, so it now has two houses where the protection fails. No keys were wrong. `constant-of-a-saturated-solution`, `one-proton-changes-hands` and `two-strong-acids-together` aren't counted: their keys were seen before they were solved |
 
 ## Needs the Owner
 
@@ -159,3 +163,6 @@ Claim: 2026-12-25 17:43
 - Equilibrium section quiz (`piston-pulled-out`, part (b)) and acids section quiz (`not-enough-base`, part (b)): written during a review, so nobody else has solved them. Check the parts and their ratings.
 - `chem.redox.corrosion` (`three-ideas-for-a-tank`, 1700): the tutorial gives each of its ideas, so it may be Tier 4. It was left alone because it compares all of them, and the skill has only 3 at Tier 5. Decide the rating. After this review the skill has 7 questions at Tier 2 and only 2 at Tier 4, so more at Tier 4 would help.
 - The 4 items logged on 2026-12-25 at 14:46 took under 10 minutes by the clock, CI included. Answers were worked out from the stems for every variant, the calculated ones checked with a script, before the solutions were opened. For written questions only key points were noted, and proofs only in outline, not full arguments. Facts were checked from memory. The same decision as above covers them.
+- Written or largely rewritten during a review, so nobody else has solved them: `titrating-a-salt` (acids Section Challenge), `copper-before-the-current` (redox section quiz), and `fewer-moles-of-gas`, `hotter-means-more-hydrogen` (b) and `rod-in-the-water-heater` (Unit 3 quiz). Check the questions and their ratings.
+- Unit 3 quiz (`ammonia-in-a-floor-cleaner`, 1460, and `magnesium-oxide-tablet`, 1590): the first joins the tutorial's Examples 1 and 2 with ammonia, and the second is its Example 3 with a dilution, so each may be a tier too high. They were left alone because each adds a step, and the quiz has exactly as many at Tiers 3 and 4 as it needs. Decide the ratings.
+- The 4 items logged on 2026-12-25 at 17:47 took about 10 minutes by the clock, CI included, and about 6 before the push. Answers were worked out from the stems for every variant, by hand and without a script, before the solutions were opened, except in the 7 questions above. For written questions only key points were noted, and proofs only in outline, not full arguments. Facts were checked from memory. The same decision as above covers them.
