@@ -2927,3 +2927,243 @@
         p = Poly(minimal_polynomial(5 - sqrt(7), x), x).all_coeffs()
         assert len(p) == 3 and p[0] == 1
         return {"b": [p[1], p[2]]}
+
+# Rating: explains a rounding failure, then finds the product of the solutions and uses it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-equations.solution-that-the-calculator-loses
+  title: "The Solution That the Calculator Loses"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1550 }
+  stem: |
+    A calculator rounds every result to 10 significant figures. For example, it stores $400\,000\,000\,000\,000 - 12$ as $400\,000\,000\,000\,000$. It uses the quadratic formula to solve
+    $$x^2 - 20\,000\,000x + 3 = 0.$$
+
+    It gives the solutions 20 000 000 and 0.
+  parts:
+    - id: a
+      prompt: |
+        Show that 0 is not a solution. Then explain, step by step, how the calculator got it.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: not, description: "Shows that x = 0 makes the left side 3, not 0", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that b² − 4ac is stored as 400 000 000 000 000, so its square root is stored as 20 000 000, and 20 000 000 − 20 000 000 = 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The equation $x^2 - bx + c = 0$ has two real solutions, $p$ and $q$. Prove that $pq = c$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: start, description: "Starts from a correct link (e.g. x² − bx + c = (x − p)(x − q), or the two solutions from the quadratic formula)", points: 1, dimension: proof }
+          - { id: product, description: "Expands or multiplies correctly to reach pq = c", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The calculator's larger solution is correct to 10 significant figures. Use it, with part (b), to find the smaller solution. Give 2 significant figures, in scientific notation.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides the product, 3, by the larger solution, 20 000 000", points: 1, dimension: reasoning }
+          - { id: value, description: "Gets 1.5 × 10⁻⁷ (or 0.000 000 15)", points: 1, dimension: calculation }
+  solution: |
+    **(a)** At $x = 0$ the left side is $0 - 0 + 3 = 3$, which isn't 0. So 0 isn't a solution.
+
+    In the formula, $b^2 - 4ac = 400\,000\,000\,000\,000 - 12$. The calculator stores this as $400\,000\,000\,000\,000$, so the 12 is lost. The square root of the stored number is exactly 20 000 000. The two solutions become
+    $$\frac{20\,000\,000 + 20\,000\,000}{2} = 20\,000\,000 \qquad \text{and} \qquad \frac{20\,000\,000 - 20\,000\,000}{2} = 0.$$
+
+    **(b)** Since $p$ and $q$ are the solutions, $x^2 - bx + c = (x - p)(x - q)$. Expand the right side:
+    $$x^2 - bx + c = x^2 - (p + q)x + pq.$$
+
+    This is true for every $x$, so the constant terms are equal: $pq = c$.
+
+    **(c)** The solutions multiply to 3. The larger one is 20 000 000, to 10 significant figures. So the smaller one is
+    $$\frac{3}{20\,000\,000} = 1.5 \times 10^{-7}.$$
+
+    Taking one number away from another that is almost equal to it is what loses the digits. Dividing doesn't.
+
+# Rating: puts both unknown constants in as solutions and keeps every case, including a zero factor; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.coefficients-that-are-solutions
+  title: "Coefficients That Are Their Own Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    $b$ and $c$ are real numbers, which may be equal. Both $x = b$ and $x = c$ are solutions of the equation
+    $$x^2 + bx + c = 0.$$
+
+    Find every possible pair $(b, c)$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, element: point, key: ['(0, 0)', '(1, -2)', '(-\frac{1}{2}, -\frac{1}{2})'] }
+  solution: |
+    Put each solution into the equation.
+
+    - $x = b$: $b^2 + b^2 + c = 0$, so $c = -2b^2$.
+    - $x = c$: $c^2 + bc + c = 0$, so $c(c + b + 1) = 0$.
+
+    From the second equation, $c = 0$ or $c = -b - 1$. Don't divide by $c$, because that would lose the first case.
+
+    **If $c = 0$,** then $-2b^2 = 0$, so $b = 0$. This gives $(0, 0)$.
+
+    **If $c = -b - 1$,** then $-2b^2 = -b - 1$, so
+    $$2b^2 - b - 1 = 0, \qquad (2b + 1)(b - 1) = 0.$$
+
+    So $b = 1$ and $c = -2$, or $b = -\dfrac{1}{2}$ and $c = -\dfrac{1}{2}$.
+
+    Check them:
+
+    - $x^2 = 0$ has the solution 0, which is both $b$ and $c$.
+    - $x^2 + x - 2 = (x - 1)(x + 2)$ has the solutions 1 and $-2$.
+    - $x^2 - \dfrac{1}{2}x - \dfrac{1}{2} = (x - 1)\left(x + \dfrac{1}{2}\right)$ has the solution $-\dfrac{1}{2}$, which is both $b$ and $c$. Its other solution is 1.
+
+    The pairs are $(0, 0)$, $(1, -2)$ and $\left(-\dfrac{1}{2}, -\dfrac{1}{2}\right)$.
+  verify: |
+    def answers():
+        b, c = symbols("b c", real=True)
+        return {"a": solve([b**2 + b*b + c, c**2 + b*c + c], [b, c])}
+
+# Rating: sets up the times for two trips with letters and reduces them to a quadratic in one ratio; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-equations.messenger-and-the-long-line
+  title: "The Messenger and the Long Line"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { L: 2, key: '2 + 2\sqrt{2}' }
+    - { L: 3, key: '3 + 3\sqrt{2}' }
+    - { L: 4, key: '4 + 4\sqrt{2}' }
+    - { L: 5, key: '5 + 5\sqrt{2}' }
+  stem: |
+    A line of hikers is {{L}} km long. It moves forward along a straight road at a steady speed of $u$ km/h. A messenger cycles from the back of the line to the front, turns around at once, and cycles back to the back. The messenger's speed is always $v$ km/h.
+
+    In this time, the whole line moves forward by exactly {{L}} km.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\dfrac{v}{u}$.
+      marks: 4
+      rating: 1610
+      answer: { type: numeric, key: '1 + \sqrt{2}', form: [exact] }
+    - id: b
+      prompt: |
+        Find exactly how far the messenger cycles, in kilometers.
+      marks: 1
+      rating: 1530
+      answer: { type: numeric, key: '{{key}}', form: [exact] }
+  solution: |
+    **(a)** Going to the front, the messenger gains on the line at $v - u$ km/h, so this takes $\dfrac{ {{L}} }{v - u}$ hours. Going back, the messenger and the back of the line move toward each other at $v + u$ km/h, so this takes $\dfrac{ {{L}} }{v + u}$ hours.
+
+    In the total time the line moves {{L}} km, which takes $\dfrac{ {{L}} }{u}$ hours. So
+    $$\frac{ {{L}} }{v - u} + \frac{ {{L}} }{v + u} = \frac{ {{L}} }{u}.$$
+
+    Divide by {{L}}, and let $r = \dfrac{v}{u}$, so $v = ru$. Then multiply by $u$:
+    $$\frac{1}{r - 1} + \frac{1}{r + 1} = 1, \qquad \text{so} \qquad 2r = r^2 - 1.$$
+
+    By the quadratic formula, $r^2 - 2r - 1 = 0$ gives $r = 1 \pm \sqrt{2}$. The ratio of two speeds is positive, so
+    $$\frac{v}{u} = 1 + \sqrt{2}.$$
+
+    **(b)** In the same time, the messenger goes $1 + \sqrt{2}$ times as far as the line does:
+    $${{L}}\left(1 + \sqrt{2}\right) = {{key}} \text{ km}.$$
+  verify: |
+    def answers(L, **rest):
+        v = symbols("v", positive=True)
+        # Let the line move at 1 km/h.
+        r = [s for s in solve(L/(v - 1) + L/(v + 1) - L, v) if s > 1][0]
+        return {"a": r, "b": expand(r*L)}
+
+# Rating: splits into even and odd b, then builds an equation for each allowed number; nearest anchor: Specialist questions near 1620.
+- id: meth.functions.quadratic-equations.which-numbers-are-discriminants
+  title: "Which Whole Numbers Can Be a Discriminant?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1640 }
+  stem: |
+    This question is about equations $ax^2 + bx + c = 0$ where $a$, $b$ and $c$ are integers and $a \ne 0$. Let $D$ be the discriminant.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $D$ is always either a multiple of 4, or 1 more than a multiple of 4.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Looks at even b and odd b separately", points: 1, dimension: reasoning }
+          - { id: even, description: "Shows that D is a multiple of 4 when b is even", points: 1, dimension: proof }
+          - { id: odd, description: "Shows that D is 1 more than a multiple of 4 when b is odd (e.g. b = 2m + 1 gives b² = 4(m² + m) + 1)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that every positive whole number of these two kinds *is* the discriminant of at least one of these equations.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: four, description: "Gives an equation with discriminant 4n for each whole number n (e.g. x² − n = 0)", points: 1, dimension: reasoning }
+          - { id: one, description: "Gives an equation with discriminant 4n + 1 for each whole number n (e.g. x² + x − n = 0)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks both discriminants, and that the coefficients are integers", points: 1, dimension: proof }
+  solution: |
+    **(a)** $D = b^2 - 4ac$, and $4ac$ is a multiple of 4. So everything depends on $b^2$. The integer $b$ is even or odd.
+
+    - If $b$ is even, then $b = 2m$ for some integer $m$, and $D = 4m^2 - 4ac = 4(m^2 - ac)$. This is a multiple of 4.
+    - If $b$ is odd, then $b = 2m + 1$, and
+      $$D = 4m^2 + 4m + 1 - 4ac = 4(m^2 + m - ac) + 1.$$
+      This is 1 more than a multiple of 4.
+
+    **(b)** We need an equation for each number. The simplest way is to take $a = 1$, with $b = 0$ or $b = 1$. Let $n$ be a whole number.
+
+    - $x^2 - n = 0$ has discriminant $0^2 - 4(1)(-n) = 4n$.
+    - $x^2 + x - n = 0$ has discriminant $1^2 - 4(1)(-n) = 4n + 1$.
+
+    All the coefficients are integers. As $n$ goes through the whole numbers, these give every positive multiple of 4, and every positive number that is 1 more than a multiple of 4.
+
+    So a number such as 2026 or 2027 is never a discriminant, but 2028 and 2029 both are.
+
+# Rating: assumes all three discriminants are at least 0 and sees that multiplying the inequalities gives a contradiction; nearest anchor: Specialist questions near 1670.
+- id: meth.functions.quadratic-equations.three-equations-in-a-cycle
+  title: "Three Equations With Coefficients That Move Around"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    $a$, $b$ and $c$ are *positive* numbers. Look at the three equations
+    $$ax^2 + bx + c = 0, \qquad bx^2 + cx + a = 0, \qquad cx^2 + ax + b = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find positive numbers $a$, $b$ and $c$ for which the first two equations both have at least one real solution.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: values, description: "Gives positive numbers with b² ≥ 4ac and c² ≥ 4ab (e.g. a = 1, b = 4, c = 4, or a = 1, b = 10, c = 10)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks both discriminants", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that all three equations can't have real solutions, whatever the positive numbers $a$, $b$ and $c$ are.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: three, description: "Supposes that all three have real solutions and writes b² ≥ 4ac, c² ≥ 4ab and a² ≥ 4bc", points: 1, dimension: proof }
+          - { id: combine, description: "Combines the inequalities in a way that uses all three (e.g. multiplies them, or uses the largest of the three numbers)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Reaches a contradiction, using the fact that the numbers are positive (e.g. 1 ≥ 64)", points: 1, dimension: proof }
+  solution: |
+    **(a)** We need $b^2 \ge 4ac$ and $c^2 \ge 4ab$. A small $a$ makes both right sides small. For example, try $a = 1$, $b = 4$ and $c = 4$:
+
+    - $x^2 + 4x + 4 = 0$ has discriminant $16 - 16 = 0$, and its solution is $x = -2$.
+    - $4x^2 + 4x + 1 = 0$ has discriminant $16 - 16 = 0$, and its solution is $x = -\dfrac{1}{2}$.
+
+    **(b)** Suppose that all three equations have real solutions. Then no discriminant is negative, so
+    $$b^2 \ge 4ac, \qquad c^2 \ge 4ab, \qquad a^2 \ge 4bc.$$
+
+    All of these numbers are positive, so we can multiply the three left sides and the three right sides:
+    $$a^2b^2c^2 \ge 4ac \times 4ab \times 4bc = 64a^2b^2c^2.$$
+
+    Divide by $a^2b^2c^2$, which is positive: $1 \ge 64$. This is false. So the three equations can't all have real solutions.

@@ -3155,3 +3155,243 @@
             else:
                 lo = mid + 1
         return {"b": N(gap(k), 12), "c": lo}
+
+# Rating: one equation in cos, with a drawing to read; nearest anchor: divide by a complex number (1280).
+- id: meth.trigonometry.equations.circles-around-the-earth
+  title: "Shorter Ways Around the Earth"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1310
+  responseSkills: { calculation: 1290, reading: 1270 }
+  variants:
+    - { d: '30 000', r: 0.75, D: 30000, key: 41.40962210927086, s: 41.4 }
+    - { d: '25 000', r: 0.625, D: 25000, key: 51.317812547, s: 51.3 }
+    - { d: '16 000', r: 0.4, D: 16000, key: 66.421821522, s: 66.4 }
+    - { d: '10 000', r: 0.25, D: 10000, key: 75.522487814, s: 75.5 }
+  stem: |
+    The equator is 40 000 km long. If you travel due east from a town that is $x°$ north of the equator, you go around a smaller circle, and it is
+    $$40\,000\cos x° \text{ km}$$
+    long, where $0 \le x < 90$.
+
+    For which value of $x$ is this circle {{d}} km long? Give your answer in degrees, correct to 1 decimal place.
+  parts:
+    - id: a
+      marks: 2
+      answer: { type: numeric, key: '{{key}}', places: 1, unit: '°' }
+  solution: |
+    Divide by 40 000:
+    $$40\,000\cos x° = {{D}}, \qquad \text{so} \qquad \cos x° = {{r}}.$$
+
+    With the calculator in degrees, $x = \cos^{-1}({{r}}) \approx {{s}}$. This is between 0 and 90, where the cosine takes this value only once. So the town is {{s}}° north of the equator.
+  verify: |
+    def answers(D, **rest):
+        return {"a": sympy.N(acos(Rational(D, 40000))*180/pi, 20)}
+
+# Rating: turns a probability into the length of an interval of solutions, then works backward to the constant; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.trigonometry.equations.angle-chosen-at-random
+  title: "An Angle Chosen at Random"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solutions in a given domain"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { k: '\frac{1}{2}', l: '\frac{\pi}{6}', h: '\frac{5\pi}{6}', w: '\frac{2\pi}{3}', a: '\frac{1}{3}', q: 0.2, W: '\frac{2\pi}{5}', s: '\frac{3\pi}{10}', key: 0.8090169943749475, c: 0.81 }
+    - { k: '\frac{\sqrt{3} }{2}', l: '\frac{\pi}{3}', h: '\frac{2\pi}{3}', w: '\frac{\pi}{3}', a: '\frac{1}{6}', q: 0.1, W: '\frac{\pi}{5}', s: '\frac{2\pi}{5}', key: 0.9510565162951535, c: 0.95 }
+    - { k: '\frac{\sqrt{2} }{2}', l: '\frac{\pi}{4}', h: '\frac{3\pi}{4}', w: '\frac{\pi}{2}', a: '\frac{1}{4}', q: 0.3, W: '\frac{3\pi}{5}', s: '\frac{\pi}{5}', key: 0.5877852522924731, c: 0.59 }
+    - { k: '-\frac{1}{2}', l: '-\frac{\pi}{6}', h: '\frac{7\pi}{6}', w: '\frac{4\pi}{3}', a: '\frac{2}{3}', q: 0.4, W: '\frac{4\pi}{5}', s: '\frac{\pi}{10}', key: 0.3090169943749474, c: 0.31 }
+  stem: |
+    A number $x$ is chosen at random between 0 and $2\pi$. The probability that it is in a certain part of this interval is the length of that part, divided by $2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact probability that $\sin x > {{k}}$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        The probability that $\sin x > c$ is ${{q}}$. Find $c$, correct to 2 decimal places.
+
+        $c =$
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{key}}', places: 2 }
+  solution: |
+    **(a)** On the graph of $y = \sin x$, the wave is above the height ${{k}}$ on one stretch in each full turn, from $x = {{l}}$ to $x = {{h}}$. (Any part of a stretch to the left of 0 appears again just before $2\pi$, so the total length is the same.) Its length is ${{w}}$. So the probability is
+    $${{w}} \div 2\pi = {{a}}.$$
+
+    **(b)** The probability is less than $\dfrac{1}{2}$, so $c$ is positive. The part of the interval where $\sin x > c$ has length ${{q}} \times 2\pi = {{W}}$. The wave is symmetrical about its highest point, at $x = \dfrac{\pi}{2}$. So this part begins at
+    $$x = \frac{\pi}{2} - \frac{1}{2} \times {{W}} = {{s}}.$$
+
+    At this point the wave has a height of exactly $c$:
+    $$c = \sin {{s}} \approx {{c}}.$$
+  verify: |
+    def answers(k, q, **rest):
+        level = {"\\frac{1}{2}": Rational(1, 2), "\\frac{\\sqrt{3} }{2}": sqrt(3)/2, "\\frac{\\sqrt{2} }{2}": sqrt(2)/2, "-\\frac{1}{2}": -Rational(1, 2)}[k]
+        share = lambda c: (pi - 2*asin(c))/(2*pi)
+        c = symbols("c")
+        return {"a": simplify(share(level)), "b": sympy.N(solve(share(c) - Rational(str(q)), c)[0], 20)}
+
+# Rating: finds the period from the symmetry of a cosine wave, with only two solutions given; nearest anchor: solve XA = X + B (1480).
+- id: meth.trigonometry.equations.what-comes-after-two-solutions
+  title: "What Comes After the First Two Solutions"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { p: 1, q: 5, T: 6, r: 7, s: 11, b: '\frac{\pi}{3}', g: '\frac{\pi}{3}', k: '\frac{1}{2}' }
+    - { p: 2, q: 4, T: 6, r: 8, s: 10, b: '\frac{\pi}{3}', g: '\frac{2\pi}{3}', k: '-\frac{1}{2}' }
+    - { p: 1, q: 7, T: 8, r: 9, s: 15, b: '\frac{\pi}{4}', g: '\frac{\pi}{4}', k: '\frac{\sqrt{2} }{2}' }
+    - { p: 5, q: 7, T: 12, r: 17, s: 19, b: '\frac{\pi}{6}', g: '\frac{5\pi}{6}', k: '-\frac{\sqrt{3} }{2}' }
+  stem: |
+    In the equation $\cos bx = k$, $b$ and $k$ are constants with $b > 0$ and $-1 < k < 1$. Its two smallest positive solutions are $x = {{p}}$ and $x = {{q}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the next two positive solutions, with the smaller one first.
+      marks: 2
+      rating: 1480
+      answer: { type: list, key: ['{{r}}', '{{s}}'] }
+    - id: b
+      prompt: |
+        Find the exact value of $k$.
+
+        $k =$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The graph of $y = \cos bx$ is symmetrical in the $y$-axis. So $x = -{{p}}$ is a solution too, and there are no solutions between $-{{p}}$ and ${{p}}$.
+
+    In each period, the wave passes through the height $k$ twice. So the solutions $-{{p}}$, ${{p}}$ and ${{q}}$ come one after another, and ${{q}}$ is exactly one period after $-{{p}}$. The period is ${{q}} + {{p}} = {{T}}$.
+
+    Add the period to each solution: ${{p}} + {{T}} = {{r}}$ and ${{q}} + {{T}} = {{s}}$.
+
+    **(b)** The period is $\dfrac{2\pi}{b} = {{T}}$, so $b = {{b}}$. Put $x = {{p}}$ into the equation:
+    $$k = \cos {{g}} = {{k}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        # Search the candidates for b, and keep the one whose first two positive solutions are p and q.
+        T = symbols("T", positive=True)
+        # cos(bp) = cos(bq) with nothing in between: bq = 2 pi - bp.
+        b = solve(T*q - (2*pi - T*p), T)[0]
+        k = cos(b*p)
+        found = [x for x in range(1, 40) if simplify(cos(b*x) - k) == 0]
+        assert found[:2] == [p, q]
+        return {"a": found[2:4], "b": k}
+
+# Rating: proves an identity with the middle angle, then factorizes and keeps both cases; nearest anchor: Specialist questions near 1600.
+- id: meth.trigonometry.equations.three-sines-that-cancel
+  title: "Three Sines That Cancel"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, proof: 1590 }
+  stem: |
+    Three waves are added together. This question is about when their sum is 0.
+  parts:
+    - id: a
+      prompt: |
+        By writing $x$ as $2x - x$ and $3x$ as $2x + x$, prove that $\sin x + \sin 3x = 2\sin 2x\cos x$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands sin(2x − x) and sin(2x + x) with the angle sum and difference identities", points: 1, dimension: proof }
+          - { id: add, description: "Adds them, so that the terms cos 2x sin x cancel, and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Solve $\sin x + \sin 2x + \sin 3x = 0$ for $0 \le x \le \pi$. Give exact answers.
+
+        $x =$
+      marks: 4
+      rating: 1610
+      answer: { type: set, key: ['0', '\frac{\pi}{2}', '\frac{2\pi}{3}', '\pi'], form: [exact] }
+  solution: |
+    **(a)** Expand each sine:
+    $$\sin x = \sin(2x - x) = \sin 2x\cos x - \cos 2x\sin x,$$
+    $$\sin 3x = \sin(2x + x) = \sin 2x\cos x + \cos 2x\sin x.$$
+
+    Add them. The terms $\cos 2x\sin x$ cancel, so $\sin x + \sin 3x = 2\sin 2x\cos x$.
+
+    **(b)** Use part (a) for the first and last terms:
+    $$2\sin 2x\cos x + \sin 2x = 0, \qquad \text{so} \qquad \sin 2x\,(2\cos x + 1) = 0.$$
+
+    Don't divide by $\sin 2x$, because it can be 0.
+
+    **If $\sin 2x = 0$,** then $2x = 0$, $\pi$ or $2\pi$, because $0 \le 2x \le 2\pi$. So $x = 0$, $\dfrac{\pi}{2}$ or $\pi$.
+
+    **If $\cos x = -\dfrac{1}{2}$,** then $x = \dfrac{2\pi}{3}$.
+
+    The solutions are $x = 0$, $\dfrac{\pi}{2}$, $\dfrac{2\pi}{3}$ and $\pi$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: sin(t) + sin(2*t) + sin(3*t)
+        sols = [pi*Rational(i, 24) for i in range(25) if simplify(f(pi*Rational(i, 24))) == 0]
+        # Count the sign changes inside the interval, so that no solution is missing.
+        g = lambdify(x, f(x), "math")
+        grid = [0.0001 + i*(3.1414 - 0.0001)/5000 for i in range(5001)]
+        changes = sum(1 for u, v in zip(grid, grid[1:]) if g(u)*g(v) < 0)
+        assert changes == len([s for s in sols if 0 < s < pi])
+        return {"b": sols}
+
+# Rating: proves an identity for a product in two steps, one of them hidden behind a given formula, then solves with a triple angle; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.equations.product-of-three-sines
+  title: "A Product of Three Sines"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1640, proof: 1640 }
+  stem: |
+    Let
+    $$P(x) = \sin x \times \sin\left(\frac{\pi}{3} - x\right) \times \sin\left(\frac{\pi}{3} + x\right).$$
+    You may use the identity $\sin 3x = 3\sin x - 4\sin^3 x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $P(x) = \dfrac{1}{4}\sin 3x$.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands sin(π/3 − x) and sin(π/3 + x) with exact values", points: 1, dimension: proof }
+          - { id: multiply, description: "Multiplies them as a difference of two squares: (3/4)cos²x − (1/4)sin²x", points: 1, dimension: reasoning }
+          - { id: square, description: "Uses cos²x = 1 − sin²x to get 3/4 − sin²x", points: 1, dimension: reasoning }
+          - { id: finish, description: "Multiplies by sin x and uses the given identity to reach (1/4)sin 3x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Solve $P(x) = \dfrac{1}{8}$ for $0 \le x \le \pi$. Give exact answers.
+
+        $x =$
+      marks: 3
+      rating: 1560
+      answer: { type: set, key: ['\frac{\pi}{18}', '\frac{5\pi}{18}', '\frac{13\pi}{18}', '\frac{17\pi}{18}'], form: [exact] }
+  solution: |
+    **(a)** Use $\sin\dfrac{\pi}{3} = \dfrac{\sqrt{3} }{2}$ and $\cos\dfrac{\pi}{3} = \dfrac{1}{2}$:
+    $$\sin\left(\frac{\pi}{3} \pm x\right) = \frac{\sqrt{3} }{2}\cos x \pm \frac{1}{2}\sin x.$$
+
+    The product of the two is a difference of two squares:
+    $$\frac{3}{4}\cos^2 x - \frac{1}{4}\sin^2 x = \frac{3}{4}\left(1 - \sin^2 x\right) - \frac{1}{4}\sin^2 x = \frac{3}{4} - \sin^2 x.$$
+
+    Multiply by $\sin x$, and use the given identity:
+    $$P(x) = \frac{3}{4}\sin x - \sin^3 x = \frac{1}{4}\left(3\sin x - 4\sin^3 x\right) = \frac{1}{4}\sin 3x.$$
+
+    **(b)** The equation becomes $\dfrac{1}{4}\sin 3x = \dfrac{1}{8}$, so $\sin 3x = \dfrac{1}{2}$, where $0 \le 3x \le 3\pi$.
+
+    In the first turn, $3x = \dfrac{\pi}{6}$ or $\dfrac{5\pi}{6}$. Add $2\pi$ to each: $\dfrac{13\pi}{6}$ and $\dfrac{17\pi}{6}$ are also in the domain. So
+    $$x = \frac{\pi}{18},\ \frac{5\pi}{18},\ \frac{13\pi}{18} \ \text{or} \ \frac{17\pi}{18}.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: sin(t)*sin(pi/3 - t)*sin(pi/3 + t) - Rational(1, 8)
+        g = lambdify(x, f(x), "math")
+        n = 3600
+        roots = []
+        for i in range(n):
+            u, v = 3.141592653589793*(i + 0.5)/n, 3.141592653589793*(i + 1.5)/n
+            if g(u)*g(v) < 0:
+                roots.append(pi*Rational(round((u + v)/2/3.141592653589793*36), 36))
+        assert all(abs(sympy.N(f(r), 30)) < 1e-20 for r in roots)
+        return {"b": roots}

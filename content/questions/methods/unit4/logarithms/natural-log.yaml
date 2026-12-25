@@ -660,3 +660,234 @@
     $$0 < f(x) - x \le \ln 2.$$
 
     So for every real $x$, the curve is above the graph of $h$ by more than 0 and at most $\ln 2 \approx 0.69$. The distance is exactly $\ln 2$ only at the corner, where $x = 0$.
+
+# Rating: counts whole numbers between two powers of e, then finds when the count passes a target; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.logarithms.natural-log.how-many-share-a-whole-part
+  title: "How Many Numbers Have a Logarithm in This Gap?"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Defining ln x"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { n: 3, m: 4, lo: 20.09, hi: 54.60, f: 21, l: 54, c: 34, N: 1000, v: 7, b: 6, B: 7, C: 8, below: 693, above: 1884 }
+    - { n: 2, m: 3, lo: 7.39, hi: 20.09, f: 8, l: 20, c: 13, N: 500, v: 6, b: 5, B: 6, C: 7, below: 255, above: 693 }
+    - { n: 4, m: 5, lo: 54.60, hi: 148.41, f: 55, l: 148, c: 94, N: 1000, v: 7, b: 6, B: 7, C: 8, below: 693, above: 1884 }
+    - { n: 5, m: 6, lo: 148.41, hi: 403.43, f: 149, l: 403, c: 255, N: 10000, v: 9, b: 8, B: 9, C: 10, below: 5123, above: 13923 }
+  stem: |
+    This question is about the natural logarithms of whole numbers.
+  parts:
+    - id: a
+      prompt: |
+        For how many whole numbers $x$ is $\ln x$ between {{n}} and {{m}}?
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        $k$ is a positive whole number, and there are more than {{N}} whole numbers $x$ for which $\ln x$ is between $k$ and $k + 1$. Find the smallest possible value of $k$.
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $\ln x$ is the index that turns $e$ into $x$. So ${{n}} < \ln x < {{m}}$ means $e^{ {{n}} } < x < e^{ {{m}} }$, or
+    $${{lo}} < x < {{hi}}.$$
+
+    The whole numbers from {{f}} to {{l}} fit. There are ${{l}} - {{f}} + 1 = {{c}}$ of them.
+
+    **(b)** The numbers for $k$ are between $e^k$ and $e^{k + 1}$, so there are about $e^{k + 1} - e^k$ of them. This increases with $k$, because each gap is $e$ times as long as the one before.
+
+    - For $k = {{b}}$, the whole numbers between $e^{ {{b}} }$ and $e^{ {{B}} }$ number {{below}}. This isn't enough.
+    - For $k = {{v}}$, the whole numbers between $e^{ {{v}} }$ and $e^{ {{C}} }$ number {{above}}. This is more than {{N}}.
+
+    So $k = {{v}}$.
+  verify: |
+    def answers(n, N, **rest):
+        count = lambda k: floor(N_(exp(k + 1))) - floor(N_(exp(k)))
+        k = 1
+        while count(k) <= N:
+            k += 1
+        return {"a": count(n), "b": k}
+    N_ = lambda v: sympy.N(v, 30)
+
+# Rating: reads a constant from the index, then solves for a time with ln; nearest anchor: three-set Venn count (1420).
+- id: meth.logarithms.natural-log.camera-flash-running-down
+  title: "A Camera Flash That Runs Down"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "Solving with ln"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1380 }
+  variants:
+    - { T: 2, U: 4, p: 1, g: 100, t: '2\ln 100', n: 9.21 }
+    - { T: 5, U: 10, p: 2, g: 50, t: '5\ln 50', n: 19.56 }
+    - { T: 3, U: 6, p: 5, g: 20, t: '3\ln 20', n: 8.99 }
+    - { T: 4, U: 8, p: 4, g: 25, t: '4\ln 25', n: 12.88 }
+  stem: |
+    When a camera flash is switched off, the voltage inside it runs down. After $t$ seconds it is
+    $$V = V_0e^{-\frac{t}{ {{T}} } },$$
+    where $V_0$ is the voltage at the start.
+  parts:
+    - id: a
+      prompt: |
+        The voltage is measured now, and again exactly {{U}} seconds later. By what number has it been divided? Give an exact answer.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: 'e^2', form: [exact] }
+    - id: b
+      prompt: |
+        It is safe to open the camera when the voltage has fallen to {{p}}% of $V_0$. Find exactly how many seconds this takes.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{t}}', form: [exact] }
+  solution: |
+    **(a)** Suppose that the first measurement is at time $t$. {{U}} seconds later, the index has gone down by $\dfrac{ {{U}} }{ {{T}} } = 2$. So the voltage has been multiplied by $e^{-2}$, which means that it has been divided by $e^2 \approx 7.4$.
+
+    This is true whenever the first measurement is made. Every {{T}} seconds, the voltage is divided by $e$.
+
+    **(b)** The voltage must be divided by {{g}}, so
+    $$e^{-\frac{t}{ {{T}} } } = \frac{1}{ {{g}} }, \qquad \text{so} \qquad e^{\frac{t}{ {{T}} } } = {{g}}.$$
+
+    By the definition of the natural logarithm, $\dfrac{t}{ {{T}} } = \ln {{g}}$. So $t = {{t}} \approx {{n}}$ seconds.
+  verify: |
+    def answers(T, U, p, **rest):
+        t = symbols("t", real=True)
+        V = lambda s: exp(-s/T)
+        return {"a": simplify(V(t)/V(t + U)), "b": T*log(Rational(100, p))}
+
+# Rating: takes ln of an unknown base and index together, then sees the square; nearest anchor: Specialist questions near 1570.
+- id: meth.logarithms.natural-log.number-to-its-own-logarithm
+  title: "A Number to the Power of Its Own Logarithm"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { s: 4, r: 2 }
+    - { s: 9, r: 3 }
+    - { s: 16, r: 4 }
+    - { s: 25, r: 5 }
+  stem: |
+    For $x > 0$, let $f(x) = x^{\ln x}$.
+  parts:
+    - id: a
+      prompt: |
+        Solve $f(x) = e^{ {{s}} }$. Give exact answers.
+
+        $x =$
+      marks: 3
+      rating: 1550
+      answer: { type: set, key: ['e^{ {{r}} }', 'e^{- {{r}} }'], form: [exact] }
+    - id: b
+      prompt: |
+        Find the least value of $f(x)$.
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: 1 }
+  solution: |
+    The unknown is in the base *and* in the index. Write the base as a power of $e$: $x = e^{\ln x}$. Then
+    $$f(x) = \left(e^{\ln x}\right)^{\ln x} = e^{(\ln x)^2}.$$
+
+    **(a)** $e^{(\ln x)^2} = e^{ {{s}} }$ means $(\ln x)^2 = {{s}}$. So $\ln x = {{r}}$ or $\ln x = -{{r}}$, and
+    $$x = e^{ {{r}} } \qquad \text{or} \qquad x = e^{-{{r}} }.$$
+
+    **(b)** A square is never negative, so $(\ln x)^2 \ge 0$ and $f(x) \ge e^0 = 1$. The least value is 1, and it happens when $\ln x = 0$, at $x = 1$.
+  verify: |
+    def answers(s, **rest):
+        u = symbols("u", real=True)
+        # With x = e^u, the logarithm of f is u*u.
+        g = log(exp(u))*u
+        return {"a": [exp(r) for r in solve(g - s, u)], "b": exp(minimum(u**2, u))}
+
+# Rating: works backward through a chain of logarithms, one inequality at a time; nearest anchor: Specialist questions near 1600.
+- id: meth.logarithms.natural-log.pressing-ln-until-it-fails
+  title: "Pressing ln Until It Fails"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590 }
+  variants:
+    - { x: 10, L: '2.303, \ 0.834, \ -0.182', n: 3 }
+    - { x: 100, L: '4.605, \ 1.527, \ 0.423, \ -0.859', n: 4 }
+    - { x: 8, L: '2.079, \ 0.732, \ -0.312', n: 3 }
+    - { x: 1000, L: '6.908, \ 1.933, \ 0.659, \ -0.417', n: 4 }
+  stem: |
+    You type a number into a calculator and press the **ln** key. Then you press **ln** again to find the natural logarithm of the result, and so on. In the end the calculator shows an error, because $\ln x$ is only defined for $x > 0$.
+  parts:
+    - id: a
+      prompt: |
+        You start with {{x}}. How many results does the calculator show before the error?
+      marks: 1
+      rating: 1300
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Find the smallest whole number that you can start with to get at least 5 results before the error.
+      marks: 4
+      rating: 1590
+      answer: { type: numeric, key: 3814280 }
+  solution: |
+    **(a)** The results, to 3 decimal places, are
+    $${{L}}.$$
+    The last one is negative, so the next press gives an error. There are {{n}} results.
+
+    **(b)** The fifth press works only if the fourth result is positive. Work backward from there. Each time, use the fact that $\ln a > b$ means $a > e^b$.
+
+    - The fourth result is greater than 0, so the third is greater than $e^0 = 1$.
+    - The second is greater than $e^1 = e$.
+    - The first is greater than $e^e \approx 15.154$.
+    - The starting number is greater than $e^{e^e} \approx 3\,814\,279.1$.
+
+    So the smallest whole number is $3\,814\,280$.
+
+    One more result would need a starting number with more than a million digits.
+  verify: |
+    def answers(x, **rest):
+        v, shown = sympy.N(x, 30), 0
+        while v > 0:
+            v = log(v)
+            shown += 1
+        return {"a": shown, "b": floor(sympy.N(exp(exp(E)), 30)) + 1}
+
+# Rating: sees that a substitution turns one equation into the other, and that uniqueness makes the solutions match; nearest anchor: Specialist questions near 1660.
+- id: meth.logarithms.natural-log.two-equations-one-secret
+  title: "Two Equations That Share a Secret"
+  skills: { primary: meth.logarithms.natural-log }
+  subsection: "eˣ and ln x as inverses"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Let $k$ be a real number. Neither of these equations can be solved exactly with the methods of this course:
+    $$x + e^x = k \qquad \text{and} \qquad x + \ln x = k.$$
+
+    You may use the fact that each equation has at least one real solution.
+  parts:
+    - id: a
+      prompt: |
+        Explain why each equation has only one real solution.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: increasing, description: "Says that x, e^x and ln x all increase as x increases, so both left sides always increase", points: 1, dimension: reasoning }
+          - { id: once, description: "Concludes that each left side can equal k for only one value of x", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $a$ be the solution of the first equation, and $b$ the solution of the second. Prove that $a + b = k$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: link, description: "Links the equations with a substitution (e.g. lets u = ln b, so b = e^u, or shows that e^a satisfies the second equation)", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses the fact that there is only one solution to conclude that ln b = a, or b = e^a", points: 1, dimension: proof }
+          - { id: finish, description: "Completes the proof that a + b = k", points: 1, dimension: proof }
+  solution: |
+    **(a)** As $x$ increases, $x$, $e^x$ and $\ln x$ (for $x > 0$) all increase. So $x + e^x$ and $x + \ln x$ always increase too. A function that always increases can't take the same value twice, so each equation has only one solution.
+
+    **(b)** $b$ satisfies $b + \ln b = k$. Let $u = \ln b$, so $b = e^u$. Then the equation becomes
+    $$e^u + u = k.$$
+
+    This is the first equation, with $u$ in place of $x$. By part (a) its only solution is $a$, so $u = a$. This means that $b = e^u = e^a$.
+
+    Now use the first equation: $a + e^a = k$, so
+    $$a + b = a + e^a = k.$$
+
+    The graphs show the same thing. The line $y = k - x$ meets $y = e^x$ and $y = \ln x$ at two points that are reflections of each other in the line $y = x$.

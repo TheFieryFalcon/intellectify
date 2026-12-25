@@ -3180,3 +3180,252 @@
     **(b)** $\sin\dfrac{\pi}{6} = \dfrac{1}{2}$ and $\cos\dfrac{\pi}{6} = \dfrac{\sqrt{3} }{2}$. By part (a),
     $$\frac{\pi}{6} > \frac{\frac{3}{2} }{2 + \frac{\sqrt{3} }{2} } = \frac{3}{4 + \sqrt{3} }.$$
     Multiply by 6: $\pi > \dfrac{18}{4 + \sqrt{3} } \approx 3.1402$. This is close to $\pi \approx 3.1416$, as the estimate promises.
+
+# Rating: extends the product rule to three functions by using it twice; nearest anchor: three-set Venn count (1420).
+- id: meth.further-differentiation.combined-rules.three-unknown-factors
+  title: "Three Unknown Functions Multiplied Together"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { p: 2, f: 2, F: 3, g: 5, G: -1, h: 4, H: 2, u: 60, v: -8, w: 20, a: 72, m: 40, b: 112 }
+    - { p: 1, f: 3, F: -2, g: 2, G: 4, h: 5, H: 1, u: -20, v: 60, w: 6, a: 46, m: 30, b: 76 }
+    - { p: 3, f: 4, F: 1, g: 3, G: 2, h: 2, H: -5, u: 6, v: 16, w: -60, a: -38, m: 24, b: -14 }
+    - { p: 4, f: 5, F: 2, g: 1, G: -3, h: 6, H: 4, u: 12, v: -90, w: 20, a: -58, m: 30, b: -28 }
+  stem: |
+    The functions $f$, $g$ and $h$ are differentiable for every real $x$. The table gives their values and the values of their derivatives at $x = {{p}}$.
+
+    | | $f$ | $g$ | $h$ |
+    |---|---|---|---|
+    | Value at $x = {{p}}$ | ${{f}}$ | ${{g}}$ | ${{h}}$ |
+    | Derivative at $x = {{p}}$ | ${{F}}$ | ${{G}}$ | ${{H}}$ |
+  parts:
+    - id: a
+      prompt: |
+        Find the gradient of $y = f(x)g(x)h(x)$ at $x = {{p}}$.
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the gradient of $y = e^{x - {{p}} }f(x)g(x)h(x)$ at $x = {{p}}$.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Treat $f(x)g(x)$ as one function, and use the product rule twice:
+    $$\frac{dy}{dx} = \left(f'g + fg'\right)h + (fg)h' = f'gh + fg'h + fgh'.$$
+
+    Each function is differentiated once, while the other two stay as they are. At $x = {{p}}$ the three terms are ${{u}}$, ${{v}}$ and ${{w}}$, and they add to ${{a}}$.
+
+    **(b)** Let $P(x) = f(x)g(x)h(x)$. The derivative of $e^{x - {{p}} }$ is $e^{x - {{p}} }$, so
+    $$\frac{dy}{dx} = e^{x - {{p}} }P(x) + e^{x - {{p}} }P'(x).$$
+
+    At $x = {{p}}$, $e^{x - {{p}} } = e^0 = 1$. The value of $P$ is ${{f}} \times {{g}} \times {{h}} = {{m}}$, and $P'$ is ${{a}}$ from part (a). So the gradient is ${{m}} + ({{a}}) = {{b}}$.
+  verify: |
+    def answers(p, f, F, g, G, h, H, **rest):
+        x = symbols("x")
+        # Lines with the right values and gradients stand in for the unknown functions.
+        P = (f + F*(x - p))*(g + G*(x - p))*(h + H*(x - p))
+        return {"a": diff(P, x).subs(x, p), "b": diff(exp(x - p)*P, x).subs(x, p)}
+
+# Rating: a chain rule with a negative fractional index, then an exact value; nearest anchor: ∫ (1 + tan x)² dx (1450).
+- id: meth.further-differentiation.combined-rules.clocks-on-a-fast-ship
+  title: "Clocks on a Very Fast Ship"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Rules inside rules"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { v: '\frac{3}{5}', s: '\frac{4}{5}', G: '\frac{5}{4}', key: '\frac{75}{64}' }
+    - { v: '\frac{4}{5}', s: '\frac{3}{5}', G: '\frac{5}{3}', key: '\frac{100}{27}' }
+    - { v: '\frac{5}{13}', s: '\frac{12}{13}', G: '\frac{13}{12}', key: '\frac{845}{1728}' }
+  stem: |
+    A clock on a spaceship runs slow, compared with a clock on Earth. When the ship moves at a fraction $v$ of the speed of light, one hour on its clock takes
+    $$G = \frac{1}{\sqrt{1 - v^2}}$$
+    hours on Earth, where $0 \le v < 1$.
+  parts:
+    - id: a
+      prompt: |
+        $\dfrac{dG}{dv} =$
+      marks: 2
+      rating: 1430
+      answer: { type: expression, key: '\frac{v}{(1 - v^2)^{\frac{3}{2} } }', vars: { v: { domain: [0.05, 0.9] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $\dfrac{dG}{dv}$ when $v = {{v}}$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{key}}', form: [exact] }
+  solution: |
+    **(a)** Write $G = (1 - v^2)^{-\frac{1}{2} }$ and use the chain rule:
+    $$\frac{dG}{dv} = -\frac{1}{2}(1 - v^2)^{-\frac{3}{2} } \times (-2v) = \frac{v}{(1 - v^2)^{\frac{3}{2} } }.$$
+
+    **(b)** When $v = {{v}}$, $\sqrt{1 - v^2} = {{s}}$, so $G = {{G}}$. The bottom of the fraction is the cube of this square root. So
+    $$\frac{dG}{dv} = vG^3 = {{v}} \times \left({{G}}\right)^3 = {{key}}.$$
+  verify: |
+    def answers(v, **rest):
+        x = symbols("v", positive=True)
+        d = diff(1/sqrt(1 - x**2), x)
+        n, m = [int(t) for t in v.replace("\\frac", "").strip("{}").split("}{")]
+        return {"a": d, "b": simplify(d.subs(x, Rational(n, m)))}
+
+# Rating: differentiates two negative powers with a sign in each, then argues about a sum for a proof; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.combined-rules.does-the-wind-cancel-out
+  title: "Does the Wind Cancel Out?"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Negative powers"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530, proof: 1540 }
+  variants:
+    - { d: 1200, v: 600, k: '\dfrac{4}{3}', n: 4, m: 3, w: 300, o: 4 }
+    - { d: 2000, v: 500, k: '\dfrac{25}{16}', n: 25, m: 16, w: 300, o: 8 }
+    - { d: 1600, v: 800, k: '\dfrac{4}{3}', n: 4, m: 3, w: 400, o: 4 }
+    - { d: 1500, v: 500, k: '\dfrac{25}{9}', n: 25, m: 9, w: 400, o: 6 }
+  stem: |
+    A plane flies {{d}} km in a straight line and then straight back again. It moves through the air at {{v}} km/h. A steady wind of $w$ km/h blows along the route, where $0 \le w < {{v}}$. It slows the plane down on the way out and speeds it up on the way back. So the total flying time, in hours, is
+    $$T = \frac{ {{d}} }{ {{v}} - w} + \frac{ {{d}} }{ {{v}} + w}.$$
+  parts:
+    - id: a
+      prompt: |
+        $\dfrac{dT}{dw} =$
+      marks: 2
+      rating: 1420
+      answer: { type: expression, key: '\frac{ {{d}} }{({{v}} - w)^2} - \frac{ {{d}} }{({{v}} + w)^2}', vars: { w: { domain: [10, 400] } } }
+    - id: b
+      prompt: |
+        {{who}} says, "The wind makes no difference, because the time lost on the way out is won back on the way home." Use part (a) to prove that the trip always takes longer with a wind than without one.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: sign, description: "Shows that dT/dw > 0 for every wind speed w > 0, by comparing the two fractions (the first has the smaller positive number on the bottom)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that T increases with w, so T is greater for any wind than at w = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        At which wind speed, in km/h, does the trip take ${{k}}$ times as long as it takes without a wind?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{w}}' }
+  words: { who: person }
+  solution: |
+    **(a)** Write $T = {{d}}({{v}} - w)^{-1} + {{d}}({{v}} + w)^{-1}$. In the first term, the chain rule gives another factor of $-1$:
+    $$\frac{dT}{dw} = \frac{ {{d}} }{({{v}} - w)^2} - \frac{ {{d}} }{({{v}} + w)^2}.$$
+
+    **(b)** For $0 < w < {{v}}$, both ${{v}} - w$ and ${{v}} + w$ are positive, and ${{v}} - w$ is the smaller one. So $({{v}} - w)^2 < ({{v}} + w)^2$. Dividing by a smaller positive number gives a larger result, so the first fraction is larger than the second and $\dfrac{dT}{dw} > 0$.
+
+    So $T$ increases all the way from $w = 0$. With any wind, $T$ is greater than it is without one. The plane spends *longer* flying into the wind than with it, so it loses more time than it wins back.
+
+    **(c)** Without a wind, the time is $\dfrac{2 \times {{d}} }{ {{v}} } = {{o}}$ hours. Add the two fractions:
+    $$T = \frac{ {{d}}({{v}} + w) + {{d}}({{v}} - w)}{({{v}} - w)({{v}} + w)} = \frac{2 \times {{d}} \times {{v}} }{ {{v}}^2 - w^2}.$$
+
+    This is $\dfrac{ {{v}}^2}{ {{v}}^2 - w^2}$ times the time without a wind. So
+    $$\frac{ {{v}}^2}{ {{v}}^2 - w^2} = {{k}}, \qquad {{v}}^2 - w^2 = \frac{ {{m}} }{ {{n}} } \times {{v}}^2, \qquad w = {{w}}.$$
+  verify: |
+    def answers(d, v, n, m, **rest):
+        x = symbols("w", positive=True)
+        T = d/(v - x) + d/(v + x)
+        return {"a": diff(T, x), "c": solve(T - Rational(n, m)*Rational(2*d, v), x)[0]}
+
+# Rating: differentiates an identity for an unknown function and uses it more than once; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.combined-rules.rule-for-doubled-inputs
+  title: "A Rule That Doubles the Input"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "Derivatives of unknown functions"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { p: 2, q: 3, d: 12, s: 7, a: 168 }
+    - { p: 3, q: 2, d: 12, s: 17, a: 408 }
+    - { p: 2, q: 5, d: 20, s: 7, a: 280 }
+    - { p: 3, q: 1, d: 6, s: 17, a: 204 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. You don't know its rule, but for every $x$,
+    $$f(2x) = 2\left(f(x)\right)^2 - 1.$$
+    Also, $f(0) = 1$, $f(1) = {{p}}$ and $f'(1) = {{q}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f'(0)$.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: 0 }
+    - id: b
+      prompt: |
+        Find $f'(4)$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    Both sides of the rule are equal for every $x$, so their derivatives are equal too. Use the chain rule on each side:
+    $$2f'(2x) = 4f(x)f'(x), \qquad \text{so} \qquad f'(2x) = 2f(x)f'(x).$$
+
+    **(a)** Put $x = 0$: $f'(0) = 2f(0)f'(0) = 2f'(0)$. So $f'(0) = 0$.
+
+    **(b)** To reach $f'(4)$, go from 1 to 2, and then from 2 to 4.
+
+    - $x = 1$ in the new rule: $f'(2) = 2 \times {{p}} \times {{q}} = {{d}}$.
+    - $x = 1$ in the first rule: $f(2) = 2 \times {{p}}^2 - 1 = {{s}}$.
+    - $x = 2$ in the new rule: $f'(4) = 2 \times {{s}} \times {{d}} = {{a}}$.
+  verify: |
+    def answers(p, q, **rest):
+        t, z = symbols("t z")
+        # Follow a line through (1, p) with gradient q near x = 1 through the rule twice.
+        step = lambda e: 2*e**2 - 1
+        f4 = step(step(p + q*t))
+        return {"a": solve(2*z - 4*1*z, z)[0], "b": diff(f4, t).subs(t, 0)/4}
+
+# Rating: finds the sign of a derivative through an inequality, then turns "increasing" into a result about double angles; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.combined-rules.tangent-of-twice-the-angle
+  title: "Twice the Angle, More Than Twice the Tangent"
+  skills: { primary: meth.further-differentiation.combined-rules }
+  subsection: "The derivative of tan x"
+  rating: 1660
+  responseSkills: { calculation: 1590, reasoning: 1640, proof: 1660 }
+  stem: |
+    Let $g(x) = \dfrac{\tan x}{x}$ for $0 < x < \dfrac{\pi}{2}$. You may use the fact that $\sin x < x$ for $x > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Show that $g'(x) = \dfrac{x - \sin x\cos x}{x^2\cos^2 x}$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: quotient, description: "Uses the quotient rule (or product rule) with the derivative of tan x", points: 1, dimension: calculation }
+          - { id: simplify, description: "Writes tan x as sin x / cos x and reaches the given form", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $g$ is an increasing function.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: top, description: "Shows that sin x cos x < x on this domain (e.g. sin x cos x < sin x < x because 0 < cos x < 1)", points: 1, dimension: proof }
+          - { id: sign, description: "Says that the bottom is positive, so g′(x) > 0 and g is increasing", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Deduce that $\tan 2x > 2\tan x$ for $0 < x < \dfrac{\pi}{4}$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares g(2x) with g(x), and says that both x and 2x are in the domain", points: 1, dimension: reasoning }
+          - { id: finish, description: "Multiplies g(2x) > g(x) by 2x to reach the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivative of $\tan x$ is $\dfrac{1}{\cos^2 x}$. By the quotient rule,
+    $$g'(x) = \frac{\dfrac{x}{\cos^2 x} - \tan x}{x^2}.$$
+
+    Multiply the top and the bottom by $\cos^2 x$. Because $\tan x\cos^2 x = \sin x\cos x$,
+    $$g'(x) = \frac{x - \sin x\cos x}{x^2\cos^2 x}.$$
+
+    **(b)** On this domain, $\sin x > 0$ and $0 < \cos x < 1$. So
+    $$\sin x\cos x < \sin x < x,$$
+    and the top of $g'(x)$ is positive. The bottom is a product of squares that aren't 0, so it is positive too. So $g'(x) > 0$, and $g$ is increasing.
+
+    **(c)** Let $0 < x < \dfrac{\pi}{4}$. Then $x$ and $2x$ are both between 0 and $\dfrac{\pi}{2}$, and $2x > x$. Because $g$ is increasing, $g(2x) > g(x)$:
+    $$\frac{\tan 2x}{2x} > \frac{\tan x}{x}.$$
+
+    Multiply both sides by $2x$, which is positive:
+    $$\tan 2x > 2\tan x.$$

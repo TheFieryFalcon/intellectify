@@ -642,3 +642,238 @@
             assert sum(v for r, v in regions.items() if set(pair) <= set(r)) == n
         E = lambda r: (("A" in r) != ("B" in r)) != ("C" in r)
         return {"b": sum(v for r, v in regions.items() if E(r))}
+
+# Rating: translates one phrase into set notation in several ways and tests each region; nearest anchor: at least one of a group (1380).
+- id: meth.probability.events-sets.at-most-one-of-two
+  title: "At Most One of Two Events"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1390
+  responseSkills: { reasoning: 1390, reading: 1350 }
+  stem: |
+    $A$ and $B$ are events in the same sample space. Which of these are the event "at most one of $A$ and $B$ happens", whatever $A$ and $B$ are? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\overline{A \cap B}$' }
+        - { id: b, text: '$\overline{A \cup B}$' }
+        - { id: c, text: '$\overline{A} \cup \overline{B}$' }
+        - { id: d, text: '$(A \cap \overline{B}) \cup (\overline{A} \cap B)$' }
+        - { id: e, text: '$\overline{A} \cup (A \cap \overline{B})$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    "At most one happens" means that neither happens, or only $A$ happens, or only $B$ happens. The only thing that it leaves out is both events happening together.
+
+    - $\overline{A \cap B}$ is everything except "both". This is right.
+    - $\overline{A \cup B}$ is "neither". It leaves out the outcomes where exactly one happens.
+    - $\overline{A} \cup \overline{B}$ is "$A$ doesn't happen, or $B$ doesn't happen". This is everything except "both", so it is right.
+    - $(A \cap \overline{B}) \cup (\overline{A} \cap B)$ is "exactly one". It leaves out "neither".
+    - $\overline{A} \cup (A \cap \overline{B})$ is "$A$ doesn't happen, or $A$ happens without $B$". This is everything except "both", so it is right.
+
+# Rating: counts two regions of a grid of pairs and their overlap; nearest anchor: three-set Venn count (1420).
+- id: meth.probability.events-sets.second-spin-is-greater
+  title: "When the Second Spin Is Greater"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Sample spaces and events"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1410 }
+  variants:
+    - { k: 6, s: 8, T: 36, e: 30, a: 15, b: 5, L: '(2, 6), (3, 5)', c: 2, u: 18 }
+    - { k: 8, s: 7, T: 64, e: 56, a: 28, b: 6, L: '(1, 6), (2, 5), (3, 4)', c: 3, u: 31 }
+    - { k: 10, s: 12, T: 100, e: 90, a: 45, b: 9, L: '(2, 10), (3, 9), (4, 8), (5, 7)', c: 4, u: 50 }
+    - { k: 5, s: 6, T: 25, e: 20, a: 10, b: 5, L: '(1, 5), (2, 4)', c: 2, u: 13 }
+  stem: |
+    A spinner has sectors numbered 1 to {{k}}. It is spun twice, and each outcome is a pair (first number, second number).
+
+    $A$ is the event "the second number is greater than the first". $B$ is the event "the two numbers add to {{s}}".
+  parts:
+    - id: a
+      prompt: |
+        Find $n(A)$.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $n(A \cup B)$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    **(a)** There are ${{k}} \times {{k}} = {{T}}$ outcomes. In {{k}} of them the two numbers are equal, which leaves {{e}}. Swapping the two numbers turns a pair where the second is greater into a pair where the first is greater. So exactly half of the {{e}} pairs are in $A$, and $n(A) = {{a}}$.
+
+    **(b)** There are {{b}} pairs that add to {{s}}, so $n(B) = {{b}}$. The ones that are also in $A$ are
+    $${{L}},$$
+    so $n(A \cap B) = {{c}}$. Then
+    $$n(A \cup B) = {{a}} + {{b}} - {{c}} = {{u}}.$$
+  verify: |
+    def answers(k, s, **rest):
+        S = [(i, j) for i in range(1, k + 1) for j in range(1, k + 1)]
+        return {"a": len([p for p in S if p[1] > p[0]]), "b": len([p for p in S if p[1] > p[0] or sum(p) == s])}
+
+# Rating: sees that every pair of events needs an outcome of its own, then counts pairs; nearest anchor: Specialist questions near 1590.
+- id: meth.probability.events-sets.every-two-but-never-three
+  title: "Every Two Overlap, but Never Three"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Mutually exclusive events"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590 }
+  variants:
+    - { k: 5, r: 4, n: 10 }
+    - { k: 6, r: 5, n: 15 }
+    - { k: 8, r: 7, n: 28 }
+    - { k: 10, r: 9, n: 45 }
+  stem: |
+    There are several events in one sample space. No two of them are mutually exclusive, but no outcome is in three or more of them.
+  parts:
+    - id: a
+      prompt: |
+        There are 3 events. What is the smallest possible number of outcomes in the sample space?
+      marks: 1
+      rating: 1410
+      answer: { type: numeric, key: 3 }
+    - id: b
+      prompt: |
+        There are {{k}} events. What is the smallest possible number of outcomes in the sample space?
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Call the events $A$, $B$ and $C$. No two are mutually exclusive, so there is an outcome in $A \cap B$, one in $A \cap C$ and one in $B \cap C$. These must be three different outcomes, because an outcome in two of these intersections would be in all three events. So at least 3 outcomes are needed.
+
+    3 are enough: with $S = \{1, 2, 3\}$, let $A = \{1, 2\}$, $B = \{1, 3\}$ and $C = \{2, 3\}$.
+
+    **(b)** The same idea works for any number of events. Every *pair* of events shares at least one outcome. An outcome shared by one pair can't be shared by another pair as well, because it would then be in at least three events. In other words, the intersections of the pairs are mutually exclusive. So there are at least as many outcomes as pairs:
+    $$\binom{ {{k}} }{2} = {{n}}.$$
+
+    This many are enough. Make one outcome for each pair, and put it in the two events of that pair and in no others. Then each event has {{r}} outcomes.
+  verify: |
+    def answers(k, **rest):
+        from itertools import combinations
+        fewest = lambda m: len(list(combinations(range(m), 2)))
+        # For 3 events, search every sample space with up to 3 outcomes.
+        small = None
+        for size in range(1, 4):
+            sets = [set(c) for r in range(size + 1) for c in combinations(range(size), r)]
+            if any(a & b and a & c and b & c and not a & b & c for a in sets for b in sets for c in sets):
+                small = size
+                break
+        return {"a": small, "b": fewest(k)}
+
+# Rating: sees that outcomes in the same region can't be separated, then counts choices of regions; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.events-sets.everything-from-two-events
+  title: "Everything You Can Build From Two Events"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1640 }
+  stem: |
+    A die is rolled once, so $S = \{1, 2, 3, 4, 5, 6\}$. Start with the events
+    $$A = \{1, 2, 3\} \qquad \text{and} \qquad B = \{3, 4\}.$$
+
+    You can build new events by taking complements, unions and intersections. You can use the events you have already built, and you can take as many steps as you like. For example, $\overline{A} \cap B = \{4\}$.
+  parts:
+    - id: a
+      prompt: |
+        Which of these events can't be built?
+      marks: 2
+      rating: 1540
+      options:
+        - { id: a, text: '$\{3\}$' }
+        - { id: b, text: '$\{5, 6\}$' }
+        - { id: c, text: '$\{1, 2, 4\}$' }
+        - { id: d, text: '$\{1, 3\}$' }
+        - { id: e, text: '$\{3, 5, 6\}$' }
+      answer: { type: mcq, key: d }
+    - id: b
+      prompt: |
+        How many different events can be built altogether? Count $A$ and $B$, the empty set and $S$.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: 16 }
+  solution: |
+    A Venn diagram of $A$ and $B$ has four regions:
+
+    - $A \cap \overline{B} = \{1, 2\}$
+    - $A \cap B = \{3\}$
+    - $\overline{A} \cap B = \{4\}$
+    - $\overline{A} \cap \overline{B} = \{5, 6\}$
+
+    **(a)** 1 and 2 are in the same region. They are both in $A$, and both outside $B$. A complement, a union or an intersection treats them in the same way, so every new event contains both of them or neither. In the same way, 5 and 6 always stay together.
+
+    So $\{1, 3\}$ can't be built, because it contains 1 but not 2. The others are all unions of regions, such as $\{1, 2, 4\} = (A \cap \overline{B}) \cup (\overline{A} \cap B)$.
+
+    **(b)** From part (a), every event that can be built is a union of whole regions. And every union of regions can be built, because each region can. For each of the four regions, there are two choices: put it in or leave it out. So the number of events is
+    $$2 \times 2 \times 2 \times 2 = 16.$$
+
+    This includes the empty set (no regions) and $S$ (all four).
+  verify: |
+    def answers():
+        S = frozenset(range(1, 7))
+        built = {frozenset({1, 2, 3}), frozenset({3, 4})}
+        while True:
+            more = built | {S - a for a in built} | {a | b for a in built for b in built} | {a & b for a in built for b in built}
+            if more == built:
+                break
+            built = more
+        options = {"a": {3}, "b": {5, 6}, "c": {1, 2, 4}, "d": {1, 3}, "e": {3, 5, 6}}
+        return {"a": [k for k, v in options.items() if frozenset(v) not in built][0], "b": len(built)}
+
+# Rating: follows an outcome through two rules with different brackets, then proves an "exactly when" in both directions; nearest anchor: Specialist questions near 1660.
+- id: meth.probability.events-sets.where-the-brackets-go
+  title: "Does It Matter Where the Brackets Go?"
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Venn diagrams with three events"
+  rating: 1700
+  responseSkills: { reasoning: 1680, proof: 1700 }
+  stem: |
+    $A$, $B$ and $C$ are events in the same sample space. Let
+    $$D = (A \cup B) \cap C \qquad \text{and} \qquad E = A \cup (B \cap C).$$
+  parts:
+    - id: a
+      prompt: |
+        One die is rolled. Give events $A$, $B$ and $C$ for which $D$ and $E$ are different.
+      marks: 1
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: example, description: "Gives three events from one roll of a die with D and E different, and lists both (any example where A has an outcome that isn't in C)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that every outcome in $D$ is also in $E$, whatever the events are.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: take, description: "Takes any outcome in D and says that it is in C, and in A or B", points: 1, dimension: proof }
+          - { id: cases, description: "Shows that it is in E both when it is in A and when it is in B", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that $D = E$ exactly when every outcome in $A$ is also in $C$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: forward, description: "Proves that if D = E, then every outcome in A is in C (e.g. an outcome in A is in E, so it is in D, so it is in C)", points: 1, dimension: proof }
+          - { id: back, description: "Assumes that every outcome in A is in C, and shows that every outcome in E is in D", points: 1, dimension: proof }
+          - { id: both, description: "Uses part (b) to conclude that D = E, and makes clear that both directions are proved", points: 1, dimension: proof }
+  solution: |
+    **(a)** Many answers are possible. For example, let $A = \{1\}$, $B = \{2\}$ and $C = \{2, 3\}$. Then $D = \{1, 2\} \cap \{2, 3\} = \{2\}$, but $E = \{1\} \cup \{2\} = \{1, 2\}$.
+
+    **(b)** Take any outcome in $D$. It is in $C$, and it is in $A$ or in $B$ (or in both).
+
+    - If it is in $A$, then it is in $A \cup (B \cap C) = E$.
+    - If it is in $B$, then it is in $B$ and in $C$. So it is in $B \cap C$, and again it is in $E$.
+
+    So every outcome in $D$ is in $E$.
+
+    **(c)** There are two things to prove.
+
+    *If $D = E$, then every outcome in $A$ is in $C$.* Take any outcome in $A$. It is in $E$, because $E$ contains all of $A$. Since $D = E$, it is also in $D$. Everything in $D$ is in $C$, so this outcome is in $C$.
+
+    *If every outcome in $A$ is in $C$, then $D = E$.* Part (b) already shows that every outcome in $D$ is in $E$. So we only need the other direction. Take any outcome in $E$.
+
+    - If it is in $A$, then it is in $C$ too, by our assumption. It is in $A \cup B$ and in $C$, so it is in $D$.
+    - If it is in $B \cap C$, then it is in $B$, so it is in $A \cup B$. It is also in $C$, so it is in $D$.
+
+    So every outcome in $E$ is in $D$, and the two events are equal.

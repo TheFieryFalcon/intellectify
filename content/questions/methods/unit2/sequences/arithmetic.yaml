@@ -1063,3 +1063,227 @@
         N = factorial(100)
         assert all(Rational(k, N).p == 1 for k in range(1, 101))
         return {"a": n}
+
+# Rating: finds a yearly change and then solves one linear equation; nearest anchor: solve a 2 × 2 system with the inverse matrix (1270).
+- id: meth.sequences.arithmetic.van-that-loses-value
+  title: "A Van That Loses Value"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1270
+  responseSkills: { calculation: 1250, reading: 1230 }
+  variants:
+    - { P: '38 000', Pn: 38000, n: 3, V: '29 000', Vn: 29000, S: '8000', Sn: 8000, f: 9000, d: 3000, g: 30000, y: 10 }
+    - { P: '44 000', Pn: 44000, n: 4, V: '30 000', Vn: 30000, S: '9000', Sn: 9000, f: 14000, d: 3500, g: 35000, y: 10 }
+    - { P: '27 000', Pn: 27000, n: 5, V: '17 000', Vn: 17000, S: '5000', Sn: 5000, f: 10000, d: 2000, g: 22000, y: 11 }
+    - { P: '52 000', Pn: 52000, n: 3, V: '40 000', Vn: 40000, S: '12 000', Sn: 12000, f: 12000, d: 4000, g: 40000, y: 10 }
+  stem: |
+    A company buys a new van for \${{P}}. Its accounts take the same amount off the value of the van every year. After {{n}} years, the value is \${{V}}.
+  parts:
+    - id: a
+      prompt: |
+        How much value does the van lose each year, in dollars?
+      marks: 1
+      rating: 1200
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: |
+        The company will sell the van when its value is \${{S}}. How many years after it was bought is this?
+      marks: 2
+      rating: 1270
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** In {{n}} years the value falls by \$${{Pn}} - {{Vn}} = {{f}}$. This is \$${{f}} \div {{n}} = {{d}}$ each year.
+
+    **(b)** The total fall is \$${{Pn}} - {{Sn}} = {{g}}$. At \${{d}} a year, this takes ${{g}} \div {{d}} = {{y}}$ years.
+  verify: |
+    def answers(Pn, n, Vn, Sn, **rest):
+        d = Rational(Pn - Vn, n)
+        t, y = Pn, 0
+        while t > Sn:
+            t -= d
+            y += 1
+        assert t == Sn
+        return {"a": d, "b": y}
+
+# Rating: writes one equation for two parts of an amount that earn interest at different rates; nearest anchor: three-set Venn count (1420).
+- id: meth.sequences.arithmetic.savings-in-two-places
+  title: "Savings in Two Places"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  words: { who: person }
+  variants:
+    - { T: 12000, r: 3, s: 5, y: 4, I: 2040, u: 0.12, w: 0.2, m: 2400, d: 0.08, g: 360, x: 4500 }
+    - { T: 8000, r: 4, s: 7, y: 2, I: 940, u: 0.08, w: 0.14, m: 1120, d: 0.06, g: 180, x: 3000 }
+    - { T: 15000, r: 5, s: 6, y: 3, I: 2430, u: 0.15, w: 0.18, m: 2700, d: 0.03, g: 270, x: 9000 }
+    - { T: 10000, r: 4, s: 6, y: 3, I: 1590, u: 0.12, w: 0.18, m: 1800, d: 0.06, g: 210, x: 3500 }
+  stem: |
+    {{who}} has \${{T}} to invest. Part of it goes into an account that pays simple interest of {{r}}% per year. The rest goes into an account that pays simple interest of {{s}}% per year. After {{y}} years, the two accounts have earned \${{I}} of interest altogether.
+
+    How much was put into the account that pays {{r}}%, in dollars?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Let \$$x$ be the amount at {{r}}%, so \$$({{T}} - x)$ is at {{s}}%.
+
+    In {{y}} years of simple interest, the first account earns ${{r}}\% \times {{y}} = {{u}}$ of its amount, and the second earns ${{s}}\% \times {{y}} = {{w}}$ of its amount. So
+    $${{u}}x + {{w}}({{T}} - x) = {{I}}.$$
+
+    Expand: ${{m}} - {{d}}x = {{I}}$. So ${{d}}x = {{g}}$ and $x = {{x}}$.
+  verify: |
+    def answers(T, r, s, y, I, **rest):
+        z = symbols("z")
+        return {"a": solve(z*Rational(r*y, 100) + (T - z)*Rational(s*y, 100) - I, z)[0]}
+
+# Rating: uses remainders of a general term on a clock face, then finds when it first repeats; nearest anchor: three-set Venn count (1420).
+- id: meth.sequences.arithmetic.medicine-around-the-clock
+  title: "Medicine Around the Clock"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { h: 7, n: 30, j: 29, t: 203, m: 192, a: 11, L: 84, g: 12, b: 13 }
+    - { h: 5, n: 20, j: 19, t: 95, m: 84, a: 11, L: 60, g: 12, b: 13 }
+    - { h: 8, n: 15, j: 14, t: 112, m: 108, a: 4, L: 24, g: 3, b: 4 }
+    - { h: 10, n: 24, j: 23, t: 230, m: 228, a: 2, L: 60, g: 6, b: 7 }
+  stem: |
+    A patient takes one dose of a medicine every {{h}} hours, day and night. The first dose is at 12 o'clock. The patient uses an ordinary clock, with the hours 1 to 12.
+  parts:
+    - id: a
+      prompt: |
+        Which hour does the clock show at dose number {{n}}? Give a whole number from 1 to 12.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Which dose is the next one that is taken when the clock shows 12 o'clock? Give the number of the dose.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Dose number $n$ is $t_n = {{h}}(n - 1)$ hours after the first one. This is an arithmetic sequence with $t_1 = 0$ and $d = {{h}}$.
+
+    **(a)** $t_{ {{n}} } = {{h}} \times {{j}} = {{t}}$. The clock repeats every 12 hours, so take away the largest multiple of 12: ${{t}} - {{m}} = {{a}}$. The clock shows {{a}} o'clock.
+
+    **(b)** The clock shows 12 again when $t_n$ is a multiple of 12. The terms are the multiples of {{h}}, so we need the smallest positive number that is a multiple of both {{h}} and 12. This is {{L}}. Then
+    $${{h}}(n - 1) = {{L}}, \qquad n - 1 = {{g}}, \qquad n = {{b}}.$$
+  verify: |
+    def answers(h, n, **rest):
+        times = [h*i for i in range(100)]
+        k = next(i for i in range(1, 100) if times[i] % 12 == 0)
+        return {"a": times[n - 1] % 12 or 12, "b": k + 1}
+
+# Rating: puts a general term inside itself, then matches two unknowns to a new sequence; nearest anchor: Specialist questions near 1600.
+- id: meth.sequences.arithmetic.terms-chosen-by-the-terms
+  title: "Terms Chosen by the Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590 }
+  variants:
+    - { L: '5, 14, 23', u: 5, D: 9, d: 3, e: '4a - 3', a: 2, s: '- 1' }
+    - { L: '11, 27, 43', u: 11, D: 16, d: 4, e: '5a - 4', a: 3, s: '- 1' }
+    - { L: '7, 32, 57', u: 7, D: 25, d: 5, e: '6a - 5', a: 2, s: '- 3' }
+    - { L: '13, 17, 21', u: 13, D: 4, d: 2, e: '3a - 2', a: 5, s: '+ 3' }
+  stem: |
+    An arithmetic sequence $t_1, t_2, t_3, \ldots$ has a first term $a$ and a common difference $d$ that are both positive whole numbers. So every term is a positive whole number, and it can be used as the *position* of a term.
+
+    A new sequence is made in this way: $u_n$ is the term in position $t_n$. For example, if $t_1 = 4$, then $u_1 = t_4$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $u_1, u_2, u_3, \ldots$ is an arithmetic sequence, and find its common difference in terms of $d$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: inside, description: "Uses the general term with t_n as the position: u_n = a + (t_n − 1)d", points: 1, dimension: reasoning }
+          - { id: step, description: "Shows that u_(n+1) − u_n is the same for every n (e.g. it is d(t_(n+1) − t_n))", points: 1, dimension: proof }
+          - { id: square, description: "Concludes that the common difference is d²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The new sequence starts ${{L}}, \ldots$ Find a formula for the $n$th term of the *original* sequence.
+
+        $t_n =$
+      marks: 3
+      rating: 1600
+      answer: { type: expression, key: '{{d}}n {{s}}', vars: { n: {} } }
+  solution: |
+    **(a)** The term in position $m$ is $t_m = a + (m - 1)d$. Here the position is $m = t_n$, so
+    $$u_n = a + (t_n - 1)d.$$
+
+    Then
+    $$u_{n + 1} - u_n = (t_{n + 1} - 1)d - (t_n - 1)d = d(t_{n + 1} - t_n) = d \times d = d^2.$$
+
+    This is the same for every $n$, so the new sequence is arithmetic, with common difference $d^2$.
+
+    **(b)** The new sequence goes up by {{D}}, so $d^2 = {{D}}$. Since $d$ is positive, $d = {{d}}$.
+
+    The first term of the new sequence is $u_1 = a + (t_1 - 1)d$, and $t_1 = a$. So
+    $$a + {{d}}(a - 1) = {{u}}, \qquad {{e}} = {{u}}, \qquad a = {{a}}.$$
+
+    The original sequence has $t_n = {{a}} + {{d}}(n - 1) = {{d}}n {{s}}$.
+  verify: |
+    def answers(u, D, **rest):
+        n = symbols("n")
+        for a in range(1, 40):
+            for d in range(1, 40):
+                t = lambda k: a + (k - 1)*d
+                if [t(t(k)) for k in (1, 2, 3)] == [u, u + D, u + 2*D]:
+                    return {"b": expand(t(n))}
+
+# Rating: finds two separate facts about remainders and joins them, with small primes excluded; nearest anchor: Specialist questions near 1660.
+- id: meth.sequences.arithmetic.three-primes-equally-spaced
+  title: "Three Equally Spaced Primes"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    A prime number is a whole number greater than 1 whose only positive whole-number factors are 1 and itself. For example, $7,\ 13,\ 19$ are three prime numbers in arithmetic sequence, with common difference 6.
+  parts:
+    - id: a
+      prompt: |
+        $p$, $p + d$ and $p + 2d$ are three prime numbers, where $p > 3$ and $d$ is a positive whole number. Prove that $d$ is a multiple of 6.
+
+        (Hint: show that $d$ is even. Then look at the remainders when the three numbers are divided by 3.)
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: even, description: "Proves that d is even, because p and p + d are both odd", points: 1, dimension: proof }
+          - { id: remainders, description: "Supposes that d isn't a multiple of 3, and shows that the three numbers then have three different remainders when divided by 3", points: 1, dimension: reasoning }
+          - { id: three, description: "Concludes that one of them is a multiple of 3 greater than 3, so it isn't prime, which is a contradiction", points: 1, dimension: proof }
+          - { id: six, description: "Joins the two facts: d is a multiple of 2 and of 3, so of 6", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $5,\ 11,\ 17,\ 23,\ 29$ are five prime numbers in arithmetic sequence with common difference 6. Prove that no other five prime numbers have this property.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: five, description: "Looks at the remainders when the five terms are divided by 5, and shows that they are all different (adding 6 raises the remainder by 1)", points: 1, dimension: reasoning }
+          - { id: multiple, description: "Concludes that one of the five terms is a multiple of 5, so it is 5 itself", points: 1, dimension: proof }
+          - { id: first, description: "Shows that 5 must be the first term, because the term before it would be −1", points: 1, dimension: proof }
+  solution: |
+    **(a)** *$d$ is even.* All three primes are greater than 3, so they are odd. The difference between two odd numbers is even, so $d$ is even.
+
+    *$d$ is a multiple of 3.* Suppose that it isn't. Then $d$ leaves a remainder of 1 or 2 when it is divided by 3.
+
+    - If the remainder is 1, each step along the sequence raises the remainder by 1 (going from 2 back to 0).
+    - If the remainder is 2, each step raises it by 2, which is the same as lowering it by 1 (going from 0 back to 2).
+
+    Either way, the three numbers have three different remainders. There are only three possible remainders, 0, 1 and 2, so one of the numbers has a remainder of 0. That number is a multiple of 3, and it is greater than 3. So it isn't prime, which is a contradiction.
+
+    So $d$ is a multiple of 2 and a multiple of 3. That makes it a multiple of 6.
+
+    **(b)** Take any five prime numbers in arithmetic sequence with common difference 6. When 6 is divided by 5, the remainder is 1. So each step raises the remainder of the term by 1 (going from 4 back to 0). The five terms have five different remainders, and one of them must be 0.
+
+    So one of the five primes is a multiple of 5. The only prime number that is a multiple of 5 is 5 itself.
+
+    If 5 weren't the first term, the term before it would be $5 - 6 = -1$, which isn't prime. So 5 is the first term, and the sequence is $5,\ 11,\ 17,\ 23,\ 29$.

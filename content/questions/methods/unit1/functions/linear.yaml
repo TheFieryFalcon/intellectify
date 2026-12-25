@@ -733,3 +733,231 @@
     Both parts of the first step are exactly $\dfrac{2}{3}$ of the second. So to get from $H$ to $G$, you go in the direction of $K$, two thirds of the way. $G$ is on the line segment from $H$ to $K$, and the three points lie on one line.
 
     We never divided by $b + c$, so this also works when $b + c = 0$ and the line is vertical. If both steps are 0, then the three points are the same.
+
+# Rating: builds a linear rule from two readings, reverses it, then sets reading equal to input; nearest anchor: three-set Venn count (1420).
+- id: meth.functions.linear.thermometer-that-reads-wrong
+  title: "A Thermometer That Reads Wrong"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1390 }
+  variants:
+    - { r: 3, R: 93, m: 0.9, sgn: '+ 3', read: 48, t: 50, same: 30 }
+    - { r: 4, R: 84, m: 0.8, sgn: '+ 4', read: 60, t: 70, same: 20 }
+    - { r: -2, R: 103, m: 1.05, sgn: '- 2', read: 19, t: 20, same: 40 }
+    - { r: 6, R: 91, m: 0.85, sgn: '+ 6', read: 57, t: 60, same: 40 }
+  stem: |
+    A thermometer was made badly. It reads ${{r}}$°C in melting ice, where the real temperature is 0°C. It reads ${{R}}$°C in boiling water, where the real temperature is 100°C. The graph of its reading against the real temperature is a straight line.
+  parts:
+    - id: a
+      prompt: |
+        The thermometer reads {{read}}°C. What is the real temperature, in °C?
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        At one temperature, the thermometer is exactly right. What is this temperature, in °C?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{same}}' }
+  solution: |
+    Let $x$ be the real temperature and $y$ the reading. The line passes through $(0, {{r}})$ and $(100, {{R}})$. Its gradient is
+    $$\frac{ {{R}} - ({{r}}) }{100} = {{m}},$$
+    and its $y$-intercept is ${{r}}$. So $y = {{m}}x {{sgn}}$.
+
+    **(a)** Put $y = {{read}}$: ${{m}}x {{sgn}} = {{read}}$, so $x = {{t}}$.
+
+    **(b)** The thermometer is right when the reading equals the real temperature, $y = x$. So
+    $${{m}}x {{sgn}} = x, \qquad \text{which gives} \qquad x = {{same}}.$$
+  verify: |
+    def answers(r, R, read, **rest):
+        x = symbols("x")
+        y = r + Rational(R - r, 100)*x
+        return {"a": solve(y - read, x)[0], "b": solve(y - x, x)[0]}
+
+# Rating: names the intercept, writes all three sides with it, then remembers the negative case; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.linear.triangle-with-a-known-perimeter
+  title: "A Triangle on the Axes With a Known Perimeter"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { g: '-\dfrac{3}{4}', p: 3, q: 4, r: 5, s: -1, P: 36, T: 4, c: 9 }
+    - { g: '\dfrac{4}{3}', p: 4, q: 3, r: 5, s: 1, P: 36, T: 3, c: 12 }
+    - { g: '-\dfrac{5}{12}', p: 5, q: 12, r: 13, s: -1, P: 60, T: 6, c: 10 }
+    - { g: '\dfrac{8}{15}', p: 8, q: 15, r: 17, s: 1, P: 40, T: 5, c: 8 }
+  stem: |
+    A line has gradient ${{g}}$. Together with the $x$-axis and the $y$-axis, it encloses a triangle with a perimeter of {{P}} units. Find the equation of every line like this.
+  parts:
+    - id: a
+      marks: 4
+      answer:
+        type: set
+        element: equation
+        vars: { x: {}, y: {} }
+        key: ['y = {{g}}x + {{c}}', 'y = {{g}}x - {{c}}']
+  solution: |
+    Let the line cross the $y$-axis at a distance of $c$ from the origin, where $c > 0$.
+
+    The size of the gradient is $\dfrac{ {{p}} }{ {{q}} }$. So the line changes height by $c$ over a horizontal distance of $\dfrac{ {{q}} }{ {{p}} }c$, and this is how far from the origin it crosses the $x$-axis.
+
+    The triangle has a right angle at the origin. By Pythagoras, its third side is
+    $$\sqrt{c^2 + \left(\frac{ {{q}} }{ {{p}} }c\right)^2} = \frac{ {{r}} }{ {{p}} }c.$$
+
+    The perimeter is
+    $$c + \frac{ {{q}} }{ {{p}} }c + \frac{ {{r}} }{ {{p}} }c = {{T}}c = {{P}}, \qquad \text{so} \qquad c = {{c}}.$$
+
+    The line can cross the $y$-axis above *or* below the origin. The lines are $y = {{g}}x + {{c}}$ and $y = {{g}}x - {{c}}$.
+  verify: |
+    def answers(p, q, s, P, **rest):
+        x, y = symbols("x y")
+        k = symbols("k", positive=True)
+        m = s*Rational(p, q)
+        per = lambda c: Abs(c) + Abs(c/m) + sqrt(c**2 + (c/m)**2)
+        c = solve(simplify(per(k)) - P, k)[0]
+        return {"a": [Eq(y, m*x + c), Eq(y, m*x - c)]}
+
+# Rating: turns "half the area" into the height of an unknown corner, then finds that corner on a side; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.linear.sharing-a-triangular-field
+  title: "Sharing a Triangular Field"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { b: 10, p: 2, X: 2, H: 8, area: 40, w: 8, h: 5, l: '-x + 10', qx: 5, m: '\frac{5}{3}', key: 'y = \frac{5}{3}(x - 2)' }
+    - { b: 12, p: 4, X: 4, H: 8, area: 48, w: 8, h: 6, l: '-x + 12', qx: 6, m: '3', key: 'y = 3(x - 4)' }
+    - { b: 12, p: 3, X: 3, H: 6, area: 36, w: 9, h: 4, l: '-\frac{2}{3}x + 8', qx: 6, m: '\frac{4}{3}', key: 'y = \frac{4}{3}(x - 3)' }
+    - { b: 8, p: 2, X: 2, H: 9, area: 36, w: 6, h: 6, l: '-\frac{3}{2}x + 12', qx: 4, m: '3', key: 'y = 3(x - 2)' }
+  stem: |
+    A field is a triangle with corners $O(0, 0)$, $B({{b}}, 0)$ and $C({{X}}, {{H}})$. There is a gate at $P({{p}}, 0)$, on the side $OB$.
+
+    A straight fence from the gate to the side $BC$ divides the field into two parts with equal areas. Find the equation of the line along the fence.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: equation, key: '{{key}}', vars: { x: {}, y: {} } }
+  solution: |
+    The area of the field is $\dfrac{1}{2} \times {{b}} \times {{H}} = {{area}}$ square units.
+
+    Let the fence meet $BC$ at $Q$. Triangle $PBQ$ must have half of this area. Its base is $PB = {{w}}$. If $Q$ is at a height of $h$, then
+    $$\frac{1}{2} \times {{w}} \times h = \frac{ {{area}} }{2}, \qquad \text{so} \qquad h = {{h}}.$$
+
+    Now find where $BC$ has this height. The line through $B$ and $C$ is $y = {{l}}$, and $y = {{h}}$ when $x = {{qx}}$. So $Q$ is $({{qx}}, {{h}})$.
+
+    The fence goes from $P({{p}}, 0)$ to $Q({{qx}}, {{h}})$. Its gradient is $\dfrac{ {{h}} - 0}{ {{qx}} - {{p}} } = {{m}}$, so its equation is
+    $${{key}}.$$
+  verify: |
+    def answers(b, p, X, H, **rest):
+        x, y, t = symbols("x y t")
+        q = (b + t*(X - b), t*H)
+        piece = lambda t0: Polygon(Point(p, 0), Point(b, 0), Point(q[0].subs(t, t0), q[1].subs(t, t0))).area
+        # The area of the piece grows in proportion to t.
+        t0 = Rational(b*H, 4)/piece(1)
+        Q = (q[0].subs(t, t0), q[1].subs(t, t0))
+        return {"a": Eq((y - 0)*(Q[0] - p), Q[1]*(x - p))}
+
+# Rating: writes an overall gradient as a weighted average, then finds an example against a natural guess; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.linear.steeper-on-both-halves
+  title: "Steeper on Both Parts of the Climb"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    A straight road goes up from $A$ to $B$ with gradient $m$. Then another straight road goes up from $B$ to $C$ with gradient $n$, where $m < n$. The horizontal distances from $A$ to $B$ and from $B$ to $C$ are $p$ and $q$, and both are positive.
+
+    The *overall gradient* of the route is the gradient of the straight line from $A$ to $C$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the overall gradient is greater than $m$ and less than $n$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: overall, description: "Writes the overall gradient in terms of m, n, p and q, as (mp + nq)/(p + q)", points: 1, dimension: reasoning }
+          - { id: lower, description: "Proves that it is greater than m (e.g. mp + nq > mp + mq because n > m and q > 0)", points: 1, dimension: proof }
+          - { id: upper, description: "Proves that it is less than n in a similar way", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Route 1 and Route 2 each have two parts like this. The first part of Route 1 is steeper than the first part of Route 2. The second part of Route 1 is also steeper than the second part of Route 2. Must the overall gradient of Route 1 be greater than the overall gradient of Route 2? Prove it, or give an example to show that it isn't always true.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: answer, description: "Says that it isn't always true", points: 1, dimension: reasoning }
+          - { id: example, description: "Gives gradients and horizontal distances for both routes that satisfy every condition in the question (each part of Route 1 steeper, and the second part of each route steeper than its first)", points: 1, dimension: reasoning }
+          - { id: check, description: "Calculates both overall gradients correctly and shows that Route 1's isn't greater", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The height gained is $mp$ from $A$ to $B$ and $nq$ from $B$ to $C$. So the overall gradient is
+    $$\frac{mp + nq}{p + q}.$$
+
+    Because $n > m$ and $q > 0$, we have $nq > mq$. So
+    $$\frac{mp + nq}{p + q} > \frac{mp + mq}{p + q} = m.$$
+
+    In the same way, $mp < np$ because $p > 0$. So
+    $$\frac{mp + nq}{p + q} < \frac{np + nq}{p + q} = n.$$
+
+    **(b)** No. The overall gradient is closer to the gradient of the longer part. So make Route 1 mostly gentle, and Route 2 mostly steep. For example:
+
+    | | First part | Second part | Overall gradient |
+    |---|---|---|---|
+    | Route 1 | gradient 0.02 for 9 km | gradient 0.10 for 1 km | $\dfrac{0.18 + 0.10}{10} = 0.028$ |
+    | Route 2 | gradient 0.01 for 1 km | gradient 0.09 for 9 km | $\dfrac{0.01 + 0.81}{10} = 0.082$ |
+
+    Each part of Route 1 is steeper than the matching part of Route 2. But overall, Route 2 is much steeper.
+
+# Rating: uses the two pieces of each straight line to get two equations for one unknown time; nearest anchor: Specialist questions near 1640.
+- id: meth.functions.linear.two-walkers-who-pass
+  title: "Two Walkers Who Pass on the Road"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1640
+  responseSkills: { calculation: 1570, reasoning: 1640 }
+  words: { x: person, y: person }
+  variants:
+    - { p: 4, q: 9, t: 6, s: 36, r: 1.5 }
+    - { p: 2, q: 8, t: 4, s: 16, r: 2 }
+    - { p: 1, q: 9, t: 3, s: 9, r: 3 }
+    - { p: 3, q: 12, t: 6, s: 36, r: 2 }
+  stem: |
+    A straight road joins two towns, $A$ and $B$. At the same moment, {{x}} sets out from $A$ to $B$ and {{y}} sets out from $B$ to $A$. Each of them walks at a steady speed without stopping, so the graph of each one's distance from $A$ against time is a straight line.
+
+    They pass each other on the way. After that, {{x}} takes another {{p}} h to reach $B$, and {{y}} takes another {{q}} h to reach $A$.
+  parts:
+    - id: a
+      prompt: |
+        How many hours after they set out do they pass each other?
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How many times as fast as {{y}} does {{x}} walk?
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Let them pass after $t$ hours. Let {{x}}'s speed be $u$ km/h and {{y}}'s speed be $v$ km/h.
+
+    **(a)** Look at the two pieces of the road, on either side of the place where they pass.
+
+    - {{x}} walks the piece near $A$ in $t$ hours, and {{y}} walks the same piece in {{q}} h. So $ut = {{q}}v$.
+    - {{y}} walks the piece near $B$ in $t$ hours, and {{x}} walks the same piece in {{p}} h. So $vt = {{p}}u$.
+
+    From the first equation, $\dfrac{u}{v} = \dfrac{ {{q}} }{t}$. From the second, $\dfrac{u}{v} = \dfrac{t}{ {{p}} }$. So
+    $$\frac{ {{q}} }{t} = \frac{t}{ {{p}} }, \qquad t^2 = {{s}}, \qquad t = {{t}},$$
+    because $t$ is positive.
+
+    On the graph, these are the two pairs of gradients around the point where the lines cross.
+
+    **(b)** $\dfrac{u}{v} = \dfrac{t}{ {{p}} } = \dfrac{ {{t}} }{ {{p}} } = {{r}}$.
+  verify: |
+    def answers(p, q, **rest):
+        T = symbols("T", positive=True)
+        # Put the towns 1 apart. The walkers need T + p and T + q hours for the whole road.
+        t = solve(T/(T + p) + T/(T + q) - 1, T)[0]
+        return {"a": t, "b": (t + q)/(t + p)}

@@ -1114,3 +1114,209 @@
     As a function of $q$ this is a straight line with gradient $2p - 1$. Since $p > \dfrac{1}{2}$, the gradient is positive, so the mean score is greatest at the end of the interval, $q = 1$.
 
     So a forecaster who believes that the probability of rain is, for example, 0.6 would announce that rain is certain. This isn't honest, because $p < 1$.
+
+# Rating: a product rule with ln(1/x) and an exact maximum; nearest anchor: solve XA = X + B (1480).
+- id: meth.logarithms.ln-problems.fastest-nerve
+  title: "The Fastest Nerve"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { k: 80, h: 40 }
+    - { k: 100, h: 50 }
+    - { k: 120, h: 60 }
+    - { k: 60, h: 30 }
+  stem: |
+    A nerve is a thin core inside a tube of insulation. Let $x$ be the radius of the core, divided by the radius of the whole nerve, so $0 < x < 1$. For nerves that are all equally thick, a signal moves at
+    $$v = {{k}}x^2\ln\frac{1}{x} \text{ m/s}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $x$ for the fastest signal.
+
+        $x =$
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: 'e^{-\frac{1}{2} }', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact greatest speed, in meters per second.
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '\frac{ {{h}} }{e}', form: [exact] }
+  solution: |
+    **(a)** First simplify: $\ln\dfrac{1}{x} = -\ln x$, so $v = -{{k}}x^2\ln x$. By the product rule,
+    $$\frac{dv}{dx} = -{{k}}\left(2x\ln x + x^2 \times \frac{1}{x}\right) = -{{k}}x(2\ln x + 1).$$
+
+    Since $x$ isn't 0, the derivative is 0 only when $\ln x = -\dfrac{1}{2}$, so $x = e^{-\frac{1}{2} } \approx 0.61$.
+
+    For smaller $x$, $2\ln x + 1 < 0$ and $\dfrac{dv}{dx} > 0$. For larger $x$, $\dfrac{dv}{dx} < 0$. So this is the greatest value.
+
+    **(b)** At this point $x^2 = e^{-1}$ and $\ln\dfrac{1}{x} = \dfrac{1}{2}$. So
+    $$v = {{k}} \times \frac{1}{e} \times \frac{1}{2} = \frac{ {{h}} }{e}.$$
+
+    Many real nerves have a core that is about 0.6 of the whole radius, close to this best value.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", positive=True)
+        v = k*x**2*log(1/x)
+        s = solve(diff(v, x), x)[0]
+        return {"a": s, "b": simplify(v.subs(x, s))}
+
+# Rating: reads a time as the area under 1/v, which has to be seen, then finds an average speed; nearest anchor: ∫ (1 + tan x)² dx (1450).
+- id: meth.logarithms.ln-problems.slower-toward-the-city
+  title: "Slower and Slower Toward the City"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Areas with 1/x"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530 }
+  variants:
+    - { c: 2, A: 30, B: 5, D: 25, a: '\frac{1}{2}\ln 6', t: 0.8959, key: 27.905531327562365, s: 27.91 }
+    - { c: 3, A: 20, B: 4, D: 16, a: '\frac{1}{3}\ln 5', t: 0.5365, key: 29.824076858861368, s: 29.82 }
+    - { c: 4, A: 24, B: 3, D: 21, a: '\frac{1}{4}\ln 8', t: 0.5199, key: 40.39546114489098, s: 40.40 }
+    - { c: 2, A: 21, B: 3, D: 18, a: '\frac{1}{2}\ln 7', t: 0.9730, key: 18.500340325311026, s: 18.50 }
+  stem: |
+    On a busy morning, the traffic on a straight road into a city gets slower and slower. When a car is $x$ km from the city center, its speed is ${{c}}x$ km/h.
+
+    A car drives toward the center, from $x = {{A}}$ to $x = {{B}}$.
+  parts:
+    - id: a
+      prompt: |
+        At a speed of $v$ km/h, each kilometer takes $\dfrac{1}{v}$ hours. Use this to find exactly how many hours the drive takes.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the car's average speed for the drive, in km/h, correct to 2 decimal places.
+      marks: 1
+      rating: 1490
+      answer: { type: numeric, key: '{{key}}', places: 2 }
+  solution: |
+    **(a)** The speed changes all the time, so split the road into very short pieces. Near the point $x$, a piece of length $\delta x$ km takes about
+    $$\frac{1}{ {{c}}x} \times \delta x \text{ hours}.$$
+
+    This is the area of a thin strip under the graph of $y = \dfrac{1}{ {{c}}x}$. Add all the strips from $x = {{B}}$ to $x = {{A}}$. The total time is the area under the graph:
+    $$\int_{ {{B}} }^{ {{A}} } \frac{1}{ {{c}}x}\,dx = \frac{1}{ {{c}} }\Big[\ln x\Big]_{ {{B}} }^{ {{A}} } = \frac{1}{ {{c}} }\ln\frac{ {{A}} }{ {{B}} } = {{a}}.$$
+
+    **(b)** The drive is ${{A}} - {{B}} = {{D}}$ km long and takes about {{t}} hours. The average speed is
+    $${{D}} \div {{a}} \approx {{s}} \text{ km/h}.$$
+  verify: |
+    def answers(c, A, B, **rest):
+        x = symbols("x", positive=True)
+        T = integrate(1/(c*x), (x, B, A))
+        return {"a": simplify(T), "b": sympy.N((A - B)/T, 20)}
+
+# Rating: builds the total from an equation in the index, then minimizes k/ln k and tests whole numbers; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.logarithms.ln-problems.how-many-boxes-to-sort-into
+  title: "How Many Boxes to Sort Into"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  stem: |
+    A library must find one book among $N$ books. In each round, the books that are left are shared equally into $k$ boxes, and a machine finds the box with the book in it. Then only that box is kept. So each round divides the number of books by $k$. The rounds go on until one book is left.
+
+    A round with $k$ boxes takes $k$ seconds. For this model, the number of rounds can be any positive number, and $k$ can be any number greater than 1.
+  parts:
+    - id: a
+      prompt: |
+        Find the total time $T$, in seconds, in terms of $N$ and $k$. Use natural logarithms.
+
+        $T =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '\frac{k\ln N}{\ln k}', vars: { N: { domain: [10, 1000] }, k: { domain: [1.5, 10] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $k$ that makes $T$ as small as possible.
+
+        $k =$
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: 'e', form: [exact] }
+    - id: c
+      prompt: |
+        In fact, the number of boxes must be a whole number. Which number of boxes makes $T$ smallest?
+      marks: 1
+      rating: 1580
+      answer: { type: numeric, key: 3 }
+  solution: |
+    **(a)** After $n$ rounds, the number of books has been divided by $k^n$. One book is left when $k^n = N$, so
+    $$n\ln k = \ln N, \qquad n = \frac{\ln N}{\ln k}.$$
+
+    Each round takes $k$ seconds, so $T = \dfrac{k\ln N}{\ln k}$.
+
+    **(b)** $\ln N$ is a positive constant. By the quotient rule,
+    $$\frac{dT}{dk} = \ln N \times \frac{\ln k - k \times \dfrac{1}{k} }{(\ln k)^2} = \ln N \times \frac{\ln k - 1}{(\ln k)^2}.$$
+
+    This is 0 when $\ln k = 1$, so $k = e$. It is negative for $1 < k < e$ and positive for $k > e$, so $T$ is smallest at $k = e$. The answer doesn't depend on $N$.
+
+    **(c)** $e \approx 2.718$. $T$ decreases before $e$ and increases after it, so the best whole number is 2 or 3. Compare $\dfrac{k}{\ln k}$:
+    $$\frac{2}{\ln 2} \approx 2.885, \qquad \frac{3}{\ln 3} \approx 2.731.$$
+
+    So 3 boxes are best.
+  verify: |
+    def answers():
+        k, N = symbols("k N", positive=True)
+        n = log(N)/log(k)
+        T = k*n
+        best = solve(diff(T, k), k)[0]
+        return {"a": T, "b": best, "c": min(range(2, 50), key=lambda j: sympy.N(j/log(j), 20))}
+
+# Rating: turns repeated percentage changes into a sum of logarithms, finds the best share, then explains a surprising loss; nearest anchor: Specialist questions near 1640.
+- id: meth.logarithms.ln-problems.how-much-to-risk
+  title: "How Much to Risk Each Time"
+  skills: { primary: meth.logarithms.ln-problems }
+  subsection: "Stationary points with ln"
+  rating: 1640
+  responseSkills: { calculation: 1580, reasoning: 1640 }
+  stem: |
+    In a game you win each round with probability 0.6. In every round you risk the same fraction $f$ of the points you have at that moment, where $0 < f < 1$. If you win, you gain the amount you risked. If you lose, you lose it. So each win multiplies your points by $1 + f$, and each loss multiplies them by $1 - f$.
+
+    Suppose that you play 100 rounds, and win exactly 60 of them. Your points have been multiplied by $M$.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $f$ that makes $\ln M$, and so $M$, as large as possible.
+
+        $f =$
+      marks: 4
+      rating: 1620
+      answer: { type: numeric, key: 0.2 }
+    - id: b
+      prompt: |
+        Find this largest value of $M$, correct to 2 decimal places.
+      marks: 1
+      rating: 1580
+      answer: { type: numeric, key: 7.48986935711217, places: 2 }
+    - id: c
+      prompt: |
+        Another player also wins exactly 60 of 100 rounds, but uses $f = 0.5$. What happens to this player's points? Explain how this is possible, although the player wins more often than not.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: value, description: "Finds that M is about 0.033, so the player loses almost everything", points: 1, dimension: calculation }
+          - { id: explain, description: "Explains that a loss does more harm than a win does good (e.g. ×0.5 needs ×2 to undo it, but a win is only ×1.5), so 60 wins don't make up for 40 losses", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The order of the wins and losses doesn't matter, so $M = (1 + f)^{60}(1 - f)^{40}$. Then
+    $$\ln M = 60\ln(1 + f) + 40\ln(1 - f).$$
+
+    Differentiate with respect to $f$:
+    $$\frac{60}{1 + f} - \frac{40}{1 - f} = \frac{60(1 - f) - 40(1 + f)}{(1 + f)(1 - f)} = \frac{20 - 100f}{(1 + f)(1 - f)}.$$
+
+    The bottom is positive. The top is positive for $f < 0.2$ and negative for $f > 0.2$. So $\ln M$ is greatest at $f = 0.2$. Because $\ln$ is an increasing function, $M$ is greatest there too.
+
+    **(b)** $M = 1.2^{60} \times 0.8^{40} \approx 7.49$.
+
+    **(c)** $M = 1.5^{60} \times 0.5^{40} \approx 0.033$. The player is left with about 3% of the points at the start.
+
+    A loss halves the points. After a loss, a player needs to double them to get back, but a win only multiplies them by 1.5. So one win doesn't undo one loss. Even with 60 wins against 40 losses, the losses do more. Risking too much each time loses in the end, even in a game that is in your favor.
+  verify: |
+    def answers():
+        f = symbols("f", positive=True)
+        L = 60*log(1 + f) + 40*log(1 - f)
+        s = solve(diff(L, f), f)[0]
+        return {"a": s, "b": sympy.N((1 + s)**60*(1 - s)**40, 20)}

@@ -3240,3 +3240,260 @@
         s = solve(total - 10, t)
         assert len(s) == 1 and discriminant(rest.as_expr().subs(t, s[0]), x) > 0
         return {"c": s[0]}
+
+# Rating: a routine maximum, then compares two whole numbers that are equally far from it; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.halfway-between-two-whole-numbers
+  title: "Halfway Between Two Whole Numbers"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { k: 6, t: 18, g: 9, m: 4.5, a: 4, b: 5, A: 128, B: 125 }
+    - { k: 10, t: 30, g: 15, m: 7.5, a: 7, b: 8, A: 1029, B: 1024 }
+    - { k: 14, t: 42, g: 21, m: 10.5, a: 10, b: 11, A: 4000, B: 3993 }
+    - { k: 18, t: 54, g: 27, m: 13.5, a: 13, b: 14, A: 10985, B: 10976 }
+  stem: |
+    Let $f(x) = x^3({{k}} - x)$ for $0 \le x \le {{k}}$.
+  parts:
+    - id: a
+      prompt: |
+        At which value of $x$ is $f(x)$ greatest?
+
+        $x =$
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Now $x$ must be a whole number. Find the greatest value of $f(x)$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** $f(x) = {{k}}x^3 - x^4$, so
+    $$f'(x) = {{t}}x^2 - 4x^3 = 2x^2({{g}} - 2x).$$
+
+    This is 0 at $x = 0$ and at $x = {{m}}$. The function is 0 at both ends of the domain and positive in between, so its greatest value is at $x = {{m}}$.
+
+    **(b)** $f$ increases up to $x = {{m}}$ and decreases after it. So the best whole number is one of its two neighbors, {{a}} and {{b}}. Both are 0.5 away, but the graph isn't symmetrical about its highest point. So test both:
+    $$f({{a}}) = {{A}}, \qquad f({{b}}) = {{B}}.$$
+
+    The greatest value is {{A}}, at $x = {{a}}$.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", positive=True)
+        f = x**3*(k - x)
+        return {"a": solve(diff(f, x)/x**2, x)[0], "b": max(f.subs(x, i) for i in range(1, k + 1))}
+
+# Rating: finds the global maximum in terms of a constant, and matches the range to the domain; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.curve-sketching.curve-that-fills-the-square
+  title: "A Curve That Just Fills the Square"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { L: 3, t: 6, x: 2, h: 4, k: '\frac{3}{4}' }
+    - { L: 6, t: 12, x: 4, h: 32, k: '\frac{3}{16}' }
+    - { L: 9, t: 18, x: 6, h: 108, k: '\frac{1}{12}' }
+    - { L: 12, t: 24, x: 8, h: 256, k: '\frac{3}{64}' }
+  stem: |
+    A square has corners at $(0, 0)$, $({{L}}, 0)$, $({{L}}, {{L}})$ and $(0, {{L}})$. The curve $y = kx^2({{L}} - x)$, for $0 \le x \le {{L}}$, is inside the square and touches its top side. Here $k$ is a positive constant.
+
+    Find the exact value of $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve must have a global maximum of exactly {{L}}, the height of the square.
+
+    $y = k\left({{L}}x^2 - x^3\right)$, so
+    $$\frac{dy}{dx} = k\left({{t}}x - 3x^2\right) = 3kx({{x}} - x).$$
+
+    The stationary points are at $x = 0$ and $x = {{x}}$. At $x = 0$ and $x = {{L}}$ the height is 0, and in between it is positive. So the greatest height is at $x = {{x}}$:
+    $$y = k \times {{x}}^2 \times ({{L}} - {{x}}) = {{h}}k.$$
+
+    This must be {{L}}, so
+    $$k = \frac{ {{L}} }{ {{h}} } = {{k}}.$$
+  verify: |
+    def answers(L, **rest):
+        x = symbols("x", real=True)
+        return {"a": L/maximum(x**2*(L - x), x, Interval(0, L))}
+
+# Rating: rebuilds the shape of a graph from its turning points alone, and counts crossings at every height; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.counting-from-four-heights
+  title: "Counting Solutions From Four Heights"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1550
+  responseSkills: { reasoning: 1550, reading: 1510, calculation: 1480 }
+  variants:
+    - { a: 2, b: -4, c: 7, d: 3, z: 3, n: 8, p: '-3, -2, -1, 0, 1', q: '4, 5, 6' }
+    - { a: -1, b: -6, c: 5, d: 1, z: 1, n: 7, p: '-5, -4, -3, -2', q: '2, 3, 4' }
+    - { a: 3, b: -2, c: 9, d: 4, z: 3, n: 8, p: '-1, 0, 1, 2', q: '5, 6, 7, 8' }
+    - { a: -3, b: -8, c: 4, d: -1, z: 3, n: 8, p: '-7, -6, -5, -4', q: '0, 1, 2, 3' }
+  stem: |
+    $f$ is a polynomial. As $x \to -\infty$, $f(x) \to -\infty$, and as $x \to \infty$, $f(x) \to \infty$. These are all of the stationary points of its graph:
+
+    | | Local maximum | Local minimum | Local maximum | Local minimum |
+    |---|---|---|---|---|
+    | $x$ | $-4$ | $-1$ | $2$ | $5$ |
+    | $f(x)$ | ${{a}}$ | ${{b}}$ | ${{c}}$ | ${{d}}$ |
+
+    You don't know the rule for $f$.
+  parts:
+    - id: a
+      prompt: |
+        How many real solutions does $f(x) = 0$ have?
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '{{z}}' }
+    - id: b
+      prompt: |
+        For which numbers $k$ does $f(x) = k$ have exactly two real solutions?
+      marks: 2
+      rating: 1530
+      answer: { type: set, key: ['{{a}}', '{{b}}', '{{c}}', '{{d}}'] }
+    - id: c
+      prompt: |
+        For how many *integers* $k$ does $f(x) = k$ have exactly three real solutions?
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Between stationary points, the graph only goes up or only goes down. So from left to right it does this:
+
+    1. up from $-\infty$ to ${{a}}$
+    2. down from ${{a}}$ to ${{b}}$
+    3. up from ${{b}}$ to ${{c}}$
+    4. down from ${{c}}$ to ${{d}}$
+    5. up from ${{d}}$ to $\infty$
+
+    Each piece reaches a height $k$ at most once. So count the pieces that pass through that height.
+
+    | Height $k$ | Pieces that pass through it | Solutions |
+    |---|---|---|
+    | below ${{b}}$ | 1 | 1 |
+    | between ${{b}}$ and ${{a}}$ | 1, 2, 3 | 3 |
+    | between ${{a}}$ and ${{d}}$ | 3 | 1 |
+    | between ${{d}}$ and ${{c}}$ | 3, 4, 5 | 3 |
+    | above ${{c}}$ | 5 | 1 |
+
+    **(a)** Find the row that contains the height 0. The number of solutions is {{z}}.
+
+    **(b)** At the height of a stationary point, two pieces meet at the same point, and one other piece passes through that height. So there are exactly two solutions when $k$ is ${{a}}$, ${{b}}$, ${{c}}$ or ${{d}}$. The table shows that no other height has two.
+
+    **(c)** There are three solutions for ${{b}} < k < {{a}}$, which gives the integers ${{p}}$, and for ${{d}} < k < {{c}}$, which gives ${{q}}$. Altogether there are {{n}}.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        path = [-10**6, a, b, c, d, 10**6]
+        def count(k):
+            crossings = sum(1 for u, v in zip(path, path[1:]) if min(u, v) < k < max(u, v))
+            return crossings + path[1:-1].count(k)
+        heights = [Rational(i, 2) for i in range(-60, 61)]
+        return {"a": count(0), "b": [k for k in heights if count(k) == 2], "c": len([k for k in range(-30, 31) if count(k) == 3])}
+
+# Rating: expands a sum with letters and spots a common factor that controls everything; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.curve-sketching.adding-a-mirror-image
+  title: "Adding a Cubic to Its Mirror Image"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1640
+  responseSkills: { calculation: 1580, reasoning: 1630, proof: 1630 }
+  stem: |
+    Let $f$ be a cubic, and let $k$ be a constant. The graph of $y = f(k - x)$ is the reflection of the graph of $y = f(x)$ in the line $x = \dfrac{k}{2}$. This question is about the sum
+    $$h(x) = f(x) + f(k - x).$$
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^3 - 6x^2$ and $k = 6$. Find the coordinates of the stationary point of $y = h(x)$.
+      marks: 3
+      rating: 1500
+      answer: { type: set, element: point, key: ['(3, -54)'] }
+    - id: b
+      prompt: |
+        Now let $f(x) = x^3 + ax^2 + bx + c$, where $a$, $b$ and $c$ are any constants. Prove that for every $k$ except one, the graph of $y = h(x)$ has exactly one stationary point, at $x = \dfrac{k}{2}$. Find the value of $k$ that is the exception, in terms of $a$, and say what the graph is then.
+      marks: 5
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(k − x) correctly and adds, so that the x³ terms cancel", points: 1, dimension: reasoning }
+          - { id: quadratic, description: "Reaches h(x) = (3k + 2a)x² − k(3k + 2a)x + a constant, or h′(x) = (3k + 2a)(2x − k)", points: 1, dimension: reasoning }
+          - { id: one, description: "Concludes that when 3k + 2a isn't 0, h′(x) = 0 only at x = k/2", points: 1, dimension: proof }
+          - { id: exception, description: "Finds the exception, k = −2a/3", points: 1, dimension: reasoning }
+          - { id: flat, description: "Says that the graph is then a horizontal line, because h(x) is constant", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f(6 - x) = (6 - x)^3 - 6(6 - x)^2$. Expand:
+    $$(216 - 108x + 18x^2 - x^3) - (216 - 72x + 6x^2) = -36x + 12x^2 - x^3.$$
+
+    Add $f(x) = x^3 - 6x^2$: $h(x) = 6x^2 - 36x$. So $h'(x) = 12x - 36$, which is 0 at $x = 3$, and $h(3) = 54 - 108 = -54$. The stationary point is $(3, -54)$.
+
+    **(b)** Expand each term of $f(k - x)$:
+    $$(k^3 - 3k^2x + 3kx^2 - x^3) + a(k^2 - 2kx + x^2) + b(k - x) + c.$$
+
+    Add $f(x) = x^3 + ax^2 + bx + c$. The $x^3$ terms cancel, and so do the terms $bx$ and $-bx$. What is left is
+    $$h(x) = (3k + 2a)x^2 - k(3k + 2a)x + \left(k^3 + ak^2 + bk + 2c\right).$$
+
+    Differentiate, and take out the common factor:
+    $$h'(x) = 2(3k + 2a)x - k(3k + 2a) = (3k + 2a)(2x - k).$$
+
+    If $3k + 2a \ne 0$, then $h'(x) = 0$ only when $2x - k = 0$. So there is exactly one stationary point, at $x = \dfrac{k}{2}$.
+
+    The exception is $3k + 2a = 0$, or $k = -\dfrac{2a}{3}$. Then $h'(x) = 0$ for every $x$, so $h(x)$ is constant and the graph is a horizontal line. For this $k$, the cubic and its mirror image always add to the same number. This happens because every cubic has half-turn symmetry about a point, and this point is on the line $x = \dfrac{k}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: t**3 - 6*t**2
+        h = expand(f(x) + f(6 - x))
+        return {"a": [(s, h.subs(x, s)) for s in solve(diff(h, x), x)]}
+
+# Rating: argues by contradiction with the greatest or least value between two zeros; nearest anchor: Specialist questions near 1670.
+- id: meth.differentiation.curve-sketching.every-flat-point-on-the-axis
+  title: "When Every Flat Point Is on the Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    $f$ is a polynomial that isn't constant. Every stationary point of its graph, if there are any, is on the $x$-axis.
+
+    You may use these two facts:
+
+    - On an interval $p \le x \le q$, a polynomial has a greatest value and a least value.
+    - A polynomial that isn't constant has only a finite number of zeros.
+  parts:
+    - id: a
+      prompt: |
+        Give an example of a polynomial like this with degree 4, and show that it fits.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a suitable quartic (e.g. y = x⁴, or (x − c)⁴) and shows that its only stationary point is on the x-axis", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the graph of $f$ meets the $x$-axis at most once.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that the graph meets the x-axis at two points, x = p and x = q", points: 1, dimension: proof }
+          - { id: nonzero, description: "Says that f(x) isn't 0 for some x between p and q, because there are only finitely many zeros", points: 1, dimension: reasoning }
+          - { id: extreme, description: "Shows that the greatest value (or the least value) on the interval isn't 0, so it happens strictly between p and q", points: 1, dimension: proof }
+          - { id: contradiction, description: "Concludes that this is a stationary point that isn't on the x-axis, which is a contradiction", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take $f(x) = x^4$. Then $f'(x) = 4x^3$, which is 0 only at $x = 0$. The only stationary point is $(0, 0)$, and it is on the $x$-axis.
+
+    **(b)** Suppose that the graph meets the $x$-axis at two different points, so $f(p) = 0$ and $f(q) = 0$ with $p < q$.
+
+    There are infinitely many numbers between $p$ and $q$, but only a finite number of zeros. So $f(x) \ne 0$ for some $x$ between them. Then $f(x)$ is either positive or negative there.
+
+    *If it is positive*, then the greatest value of $f$ on the interval $p \le x \le q$ is positive. It isn't at $p$ or $q$, where $f$ is 0. So it happens at some $x = c$ strictly between them. The graph has a local maximum there, so $(c, f(c))$ is a stationary point. But $f(c) > 0$, so this point isn't on the $x$-axis. This contradicts what we know about $f$.
+
+    *If it is negative*, then the least value on the interval is negative. In the same way, it is at a stationary point below the $x$-axis, and this is again a contradiction.
+
+    So the graph can't meet the $x$-axis at two points. It meets it at most once.

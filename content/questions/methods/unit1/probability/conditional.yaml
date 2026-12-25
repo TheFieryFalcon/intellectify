@@ -3320,3 +3320,262 @@
             return Rational(x, x + y)*red(x - 1, y) + Rational(y, x + y)*red(x, y - 1)
         assert red(r, b) == Rational(r, r + b)
         return {"b": red(r - 1, b)}
+
+# Rating: lists the outcomes that a condition allows, then counts within them; nearest anchor: three-set Venn count (1420).
+- id: meth.probability.conditional.odd-or-even-product
+  title: "What the Product Says About the Sum"
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410, reading: 1370 }
+  variants:
+    - { k: 5, T: 25, o: 3, e: 2, O: 9, E: 4, P: 16, M: 12, a: '\frac{3}{4}', D: 13, b: '\frac{9}{13}' }
+    - { k: 7, T: 49, o: 4, e: 3, O: 16, E: 9, P: 33, M: 24, a: '\frac{8}{11}', D: 25, b: '\frac{16}{25}' }
+    - { k: 9, T: 81, o: 5, e: 4, O: 25, E: 16, P: 56, M: 40, a: '\frac{5}{7}', D: 41, b: '\frac{25}{41}' }
+    - { k: 6, T: 36, o: 3, e: 3, O: 9, E: 9, P: 27, M: 18, a: '\frac{2}{3}', D: 18, b: '\frac{1}{2}' }
+  stem: |
+    A fair spinner has {{k}} equal sectors, numbered 1 to {{k}}. It is spun twice. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Given that the *product* of the two numbers is even, find the probability that their *sum* is odd.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Given that the *sum* of the two numbers is even, find the probability that their *product* is odd.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    There are {{T}} equally likely pairs. {{o}} of the numbers on the spinner are odd and {{e}} are even.
+
+    - Both odd: ${{o}} \times {{o}} = {{O}}$ pairs
+    - Both even: ${{e}} \times {{e}} = {{E}}$ pairs
+    - One of each: $2 \times {{o}} \times {{e}} = {{M}}$ pairs
+
+    **(a)** The product is even unless both numbers are odd. This leaves ${{T}} - {{O}} = {{P}}$ pairs. The sum is odd when there is one of each, and all {{M}} of these pairs have an even product. So the probability is
+    $$\frac{ {{M}} }{ {{P}} } = {{a}}.$$
+
+    **(b)** The sum is even when both are odd or both are even, which is ${{O}} + {{E}} = {{D}}$ pairs. The product is odd in the {{O}} pairs where both are odd. So the probability is
+    $$\frac{ {{O}} }{ {{D}} } = {{b}}.$$
+  verify: |
+    def answers(k, **rest):
+        S = [(i, j) for i in range(1, k + 1) for j in range(1, k + 1)]
+        ep = [p for p in S if p[0]*p[1] % 2 == 0]
+        es = [p for p in S if sum(p) % 2 == 0]
+        return {"a": Rational(len([p for p in ep if sum(p) % 2 == 1]), len(ep)), "b": Rational(len([p for p in es if p[0]*p[1] % 2 == 1]), len(es))}
+
+# Rating: compares two conditional probabilities when only the reverse ones are known, so an unknown has to cancel; nearest anchor: Specialist questions near 1550.
+- id: meth.probability.conditional.most-patients-had-the-vaccine
+  title: "Most of the Patients Had the Vaccine"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Conditional probability from tables"
+  rating: 1550
+  responseSkills: { calculation: 1490, reasoning: 1550, reading: 1510 }
+  words: { who: person }
+  variants:
+    - { v: 90, n: 10, V: 60, N: 40, x: '\frac{60}{90}', y: '\frac{40}{10}', r: 6 }
+    - { v: 80, n: 20, V: 50, N: 50, x: '\frac{50}{80}', y: '\frac{50}{20}', r: 4 }
+    - { v: 95, n: 5, V: 50, N: 50, x: '\frac{50}{95}', y: '\frac{50}{5}', r: 19 }
+    - { v: 80, n: 20, V: 40, N: 60, x: '\frac{40}{80}', y: '\frac{60}{20}', r: 6 }
+  stem: |
+    The table is about the people of a town, and the patients who went to the hospital with flu last winter.
+
+    | | Everyone in the town | Patients with flu |
+    |---|---|---|
+    | Had the flu vaccine | {{v}}% | {{V}}% |
+    | Didn't have it | {{n}}% | {{N}}% |
+
+    {{who}} says, "Lots of the patients had the vaccine, so it doesn't work."
+
+    How many times as likely was it for a person *without* the vaccine to become one of these patients, compared with a person who had it?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Let $H$ be "became a patient" and $V$ be "had the vaccine". The table gives $P(V \mid H)$, but the question is about $P(H \mid V)$ and $P(H \mid \overline{V})$.
+
+    Nobody has told us $P(H)$, so call it $h$. By the multiplication rule, $P(V \cap H) = \dfrac{ {{V}} }{100}h$. So
+    $$P(H \mid V) = \frac{P(V \cap H)}{P(V)} = {{x}}h.$$
+
+    In the same way,
+    $$P(H \mid \overline{V}) = \frac{P(\overline{V} \cap H)}{P(\overline{V})} = {{y}}h.$$
+
+    When we divide, $h$ cancels:
+    $$\frac{P(H \mid \overline{V})}{P(H \mid V)} = {{y}} \div {{x}} = {{r}}.$$
+
+    A person without the vaccine was {{r}} times as likely to become a patient. Many of the patients had the vaccine only because almost everybody in the town had it.
+  verify: |
+    def answers(v, V, **rest):
+        # Make a town of 1 000 000 people with 1000 patients.
+        with_v, without = Rational(V*10, v*10000), Rational((100 - V)*10, (100 - v)*10000)
+        return {"a": without/with_v}
+
+# Rating: a tree with three steps where the middle is unknown, reading it backward from both ends; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.probability.conditional.the-day-in-between
+  title: "The Day in Between"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { s: 0.8, d: 0.2, W: 0.64, D: 0.04, a: '\frac{16}{17}', w3: 0.512, m: 0.032, t: 0.608, u: 0.096, b: '\frac{3}{19}' }
+    - { s: 0.9, d: 0.1, W: 0.81, D: 0.01, a: '\frac{81}{82}', w3: 0.729, m: 0.009, t: 0.756, u: 0.027, b: '\frac{1}{28}' }
+    - { s: 0.7, d: 0.3, W: 0.49, D: 0.09, a: '\frac{49}{58}', w3: 0.343, m: 0.063, t: 0.532, u: 0.189, b: '\frac{27}{76}' }
+    - { s: 0.6, d: 0.4, W: 0.36, D: 0.16, a: '\frac{9}{13}', w3: 0.216, m: 0.096, t: 0.504, u: 0.288, b: '\frac{4}{7}' }
+  stem: |
+    In a certain town, every day is either wet or dry. Whatever happened before, the probability that a day is the same as the day before it is ${{s}}$. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Monday and Wednesday were both wet. Find the probability that Tuesday was wet.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        In another week, Monday and *Thursday* were both wet. Find the probability that at least one of the two days in between was dry.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+  solution: |
+    Start each tree at Monday, which was wet. Each branch to the same weather has probability ${{s}}$, and each branch to the other weather has probability ${{d}}$.
+
+    **(a)** Two paths end with a wet Wednesday:
+
+    - wet Tuesday, then wet: ${{s}} \times {{s}} = {{W}}$
+    - dry Tuesday, then wet: ${{d}} \times {{d}} = {{D}}$
+
+    So
+    $$P(\text{Tuesday wet} \mid \text{Wednesday wet}) = \frac{ {{W}} }{ {{W}} + {{D}} } = {{a}}.$$
+
+    **(b)** Four paths end with a wet Thursday:
+
+    - wet, wet, wet: ${{s}}^3 = {{w3}}$
+    - wet, dry, wet: ${{s}} \times {{d}} \times {{d}} = {{m}}$
+    - dry, wet, wet: ${{d}} \times {{d}} \times {{s}} = {{m}}$
+    - dry, dry, wet: ${{d}} \times {{s}} \times {{d}} = {{m}}$
+
+    They add to ${{t}}$. The last three have at least one dry day, and they add to ${{u}}$. So the probability is
+    $$\frac{ {{u}} }{ {{t}} } = {{b}}.$$
+  verify: |
+    def answers(s, **rest):
+        from itertools import product
+        p = Rational(str(s))
+        def path(days):
+            r = Integer(1)
+            for x, y in zip(days, days[1:]):
+                r *= p if x == y else 1 - p
+            return r
+        three = {m: path("W" + m + "W") for m in "WD"}
+        four = {a + b: path("W" + a + b + "W") for a, b in product("WD", repeat=2)}
+        return {"a": three["W"]/sum(three.values()), "b": 1 - four["WW"]/sum(four.values())}
+
+# Rating: updates a probability after a search that can miss, then repeats it until the order changes; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.conditional.when-to-search-somewhere-else
+  title: "When to Search Somewhere Else"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Working backwards from a tree"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { a: 0.9, b: 0.1, d: 0.6, m: 0.4, x: 0.36, t: 0.46, v: '\frac{18}{23}', n: 3, q: 2, y: 0.144, z: 0.0576 }
+    - { a: 0.8, b: 0.2, d: 0.4, m: 0.6, x: 0.48, t: 0.68, v: '\frac{12}{17}', n: 3, q: 2, y: 0.288, z: 0.1728 }
+    - { a: 0.9, b: 0.1, d: 0.5, m: 0.5, x: 0.45, t: 0.55, v: '\frac{9}{11}', n: 4, q: 3, y: 0.1125, z: 0.05625 }
+    - { a: 0.7, b: 0.3, d: 0.3, m: 0.7, x: 0.49, t: 0.79, v: '\frac{49}{79}', n: 3, q: 2, y: 0.343, z: 0.2401 }
+  stem: |
+    A hiker is lost and can't move. The probability that the hiker is in the forest is ${{a}}$. Otherwise, the hiker is in the valley.
+
+    The forest is thick. If the hiker is there, each search of the forest finds the hiker with probability ${{d}}$, whatever happened in earlier searches.
+  parts:
+    - id: a
+      prompt: |
+        The forest is searched once, and nobody is found. Find the exact probability that the hiker is in the forest.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: b
+      prompt: |
+        The forest is searched again and again, and nobody is found. After how many searches is the hiker first more likely to be in the valley than in the forest?
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** There are two ways to find nobody.
+
+    - The hiker is in the forest and the search misses: ${{a}} \times {{m}} = {{x}}$
+    - The hiker is in the valley: ${{b}}$
+
+    So
+    $$P(\text{forest} \mid \text{nobody found}) = \frac{ {{x}} }{ {{x}} + {{b}} } = \frac{ {{x}} }{ {{t}} } = {{v}}.$$
+
+    **(b)** After $n$ searches that all miss, the two paths have probabilities ${{a}} \times {{m}}^n$ (forest) and ${{b}}$ (valley). Both are divided by the same total, so the valley is more likely when
+    $${{a}} \times {{m}}^n < {{b}}.$$
+
+    For $n = {{q}}$ the left side is ${{y}}$, which is still greater than ${{b}}$. For $n = {{n}}$ it is ${{z}}$, which is less. So the answer is {{n}} searches.
+  verify: |
+    def answers(a, d, **rest):
+        A, D = Rational(str(a)), Rational(str(d))
+        after = lambda n: A*(1 - D)**n/(A*(1 - D)**n + 1 - A)
+        n = 0
+        while after(n) >= Rational(1, 2):
+            n += 1
+        return {"a": after(1), "b": n}
+
+# Rating: finds a probability in letters for an unknown pair of cards and shows that the unknowns always help; nearest anchor: Specialist questions near 1660.
+- id: meth.probability.conditional.guessing-the-larger-card
+  title: "Better Than a Guess"
+  skills: { primary: meth.probability.conditional }
+  subsection: "Tree diagrams"
+  rating: 1700
+  responseSkills: { calculation: 1610, reasoning: 1690, proof: 1700 }
+  stem: |
+    An opponent has ten cards, numbered 1 to 10. They choose two of them, in any way they like, and put them face down. You turn over one of the two, chosen with a fair coin, and look at its number. Then you must say whether it is the larger or the smaller of the two cards.
+
+    You have a plan. You spin a fair spinner with 9 equal sectors, marked $1.5,\ 2.5,\ 3.5,\ \ldots,\ 9.5$.
+
+    - If your card is greater than the number on the spinner, you say "larger".
+    - If your card is less than the number on the spinner, you say "smaller".
+  parts:
+    - id: a
+      prompt: |
+        The two cards are 4 and 7. Find the exact probability that you are right.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+    - id: b
+      prompt: |
+        Your opponent knows your plan. Prove that for *every* pair of cards they can choose, the probability that you are right is greater than $\dfrac{1}{2}$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: small, description: "Finds the probability of being right when the card turned over is the smaller one, a: (10 − a)/9", points: 1, dimension: reasoning }
+          - { id: large, description: "Finds the probability of being right when it is the larger one, b: (b − 1)/9", points: 1, dimension: reasoning }
+          - { id: total, description: "Combines them with the coin: (9 + b − a)/18", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that this is greater than 1/2 because b > a", points: 1, dimension: proof }
+  solution: |
+    **(a)** Draw a tree. First the coin chooses the card, and then the spinner stops.
+
+    - You see the 4 (probability $\dfrac{1}{2}$). You are right if you say "smaller", so the spinner must be greater than 4. It has 6 such numbers, 4.5 to 9.5, so this has probability $\dfrac{6}{9}$.
+    - You see the 7 (probability $\dfrac{1}{2}$). You are right if you say "larger", so the spinner must be less than 7. It has 6 such numbers, 1.5 to 6.5, so this has probability $\dfrac{6}{9}$.
+
+    Altogether, $\dfrac{1}{2} \times \dfrac{6}{9} + \dfrac{1}{2} \times \dfrac{6}{9} = \dfrac{2}{3}$.
+
+    **(b)** Let the cards be $a$ and $b$, with $a < b$.
+
+    If you see $a$, you are right when the spinner is greater than $a$. The numbers $a + 0.5$ to $9.5$ are greater, and there are $10 - a$ of them. If you see $b$, you are right when the spinner is less than $b$. The numbers 1.5 to $b - 0.5$ are less, and there are $b - 1$ of them. So
+    $$P(\text{right}) = \frac{1}{2} \times \frac{10 - a}{9} + \frac{1}{2} \times \frac{b - 1}{9} = \frac{9 + (b - a)}{18} = \frac{1}{2} + \frac{b - a}{18}.$$
+
+    Since $b > a$, this is always greater than $\dfrac{1}{2}$. Your opponent can make it close to $\dfrac{1}{2}$ by choosing two cards next to each other, but never equal to it.
+
+    If the spinner stops between the two cards, you are certain to be right. Otherwise you are right half of the time.
+  verify: |
+    def answers():
+        a, b = 4, 7
+        spins = [Rational(2*i + 1, 2) for i in range(1, 10)]
+        right = [(c, s) for c in (a, b) for s in spins if (c > s) == (c == b)]
+        return {"a": Rational(len(right), 18)}
