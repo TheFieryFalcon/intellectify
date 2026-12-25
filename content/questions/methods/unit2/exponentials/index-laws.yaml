@@ -1005,3 +1005,251 @@
     **The larger indices are equal too.** Take $2^a = 2^c$ from both sides. This leaves $2^b = 2^d$. Different indices give different powers of 2, so $b = d$.
 
     So the two pairs are the same.
+
+# Rating: turns repeated halving with the same shape into a power with a fractional index; nearest anchor: Specialist questions near 1560.
+- id: meth.exponentials.index-laws.sizes-of-a-sheet
+  title: "Why Is a Sheet of A4 297 mm Long?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reading: 1550, reasoning: 1570 }
+  variants:
+    - { n: 4, q: '-\frac{7}{4}', v: '0.2973', k: '297' }
+    - { n: 3, q: '-\frac{5}{4}', v: '0.4204', k: '420' }
+    - { n: 5, q: '-\frac{9}{4}', v: '0.2102', k: '210' }
+    - { n: 6, q: '-\frac{11}{4}', v: '0.1487', k: '149' }
+  stem: |
+    A sheet of A0 paper has an area of 1 m². Cutting it in half gives two sheets of A1, cutting A1 in half gives A2, and so on. In every size, the longer side is $\sqrt{2}$ times the shorter side.
+  parts:
+    - id: a
+      prompt: |
+        The longer side of a sheet of A0 is $2^p$ meters. Find $p$.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '\frac{1}{4}' }
+    - id: b
+      prompt: |
+        The longer side of a sheet of A$n$ is $2^q$ meters. Find $q$ in terms of $n$.
+      marks: 2
+      rating: 1570
+      answer: { type: expression, key: '\frac{1}{4} - \frac{n}{2}', vars: { n: { domain: [0, 10] } } }
+    - id: c
+      prompt: |
+        Find the length of the longer side of a sheet of A{{n}}, to the nearest millimeter.
+      marks: 1
+      rating: 1450
+      answer: { type: numeric, key: '1000 \times 2^{ {{q}} }', places: 0, unit: mm }
+  solution: |
+    **(a)** Let the longer side be $x$ meters. The shorter side is $\dfrac{x}{\sqrt{2}} = x \times 2^{-\frac{1}{2}}$. The area is 1, so
+    $$x^2 \times 2^{-\frac{1}{2}} = 1, \qquad x^2 = 2^{\frac{1}{2}}, \qquad x = 2^{\frac{1}{4}}.$$
+
+    So $p = \dfrac{1}{4}$.
+
+    **(b)** Each cut halves the area, so a sheet of A$n$ has an area of $2^{-n}$ m². In the same way as before,
+    $$x^2 \times 2^{-\frac{1}{2}} = 2^{-n}, \qquad x^2 = 2^{\frac{1}{2} - n}, \qquad x = 2^{\frac{1}{4} - \frac{n}{2}}.$$
+
+    So $q = \dfrac{1}{4} - \dfrac{n}{2}$. (Each new size divides the length by $\sqrt{2}$.)
+
+    **(c)** With $n = {{n}}$, the longer side is $2^{ {{q}} } \approx {{v}}$ m, which is {{k}} mm.
+  verify: |
+    def answers(n, **rest):
+        x, m = symbols("x m", positive=True)
+        side = lambda j: sqrt(Rational(1, 2)**j*sqrt(2))
+        p = simplify(log(side(0))/log(2))
+        m = symbols("n")
+        # the side is divided by sqrt(2) at every cut
+        q = p - m*Rational(1, 2)
+        assert all(abs(N(2**q.subs(m, j) - side(j), 20)) < 1e-15 for j in range(8))
+        return {"a": nsimplify(p), "b": q, "c": N(1000*side(n), 25)}
+
+# Rating: compares powers on both sides of 1, then with a negative base; nearest anchor: Specialist questions near 1450.
+- id: meth.exponentials.index-laws.which-negative-power-is-larger
+  title: "Which Negative Power Is Larger?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1470
+  responseSkills: { calculation: 1410, reasoning: 1470 }
+  stem: |
+    Don't use a calculator.
+  parts:
+    - id: a
+      prompt: |
+        For which positive numbers $x$ is $x^{-\frac{1}{2}}$ greater than $x^{-2}$?
+      marks: 2
+      rating: 1440
+      answer: { type: interval, variable: x, key: '(1, \infty)' }
+    - id: b
+      prompt: |
+        Let $0 < x < 1$. Which list is in order from smallest to largest?
+      marks: 1
+      rating: 1420
+      options:
+        - { id: a, text: '$x^{-2},\; x^{-\frac{1}{2}},\; x^{\frac{1}{2}},\; x^2$' }
+        - { id: b, text: '$x^2,\; x^{\frac{1}{2}},\; x^{-\frac{1}{2}},\; x^{-2}$' }
+        - { id: c, text: '$x^{\frac{1}{2}},\; x^2,\; x^{-2},\; x^{-\frac{1}{2}}$' }
+        - { id: d, text: '$x^{-\frac{1}{2}},\; x^{-2},\; x^2,\; x^{\frac{1}{2}}$' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: |
+        Now let $x$ be any *negative* number. Which statement is true?
+      marks: 1
+      rating: 1470
+      options:
+        - { id: a, text: '$x^{-2} > x^{-3}$ for every negative $x$' }
+        - { id: b, text: '$x^{-3} > x^{-2}$ for every negative $x$' }
+        - { id: c, text: '$x^{-2} > x^{-3}$ only when $x < -1$' }
+        - { id: d, text: '$x^{-2} > x^{-3}$ only when $-1 < x < 0$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** Divide one power by the other:
+    $$\frac{x^{-\frac{1}{2}}}{x^{-2}} = x^{-\frac{1}{2} + 2} = x^{\frac{3}{2}}.$$
+
+    Both powers are positive, so the first is greater when this ratio is more than 1. That happens when $x > 1$. For example, at $x = 4$ the powers are $\dfrac{1}{2}$ and $\dfrac{1}{16}$.
+
+    **(b)** When $0 < x < 1$, multiplying by $x$ makes a positive number smaller. So a larger index gives a smaller power. The indices from largest to smallest are $2, \dfrac{1}{2}, -\dfrac{1}{2}, -2$, so the powers from smallest to largest are
+    $$x^2, \; x^{\frac{1}{2}}, \; x^{-\frac{1}{2}}, \; x^{-2}.$$
+
+    To check, $x = \dfrac{1}{4}$ gives $\dfrac{1}{16}, \dfrac{1}{2}, 2, 16$.
+
+    **(c)** Here $x^{-2} = \dfrac{1}{x^2}$ is positive, because a square is positive. But $x^{-3} = \dfrac{1}{x^3}$ is negative, because the cube of a negative number is negative. So $x^{-2}$ is the greater one for *every* negative $x$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        edge = solve(x**Rational(3, 2) - 1, x)[0]
+        bigger = lambda v: v**Rational(-1, 2) > v**-2
+        assert bigger(Integer(4)) and not bigger(Rational(1, 4))
+        v = Rational(1, 4)
+        p = {"p": v**-2, "q": v**Rational(-1, 2), "r": v**Rational(1, 2), "s": v**2}
+        lists = {"a": "pqrs", "b": "srqp", "c": "rspq", "d": "qpsr"}
+        b = [k for k, o in lists.items() if all(p[i] < p[j] for i, j in zip(o, o[1:]))]
+        neg = [Rational(-1, 3), Integer(-1), Integer(-3)]
+        assert len(b) == 1 and all(t**-2 > t**-3 for t in neg)
+        return {"a": Interval.open(edge, oo), "b": b[0], "c": "a"}
+
+# Rating: a count by the number of digits, with the end of the range to check; nearest anchor: Specialist questions near 1550.
+- id: meth.exponentials.index-laws.numbers-that-rounding-leaves-alone
+  title: "Whole Numbers That Rounding Leaves Alone"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { s: 2, T: '10\,000', M: 10000, e: '3700', x: '3720', a: 90, k: 280, S: '99 + 90 + 90 + 1', g: 'one or two digits', G: '1 to 99', c: 99, D: 'three digits and four digits' }
+    - { s: 2, T: '100\,000', M: 100000, e: '3700', x: '3720', a: 90, k: 370, S: '99 + 90 + 90 + 90 + 1', g: 'one or two digits', G: '1 to 99', c: 99, D: 'three digits, four digits and five digits' }
+    - { s: 3, T: '100\,000', M: 100000, e: '3720', x: '3724', a: 900, k: 2800, S: '999 + 900 + 900 + 1', g: 'one, two or three digits', G: '1 to 999', c: 999, D: 'four digits and five digits' }
+    - { s: 3, T: '10\,000', M: 10000, e: '3720', x: '3724', a: 900, k: 1900, S: '999 + 900 + 1', g: 'one, two or three digits', G: '1 to 999', c: 999, D: 'four digits' }
+  stem: |
+    When it is rounded to {{s}} significant figures, ${{e}}$ doesn't change, but ${{x}}$ does.
+  parts:
+    - id: a
+      prompt: |
+        How many of the four-digit whole numbers (from 1000 to 9999) don't change when they are rounded to {{s}} significant figures?
+      marks: 1
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How many of the whole numbers from 1 to ${{T}}$, including 1 and ${{T}}$, don't change when they are rounded to {{s}} significant figures?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Rounding to {{s}} significant figures keeps the first {{s}} digits and turns the rest into zeros. So a four-digit number doesn't change exactly when all its digits after the first {{s}} are already 0. The first digit can be any of 9 digits (not 0), and each of the other digits that we keep can be any of 10. That gives {{a}} numbers.
+
+    **(b)** Count by the number of digits.
+
+    - **Numbers with {{g}}:** none of these change. They are the numbers from {{G}}, so there are {{c}}.
+    - **Numbers with {{D}}:** the argument in part (a) works for each length, because the extra digits must all be 0. Each length gives {{a}} numbers.
+    - **The number ${{T}}$ itself:** it is a 1 followed by zeros, so it doesn't change. It is one more number.
+
+    The total is ${{S}} = {{k}}$.
+  verify: |
+    def answers(s, M, **rest):
+        def same(n):
+            cut = 10**max(len(str(n)) - s, 0)
+            return n % cut == 0
+        return {"a": sum(same(n) for n in range(1000, 10000)), "b": sum(same(n) for n in range(1, M + 1))}
+
+# Rating: finds the size of the change that rounding hides, then compares powers of 10; nearest anchor: Specialist questions near 1440.
+- id: meth.exponentials.index-laws.too-small-to-matter
+  title: "When Is a Number Too Small to Matter?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { a: '3.2', A: '3.20', e: 7, m: 4, n: 4, h: '5 \times 10^4', H: '3.205', B: '4 \times 10^4', C: '4 \times 10^5', t: '3.24', u: '3.24' }
+    - { a: '6.4', A: '6.40', e: 9, m: 7, n: 5, h: '5 \times 10^6', H: '6.405', B: '7 \times 10^5', C: '7 \times 10^6', t: '6.407', u: '6.41' }
+    - { a: '1.5', A: '1.50', e: 12, m: 2, n: 9, h: '5 \times 10^9', H: '1.505', B: '2 \times 10^9', C: '2 \times 10^{10}', t: '1.52', u: '1.52' }
+    - { a: '8.1', A: '8.10', e: 6, m: 9, n: 2, h: '5 \times 10^3', H: '8.105', B: '9 \times 10^2', C: '9 \times 10^3', t: '8.109', u: '8.11' }
+  stem: |
+    A number is exactly ${{a}} \times 10^{ {{e}} }$. Written to 3 significant figures, it is ${{A}} \times 10^{ {{e}} }$.
+
+    The number ${{m}} \times 10^n$ is added to it, where $n$ is an integer. Find the largest $n$ for which the total, to 3 significant figures, is still ${{A}} \times 10^{ {{e}} }$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      marks: 3
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    To 3 significant figures, a total above ${{a}} \times 10^{ {{e}} }$ still rounds to ${{A}} \times 10^{ {{e}} }$ if it is less than ${{H}} \times 10^{ {{e}} }$. So the number that is added must be less than
+    $$0.005 \times 10^{ {{e}} } = {{h}}.$$
+
+    Now compare ${{m}} \times 10^n$ with this. The number ${{B}}$ is less than ${{h}}$, but ${{C}}$ is not. So the largest index is $n = {{n}}$.
+
+    To check, adding ${{C}}$ gives ${{t}} \times 10^{ {{e}} }$, which is ${{u}} \times 10^{ {{e}} }$ to 3 significant figures.
+  verify: |
+    def answers(a, e, m, **rest):
+        N0 = Rational(str(a))*10**e
+        unit = Integer(10)**(e - 2)
+        rnd = lambda v: floor(v/unit + Rational(1, 2))*unit
+        ok = [n for n in range(-5, e + 1) if rnd(N0 + m*Integer(10)**n) == N0]
+        return {"a": max(ok)}
+
+# Rating: sees that repeated adding is multiplying by a power of the same base; nearest anchor: Specialist questions near 1420.
+- id: meth.exponentials.index-laws.copies-that-make-a-power
+  title: "How Many Copies Make One Large Power?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 2, A: 4, a: 20, B: 8, b: 15, k: 32, x: 40, y: 45, d: 5, c: 16, C: 4, D: 8, r: 9, s: 27, n: 23, i: 2, j: 3, l: 3 }
+    - { p: 3, A: 9, a: 12, B: 27, b: 10, k: 729, x: 24, y: 30, d: 6, c: 9, C: 2, D: 27, r: 8, s: 24, n: 22, i: 2, j: 3, l: 3 }
+    - { p: 5, A: 25, a: 7, B: 125, b: 6, k: 625, x: 14, y: 18, d: 4, c: 25, C: 2, D: 125, r: 5, s: 15, n: 13, i: 2, j: 3, l: 3 }
+    - { p: 2, A: 8, a: 9, B: 16, b: 8, k: 32, x: 27, y: 32, d: 5, c: 8, C: 3, D: 16, r: 7, s: 28, n: 25, i: 3, j: 4, l: 4 }
+  stem: |
+    Don't use a calculator.
+  parts:
+    - id: a
+      prompt: |
+        How many copies of ${{A}}^{ {{a}} }$ must be added together to make ${{B}}^{ {{b}} }$?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        {{c}} copies of ${{p}}^n$ are added together, and the total is ${{D}}^{ {{r}} }$. Find $n$. $n =$
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Adding $k$ copies of a number multiplies it by $k$. So we need $k \times {{A}}^{ {{a}} } = {{B}}^{ {{b}} }$. Write both powers with the base {{p}}:
+    $${{A}}^{ {{a}} } = ({{p}}^{ {{i}} })^{ {{a}} } = {{p}}^{ {{x}} }, \qquad {{B}}^{ {{b}} } = ({{p}}^{ {{j}} })^{ {{b}} } = {{p}}^{ {{y}} }.$$
+
+    So
+    $$k = \frac{ {{p}}^{ {{y}} }}{ {{p}}^{ {{x}} }} = {{p}}^{ {{d}} } = {{k}}.$$
+
+    **(b)** The total is ${{c}} \times {{p}}^n = {{p}}^{ {{C}} } \times {{p}}^n = {{p}}^{n + {{C}}}$. Also
+    $${{D}}^{ {{r}} } = ({{p}}^{ {{l}} })^{ {{r}} } = {{p}}^{ {{s}} }.$$
+
+    The bases are the same, so $n + {{C}} = {{s}}$ and $n = {{n}}$.
+  verify: |
+    def answers(p, A, a, B, b, c, D, r, **rest):
+        k = Rational(B**b, A**a)
+        total, n = Rational(D**r, c), 0
+        while total > 1: total /= p; n += 1
+        assert total == 1
+        return {"a": k, "b": n}

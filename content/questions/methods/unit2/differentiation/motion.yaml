@@ -1072,3 +1072,274 @@
         ts = solve(h - 3*H/4, t)
         air = solve(h, t)[0]
         return {"a": H, "b": simplify(Abs(ts[0] - ts[1])/air)}
+
+# Rating: finds the kth distance in general as a difference of squares; the first part shows the pattern; nearest anchor: Specialist proofs near 1530.
+- id: meth.differentiation.motion.equal-times-odd-distances
+  title: "A Falling Ball and the Odd Numbers"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Velocity as a derivative"
+  rating: 1540
+  responseSkills: { calculation: 1400, reasoning: 1530, proof: 1540 }
+  stem: |
+    A ball is dropped from a tall tower. After $t$ seconds it has fallen $5t^2$ meters.
+
+    Galileo split the fall into short time intervals, all with the same length, and compared the distances that the ball falls in them.
+  parts:
+    - id: a
+      prompt: |
+        How far does the ball fall during the third second (from $t = 2$ to $t = 3$)?
+      marks: 1
+      rating: 1340
+      answer: { type: numeric, key: 25, unit: m }
+    - id: b
+      prompt: |
+        Let every interval be $T$ seconds long, where $T$ can be any positive number. Let $d$ be the distance that the ball falls in the first interval. Prove that it falls exactly $(2k - 1)d$ in the $k$th interval. (So the distances are $d, 3d, 5d, 7d, \ldots$)
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: interval, description: "Identifies the kth interval as the one from (k − 1)T to kT", points: 1, dimension: reasoning }
+          - { id: distance, description: "Writes the distance fallen in it as a difference of two values of 5t²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies it to (2k − 1) × 5T² and recognizes 5T² as d", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Let $V$ be the velocity of the ball at the end of the first interval. Prove that its velocity at the end of the $k$th interval is $kV$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: velocity, description: "Differentiates to find the velocity at any time (10t)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the velocities at T and at kT to reach kV", points: 1, dimension: proof }
+  solution: |
+    **(a)** In 3 seconds it has fallen $5 \times 3^2 = 45$ m, and in 2 seconds $5 \times 2^2 = 20$ m. So it falls $45 - 20 = 25$ m during the third second.
+
+    **(b)** The first interval ends at $t = T$, so $d = 5T^2$. The $k$th interval starts at $t = (k - 1)T$ and ends at $t = kT$. In it, the ball falls
+    $$\begin{aligned} 5(kT)^2 - 5((k - 1)T)^2 &= 5T^2\left(k^2 - (k - 1)^2\right) \\ &= 5T^2\left(k^2 - k^2 + 2k - 1\right) \\ &= (2k - 1) \times 5T^2 = (2k - 1)d. \end{aligned}$$
+
+    So the distances are $d, 3d, 5d, 7d, \ldots$ The length of the intervals makes no difference.
+
+    **(c)** The velocity is the derivative, $\dfrac{d}{dt}(5t^2) = 10t$ (with down as the positive direction). At the end of the first interval, $V = 10T$. At the end of the $k$th interval, the velocity is
+    $$10 \times kT = k \times 10T = kV.$$
+
+    So the distances follow the odd numbers, but the velocities follow the counting numbers.
+  verify: |
+    def answers():
+        t = symbols("t")
+        x = 5*t**2
+        return {"a": x.subs(t, 3) - x.subs(t, 2)}
+
+# Rating: builds a displacement with a time that runs backward, then compares velocities; nearest anchor: Specialist questions near 1500.
+- id: meth.differentiation.motion.film-played-backward
+  title: "A Film Played Backward at Double Speed"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Position-time graphs"
+  rating: 1520
+  responseSkills: { calculation: 1470, reading: 1510, reasoning: 1520 }
+  variants:
+    - { T: 6, x: 't^2 - 2t + 3', p: 2, q: 3, y: '4s^2 - 20s + 27', S: '(6 - 2s)^2 - 2(6 - 2s) + 3', w: '8s - 20', v: -12, r: 4, u: '2t - 2', R: 6 }
+    - { T: 8, x: 't^2 - 4t + 1', p: 4, q: 1, y: '4s^2 - 24s + 33', S: '(8 - 2s)^2 - 4(8 - 2s) + 1', w: '8s - 24', v: -16, r: 6, u: '2t - 4', R: 8 }
+    - { T: 10, x: 't^2 - 6t + 10', p: 6, q: 10, y: '4s^2 - 28s + 50', S: '(10 - 2s)^2 - 6(10 - 2s) + 10', w: '8s - 28', v: -20, r: 8, u: '2t - 6', R: 10 }
+    - { T: 6, x: 't^2 - 3t + 5', p: 3, q: 5, y: '4s^2 - 18s + 23', S: '(6 - 2s)^2 - 3(6 - 2s) + 5', w: '8s - 18', v: -10, r: 4, u: '2t - 3', R: 5 }
+  stem: |
+    A toy car moves along a straight track. After $t$ seconds its displacement from the middle of the track is $x = {{x}}$ centimeters. It is filmed from $t = 0$ to $t = {{T}}$.
+
+    The film is then played **backward** at **double speed**. When you have watched for $s$ seconds, the screen shows the car as it really was at $t = {{T}} - 2s$.
+  parts:
+    - id: a
+      prompt: |
+        Find the displacement $y$ of the car on the screen in terms of $s$. Expand your answer. $y =$
+      marks: 2
+      rating: 1470
+      answer: { type: expression, key: '{{y}}', vars: { s: { domain: [0, 3] } } }
+    - id: b
+      prompt: |
+        Find the velocity of the car on the screen when $s = 1$.
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '{{v}}', unit: 'cm/s' }
+    - id: c
+      prompt: |
+        At every moment, the velocity on the screen is a fixed multiple of the real velocity at the moment that is shown. What is the multiple?
+      marks: 1
+      rating: 1520
+      answer: { type: numeric, key: -2 }
+  solution: |
+    **(a)** Put ${{T}} - 2s$ in place of $t$:
+    $$y = {{S}} = {{y}}.$$
+
+    **(b)** The velocity on the screen is the derivative with respect to $s$, the time that you have been watching:
+    $$\frac{dy}{ds} = {{w}}.$$
+
+    At $s = 1$ it is ${{v}}$ cm/s.
+
+    **(c)** The real velocity is $\dfrac{dx}{dt} = {{u}}$. At $s = 1$ the screen shows the car at $t = {{T}} - 2 = {{r}}$, when its real velocity was {{R}} cm/s. The velocity on the screen is ${{v}}$ cm/s, which is $-2$ times as much.
+
+    It is the same at every moment: putting $t = {{T}} - 2s$ into $-2({{u}})$ gives ${{w}}$. Playing the film at double speed doubles the speed, and playing it backward changes the direction.
+  verify: |
+    def answers(T, p, q, **rest):
+        s, t = symbols("s t")
+        x = t**2 - p*t + q
+        y = expand(x.subs(t, T - 2*s))
+        m = simplify(diff(y, s)/diff(x, t).subs(t, T - 2*s))
+        return {"a": y, "b": diff(y, s).subs(s, 1), "c": m}
+
+# Rating: works with two letters, finds the vertex of the velocity and compares it with an average; nearest anchor: Specialist questions near 1550.
+- id: meth.differentiation.motion.top-speed-between-stations
+  title: "The Top Speed Between Two Stations"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  stem: |
+    A train leaves one station and stops at the next one, $T$ seconds later. The track is straight. After $t$ seconds, for $0 \le t \le T$, the train has gone
+    $$x = c(3Tt^2 - 2t^3)$$
+    meters, where $c$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the distance between the stations, in terms of $c$ and $T$.
+      marks: 1
+      rating: 1420
+      answer: { type: expression, key: 'cT^3', vars: { c: { domain: [1, 3] }, T: { domain: [1, 5] } } }
+    - id: b
+      prompt: |
+        Find the greatest speed of the train, in terms of $c$ and $T$.
+      marks: 3
+      rating: 1550
+      answer: { type: expression, key: '\frac{3cT^2}{2}', vars: { c: { domain: [1, 3] }, T: { domain: [1, 5] } } }
+    - id: c
+      prompt: |
+        How many times the average speed for the whole trip is the greatest speed?
+      marks: 1
+      rating: 1560
+      answer: { type: numeric, key: '\frac{3}{2}' }
+  solution: |
+    **(a)** At $t = T$,
+    $$x = c(3T^3 - 2T^3) = cT^3.$$
+
+    **(b)** The velocity is
+    $$v = \frac{dx}{dt} = c(6Tt - 6t^2) = 6ct(T - t).$$
+
+    It is 0 at $t = 0$ and at $t = T$, so the train is at rest at both stations. It is positive between them, so the train never goes backward, and its speed is the same as its velocity.
+
+    The graph of $v$ against $t$ is a parabola that opens downward. Its highest point is halfway between its zeros, at $t = \dfrac{T}{2}$:
+    $$v = 6c \times \frac{T}{2} \times \frac{T}{2} = \frac{3cT^2}{2}.$$
+
+    **(c)** The average speed is the distance divided by the time, $\dfrac{cT^3}{T} = cT^2$. So the greatest speed is $\dfrac{3}{2}$ times the average speed. This is true whatever the distance and the time are.
+  verify: |
+    def answers():
+        t, T, c = symbols("t T c", positive=True)
+        x = c*(3*T*t**2 - 2*t**3)
+        v = diff(x, t)
+        assert v.subs(t, 0) == 0 and simplify(v.subs(t, T)) == 0
+        top = simplify(v.subs(t, solve(diff(v, t), t)[0]))
+        d = simplify(x.subs(t, T))
+        return {"a": d, "b": top, "c": simplify(top/(d/T))}
+
+# Rating: compares two motions with the same start and works back from a height; nearest anchor: Specialist questions near 1470.
+- id: meth.differentiation.motion.same-throw-another-planet
+  title: "The Same Throw on Another Planet"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "When a particle is at rest"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1490 }
+  variants:
+    - { u: 20, c: '1.25', C: '2.5', D: 5, r: 8, H: 80, z: 16, k: '4', e: 4, E: 20, w: 10, W: 100 }
+    - { u: 20, c: '0.8', C: '1.6', D: '3.2', r: '12.5', H: 125, z: 25, k: '\frac{25}{4}', e: 4, E: 20, w: 8, W: 64 }
+    - { u: 30, c: '1.8', C: '3.6', D: '7.2', r: '\frac{25}{3}', H: 125, z: '\frac{50}{3}', k: '\frac{25}{9}', e: 6, E: 45, w: 18, W: 324 }
+    - { u: 10, c: '0.2', C: '0.4', D: '0.8', r: 25, H: 125, z: 50, k: '25', e: 2, E: 5, w: 2, W: 4 }
+  stem: |
+    A ball is thrown straight up at {{u}} m/s from ground level. On Earth, its height after $t$ seconds is ${{u}}t - 5t^2$ meters. On another planet, the pull downward is weaker. There the same throw gives a height of ${{u}}t - {{c}}t^2$ meters.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest height of the ball on the other planet.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{H}}', unit: m }
+    - id: b
+      prompt: |
+        The ball lands at ground level. How many times as long is it in the air on the other planet as on Earth? Give an exact answer.
+      marks: 1
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: |
+        At what speed must the ball be thrown on the other planet to reach only the same greatest height as on Earth? (Throwing at $w$ m/s there gives a height of $wt - {{c}}t^2$ meters.)
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{w}}', unit: 'm/s' }
+  solution: |
+    **(a)** The ball is at rest for a moment at its greatest height, so the derivative is 0:
+    $${{u}} - {{C}}t = 0, \qquad t = {{r}}.$$
+
+    The height then is ${{u}} \times {{r}} - {{c}} \times \left({{r}}\right)^2 = {{H}}$ m.
+
+    **(b)** The ball lands when its height is 0 again. On Earth, $t({{u}} - 5t) = 0$ gives $t = {{e}}$ s. On the other planet, $t({{u}} - {{c}}t) = 0$ gives $t = {{z}}$ s. So it is in the air ${{k}}$ times as long there.
+
+    **(c)** On Earth the greatest height is at half of the time in the air, so it is
+    $${{u}} \times \frac{ {{e}} }{2} - 5 \times \left(\frac{ {{e}} }{2}\right)^2 = {{E}} \text{ m}.$$
+
+    On the other planet, a ball thrown at $w$ m/s is highest at $t = \dfrac{w}{ {{C}} }$, where its height is $\dfrac{w^2}{ {{D}} }$. So
+    $$\frac{w^2}{ {{D}} } = {{E}}, \qquad w^2 = {{W}}, \qquad w = {{w}} \text{ m/s}.$$
+  verify: |
+    def answers(u, c, **rest):
+        t, w = symbols("t w", positive=True)
+        c = Rational(str(c))
+        top = lambda s, k: (s*t - k*t**2).subs(t, solve(s - 2*k*t, t)[0])
+        land = lambda s, k: solve(s - k*t, t)[0]
+        return {"a": top(u, c), "b": land(u, c)/land(u, 5), "c": solve(top(w, c) - top(u, 5), w)[0]}
+
+# Rating: sees two known times as the zeros of a quadratic with unknown constants; nearest anchor: Specialist questions near 1560.
+- id: meth.differentiation.motion.height-from-two-times
+  title: "Measuring a Height With a Stopwatch"
+  skills: { primary: meth.differentiation.motion }
+  subsection: "Direction of motion"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  stem: |
+    A ball is thrown straight up from the ground at $u$ m/s, where $u$ isn't known. After $t$ seconds its height is $ut - 5t^2$ meters. It passes the edge of a roof on the way up at $t = p$, and passes it again on the way down at $t = q$. A stopwatch gives the times $p$ and $q$. Answer in terms of $p$ and $q$ only.
+  parts:
+    - id: a
+      prompt: |
+        Find $u$. $u =$
+      marks: 2
+      rating: 1550
+      answer: { type: expression, key: '5(p + q)', vars: { p: { domain: [0.5, 2] }, q: { domain: [2.5, 5] } } }
+    - id: b
+      prompt: |
+        Find the height of the edge of the roof in meters, as simply as possible.
+      marks: 2
+      rating: 1580
+      answer: { type: expression, key: '5pq', vars: { p: { domain: [0.5, 2] }, q: { domain: [2.5, 5] } } }
+    - id: c
+      prompt: |
+        Find the velocity of the ball in m/s as it passes the edge on the way *down*.
+      marks: 1
+      rating: 1550
+      answer: { type: expression, key: '5(p - q)', vars: { p: { domain: [0.5, 2] }, q: { domain: [2.5, 5] } } }
+  solution: |
+    **(a)** The ball is at the same height at both times:
+    $$up - 5p^2 = uq - 5q^2.$$
+
+    Collect the terms with $u$ on one side and factorize the difference of two squares:
+    $$u(q - p) = 5(q^2 - p^2) = 5(q - p)(q + p).$$
+
+    The times are different, so divide by $q - p$: $u = 5(p + q)$.
+
+    **(b)** Put this into the height at $t = p$:
+    $$up - 5p^2 = 5(p + q)p - 5p^2 = 5pq.$$
+
+    So the height of the roof is 5 times the product of the two times. You don't need to know how hard the ball was thrown.
+
+    **(c)** The velocity is $\dfrac{dh}{dt} = u - 10t$. At $t = q$ it is
+    $$5(p + q) - 10q = 5(p - q).$$
+
+    This is negative because $q > p$, so the ball is moving down.
+  verify: |
+    def answers():
+        t, u, h, p, q = symbols("t u h p q", positive=True)
+        # u*t - 5t^2 - h has the zeros p and q
+        s = solve(Poly(u*t - 5*t**2 - h + 5*(t - p)*(t - q), t).coeffs(), [u, h], dict=True)[0]
+        v = diff(u*t - 5*t**2, t)
+        return {"a": s[u], "b": s[h], "c": simplify(v.subs({t: q, u: s[u]}))}

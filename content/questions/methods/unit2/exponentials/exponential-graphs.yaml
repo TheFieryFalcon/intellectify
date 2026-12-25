@@ -1036,3 +1036,260 @@
     The first two values are $f(0) = a^0 + a^0 = 2$ and $f(1) = 3$. Both are integers. So $f(2) = 3 \times 3 - 2 = 7$ is an integer, then $f(3) = 3 \times 7 - 3 = 18$ is, and so on. Every value is reached in this way, so $f(n)$ is an integer for every whole number $n \ge 0$.
 
     Powers of $a$ are always positive, so $f(n)$ is positive. So every $f(n)$ is a whole number.
+
+# Rating: reads the regions from the asymptote and intercepts, with one special case to leave out; nearest anchor: Specialist questions near 1480.
+- id: meth.exponentials.exponential-graphs.through-three-quadrants
+  title: "Exactly Three of the Four Quadrants"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Translated exponential graphs"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1500 }
+  variants:
+    - { a: 2, h: 3, k: 8 }
+    - { a: 3, h: 2, k: 9 }
+    - { a: 5, h: 1, k: 5 }
+    - { a: 2, h: 4, k: 16 }
+  stem: |
+    The two axes cut the plane into four regions called quadrants. Points on the axes aren't in any quadrant.
+
+    For which values of $c$ does the graph of $y = {{a}}^{x + {{h}}} - c$ pass through exactly three quadrants?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: interval, variable: c, key: '(0, {{k}}) \cup ({{k}}, \infty)' }
+  solution: |
+    The graph always rises from left to right. Its asymptote on the left is $y = -c$, and its $y$-intercept is ${{a}}^{ {{h}} } - c = {{k}} - c$.
+
+    **If $c \le 0$,** the whole graph is above the $x$-axis. It passes through only the two upper quadrants.
+
+    **If $c > 0$,** the graph starts just above the line $y = -c$, so it is in the lower left quadrant when $x$ is large and negative. Far to the right it is in the upper right quadrant. What happens between depends on where it crosses the axes.
+
+    - If $0 < c < {{k}}$, the $y$-intercept is positive. The graph crosses the $x$-axis first and then the $y$-axis, so it also passes through the upper left quadrant. That makes three.
+    - If $c > {{k}}$, the $y$-intercept is negative. The graph crosses the $y$-axis first, so it also passes through the lower right quadrant. That makes three.
+    - If $c = {{k}}$, the graph goes through the origin, straight from the lower left quadrant to the upper right one. That makes only two.
+
+    So $c > 0$ but $c \ne {{k}}$. In interval notation this is $(0, {{k}}) \cup ({{k}}, \infty)$.
+  verify: |
+    def answers(a, h, **rest):
+        c = symbols("c")
+        special = solve(Integer(a)**h - c, c)[0]
+        def quadrants(v):
+            # on each side of the y-axis the graph takes every height between its ends
+            left, right = (-v, a**h - v), (a**h - v, oo)
+            return sum(1 for t in (left[1] > 0, left[0] < 0, right[1] > 0, right[0] < 0) if t)
+        q = Rational(1, 2)
+        assert [quadrants(v) for v in (-1, 0, q, special - q, special, special + q)] == [2, 2, 3, 3, 2, 3]
+        return {"a": Union(Interval.open(0, special), Interval.open(special, oo))}
+
+# Rating: follows a point through an enlargement, then sees the result as a translation; nearest anchor: Specialist questions near 1550.
+- id: meth.exponentials.exponential-graphs.enlarged-or-moved
+  title: "Enlarged, or Only Moved?"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Graphs of y = aˣ"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { A: 4, k: 2, b: 2, s: 1, p: '1' }
+    - { A: 16, k: 2, b: 4, s: '\frac{1}{2}', p: '\frac{1}{2}' }
+    - { A: 16, k: 4, b: 2, s: 2, p: '2' }
+    - { A: 27, k: 3, b: 3, s: 1, p: '1' }
+  stem: |
+    An enlargement of a graph by a factor of $k$ from the origin moves every point $(x, y)$ of the graph to $(kx, ky)$.
+
+    The graph of $y = {{A}}^x$ is enlarged by a factor of {{k}} from the origin.
+  parts:
+    - id: a
+      prompt: |
+        The new graph has the equation $y = {{k}} \times b^x$. Find $b$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        The new graph is also a translation of the graph of $y = b^x$, with the same $b$. How many units to the left is $y = b^x$ moved?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** Let $(X, Y)$ be a point on the new graph. It came from the point $\left(\dfrac{X}{ {{k}} }, \dfrac{Y}{ {{k}} }\right)$ on $y = {{A}}^x$. So
+    $$\frac{Y}{ {{k}} } = {{A}}^{\frac{X}{ {{k}} }}, \qquad \text{so} \qquad Y = {{k}} \times \left({{A}}^{\frac{1}{ {{k}} }}\right)^X = {{k}} \times {{b}}^X.$$
+
+    So $b = {{b}}$.
+
+    **(b)** Moving $y = {{b}}^x$ to the left by $s$ units gives $y = {{b}}^{x + s} = {{b}}^s \times {{b}}^x$. This is the new graph if
+    $${{b}}^s = {{k}}, \qquad \text{so} \qquad s = {{p}}.$$
+
+    So the enlarged copy of $y = {{A}}^x$ is exactly the graph of $y = {{b}}^x$ in a different place.
+  verify: |
+    def answers(A, k, **rest):
+        t = symbols("t", real=True)
+        # two points of the enlarged graph give its base
+        P = lambda x: (k*x, k*Integer(A)**x)
+        (x0, y0), (x1, y1) = P(0), P(1)
+        b = root(Rational(y1, y0), x1 - x0)
+        s = simplify(log(k)/log(b))
+        assert abs(N(b**(x1 + s) - y1, 20)) < 1e-12
+        return {"a": b, "b": nsimplify(s)}
+
+# Rating: turns a condition on a square into one equation and undoes a fractional index; nearest anchor: Specialist questions near 1520.
+- id: meth.exponentials.exponential-graphs.square-under-a-peak
+  title: "A Square Under a Peak"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Growth and decay graphs"
+  rating: 1540
+  responseSkills: { calculation: 1510, reading: 1510, reasoning: 1540 }
+  variants:
+    - { s: '\frac{1}{2}', q: '\frac{1}{4}', r: 4, i: '2', a: '16' }
+    - { s: '\frac{1}{3}', q: '\frac{1}{6}', r: 6, i: '3', a: '729' }
+    - { s: '\frac{2}{3}', q: '\frac{1}{3}', r: 3, i: '\frac{3}{2}', a: '\frac{27}{8}' }
+    - { s: '\frac{2}{5}', q: '\frac{1}{5}', r: 5, i: '\frac{5}{2}', a: '\frac{3125}{32}' }
+  stem: |
+    A peak is made from two graphs that meet at $(0, 1)$: $y = a^x$ for $x \le 0$, and $y = \left(\dfrac{1}{a}\right)^x$ for $x \ge 0$, where $a > 1$. A square stands on the $x$-axis under the peak. Its two upper corners are on the two graphs. The picture isn't drawn to scale.
+
+    ```diagram
+    view: [-1.4, 1.4, -0.2, 1.25]
+    width: 340
+    axes: { x: x, y: y }
+    alt: "A curve that rises to a sharp peak on the y-axis and falls away equally on both sides, with a square standing on the x-axis under it and its upper corners on the curve"
+    points: { A: [-0.25, 0], B: [0.25, 0], C: [0.25, 0.5], D: [-0.25, 0.5] }
+    draw:
+      - { type: polygon, points: [A, B, C, D], fill: true }
+      - { type: function, fn: '16^(x)', domain: [-1.4, 0], color: accent }
+      - { type: function, fn: '16^(-x)', domain: [0, 1.4], color: accent }
+    ```
+
+    The sides of the square are ${{s}}$ long. Find the exact value of $a$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      marks: 3
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+  solution: |
+    The two graphs are reflections of each other in the $y$-axis, so the $y$-axis cuts the square in half. The upper right corner is half a side to the right of the axis and a whole side above the $x$-axis. It is the point $\left({{q}}, {{s}}\right)$.
+
+    This point is on $y = \left(\dfrac{1}{a}\right)^x = a^{-x}$, so
+    $$a^{-{{q}}} = {{s}}.$$
+
+    Take one over both sides, which turns the right side upside down:
+    $$a^{ {{q}} } = {{i}}.$$
+
+    Raise both sides to the power {{r}}:
+    $$a = \left({{i}}\right)^{ {{r}} } = {{a}}.$$
+  verify: |
+    def answers(s, **rest):
+        side = sympify({r"\frac{1}{2}": "1/2", r"\frac{1}{3}": "1/3", r"\frac{2}{3}": "2/3", r"\frac{2}{5}": "2/5"}[s])
+        v = symbols("v", positive=True)
+        a = nsolve(v**(-side/2) - side, v, (1.5, 2000), solver="bisect", prec=30)
+        exact = nsimplify(a, rational=True, tolerance=1e-15)
+        assert simplify(exact**(-side/2) - side) == 0
+        return {"a": exact}
+
+# Rating: sees that each strip is a dilated copy of the first, then adds a geometric series; nearest anchor: Specialist questions near 1620.
+- id: meth.exponentials.exponential-graphs.copies-of-one-strip
+  title: "Every Strip Is a Copy of the First"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1650
+  responseSkills: { calculation: 1580, reasoning: 1640, proof: 1650 }
+  stem: |
+    Let $A$ be the area between the graph of $y = 2^x$ and the $x$-axis, from $x = 0$ to $x = 1$. You don't need to find $A$.
+
+    You may use this fact: moving a region doesn't change its area, and a vertical dilation by a factor of $k$ multiplies its area by $k$.
+  parts:
+    - id: a
+      prompt: |
+        Find the area under the graph from $x = 3$ to $x = 4$, in terms of $A$.
+      marks: 2
+      rating: 1530
+      answer: { type: expression, key: '8A', vars: { A: { domain: [1, 5] } } }
+    - id: b
+      prompt: |
+        Let $n$ be a positive whole number. Find the area under the graph from $x = 0$ to $x = n$, in terms of $A$ and $n$. Don't leave a long sum in your answer.
+      marks: 2
+      rating: 1600
+      answer: { type: expression, key: 'A(2^n - 1)', vars: { A: { domain: [1, 5] }, n: { domain: [1, 6] } } }
+    - id: c
+      prompt: |
+        To the left of the $y$-axis, the graph is above the $x$-axis forever. Prove that however far to the left you go, the area under the graph from there to $x = 0$ is less than $A$.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: strips, description: "Finds the area of a strip to the left of the y-axis as a multiple of A (e.g. from −k to −k + 1 it is A × 2^(−k))", points: 1, dimension: reasoning }
+          - { id: total, description: "Finds the area from −n to 0, or bounds it (e.g. A(1 − 2^(−n)), or by moving the region from −n to 0 so that it lies from 0 to n)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is less than A, and covers every starting point, not only whole numbers (e.g. goes on to the next whole number on the left)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Since $2^{x + 3} = 8 \times 2^x$, the graph from $x = 3$ to $x = 4$ has the same shape as the graph from $x = 0$ to $x = 1$, but every height is multiplied by 8. So the region is a copy of the first strip, moved 3 units to the right and dilated vertically by a factor of 8. Its area is $8A$.
+
+    **(b)** In the same way, the strip from $x = k$ to $x = k + 1$ has an area of $2^kA$. The strips from 0 to $n$ add to
+    $$A + 2A + 4A + \cdots + 2^{n - 1}A.$$
+
+    This is a geometric series with $n$ terms and ratio 2:
+    $$A \times \frac{2^n - 1}{2 - 1} = A(2^n - 1).$$
+
+    **(c)** Go to the left as far as $x = -n$, where $n$ is a positive whole number. Move the region from $x = -n$ to $x = 0$ to the right by $n$ units, and dilate it vertically by a factor of $2^n$. Since $2^n \times 2^{x - n} = 2^x$, the result is the region under $y = 2^x$ from $x = 0$ to $x = n$, which has an area of $A(2^n - 1)$. So before the dilation the area was
+    $$\frac{A(2^n - 1)}{2^n} = A\left(1 - \frac{1}{2^n}\right) < A.$$
+
+    If you stop at a point that isn't a whole number, go on to the next whole number on the left. That only adds area, and the total is still less than $A$. So the area is less than $A$, however far you go.
+  verify: |
+    def answers():
+        x, A = symbols("x A")
+        n = symbols("n", positive=True)
+        first = integrate(2**x, (x, 0, 1))
+        a = simplify(integrate(2**x, (x, 3, 4))/first)
+        b = simplify(integrate(2**x, (x, 0, n))/first)
+        return {"a": a*A, "b": b*A}
+
+# Rating: factorizes the rise over a step to get a rule for any base; nearest anchor: Specialist questions near 1430.
+- id: meth.exponentials.exponential-graphs.rise-compared-with-height
+  title: "The Rise Compared With the Height"
+  skills: { primary: meth.exponentials.exponential-graphs }
+  subsection: "Properties of exponential functions"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { a: 5, r: 4, m: 8, M: 9, b: 3, p: 36, P: '0.64', c: '0.8' }
+    - { a: 3, r: 2, m: 15, M: 16, b: 4, p: 51, P: '0.49', c: '0.7' }
+    - { a: 7, r: 6, m: 24, M: 25, b: 5, p: 19, P: '0.81', c: '0.9' }
+    - { a: 10, r: 9, m: 3, M: 4, b: 2, p: 75, P: '0.25', c: '0.5' }
+  stem: |
+    Start at any point of the graph of $y = a^x$ and go to the right. The graph rises or falls by an amount that depends on the height where you started.
+  parts:
+    - id: a
+      prompt: |
+        Let $a = {{a}}$. When you go 1 unit to the right, the rise is $k$ times the height where you started. Find $k$.
+      marks: 1
+      rating: 1410
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        For another base, when you go **2** units to the right, the rise is {{m}} times the height where you started. Find this base.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        For a third base, when you go 2 units to the right, the graph *falls* by {{p}}% of the height where you started. Find this base.
+      marks: 1
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Start at $x = p$, where the height is $a^p$.
+
+    **(a)** One unit to the right, the height is ${{a}}^{p + 1} = {{a}} \times {{a}}^p$. The rise is
+    $${{a}} \times {{a}}^p - {{a}}^p = ({{a}} - 1) \times {{a}}^p.$$
+
+    This is {{r}} times the height at the start, so $k = {{r}}$. It is the same wherever you start.
+
+    **(b)** Two units to the right, the height is $a^{p + 2} = a^2 \times a^p$. The rise is $(a^2 - 1) \times a^p$, so
+    $$a^2 - 1 = {{m}}, \qquad a^2 = {{M}}, \qquad a = {{b}}.$$
+
+    The base is positive, so we don't need $-{{b}}$.
+
+    **(c)** After a fall of {{p}}%, the height is ${{P}}$ of what it was. So $a^2 = {{P}}$ and $a = {{c}}$.
+  verify: |
+    def answers(a, m, p, **rest):
+        t = symbols("t", positive=True)
+        rise = lambda base, step: simplify((base**(3 + step) - base**3)/base**3)
+        return {"a": rise(Integer(a), 1), "b": solve(rise(t, 2) - m, t)[0], "c": solve(rise(t, 2) + Rational(p, 100), t)[0]}

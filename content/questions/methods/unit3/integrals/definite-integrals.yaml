@@ -1000,3 +1000,246 @@
     - If $b = a^2$, the curve goes exactly to the corner $(a, b)$, and both regions are inside the rectangle.
 
     So the two sides are equal exactly when $b = a^2$.
+
+# Rating: two equations from a signed total and an unsigned total, then a reflected graph; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.definite-integrals.two-parts-from-two-totals
+  title: "The Two Parts Behind Two Totals"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Signed area"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 0, b: 6, I: 2, S: 8, P: 5, N: 3, k: 22, T: 24, E: 10 }
+    - { a: 1, b: 9, I: -4, S: 10, P: 3, N: 7, k: 34, T: 30, E: 6 }
+    - { a: -2, b: 5, I: 5, S: 13, P: 9, N: 4, k: 34, T: 39, E: 18 }
+    - { a: 3, b: 7, I: -3, S: 9, P: 3, N: 6, k: 30, T: 27, E: 6 }
+  stem: |
+    From $x = {{a}}$ to $x = {{b}}$, some parts of the graph of $y = f(x)$ are above the $x$-axis and other parts are below it. You are given that $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$, and that the total area between the graph and the $x$-axis on this interval is {{S}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the region that is above the $x$-axis.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: |
+        The parts of the graph below the $x$-axis are reflected in the $x$-axis, and the other parts are kept. The new graph is $y = g(x)$. Find $\displaystyle\int_{ {{a}} }^{ {{b}} } \left(3g(x) - f(x)\right)dx$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $P$ be the area above the axis and $N$ the area below it. The integral counts the area below as negative, and the total area counts both as positive:
+    $$P - N = {{I}}, \qquad P + N = {{S}}.$$
+
+    Add the equations: $2P = {{E}}$, so $P = {{P}}$. (And $N = {{N}}$.)
+
+    **(b)** The reflection turns each region below the axis into a region above it with the same area. So the integral of $g$ is the total area, {{S}}. By linearity,
+    $$\int_{ {{a}} }^{ {{b}} } \left(3g(x) - f(x)\right)dx = 3 \times {{S}} - ({{I}}) = {{T}} - ({{I}}) = {{k}}.$$
+  verify: |
+    def answers(a, b, I, S, **rest):
+        x, P, n = symbols("x P N")
+        s = solve([P - n - I, P + n - S], [P, n])
+        # a step function with these two areas, one step above the axis and one below it
+        m = Rational(a + b, 2)
+        up, down = s[P]/(m - a), -s[n]/(b - m)
+        f = [(up, a, m), (down, m, b)]
+        assert sum(h*(r - l) for h, l, r in f) == I and s[P] > 0 and s[n] > 0
+        return {"a": s[P], "b": sum((3*abs(h) - h)*(r - l) for h, l, r in f)}
+
+# Rating: sees that every order of three numbers is one of two round trips; nearest anchor: Specialist proofs near 1590.
+- id: meth.integrals.definite-integrals.round-trip-of-limits
+  title: "A Round Trip of Three Integrals"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Additivity"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks. In this question you may use only these two facts about its integrals:
+
+    1. if $p < q < r$, then $\displaystyle\int_p^q f(x)\,dx + \int_q^r f(x)\,dx = \int_p^r f(x)\,dx$;
+    2. swapping the limits of an integral changes its sign.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $a < c < b$, so that $b$ is *not* between the other two. Prove that $\displaystyle\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx$ is still true.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: order, description: "Applies fact 1 with the numbers in their true order (a to c, then c to b)", points: 1, dimension: reasoning }
+          - { id: swap, description: "Uses fact 2 to turn the integral from c to b into one from b to c, and reaches the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $a$, $b$ and $c$ be any three different numbers, in any order of size. Prove that $$\int_a^b f(x)\,dx + \int_b^c f(x)\,dx + \int_c^a f(x)\,dx = 0.$$
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: one-order, description: "Proves the result for one order of size, such as a < b < c", points: 1, dimension: reasoning }
+          - { id: start, description: "Shows that starting the round trip at a different number doesn't change the sum, so three orders are covered at once (or proves these cases one by one)", points: 1, dimension: reasoning }
+          - { id: reverse, description: "Shows that going around the other way changes only the sign of the sum, which is still 0 (or proves these cases one by one)", points: 1, dimension: reasoning }
+          - { id: cover, description: "Makes clear that all six orders of size are covered", points: 1, dimension: proof }
+  solution: |
+    **(a)** The true order is $a < c < b$, so fact 1 gives
+    $$\int_a^c f(x)\,dx + \int_c^b f(x)\,dx = \int_a^b f(x)\,dx.$$
+
+    By fact 2, $\displaystyle\int_c^b f(x)\,dx = -\int_b^c f(x)\,dx$. Put this in and move it to the other side:
+    $$\int_a^c f(x)\,dx = \int_a^b f(x)\,dx + \int_b^c f(x)\,dx.$$
+
+    **(b)** Name the three numbers in order of size: $p < q < r$. Look at the round trip $p \to q \to r \to p$. By fact 1 and then fact 2,
+    $$\int_p^q f(x)\,dx + \int_q^r f(x)\,dx + \int_r^p f(x)\,dx = \int_p^r f(x)\,dx - \int_p^r f(x)\,dx = 0.$$
+
+    **Another starting point.** The round trips $q \to r \to p \to q$ and $r \to p \to q \to r$ have the same three integrals, added in a different order. So their sums are also 0.
+
+    **The other direction.** The round trip $p \to r \to q \to p$ has the same three integrals with their limits swapped. By fact 2, its sum is $-0 = 0$. It can also start at any of its three numbers.
+
+    **Every case is covered.** The trip $a \to b \to c \to a$ goes through $p$, $q$ and $r$ in one of these two directions, starting at one of the three numbers. That makes $2 \times 3 = 6$ trips, one for each of the 6 orders of size that $a$, $b$ and $c$ can have. So the sum is always 0.
+
+# Rating: turns a symmetry in words into a rule for heights that add to a constant; nearest anchor: Specialist questions near 1560.
+- id: meth.integrals.definite-integrals.half-turn-about-a-point
+  title: "A Graph That Turns Around a Point"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Integrals from a graph"
+  rating: 1570
+  responseSkills: { calculation: 1510, reading: 1550, reasoning: 1570 }
+  variants:
+    - { p: 3, q: 2, w: 6, Q: 4, e: 1, l: 5, I: 5, k: 12, j: -1, R: 4 }
+    - { p: 4, q: 3, w: 8, Q: 6, e: 2, l: 6, I: 10, k: 24, j: 2, R: 12 }
+    - { p: 2, q: 5, w: 4, Q: 10, e: 1, l: 3, I: 3, k: 20, j: 7, R: 10 }
+    - { p: 5, q: 1, w: 10, Q: 2, e: 3, l: 7, I: -2, k: 10, j: 8, R: 6 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks. If it is turned through $180°$ about the point $({{p}}, {{q}})$, it lands exactly on itself.
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{w}} } f(x)\,dx$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        You are also given that $\displaystyle\int_0^{ {{e}} } f(x)\,dx = {{I}}$. Find $\displaystyle\int_{ {{l}} }^{ {{w}} } f(x)\,dx$.
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    The half turn sends the point at $x$ to the point at ${{w}} - x$, because {{p}} is halfway between them. The two heights have the average {{q}}, so
+    $$f(x) + f({{w}} - x) = {{Q}}.$$
+
+    **(a)** Compare the graph with the horizontal line $y = {{q}}$. Wherever the graph is above the line on one side of the point, it is below the line by the same amount on the other side. So the extra area and the missing area cancel, and the integral is the same as for the line:
+    $$\int_0^{ {{w}} } f(x)\,dx = {{q}} \times {{w}} = {{k}}.$$
+
+    **(b)** The interval from {{l}} to {{w}} is the image of the interval from 0 to {{e}}. For each height $f(x)$ in the first interval, there is a height ${{Q}} - f(x)$ in the image. So
+    $$\int_{ {{l}} }^{ {{w}} } f(x)\,dx = \int_0^{ {{e}} } \left({{Q}} - f(x)\right)dx = {{Q}} \times {{e}} - ({{I}}) = {{R}} - ({{I}}) = {{j}}.$$
+  verify: |
+    def answers(p, q, e, I, **rest):
+        x, a = symbols("x a")
+        # any odd function about (p, q); choose the one that fits the given integral
+        f = q + a*(x - p) + 2*(x - p)**3
+        A = solve(integrate(f, (x, 0, e)) - I, a)[0]
+        g = f.subs(a, A)
+        return {"a": integrate(g, (x, 0, 2*p)), "b": integrate(g, (x, 2*p - e, 2*p))}
+
+# Rating: draws an unfamiliar step function and adds rectangles, with a part strip at the end; nearest anchor: Specialist questions near 1480.
+- id: meth.integrals.definite-integrals.adding-up-a-staircase
+  title: "Adding Up a Staircase"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Integrals from a graph"
+  rating: 1510
+  responseSkills: { calculation: 1460, reading: 1490, reasoning: 1510 }
+  variants:
+    - { u: '5.5', n: 5, t: 10, h: '2.5', v: '12.5', m: 8, s: 4, V: 18, g: 6, G: 15, r: 3, b: '6.5' }
+    - { u: '4.5', n: 4, t: 6, h: '2', v: '8', m: 10, s: 5, V: '24.5', g: 7, G: 21, r: '3.5', b: '7.5' }
+    - { u: '6.5', n: 6, t: 15, h: '3', v: '18', m: 12, s: 6, V: 12, g: 5, G: 10, r: 2, b: '5.4' }
+    - { u: '3.5', n: 3, t: 3, h: '1.5', v: '4.5', m: 20, s: 10, V: 30, g: 8, G: 28, r: 2, b: '8.25' }
+  stem: |
+    For $x \ge 0$, let $f(x)$ be the largest whole number that is not more than $x$. For example, $f(3.7) = 3$, $f(4) = 4$ and $f(0.2) = 0$. The graph of $y = f(x)$ looks like a staircase. Its integral is the area under the steps.
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{u}} } f(x)\,dx$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_0^{ {{m}} } \left(x - f(x)\right)dx$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: |
+        Find the number $b$ for which $\displaystyle\int_0^b f(x)\,dx = {{V}}$. $b =$
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    From $x = k$ to $x = k + 1$ the height is $k$, so each step is a rectangle with width 1 and area $k$.
+
+    **(a)** The full steps up to $x = {{n}}$ have a total area of {{t}}. The last piece goes from {{n}} to {{u}}. Its height is {{n}} and its width is 0.5, so its area is {{h}}. The integral is ${{t}} + {{h}} = {{v}}$.
+
+    **(b)** Between $x = k$ and $x = k + 1$, the value of $x - f(x)$ goes in a straight line from 0 up to 1. So this part of the region is a triangle with an area of $\dfrac{1}{2}$. There are {{m}} of these triangles, and
+    $$\int_0^{ {{m}} } \left(x - f(x)\right)dx = {{m}} \times \frac{1}{2} = {{s}}.$$
+
+    **(c)** Add the steps until the next one would be too much. The integral from 0 to {{g}} is {{G}}, so another {{r}} is needed. The next step has a height of {{g}}, so the extra width is ${{r}} \div {{g}}$, which gives $b = {{b}}$.
+  verify: |
+    def answers(u, m, V, **rest):
+        def F(b):
+            b = Rational(str(b))
+            k = floor(b)
+            return sum(range(k)) + k*(b - k)
+        g = next(k for k in range(1, 100) if F(k + 1) >= Rational(str(V)))
+        b = g + (Rational(str(V)) - F(g))/g
+        assert F(b) == Rational(str(V))
+        return {"a": F(u), "b": Rational(m)**2/2 - F(m), "c": b}
+
+# Rating: sees that two lines limit every height, and that both limits can be met at once; nearest anchor: Specialist questions near 1620.
+- id: meth.integrals.definite-integrals.largest-wall-under-a-limit
+  title: "The Largest Wall With a Limited Gradient"
+  skills: { primary: meth.integrals.definite-integrals }
+  subsection: "Area under a curve"
+  rating: 1650
+  responseSkills: { calculation: 1580, reading: 1610, reasoning: 1650 }
+  variants:
+    - { m: 2, a: 1, b: 3, W: 4, x: '2.5', y: '6', l: '1 + 2x', r: '3 + 2(4 - x)', A: '8.75', B: '6.75', k: '15.5', w: '1.5' }
+    - { m: 1, a: 2, b: 4, W: 6, x: '4', y: '6', l: '2 + x', r: '4 + (6 - x)', A: '16', B: '10', k: '26', w: '2' }
+    - { m: 3, a: 1, b: 4, W: 5, x: '3', y: '10', l: '1 + 3x', r: '4 + 3(5 - x)', A: '16.5', B: '14', k: '30.5', w: '2' }
+    - { m: 2, a: 3, b: 1, W: 5, x: '2', y: '7', l: '3 + 2x', r: '1 + 2(5 - x)', A: '10', B: '12', k: '22', w: '3' }
+  stem: |
+    A garden wall is {{W}} m long. Its top edge can be any curve $y = f(x)$ without breaks, where $f(x)$ is the height of the wall in meters at a distance of $x$ m from the left end. There are two rules.
+
+    - The wall must be {{a}} m high at the left end and {{b}} m high at the right end.
+    - The top edge can go up or down, but never more than {{m}} m for each meter along the wall. In other words, the gradient of any chord of the graph is from $-{{m}}$ to ${{m}}$.
+  parts:
+    - id: a
+      prompt: |
+        What is the greatest height that any point of the wall can have?
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{y}}', unit: m }
+    - id: b
+      prompt: |
+        What is the greatest area that the front of the wall, $\displaystyle\int_0^{ {{W}} } f(x)\,dx$, can have?
+      marks: 3
+      rating: 1650
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    **(a)** Look at the point at a distance of $x$ from the left end. Its height has two limits.
+
+    - Coming from the left end, the wall can rise by at most {{m}} m for each meter. So $f(x) \le {{l}}$.
+    - Coming from the right end, in the same way, $f(x) \le {{r}}$.
+
+    The first limit rises with $x$ and the second falls. So the highest possible point is where they are equal, at $x = {{x}}$, and the height there is {{y}} m.
+
+    **(b)** At every $x$, the height is at most the lower of the two limits. Now make the top edge follow the first line up to $x = {{x}}$, and then the second line down to the right end. This wall follows both rules, and it is as high as possible at *every* $x$. So no other wall has a larger area.
+
+    The region is made of two trapeziums. From 0 to {{x}} the area is $\dfrac{ {{a}} + {{y}} }{2} \times {{x}} = {{A}}$. From {{x}} to {{W}} the area is $\dfrac{ {{y}} + {{b}} }{2} \times {{w}} = {{B}}$. The greatest area is
+    $${{A}} + {{B}} = {{k}} \text{ m}^2.$$
+  verify: |
+    def answers(m, a, b, W, **rest):
+        x = symbols("x", real=True)
+        l, r = a + m*x, b + m*(W - x)
+        p = solve(l - r, x)[0]
+        assert 0 < p < W
+        return {"a": l.subs(x, p), "b": integrate(l, (x, 0, p)) + integrate(r, (x, p, W))}

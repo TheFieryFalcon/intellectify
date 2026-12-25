@@ -1183,3 +1183,245 @@
     def answers(L, W, w, **rest):
         corner = Integral(sqrt(w**2 - symbols("x")**2), (symbols("x"), 0, w)).doit()
         return {"a": (L + 2*w)*(W + 2*w) - L*W - 4*(w**2 - corner)}
+
+# Rating: finds the radius of a circle of latitude, then compares two arcs with different centers; nearest anchor: Specialist questions near 1560.
+- id: meth.trigonometry.radians.over-the-pole
+  title: "West Along the Map or Over the Pole?"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Arc length"
+  rating: 1570
+  responseSkills: { calculation: 1520, reading: 1550, reasoning: 1570 }
+  variants:
+    - { L: 60, l: '\frac{\pi}{3}', c: '\frac{1}{2}', a: '\frac{\pi R}{2}', t: '\frac{\pi}{3}', b: '\frac{\pi R}{3}', k: '\frac{3}{2}' }
+    - { L: 45, l: '\frac{\pi}{4}', c: '\frac{\sqrt{2} }{2}', a: '\frac{\sqrt{2}\pi R}{2}', t: '\frac{\pi}{2}', b: '\frac{\pi R}{2}', k: '\sqrt{2}' }
+    - { L: 30, l: '\frac{\pi}{6}', c: '\frac{\sqrt{3} }{2}', a: '\frac{\sqrt{3}\pi R}{2}', t: '\frac{2\pi}{3}', b: '\frac{2\pi R}{3}', k: '\frac{3\sqrt{3} }{4}' }
+  stem: |
+    Treat Earth as a sphere with center $O$ and radius $R$. All the points that are ${{L}}°$ south of the equator make a circle. A line from $O$ to any point of this circle makes an angle of ${{L}}°$ with the flat disc inside the equator.
+
+    Towns $A$ and $B$ are both on this circle, exactly opposite each other. A plane can fly from $A$ to $B$ in two ways: due west along the circle, or due south over the South Pole and then due north. Ignore the height of the plane. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the route due west, in terms of $R$.
+      marks: 2
+      rating: 1540
+      answer: { type: expression, key: '{{a}}', vars: { R: { domain: [1, 10] } }, form: [exact] }
+    - id: b
+      prompt: |
+        Find the length of the route over the pole, in terms of $R$.
+      marks: 2
+      rating: 1520
+      answer: { type: expression, key: '{{b}}', vars: { R: { domain: [1, 10] } }, form: [exact] }
+    - id: c
+      prompt: |
+        How many times as long as the route over the pole is the route due west?
+      marks: 1
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** First find the radius $r$ of the circle that the towns are on. Its center $C$ is on the line from $O$ to the South Pole, and $CA$ is parallel to the disc inside the equator. So triangle $OCA$ has a right angle at $C$, its longest side is $OA = R$, and $\angle OAC = {{L}}°$. So
+    $$r = R\cos {{L}}° = {{c}}R.$$
+
+    The route due west is half of this circle:
+    $$\pi r = {{a}}.$$
+
+    **(b)** The route over the pole is an arc of a circle with center $O$ and radius $R$. From $A$ to the pole, the angle at $O$ is $90° - {{L}}°$. From the pole to $B$ it is the same again. In radians, the whole angle is
+    $$2\left(\frac{\pi}{2} - {{l}}\right) = {{t}}.$$
+
+    So the length is $R \times {{t}} = {{b}}$.
+
+    **(c)** Divide the two lengths. The $\pi$ and the $R$ cancel:
+    $${{a}} \div {{b}} = {{k}}.$$
+
+    The route over the pole is shorter, although the route due west looks straight on most maps.
+  verify: |
+    def answers(L, **rest):
+        R, u = symbols("R u", positive=True)
+        a = Rational(L)*pi/180
+        # the towns as points, with the pole on the negative z-axis
+        A = Matrix([R*cos(a), 0, -R*sin(a)])
+        west = integrate(R*cos(a), (u, 0, pi))
+        pole = Matrix([0, 0, -R])
+        angle = acos(simplify(A.dot(pole)/R**2))
+        south = 2*R*angle
+        return {"a": west, "b": south, "c": radsimp(simplify(west/south))}
+
+# Rating: sees that the length changes at a steady rate as the ring grows, so the best ring is at one end; nearest anchor: Specialist questions near 1600.
+- id: meth.trigonometry.radians.which-ring-road
+  title: "Which Ring Road Is Best?"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Arc length"
+  rating: 1640
+  responseSkills: { calculation: 1450, reasoning: 1630, proof: 1640 }
+  stem: |
+    A city is a circle with center $O$ and radius $R$ km. Straight roads run from $O$ to every point on the edge of the city. There are also circular roads of every size with center $O$.
+
+    Points $A$ and $B$ are on the edge, and $\angle AOB = \theta$ radians, where $0 < \theta \le \pi$. A driver goes from $A$ to $B$ like this: straight toward $O$ until the circular road of radius $r$, along that road the shorter way to the line $OB$, and then straight out to $B$. Here $0 \le r \le R$. If $r = 0$, the driver goes through $O$. If $r = R$, the driver stays on the edge.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the trip in kilometers, in terms of $R$, $r$ and $\theta$.
+      marks: 1
+      rating: 1430
+      answer: { type: expression, key: '2(R - r) + r\theta', vars: { R: { domain: [5, 10] }, r: { domain: [1, 4] }, theta: { domain: [0.2, 3] } } }
+    - id: b
+      prompt: |
+        Prove that going through $O$ or staying on the edge is always at least as short as using any other circular road. For which angles $\theta$ is each of these two the shorter one?
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes the length so that its dependence on r is clear (e.g. 2R + r(θ − 2))", points: 1, dimension: reasoning }
+          - { id: small, description: "Shows that when θ < 2 the length gets smaller as r increases, so the edge is best", points: 1, dimension: reasoning }
+          - { id: large, description: "Shows that when θ > 2 the length gets larger as r increases, so going through O is best", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deals with θ = 2, where every route has the same length, so that the claim is proved for every angle", points: 1, dimension: proof }
+  solution: |
+    **(a)** The two straight pieces are $R - r$ each. The arc has radius $r$ and angle $\theta$, so its length is $r\theta$. The total is
+    $$2(R - r) + r\theta.$$
+
+    **(b)** Collect the terms that contain $r$:
+    $$2R + r(\theta - 2).$$
+
+    The city and the angle are fixed, and only $r$ can be chosen. So the sign of $\theta - 2$ decides everything.
+
+    - **If $\theta < 2$,** then $\theta - 2$ is negative. A larger $r$ gives a shorter trip, so the best choice is the largest one, $r = R$. The driver should stay on the edge.
+    - **If $\theta > 2$,** then $\theta - 2$ is positive. A larger $r$ gives a longer trip, so the best choice is $r = 0$. The driver should go through $O$.
+    - **If $\theta = 2$,** the length is $2R$ for every $r$, so all the routes are equally long.
+
+    In every case, no other circular road is shorter than the better of these two. Staying on the edge is shorter when $\theta < 2$, and going through $O$ is shorter when $\theta > 2$. The change happens at 2 radians, about $115°$, whatever the size of the city.
+  verify: |
+    def answers():
+        R, r, t = symbols("R r theta", positive=True)
+        return {"a": (R - r) + r*t + (R - r)}
+
+# Rating: sets up an equation between two areas and solves it with a calculator; nearest anchor: Specialist questions near 1480.
+- id: meth.trigonometry.radians.half-triangle-half-segment
+  title: "Half Triangle, Half Segment"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Area of a segment"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    $OAB$ is a sector of a circle with center $O$. Its angle is $\theta$ radians, where $0 < \theta < \pi$. The chord $AB$ cuts the sector into a triangle and a segment, and these two pieces have the same area.
+  parts:
+    - id: a
+      prompt: |
+        Find $\theta$, correct to 2 decimal places.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '1.8954942670340' }
+    - id: b
+      prompt: |
+        What percentage of the area of the *whole circle* is the segment? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '15.0838637145' }
+  solution: |
+    **(a)** Let the radius be $r$. The triangle has an area of $\dfrac{1}{2}r^2\sin\theta$. If the two pieces are equal, the triangle is half of the sector:
+    $$\frac{1}{2}r^2\sin\theta = \frac{1}{2} \times \frac{1}{2}r^2\theta, \qquad \text{so} \qquad 2\sin\theta = \theta.$$
+
+    The radius has canceled, so the angle is the same for every circle. Solve with a calculator set to radians. One solution is $\theta = 0$, which gives no sector. The only solution between 0 and $\pi$ is
+    $$\theta \approx 1.8955 \approx 1.90.$$
+
+    **(b)** The segment is half of the sector, and the sector is the fraction $\dfrac{\theta}{2\pi}$ of the circle. So the segment is
+    $$\frac{\theta}{4\pi} \times 100 \approx \frac{1.89549}{4\pi} \times 100 \approx 15.08\%$$
+    of the circle.
+  verify: |
+    def answers():
+        t = symbols("t")
+        a = nsolve(2*sin(t) - t, t, 1.9, prec=25)
+        segment = (a - sin(a))/2
+        return {"a": a, "b": 100*segment/N(pi, 25)}
+
+# Rating: turns a definition around and rebuilds the formulas for a new unit; nearest anchor: Specialist questions near 1480.
+- id: meth.trigonometry.radians.unit-made-for-areas
+  title: "An Angle Unit Made for Areas"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Radian measure"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reading: 1490, reasoning: 1500 }
+  stem: |
+    Radians were chosen so that the arc of a sector has a length of exactly radius × angle.
+
+    Suppose that we choose a different unit for angles, so that a sector with radius $r$ and an angle of $n$ of these units has an *area* of exactly $r^2n$.
+  parts:
+    - id: a
+      prompt: |
+        How many of these units are there in a full turn? Give an exact answer.
+      marks: 1
+      rating: 1460
+      answer: { type: numeric, key: '\pi', form: [exact] }
+    - id: b
+      prompt: |
+        Find the length of the arc of a sector with radius $r$ and an angle of $n$ of these units, in terms of $r$ and $n$.
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '2rn', vars: { r: { domain: [1, 5] }, n: { domain: [0.2, 3] } } }
+    - id: c
+      prompt: |
+        How many degrees is one of these units? Give your answer correct to 2 decimal places.
+      marks: 1
+      rating: 1470
+      answer: { type: numeric, key: '\frac{360}{\pi}', unit: '°' }
+  solution: |
+    **(a)** A full turn gives the whole circle, with an area of $\pi r^2$. We need $r^2n = \pi r^2$, so $n = \pi$. There are $\pi$ units in a full turn.
+
+    **(b)** An angle of $n$ units is the fraction $\dfrac{n}{\pi}$ of a full turn. So the arc is this fraction of the whole edge of the circle:
+    $$\frac{n}{\pi} \times 2\pi r = 2rn.$$
+
+    **(c)** A full turn is $360°$, so one unit is
+    $$\frac{360°}{\pi} \approx 114.59°.$$
+
+    This is 2 radians. The new unit makes the area formula simpler, but it puts a 2 into the arc length formula. With radians it is the other way around.
+  verify: |
+    def answers():
+        r, n, full = symbols("r n full", positive=True)
+        f = solve(r**2*full - pi*r**2, full)[0]
+        return {"a": f, "b": simplify(n/f*2*pi*r), "c": 360/f}
+
+# Rating: sees that the angle doesn't matter and that areas go with the square of the radius; nearest anchor: Specialist questions near 1440.
+- id: meth.trigonometry.radians.slices-cut-by-arcs
+  title: "Sharing One Slice Fairly"
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Area of a sector"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { R: 15, n: 3, m: 2, k: '5\sqrt{3}', o: '5\sqrt{6}', v: '15 - 5\sqrt{6}', d: '2.75' }
+    - { R: 16, n: 4, m: 3, k: '8', o: '8\sqrt{3}', v: '16 - 8\sqrt{3}', d: '2.14' }
+    - { R: 20, n: 5, m: 4, k: '4\sqrt{5}', o: '8\sqrt{5}', v: '20 - 8\sqrt{5}', d: '2.11' }
+    - { R: 12, n: 3, m: 2, k: '4\sqrt{3}', o: '4\sqrt{6}', v: '12 - 4\sqrt{6}', d: '2.20' }
+  stem: |
+    A slice of pizza is a sector with a radius of {{R}} cm. It is shared between {{n}} people. The cuts are arcs of circles, all with their center at the tip of the slice, and the {{n}} pieces have equal areas. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        How far from the tip is the cut that is closest to it?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: cm }
+    - id: b
+      prompt: |
+        The piece with the crust is a curved strip along the outer edge. How wide is this strip?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}', form: [exact], unit: cm }
+  solution: |
+    Let the angle of the slice be $\theta$ radians. A sector with radius $r$ and the same angle has an area of $\dfrac{1}{2}r^2\theta$.
+
+    **(a)** The piece at the tip is a sector with radius $r$, and its area is $\dfrac{1}{ {{n}} }$ of the slice:
+    $$\frac{1}{2}r^2\theta = \frac{1}{ {{n}} } \times \frac{1}{2} \times {{R}}^2\theta, \qquad \text{so} \qquad r = \frac{ {{R}} }{\sqrt{ {{n}} }} = {{k}} \text{ cm}.$$
+
+    The angle cancels, so the cut is in the same place for a thin slice and for a wide one.
+
+    **(b)** Everything inside the last cut is {{m}} of the {{n}} equal pieces. So the last cut has a radius $s$ with
+    $$s^2 = \frac{ {{m}} }{ {{n}} } \times {{R}}^2, \qquad s = {{o}} \text{ cm}.$$
+
+    The strip is ${{v}} \approx {{d}}$ cm wide. It is narrow, but it is so long that it has as much area as the tip.
+  verify: |
+    def answers(R, n, **rest):
+        r = symbols("r", positive=True)
+        cut = lambda j: solve(r**2 - Rational(j, n)*R**2, r)[0]
+        return {"a": cut(1), "b": R - cut(n - 1)}

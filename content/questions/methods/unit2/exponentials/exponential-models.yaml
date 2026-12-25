@@ -1016,3 +1016,256 @@
     def answers():
         m, n, p, q = symbols("m n p q")
         return {"a": factor(expand((m + n)*(m*p**2 + n*q**2) - (m*p + n*q)**2))}
+
+# Rating: compares two growth factors over half of an unknown time; nearest anchor: Specialist proofs near 1590.
+- id: meth.exponentials.exponential-models.twice-the-rate
+  title: "Twice the Rate, but Not Half the Time"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1610
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1600, proof: 1610 }
+  variants:
+    - { p: 5, q: 10, b: '1.05', c: '1.1', D: '14.21', E: '7.27', H: '7.10' }
+    - { p: 4, q: 8, b: '1.04', c: '1.08', D: '17.67', E: '9.01', H: '8.84' }
+    - { p: 6, q: 12, b: '1.06', c: '1.12', D: '11.90', E: '6.12', H: '5.95' }
+    - { p: 3, q: 6, b: '1.03', c: '1.06', D: '23.45', E: '11.90', H: '11.72' }
+  stem: |
+    One population grows by {{p}}% each year, and another grows by {{q}}% each year.
+  parts:
+    - id: a
+      prompt: |
+        How many years does the first population take to double? Give your answer correct to 2 decimal places.
+      marks: 1
+      rating: 1330
+      answer: { type: numeric, key: '\frac{\ln(2)}{\ln({{b}})}' }
+    - id: b
+      prompt: |
+        How many years does the second population take to double? Give your answer correct to 2 decimal places.
+      marks: 1
+      rating: 1330
+      answer: { type: numeric, key: '\frac{\ln(2)}{\ln({{c}})}' }
+    - id: c
+      prompt: |
+        Now let $r$ be any positive number. A quantity that grows by $r$% each year takes $D$ years to double. Prove that a quantity that grows by $2r$% each year takes *more* than $\dfrac{D}{2}$ years to double.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: factors, description: "Writes both growth factors in terms of r, and says what D means as an equation (e.g. (1 + r/100)^D = 2)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the larger growth factor with the square of the smaller one (e.g. (1 + x)² = 1 + 2x + x² > 1 + 2x)", points: 1, dimension: reasoning }
+          - { id: half-time, description: "Finds that after D/2 years the faster quantity has been multiplied by less than 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it hasn't doubled yet, because it is always growing, so its doubling time is more than D/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Solve ${{b}}^t = 2$: $t \approx {{D}}$ years.
+
+    **(b)** Solve ${{c}}^t = 2$: $t \approx {{E}}$ years. This is a little more than half of the time in part (a), which is about {{H}} years.
+
+    **(c)** Let $x = \dfrac{r}{100}$, so $x > 0$. The slower quantity has the growth factor $1 + x$, and the faster one has $1 + 2x$. By the meaning of $D$,
+    $$(1 + x)^D = 2.$$
+
+    **Compare the growth factors.** In two years, the slower quantity is multiplied by
+    $$(1 + x)^2 = 1 + 2x + x^2 > 1 + 2x.$$
+
+    So two years of the slower growth do more than one year of the faster growth.
+
+    **After $\dfrac{D}{2}$ years.** The faster quantity has been multiplied by
+    $$(1 + 2x)^{\frac{D}{2}} < \left((1 + x)^2\right)^{\frac{D}{2}} = (1 + x)^D = 2.$$
+
+    So after $\dfrac{D}{2}$ years it hasn't doubled yet. It is always growing, so it doubles at a later time. Its doubling time is more than $\dfrac{D}{2}$.
+  verify: |
+    def answers(p, q, **rest):
+        t = lambda r: N(log(2)/log(1 + Rational(r, 100)), 25)
+        assert q == 2*p and t(q) > t(p)/2
+        return {"a": t(p), "b": t(q)}
+
+# Rating: reads a ratio of areas as a shift in time that never changes; nearest anchor: Specialist questions near 1460.
+- id: meth.exponentials.exponential-models.always-days-behind
+  title: "Two Ponds, Always the Same Time Apart"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Growth models"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { d: 5, A: 120, B: 75, r: '1.6', v: '3.39' }
+    - { d: 4, A: 200, B: 80, r: '2.5', v: '5.29' }
+    - { d: 3, A: 90, B: 50, r: '1.8', v: '2.54' }
+    - { d: 6, A: 150, B: 120, r: '1.25', v: '1.93' }
+  stem: |
+    Algae grow on two large ponds. On each pond, the area covered by algae doubles every {{d}} days. Today the algae cover {{A}} m² of the first pond and {{B}} m² of the second.
+  parts:
+    - id: a
+      prompt: |
+        How many days will it be until the second pond has as much algae as the first pond has today? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{d}} \times \frac{\ln({{r}})}{\ln(2)}' }
+    - id: b
+      prompt: |
+        Both ponds go on in the same way for some weeks. The *lag* is the time that the second pond needs to reach the area that the first pond has at that moment. The *gap* is the difference between the two areas. What happens to the lag and the gap?
+      marks: 1
+      rating: 1470
+      options:
+        - { id: a, text: 'The lag and the gap both stay the same' }
+        - { id: b, text: 'The lag stays the same, and the gap grows' }
+        - { id: c, text: 'The lag grows, and the gap stays the same' }
+        - { id: d, text: 'The lag and the gap both grow' }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** After $t$ days the second pond has ${{B}} \times 2^{\frac{t}{ {{d}} }}$ m² of algae. We need
+    $${{B}} \times 2^{\frac{t}{ {{d}} }} = {{A}}, \qquad 2^{\frac{t}{ {{d}} }} = {{r}}.$$
+
+    With a calculator, $t \approx {{v}}$ days.
+
+    **(b)** Both areas are multiplied by the same number each day, so the first pond always has {{r}} times as much algae as the second. The time that the second pond needs depends only on this ratio, so **the lag stays the same**, about {{v}} days.
+
+    The gap is a fixed fraction of the first pond's area, so it is multiplied by the same number each day too. **The gap grows**, and it doubles every {{d}} days.
+  verify: |
+    def answers(d, A, B, **rest):
+        area = lambda P, t: P*2**(Float(t, 30)/d)
+        x = symbols("x", real=True)
+        lag = lambda t: nsolve(B*2**((t + x)/d) - A*2**(Rational(t, d)), x, 3, prec=25)
+        gap = [area(A, t) - area(B, t) for t in (0, 10)]
+        assert abs(lag(0) - lag(10)) < 1e-15 and gap[1] > gap[0]
+        return {"a": lag(0), "b": "b"}
+
+# Rating: fits a model to two readings, then runs it back to a value of 1; nearest anchor: Specialist questions near 1460.
+- id: meth.exponentials.exponential-models.back-to-the-first-person
+  title: "Back to the First Person With the Cold"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reading: 1470, reasoning: 1480 }
+  variants:
+    - { p: 10, P: 400, q: 14, Q: 1200, g: 4, m: 3, e: '\frac{10}{4}', a: '25.66', A: 26, T: '21.81', k: '11.81' }
+    - { p: 6, P: 250, q: 9, Q: 1000, g: 3, m: 4, e: '\frac{6}{3}', a: '15.63', A: 16, T: '11.95', k: '5.95' }
+    - { p: 8, P: 300, q: 13, Q: 600, g: 5, m: 2, e: '\frac{8}{5}', a: '98.96', A: 99, T: '41.14', k: '33.14' }
+    - { p: 5, P: 120, q: 11, Q: 600, g: 6, m: 5, e: '\frac{5}{6}', a: '31.38', A: 31, T: '17.85', k: '12.85' }
+  stem: |
+    A new kind of cold spreads through a city. The total number of people who have caught it grows exponentially. Health workers start counting on day 0. By day {{p}} a total of {{P}} people have caught it, and by day {{q}} the total is {{Q}}.
+  parts:
+    - id: a
+      prompt: |
+        How many people had already caught the cold by day 0, according to the model? Give your answer to the nearest whole number.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{P}} \times {{m}}^{-{{e}}}', places: 0 }
+    - id: b
+      prompt: |
+        Suppose that the model is true all the way back to the first person who caught the cold. How many days before day 0 was that? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{g}} \times \frac{\ln({{P}})}{\ln({{m}})} - {{p}}' }
+  solution: |
+    From day {{p}} to day {{q}} the total is multiplied by $\dfrac{ {{Q}} }{ {{P}} } = {{m}}$. So it is multiplied by {{m}} every {{g}} days.
+
+    **(a)** Going back {{p}} days from day {{p}} is going back $\dfrac{ {{p}} }{ {{g}} }$ periods of {{g}} days:
+    $${{P}} \times {{m}}^{-{{e}}} \approx {{a}}.$$
+
+    So about {{A}} people had caught it by day 0.
+
+    **(b)** Go back $T$ days from day {{p}}, until the total is 1:
+    $${{P}} \times {{m}}^{-\frac{T}{ {{g}} }} = 1, \qquad {{m}}^{\frac{T}{ {{g}} }} = {{P}}.$$
+
+    With a calculator, $T \approx {{T}}$ days. This is measured back from day {{p}}. Day 0 is {{p}} days back, so the first person caught the cold about ${{T}} - {{p}} = {{k}}$ days before day 0.
+  verify: |
+    def answers(p, P, q, Q, **rest):
+        b = N((Rational(Q, P))**Rational(1, q - p), 30)
+        A = P/b**p
+        first = -log(A)/log(b)
+        return {"a": A, "b": -first}
+
+# Rating: writes the increases in terms of the model and divides them; nearest anchor: Specialist questions near 1490.
+- id: meth.exponentials.exponential-models.only-the-increases
+  title: "Only the Increases Were Written Down"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Finding a model from data"
+  rating: 1510
+  responseSkills: { calculation: 1480, reasoning: 1510 }
+  variants:
+    - { u: 300, w: 432, s: '1.44', b: '1.2', f: '0.2', A: 1500 }
+    - { u: 200, w: 242, s: '1.21', b: '1.1', f: '0.1', A: 2000 }
+    - { u: 500, w: 1125, s: '2.25', b: '1.5', f: '0.5', A: 1000 }
+    - { u: 400, w: 625, s: '1.5625', b: '1.25', f: '0.25', A: 1600 }
+  stem: |
+    The number of seabirds on an island grows exponentially, $N = Ab^t$, where $t$ is in years. The rangers never wrote down the numbers of birds, only two of the increases: the number went up by {{u}} during the first year, and by {{w}} during the **third** year.
+  parts:
+    - id: a
+      prompt: |
+        Find the growth factor. $b =$
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        Find the number of birds at the start. $A =$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** The increase in the first year is
+    $$Ab - A = A(b - 1) = {{u}}.$$
+
+    The third year goes from $t = 2$ to $t = 3$, so its increase is
+    $$Ab^3 - Ab^2 = Ab^2(b - 1) = {{w}}.$$
+
+    Divide the second equation by the first. Both $A$ and $b - 1$ cancel:
+    $$b^2 = \frac{ {{w}} }{ {{u}} } = {{s}}, \qquad b = {{b}}.$$
+
+    So the increases grow with the same growth factor as the population.
+
+    **(b)** Put $b = {{b}}$ into the first equation:
+    $$A \times {{f}} = {{u}}, \qquad A = {{A}}.$$
+  verify: |
+    def answers(u, w, **rest):
+        A, b = symbols("A b", positive=True)
+        s = [r for r in solve([A*b - A - u, A*b**3 - A*b**2 - w], [A, b], dict=True) if r[b] > 1]
+        assert len(s) == 1
+        return {"a": s[0][b], "b": s[0][A]}
+
+# Rating: uses a ratio of two levels without knowing the start; nearest anchor: Specialist questions near 1430.
+- id: meth.exponentials.exponential-models.from-ninety-to-ten
+  title: "How Fast Does the Glow Fade?"
+  skills: { primary: meth.exponentials.exponential-models }
+  subsection: "Decay and half-life"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440 }
+  variants:
+    - { h: 8, v: '25.36', T: 40, H: 20 }
+    - { h: 5, v: '15.85', T: 30, H: 15 }
+    - { h: 12, v: '38.04', T: 50, H: 25 }
+    - { h: 20, v: '63.40', T: 24, H: 12 }
+  stem: |
+    Signs that glow in the dark lose their brightness exponentially once the lights go out. The *fade time* of a sign is the time that its brightness takes to fall from 90% to 10% of its value at the start.
+  parts:
+    - id: a
+      prompt: |
+        The brightness of one sign has a half-life of {{h}} minutes. Find its fade time in minutes, correct to 2 decimal places.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{h}} \times \frac{\ln(9)}{\ln(2)}' }
+    - id: b
+      prompt: |
+        The brightness of another sign takes {{T}} minutes to fall from 80% to 20% of its value at the start. Find the half-life of its brightness, in minutes.
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    **(a)** Falling from 90% to 10% means being multiplied by $\dfrac{10}{90} = \dfrac{1}{9}$. In $t$ minutes there are $\dfrac{t}{ {{h}} }$ half-lives, so
+    $$\left(\frac{1}{2}\right)^{\frac{t}{ {{h}} }} = \frac{1}{9}, \qquad \text{or} \qquad 2^{\frac{t}{ {{h}} }} = 9.$$
+
+    With a calculator, $t \approx {{v}}$ minutes.
+
+    **(b)** From 80% to 20% the brightness is divided by 4. That is two halvings, so {{T}} minutes is two half-lives. The half-life is {{H}} minutes.
+  verify: |
+    def answers(h, T, **rest):
+        t, k = symbols("t k", positive=True)
+        level = lambda half, s: Rational(1, 2)**(s/half)
+        # times when the brightness is 90% and 10%, 80% and 20%
+        at = lambda half, f: -half*log(f)/log(2)
+        a = at(h, Rational(1, 10)) - at(h, Rational(9, 10))
+        b = solve(at(k, Rational(1, 5)) - at(k, Rational(4, 5)) - T, k)[0]
+        return {"a": N(a, 25), "b": nsimplify(simplify(b))}

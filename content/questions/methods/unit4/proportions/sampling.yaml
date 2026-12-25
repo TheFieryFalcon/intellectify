@@ -1126,3 +1126,281 @@
         X = 2*n*var((a + b)/2)
         Y = n*var(a) + n*var(b)
         return {"a": n*a + n*b, "b": factor(expand(X - Y))}
+
+# Rating: counts the samples that each method allows, then compares two probabilities; nearest anchor: Specialist questions near 1450.
+- id: meth.proportions.sampling.how-many-samples-are-possible
+  title: "How Many Different Samples Are Possible?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Choosing a sampling method"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { N: 20, n: 5, k: 4, C: 15504, j: 10, c: '\frac{1}{4}', f: '\frac{5}{20} \times \frac{4}{19}', d: '0.0526' }
+    - { N: 24, n: 4, k: 6, C: 10626, j: 14, c: '\frac{1}{6}', f: '\frac{4}{24} \times \frac{3}{23}', d: '0.0217' }
+    - { N: 30, n: 5, k: 6, C: 142506, j: 14, c: '\frac{1}{6}', f: '\frac{5}{30} \times \frac{4}{29}', d: '0.0230' }
+    - { N: 40, n: 4, k: 10, C: 91390, j: 22, c: '\frac{1}{10}', f: '\frac{4}{40} \times \frac{3}{39}', d: '0.0077' }
+  stem: |
+    A list has {{N}} names, numbered from 1 to {{N}}. A sample of {{n}} names is needed.
+
+    - Method S is a systematic sample: a random start from 1 to {{k}}, and then every {{k}}th name after it.
+    - Method R is a simple random sample.
+  parts:
+    - id: a
+      prompt: |
+        How many different samples can Method S give?
+      marks: 1
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How many different samples can Method R give?
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '{{C}}' }
+    - id: c
+      prompt: |
+        Find the probability that names 2 and {{j}} are *both* in the sample with Method S.
+      marks: 1
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+    - id: d
+      prompt: |
+        Find the probability that names 2 and {{j}} are both in the sample with Method R.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{f}}', rounding: probability }
+  solution: |
+    **(a)** The start decides the whole sample, and there are {{k}} possible starts. So there are only {{k}} different samples.
+
+    **(b)** Any {{n}} of the {{N}} names can be the sample, so there are $\dbinom{ {{N}} }{ {{n}} } = {{C}}$.
+
+    **(c)** The difference between {{j}} and 2 is a multiple of {{k}}. So if the start is 2, both names are chosen. If the start isn't 2, neither of them is. The probability is the probability of starting at 2, which is ${{c}}$.
+
+    **(d)** The probability that name 2 is chosen is $\dfrac{ {{n}} }{ {{N}} }$. If it is, then the other places go to a random group of the names that are left. So the probability that both are chosen is
+    $${{f}} \approx {{d}}.$$
+
+    With both methods, every single name has the same chance. But in a systematic sample, some pairs always go together and most pairs never do. So it isn't a simple random sample.
+  verify: |
+    def answers(N, n, k, j, **rest):
+        S = [set(range(s, N + 1, k)) for s in range(1, k + 1)]
+        assert all(len(x) == n for x in S)
+        both = Rational(sum({2, j} <= x for x in S), len(S))
+        return {"a": len(S), "b": binomial(N, n), "c": both, "d": binomial(N - 2, n - 2)/binomial(N, n)}
+
+# Rating: gives each member an equal share of the random numbers and checks what is left over; nearest anchor: Specialist questions near 1470.
+- id: meth.proportions.sampling.making-random-numbers-count
+  title: "Making Every Random Number Count"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1490
+  responseSkills: { calculation: 1440, reading: 1480, reasoning: 1490 }
+  variants:
+    - { M: 240, q: 4, r: 40, u: 960, U: 241, A: '0.76', B: '0.04', H: 5 }
+    - { M: 150, q: 6, r: 100, u: 900, U: 151, A: '0.85', B: '0.1', H: 7 }
+    - { M: 320, q: 3, r: 40, u: 960, U: 321, A: '0.68', B: '0.04', H: 4 }
+    - { M: 450, q: 2, r: 100, u: 900, U: 451, A: '0.55', B: '0.1', H: 3 }
+  stem: |
+    A machine gives random whole numbers from 1 to 1000, all equally likely. A club has {{M}} members, numbered from 1 to {{M}}, and wants to choose one member at random. Here are three ways to use the machine.
+
+    - **Method 1:** the numbers from 1 to {{M}} choose the member with that number. Any other number is ignored, and the machine is used again.
+    - **Method 2:** each member gets {{q}} different numbers, so that the numbers from 1 to {{u}} are all used. Any other number is ignored, and the machine is used again.
+    - **Method 3:** nothing is ignored. After the last member, the count starts again with member 1. So {{M}} chooses member {{M}}, {{U}} chooses member 1, and so on up to 1000.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a number from the machine is ignored in Method 1.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '{{A}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that a number from the machine is ignored in Method 2.
+      marks: 1
+      rating: 1410
+      answer: { type: numeric, key: '{{B}}', rounding: probability }
+    - id: c
+      prompt: |
+        Method 3 isn't fair. How many of the members have a greater chance of being chosen than the others?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** {{M}} of the 1000 numbers are used, so the probability that a number is ignored is
+    $$1 - \frac{ {{M}} }{1000} = {{A}}.$$
+
+    **(b)** Now {{u}} of the 1000 numbers are used, so the probability is
+    $$1 - \frac{ {{u}} }{1000} = {{B}}.$$
+
+    Method 2 is just as fair as Method 1, because each member still has the same number of chances. But it wastes far fewer numbers.
+
+    **(c)** Going through all the members {{q}} times uses the numbers up to {{u}}. The other $1000 - {{u}} = {{r}}$ numbers go to members 1 to {{r}}, one each. So these {{r}} members have {{H}} numbers each, and the others have only {{q}}.
+
+    The number that is ignored in Method 2 looks like waste, but ignoring it is what keeps the method fair.
+  verify: |
+    def answers(M, q, **rest):
+        chances = [0]*(M + 1)
+        for n in range(1, 1001): chances[(n - 1) % M + 1] += 1
+        low = min(chances[1:])
+        assert low == q
+        return {"a": 1 - Rational(M, 1000), "b": 1 - Rational(q*M, 1000), "c": sum(c > low for c in chances[1:])}
+
+# Rating: builds a linear equation from two wrong-answer rates, then finds where the errors cancel; nearest anchor: Specialist questions near 1530.
+- id: meth.proportions.sampling.people-who-say-they-voted
+  title: "People Who Say They Voted, but Didn't"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Sources of bias"
+  rating: 1550
+  responseSkills: { calculation: 1510, reading: 1530, reasoning: 1550 }
+  variants:
+    - { T: 95, F: 30, t: '0.95', f: '0.3', y: '0.82', Y: 82, s: '0.65', z: '0.52', p: '0.8', k: '\frac{6}{7}', w: '0.35' }
+    - { T: 90, F: 20, t: '0.9', f: '0.2', y: '0.69', Y: 69, s: '0.7', z: '0.49', p: '0.7', k: '\frac{2}{3}', w: '0.3' }
+    - { T: 96, F: 16, t: '0.96', f: '0.16', y: '0.64', Y: 64, s: '0.8', z: '0.48', p: '0.6', k: '\frac{4}{5}', w: '0.2' }
+    - { T: 95, F: 15, t: '0.95', f: '0.15', y: '0.79', Y: 79, s: '0.8', z: '0.64', p: '0.8', k: '\frac{3}{4}', w: '0.2' }
+  stem: |
+    After an election, a large random sample of adults is asked, "Did you vote?" Some people don't answer truthfully, or don't remember. Of those who voted, {{T}}% say yes. Of those who didn't vote, {{F}}% also say yes.
+  parts:
+    - id: a
+      prompt: |
+        In the survey, {{Y}}% of the people say yes. Estimate the proportion of adults who really voted.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        For one value of the true proportion, the wrong answers in the two directions cancel, and you would expect the survey to give the right proportion. Find this value exactly.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: |
+        The true proportion is *less* than your answer to part (b). What kind of result would you expect the survey to give?
+      marks: 1
+      rating: 1550
+      options:
+        - { id: a, text: 'Too high' }
+        - { id: b, text: 'Too low' }
+        - { id: c, text: 'The right proportion, if the sample is large enough' }
+      answer: { type: mcq, key: a }
+  solution: |
+    Let $p$ be the true proportion who voted. The people who say yes are {{T}}% of those who voted and {{F}}% of the others. So the proportion who say yes should be about
+    $${{t}}p + {{f}}(1 - p) = {{f}} + {{s}}p.$$
+
+    **(a)** Set this equal to {{y}}: ${{s}}p = {{z}}$, so $p = {{p}}$.
+
+    **(b)** The survey is right when the proportion who say yes is $p$ itself:
+    $${{f}} + {{s}}p = p, \qquad {{w}}p = {{f}}, \qquad p = {{k}}.$$
+
+    **(c)** The survey's result minus the true proportion is ${{f}} + {{s}}p - p = {{f}} - {{w}}p$. This is 0 at the value in part (b). When $p$ is smaller, it is positive, so the result is **too high**. There are then more people who can wrongly say yes, and fewer who can wrongly say no. A larger sample doesn't help, because this is bias and not chance.
+  verify: |
+    def answers(T, F, Y, **rest):
+        p = symbols("p")
+        t, f, y = (Rational(v, 100) for v in (T, F, Y))
+        yes = p*t + (1 - p)*f
+        a, k = solve(yes - y, p)[0], solve(yes - p, p)[0]
+        assert (yes - p).subs(p, k/2) > 0
+        return {"a": a, "b": k, "c": "a"}
+
+# Rating: multiplies two independent chances for one student, then adds over all of them; nearest anchor: Specialist questions near 1460.
+- id: meth.proportions.sampling.asked-by-both-surveys
+  title: "How Many People Are Asked Twice?"
+  skills: { primary: meth.proportions.sampling }
+  subsection: "Random samples"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { N: 200, n: 40, m: 50, a: '0.2', b: '0.25', c: '0.05', e: 10, x: '0.8', y: '0.75', z: '0.6', g: 120 }
+    - { N: 500, n: 100, m: 50, a: '0.2', b: '0.1', c: '0.02', e: 10, x: '0.8', y: '0.9', z: '0.72', g: 360 }
+    - { N: 400, n: 80, m: 60, a: '0.2', b: '0.15', c: '0.03', e: 12, x: '0.8', y: '0.85', z: '0.68', g: 272 }
+    - { N: 250, n: 50, m: 40, a: '0.2', b: '0.16', c: '0.032', e: 8, x: '0.8', y: '0.84', z: '0.672', g: 168 }
+  stem: |
+    A school has {{N}} students. One class takes a simple random sample of {{n}} students for a survey. Another class, which doesn't know about this, takes its own simple random sample of {{m}} students.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a particular student is in both samples.
+      marks: 1
+      rating: 1400
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+    - id: b
+      prompt: |
+        How many students would you expect to be in both samples?
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '{{e}}' }
+    - id: c
+      prompt: |
+        How many students would you expect to be in neither sample?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** In a simple random sample, every student has the same chance. The chance of being in the first sample is $\dfrac{ {{n}} }{ {{N}} } = {{a}}$, and in the second it is $\dfrac{ {{m}} }{ {{N}} } = {{b}}$. The samples are chosen independently, so the probability of being in both is
+    $${{a}} \times {{b}} = {{c}}.$$
+
+    **(b)** This is true for each of the {{N}} students. So the expected number in both samples is ${{N}} \times {{c}} = {{e}}$.
+
+    **(c)** The probability that a particular student is in neither sample is
+    $$(1 - {{a}})(1 - {{b}}) = {{x}} \times {{y}} = {{z}}.$$
+
+    So the expected number is ${{N}} \times {{z}} = {{g}}$.
+
+    To check, {{n}} + {{m}} places are filled, and about {{e}} students fill two of them. So about ${{n}} + {{m}} - {{e}}$ different students are asked, and the rest are asked by nobody.
+  verify: |
+    def answers(N, n, m, **rest):
+        # the first sample is any fixed n students; count how many the second one shares
+        ways = binomial(N, m)
+        mean = sum(k*Rational(binomial(n, k)*binomial(N - n, m - k), ways) for k in range(0, min(n, m) + 1))
+        return {"a": mean/N, "b": mean, "c": N - (n + m - mean)}
+
+# Rating: turns the middle of three values into a binomial count, and uses the symmetry of both ends; nearest anchor: Specialist questions near 1580.
+- id: meth.proportions.sampling.middle-of-three
+  title: "The Middle One of Three Is Steadier"
+  skills: { primary: meth.proportions.sampling, secondary: [meth.discrete.binomial] }
+  subsection: "Variability between samples"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600, clarity: 1500, synthesis: 1590 }
+  variants:
+    - { e: '\frac{1}{4}', E: '\frac{3}{4}', a: '\frac{5}{32}', b: '\frac{11}{16}', o: '\frac{1}{2}', O: '0.5', B: '0.6875' }
+    - { e: '\frac{1}{5}', E: '\frac{4}{5}', a: '\frac{13}{125}', b: '\frac{99}{125}', o: '\frac{3}{5}', O: '0.6', B: '0.792' }
+    - { e: '\frac{1}{3}', E: '\frac{2}{3}', a: '\frac{7}{27}', b: '\frac{13}{27}', o: '\frac{1}{3}', O: '0.3333', B: '0.4815' }
+    - { e: '\frac{1}{10}', E: '\frac{9}{10}', a: '\frac{7}{250}', b: '\frac{118}{125}', o: '\frac{4}{5}', O: '0.8', B: '0.944' }
+  stem: |
+    A computer gives random numbers from the uniform distribution from 0 to 1, independently of each other. To estimate the center of the distribution, which is $\dfrac{1}{2}$, you take a sample of three numbers and report the *middle* one in order of size. For example, from 0.71, 0.08 and 0.35 you report 0.35.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact probability that the number you report is less than ${{e}}$.
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact probability that the number you report is between ${{e}}$ and ${{E}}$.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: c
+      prompt: |
+        Someone else takes only one random number and reports it. Compare the two methods, using the probability that the result is between ${{e}}$ and ${{E}}$. What does this show about larger samples?
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds the probability for a single number and compares it with the answer to part (b) (e.g. 0.5 is less than 0.6875)", points: 1, dimension: reasoning }
+          - { id: explain, description: "Says that results from the larger sample vary less, so they are more likely to be close to the true center", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The middle number is less than ${{e}}$ exactly when *at least two* of the three numbers are less than ${{e}}$. Each number is less than ${{e}}$ with probability ${{e}}$, independently. So the count is binomial with $n = 3$ and $p = {{e}}$:
+    $$3 \times \left({{e}}\right)^2 \times {{E}} + \left({{e}}\right)^3 = {{a}}.$$
+
+    **(b)** The distribution is symmetrical about $\dfrac{1}{2}$. So the probability that the middle number is more than ${{E}}$ is also ${{a}}$. Take both away from 1:
+    $$1 - 2 \times {{a}} = {{b}}.$$
+
+    **(c)** A single number is between ${{e}}$ and ${{E}}$ with probability ${{E}} - {{e}} = {{o}}$, which is about {{O}}. For the middle of three it is about {{B}}. So the result from three numbers is more likely to be close to the true center. Both methods are centered in the right place, but results from larger samples vary less.
+  verify: |
+    def answers(e, **rest):
+        x = symbols("x")
+        c = {r"\frac{1}{4}": Rational(1, 4), r"\frac{1}{5}": Rational(1, 5), r"\frac{1}{3}": Rational(1, 3), r"\frac{1}{10}": Rational(1, 10)}[e]
+        # density of the middle value: one of three is at x, one below it and one above it
+        f = 6*x*(1 - x)
+        return {"a": integrate(f, (x, 0, c)), "b": integrate(f, (x, c, 1 - c))}

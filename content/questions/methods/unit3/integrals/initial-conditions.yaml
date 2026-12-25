@@ -978,3 +978,245 @@
         g = sympify(G, locals={"x": x})
         val = k + Integral(g, (x, 0, -X)).evalf(20)
         return {"b": Rational(int(round(float(val)*1000)), 1000)}
+
+# Rating: integrates a constant twice, with one constant fixed at each end; nearest anchor: Specialist questions near 1470.
+- id: meth.integrals.initial-conditions.cable-between-uneven-towers
+  title: "A Cable Between Towers of Different Heights"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1490
+  responseSkills: { calculation: 1460, reading: 1470, reasoning: 1490 }
+  variants:
+    - { k: '0.02', L: 100, g: 20, h: 40, q: '0.01', c: '-0.8', s: '- 0.8', Q: 100, C: 100, m: 40, v: 4 }
+    - { k: '0.01', L: 100, g: 30, h: 20, q: '0.005', c: '-0.6', s: '- 0.6', Q: 50, C: 100, m: 60, v: 12 }
+    - { k: '0.04', L: 50, g: 15, h: 25, q: '0.02', c: '-0.8', s: '- 0.8', Q: 50, C: 50, m: 20, v: 7 }
+    - { k: '0.02', L: 80, g: 18, h: 34, q: '0.01', c: '-0.6', s: '- 0.6', Q: 64, C: 80, m: 30, v: 9 }
+  stem: |
+    The cable of a bridge hangs between two towers that are {{L}} m apart. At a horizontal distance of $x$ m from the left tower, the cable is $y$ m above the road. The weight of the road makes
+    $$\frac{d^2y}{dx^2} = {{k}}$$
+    everywhere. The cable is {{g}} m above the road at the left tower and {{h}} m above it at the right tower.
+  parts:
+    - id: a
+      prompt: |
+        Find $y$ in terms of $x$. $y =$
+      marks: 3
+      rating: 1480
+      answer: { type: expression, key: '{{q}}x^2 {{s}}x + {{g}}', vars: { x: { domain: [0, 50] } } }
+    - id: b
+      prompt: |
+        How far above the road is the lowest point of the cable?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    **(a)** Integrate twice, with a new constant each time:
+    $$\frac{dy}{dx} = {{k}}x + c, \qquad y = {{q}}x^2 + cx + d.$$
+
+    At the left tower, $x = 0$ and $y = {{g}}$, so $d = {{g}}$. At the right tower, $x = {{L}}$ and $y = {{h}}$:
+    $${{Q}} + {{C}}c + {{g}} = {{h}}, \qquad c = {{c}}.$$
+
+    So $y = {{q}}x^2 {{s}}x + {{g}}$.
+
+    **(b)** The lowest point is where the gradient is 0:
+    $${{k}}x {{s}} = 0, \qquad x = {{m}}.$$
+
+    This is between the towers. The height there is
+    $${{q}} \times {{m}}^2 {{s}} \times {{m}} + {{g}} = {{v}} \text{ m}.$$
+
+    The lowest point isn't halfway across, because the towers have different heights.
+  verify: |
+    def answers(k, L, g, h, **rest):
+        x, c, d = symbols("x c d")
+        y = integrate(integrate(Rational(str(k)), x) + c, x) + d
+        s = solve([y.subs(x, 0) - g, y.subs(x, L) - h], [c, d])
+        y = y.subs(s)
+        m = solve(diff(y, x), x)[0]
+        assert 0 < m < L
+        return {"a": y, "b": y.subs(x, m)}
+
+# Rating: compares two functions through their gradients, with a shift, and never needs either rule; nearest anchor: Specialist questions near 1560.
+- id: meth.integrals.initial-conditions.gradient-graph-moved
+  title: "Moving the Graph of the Gradient"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { a: 1, A: 4, b: 5, B: 9, p: 3, m: 2, u: 4, G: 10, v: 8, e: 8, c: -2, f: 16, k: 23 }
+    - { a: 0, A: 3, b: 6, B: 1, p: 2, m: 4, u: 2, G: 5, v: 8, e: 8, c: -6, f: 32, k: 27 }
+    - { a: 2, A: 7, b: 4, B: 12, p: 5, m: 3, u: 7, G: 1, v: 9, e: 21, c: -27, f: 27, k: 12 }
+    - { a: 1, A: -2, b: 3, B: 6, p: 4, m: 5, u: 5, G: 0, v: 7, e: 25, c: -23, f: 35, k: 18 }
+  stem: |
+    The graph of $y = f'(x)$ is moved {{p}} units to the right and {{m}} units up. The new graph is $y = g'(x)$. Nobody tells you the rule for $f(x)$ or $g(x)$, but you know that
+    $$f({{a}}) = {{A}}, \qquad f({{b}}) = {{B}} \qquad \text{and} \qquad g({{u}}) = {{G}}.$$
+
+    Find $g({{v}})$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Moving the graph of the gradient {{p}} units right and {{m}} units up means that
+    $$g'(x) = f'(x - {{p}}) + {{m}}.$$
+
+    Integrate. An antiderivative of $f'(x - {{p}})$ is $f(x - {{p}})$, because the derivative of $x - {{p}}$ is 1. So
+    $$g(x) = f(x - {{p}}) + {{m}}x + c.$$
+
+    **Find the constant.** At $x = {{u}}$,
+    $${{G}} = f({{a}}) + {{m}} \times {{u}} + c = {{A}} + {{e}} + c, \qquad c = {{c}}.$$
+
+    **Find the value.** At $x = {{v}}$,
+    $$g({{v}}) = f({{b}}) + {{m}} \times {{v}} + c = {{B}} + {{f}} + ({{c}}) = {{k}}.$$
+  verify: |
+    def answers(a, A, b, B, p, m, u, G, v, **rest):
+        x, r, s, c = symbols("x r s c")
+        # one function that fits the two values; any other gives the same answer
+        F = x**3 + r*x + s
+        F = F.subs(solve([F.subs(x, a) - A, F.subs(x, b) - B], [r, s]))
+        g = integrate(expand(diff(F, x).subs(x, x - p) + m), x) + c
+        g = g.subs(c, solve(g.subs(x, u) - G, c)[0])
+        return {"a": g.subs(x, v)}
+
+# Rating: sees that the difference of two solutions has a second derivative of 0; nearest anchor: Specialist questions near 1540.
+- id: meth.integrals.initial-conditions.two-small-mistakes
+  title: "Two Small Mistakes at the Start"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1550
+  responseSkills: { calculation: 1490, reading: 1530, reasoning: 1550 }
+  variants:
+    - { a: 6, b: '0.2', T: 30, M: 60, B: 12, E: -6, Z: 6 }
+    - { a: 5, b: '0.25', T: 20, M: 60, B: 15, E: -10, Z: 10 }
+    - { a: 12, b: '0.5', T: 24, M: 60, B: 30, E: -18, Z: 18 }
+    - { a: 9, b: '0.3', T: 30, M: 60, B: 18, E: -9, Z: 9 }
+  stem: |
+    A computer on a rocket measures its upward acceleration exactly at every moment, and integrates twice to find its height. It must be told the height and the upward velocity at $t = 0$. Both were entered wrongly: the height was {{a}} m too **high**, and the velocity was {{b}} m/s too **low**.
+
+    Let $E(t)$ be the height that the computer shows after $t$ seconds minus the true height, in meters.
+  parts:
+    - id: a
+      prompt: |
+        Find $E(t)$. $E(t) =$
+      marks: 3
+      rating: 1550
+      answer: { type: expression, key: '{{a}} - {{b}}t', vars: { t: { domain: [0, 50] } } }
+    - id: b
+      prompt: |
+        After how many seconds does the computer show the true height?
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    **(a)** Let $s(t)$ be the height that the computer shows and $h(t)$ the true height. The computer uses the true acceleration, so $s''(t) = h''(t)$. So
+    $$E''(t) = s''(t) - h''(t) = 0.$$
+
+    Integrate once: $E'(t) = c$, a constant. This is the error in the velocity. At the start it is ${{b}}$ m/s too low, so $c = -{{b}}$.
+
+    Integrate again: $E(t) = -{{b}}t + d$. At the start the height is {{a}} m too high, so $d = {{a}}$ and
+    $$E(t) = {{a}} - {{b}}t.$$
+
+    **(b)** The computer is right when $E(t) = 0$:
+    $$t = \frac{ {{a}} }{ {{b}} } = {{T}}.$$
+
+    This is only for a moment. After that the height on the screen is too low, and the error keeps growing. After {{M}} seconds it is ${{a}} - {{B}} = {{E}}$, so the height is {{Z}} m too low.
+  verify: |
+    def answers(a, b, **rest):
+        t, V, H = symbols("t V H")
+        b = Rational(str(b))
+        # an example acceleration; the difference doesn't depend on it
+        acc = 3 + 2*sin(t) + t**2
+        run = lambda h0, v0: h0 + integrate(v0 + integrate(acc, (t, 0, t)), (t, 0, t))
+        E = expand(simplify(run(H + a, V - b) - run(H, V)))
+        return {"a": E, "b": solve(E, t)[0]}
+
+# Rating: fixes the first constant from a least gradient in place of a point; nearest anchor: Specialist questions near 1480.
+- id: meth.integrals.initial-conditions.constant-from-the-least-gradient
+  title: "Two Facts: a Least Gradient and a Point"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Working back from the second derivative"
+  rating: 1500
+  responseSkills: { calculation: 1470, reasoning: 1500 }
+  variants:
+    - { A: 8, n: 2, p: '4\sin 2x', P: 4, g: 1, c: 5, q: '2\cos 2x', Q: 2, y: 5, d: 7, key: '-2\cos(2x) + 5x + 7' }
+    - { A: 9, n: 3, p: '3\sin 3x', P: 3, g: 2, c: 5, q: '\cos 3x', Q: 1, y: 4, d: 5, key: '-\cos(3x) + 5x + 5' }
+    - { A: 4, n: 2, p: '2\sin 2x', P: 2, g: 0, c: 2, q: '\cos 2x', Q: 1, y: 6, d: 7, key: '-\cos(2x) + 2x + 7' }
+    - { A: 18, n: 3, p: '6\sin 3x', P: 6, g: -1, c: 5, q: '2\cos 3x', Q: 2, y: 1, d: 3, key: '-2\cos(3x) + 5x + 3' }
+  stem: |
+    A curve $y = f(x)$ has $f''(x) = {{A}}\cos {{n}}x$ for every real $x$. Its gradient is never less than ${{g}}$, but it is equal to ${{g}}$ at some points. The curve passes through $(0, {{y}})$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        $f(x) =$
+      marks: 4
+      answer: { type: expression, key: '{{key}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    **Integrate once:**
+    $$f'(x) = {{p}} + c.$$
+
+    The sine takes every value from $-1$ to 1, so the least gradient is $-{{P}} + c$. This is ${{g}}$, so $c = {{c}}$.
+
+    **Integrate again:**
+    $$f(x) = -{{q}} + {{c}}x + d.$$
+
+    At $x = 0$ the cosine is 1, not 0. So
+    $${{y}} = -{{Q}} + d, \qquad d = {{d}}.$$
+
+    So $f(x) = -{{q}} + {{c}}x + {{d}}$.
+  verify: |
+    def answers(A, n, g, y, **rest):
+        x, c, d = symbols("x c d", real=True)
+        s = integrate(A*cos(n*x), x)
+        low = min(s.subs(x, pi*k/(2*n)) for k in range(4))
+        c = g - low
+        f = integrate(s + c, x)
+        return {"a": f - f.subs(x, 0) + y}
+
+# Rating: turns a movement into a statement about gradients, and proves it in both directions; nearest anchor: Specialist proofs near 1640.
+- id: meth.integrals.initial-conditions.sliding-within-the-family
+  title: "Sliding Sideways Into the Same Family"
+  skills: { primary: meth.integrals.initial-conditions }
+  subsection: "Families of curves"
+  rating: 1660
+  responseSkills: { calculation: 1500, reasoning: 1640, proof: 1660 }
+  stem: |
+    Moving a curve up or down keeps it in the same family $\dfrac{dy}{dx} = g(x)$. Moving it sideways usually doesn't, but sometimes it does.
+  parts:
+    - id: a
+      prompt: |
+        A function has $f'(x) = 3 + 2\cos x$ for every real $x$. For every $x$, $f(x + 2\pi) - f(x)$ is the same number. Find this number exactly.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '6\pi', form: [exact] }
+    - id: b
+      prompt: |
+        Let $g$ be a function that is defined for every real number, and let $y = f(x)$ be a curve in the family $\dfrac{dy}{dx} = g(x)$. Let $p$ be a positive number. The curve is moved $p$ units to the left.
+
+        Prove that the new curve is in the same family exactly when $g(x + p) = g(x)$ for every real $x$.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes the equation of the moved curve (y = f(x + p))", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Finds its gradient in terms of g (g(x + p), by the chain rule or because moving a curve moves its gradients with it)", points: 1, dimension: reasoning }
+          - { id: forward, description: "Shows that if g(x + p) = g(x) for every x, then the moved curve is in the family", points: 1, dimension: proof }
+          - { id: backward, description: "Shows that if the moved curve is in the family, then g(x + p) = g(x) for every x", points: 1, dimension: proof }
+  solution: |
+    **(a)** Integrate: $f(x) = 3x + 2\sin x + c$. Then
+    $$f(x + 2\pi) - f(x) = 3 \times 2\pi + 2\sin(x + 2\pi) - 2\sin x = 6\pi,$$
+    because the sine repeats every $2\pi$ and the constant $c$ cancels. So moving this curve $2\pi$ units to the left gives the same curve moved $6\pi$ units up, and that is in the same family.
+
+    **(b)** The moved curve is $y = f(x + p)$. By the chain rule, its gradient is
+    $$\frac{dy}{dx} = f'(x + p) \times 1 = g(x + p).$$
+
+    A curve is in the family exactly when its gradient is $g(x)$ at every $x$.
+
+    **If $g(x + p) = g(x)$ for every $x$,** then the moved curve has the gradient $g(x)$ at every $x$. So it is in the family.
+
+    **If the moved curve is in the family,** then its gradient at every $x$ is $g(x)$. But we found that its gradient is $g(x + p)$. So $g(x + p) = g(x)$ for every $x$.
+
+    So sliding sideways works only when the *gradient* repeats. The curve itself doesn't have to repeat, as part (a) shows.
+  verify: |
+    def answers():
+        x, c = symbols("x c", real=True)
+        f = integrate(3 + 2*cos(x), x) + c
+        return {"a": simplify(f.subs(x, x + 2*pi) - f)}
