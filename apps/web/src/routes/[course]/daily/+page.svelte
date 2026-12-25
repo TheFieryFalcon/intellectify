@@ -11,6 +11,7 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import ResultRow from "$lib/components/ResultRow.svelte";
@@ -163,6 +164,7 @@
     {#if done && !summary && !job}<p class="status">{done === "solved" ? "Solved today. Try it again if you like." : done === "revealed" ? "Solution shown: today's problem can't count as solved now, but you can still practise it." : "Tried today. Have another go."}</p>{/if}
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={served.question.skills.primary} /><a class="btn link" href="/{data.course.id}/discussions/{key}">Discussion</a><ShareButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /></span></div>
     {#key attempt}
+      <LaterUnits course={data.course} question={served.question} />
       {#if isRubricMarked(served.question)}
         <WrittenAnswerCard question={served.question} onsubmit={submitWritten} submitted={jobId !== null} previous={lastWritten} />
       {:else}

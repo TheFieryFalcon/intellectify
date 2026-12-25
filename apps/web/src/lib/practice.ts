@@ -53,6 +53,12 @@ export function stateOrNew(progress: CourseProgress, skillId: string, tier: Tier
 }
 
 /** Every part has an answer key (no LLM marking needed). Quizzes and challenges serve only these. */
+/** Questions that draw on a later unit (SPEC §8.4) in which the student has answered nothing yet. */
+export function usesUnstarted(pool: QuestionT[], course: CourseBundle, progress: CourseProgress): string[] {
+  const started = new Set(course.units.flatMap((u) => u.sections).filter((s) => s.skills.some((k) => (progress.skills[k.id]?.resolved ?? 0) > 0)).map((s) => s.id));
+  return pool.filter((q) => q.requires.some((id) => !started.has(id))).map((q) => q.id);
+}
+
 export const isAutoMarked = (q: QuestionT) => q.parts.every((p) => p.answer);
 
 export interface Served {

@@ -32,15 +32,34 @@ describe("validation catches bad content: questions and reviews", () => {
     expect(buildWith((d) => fixture(d, pooled("challenge"))).errors.join("\n")).toMatch(/Section Challenge problems are Tier 4–5/);
   });
 
-  it("later-unit content: Challenges only, a later unit, and never Year 11 → Year 12", () => {
+  it("later-unit content: in any pool, a later unit, never Year 11 → Year 12, and marked when a secondary skill needs it", () => {
     const key = "['\\frac{12}{5}', '\\frac{16}{5}']";
-    const withRequires = (pool: string, rating: number, sections: string) =>
-      projectionQuestion(key).replace("  rating: 1300\n", `  rating: ${rating}\n  pool: ${pool}\n  requires: [${sections}]\n`);
-    const errs = (yaml: string) => buildWith((d) => fixture(d, yaml)).errors.join("\n");
-    expect(errs(withRequires("practice", 1300, "matrices"))).toMatch(/only Section Challenge problems may require later content/);
-    expect(errs(withRequires("challenge", 1600, "complex"))).toMatch(/a Year 11 Challenge can't require Year 12 content/);
-    expect(errs(withRequires("challenge", 1600, "combinatorics"))).toMatch(/isn't in a later unit/);
-    expect(errs(withRequires("challenge", 1600, "nowhere"))).toMatch(/requires unknown section nowhere/);
+    // One question per case in one file, so the whole course is built once.
+    const q = (id: string, pool: string, rating: number, sections: string, secondary = "") =>
+      projectionQuestion(key)
+        .replace("fixture.vector-projection", `fixture.${id}`)
+        .replace("Fixture Projection", `Fixture ${id}`)
+        .replace("  rating: 1300\n", `  rating: ${rating}\n  pool: ${pool}\n${sections && `  requires: [${sections}]\n`}`)
+        .replace("{ primary: spec.vectors-2d.projection }", `{ primary: spec.vectors-2d.projection${secondary && `, secondary: [${secondary}]`} }`)
+        .replace("{ calculation: 1250 }", secondary ? "{ calculation: 1250, synthesis: 1300 }" : "{ calculation: 1250 }");
+    const errors = buildWith((d) =>
+      fixture(
+        d,
+        [
+          q("fine", "practice", 1300, "matrices", "spec.matrices.arithmetic"),
+          q("unmarked", "practice", 1300, "", "spec.matrices.arithmetic"),
+          q("year-12", "challenge", 1600, "complex"),
+          q("same-unit", "challenge", 1600, "combinatorics"),
+          q("unknown", "challenge", 1600, "nowhere"),
+        ].join(""),
+      ),
+    ).errors;
+    const errs = (id: string) => errors.filter((e) => e.includes(`fixture.${id}`)).join("\n");
+    expect(errs("fine")).toBe("");
+    expect(errs("unmarked")).toMatch(/is in a later unit, so the question needs requires: \[matrices\]/);
+    expect(errs("year-12")).toMatch(/a Year 11 question can't require Year 12 content/);
+    expect(errs("same-unit")).toMatch(/isn't in a later unit/);
+    expect(errs("unknown")).toMatch(/requires unknown section nowhere/);
   });
 
   it("part ratings: the question's rating is its hardest part's", () => {

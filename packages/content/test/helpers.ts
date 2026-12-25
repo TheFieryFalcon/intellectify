@@ -5,10 +5,15 @@ import { buildContent } from "../src/index.js";
 
 export const contentDir = resolve(__dirname, "../../../content");
 
-/** Copy the real content to a temp dir, apply an edit, and build it. */
+const otherQuestions = /[\\/]questions[\\/](?!specialist)[^\\/]+[\\/].*\.yaml$/;
+
+/**
+ * Copy the real content to a temp dir, apply an edit, and build it. Other courses' questions stay out, because
+ * the edits are all to Specialist and four full courses take about 20 seconds a build.
+ */
 export function buildWith(edit: (dir: string) => void) {
   const dir = mkdtempSync(join(tmpdir(), "content-"));
-  cpSync(contentDir, dir, { recursive: true });
+  cpSync(contentDir, dir, { recursive: true, filter: (src) => !otherQuestions.test(src.slice(contentDir.length)) });
   edit(dir);
   return buildContent(dir);
 }

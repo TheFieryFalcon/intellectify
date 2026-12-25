@@ -8,6 +8,7 @@
   import { page } from "$app/state";
   import { XP, type RankLevel } from "@intellectify/engine";
   import { isRubricMarked } from "@intellectify/content/marking";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { jobFirstTry, jobOutcome, markingFor, settled as jobSettled } from "$lib/marking.svelte";
@@ -170,6 +171,7 @@
     <div class="bar"><span style="width:{(100 * (index + (resolved ? 1 : 0))) / quiz.length}%"></span></div>
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={current.question.skills.primary} /><ShareButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /><ReportButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /></span></div>
     {#key index}
+      <LaterUnits course={data.course} question={current.question} />
       {#if isRubricMarked(current.question)}
         <WrittenAnswerCard question={current.question} submissions="2 submissions" onsubmit={submitWritten} submitted={resolved} />
       {:else}

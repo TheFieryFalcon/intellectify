@@ -243,8 +243,10 @@ export function createLocalBackend(): Backend {
     async loadAchievements(uid, course) {
       return read<AchievementRecord | null>(achievementsKey(uid, course), null);
     },
-    async saveAchievements(uid, course, record) {
-      write(achievementsKey(uid, course), record);
+    async updateAchievements(uid, course, update) {
+      const next = update(read<AchievementRecord | null>(achievementsKey(uid, course), null));
+      write(achievementsKey(uid, course), next);
+      return next;
     },
     async loadPastPaperMarks(uid, course) {
       return read<PastPaperMarks>(pastPapersKey(uid, course), { papers: {} });

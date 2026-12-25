@@ -4,7 +4,7 @@
   import type { CourseBundle } from "$lib/content";
   import type { Rollups } from "$lib/practice";
   import { RANK_LABEL, rankKey, rankVars, score } from "$lib/ranks";
-  import { LABEL_W, layoutTree, NODE_W, REVIEW_SIZE, SHAPE_H, type LaidOutReview } from "$lib/treeLayout";
+  import { LABEL_W, layoutTree, TITLE_LINE, NODE_W, REVIEW_SIZE, SHAPE_H, type LaidOutReview } from "$lib/treeLayout";
   import { styleOf } from "$lib/economy.svelte";
 
   let {
@@ -138,7 +138,7 @@
         <rect class="region" class:fogged={fogSections.has(r.id)} x={r.x} y={r.y} width={r.w} height={r.h} rx="18" />
         {#if !fogSections.has(r.id)}
           <text class="region-label" x={r.x + 14} y={r.y + 20}>
-            {r.name}
+            {#each r.lines as line, i (i)}<tspan x={r.x + 14} dy={i ? TITLE_LINE : 0}>{line}</tspan>{/each}
             {#if rollups.sections[r.id]?.rank}({RANK_LABEL[rollups.sections[r.id]!.rank]}){/if}
           </text>
         {/if}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "./backend/types";
-import { answerHint, computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored } from "./practice";
+import { answerHint, computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored, usesUnstarted } from "./practice";
 import { newSkillState, XP } from "@intellectify/engine";
 import type { CourseBundle, QuestionT } from "./content";
 
@@ -180,5 +180,15 @@ describe("answerHint", () => {
     expect(answerHint({ type: "list" })).toBe("Every answer in order, separated by commas");
     expect(answerHint({ type: "numeric" })).toBeNull();
     expect(answerHint(undefined)).toBeNull();
+  });
+});
+
+describe("later-unit questions (SPEC §8.4)", () => {
+  it("wait until the student has answered something in the later section", () => {
+    const section = course.units[0]!.sections[0]!;
+    const pool = [q(), q({ id: "q2", requires: [section.id] })];
+    expect(usesUnstarted(pool, course, emptyProgress())).toEqual(["q2"]);
+    const answered = { ...emptyProgress(), skills: { [section.skills[0]!.id]: { ...toStored(newSkillState(3)), resolved: 1 } } } as Parameters<typeof usesUnstarted>[2];
+    expect(usesUnstarted(pool, course, answered)).toEqual([]);
   });
 });

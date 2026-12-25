@@ -10,6 +10,7 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { isRubricMarked } from "@intellectify/content/marking";
@@ -133,6 +134,7 @@
       <span class="tools"><TutorialButton course={data.course} skill={q.skills.primary} /><ShareButton course={data.course.id} question={q} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={q} variant={served.variant} words={served.words} /></span>
     </div>
     {#key round}
+      <LaterUnits course={data.course} question={q} />
       {#if isRubricMarked(q)}
         <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} submissions="2 submissions" />
       {:else}

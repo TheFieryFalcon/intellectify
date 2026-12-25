@@ -7,6 +7,7 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import ShareButton from "$lib/components/ShareButton.svelte";
@@ -130,6 +131,7 @@
     <p class="muted">Loading…</p>
   {:else}
     {@const q = served.question}
+    <LaterUnits course={data.course} question={q} />
     {#if isRubricMarked(q)}
       <WrittenAnswerCard question={q} onsubmit={submitWritten} submitted={jobId !== null} submissions="2 submissions" iterate={answerMode === "iterate"} />
     {:else}

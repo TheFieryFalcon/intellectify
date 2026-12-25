@@ -526,7 +526,11 @@ export interface Backend {
 
   /** Achievement stats and earned achievements for one course (SPEC §12.1). */
   loadAchievements(uid: string, course: string): Promise<AchievementRecord | null>;
-  saveAchievements(uid: string, course: string, record: AchievementRecord): Promise<void>;
+  /**
+   * Change the saved record in one step: `update` gets what is saved right now (perhaps by another device) and
+   * returns the new record, so no device ever saves over another's. It may run more than once. Rejects offline.
+   */
+  updateAchievements(uid: string, course: string, update: (saved: AchievementRecord | null) => AchievementRecord): Promise<AchievementRecord>;
 
   /** Self-marked past papers for one course (SPEC §8.7). Missing means none marked yet. */
   loadPastPaperMarks(uid: string, course: string): Promise<PastPaperMarks>;

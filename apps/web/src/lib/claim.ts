@@ -71,12 +71,24 @@ export function mergeIterate(a: Profile["iterate"], b: Profile["iterate"]): Prof
   return out;
 }
 
+/** Earned, on a date that isn't known (restored after another device saved over it). */
+export const UNDATED = 1;
+
+/** Every achievement in either record; the earliest known date wins. */
+export function mergeEarned(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
+  const out = { ...a };
+  for (const [id, t] of Object.entries(b)) {
+    const had = out[id];
+    out[id] = !had || had === UNDATED ? t : t === UNDATED ? had : Math.min(had, t);
+  }
+  return out;
+}
+
 /** Earned achievements combine (earliest date wins); the stats with more recorded activity are kept. */
 export function mergeAchievements(target: AchievementRecord | null, from: AchievementRecord | null): AchievementRecord | null {
   if (!from) return target;
   if (!target) return from;
-  const earned = { ...from.earned };
-  for (const [id, t] of Object.entries(target.earned)) earned[id] = Math.min(earned[id] ?? Infinity, t);
+  const earned = mergeEarned(from.earned, target.earned);
   const weight = (r: AchievementRecord) => Object.values((r.stats as { counts?: Record<string, number> })?.counts ?? {}).reduce((a, b) => a + b, 0);
   return { stats: weight(from) > weight(target) ? from.stats : target.stats, earned };
 }

@@ -126,8 +126,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     for (const { c, progress, achievements } of from.perCourse) {
       const changes = mergeProgress(await api.loadProgress(uid, c), progress);
       if (Object.keys(changes.skills).length || Object.keys(changes.responseSkills).length) await api.saveResult(uid, c, changes, null);
-      const ach = mergeAchievements(await api.loadAchievements(uid, c), achievements);
-      if (ach && achievements) await api.saveAchievements(uid, c, ach);
+      if (achievements) await api.updateAchievements(uid, c, (saved) => mergeAchievements(saved, achievements)!);
     }
     for (const job of from.jobs) await api.saveMarkingJob(uid, job);
   }
@@ -362,8 +361,14 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
       const d = await getDocFromServer(doc(courseDoc(uid, course), "meta", "achievements"));
       return d.exists() ? (d.data() as AchievementRecord) : null;
     },
-    async saveAchievements(uid, course, record) {
-      await setDoc(doc(courseDoc(uid, course), "meta", "achievements"), record);
+    async updateAchievements(uid, course, update) {
+      const ref = doc(courseDoc(uid, course), "meta", "achievements");
+      return runTransaction(db, async (tx) => {
+        const saved = await tx.get(ref);
+        const next = update(saved.exists() ? (saved.data() as AchievementRecord) : null);
+        tx.set(ref, JSON.parse(JSON.stringify(next)));
+        return next;
+      });
     },
     async loadPastPaperMarks(uid, course) {
       const d = await getDocFromServer(doc(db, "users", uid, "pastPapers", course));

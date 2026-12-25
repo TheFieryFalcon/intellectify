@@ -376,6 +376,10 @@ export class EconomyStore {
   onAchievements(course: string, earned: { id: string; tier: string; points: number; title?: string }[]) {
     this.whenLoaded(() => this.syncAchievements(course, earned));
   }
+  /** Calls back with the achievements this account has been credited for in a course: a second record of what was earned. */
+  creditedAchievements(course: string, cb: (ids: string[]) => void) {
+    this.whenLoaded(() => cb(Object.keys(this.state.achievements).filter((k) => k.startsWith(`${course}:`)).map((k) => k.slice(course.length + 1))));
+  }
   private syncAchievements(course: string, earned: { id: string; tier: string; points: number; title?: string }[]) {
     const cfg = this.data!.config;
     let s = this.state;

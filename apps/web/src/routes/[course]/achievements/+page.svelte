@@ -2,10 +2,13 @@
   /** Achievement shelves by tier (SPEC §12.1). Secret criteria show as ??? until earned. */
   import TierGem from "$lib/components/TierGem.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
+  import { UNDATED } from "$lib/claim";
   import { session } from "$lib/session.svelte";
 
   let { data } = $props();
   const store = $derived(achievementsFor(session.backend, session.user, data.course));
+  // Opening the page shows what other devices have earned.
+  $effect(() => void store?.refresh(5_000));
   const TIERS = ["platinum", "diamond", "ruby", "tanzanite", "vibranium", "solarium", "antimatter"] as const;
   const NAMES: Record<string, string> = { platinum: "Platinum", diamond: "Diamond", ruby: "Ruby", tanzanite: "Tanzanite", vibranium: "Vibranium", solarium: "Solarium", antimatter: "Antimatter" };
   const earnedCount = $derived(store ? Object.keys(store.earned).length : 0);
@@ -19,6 +22,9 @@
 
   {#if !store?.loaded}
     <p class="muted">Loading…</p>
+  {:else if store.failed}
+    <p class="muted">Couldn't load your achievements</p>
+    <button class="btn" onclick={() => store.refresh(0)}>Try again</button>
   {:else}
     <p class="summary"><span class="num">{earnedCount} / {store.defs.length}</span> <span class="muted">earned,</span> <span class="num">{points}</span> <span class="muted">points</span></p>
     {#each TIERS as tier (tier)}
@@ -34,7 +40,7 @@
                 <div>
                   <p class="name">{a.name}{#if a.secret}<span class="lock" title="Secret">🔒</span>{/if}</p>
                   <p class="crit">{a.secret && !got ? "???" : a.criterion}</p>
-                  {#if got}<p class="when">{fmtDate(got)}</p>{:else if a.rule.kind === "pending"}<p class="when muted">Not available yet</p>{/if}
+                  {#if got}<p class="when">{got === UNDATED ? "Earned" : fmtDate(got)}</p>{:else if a.rule.kind === "pending"}<p class="when muted">Not available yet</p>{/if}
                 </div>
               </li>
             {/each}

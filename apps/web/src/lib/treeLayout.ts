@@ -26,6 +26,22 @@ export function labelLines(text: string): number {
 }
 export const nodeHeight = (size: keyof typeof SHAPE_H, name: string) => SHAPE_H[size] + LABEL_GAP + labelLines(name) * LABEL_LINE + 4;
 const SECTION_LABEL = 30;
+/** Each extra line of a section title. */
+export const TITLE_LINE = 15;
+/** Room for the quiz and Challenge side by side. */
+const MIN_SECTION_W = 176;
+
+/** A section title in lines that fit its region, leaving room for the rank after it ("(Platinum)"). */
+export function titleLines(name: string, w: number): string[] {
+  const fits = Math.floor((w - 28) / 6.4);
+  const lines: string[] = [];
+  for (const word of name.split(" ")) {
+    const last = lines.at(-1);
+    if (last !== undefined && `${last} ${word}`.length <= fits) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
 /** Row at the foot of each section for its quiz and Challenge (with clear space above it), and one below each unit for its quiz. */
 const REVIEW_ROW = 124;
 /**
@@ -58,6 +74,8 @@ export interface LaidOutNode {
 export interface LaidOutRegion {
   id: string;
   name: string;
+  /** The name, wrapped to the region. */
+  lines: string[];
   x: number;
   y: number;
   w: number;
@@ -92,7 +110,7 @@ export interface TreeLayout {
 /**
  * One map per course (SPEC §16.2): units stacked top to bottom, Year 11 above Year 12.
  * Each section is its own layered graph (dagre), so skills branch the way their prerequisites do;
- * a unit's sections sit side by side, top-aligned.
+ * a unit's sections sit side by side, top-aligned. A section that would be too wide goes on a grid (gridSection).
  */
 export function layoutTree(course: CourseBundle): TreeLayout {
   const units = course.units.map((u) => {
@@ -107,11 +125,15 @@ export function layoutTree(course: CourseBundle): TreeLayout {
         const cost = countCrossings(g) * 1e6 + length;
         if (!best || cost < best.cost - 0.5) best = { g, cost };
       }
-      const g = best!.g;
-      return { section: s, g, w: g.graph().width ?? 0, h: (g.graph().height ?? 0) + SECTION_LABEL };
+      const g = (best!.g.graph().width ?? 0) > MAX_SECTION_W + COL / 2 ? gridSection(s) : best!.g;
+      const gw = g.graph().width ?? 0;
+      const w = Math.max(MIN_SECTION_W, gw);
+      return { section: s, g, w, inset: (w - gw) / 2, lines: titleLines(s.name, w), h: g.graph().height ?? 0 };
     });
+    // Skills start level across a unit, below its longest title.
+    const label = SECTION_LABEL + TITLE_LINE * (Math.max(...sections.map((x) => x.lines.length)) - 1);
     const w = sections.reduce((t, x) => t + x.w, 0) + SECTION_GAP * Math.max(0, sections.length - 1);
-    return { unit: u, sections, w, h: Math.max(...sections.map((x) => x.h)) + REVIEW_ROW };
+    return { unit: u, sections, label, w, h: Math.max(...sections.map((x) => x.h)) + label + REVIEW_ROW };
   });
 
   const width = Math.max(...units.map((x) => x.w));
@@ -123,7 +145,7 @@ export function layoutTree(course: CourseBundle): TreeLayout {
   let y = 0;
   let year: number | null = null;
 
-  for (const { unit, sections, w, h } of units) {
+  for (const { unit, sections, label, w, h } of units) {
     if (unit.year !== year) {
       year = unit.year;
       headers.push({ kind: "year", text: `Year ${year}`, x: 0, y });
@@ -132,17 +154,17 @@ export function layoutTree(course: CourseBundle): TreeLayout {
     headers.push({ kind: "unit", text: `Unit ${unit.number}`, x: 0, y });
     y += UNIT_HEADER;
     let ox = (width - w) / 2;
-    for (const { section: s, g, w: sw } of sections) {
+    for (const { section: s, g, w: sw, inset, lines } of sections) {
       // Every region in a unit gets the same height, so their bottoms line up too.
-      regions.push({ id: s.id, name: s.name, x: ox, y, w: sw, h });
+      regions.push({ id: s.id, name: s.name, lines, x: ox, y, w: sw, h });
       // The section's quiz and Challenge sit side by side at the foot of its region.
       const ry = y + h - REVIEW_FROM_BOTTOM;
       reviews.push({ kind: "section-quiz", id: s.id, cx: ox + sw / 2 - 44, cy: ry }, { kind: "challenge", id: s.id, cx: ox + sw / 2 + 44, cy: ry });
       for (const k of s.skills) {
         const n = g.node(k.id);
-        const x = ox + n.x - NODE_W / 2;
+        const x = ox + inset + n.x - NODE_W / 2;
         const nh = nodeHeight(k.size, k.name);
-        const top = y + n.y - nh / 2 + SECTION_LABEL;
+        const top = y + n.y - nh / 2 + label;
         nodes.set(k.id, { id: k.id, unit: unit.number, x, y: top, h: nh, cx: x + NODE_W / 2, cy: top + SHAPE_H[k.size] / 2, r: SHAPE_H[k.size] / 2 });
       }
       // Edges inside a section follow dagre's routes, which pass between nodes instead of through them.
@@ -156,7 +178,7 @@ export function layoutTree(course: CourseBundle): TreeLayout {
         // Keep only route points strictly between the stubs, so the curve never doubles back.
         const mid = pts
           .slice(1, -1)
-          .map((p) => ({ x: ox + p.x, y: y + p.y + SECTION_LABEL }))
+          .map((p) => ({ x: ox + inset + p.x, y: y + p.y + label }))
           .filter((p) => p.y > start.y + 14 && p.y < end.y - 14);
         if (pts.length <= 3 || !mid.length) {
           // Neighboring rows: a simple S-curve, vertical at both ends.
@@ -204,6 +226,104 @@ export function layoutTree(course: CourseBundle): TreeLayout {
 }
 
 type Section = CourseBundle["units"][number]["sections"][number];
+
+/** Most skills side by side in one section. A wider section is laid out on a grid instead (see gridSection). */
+export const MAX_PER_ROW = 4;
+const COL = NODE_W + 14;
+/** The width of a section with a full row. */
+const MAX_SECTION_W = MAX_PER_ROW * COL + 14;
+
+/**
+ * A section too wide for dagre: rows of at most MAX_PER_ROW skills, each skill below everything it builds on.
+ * Skills with the longest chain below them go first, so skills nothing depends on fill the gaps. Each row is
+ * then ordered (skills sit on columns or halfway between) for the fewest crossings and the shortest lines.
+ */
+function gridSection(s: Section): dagre.graphlib.Graph {
+  const g = buildSectionGraph(s, "longest-path");
+  const links = g.edges().map((e) => ({ v: e.v, w: e.w }));
+  const chain = (id: string): number => links.reduce((t, e) => (e.v === id ? Math.max(t, 1 + chain(e.w)) : t), 0);
+  const rowOf = new Map<string, number>();
+  const rows: string[][] = [];
+  let left = s.skills.map((k, i) => ({ id: k.id, i, chain: chain(k.id) })).sort((x, y) => y.chain - x.chain || x.i - y.i);
+  while (left.length) {
+    const ready = left.filter((k) => links.every((e) => e.w !== k.id || rowOf.has(e.v))).slice(0, MAX_PER_ROW);
+    // A cycle is refused by the content build; without one, something is always ready.
+    if (!ready.length) break;
+    for (const k of ready) rowOf.set(k.id, rows.length);
+    rows.push(ready.sort((x, y) => x.i - y.i).map((k) => k.id));
+    left = left.filter((k) => !rowOf.has(k.id));
+  }
+  const cols = Math.max(...rows.map((r) => r.length));
+
+  // Columns are counted in halves, and neighbors stay two halves apart.
+  const last = 2 * (cols - 1);
+  const placings = (ids: string[], from = 0): Map<string, number>[] =>
+    !ids.length ? [new Map()] : ids.flatMap((id) => {
+      const rest = ids.filter((x) => x !== id);
+      return Array.from({ length: Math.max(0, last - from + 1) }, (_, i) => from + i).flatMap((c) => placings(rest, c + 2).map((m) => new Map(m).set(id, c)));
+    });
+  const at = new Map<string, number>();
+  for (const r of rows) r.forEach((id, i) => at.set(id, Math.min(last, 2 * i + (cols - r.length))));
+
+  /** Where a line passes a row between its ends: the free gap nearest its straight path. */
+  const lane = (row: number, x: number) => {
+    const taken = rows[row]!.map((id) => at.get(id)!);
+    const gaps = Array.from({ length: last + 3 }, (_, i) => i - 1).filter((c) => taken.every((t) => Math.abs(t - c) >= 1));
+    return gaps.reduce((best, c) => (Math.abs(c - x) < Math.abs(best - x) ? c : best));
+  };
+  const path = (e: { v: string; w: string }) => {
+    const r1 = rowOf.get(e.v)!, r2 = rowOf.get(e.w)!, x1 = at.get(e.v)!, x2 = at.get(e.w)!;
+    const xs = [x1];
+    for (let r = r1 + 1; r < r2; r++) xs.push(lane(r, x1 + ((x2 - x1) * (r - r1)) / (r2 - r1)));
+    return { r1, xs: [...xs, x2] };
+  };
+  const cost = () => {
+    const segs = links.flatMap((e) => {
+      const { r1, xs } = path(e);
+      return xs.slice(1).map((x, i) => ({ v: e.v, w: e.w, r: r1 + i, a: xs[i]!, b: x }));
+    });
+    let t = 0;
+    segs.forEach((p, i) => {
+      t += (p.a - p.b) ** 2 + Math.abs(p.a - p.b);
+      for (const q of segs.slice(i + 1)) if (p.r === q.r && p.v !== q.v && p.w !== q.w && (p.a - q.a) * (p.b - q.b) < 0) t += 1000;
+    });
+    return t;
+  };
+  for (let pass = 0, before = Infinity; pass < 8; pass++) {
+    for (const r of pass % 2 ? [...rows].reverse() : rows) {
+      let best = { cost: cost(), at: new Map(r.map((id) => [id, at.get(id)!])) };
+      for (const m of placings(r)) {
+        for (const [id, c] of m) at.set(id, c);
+        const c = cost();
+        if (c < best.cost) best = { cost: c, at: m };
+      }
+      for (const [id, c] of best.at) at.set(id, c);
+    }
+    const now = cost();
+    if (now >= before) break;
+    before = now;
+  }
+
+  const px = (c: number) => 14 + NODE_W / 2 + (c * COL) / 2;
+  let y = 8;
+  const band = rows.map((r) => {
+    const h = Math.max(...r.map((id) => g.node(id).height));
+    for (const id of r) Object.assign(g.node(id), { x: px(at.get(id)!), y: y + h / 2 });
+    const top = y;
+    y += h + 40;
+    return { top, bottom: top + h };
+  });
+  for (const e of g.edges()) {
+    const { r1, xs } = path(e);
+    const mid = xs.slice(1, -1).flatMap((c, i) => {
+      const x = Math.min(cols * COL + 7, Math.max(7, px(c)));
+      return [{ x, y: band[r1 + 1 + i]!.top }, { x, y: band[r1 + 1 + i]!.bottom }];
+    });
+    g.setEdge(e, { points: mid.length ? [{ x: px(xs[0]!), y: 0 }, ...mid, { x: px(xs.at(-1)!), y: 0 }] : [] });
+  }
+  Object.assign(g.graph(), { width: cols * COL + 14, height: y - 40 + 8 });
+  return g;
+}
 
 /** The dagre graph for one section: its skills, joined by direct same-section prerequisites. */
 function buildSectionGraph(s: Section, ranker: "network-simplex" | "tight-tree" | "longest-path"): dagre.graphlib.Graph {

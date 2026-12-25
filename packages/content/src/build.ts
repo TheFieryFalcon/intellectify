@@ -344,14 +344,17 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           const leftover = JSON.stringify(filled).match(/\{\{\s*\w+\s*\}\}/);
           if (leftover) errors.push(`${where}: unfilled placeholder ${leftover[0]}`);
         }
-        // Later-unit content (SPEC §8.4): Challenges only, a later unit, and never across from Year 11 to Year 12.
+        // Later-unit content (SPEC §8.4): a later unit, and never across from Year 11 to Year 12.
         for (const id of q.requires) {
           const at = sectionPlace.get(id);
           const home = skillUnit.has(q.skills.primary) ? sectionPlace.get(skillSection.get(q.skills.primary)!) : undefined;
-          if (q.pool !== "challenge") errors.push(`${where}: only Section Challenge problems may require later content`);
-          else if (!at) errors.push(`${where}: requires unknown section ${id}`);
+          if (!at) errors.push(`${where}: requires unknown section ${id}`);
           else if (home && at.unit <= home.unit) errors.push(`${where}: ${id} isn't in a later unit, so it isn't "later content"`);
-          else if (home && at.year !== home.year) errors.push(`${where}: a Year ${home.year} Challenge can't require Year ${at.year} content (${id})`);
+          else if (home && at.year !== home.year) errors.push(`${where}: a Year ${home.year} question can't require Year ${at.year} content (${id})`);
+        }
+        for (const id of q.skills.secondary) {
+          const section = skillSection.get(id);
+          if (section && skillUnit.get(id)! > (skillUnit.get(q.skills.primary) ?? 99) && !q.requires.includes(section)) errors.push(`${where}: ${id} is in a later unit, so the question needs requires: [${section}]`);
         }
         // Ratings are per part (SPEC §5.1); the question's rating is its hardest part's, so an easy part never lowers it.
         const own = q.parts.filter((p) => p.rating !== undefined).map((p) => p.rating!);
