@@ -276,34 +276,43 @@
     Water takes part in the reaction at the cathode, $\ce{O2 + 2H2O + 4e- -> 4OH-}$. It is also the electrolyte in which the ions move. Without it, the iron isn't oxidized.
 
 # ─────────────── Tier 3 ───────────────
-- id: chem.equilibrium.uq.hydrogen-that-is-left
-  title: "Hydrogen That Didn't React"
+- id: chem.equilibrium.uq.fewer-moles-of-gas
+  title: "Fewer Moles of Gas Than Before"
   pool: unit-quiz
   skills: { primary: chem.equilibrium.dynamic-equilibrium }
   subsection: "Reaching equilibrium"
-  rating: 1420
-  responseSkills: { calculation: 1420 }
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1440 }
   requiresCalculator: true
   variants:
-    - { a: '0.500', b: '1.20', c: '0.260', d: '0.390', key: '0.810' }
-    - { a: '0.800', b: '2.10', c: '0.340', d: '0.510', key: '1.59' }
-    - { a: '1.50', b: '3.80', c: '0.920', d: '1.38', key: '2.42' }
+    - { a: '0.500', b: '1.200', t: '1.440', s: '1.700', key: '0.260' }
+    - { a: '0.800', b: '2.100', t: '2.560', s: '2.900', key: '0.340' }
+    - { a: '1.500', b: '3.800', t: '4.380', s: '5.300', key: '0.920' }
   stem: |
-    {{a}} mol of nitrogen and {{b}} mol of hydrogen are sealed in a container. At equilibrium, it contains {{c}} mol of ammonia:
+    {{a}} mol of nitrogen and {{b}} mol of hydrogen are sealed in a container. At equilibrium, it contains {{t}} mol of gas in total:
 
     $$\ce{N2(g) + 3H2(g) <=> 2NH3(g)}$$
 
-    Calculate the amount of hydrogen at equilibrium, in moles.
+    Calculate the amount of ammonia at equilibrium, in moles.
   parts:
     - id: a
       answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mol, anyUnit: true }
   solution: |
-    $$n(\ce{H2}\ \text{reacted}) = \frac{3}{2} \times n(\ce{NH3}) = \frac{3}{2} \times {{c}} = {{d}}\ \text{mol}$$
+    Let $x$ mol of nitrogen react. Then $3x$ mol of hydrogen reacts, and $2x$ mol of ammonia forms.
 
-    $$n(\ce{H2}\ \text{left}) = {{b}} - {{d}} = {{key}}\ \text{mol}$$
+    $$n(\text{gas at the start}) = {{a}} + {{b}} = {{s}}\ \text{mol}$$
+
+    $$n(\text{gas at equilibrium}) = {{s}} - x - 3x + 2x = {{s}} - 2x$$
+
+    This is {{t}} mol, so $2x = {{s}} - {{t}} = {{key}}$.
+
+    $$n(\ce{NH3}) = 2x = {{key}}\ \text{mol}$$
   verify: |
-    def answers(b, c, **rest):
-        return {"a": Rational(b) - Rational(3, 2)*Rational(c)}
+    def answers(a, b, t, **rest):
+        x = symbols("x")
+        r = solve(Rational(a) - x + Rational(b) - 3*x + 2*x - Rational(t), x)[0]
+        assert 0 < r < Rational(a) and 3*r < Rational(b)
+        return {"a": 2*r}
 
 - id: chem.equilibrium.uq.hotter-means-more-hydrogen
   title: "Hotter Means More Hydrogen"
@@ -321,6 +330,7 @@
   parts:
     - id: a
       marks: 4
+      rating: 1390
       prompt: Explain this in terms of the forward and reverse rates.
       rubric:
         criteria:
@@ -328,12 +338,22 @@
           - { id: both, description: "Says that both rates rise", points: 1, dimension: reasoning }
           - { id: more, description: "Says that the forward reaction is endothermic, so it has the higher activation energy and its rate rises more", points: 1, dimension: reasoning }
           - { id: result, description: "Concludes that the forward rate is higher than the reverse rate, so hydrogen forms faster than it is used up, until the rates are equal again", points: 1, dimension: reasoning }
+    - id: b
+      marks: 2
+      prompt: The hot gas leaves the container and is cooled very quickly. At the lower temperature, much less hydrogen would be present at equilibrium, but the amount of hydrogen hardly changes. Explain why.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: slow, description: "Says that at the lower temperature, very few collisions have at least the activation energy, so both rates are extremely low", points: 1, dimension: reasoning }
+          - { id: time, description: "Concludes that the reverse reaction is too slow to use up much hydrogen, so the gas doesn't reach the new equilibrium", points: 1, dimension: reasoning }
   solution: |
-    At a higher temperature, the molecules have a higher average kinetic energy. A larger fraction of the collisions have at least the activation energy, so both the forward and the reverse rate rise.
+    **(a)** At a higher temperature, the molecules have a higher average kinetic energy. A larger fraction of the collisions have at least the activation energy, so both the forward and the reverse rate rise.
 
     The forward reaction is endothermic, so it has the higher activation energy. Heating has a larger effect on it, and the forward rate rises more.
 
     The forward rate is now higher than the reverse rate. Hydrogen forms faster than it is used up, and its amount increases. The reverse rate then rises and the forward rate falls until they are equal again.
+
+    **(b)** Cooling lowers both rates, and the forward rate falls more, so the system would shift to the left. But it needs time to shift. In the cold gas, hardly any collisions have the activation energy, so both reactions almost stop. The gas is no longer at equilibrium, but the reverse reaction is too slow to use up much of the hydrogen.
 
 - id: chem.equilibrium.uq.flower-that-forecasts-rain
   title: "The Flower That Forecasts Rain"
@@ -438,7 +458,7 @@
   rating: 1480
   responseSkills: { clarity: 1460, reasoning: 1480 }
   stem: |
-    Scale in a kettle is calcium carbonate. One liter of a dilute hydrochloric acid and one liter of a dilute ethanoic acid both have a pH of 2.9. The ethanoic acid can dissolve about 75 times as much scale as the hydrochloric acid.
+    Scale in a kettle is calcium carbonate. One liter of a dilute hydrochloric acid and one liter of a dilute ethanoic acid both have a pH of 2.9. The ethanoic acid can dissolve about 70 times as much scale as the hydrochloric acid.
   parts:
     - id: a
       marks: 4
@@ -447,14 +467,14 @@
         criteria:
           - { id: same, description: "Says that equal pH means equal concentrations of H₃O⁺ ions", points: 1, dimension: clarity }
           - { id: strong, description: "Says that hydrochloric acid is completely ionized, so it has no more acid in reserve once these ions have reacted", points: 1, dimension: reasoning }
-          - { id: weak, description: "Says that ethanoic acid is weak, so its total concentration is much higher (about 75 times) and nearly all of it is present as molecules", points: 1, dimension: reasoning }
+          - { id: weak, description: "Says that ethanoic acid is weak, so its total concentration is much higher (about 70 times) and nearly all of it is present as molecules", points: 1, dimension: reasoning }
           - { id: shift, description: "Says that as carbonate uses up H₃O⁺, the equilibrium shifts to the right and more molecules ionize, until all of the acid has reacted", points: 1, dimension: reasoning }
   solution: |
     The pH shows only $[\ce{H3O+}]$, and this is the same in both solutions.
 
     *Hydrochloric acid* is a strong acid. All of its molecules are already ionized. When the scale has used up the $\ce{H3O+}$ ions, no acid is left.
 
-    *Ethanoic acid* is a weak acid. To reach the same pH, its concentration must be about 75 times as high, because only a little more than 1% of its molecules are ionized:
+    *Ethanoic acid* is a weak acid. To reach the same pH, its concentration must be about 70 times as high, because only a little more than 1% of its molecules are ionized:
 
     $$\ce{CH3COOH(aq) + H2O(l) <=> CH3COO-(aq) + H3O+(aq)}$$
 
@@ -611,20 +631,20 @@
   pool: unit-quiz
   skills: { primary: chem.redox.corrosion }
   subsection: "Sacrificial anodes"
-  rating: 1450
-  responseSkills: { clarity: 1440, reasoning: 1450 }
+  rating: 1470
+  responseSkills: { clarity: 1440, reasoning: 1470 }
   stem: |
-    The steel tank of a water heater has a long magnesium rod screwed into its top, so that it hangs in the water. The instructions say, "Check the rod every five years, and replace it when it has become thin."
+    The steel tank of a water heater has a long magnesium rod screwed into its top, so that it hangs in the water. In one house, a plumber wraps plastic tape around the screw, and the rod no longer touches the steel. In another house, the water contains almost no dissolved ions.
   parts:
     - id: a
       marks: 4
-      prompt: Explain how the rod protects the steel, with half-equations for the rod and for the surface of the steel. Explain why it must be replaced, and why it must touch the tank.
+      prompt: Explain how the rod normally protects the steel, with half-equations for the rod and for the surface of the steel. Then explain why the steel is badly protected in each of the two houses.
       rubric:
         criteria:
           - { id: rod, description: "Writes Mg → Mg²⁺ + 2e⁻ and says that magnesium is oxidized more easily than iron, so it is the anode", points: 1, dimension: clarity }
           - { id: steel, description: "Writes O₂ + 2H₂O + 4e⁻ → 4OH⁻ on the steel, which is the cathode and so isn't oxidized", points: 1, dimension: clarity }
-          - { id: replace, description: "Says that magnesium dissolves as ions, and when it is used up the steel corrodes", points: 1, dimension: reasoning }
-          - { id: touch, description: "Says that the electrons have to pass from the rod to the steel through a metal contact", points: 1, dimension: reasoning }
+          - { id: tape, description: "Says that plastic doesn't conduct electricity, so electrons can't pass from the rod to the steel", points: 1, dimension: reasoning }
+          - { id: ions, description: "Says that with few ions, the water is a poor electrolyte: little charge moves between the rod and the steel, so few electrons reach the steel", points: 1, dimension: reasoning }
   solution: |
     Magnesium is oxidized much more easily than iron, so it is the anode:
 
@@ -636,9 +656,9 @@
 
     The steel is supplied with electrons, so its iron atoms aren't oxidized.
 
-    The magnesium dissolves as ions, and the rod gets thinner. When it is used up, nothing protects the steel any more, so it has to be replaced in time.
+    *The tape:* electrons can't travel through plastic or through water. They reach the steel only through a metal contact. Without it, the rod and the steel don't form a cell, and the steel corrodes as if the rod weren't there.
 
-    Electrons can't travel through water. They reach the steel only if the rod is in contact with the tank.
+    *The water with few ions:* the ions in the water complete the circuit. When there are very few, charge moves slowly between the two metals, so the current is small. Too few electrons reach the steel to protect all of it.
 
 - id: chem.redox.uq.dichromate-against-iron
   title: "Dichromate Against Iron(II)"
