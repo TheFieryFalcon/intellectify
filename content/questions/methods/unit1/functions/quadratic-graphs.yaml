@@ -1816,3 +1816,238 @@
     Two segments with the same gradient and the same length cover the same horizontal distance, so $q - p = s - r$. By part (b), also $q + p = s + r$. Add the two equations: $2q = 2s$, so $q = s$. Then $p = r$ too.
 
     So the two sides are the same chord. But opposite sides of a parallelogram are different. This is a contradiction, so there is no such parallelogram.
+
+# Rating: writes the side of a square in two ways and rejects a negative solution; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.square-under-a-parabola
+  title: "A Square That Just Fits Under a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1420 }
+  variants:
+    - { k: 8, x: 2, s: 4, n: -4, m: 4 }
+    - { k: 15, x: 3, s: 6, n: -5, m: 5 }
+    - { k: 24, x: 4, s: 8, n: -6, m: 6 }
+    - { k: 35, x: 5, s: 10, n: -7, m: 7 }
+  stem: |
+    A square has two corners on the $x$-axis and the other two corners on the parabola $y = {{k}} - x^2$, above the axis.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the sides of the square.
+      marks: 3
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    The two upper corners are at the same height on the parabola, so they are the same distance from its axis of symmetry, $x = 0$. Let them be at $x = -a$ and $x = a$, with $a > 0$. Then the square is $2a$ wide and ${{k}} - a^2$ high. These are equal:
+    $$2a = {{k}} - a^2, \qquad a^2 + 2a - {{k}} = 0, \qquad (a - {{x}})(a + {{m}}) = 0.$$
+    The solutions are $a = {{x}}$ and $a = {{n}}$. Since $a$ is positive, $a = {{x}}$, and the sides are ${{s}}$ units long.
+
+    Check: the height is ${{k}} - {{x}}^2 = {{s}}$.
+  verify: |
+    def answers(k, **rest):
+        a = symbols("a", positive=True)
+        r = solve(k - a**2 - 2*a, a)
+        assert len(r) == 1
+        return {"a": 2*r[0]}
+
+# Rating: compares a third point with the line through the other two, then uses the difference; nearest anchor: a found projection (1500).
+- id: meth.functions.quadratic-graphs.third-point-decides
+  title: "The Third Point Decides Which Way It Opens"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1520 }
+  variants:
+    - { p: 1, P: 3, q: 3, Q: 7, r: 6, l: '2x + 1', L: 13, a: 2, w: 15, k: 43 }
+    - { p: 2, P: 1, q: 4, Q: 7, r: 7, l: '3x - 5', L: 16, a: 3, w: 15, k: 61 }
+    - { p: 1, P: 6, q: 5, Q: 2, r: 8, l: '7 - x', L: -1, a: 2, w: 21, k: 41 }
+    - { p: 0, P: 4, q: 2, Q: 12, r: 5, l: '4x + 4', L: 24, a: 4, w: 15, k: 84 }
+  stem: |
+    The graph of a quadratic function $f$ passes through $({{p}}, {{P}})$, $({{q}}, {{Q}})$ and $({{r}}, k)$.
+  parts:
+    - id: a
+      prompt: |
+        For one value of $k$, there is no quadratic function like this. Find this value.
+      rating: 1420
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: |
+        For which values of $k$ does the parabola open upward?
+      rating: 1490
+      answer: { type: interval, variable: k, key: '({{L}}, \infty)' }
+    - id: c
+      prompt: |
+        Find $k$ if the leading coefficient of $f(x)$ is ${{a}}$.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The straight line through the first two points is $y = {{l}}$. At $x = {{r}}$ its height is ${{L}}$. If $k = {{L}}$, the three points are on one straight line. A line and a parabola meet at most twice, so no parabola goes through all three.
+
+    **(b)** The difference $f(x) - ({{l}})$ is a quadratic that is 0 at $x = {{p}}$ and at $x = {{q}}$, so
+    $$f(x) = {{l}} + a(x - {{p}})(x - {{q}}).$$
+    At $x = {{r}}$, this gives
+    $$k = {{L}} + a \times ({{r}} - {{p}})({{r}} - {{q}}) = {{L}} + {{w}}a.$$
+    The parabola opens upward when $a > 0$, which means $k > {{L}}$: the third point is above the line through the other two.
+
+    **(c)** With $a = {{a}}$, $k = {{L}} + {{w}} \times {{a}} = {{k}}$.
+  verify: |
+    def answers(p, P, q, Q, r, a, **rest):
+        u, b, c, k = symbols("u b c k", real=True)
+        s = solve([u*t**2 + b*t + c - h for t, h in ((p, P), (q, Q), (r, k))], [u, b, c], dict=True)[0]
+        lead = s[u]
+        flat = solve(lead, k)[0]
+        return {"a": flat, "b": solveset(lead > 0, k, S.Reals), "c": solve(lead - a, k)[0]}
+
+# Rating: sets up a parabola with letters for its size and finds fractions that never change; nearest anchor: a found projection (1500).
+- id: meth.functions.quadratic-graphs.how-wide-halfway-up
+  title: "How Wide Is an Arch Halfway Up?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1450 }
+  variants:
+    - { n: 3, w: 'a third', g: '\frac{8}{9}', s: 9 }
+    - { n: 4, w: 'a quarter', g: '\frac{15}{16}', s: 16 }
+    - { n: 5, w: 'a fifth', g: '\frac{24}{25}', s: 25 }
+  stem: |
+    An arch has the shape of a parabola. It is $w$ meters wide at ground level and $h$ meters high in the middle.
+  parts:
+    - id: a
+      prompt: |
+        A post stands on the ground under the arch, a quarter of the way from one end of the arch to the other, and just reaches it. What fraction of $h$ is the height of the post?
+      rating: 1430
+      answer: { type: numeric, key: '\frac{3}{4}' }
+    - id: b
+      prompt: |
+        Higher up, the arch is narrower. At a height of $kh$ meters, it is only {{w}} as wide as it is at the ground. Find the fraction $k$.
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: |
+        At half its height, $\dfrac{h}{2}$ meters above the ground, the arch is $cw$ meters wide. Find the exact value of $c$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '\frac{\sqrt{2} }{2}', form: [exact] }
+  solution: |
+    Put the origin on the ground under the highest point. The turning point is $(0, h)$, and the ends are at $x = \pm\dfrac{w}{2}$. So $y = h - ax^2$ with $0 = h - \dfrac{aw^2}{4}$, which gives $a = \dfrac{4h}{w^2}$:
+    $$y = h\left(1 - \frac{4x^2}{w^2}\right).$$
+
+    **(a)** A quarter of the way across is $\dfrac{w}{4}$ from the middle:
+    $$y = h\left(1 - \frac{4}{w^2} \times \frac{w^2}{16}\right) = \frac{3}{4}h.$$
+
+    **(b)** The arch is $\dfrac{w}{ {{n}} }$ wide where $x$ is half of this, $\dfrac{w}{2 \times {{n}} }$. Then $\dfrac{4x^2}{w^2} = \dfrac{1}{ {{s}} }$, so $k = 1 - \dfrac{1}{ {{s}} } = {{g}}$.
+
+    **(c)** Put $y = \dfrac{h}{2}$:
+    $$\frac{1}{2} = 1 - \frac{4x^2}{w^2} \quad\Rightarrow\quad x^2 = \frac{w^2}{8} \quad\Rightarrow\quad x = \frac{w}{2\sqrt{2} }.$$
+    The width is $2x = \dfrac{w}{\sqrt{2} }$, so $c = \dfrac{1}{\sqrt{2} } = \dfrac{\sqrt{2} }{2} \approx 0.71$. Halfway up, the arch still has about 71% of its width.
+  verify: |
+    def answers(n, **rest):
+        x, w, h, a = symbols("x w h a", positive=True)
+        y = a*(w/2 - x)*(w/2 + x)
+        y = y.subs(a, solve(y.subs(x, 0) - h, a)[0])
+        half = solve(y - h/2, x)[0]
+        return {"a": simplify(y.subs(x, w/4)/h), "b": simplify(y.subs(x, w/(2*n))/h), "c": simplify(2*half/w)}
+
+# Rating: compares turning point forms with letters to show that two shapes match; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.adding-a-line-only-moves-it
+  title: "Adding a Line to a Parabola Only Moves It"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1580
+  responseSkills: { calculation: 1480, reasoning: 1560, proof: 1580 }
+  stem: |
+    Start with a parabola $y = f(x)$ and add a straight line to it. At every $x$, the new height is the height of the parabola plus the height of the line.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^2$, and add the line $y = 6x$. The new graph is the first parabola moved $p$ units to the left and $q$ units down. Find $p$ and $q$, in that order.
+      rating: 1410
+      answer: { type: list, key: ['3', '9'] }
+    - id: b
+      prompt: |
+        Prove that adding *any* line $y = mx + n$ to *any* parabola $y = ax^2 + bx + c$ gives a parabola that is a translation of the first one. A translation is a move left or right, up or down, or both.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: sum, description: "Adds the two rules and notes that the leading coefficient is still a", points: 1, dimension: reasoning }
+          - { id: shape, description: "Writes both parabolas in turning point form (or finds how far to move one onto the other), with the same leading coefficient a", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that moving one turning point to the other moves the whole of one graph onto the other", points: 1, dimension: proof }
+  solution: |
+    **(a)** Complete the square:
+    $$x^2 + 6x = (x + 3)^2 - 9.$$
+    This is $y = x^2$ moved 3 units to the left and 9 units down, so $p = 3$ and $q = 9$.
+
+    **(b)** The new rule is
+    $$g(x) = ax^2 + (b + m)x + (c + n).$$
+    This is a quadratic with the same leading coefficient, $a$.
+
+    Every quadratic can be written in turning point form. The number in front of the square is always the leading coefficient, so
+    $$f(x) = a(x - h)^2 + k \qquad \text{and} \qquad g(x) = a(x - H)^2 + K$$
+    for some numbers $h$, $k$, $H$ and $K$.
+
+    Move the graph of $f$ by $H - h$ units to the right and $K - k$ units up (left or down if these are negative). Its equation becomes
+    $$y = a\left(x - (H - h) - h\right)^2 + k + (K - k) = a(x - H)^2 + K,$$
+    which is $y = g(x)$. So the new graph is a translation of the first parabola.
+  verify: |
+    def answers():
+        x, p, q = symbols("x p q")
+        s = solve(Poly(expand((x + p)**2 - q - x**2 - 6*x), x).coeffs(), [p, q], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][p], s[0][q]]}
+
+# Rating: one idea, splitting the triangle by a vertical line, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.functions.quadratic-graphs.smallest-triangle-on-a-parabola
+  title: "The Smallest Triangle on a Parabola's Grid Points"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1730
+  responseSkills: { reasoning: 1710, proof: 1730 }
+  stem: |
+    $P$, $Q$ and $R$ are the points on the parabola $y = x^2$ where $x = p$, $x = q$ and $x = r$, with $p < q < r$.
+  parts:
+    - id: a
+      prompt: |
+        $T$ is the point of the line $PR$ that is directly above $Q$. Prove that $TQ = (q - p)(r - q)$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: line, description: "Finds the equation of the line PR, or its height at x = q, in terms of p and r (e.g. y = (p + r)x − pr)", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts q² from the height of the line at x = q", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes the difference to get (q − p)(r − q)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the area of triangle $PQR$ is $\dfrac{1}{2}(q - p)(r - q)(r - p)$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the triangle into two triangles with the common side TQ", points: 1, dimension: reasoning }
+          - { id: add, description: "Uses the horizontal distances q − p and r − q as heights and adds the two areas correctly", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now $p$, $q$ and $r$ are whole numbers. Prove that the area of triangle $PQR$ is a whole number, and find the smallest area that it can have.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: parity, description: "Shows that the product (q − p)(r − q)(r − p) is always even (e.g. r − p is the sum of the other two, so the three can't all be odd)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Concludes that the area is a whole number", points: 1, dimension: proof }
+          - { id: least, description: "Finds the least area, 1, and shows that it happens (e.g. p = 0, q = 1, r = 2)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The line $PR$ has gradient $\dfrac{r^2 - p^2}{r - p} = r + p$. It passes through $(p, p^2)$, so its equation is
+    $$y = p^2 + (p + r)(x - p) = (p + r)x - pr.$$
+    At $x = q$ the line is at a height of $(p + r)q - pr$, and $Q$ is at a height of $q^2$. So
+    $$TQ = pq + rq - pr - q^2 = (q - p)(r - q).$$
+    You can check the last step by expanding the brackets.
+
+    **(b)** The vertical line segment $TQ$ cuts triangle $PQR$ into the triangles $PQT$ and $RQT$. Take $TQ$ as the base of both. The distance from $P$ to the vertical line is $q - p$, and the distance from $R$ to it is $r - q$. So the area is
+    $$\frac{1}{2}TQ(q - p) + \frac{1}{2}TQ(r - q) = \frac{1}{2}TQ(r - p) = \frac{1}{2}(q - p)(r - q)(r - p).$$
+
+    **(c)** Let $u = q - p$ and $v = r - q$. These are positive whole numbers, and $r - p = u + v$. The area is $\dfrac{1}{2}uv(u + v)$.
+
+    If $u$ or $v$ is even, the product $uv(u + v)$ is even. If both are odd, $u + v$ is even, so the product is even again. Half of an even number is a whole number, so the area is always a whole number.
+
+    The area is positive, so it is at least 1. With $p = 0$, $q = 1$ and $r = 2$, it is $\dfrac{1}{2} \times 1 \times 1 \times 2 = 1$. So the smallest area is 1.

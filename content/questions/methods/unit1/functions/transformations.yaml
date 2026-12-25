@@ -2005,3 +2005,256 @@
     **(c)** Here is one example, with heights measured from the starting point. The hiker climbs steadily for 0.5 hours to a height of 100 m, then goes down steadily for 1 hour to 100 m *below* the start. Then the hiker climbs back to the start in the last 0.5 hours.
 
     Two moments 1.5 hours apart are $t$ and $t + 1.5$ with $0 \le t \le 0.5$. At time $t$ the hiker is on the first climb, at a height of $200t$ meters, which is at least 0. At time $t + 1.5$ the hiker is on the last climb, at $-100 + 200t$ meters. That is always 100 m lower. So the two heights are never equal.
+
+# Rating: tests six pairs of changes, inside and outside the function; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.transformations.either-order-will-do
+  title: "Which Pairs of Changes Can Swap Order?"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1440
+  responseSkills: { reasoning: 1440 }
+  stem: |
+    Two changes are made to the graph of $y = f(x)$, one after the other. For which of these pairs is the final graph the same in either order, *whatever* the function $f$ is? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Move 3 units to the right, and move 5 units up' }
+        - { id: b, text: 'Dilate vertically by a factor of 2, and move 5 units up' }
+        - { id: c, text: 'Dilate vertically by a factor of 2, and move 3 units to the right' }
+        - { id: d, text: 'Dilate horizontally by a factor of 2, and move 3 units to the right' }
+        - { id: e, text: 'Dilate horizontally by a factor of 2, and dilate vertically by a factor of 3' }
+        - { id: f, text: 'Reflect in the $x$-axis, and move 5 units up' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    Follow one point $(x, y)$ of the graph. A change either acts on the $x$-coordinate or on the $y$-coordinate. When one change acts on $x$ and the other on $y$, they can't affect each other, so the order doesn't matter.
+
+    - Right and up: $(x + 3, y + 5)$ in either order. **Same.**
+    - Vertical dilation and up: both act on $y$. The results are $2y + 5$ and $2(y + 5) = 2y + 10$. **Different.**
+    - Vertical dilation and right: $(x + 3, 2y)$ in either order. **Same.**
+    - Horizontal dilation and right: both act on $x$. The results are $2x + 3$ and $2(x + 3) = 2x + 6$. **Different.**
+    - The two dilations: $(2x, 3y)$ in either order. **Same.**
+    - Reflection in the $x$-axis and up: both act on $y$. The results are $-y + 5$ and $-(y + 5) = -y - 5$. **Different.**
+
+# Rating: matches how two axes must be dilated together, for three power graphs; nearest anchor: tape vowels together (1450).
+- id: meth.functions.transformations.same-picture-new-scales
+  title: "The Same Picture With New Scales"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal dilations"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1430 }
+  variants:
+    - { m: 3, X: 6, a: 36, b: 180, c: 1296, s: 9, q: 81 }
+    - { m: 5, X: 10, a: 100, b: 500, c: 10000, s: 25, q: 625 }
+    - { m: 4, X: 8, a: 64, b: 320, c: 4096, s: 16, q: 256 }
+    - { m: 10, X: 20, a: 400, b: 2000, c: 160000, s: 100, q: 10000 }
+  stem: |
+    A calculator draws graphs on a screen of fixed size. You choose the numbers at the edges of the screen, and the axes are dilated so that they fit.
+
+    First, $y = x^2$ is drawn with $x$ from $-2$ to 2 and $y$ from 0 to 4. The curve goes exactly through the two top corners of the screen. Now the left and right edges are changed to $-{{X}}$ and ${{X}}$. The bottom edge stays at 0, and the top edge is changed to $y = T$.
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $T$ for which the picture of $y = x^2$ looks exactly the same as before.
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        For another value of $T$, the graph of $y = 5x^2$ looks exactly like the first picture. Find this value.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        On the first screen, with $x$ from $-2$ to 2, the graph of $y = x^4$ goes through the top corners when the top edge is $y = 16$. Which value of $T$ gives the same picture of $y = x^4$ on the new screen?
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    On the new screen, every $x$-value is ${{m}}$ times as large as the one at the same place on the first screen.
+
+    **(a)** When $x$ is multiplied by ${{m}}$, $x^2$ is multiplied by ${{m}}^2 = {{s}}$. So every height must be ${{s}}$ times as large: $T = {{s}} \times 4 = {{a}}$.
+
+    **(b)** The curve must go through the top corners again. At $x = {{X}}$, $5x^2 = 5 \times {{a}} = {{b}}$, so $T = {{b}}$. All the heights are 5 times as large as those of $y = x^2$, and so is $T$, so the picture is the same.
+
+    **(c)** When $x$ is multiplied by ${{m}}$, $x^4$ is multiplied by ${{m}}^4 = {{q}}$. So $T = {{q}} \times 16 = {{c}}$.
+  verify: |
+    def answers(X, **rest):
+        # a point of the screen is (fraction of half the width, fraction of the height); pictures match if these agree
+        u, T = symbols("u T", positive=True)
+        def top(old, oldtop, new):
+            s = solve(new.subs(u, u*X)/T - old.subs(u, 2*u)/oldtop, T)
+            assert len(s) == 1 and not s[0].has(u)
+            return s[0]
+        return {"a": top(u**2, 4, u**2), "b": top(u**2, 4, 5*u**2), "c": top(u**4, 16, u**4)}
+
+# Rating: works out a dilation measured from a line that isn't an axis, then reverses it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.transformations.dilating-from-another-line
+  title: "Dilating From a Line That Isn't an Axis"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Vertical dilations"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1560, proof: 1580 }
+  variants:
+    - { k: 5, c: 3, y: 7, Y: 11, a: -10, C: 4, A: 9, K: 3, d: 2, e: 6 }
+    - { k: 2, c: 4, y: 5, Y: 14, a: -6, C: 3, A: 8, K: 4, d: 3, e: 12 }
+    - { k: 6, c: 2, y: 9, Y: 12, a: -6, C: 5, A: 8, K: 2, d: 3, e: 6 }
+    - { k: 4, c: 3, y: 6, Y: 10, a: -8, C: 3, A: 10, K: 5, d: 2, e: 6 }
+  stem: |
+    A vertical dilation by a factor of $c$, where $c > 0$, multiplies the distance of every point from the $x$-axis by $c$. In the same way, a dilation *from the line $y = k$* multiplies the vertical distance of every point from this line by $c$. The points stay on the same side of the line.
+  parts:
+    - id: a
+      prompt: |
+        A point at height ${{y}}$ is on the graph of $y = f(x)$. The graph is dilated by a factor of ${{c}}$ from the line $y = {{k}}$. What is the new height of the point?
+      rating: 1390
+      answer: { type: numeric, key: '{{Y}}' }
+    - id: b
+      prompt: |
+        The new graph in part (a) is the graph of $y = {{c}}f(x) + a$. Find $a$.
+      rating: 1480
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: |
+        The graph of $y = {{C}}f(x) - {{A}}$ can also be made from the graph of $y = f(x)$ with one dilation from a line $y = k$. Find $k$.
+      rating: 1550
+      answer: { type: numeric, key: '{{K}}' }
+    - id: d
+      prompt: |
+        Prove that for all numbers $c > 0$ and $a$ with $c \ne 1$, the graph of $y = cf(x) + a$ can be made from the graph of $y = f(x)$ with one dilation from a line. What happens if $c = 1$?
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: rule, description: "Shows that a dilation by a factor c from y = k gives y = k + c(f(x) − k), or the same rule in another form", points: 1, dimension: reasoning }
+          - { id: solve, description: "Shows that k(1 − c) = a has the solution k = a/(1 − c) when c ≠ 1, and concludes", points: 1, dimension: proof }
+          - { id: one, description: "Explains that if c = 1 the change is a translation of a units up, which isn't a dilation from any line (unless a = 0)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The point is ${{d}}$ units above the line. This becomes ${{d}} \times {{c}} = {{e}}$ units, so the new height is ${{k}} + {{e}} = {{Y}}$.
+
+    **(b)** A point at height $f(x)$ is $f(x) - {{k}}$ above the line. (If this is negative, the point is below it.) The new height is
+    $$ {{k}} + {{c}}\left(f(x) - {{k}}\right) = {{c}}f(x) - {{c}} \times {{k}} + {{k}} = {{c}}f(x) + ({{a}}).$$
+    So $a = {{a}}$.
+
+    **(c)** In the same way, a dilation by a factor of ${{C}}$ from $y = k$ gives $y = {{C}}f(x) + k - {{C}}k$. So $k - {{C}}k = -{{A}}$, which gives $k = {{K}}$.
+
+    **(d)** A dilation by a factor of $c$ from the line $y = k$ gives
+    $$y = k + c\left(f(x) - k\right) = cf(x) + k(1 - c).$$
+    This is $y = cf(x) + a$ when $k(1 - c) = a$. If $c \ne 1$, we can divide by $1 - c$, so the line $y = \dfrac{a}{1 - c}$ works.
+
+    If $c = 1$, the graph is $y = f(x) + a$, a translation of $a$ units up. A dilation by a factor of 1 doesn't move anything, so no line works unless $a = 0$.
+  verify: |
+    def answers(k, c, y, C, A, **rest):
+        t, K = symbols("t K")
+        move = lambda h, line, factor: line + factor*(h - line)
+        a = expand(move(t, k, c) - c*t)
+        assert not a.has(t)
+        return {"a": move(y, k, c), "b": a, "c": solve(expand(move(t, K, C) - (C*t - A)), K)[0]}
+
+# Rating: finds two unknown shifts from two points, then proves that it always works; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.transformations.one-copy-through-any-two-points
+  title: "One Parabola Through Any Two Points"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Horizontal translations"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1570 }
+  variants:
+    - { p: 1, P: 4, q: 3, Q: 2, h: '2.5', k: '1.75' }
+    - { p: 0, P: 5, q: 4, Q: 1, h: '2.5', k: '-1.25' }
+    - { p: 1, P: 3, q: 5, Q: 11, h: '2', k: '2' }
+    - { p: 2, P: 9, q: 4, Q: 3, h: '4.5', k: '2.75' }
+  stem: |
+    The graph of $y = x^2$ is moved $h$ units to the right and $k$ units up. (A negative value means left or down.)
+  parts:
+    - id: a
+      prompt: |
+        The new graph passes through $({{p}}, {{P}})$ and $({{q}}, {{Q}})$. Find $h$ and $k$, in that order.
+      marks: 2
+      rating: 1470
+      answer: { type: list, key: ['{{h}}', '{{k}}'] }
+    - id: b
+      prompt: |
+        Let $(p, s)$ and $(q, t)$ be any two points with $p \ne q$. Prove that there is exactly one translation of the graph of $y = x^2$ that passes through both of them.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: equations, description: "Writes the two conditions on h and k (e.g. (p − h)² + k = s and (q − h)² + k = t), or uses y = x² + bx + c", points: 1, dimension: reasoning }
+          - { id: solve, description: "Removes one unknown and shows that the other has exactly one value, using p ≠ q to divide", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the second unknown then has exactly one value and that both conditions are met, so there is exactly one translation", points: 1, dimension: proof }
+  solution: |
+    The new graph is $y = (x - h)^2 + k$.
+
+    **(a)** The two points give
+    $$({{p}} - h)^2 + k = {{P}} \qquad \text{and} \qquad ({{q}} - h)^2 + k = {{Q}}.$$
+    Subtract the first equation from the second. Both $k$ and $h^2$ cancel, which leaves a linear equation for $h$ with the solution $h = {{h}}$. The first equation then gives $k = {{P}} - ({{p}} - {{h}})^2 = {{k}}$.
+
+    **(b)** The conditions are $(p - h)^2 + k = s$ and $(q - h)^2 + k = t$. Subtract the first from the second:
+    $$q^2 - p^2 - 2h(q - p) = t - s.$$
+    Since $p \ne q$, we can divide by $2(q - p)$, and there is exactly one value of $h$:
+    $$h = \frac{p + q}{2} - \frac{t - s}{2(q - p)}.$$
+    With this value of $h$, the first condition holds for exactly one value of $k$, which is $k = s - (p - h)^2$. The equation that we got by subtracting is also true, so the second condition holds as well. So exactly one translation works.
+  verify: |
+    def answers(p, P, q, Q, **rest):
+        h, k = symbols("h k")
+        s = solve([(p - h)**2 + k - P, (q - h)**2 + k - Q], [h, k], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][h], s[0][k]]}
+
+# Rating: one idea, using the two symmetries one after the other, then a repeat; nearest: Specialist questions near 1650.
+- id: meth.functions.transformations.a-mirror-line-and-a-half-turn
+  title: "A Mirror Line and a Half-Turn Together"
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1740
+  responseSkills: { calculation: 1680, reasoning: 1720, proof: 1740 }
+  stem: |
+    A function $f$ is defined for every real number. Its graph has two kinds of symmetry.
+
+    - It is symmetrical about the line $x = 1$, so $f(2 - x) = f(x)$ for every $x$.
+    - A half-turn about the point $(4, 0)$ doesn't change it, so $f(8 - x) = -f(x)$ for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(x + 6) = -f(x)$ for every $x$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: first, description: "Uses one symmetry with a suitable input (e.g. f(8 − x) = f(2 − (8 − x)) = f(x − 6))", points: 1, dimension: reasoning }
+          - { id: second, description: "Uses the other symmetry on the result, or links the two rules in another valid way", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches f(x + 6) = −f(x) for every real x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Deduce that the graph is unchanged when it is moved 12 units to the right.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: twice, description: "Uses the result of part (a) twice to get f(x + 12) = f(x), and links this to the translation", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For $1 \le x \le 4$, $f(x) = 4 - x$. Find $f(2024)$.
+      rating: 1690
+      answer: { type: numeric, key: '-2' }
+  solution: |
+    **(a)** By the first symmetry, $f$ gives the same output for the inputs $8 - x$ and $2 - (8 - x) = x - 6$. So
+    $$f(x - 6) = f(8 - x).$$
+    By the second symmetry, $f(8 - x) = -f(x)$. Together,
+    $$f(x - 6) = -f(x) \quad \text{for every } x.$$
+    Since this is true for every number, we can write $x + 6$ in place of $x$. This gives $f(x) = -f(x + 6)$, so $f(x + 6) = -f(x)$.
+
+    **(b)** Use part (a) twice:
+    $$f(x + 12) = -f(x + 6) = f(x).$$
+    The height at $x + 12$ is always the same as the height at $x$. So moving the graph 12 units to the right doesn't change it.
+
+    **(c)** $2024 = 168 \times 12 + 8$, so $f(2024) = f(8)$. By part (a), $f(8) = -f(2) = -(4 - 2) = -2$.
+  verify: |
+    def answers():
+        # build f from the two symmetries alone, moving the input until it is in 1 ≤ x ≤ 4
+        def f(x):
+            sign = 1
+            while not 1 <= x <= 4:
+                if x > 4:
+                    x, sign = 8 - x, -sign
+                else:
+                    x = 2 - x
+            return sign*(4 - x)
+        assert all(f(x + 6) == -f(x) and f(2 - x) == f(x) and f(8 - x) == -f(x) for x in [Rational(j, 3) for j in range(-60, 60)])
+        return {"c": f(2024)}

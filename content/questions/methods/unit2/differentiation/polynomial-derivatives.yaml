@@ -1843,3 +1843,155 @@
         s = solve(e, [a, b, c], dict=True)
         assert len(s) == 2
         return {"c": [t[c] for t in s]}
+
+# Rating: differentiates one formula in two ways, keeping a different letter fixed each time; nearest anchor: tape vowels together (1450).
+- id: meth.differentiation.polynomial-derivatives.wider-or-taller
+  title: "Making a Tank Wider or Taller"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { r: 4, h: 10, a: '80\pi', b: '16\pi', s: 16 }
+    - { r: 3, h: 8, a: '48\pi', b: '9\pi', s: 9 }
+    - { r: 5, h: 6, a: '60\pi', b: '25\pi', s: 25 }
+    - { r: 2, h: 9, a: '36\pi', b: '4\pi', s: 4 }
+  stem: |
+    A cylinder with radius $r$ meters and height $h$ meters has volume $V = \pi r^2h$ cubic meters. A designer starts with $r = {{r}}$ and $h = {{h}}$, and thinks about changing just one of these measurements.
+  parts:
+    - id: a
+      prompt: |
+        Keep $h = {{h}}$ and change only the radius. Find the exact rate of change of $V$ with respect to $r$ when $r = {{r}}$, in cubic meters per meter.
+      rating: 1410
+      answer: { type: expression, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Now keep $r = {{r}}$ and change only the height. Find the exact rate of change of $V$ with respect to $h$, in cubic meters per meter.
+      rating: 1420
+      answer: { type: expression, key: '{{b}}' }
+    - id: c
+      prompt: |
+        For cylinders of one shape, with $h = kr$, the two rates are equal, whatever $r$ is. Find $k$.
+      rating: 1470
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** With $h = {{h}}$, $V = {{h}}\pi r^2$. The number ${{h}}\pi$ stays in front:
+    $$\frac{dV}{dr} = 2 \times {{h}}\pi r.$$
+    At $r = {{r}}$, this is ${{a}}$.
+
+    **(b)** With $r = {{r}}$, $V = {{s}}\pi h$. This is linear in $h$, so the rate is always ${{b}}$.
+
+    **(c)** With any fixed height, $\dfrac{dV}{dr} = 2\pi rh$. With any fixed radius, $\dfrac{dV}{dh} = \pi r^2$. They are equal when
+    $$2\pi rh = \pi r^2 \quad\Rightarrow\quad h = \frac{r}{2},$$
+    so $k = \dfrac{1}{2}$. If the cylinder is taller than half its radius, a small change in the radius adds more than the same change in the height.
+  verify: |
+    def answers(r, h, **rest):
+        R, H, k = symbols("R H k", positive=True)
+        V = pi*R**2*H
+        a, b = diff(V, R), diff(V, H)
+        s = solve((a - b).subs(H, k*R), k)
+        assert len(s) == 1
+        return {"a": a.subs({R: r, H: h}), "b": b.subs({R: r, H: h}), "c": s[0]}
+
+# Rating: separates the constant's terms to find where they cancel, for gradients and for heights; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.polynomial-derivatives.one-gradient-for-every-curve
+  title: "One Place Where Every Curve Is Equally Steep"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Finding where a gradient occurs"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { m: 4, p: 2, g: 12, q: 4 }
+    - { m: 6, p: 3, g: 27, q: 6 }
+    - { m: 10, p: 5, g: 75, q: 10 }
+    - { m: 2, p: 1, g: 3, q: 2 }
+  stem: |
+    Each value of the constant $k$ gives a curve
+    $$y = x^3 + kx^2 - {{m}}kx + 1.$$
+  parts:
+    - id: a
+      prompt: |
+        At one value of $x$, all of these curves have the same gradient, whatever $k$ is. Find this value of $x$.
+      rating: 1530
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find this gradient.
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: |
+        All of the curves also pass through the same two points. Find the $x$-coordinates of these points.
+      marks: 2
+      rating: 1560
+      answer: { type: set, key: ['0', '{{q}}'] }
+  solution: |
+    **(a)** Differentiate, and collect the terms with $k$:
+    $$\frac{dy}{dx} = 3x^2 + 2kx - {{m}}k = 3x^2 + 2k(x - {{p}}).$$
+    The value of $k$ makes no difference when the bracket is 0, so $x = {{p}}$.
+
+    **(b)** At $x = {{p}}$, the gradient is $3 \times {{p}}^2 = {{g}}$ for every curve.
+
+    **(c)** Do the same with $y$:
+    $$y = x^3 + 1 + kx(x - {{m}}).$$
+    The value of $k$ makes no difference when $x(x - {{m}}) = 0$, so every curve passes through the points where $x = 0$ and $x = {{m}}$.
+
+    The place where the gradients are equal is exactly halfway between these two points.
+  verify: |
+    def answers(m, **rest):
+        x, k = symbols("x k", real=True)
+        y = x**3 + k*x**2 - m*k*x + 1
+        s = solve(diff(diff(y, x), k), x)
+        assert len(s) == 1
+        g = simplify(diff(y, x).subs(x, s[0]))
+        assert not g.has(k)
+        return {"a": s[0], "b": g, "c": solve(diff(y, k), x)}
+
+# Rating: compares degrees and leading coefficients, then all the coefficients, of a product; nearest anchor: groups with no labels (1600).
+- id: meth.differentiation.polynomial-derivatives.multiplied-by-its-own-derivative
+  title: "A Polynomial Multiplied by Its Own Derivative"
+  skills: { primary: meth.differentiation.polynomial-derivatives }
+  subsection: "Derivatives of polynomials"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600 }
+  stem: |
+    A polynomial $f(x)$ is multiplied by its own derivative $f'(x)$. You are told only the result, and you have to find out about $f$.
+  parts:
+    - id: a
+      prompt: |
+        The product $f(x)f'(x)$ has degree 7 and a leading coefficient of 36. Find the degree of $f$.
+      rating: 1460
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: |
+        Find every possible value of the leading coefficient of $f$ in part (a).
+      rating: 1500
+      answer: { type: set, key: ['-3', '3'] }
+    - id: c
+      prompt: |
+        For another polynomial, $f(x)f'(x) = 2x^3 - 9x^2 + 13x - 6$ for every $x$. Find every polynomial that $f(x)$ could be.
+      marks: 3
+      rating: 1600
+      answer: { type: set, key: ['x^2 - 3x + 2', '-x^2 + 3x - 2'], vars: { x: {} } }
+  solution: |
+    **(a)** Let the first term of $f(x)$ be $ax^n$. Then the first term of $f'(x)$ is $nax^{n-1}$, and the first term of the product is
+    $$ax^n \times nax^{n - 1} = na^2x^{2n - 1}.$$
+    So $2n - 1 = 7$, which gives $n = 4$.
+
+    **(b)** The leading coefficient is $na^2 = 4a^2 = 36$. So $a^2 = 9$, and $a = 3$ or $a = -3$.
+
+    **(c)** The degree is $2n - 1 = 3$, so $n = 2$. The leading coefficient is $2a^2 = 2$, so $a = 1$ or $a = -1$. First let $f(x) = x^2 + bx + c$. Then
+    $$f(x)f'(x) = (x^2 + bx + c)(2x + b) = 2x^3 + 3bx^2 + (b^2 + 2c)x + bc.$$
+    The $x^2$ terms give $3b = -9$, so $b = -3$. The $x$ terms give $9 + 2c = 13$, so $c = 2$. The constant term is $bc = -6$, as it should be. So $f(x) = x^2 - 3x + 2$.
+
+    If $f(x)$ is replaced by $-f(x)$, its derivative changes sign too, so the product stays the same. This gives the case $a = -1$: $f(x) = -x^2 + 3x - 2$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c", real=True)
+        n = [d for d in range(1, 20) if degree(expand((x**d + x)*diff(x**d + x, x)), x) == 7]
+        assert len(n) == 1
+        lead = solve(LC(expand(a*x**n[0]*diff(a*x**n[0], x)), x) - 36, a)
+        f = a*x**2 + b*x + c
+        s = solve(Poly(expand(f*diff(f, x)) - (2*x**3 - 9*x**2 + 13*x - 6), x).coeffs(), [a, b, c], dict=True)
+        assert len(s) == 2
+        return {"a": n[0], "b": lead, "c": [f.subs(t) for t in s]}

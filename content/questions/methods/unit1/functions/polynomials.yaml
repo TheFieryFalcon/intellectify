@@ -1920,3 +1920,236 @@
     With this gradient, the difference is $(x - r)\left(x - \dfrac{p + q}{2}\right)^2$. It has the square factor we need, so the line through $(r, 0)$ with this gradient touches the graph at $x = \dfrac{p + q}{2}$.
 
     (In part (a), $p = 0$ and $q = 4$, which gives $m = -4$.)
+
+# Rating: takes out a shared factor in place of expanding, and explains a lost solution; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.polynomials.two-cubics-that-share-brackets
+  title: "Two Cubics That Share Their Brackets"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Graphs of cubics"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { p: 1, q: 4, d: -5 }
+    - { p: 2, q: 3, d: -5 }
+    - { p: 5, q: 1, d: -6 }
+    - { p: 3, q: 5, d: -8 }
+  stem: |
+    Consider the graphs of $y = (x - {{p}})^2(x + {{q}})$ and $y = (x - {{p}})(x + {{q}})^2$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinate of every point where the graphs meet.
+      marks: 2
+      rating: 1420
+      answer: { type: set, key: ['{{p}}', '-{{q}}'] }
+    - id: b
+      prompt: |
+        A student divides both sides of the equation by $(x - {{p}})(x + {{q}})$ and gets $x - {{p}} = x + {{q}}$, which has no solutions. "So the graphs never meet," says the student. What is wrong with this?
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that dividing by (x − p)(x + q) isn't allowed when it is 0", points: 1, dimension: reasoning }
+          - { id: lost, description: "Explains that the values of x that make it 0 are exactly the solutions that were lost", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** At a meeting point the two sides are equal, so their difference is 0. Take out the factors that they share:
+    $$(x - {{p}})(x + {{q}})\left[(x - {{p}}) - (x + {{q}})\right] = 0, \qquad {{d}}(x - {{p}})(x + {{q}}) = 0.$$
+    So $x = {{p}}$ or $x = -{{q}}$. Both points are on the $x$-axis.
+
+    **(b)** Dividing by $(x - {{p}})(x + {{q}})$ is only allowed when it isn't 0. The student's work shows that there are no meeting points where it isn't 0. But when $x = {{p}}$ or $x = -{{q}}$ it *is* 0. Then both heights are 0, so the graphs meet there. These are exactly the two solutions that the division lost.
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x", real=True)
+        return {"a": solve(expand((x - p)**2*(x + q) - (x - p)*(x + q)**2), x)}
+
+# Rating: uses the zeros of a difference to find a cubic from the quadratic before it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.polynomials.pattern-that-breaks
+  title: "A Pattern That Breaks One Step Later"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  variants:
+    - { b: 3, s: 9, t: 27, f: 81, A: 19, B: 65, P: '2x^2 + 1', e: 8, k: '\frac{4}{3}', g: 33, h: 32 }
+    - { b: 4, s: 16, t: 64, f: 256, A: 37, B: 175, P: '\frac{9}{2}x^2 - \frac{3}{2}x + 1', e: 27, k: '\frac{9}{2}', g: 67, h: 108 }
+    - { b: 5, s: 25, t: 125, f: 625, A: 61, B: 369, P: '8x^2 - 4x + 1', e: 64, k: '\frac{32}{3}', g: 113, h: 256 }
+  stem: |
+    A polynomial $P(x)$ has the values $P(0) = 1$, $P(1) = {{b}}$ and $P(2) = {{s}}$. A student expects the next values to be ${{t}}$ and ${{f}}$, because each number is ${{b}}$ times the one before it.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $P(x)$ is a quadratic. Find $P(3)$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Now let $Q(x)$ be a *cubic* with $Q(0) = 1$, $Q(1) = {{b}}$, $Q(2) = {{s}}$ and $Q(3) = {{t}}$, so the pattern lasts one step longer. Find $Q(4)$.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    **(a)** The constant term is $P(0) = 1$. The other two values give two equations for the other coefficients, and
+    $$P(x) = {{P}}.$$
+    So $P(3) = {{A}}$, not ${{t}}$.
+
+    **(b)** Compare the cubic with the quadratic. $Q(x) - P(x)$ is a cubic that is 0 at $x = 0$, 1 and 2, because $P$ and $Q$ have the same values there. So
+    $$Q(x) - P(x) = kx(x - 1)(x - 2).$$
+    At $x = 3$, the difference is ${{t}} - {{A}} = {{e}}$, so $k \times 3 \times 2 \times 1 = {{e}}$ and $k = {{k}}$.
+
+    At $x = 4$, the difference is $k \times 4 \times 3 \times 2 = 24k = {{h}}$, and $P(4) = {{g}}$. So $Q(4) = {{g}} + {{h}} = {{B}}$, not ${{f}}$.
+  verify: |
+    def answers(b, **rest):
+        x = symbols("x")
+        P = interpolate([(j, b**j) for j in range(3)], x)
+        Q = interpolate([(j, b**j) for j in range(4)], x)
+        assert degree(P, x) == 2 and degree(Q, x) == 3
+        return {"a": P.subs(x, 3), "b": Q.subs(x, 4)}
+
+# Rating: writes a cubic as a multiple of a bracket plus a number, then uses factors; nearest anchor: an extraneous root to reject (Tier 4).
+- id: meth.functions.polynomials.when-one-number-divides-another
+  title: "When Does One Number Divide the Other?"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Degree and coefficients"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1600 }
+  stem: |
+    For some positive whole numbers $n$, $n + 3$ divides $n^3 + 5$ exactly. In other words, $\dfrac{n^3 + 5}{n + 3}$ is a whole number.
+  parts:
+    - id: a
+      prompt: |
+        For every value of $x$, $x^3 + 5 = (x + 3)(x^2 + ax + b) + c$. Find $a$, $b$ and $c$, in that order.
+      marks: 2
+      rating: 1430
+      answer: { type: list, key: ['-3', '9', '-22'] }
+    - id: b
+      prompt: |
+        Find every positive whole number $n$ for which $n + 3$ divides $n^3 + 5$ exactly.
+      marks: 3
+      rating: 1600
+      answer: { type: set, key: ['8', '19'] }
+  solution: |
+    **(a)** Expand the right side:
+    $$x^3 + (a + 3)x^2 + (3a + b)x + (3b + c).$$
+    There is no $x^2$ term on the left, so $a = -3$. There is no $x$ term, so $b = -3a = 9$. The constant terms give $3b + c = 5$, so $c = 5 - 27 = -22$.
+
+    **(b)** By part (a),
+    $$n^3 + 5 = (n + 3)(n^2 - 3n + 9) - 22.$$
+    The first part is always a multiple of $n + 3$. So $n + 3$ divides $n^3 + 5$ exactly when it divides 22.
+
+    The factors of 22 are 1, 2, 11 and 22. Since $n$ is at least 1, $n + 3$ is at least 4, so it is 11 or 22. This gives $n = 8$ or $n = 19$.
+
+    Check: $8^3 + 5 = 517 = 11 \times 47$, and $19^3 + 5 = 6864 = 22 \times 312$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        q, r = div(x**3 + 5, x + 3, x)
+        a, b = Poly(q, x).all_coeffs()[1:]
+        # n³ + 5 = (n + 3)(…) − 22, so n + 3 can't be more than 22; the search goes well past that
+        return {"a": [a, b, r], "b": [n for n in range(1, 2000) if (n**3 + 5) % (n + 3) == 0]}
+
+# Rating: groups or factorizes a cubic, then proves a condition in both directions; nearest anchor: groups with no labels (1600).
+- id: meth.functions.polynomials.two-opposite-solutions
+  title: "Two Solutions That Are Opposites"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1620
+  responseSkills: { calculation: 1540, reasoning: 1610, proof: 1620 }
+  variants:
+    - { a: '- 5x^2', b: '- 9x', c: '+ 45', A: -5, B: -9, C: 45, p: 3, r: 5, s: 9, w: 'x - 5' }
+    - { a: '- 3x^2', b: '- 16x', c: '+ 48', A: -3, B: -16, C: 48, p: 4, r: 3, s: 16, w: 'x - 3' }
+    - { a: '+ 7x^2', b: '- 4x', c: '- 28', A: 7, B: -4, C: -28, p: 2, r: -7, s: 4, w: 'x + 7' }
+    - { a: '+ 2x^2', b: '- 25x', c: '- 50', A: 2, B: -25, C: -50, p: 5, r: -2, s: 25, w: 'x + 2' }
+  stem: |
+    Two numbers like 4 and $-4$ are *opposites*. In this question, some cubic equations have two solutions that are opposites and aren't 0.
+  parts:
+    - id: a
+      prompt: |
+        The equation $x^3 {{a}} {{b}} {{c}} = 0$ has two solutions that are opposites. Solve it.
+      marks: 2
+      rating: 1460
+      answer: { type: set, key: ['{{p}}', '-{{p}}', '{{r}}'] }
+    - id: b
+      prompt: |
+        Prove that if $x^3 + ax^2 + bx + c = 0$ has the solutions $p$ and $-p$, where $p \ne 0$, then $c = ab$ and $b < 0$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: use, description: "Uses that both p and −p are solutions (e.g. puts both into the equation, or writes the cubic as (x² − p²)(x − r))", points: 1, dimension: reasoning }
+          - { id: deduce, description: "Deduces both b = −p² < 0 and c = ab", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now prove it the other way around: if $c = ab$ and $b < 0$, then the equation has two solutions that are opposites and aren't 0.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: factor, description: "Factorizes x³ + ax² + bx + ab as (x + a)(x² + b), or shows directly that √(−b) and −√(−b) are solutions", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses b < 0 to conclude that √(−b) and −√(−b) are real solutions that aren't 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the opposite solutions be $p$ and $-p$. Put each one into the equation:
+    $$p^3 + ({{A}})p^2 + ({{B}})p + ({{C}}) = 0 \qquad \text{and} \qquad -p^3 + ({{A}})p^2 - ({{B}})p + ({{C}}) = 0.$$
+    Subtract the second from the first and divide by $2p$: $p^2 + ({{B}}) = 0$. So $p^2 = {{s}}$, and the two solutions are ${{p}}$ and $-{{p}}$.
+
+    So $x^2 - {{s}}$ is a factor, and the constant term shows that the other factor is ${{w}}$. The third solution is ${{r}}$.
+
+    **(b)** Both $p$ and $-p$ are solutions:
+    $$p^3 + ap^2 + bp + c = 0 \qquad \text{and} \qquad -p^3 + ap^2 - bp + c = 0.$$
+    Subtract: $2p^3 + 2bp = 0$. Since $p \ne 0$, we can divide by $2p$, and $b = -p^2$, which is negative.
+
+    Add: $2ap^2 + 2c = 0$, so $c = -ap^2 = ab$.
+
+    **(c)** If $c = ab$, the cubic can be factorized:
+    $$x^3 + ax^2 + bx + ab = x^2(x + a) + b(x + a) = (x + a)(x^2 + b).$$
+    Since $b < 0$, $x^2 + b = 0$ has the solutions $x = \sqrt{-b}$ and $x = -\sqrt{-b}$. These are opposites, and they aren't 0.
+  verify: |
+    def answers(A, B, C, **rest):
+        x = symbols("x", real=True)
+        r = solve(x**3 + A*x**2 + B*x + C, x)
+        assert len(r) == 3
+        return {"a": r}
+
+# Rating: one idea, checking odd and even inputs separately, with a hint from the two given values; nearest: Specialist questions near 1640.
+- id: meth.functions.polynomials.odd-at-zero-and-at-one
+  title: "Odd at 0 and Odd at 1"
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1720
+  responseSkills: { reasoning: 1700, proof: 1720 }
+  stem: |
+    $P(x) = ax^3 + bx^2 + cx + d$, where $a$, $b$, $c$ and $d$ are integers and $a \ne 0$. Both $P(0)$ and $P(1)$ are *odd* numbers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation $P(x) = 0$ has no integer solutions.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: given, description: "Turns the two facts into d is odd and a + b + c + d is odd (so a + b + c is even)", points: 1, dimension: reasoning }
+          - { id: even, description: "Shows that P(n) is odd for every even integer n", points: 1, dimension: reasoning }
+          - { id: odd, description: "Shows that P(n) is odd for every odd integer n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(n) is odd for every integer n, so it is never 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The equation must still have a real solution, because it is a cubic. Give an example of a cubic like this with a solution that is a fraction, and show that your example meets the conditions.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a cubic with integer coefficients and a fraction as a zero, such as (2x − 1)(x² + x + 1)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that P(0) and P(1) are both odd", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $P(0) = d$, so $d$ is odd. $P(1) = a + b + c + d$ is odd too, so $a + b + c$ is even.
+
+    Let $n$ be any integer.
+
+    - If $n$ is even, then $an^3$, $bn^2$ and $cn$ are all even. Adding the odd number $d$ makes $P(n)$ odd.
+    - If $n$ is odd, then $n$, $n^2$ and $n^3$ are all odd. Multiplying a number by an odd number doesn't change whether it is even or odd. So $an^3 + bn^2 + cn$ is odd or even exactly as $a + b + c$ is, and that is even. Adding $d$ makes $P(n)$ odd again.
+
+    So $P(n)$ is odd for every integer $n$. The number 0 is even, so $P(n)$ is never 0, and there are no integer solutions.
+
+    **(b)** Start with a factor that is 0 at a fraction, such as $2x - 1$. For example,
+    $$P(x) = (2x - 1)(x^2 + x + 1) = 2x^3 + x^2 + x - 1.$$
+    Its coefficients are integers. $P(0) = -1$ and $P(1) = 1 \times 3 = 3$ are both odd. And $P\left(\dfrac{1}{2}\right) = 0$, so $x = \dfrac{1}{2}$ is a solution.

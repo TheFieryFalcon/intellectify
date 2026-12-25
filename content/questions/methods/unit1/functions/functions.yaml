@@ -2020,3 +2020,249 @@
     $$f(x) = x + c \qquad\text{or}\qquad f(x) = -x + c.$$
 
     These all work, for every number $c$: in the first, $f(x) - f(y) = x - y$, and in the second, $f(x) - f(y) = -(x - y)$. Both have the square $(x - y)^2$. So these are exactly the functions that keep distances the same.
+
+# Rating: two opposite conditions that leave only two numbers, then a change that opens gaps; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.domain-of-two-numbers
+  title: "A Domain With Only Two Numbers"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1490 }
+  variants:
+    - { k: 3, s: 9, c: 25, d: 5 }
+    - { k: 2, s: 4, c: 36, d: 6 }
+    - { k: 5, s: 25, c: 49, d: 7 }
+    - { k: 4, s: 16, c: 81, d: 9 }
+  stem: |
+    The function $f(x) = \sqrt{x^2 - {{s}}} + \sqrt{ {{s}} - x^2}$ has the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find every number in the domain of $f$.
+      rating: 1440
+      answer: { type: set, key: ['-{{k}}', '{{k}}'] }
+    - id: b
+      prompt: |
+        Now let $g(x) = \sqrt{x^2 - {{s}}} + \sqrt{c - x^2}$, where $c$ is a constant. For which values of $c$ is there at least one number in the domain of $g$?
+      rating: 1480
+      answer: { type: interval, variable: c, key: '[{{s}}, \infty)' }
+    - id: c
+      prompt: |
+        Find the domain of $g$ when $c = {{c}}$.
+      marks: 2
+      rating: 1490
+      answer: { type: interval, variable: x, key: '[-{{d}}, -{{k}}] \cup [{{k}}, {{d}}]' }
+  solution: |
+    **(a)** The first square root needs $x^2 \ge {{s}}$. The second one needs $x^2 \le {{s}}$. Both are true only when $x^2 = {{s}}$, so $x = {{k}}$ or $x = -{{k}}$. The domain has just these two numbers.
+
+    **(b)** Now both $x^2 \ge {{s}}$ and $x^2 \le c$ must be true, so $x^2$ is between ${{s}}$ and $c$. There is such a value of $x^2$ exactly when $c \ge {{s}}$.
+
+    **(c)** With $c = {{c}}$, we need ${{s}} \le x^2 \le {{c}}$. For positive $x$ this is ${{k}} \le x \le {{d}}$. Squares are the same for negative numbers, so $-{{d}} \le x \le -{{k}}$ also works. The domain is
+    $$-{{d}} \le x \le -{{k}} \quad \text{or} \quad {{k}} \le x \le {{d}}.$$
+  verify: |
+    def answers(s, c, **rest):
+        x = symbols("x", real=True)
+        both = lambda u: Intersection(solveset(x**2 - s >= 0, x, S.Reals), solveset(u - x**2 >= 0, x, S.Reals))
+        assert both(s - Rational(1, 100)) == S.EmptySet and both(s + Rational(1, 100)) != S.EmptySet
+        return {"a": sorted(both(s)), "b": Interval(s, oo), "c": both(c)}
+
+# Rating: follows each digit until it stops changing, then works backward; nearest anchor: tape vowels together (1450).
+- id: meth.functions.functions.squaring-the-last-digit
+  title: "Squaring the Last Digit Again and Again"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  stem: |
+    The domain of $f$ is the ten digits $0, 1, 2, \ldots, 9$. For each digit $d$, $f(d)$ is the last digit of $d^2$. For example, $7^2 = 49$, so $f(7) = 9$.
+  parts:
+    - id: a
+      prompt: |
+        Find the range of $f$.
+      rating: 1400
+      answer: { type: set, key: ['0', '1', '4', '5', '6', '9'] }
+    - id: b
+      prompt: |
+        $f$ is applied to a digit 100 times, one after another. List every digit that can be the final result.
+      marks: 2
+      rating: 1450
+      answer: { type: set, key: ['0', '1', '5', '6'] }
+    - id: c
+      prompt: |
+        For how many of the ten digits is this final result equal to 6?
+      rating: 1460
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** Work out every output.
+
+    | $d$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | $f(d)$ | 0 | 1 | 4 | 9 | 6 | 5 | 6 | 9 | 4 | 1 |
+
+    The range is the set of different outputs, $\{0, 1, 4, 5, 6, 9\}$.
+
+    **(b)** After one step, the digit is 0, 1, 4, 5, 6 or 9. Apply $f$ again: 4 becomes 6 and 9 becomes 1. The other four don't change, because $f(0) = 0$, $f(1) = 1$, $f(5) = 5$ and $f(6) = 6$.
+
+    So after two steps, the digit is 0, 1, 5 or 6, and it stays the same from then on. The final result is one of 0, 1, 5 and 6, and each of them is possible.
+
+    **(c)** Work backward from 6. The digits 4 and 6 become 6 in one step. The digits 2 and 8 become 4 first, and then 6. No other digit gets there, so the answer is 4 digits: 2, 4, 6 and 8.
+  verify: |
+    def answers():
+        def go(d, n):
+            for _ in range(n):
+                d = d*d % 10
+            return d
+        ends = [go(d, 100) for d in range(10)]
+        return {"a": sorted({go(d, 1) for d in range(10)}), "b": sorted(set(ends)), "c": ends.count(6)}
+
+# Rating: finds outputs on each piece of two step functions and compares them; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.round-then-double
+  title: "Rounding Before or After Doubling"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1470 }
+  variants:
+    - { x: '1.3', a: 3, b: 2, d: '2.6', r: 1 }
+    - { x: '4.7', a: 9, b: 10, d: '9.4', r: 5 }
+    - { x: '3.4', a: 7, b: 6, d: '6.8', r: 3 }
+    - { x: '2.6', a: 5, b: 6, d: '5.2', r: 3 }
+  stem: |
+    For $x \ge 0$, let $f(x)$ be $x$ rounded to the nearest whole number. A number exactly halfway between two whole numbers is rounded up, so $f(2.5) = 3$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(2x)$ and $2f(x)$ when $x = {{x}}$, in that order.
+      rating: 1330
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        For which values of $x$ in the interval $0 \le x < 1$ is $f(2x) = 2f(x)$?
+      marks: 3
+      rating: 1520
+      answer: { type: interval, variable: x, key: '[0, \frac{1}{4}) \cup [\frac{3}{4}, 1)' }
+    - id: c
+      prompt: |
+        List every value that $f(2x) - 2f(x)$ takes for $0 \le x < 1$.
+      rating: 1510
+      answer: { type: set, key: ['-1', '0', '1'] }
+  solution: |
+    **(a)** $2 \times {{x}} = {{d}}$, which is rounded to ${{a}}$. And ${{x}}$ is rounded to ${{r}}$, so $2f(x) = {{b}}$.
+
+    **(b)** Find where each function changes its value for $0 \le x < 1$.
+
+    - $f(x)$ is 0 for $x < \frac{1}{2}$ and 1 for $x \ge \frac{1}{2}$. So $2f(x)$ is 0 and then 2.
+    - $f(2x)$ is 0 when $2x < \frac{1}{2}$, 1 when $\frac{1}{2} \le 2x < \frac{3}{2}$, and 2 when $2x \ge \frac{3}{2}$. So it changes at $x = \frac{1}{4}$ and $x = \frac{3}{4}$.
+
+    | | $0 \le x < \frac{1}{4}$ | $\frac{1}{4} \le x < \frac{1}{2}$ | $\frac{1}{2} \le x < \frac{3}{4}$ | $\frac{3}{4} \le x < 1$ |
+    |---|---|---|---|---|
+    | $f(2x)$ | 0 | 1 | 1 | 2 |
+    | $2f(x)$ | 0 | 0 | 2 | 2 |
+
+    They are equal for $0 \le x < \frac{1}{4}$ and for $\frac{3}{4} \le x < 1$.
+
+    **(c)** From the table, the differences are $0$, $1$, $-1$ and $0$. So $f(2x) - 2f(x)$ takes the values $-1$, 0 and 1.
+  verify: |
+    def answers(x, **rest):
+        f = lambda t: floor(t + Rational(1, 2))
+        v = Rational(x)
+        cuts = [Rational(j, 4) for j in range(5)]
+        same, seen = S.EmptySet, set()
+        for p, q in zip(cuts, cuts[1:]):
+            d = {f(2*t) - 2*f(t) for t in [p + (q - p)*Rational(j, 50) for j in range(50)]}
+            assert len(d) == 1
+            seen |= d
+            if d == {0}:
+                same = Union(same, Interval.Ropen(p, q))
+        return {"a": [f(2*v), 2*f(v)], "b": same, "c": sorted(seen)}
+
+# Rating: builds one formula that chooses between two numbers, with the case split to be found; nearest anchor: a non-obvious case split (1550).
+- id: meth.functions.functions.one-formula-for-the-larger
+  title: "One Formula That Picks the Larger Number"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1580
+  responseSkills: { reasoning: 1560, proof: 1580 }
+  stem: |
+    Remember that $\sqrt{x}$ is never negative. For example, $\sqrt{(-3)^2} = \sqrt{9} = 3$, not $-3$. For any two real numbers $a$ and $b$, let
+    $$M = \frac{a + b + \sqrt{(a - b)^2}}{2}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $M$ is always the larger of the two numbers $a$ and $b$. (If they are equal, $M$ is that number.)
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: first, description: "Shows that M = a when a ≥ b, because the square root is then a − b", points: 1, dimension: reasoning }
+          - { id: second, description: "Shows that M = b when a < b, because the square root is then b − a and not a − b", points: 1, dimension: reasoning }
+          - { id: complete, description: "Covers every case, including a = b, and concludes that M is the larger number", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write a similar formula for the *smaller* of $a$ and $b$, and prove that it works.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: formula, description: "Gives a correct formula, such as (a + b − √((a − b)²))/2", points: 1, dimension: reasoning }
+          - { id: justify, description: "Proves the formula, by the two cases or by using that the larger and the smaller number add to a + b", points: 1, dimension: proof }
+  solution: |
+    **(a)** The value of $\sqrt{(a - b)^2}$ is the one of $a - b$ and $b - a$ that isn't negative.
+
+    - If $a \ge b$, then $a - b \ge 0$, so $\sqrt{(a - b)^2} = a - b$. Then
+      $$M = \frac{a + b + a - b}{2} = a.$$
+      This is the larger number, or both numbers if they are equal.
+    - If $a < b$, then $b - a > 0$, so $\sqrt{(a - b)^2} = b - a$. Then
+      $$M = \frac{a + b + b - a}{2} = b.$$
+      This is the larger number.
+
+    One of these cases is always true, so $M$ is always the larger of $a$ and $b$.
+
+    **(b)** The larger number and the smaller number always add to $a + b$. So the smaller number is
+    $$a + b - M = \frac{2a + 2b - (a + b) - \sqrt{(a - b)^2}}{2} = \frac{a + b - \sqrt{(a - b)^2}}{2}.$$
+
+# Rating: sees that 5 coins of one kind can always be swapped for 3 of the other, then counts; nearest anchor: groups with no labels (1600).
+- id: meth.functions.functions.fewest-coins
+  title: "The Fewest Coins That Make an Amount"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1610
+  responseSkills: { calculation: 1550, reasoning: 1610, reading: 1550 }
+  stem: |
+    A country has only two kinds of coin, worth \$3 and \$5. If an amount of $n$ dollars can be made exactly with these coins, let $f(n)$ be the *least* number of coins that make it. For example, $f(15) = 3$, because three \$5 coins are better than five \$3 coins. The domain of $f$ is all the positive whole numbers $n$ that can be made.
+  parts:
+    - id: a
+      prompt: |
+        Which positive whole numbers are *not* in the domain of $f$?
+      rating: 1440
+      answer: { type: set, key: ['1', '2', '4', '7'] }
+    - id: b
+      prompt: |
+        Find $f(49)$.
+      rating: 1500
+      answer: { type: numeric, key: '11' }
+    - id: c
+      prompt: |
+        How many numbers $n$ have $f(n) = 6$?
+      marks: 3
+      rating: 1610
+      answer: { type: numeric, key: '5' }
+  solution: |
+    **(a)** The amounts 3, 5 and 6 can be made, but 1, 2, 4 and 7 can't. Next, $8 = 3 + 5$, $9 = 3 + 3 + 3$ and $10 = 5 + 5$. These are three numbers in a row, and adding \$3 coins to them gives every larger number. So only 1, 2, 4 and 7 aren't in the domain.
+
+    **(b)** Five \$3 coins can always be swapped for three \$5 coins. This saves two coins. So the least number of coins has at most four \$3 coins. For \$49, try 0, 1, 2, 3 and 4 of them. The amount left must be a multiple of 5:
+    $$49, \quad 46, \quad 43, \quad 40, \quad 37.$$
+    Only 40 works, so there are three \$3 coins and eight \$5 coins, and $f(49) = 11$.
+
+    **(c)** Let there be $t$ coins of \$3. As in part (b), $f(n) = 6$ needs $t \le 4$, and the other $6 - t$ coins are \$5. So $n = 3t + 5(6 - t) = 30 - 2t$.
+
+    Each of $t = 0, 1, 2, 3, 4$ gives a different amount: 30, 28, 26, 24 and 22. With at most four \$3 coins, there is only one way to make each amount, because two such ways would differ by a multiple of five \$3 coins. So these really are the least numbers of coins, and there are 5 values of $n$.
+  verify: |
+    def answers():
+        best = {}
+        for a in range(0, 80):
+            for b in range(0, 80):
+                n = 3*a + 5*b
+                if n > 0:
+                    best[n] = min(best.get(n, 999), a + b)
+        return {"a": [n for n in range(1, 100) if n not in best], "b": best[49], "c": sum(1 for n in best if n < 200 and best[n] == 6)}

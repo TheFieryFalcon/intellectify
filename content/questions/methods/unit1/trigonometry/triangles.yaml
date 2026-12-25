@@ -2096,3 +2096,204 @@
                     found.append([a, b, c])
         assert len(found) == 1
         return {"c": found[0]}
+
+# Rating: uses the ratio of the sides from the sine rule with a total length; nearest anchor: tape vowels together (1450).
+- id: meth.trigonometry.triangles.three-angles-and-a-perimeter
+  title: "Three Angles and a Perimeter"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { P: 30, A: 50, B: 60, C: 70, t: '11.665', c: '10.9616572206', cr: '10.96', b: '10.1023179395', br: '10.10', ar: '8.94', S: '42.4151708403', Sr: '42.42' }
+    - { P: 40, A: 40, B: 65, C: 75, t: '15.904', c: '15.3625077586', cr: '15.36', b: '14.4143163285', br: '14.41', ar: '10.22', S: '71.1694590674', Sr: '71.17' }
+    - { P: 24, A: 45, B: 55, C: 80, t: '9.558', c: '9.4124888104', cr: '9.41', b: '7.8292026310', br: '7.83', ar: '6.76', S: '26.0541562179', Sr: '26.05' }
+  stem: |
+    A triangle has angles of ${{A}}°$, ${{B}}°$ and ${{C}}°$, and a perimeter of {{P}} cm.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the longest side, correct to 2 decimal places.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}', unit: cm }
+    - id: b
+      prompt: |
+        Find the area of the triangle, correct to 2 decimal places. Don't round before the end.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{S}}', unit: 'cm^2' }
+  solution: |
+    **(a)** By the sine rule, each side divided by the sine of the opposite angle gives the same number. Call it $k$. Then the sides are $k\sin {{A}}°$, $k\sin {{B}}°$ and $k\sin {{C}}°$, and they add to {{P}} cm:
+    $$k = \frac{ {{P}} }{\sin {{A}}° + \sin {{B}}° + \sin {{C}}°} \approx {{t}}.$$
+    The longest side is opposite the largest angle, ${{C}}°$. Its length is $k\sin {{C}}° \approx {{cr}}$ cm.
+
+    **(b)** The other two sides are $k\sin {{A}}° \approx {{ar}}$ cm and $k\sin {{B}}° \approx {{br}}$ cm, with the angle of ${{C}}°$ between them:
+    $$\text{Area} = \frac{1}{2} \times k\sin {{A}}° \times k\sin {{B}}° \times \sin {{C}}° \approx {{Sr}} \text{ cm}^2.$$
+  verify: |
+    def answers(P, A, B, C, **rest):
+        # draw the triangle on a base of length 1, measure it, then enlarge it to the right perimeter
+        ta, tb = N(tan(pi*A/180), 30), N(tan(pi*B/180), 30)
+        x = tb/(ta + tb)
+        y = x*ta
+        p, q = sqrt(x**2 + y**2), sqrt((1 - x)**2 + y**2)
+        f = P/(1 + p + q)
+        assert max(1, p, q) == 1
+        return {"a": f, "b": f**2*y/2}
+
+# Rating: solves two triangles from one base, then a third with the angle between them; nearest anchor: a found projection (1500).
+- id: meth.trigonometry.triangles.trees-across-the-river
+  title: "Two Trees Across the River"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1510, reading: 1470 }
+  variants:
+    - { d: 100, A: 80, B: 45, e: 40, F: 95, C: 55, D: 45, g: 40, p: '86.3217990013', q: '140.8832052806', r: '93.0986069327', P: '86.32', Q: '140.88', R: '93.10' }
+    - { d: 80, A: 75, B: 50, e: 35, F: 100, C: 55, D: 45, g: 40, p: '74.8134072017', q: '111.4182784512', r: '72.3894163905', P: '74.81', Q: '111.42', R: '72.39' }
+  stem: |
+    A surveyor wants the distance between two trees, $C$ and $D$, on the far side of a river, without crossing it. On the near side, the surveyor marks two points $A$ and $B$, {{d}} m apart, and measures these angles:
+    $$\angle BAC = {{A}}°, \quad \angle ABC = {{B}}°, \quad \angle BAD = {{e}}°, \quad \angle ABD = {{F}}°.$$
+    All the points are on level ground.
+  parts:
+    - id: a
+      prompt: |
+        Find the distance $AC$, correct to 2 decimal places.
+      rating: 1370
+      answer: { type: numeric, key: '{{p}}', unit: m }
+    - id: b
+      prompt: |
+        Find the distance $AD$, correct to 2 decimal places.
+      rating: 1370
+      answer: { type: numeric, key: '{{q}}', unit: m }
+    - id: c
+      prompt: |
+        Find the distance $CD$ between the trees, correct to 2 decimal places. Don't round before the end.
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '{{r}}', unit: m }
+  solution: |
+    **(a)** In triangle $ABC$, $\angle ACB = 180° - {{A}}° - {{B}}° = {{C}}°$. By the sine rule,
+    $$AC = \frac{ {{d}}\sin {{B}}°}{\sin {{C}}°} \approx {{P}} \text{ m}.$$
+
+    **(b)** In triangle $ABD$, $\angle ADB = 180° - {{e}}° - {{F}}° = {{D}}°$. By the sine rule,
+    $$AD = \frac{ {{d}}\sin {{F}}°}{\sin {{D}}°} \approx {{Q}} \text{ m}.$$
+
+    **(c)** Both trees are on the same side of $AB$, so the angle at $A$ between them is $\angle CAD = {{A}}° - {{e}}° = {{g}}°$. By the cosine rule in triangle $ACD$,
+    $$CD^2 = AC^2 + AD^2 - 2 \times AC \times AD \times \cos {{g}}°,$$
+    which gives $CD \approx {{R}}$ m.
+  verify: |
+    def answers(d, A, B, e, F, **rest):
+        # put A at the origin and B at (d, 0), and find each tree where its two lines meet
+        def tree(a, b):
+            ca, sa, cb, sb = [N(v, 30) for v in (cos(pi*a/180), sin(pi*a/180), cos(pi*b/180), sin(pi*b/180))]
+            t = d*sb/(sa*cb + ca*sb)
+            return t*ca, t*sa
+        c, h = tree(A, B), tree(e, F)
+        dist = lambda u, v: sqrt((u[0] - v[0])**2 + (u[1] - v[1])**2)
+        return {"a": dist((0, 0), c), "b": dist((0, 0), h), "c": dist(c, h)}
+
+# Rating: decides which angle can be the largest and uses the sign of its cosine in two cases; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.triangles.keeping-every-angle-acute
+  title: "Keeping Every Angle Acute"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The cosine rule"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580 }
+  variants:
+    - { a: 5, b: 8, l: 3, h: 13, m: 39, M: 89, s: 25, t: 64, n: 3, w: '7, 8 and 9' }
+    - { a: 6, b: 9, l: 3, h: 15, m: 45, M: 117, s: 36, t: 81, n: 4, w: '7, 8, 9 and 10' }
+    - { a: 4, b: 7, l: 3, h: 11, m: 33, M: 65, s: 16, t: 49, n: 3, w: '6, 7 and 8' }
+    - { a: 5, b: 6, l: 1, h: 11, m: 11, M: 61, s: 25, t: 36, n: 4, w: '4, 5, 6 and 7' }
+  stem: |
+    Two sides of a triangle are {{a}} cm and {{b}} cm long. The third side is $x$ cm long.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$ is there a triangle like this?
+      rating: 1330
+      answer: { type: interval, variable: x, key: '({{l}}, {{h}})' }
+    - id: b
+      prompt: |
+        For which values of $x$ are *all three* angles of the triangle acute? Give exact values.
+      marks: 3
+      rating: 1580
+      answer: { type: interval, variable: x, key: '(\sqrt{ {{m}} }, \sqrt{ {{M}} })' }
+    - id: c
+      prompt: |
+        For how many whole numbers $x$ are all three angles acute?
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Each side must be shorter than the other two together. So $x < {{a}} + {{b}} = {{h}}$, and ${{b}} < {{a}} + x$, which gives $x > {{l}}$. (The third condition, ${{a}} < {{b}} + x$, is always true.) So ${{l}} < x < {{h}}$.
+
+    **(b)** By the cosine rule, the cosine of an angle has the same sign as the sum of the squares of the two sides next to it, minus the square of the side opposite it. An angle is acute exactly when its cosine is positive.
+
+    - The angle opposite $x$ is acute when ${{s}} + {{t}} - x^2 > 0$, so $x^2 < {{M}}$.
+    - The angle opposite the {{b}} cm side is acute when ${{s}} + x^2 - {{t}} > 0$, so $x^2 > {{m}}$.
+    - The angle opposite the {{a}} cm side is always acute, because this side is shorter than the {{b}} cm side, so it can't be opposite the largest angle.
+
+    All three are acute when $\sqrt{ {{m}} } < x < \sqrt{ {{M}} }$. These values are all inside the interval in part (a).
+
+    **(c)** $x^2$ must be between {{m}} and {{M}}, so $x$ can be {{w}}. That is {{n}} whole numbers.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x", positive=True)
+        ok = lambda v: 2*v < a + b + v and 2*max(a, b, v) < a + b + v
+        acute = lambda v: ok(v) and all(p*p + q*q > r*r for p, q, r in ((a, b, v), (a, v, b), (b, v, a)))
+        lo, hi = sqrt(b*b - a*a), sqrt(a*a + b*b)
+        e = Rational(1, 1000)
+        assert acute(lo + e) and acute(hi - e) and not acute(lo) and not acute(hi)
+        assert ok(b - a + e) and ok(a + b - e) and not ok(b - a) and not ok(a + b)
+        return {"a": Interval.open(b - a, a + b), "b": Interval.open(lo, hi), "c": sum(1 for v in range(1, a + b) if acute(v))}
+
+# Rating: joins a point to the corners and compares areas, with the construction to be found; nearest anchor: groups with no labels (1600).
+- id: meth.trigonometry.triangles.three-distances-that-never-change
+  title: "Three Distances With a Total That Never Changes"
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1610
+  responseSkills: { calculation: 1530, reasoning: 1600, proof: 1610 }
+  variants:
+    - { x: 2, y: 3, z: 4, t: 9, k: '6\sqrt{3}' }
+    - { x: 1, y: 2, z: 3, t: 6, k: '4\sqrt{3}' }
+    - { x: 3, y: 4, z: 5, t: 12, k: '8\sqrt{3}' }
+    - { x: 2, y: 5, z: 8, t: 15, k: '10\sqrt{3}' }
+  stem: |
+    $P$ is a point inside an equilateral triangle with sides of length $s$. The distances from $P$ to the three sides, measured at right angles to them, are $x$, $y$ and $z$. You may use $\sin 60° = \dfrac{\sqrt{3} }{2}$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $x + y + z = \dfrac{\sqrt{3} }{2}s$, wherever $P$ is inside the triangle.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Joins P to the three corners, or splits the triangle in another useful way", points: 1, dimension: reasoning }
+          - { id: areas, description: "Writes the total area as the sum of three triangles with base s and heights x, y and z", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds the area of the whole triangle in terms of s and deduces the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The three distances are {{x}} cm, {{y}} cm and {{z}} cm. Find the exact length of the sides of the triangle, in centimeters.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Join $P$ to the three corners. This splits the triangle into three smaller triangles. Each one has a side of the big triangle, of length $s$, as its base, and its height is the distance from $P$ to that side. So the total area is
+    $$\frac{1}{2}sx + \frac{1}{2}sy + \frac{1}{2}sz = \frac{1}{2}s(x + y + z).$$
+    The area of the big triangle is also
+    $$\frac{1}{2} \times s \times s \times \sin 60° = \frac{\sqrt{3} }{4}s^2.$$
+    These are equal. Divide both by $\dfrac{1}{2}s$:
+    $$x + y + z = \frac{\sqrt{3} }{2}s.$$
+    The right side doesn't depend on where $P$ is.
+
+    **(b)** The distances add to {{t}} cm, so $\dfrac{\sqrt{3} }{2}s = {{t}}$ and
+    $$s = \frac{2 \times {{t}} }{\sqrt{3} } = {{k}} \text{ cm}.$$
+  verify: |
+    def answers(x, y, z, **rest):
+        # corners (0, 0), (s, 0), (s/2, √3 s/2); P is z above the base and x and y from the other two sides
+        s, u = symbols("s u", positive=True)
+        r = solve([(sqrt(3)*u - z)/2 - x, (sqrt(3)*(s - u) - z)/2 - y], [s, u], dict=True)
+        assert len(r) == 1
+        return {"b": r[0][s]}

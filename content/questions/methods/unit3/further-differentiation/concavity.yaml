@@ -2004,3 +2004,235 @@
         s = solve(diff(f, x, 2), x)
         assert len(s) == 1
         return {"b": s[0]}
+
+# Rating: decides the concavity of six curves near a point and links it to the tangent; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.concavity.estimates-that-are-too-high
+  title: "Which Tangent Estimates Are Too High?"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1450
+  responseSkills: { reasoning: 1450 }
+  stem: |
+    Near a point of a curve, the tangent at that point can be used to estimate the height of the curve. For which of these curves is the estimate *too high* at all the points near the given one, on both sides? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = \sqrt{x}$, near $x = 25$' }
+        - { id: b, text: '$y = e^x$, near $x = 0$' }
+        - { id: c, text: '$y = x^3$, near $x = -1$' }
+        - { id: d, text: '$y = \dfrac{1}{x}$, near $x = 2$' }
+        - { id: e, text: '$y = \cos x$, near $x = 0$' }
+        - { id: f, text: '$y = \sin x$, near $x = 0$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    The estimate is too high when the tangent is above the curve. This happens where the curve is concave down, so look for a negative second derivative.
+
+    - $y = \sqrt{x}$: $\dfrac{d^2y}{dx^2} = -\dfrac{1}{4}x^{-\frac{3}{2}}$, which is negative at $x = 25$. **Too high.**
+    - $y = e^x$: the second derivative is $e^x$, which is positive. Too low.
+    - $y = x^3$: the second derivative is $6x$, which is $-6$ at $x = -1$. **Too high.**
+    - $y = \dfrac{1}{x}$: the second derivative is $\dfrac{2}{x^3}$, which is positive at $x = 2$. Too low.
+    - $y = \cos x$: the second derivative is $-\cos x$, which is $-1$ at $x = 0$. **Too high.**
+    - $y = \sin x$: the second derivative is $-\sin x$. It is 0 at $x = 0$ and changes sign there, so $(0, 0)$ is a point of inflection. The curve crosses its tangent, and the estimate is too low on one side and too high on the other.
+
+# Rating: reads "each dollar brings more than the last" as a sign of the second derivative; nearest anchor: tape vowels together (1450).
+- id: meth.further-differentiation.concavity.when-each-dollar-does-less
+  title: "When Each Extra Dollar Starts to Do Less"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1470 }
+  variants:
+    - { m: 10, w: 20, k: 6, g: 60, d: 5, a: 100, s: 60, q: 400 }
+    - { m: 5, w: 10, k: 3, g: 15, d: 5, a: 80, s: 30, q: 50 }
+    - { m: 20, w: 40, k: 12, g: 240, d: 5, a: 500, s: 120, q: 3200 }
+  stem: |
+    A company spends $x$ thousand dollars on advertising. It then sells
+    $$S = {{a}} + {{k}}x^2 - \frac{x^3}{ {{d}} }$$
+    phones, for $0 < x < {{w}}$. In this interval, sales always go up when more is spent. But at first each extra dollar adds more sales than the dollar before it, and later each extra dollar adds less.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$, in $0 < x < {{w}}$, does each extra dollar add *more* than the one before it?
+      marks: 2
+      rating: 1460
+      answer: { type: interval, variable: x, key: '(0, {{m}})' }
+    - id: b
+      prompt: |
+        What is the greatest rate at which sales go up, in phones per thousand dollars?
+      rating: 1440
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: |
+        Compared with spending nothing, what fraction of the possible increase in sales, for $0 < x < {{w}}$, has been reached at the point of inflection?
+      rating: 1470
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    The rate at which sales go up is
+    $$\frac{dS}{dx} = 2 \times {{k}}x - \frac{3x^2}{ {{d}} }.$$
+
+    **(a)** Each extra dollar adds more than the one before it when this rate is *increasing*, so when the second derivative is positive:
+    $$\frac{d^2S}{dx^2} = 2 \times {{k}} - \frac{6x}{ {{d}} } > 0 \quad\Rightarrow\quad x < {{m}}.$$
+    So the values are $0 < x < {{m}}$.
+
+    **(b)** The rate increases up to $x = {{m}}$ and decreases after it. So it is greatest at the point of inflection, $x = {{m}}$:
+    $$\frac{dS}{dx} = 2 \times {{k}} \times {{m}} - \frac{3 \times {{m}}^2}{ {{d}} } = {{g}} \text{ phones per thousand dollars}.$$
+
+    **(c)** With no advertising, $S = {{a}}$. At $x = {{m}}$, $S$ is {{q}} more than this. At $x = {{w}}$, it is $2 \times {{q}}$ more. So exactly half of the possible increase has been reached. This fits the half-turn symmetry of a cubic about its point of inflection.
+  verify: |
+    def answers(a, k, d, w, **rest):
+        x = symbols("x", real=True)
+        S_ = a + k*x**2 - x**3/Integer(d)
+        up = solveset(diff(S_, x, 2) > 0, x, Interval.open(0, w))
+        p = solve(diff(S_, x, 2), x)[0]
+        return {"a": up, "b": diff(S_, x).subs(x, p), "c": (S_.subs(x, p) - a)/(S_.subs(x, w) - a)}
+
+# Rating: finds a moving point in terms of a constant, then removes the constant; nearest anchor: a found projection (1500).
+- id: meth.further-differentiation.concavity.path-of-the-inflections
+  title: "The Path of a Moving Point of Inflection"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Points of inflection"
+  rating: 1520
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { c: 12, b: 2, f: 4 }
+    - { c: 27, b: 3, f: 9 }
+    - { c: 3, b: 1, f: 1 }
+    - { c: 48, b: 4, f: 16 }
+  stem: |
+    For each value of the constant $k$, the curve
+    $$y = x^3 - 3kx^2 + {{c}}x$$
+    has one point of inflection.
+  parts:
+    - id: a
+      prompt: |
+        As $k$ changes, the point of inflection moves along a curve $y = g(x)$. Find $g(x)$.
+      marks: 3
+      rating: 1520
+      answer: { type: expression, key: '{{c}}x - 2x^3', vars: { x: {} } }
+    - id: b
+      prompt: |
+        For which values of $k$ is the original curve *falling* at its point of inflection?
+      marks: 2
+      rating: 1510
+      answer: { type: interval, variable: k, key: '(-\infty, -{{b}}) \cup ({{b}}, \infty)' }
+  solution: |
+    Differentiate twice:
+    $$\frac{dy}{dx} = 3x^2 - 6kx + {{c}}, \qquad \frac{d^2y}{dx^2} = 6x - 6k.$$
+    The second derivative is 0 at $x = k$ and changes sign there, so the point of inflection is at $x = k$.
+
+    **(a)** Its height is
+    $$y = k^3 - 3k \times k^2 + {{c}}k = {{c}}k - 2k^3.$$
+    So the point is $(k, {{c}}k - 2k^3)$. Its $x$-coordinate is $k$, so its height is ${{c}}x - 2x^3$, whatever $k$ is:
+    $$g(x) = {{c}}x - 2x^3.$$
+
+    **(b)** The gradient at $x = k$ is $3k^2 - 6k^2 + {{c}} = {{c}} - 3k^2$. This is negative when $k^2 > {{f}}$, so $k < -{{b}}$ or $k > {{b}}$.
+  verify: |
+    def answers(c, **rest):
+        x, k = symbols("x k", real=True)
+        y = x**3 - 3*k*x**2 + c*x
+        p = solve(diff(y, x, 2), x)
+        assert len(p) == 1
+        h = y.subs(x, p[0])
+        kk = solve(p[0] - x, k)[0]
+        return {"a": expand(h.subs(k, kk)), "b": solveset(diff(y, x).subs(x, p[0]) < 0, k, S.Reals)}
+
+# Rating: finds and simplifies a second derivative at a point and reads its sign in terms of a constant; nearest anchor: groups with no labels (1600).
+- id: meth.further-differentiation.concavity.one-hump-or-two
+  title: "One Hump or Two?"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "The second derivative test"
+  rating: 1630
+  responseSkills: { calculation: 1600, reasoning: 1630, reading: 1560 }
+  stem: |
+    Two lamps shine on a wall, with their centers at $x = -a$ and $x = a$, where $a > 0$. Each lamp alone makes a patch of light that is brightest at its center. Together, the brightness at each point is
+    $$B(x) = e^{-(x - a)^2} + e^{-(x + a)^2}.$$
+    If the lamps are far apart, there are two bright patches with a darker place at $x = 0$, halfway between them. If they are close together, the patches join, and $x = 0$ is the brightest place.
+  parts:
+    - id: a
+      prompt: |
+        Show that $B$ has a stationary point at $x = 0$ for every value of $a$, and that $B''(0) = 4(2a^2 - 1)e^{-a^2}$.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: first, description: "Differentiates both terms correctly with the chain rule", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Shows that B′(0) = 0 because the two terms cancel", points: 1, dimension: reasoning }
+          - { id: second, description: "Differentiates again with the product rule", points: 1, dimension: reasoning }
+          - { id: value, description: "Puts x = 0 and simplifies to the given result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        For which values of $a$ does the second derivative test show that $x = 0$ is a darker place between two bright patches?
+      marks: 2
+      rating: 1560
+      answer: { type: interval, variable: a, key: '(\frac{1}{\sqrt{2} }, \infty)' }
+  solution: |
+    **(a)** By the chain rule,
+    $$B'(x) = -2(x - a)e^{-(x - a)^2} - 2(x + a)e^{-(x + a)^2}.$$
+    At $x = 0$, both exponentials are $e^{-a^2}$, so
+    $$B'(0) = 2ae^{-a^2} - 2ae^{-a^2} = 0.$$
+    This is true for every $a$, so there is always a stationary point at $x = 0$.
+
+    Differentiate each term again with the product rule:
+    $$B''(x) = \left(4(x - a)^2 - 2\right)e^{-(x - a)^2} + \left(4(x + a)^2 - 2\right)e^{-(x + a)^2}.$$
+    At $x = 0$, the two terms are equal:
+    $$B''(0) = 2(4a^2 - 2)e^{-a^2} = 4(2a^2 - 1)e^{-a^2}.$$
+
+    **(b)** A darker place between two bright ones is a local minimum, so we need $B''(0) > 0$. Since $e^{-a^2}$ is always positive, this means
+    $$2a^2 - 1 > 0 \quad\Rightarrow\quad a > \frac{1}{\sqrt{2} },$$
+    because $a$ is positive. If $a < \dfrac{1}{\sqrt{2} }$, then $B''(0) < 0$ and the patches have joined into one.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        a = symbols("a", positive=True)
+        B = exp(-(x - a)**2) + exp(-(x + a)**2)
+        assert simplify(diff(B, x).subs(x, 0)) == 0
+        c = simplify(diff(B, x, 2).subs(x, 0)*exp(a**2))
+        assert expand(c - 4*(2*a**2 - 1)) == 0
+        edge = solve(c, a)
+        assert len(edge) == 1 and c.subs(a, edge[0] + 1) > 0 and c.subs(a, edge[0]/2) < 0
+        return {"b": Interval.open(edge[0], oo)}
+
+# Rating: one idea, subtracting the line so that meeting points become zeros, with a fact given; nearest: Specialist questions near 1650.
+- id: meth.further-differentiation.concavity.no-line-meets-it-three-times
+  title: "Why No Line Can Meet It Three Times"
+  skills: { primary: meth.further-differentiation.concavity }
+  subsection: "Concavity"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    A function $f$ can be differentiated twice, and $f''(x) > 0$ for every real $x$. You may use this fact: if a function $h$ can be differentiated everywhere and $h(p) = h(q)$, where $p < q$, then $h'(c) = 0$ for some $c$ between $p$ and $q$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that no straight line $y = mx + n$ meets the graph of $y = f(x)$ at more than two points.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference between the function and the line (e.g. h(x) = f(x) − (mx + n)), which is 0 at each meeting point", points: 1, dimension: reasoning }
+          - { id: twice, description: "Assumes three meeting points and uses the given fact twice to find two different places where h′ = 0", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Shows that h″(x) = f″(x) > 0, so h′ is always increasing (or uses the given fact again on h′)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction, because an increasing function can't be 0 at two places, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now suppose only that $f''(x)$ is never 0 for $x \ne 0$, and that $f''(0) = 0$. Can a line meet the graph three times? Give an example if it can, or prove that it can't.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a function that meets the conditions, such as f(x) = x³, and a line that meets it three times, such as y = x", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks the condition on f″ and finds the three meeting points", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $h(x) = f(x) - (mx + n)$. The line meets the graph exactly where $h(x) = 0$. Also,
+    $$h'(x) = f'(x) - m \qquad \text{and} \qquad h''(x) = f''(x) > 0.$$
+
+    Suppose that there are three meeting points, at $x = p$, $x = q$ and $x = r$, with $p < q < r$. Then $h(p) = h(q) = h(r) = 0$. Use the given fact twice:
+
+    - $h'(c) = 0$ for some $c$ between $p$ and $q$.
+    - $h'(d) = 0$ for some $d$ between $q$ and $r$.
+
+    So $c < d$ and $h'(c) = h'(d) = 0$. But $h''(x) > 0$ for every $x$, so $h'$ is always increasing, and $h'(c) < h'(d)$. This is a contradiction. So there can't be three meeting points.
+
+    **(b)** Yes. Let $f(x) = x^3$. Then $f''(x) = 6x$, which is 0 only at $x = 0$. The line $y = x$ meets the graph where $x^3 = x$, or $x(x - 1)(x + 1) = 0$. That is at three points, with $x = -1$, 0 and 1.
+
+    The proof in part (a) doesn't work here, because $f''$ is negative for $x < 0$. So $h'$ isn't always increasing.

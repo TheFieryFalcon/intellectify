@@ -726,3 +726,221 @@
         s = [t for t in s if t[a] != 0 and t[b] < 0]
         assert len(s) == 1
         return {"c": factor(p.subs(s[0]))}
+
+# Rating: finds where the greatest value is before finding the constant; nearest anchor: at least one of a group (1380).
+- id: meth.differentiation.antiderivatives.greatest-value-fixes-the-constant
+  title: "A Greatest Value Fixes the Constant"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1390
+  responseSkills: { calculation: 1340, reasoning: 1370 }
+  variants:
+    - { f: '8 - 2x', x: 4, M: 20, a: '8x - x^2', v: 16, c: 4, k: '-x^2 + 8x + 4', m: 8, n: 2 }
+    - { f: '12 - 4x', x: 3, M: 11, a: '12x - 2x^2', v: 18, c: -7, k: '-2x^2 + 12x - 7', m: 12, n: 4 }
+    - { f: '6 - 6x', x: 1, M: 10, a: '6x - 3x^2', v: 3, c: 7, k: '-3x^2 + 6x + 7', m: 6, n: 6 }
+    - { f: '20 - 4x', x: 5, M: 41, a: '20x - 2x^2', v: 50, c: -9, k: '-2x^2 + 20x - 9', m: 20, n: 4 }
+  stem: |
+    A function has $f'(x) = {{f}}$, and the greatest value of $f(x)$ is ${{M}}$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 3
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    Antidifferentiate:
+    $$f(x) = {{a}} + c.$$
+    The graph is a parabola that opens downward. Its greatest value is where the gradient is 0: ${{f}} = 0$ gives $x = {{x}}$.
+
+    There, $f({{x}}) = {{v}} + c$. This must be ${{M}}$, so $c = {{c}}$ and
+    $$f(x) = {{k}}.$$
+  verify: |
+    def answers(m, n, M, **rest):
+        x, c = symbols("x c")
+        F = integrate(m - n*x, x) + c
+        s = solve(F.subs(x, solve(m - n*x, x)[0]) - M, c)
+        return {"a": F.subs(c, s[0])}
+
+# Rating: sees that two correct answers differ by a constant, then fixes each one; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.antiderivatives.two-answers-that-look-different
+  title: "Two Answers That Look Different"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Antiderivatives of polynomials"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 2, d: '3x^2 + 12x + 12', E: 'x^3 + 6x^2 + 12x', w: 8, y: 3, a: -5, b: 3 }
+    - { p: 3, d: '3x^2 + 18x + 27', E: 'x^3 + 9x^2 + 27x', w: 27, y: 7, a: -20, b: 7 }
+    - { p: 1, d: '3x^2 + 6x + 3', E: 'x^3 + 3x^2 + 3x', w: 1, y: 5, a: 4, b: 5 }
+    - { p: 4, d: '3x^2 + 24x + 48', E: 'x^3 + 12x^2 + 48x', w: 64, y: 10, a: -54, b: 10 }
+  stem: |
+    The derivative of $(x + {{p}})^3$ is $3(x + {{p}})^2$. Two students antidifferentiate $3(x + {{p}})^2$.
+
+    - The first student writes $(x + {{p}})^3 + a$, where $a$ is a constant.
+    - The second student expands to get ${{d}}$, and writes ${{E}} + b$, where $b$ is a constant.
+
+    Both are right.
+  parts:
+    - id: a
+      prompt: |
+        The students want to describe the *same* curve. Find $b - a$.
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: |
+        The curve passes through $(0, {{y}})$. Find $a$ and $b$, in that order.
+      rating: 1430
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    **(a)** Expand the first answer:
+    $$(x + {{p}})^3 + a = {{E}} + {{w}} + a.$$
+    This is the same as the second answer when $b = {{w}} + a$, so $b - a = {{w}}$. The two answers look different, but the ${{w}}$ is just part of the constant.
+
+    **(b)** Put $x = 0$ into each answer. The first gives ${{p}}^3 + a = {{y}}$, so $a = {{y}} - {{w}} = {{a}}$. The second gives $b = {{b}}$. The difference is ${{w}}$, as in part (a).
+  verify: |
+    def answers(p, y, **rest):
+        x, a, b = symbols("x a b")
+        one = (x + p)**3 + a
+        two = integrate(expand(3*(x + p)**2), x) + b
+        gap = simplify(expand(one - two))
+        assert not gap.has(x)
+        s = solve([one.subs(x, 0) - y, two.subs(x, 0) - y], [a, b])
+        return {"a": solve(gap, b)[0] - a, "b": [s[a], s[b]]}
+
+# Rating: undoes a wrong step first, which leaves two unknown constants; nearest anchor: tape vowels together (1450).
+- id: meth.differentiation.antiderivatives.went-the-wrong-way
+  title: "A Student Who Went the Wrong Way"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Reversing differentiation"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { w: '6x - 4', u: 6, v: -4, g: '3x^2 - 4x + k', G: 'x^3 - 2x^2 + kx + c', p: 0, P: 5, q: 2, Q: 9, c: 5, k: 2, y: 'x^3 - 2x^2 + 2x + 5', e: '2k + 5' }
+    - { w: '12x + 2', u: 12, v: 2, g: '6x^2 + 2x + k', G: '2x^3 + x^2 + kx + c', p: 0, P: 3, q: 1, Q: 1, c: 3, k: -5, y: '2x^3 + x^2 - 5x + 3', e: 'k + 6' }
+    - { w: '6x + 8', u: 6, v: 8, g: '3x^2 + 8x + k', G: 'x^3 + 4x^2 + kx + c', p: 0, P: -2, q: 1, Q: 6, c: -2, k: 3, y: 'x^3 + 4x^2 + 3x - 2', e: 'k + 3' }
+    - { w: '24x - 6', u: 24, v: -6, g: '12x^2 - 6x + k', G: '4x^3 - 3x^2 + kx + c', p: 0, P: 1, q: 1, Q: 7, c: 1, k: 5, y: '4x^3 - 3x^2 + 5x + 1', e: 'k + 2' }
+  stem: |
+    A student is given $\dfrac{dy}{dx}$ for a curve and has to find $y$. By mistake, the student *differentiates* $\dfrac{dy}{dx}$ and gets ${{w}}$. The curve passes through $(0, {{P}})$ and $({{q}}, {{Q}})$.
+  parts:
+    - id: a
+      prompt: |
+        Find $y$ in terms of $x$. $y =$
+      marks: 4
+      answer: { type: expression, key: '{{y}}', vars: { x: {} } }
+  solution: |
+    First undo the mistake. The student's answer is the derivative of $\dfrac{dy}{dx}$, so $\dfrac{dy}{dx}$ is an antiderivative of ${{w}}$:
+    $$\frac{dy}{dx} = {{g}}$$
+    for some constant $k$. The student's mistake hides this constant.
+
+    Now antidifferentiate again, as the student should have done:
+    $$y = {{G}}.$$
+
+    - The curve passes through $(0, {{P}})$, so $c = {{P}}$.
+    - It passes through $({{q}}, {{Q}})$. Putting in $x = {{q}}$ gives ${{e}} = {{Q}}$, so $k = {{k}}$.
+
+    So $y = {{y}}$.
+  verify: |
+    def answers(u, v, P, q, Q, **rest):
+        x, k, c = symbols("x k c")
+        y = integrate(integrate(u*x + v, x) + k, x) + c
+        s = solve([y.subs(x, 0) - P, y.subs(x, q) - Q], [k, c])
+        return {"a": y.subs(s)}
+
+# Rating: finds a constant from the moment the rate reaches 0, then solves for half the volume; nearest anchor: a found projection (1500).
+- id: meth.differentiation.antiderivatives.tank-that-empties-gently
+  title: "A Tank That Empties More and More Slowly"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Finding the constant"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1500, reading: 1460 }
+  variants:
+    - { m: '0.5', T: 40, r: '0.5t - 20', R: '0.25t^2 - 20t', n: 20, h: '0.25', V: 400, H: 200, s: 800, a: '11.7157287525', A: '11.72', d: '28.28' }
+    - { m: '2', T: 30, r: '2t - 60', R: 't^2 - 60t', n: 60, h: '', V: 900, H: 450, s: 450, a: '8.7867965644', A: '8.79', d: '21.21' }
+    - { m: '0.2', T: 60, r: '0.2t - 12', R: '0.1t^2 - 12t', n: 12, h: '0.1', V: 360, H: 180, s: 1800, a: '17.5735931288', A: '17.57', d: '42.43' }
+  stem: |
+    Water runs out of a hole at the bottom of a full tank. The lower the water, the more slowly it runs out. After $t$ minutes, the volume of water left, $V$ liters, is changing at a rate of
+    $$\frac{dV}{dt} = {{r}} \text{ liters per minute}.$$
+    The rate reaches 0 at the moment when the tank becomes empty.
+  parts:
+    - id: a
+      prompt: |
+        How many liters of water were in the full tank?
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{V}}' }
+    - id: b
+      prompt: |
+        After how many minutes has *half* of the water run out? Give your answer correct to 2 decimal places.
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** Antidifferentiate: $V = {{R}} + c$, where $c$ is the volume at $t = 0$.
+
+    The rate is 0 when ${{r}} = 0$, at $t = {{T}}$. The tank is empty then, so $V = 0$ when $t = {{T}}$. Putting this in gives $c = {{V}}$. The full tank holds {{V}} liters.
+
+    **(b)** The volume is 0 at $t = {{T}}$, and the gradient of the graph is 0 there too. So the parabola touches the $t$-axis at $t = {{T}}$, and
+    $$V = {{h}}(t - {{T}})^2.$$
+    Half of the water is {{H}} liters:
+    $${{h}}(t - {{T}})^2 = {{H}} \quad\Rightarrow\quad (t - {{T}})^2 = {{s}} \quad\Rightarrow\quad t = {{T}} \pm \sqrt{ {{s}} }.$$
+    The tank is empty at $t = {{T}}$, so $t$ must be less than ${{T}}$: $t \approx {{T}} - {{d}} = {{A}}$.
+
+    The first half of the water runs out much faster than the second half.
+  verify: |
+    def answers(m, T, **rest):
+        t, c = symbols("t c", real=True)
+        rate = Rational(m)*t - Rational(m)*T
+        V = integrate(rate, t) + c
+        V = V.subs(c, solve(V.subs(t, solve(rate, t)[0]), c)[0])
+        early = [s for s in solve(V - V.subs(t, 0)/2, t) if s < T]
+        assert len(early) == 1
+        return {"a": V.subs(t, 0), "b": early[0]}
+
+# Rating: matches a gradient and then a height, first with numbers and then with letters; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.antiderivatives.one-curve-for-every-line
+  title: "One Curve in the Family for Every Line"
+  skills: { primary: meth.differentiation.antiderivatives }
+  subsection: "Reversing differentiation"
+  rating: 1580
+  responseSkills: { calculation: 1500, reasoning: 1560, proof: 1580 }
+  variants:
+    - { b: 6, m: 2, n: 1, x: 4, y: 9, v: -8, c: 17 }
+    - { b: 4, m: 6, n: -3, x: 5, y: 27, v: 5, c: 22 }
+    - { b: 2, m: 4, n: 5, x: 3, y: 17, v: 3, c: 14 }
+    - { b: 8, m: 2, n: 3, x: 5, y: 13, v: -15, c: 28 }
+  stem: |
+    The antiderivatives of $2x - {{b}}$ make a family of curves, $y = x^2 - {{b}}x + c$. There is one curve for each value of the constant $c$.
+  parts:
+    - id: a
+      prompt: |
+        The line $y = {{m}}x + ({{n}})$ is a tangent to one of these curves. Find $c$ for this curve.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Prove that *every* line $y = mx + n$ is a tangent to exactly one curve of the family.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: gradient, description: "Shows that all the curves have gradient m at exactly one value of x", points: 1, dimension: reasoning }
+          - { id: height, description: "Uses that the curve and the line have the same height there to find c", points: 1, dimension: reasoning }
+          - { id: one, description: "Concludes that there is exactly one value of c, so one curve, for each line", points: 1, dimension: proof }
+  solution: |
+    **(a)** Where the line touches the curve, the gradients are equal: $2x - {{b}} = {{m}}$, so $x = {{x}}$.
+
+    The heights are equal too. The line has height ${{m}} \times {{x}} + ({{n}}) = {{y}}$ at $x = {{x}}$, and the curve has height ${{x}}^2 - {{b}} \times {{x}} + c = {{v}} + c$. So $c = {{y}} - ({{v}}) = {{c}}$.
+
+    **(b)** Every curve of the family has the gradient $2x - {{b}}$. It is equal to $m$ at exactly one value of $x$, which is the same for all the curves:
+    $$x = \frac{m + {{b}} }{2}.$$
+    Call this value $p$. If the line is a tangent to a curve of the family, they must touch at $x = p$. So they have the same height there:
+    $$p^2 - {{b}}p + c = mp + n \quad\Rightarrow\quad c = mp + n - p^2 + {{b}}p.$$
+    This is exactly one value of $c$. With this $c$, the line and the curve have the same height and the same gradient at $x = p$, so the line really is a tangent. So each line is a tangent to exactly one curve of the family.
+  verify: |
+    def answers(b, m, n, **rest):
+        x, c = symbols("x c", real=True)
+        # a tangent meets a parabola exactly once
+        s = solve(discriminant(x**2 - b*x + c - (m*x + n), x), c)
+        assert len(s) == 1
+        return {"a": s[0]}

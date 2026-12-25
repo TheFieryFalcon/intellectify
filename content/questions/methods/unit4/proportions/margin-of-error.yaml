@@ -1883,3 +1883,182 @@
     For example, let $n = 100$, $p_1 = 0.02$, $p_2 = 0.5$ and $z = 1.96$. Then $\hat{p} = 0.26$, and
     $$E_1 = 1.96\sqrt{\frac{0.02 \times 0.98}{100}} \approx 0.027, \qquad E = 1.96\sqrt{\frac{0.26 \times 0.74}{200}} \approx 0.061.$$
     So $E > E_1$, although the sample is twice as large.
+
+# Rating: sees that "no" has the same margin as "yes"; nearest anchor: a cut-off found directly (1300).
+- id: meth.proportions.margin-of-error.counting-the-others
+  title: "The Margin for Everybody Else"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1310
+  responseSkills: { calculation: 1260, reasoning: 1310 }
+  variants:
+    - { P: 37, p: '0.37', E: '0.04', q: '0.63', l: '0.59', h: '0.67' }
+    - { P: 28, p: '0.28', E: '0.03', q: '0.72', l: '0.69', h: '0.75' }
+    - { P: 64, p: '0.64', E: '0.05', q: '0.36', l: '0.31', h: '0.41' }
+    - { P: 81, p: '0.81', E: '0.02', q: '0.19', l: '0.17', h: '0.21' }
+  stem: |
+    In a random sample of households, {{P}}% have a dog. The margin of error for this proportion is ${{E}}$. Now consider the proportion of households that *don't* have a dog, using the same sample and the same confidence level.
+  parts:
+    - id: a
+      prompt: |
+        What is the margin of error for the proportion that don't have a dog?
+      rating: 1310
+      answer: { type: numeric, key: '{{E}}' }
+    - id: b
+      prompt: |
+        Find the confidence interval for the proportion $p$ of all households that don't have a dog.
+      rating: 1290
+      answer: { type: interval, variable: p, key: '[{{l}}, {{h}}]' }
+  solution: |
+    **(a)** The sample proportion without a dog is $1 - {{p}} = {{q}}$. The margin of error depends on $\hat{p}(1 - \hat{p})$. For the two proportions this is ${{p}} \times {{q}}$ and ${{q}} \times {{p}}$, which are equal. The sample size and the confidence level are the same too, so the margin of error is still ${{E}}$.
+
+    **(b)** ${{q}} - {{E}} \le p \le {{q}} + {{E}}$, so ${{l}} \le p \le {{h}}$.
+  verify: |
+    def answers(P, E, **rest):
+        a = Rational(P, 100)
+        # sample size (over z²) that gives the first margin, used again for the second proportion
+        n = a*(1 - a)/Rational(E)**2
+        b = 1 - a
+        m = sqrt(b*(1 - b)/n)
+        return {"a": m, "b": Interval(b - m, b + m)}
+
+# Rating: allows for a change in both the margin and the proportion, against a familiar rule; nearest anchor: tape vowels together (1450).
+- id: meth.proportions.margin-of-error.half-the-margin-not-four-times
+  title: "Half the Margin Without Four Times the People"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { n: 500, P: 10, p: '0.1', q: '0.9', r: '1.44', m: 720, w: '0.09', x: '0.36' }
+    - { n: 400, P: 20, p: '0.2', q: '0.8', r: '2.56', m: 1024, w: '0.16', x: '0.64' }
+    - { n: 1000, P: 5, p: '0.05', q: '0.95', r: '0.76', m: 760, w: '0.0475', x: '0.19' }
+    - { n: 600, P: 30, p: '0.3', q: '0.7', r: '3.36', m: 2016, w: '0.21', x: '0.84' }
+  stem: |
+    A survey asks {{n}} people, and exactly half of them say yes. A second survey, on another question, needs a margin of error *half* as large, at the same confidence level. This time, only about {{P}}% are expected to say yes.
+  parts:
+    - id: a
+      prompt: |
+        A planner says, "Half the margin always takes four times as many people." How many times as many people does the second survey really need?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        How many people should the second survey ask?
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Rearrange $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n} }$ to get
+    $$n = \frac{z^2\hat{p}(1 - \hat{p})}{E^2}.$$
+    Two things change.
+
+    - Halving $E$ divides $E^2$ by 4, so it multiplies $n$ by 4.
+    - $\hat{p}(1 - \hat{p})$ changes from $0.5 \times 0.5 = 0.25$ to ${{p}} \times {{q}} = {{w}}$. This multiplies $n$ by $\dfrac{ {{w}} }{0.25} = {{x}}$.
+
+    Together, $n$ is multiplied by $4 \times {{x}} = {{r}}$. The planner's rule is only right when the sample proportion stays the same.
+
+    **(b)** ${{r}} \times {{n}} = {{m}}$ people.
+  verify: |
+    def answers(n, P, **rest):
+        z, N2 = symbols("z N2", positive=True)
+        E = lambda p, size: z*sqrt(p*(1 - p)/size)
+        s = solve(E(Rational(P, 100), N2) - E(Rational(1, 2), Integer(n))/2, N2)
+        assert len(s) == 1
+        return {"a": s[0]/n, "b": s[0]}
+
+# Rating: turns decimal places into a margin of error and reads the sample size it would need; nearest anchor: tape vowels together (1450).
+- id: meth.proportions.margin-of-error.decimal-places-that-mean-nothing
+  title: "Decimal Places That Mean Nothing"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Choosing a sample size"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1470 }
+  variants:
+    - { n: 1200, P: '43.27', p: '0.4327', q: '0.5673', E: '0.028032722', e: '0.0280', g: '2.80', m: '377.2001118', M: 377 }
+    - { n: 900, P: '38.41', p: '0.3841', q: '0.6159', E: '0.031776939', e: '0.0318', g: '3.18', m: '363.5186068', M: 364 }
+    - { n: 1500, P: '27.56', p: '0.2756', q: '0.7244', E: '0.022612015', e: '0.0226', g: '2.26', m: '306.7819396', M: 307 }
+  stem: |
+    A website asks a random sample of {{n}} adults a question. It reports that {{P}}% of adults say yes. Use $z = 1.96$ for the 95% confidence level.
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of error for this proportion, correct to 4 decimal places.
+      rating: 1310
+      answer: { type: numeric, key: '{{E}}', rounding: probability }
+    - id: b
+      prompt: |
+        The second decimal place of {{P}}% only means something if the margin of error is at most $0.005$%, which is $0.00005$ as a decimal. About how many adults would have to be asked, with the same sample proportion? Give your answer in *millions*, to the nearest whole number.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{m}}', places: 0 }
+  solution: |
+    **(a)**
+    $$E = 1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} } } \approx {{e}}.$$
+    The margin is about {{g}}%, so even the first digits of {{P}}% aren't certain.
+
+    **(b)** We need
+    $$1.96\sqrt{\frac{ {{p}} \times {{q}} }{n} } \le 0.00005 \quad\Rightarrow\quad n \ge \frac{1.96^2 \times {{p}} \times {{q}} }{0.00005^2} \approx {{M}} \times 10^6.$$
+    That is about {{M}} million adults, more than ten times the whole population of Australia. The website should round its result to the nearest whole percentage.
+  verify: |
+    def answers(n, p, **rest):
+        a, z, m = Rational(p), Rational("1.96"), symbols("m", positive=True)
+        E = lambda size: z*sqrt(a*(1 - a)/size)
+        s = solve(E(m*10**6) - Rational("0.00005"), m)
+        assert len(s) == 1
+        return {"a": N(E(n), 20), "b": s[0]}
+
+# Rating: finds that a larger sample can be less precise, then explains which of two effects wins; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.proportions.margin-of-error.one-more-answer-wider-interval
+  title: "One More Answer, a Wider Interval"
+  skills: { primary: meth.proportions.margin-of-error }
+  subsection: "Margin of error"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1570, proof: 1580 }
+  variants:
+    - { n: 50, x: 1, m: 51, y: 2, E: '0.038805307082', e: '0.0388', F: '0.053272841825', f: '0.0533', u: 'one person says', a: '0.02', b: '0.0392' }
+    - { n: 60, x: 2, m: 61, y: 3, E: '0.045420322136', e: '0.0454', F: '0.054266019012', f: '0.0543', u: 'two people say', a: '0.0333', b: '0.0492' }
+    - { n: 40, x: 1, m: 41, y: 2, E: '0.048382734202', e: '0.0484', F: '0.065935546066', f: '0.0659', u: 'one person says', a: '0.025', b: '0.0488' }
+  stem: |
+    A researcher asks a random sample of {{n}} people if they have ever seen a certain rare bird, and {{u}} yes. Use the usual formula for the margin of error and the 95% confidence level. (With so few people saying yes, the formula is only rough, but use it anyway.)
+  parts:
+    - id: a
+      prompt: |
+        Find the margin of error, correct to 4 decimal places.
+      rating: 1290
+      answer: { type: numeric, key: '{{E}}', rounding: probability }
+    - id: b
+      prompt: |
+        One more person is chosen at random and asked, and says yes. Find the margin of error for all {{m}} people, correct to 4 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '{{F}}', rounding: probability }
+    - id: c
+      prompt: |
+        A larger sample should give a *smaller* margin of error. Explain why it didn't here. Then prove that if the extra person had said *no*, the margin of error would have been smaller than in part (a).
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: effects, description: "Explains that the extra yes also changed the sample proportion, moving it closer to 0.5, which made p̂(1 − p̂) larger", points: 1, dimension: reasoning }
+          - { id: stronger, description: "Says that this increase was stronger than the small effect of one more person on n", points: 1, dimension: reasoning }
+          - { id: no, description: "Proves that after a no, p̂(1 − p̂) is smaller and n is larger, so E is smaller (by comparing in general or by a correct calculation)", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\hat{p} = \dfrac{ {{x}} }{ {{n}} }$, so $E = 1.96\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{ {{n}} } } \approx {{e}}$.
+
+    **(b)** Now $\hat{p} = \dfrac{ {{y}} }{ {{m}} }$ and $n = {{m}}$, so $E = 1.96\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{ {{m}} } } \approx {{f}}$. The margin of error has gone *up*.
+
+    **(c)** Two things in the formula changed. The sample size went from {{n}} to {{m}}, which makes $E$ a little smaller. But the sample proportion went up from about ${{a}}$ to about ${{b}}$. When $\hat{p}$ moves closer to $0.5$, $\hat{p}(1 - \hat{p})$ gets larger. Here it went up by a large fraction, while $n$ went up by only one person. So the change in $\hat{p}$ was much the stronger effect.
+
+    If the extra person says no, the proportion becomes $\dfrac{ {{x}} }{ {{m}} }$, which is less than $\dfrac{ {{x}} }{ {{n}} }$. Both are below $0.5$, and the new one is farther from it, so $\hat{p}(1 - \hat{p})$ is smaller than before. Also, $n$ is larger. So the fraction under the square root has a smaller top and a larger bottom. It is smaller, and so is $E$.
+  verify: |
+    def answers(n, x, **rest):
+        z = sqrt(2)*erfinv(Rational(95, 100))
+        def E(yes, size):
+            answers_ = [1]*yes + [0]*(size - yes)
+            mean = Rational(sum(answers_), size)
+            var = sum((v - mean)**2 for v in answers_)/size
+            return N(z*sqrt(var/size), 25)
+        assert E(x, n + 1) < E(x, n) < E(x + 1, n + 1)
+        return {"a": E(x, n), "b": E(x + 1, n + 1)}
