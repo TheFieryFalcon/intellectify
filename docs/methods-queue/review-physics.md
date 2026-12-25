@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-25 19:55 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -18,6 +18,10 @@ Claim: 2026-12-25 19:55 UTC
 | `phys.motion.inclined-planes` | 2026-12-25 17:57 | 25 and the tutorial | 9: the title of `steeper-and-lighter` said "Smaller Push", which is half of the answer; 8 ratings, `steeper-and-lighter` (1420 to 1370), `ramp-speed-and-time` (1420 to 1380), `which-way-does-friction-act` (1430 to 1370), `tilting-board` (1450 to 1390), `crate-up-at-steady-speed` (1460 to 1390), `sliding-with-friction` (1460 to 1370), `winch-and-boat` (1490 to 1390, Example 3) and `two-sleds-one-hill` (1560 to 1490) |
 | `phys.motion.momentum` | 2026-12-25 17:57 | 25 and the tutorial | 5: the solution of `two-stones-one-at-a-time` (c) counted only the first stone's extra backward momentum and left out that the second carries less, so it didn't prove the result. It now has a full argument, and the rubric accepts either route; 4 ratings, `head-on-and-locked` (1420 to 1370, Example 2), `why-the-cannon-is-slow` (1420 to 1370), `puck-bounces-back` (1430 to 1390) and `probe-separates` (1450 to 1390, Example 3) |
 | `phys.motion.impulse` | 2026-12-25 17:57 | 17 and the tutorial | 4: `two-landing-mats` (b) gave a point for a controlled variable that the question already states (the ball, the drop height), so it now asks for one other; 3 ratings, `why-airbags-work` (1410 to 1360), `hockey-ball-reverses` (1410 to 1360, Example 2) and `which-ball-topples-the-block` (1560 to 1490) |
+| `phys.energy.conservation-energy` | 2026-12-25 19:58 | 26 and the tutorial | 6: the title of `ski-run-with-friction` said "a Fifth", but two variants have 15% and 30%; `two-masses-one-energy` named the method ("Use energy to"), which the wording rules leave out; 4 ratings, `over-the-second-hill` (1410 to 1380, the tutorial's formula and Example 2), `bounce-loses-energy` (1430 to 1370, the tutorial's own example), `steep-slide-or-gentle-slide` (1470 to 1430) and `where-did-it-go` (1480 to 1430) |
+| `phys.energy.work` | 2026-12-25 19:58 | 16 and the tutorial | 2 ratings: `box-against-friction` (1430 to 1370, a simpler Example 3) and `crate-up-a-ramp` (1460 to 1390, the tutorial's formula) |
+| `phys.energy.collisions` | 2026-12-25 19:58 | 16 and the tutorial | 4: the solution of `ball-meets-a-truck` said that the truck "keeps no kinetic energy", and now says that it gains none; 3 ratings, `percentage-lost` (1420 to 1390, close to Example 2), `crumpled-cars` (1430 to 1370, the tutorial gives the argument) and `pellet-into-a-block` (1540 to 1470, Example 3 in reverse) |
+| `phys.energy.power` | 2026-12-25 19:58 | 16 and the tutorial | 6: the title of `energy-time-graph` gave the method away; 5 ratings, `energy-time-graph` (1430 to 1390), `pumping-from-a-bore` (1450 to 1390), `truck-up-a-hill` (1480 to 1380, Example 3), `fire-pump` (1580 to 1520, the tutorial gives both steps) and `full-power-from-rest` (1620 to 1490, the tutorial gives most of the answer) |
 
 ## Needs the Owner
 
@@ -31,3 +35,5 @@ Claim: 2026-12-25 19:55 UTC
 - `phys.motion.momentum` (`two-cars-one-road`, `head-on-and-locked`): the direction in (b) is the same in every variant (west, and south). Decide whether some variants should go the other way, which needs the solutions reworded.
 - `phys.motion.inclined-planes`: after the lower ratings, 11 of the 25 questions are at Tier 2 and 5 at Tier 3. Decide whether to add harder ones.
 - The 4 skills from weight and friction to impulse took about 5 minutes by the clock, CI included. Every calculated and multiple-choice answer was worked out from the stem for every variant, with a script, before the solutions were opened. For the written questions only the key points of the argument were noted, not full arguments. Decide whether that is enough for the reviews.
+- `phys.energy.power`: after the lower ratings it has 1 question at Tier 4 (`top-speed-from-drag`), out of 16. Decide whether to add harder ones.
+- The 4 skills from kinetic and potential energy to power took about 6 minutes by the clock, CI included. Every calculated and multiple-choice answer was worked out from the stem for every variant, with a script, before the solutions were opened. For the written questions a short argument was written down first, a few lines each. Decide whether that is enough for the reviews.
