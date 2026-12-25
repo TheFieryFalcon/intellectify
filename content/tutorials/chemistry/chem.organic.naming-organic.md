@@ -108,7 +108,7 @@ To name a compound:
 3. Number the chain from the end nearer the functional group.
 4. Name the branches in alphabetical order, each with its number.
 
-For an ester, find the $\ce{C=O}$ group first. Name the alkyl group on the other side of the $\ce{-O-}$, and then the part with the $\ce{C=O}$.
+For an ester, find the $\ce{C=O}$ group first. Name the alkyl group on the other side of the $\ce{-O}\text{–}$, and then the part with the $\ce{C=O}$.
 
 To draw a compound from its name, start at the end of the name. Draw the chain, add the functional group and the branches, and then fill up with hydrogen atoms until each carbon atom has 4 bonds.
 
@@ -133,7 +133,7 @@ Name $\ce{CH3CH(CH3)CH2COOH}$.
 ### Example 3
 Write the condensed structural formula of propyl ethanoate.
 
-1. *Ethanoate* is the part with the $\ce{C=O}$. It has 2 carbon atoms: $\ce{CH3COO-}$.
+1. *Ethanoate* is the part with the $\ce{C=O}$. It has 2 carbon atoms: $\ce{CH3COO}\text{–}$.
 2. *Propyl* is the group on the oxygen atom: $\ce{-CH2CH2CH3}$.
 3. The formula is $\ce{CH3COOCH2CH2CH3}$.
 

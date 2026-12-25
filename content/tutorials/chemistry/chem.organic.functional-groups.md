@@ -17,7 +17,7 @@ terms:
   - term: carboxylic acid
     definition: A compound with a –COOH group.
   - term: ester
-    definition: A compound with a –COO– group between two carbon atoms.
+    definition: A compound with a –COO– group whose single-bonded oxygen atom is also bonded to another carbon atom.
   - term: amine
     definition: A compound with an –NH₂ group on a carbon atom that has only single bonds.
   - term: amide
@@ -104,8 +104,8 @@ draw:
 **Reading condensed formulas.** The short forms hide the double bond, so learn them:
 
 - $\ce{-CHO}$ is $\ce{C=O}$ with an H on the carbon atom. An alcohol is written $\ce{-OH}$ or $\ce{-CH2OH}$, never $\ce{-CHO}$.
-- $\ce{-CO-}$ in the middle of a chain is a ketone.
-- $\ce{-COO-}$ is an ester: the first O is in the $\ce{C=O}$, and the second O links to the next carbon atom.
+- $\ce{-CO}\text{–}$ in the middle of a chain is a ketone.
+- $\ce{-COO}\text{–}$ is an ester: the first O is in the $\ce{C=O}$, and the second O links to the next carbon atom.
 
 **Reading an ester.** The two sides of an ester aren't the same. $\ce{CH3COOCH2CH3}$ has the $\ce{C=O}$ on the left side. Written from the other end, the same molecule is $\ce{CH3CH2OOCCH3}$.
 
@@ -155,7 +155,7 @@ Is $\ce{CH3CH2C(CH3)(OH)CH3}$ a primary, secondary or tertiary alcohol?
 ### Example 3
 Find the functional groups in $\ce{H2NCH2CH=CHCOOCH3}$.
 
-1. $\ce{H2N-}$ is on a $\ce{CH2}$ group, which has only single bonds. This is an amine group.
+1. $\ce{H2N}\text{–}$ is on a $\ce{CH2}$ group, which has only single bonds. This is an amine group.
 2. $\ce{CH=CH}$ is a carbon–carbon double bond, an alkene group.
 3. $\ce{-COOCH3}$ has a $\ce{C=O}$ whose carbon atom is bonded to an O that leads to another carbon atom. This is an ester group.
 
