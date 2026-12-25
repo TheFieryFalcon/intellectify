@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 14:41 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -340,6 +340,16 @@ Claim: 2026-12-25 14:41 UTC
 | `meth.trigonometry.equations` | 2026-12-25 12:42 | `circles-around-the-earth`, `angle-chosen-at-random`, `what-comes-after-two-solutions`, `three-sines-that-cancel`, `product-of-three-sines` |
 | `meth.logarithms.ln-problems` | 2026-12-25 12:42 | `fastest-nerve`, `slower-toward-the-city`, `how-many-boxes-to-sort-into`, `how-much-to-risk` |
 | `meth.sequences.arithmetic` | 2026-12-25 12:42 | `van-that-loses-value`, `savings-in-two-places`, `medicine-around-the-clock`, `terms-chosen-by-the-terms`, `three-primes-equally-spaced` |
+| `meth.sequences.arithmetic-series` | 2026-12-25 14:45 | `chimes-through-the-night`, `average-so-far`, `no-two-children-the-same`, `two-totals-in-a-ratio`, `half-of-the-marbles` |
+| `meth.trigonometry.modeling` | 2026-12-25 14:45 | `one-winter-one-summer`, `rule-of-twelfths`, `power-from-a-socket`, `the-crank-that-isnt-a-wave`, `what-the-crossing-times-say` |
+| `meth.functions.circles` | 2026-12-25 14:45 | `bridge-from-part-of-a-circle`, `where-the-earthquake-began`, `counting-points-inside`, `circles-that-cross-at-right-angles`, `chords-with-whole-number-lengths` |
+| `meth.continuous.normal` | 2026-12-25 14:45 | `lines-on-a-control-chart`, `one-label-two-machines`, `nine-times-as-much-below`, `a-club-for-tall-people`, `checking-the-sixty-eight` |
+| `meth.continuous.expectation` | 2026-12-25 14:45 | `every-hour-you-start`, `share-of-the-largest-farms`, `why-symmetry-fixes-the-mean`, `where-one-over-k-comes-from`, `your-place-in-the-crowd` |
+| `meth.differentiation.first-principles` | 2026-12-25 14:45 | `gradient-of-every-chord`, `why-sums-are-easy`, `powers-that-meet-at-one-one`, `root-of-a-line`, `mixing-two-estimates` |
+| `meth.discrete.binomial-problems` | 2026-12-25 14:45 | `who-shares-your-birthday`, `can-they-taste-the-difference`, `three-smoke-alarms`, `more-tickets-or-better-tickets`, `will-the-family-die-out` |
+| `meth.discrete.expectation` | 2026-12-25 14:45 | `two-entries-swapped`, `two-bent-coins`, `a-free-spin`, `risks-that-cancel`, `the-higher-and-the-lower` |
+| `meth.further-differentiation.product-quotient` | 2026-12-25 14:45 | `a-fraction-that-collapses`, `product-rule-from-squares`, `five-flat-points`, `peak-between-two-peaks`, `nothing-flat-past-the-last-zero` |
+| `meth.integrals.antidifferentiation` | 2026-12-25 14:45 | `mixing-two-antiderivatives`, `integral-times-derivative`, `x-in-terms-of-the-bracket`, `two-unknowns-in-the-answer`, `constant-decided-one-step-later` |
 
 ## Full
 
@@ -528,3 +538,8 @@ Fewer than 5 new ideas were found on 2026-12-25, after checking every idea again
 - `meth.logarithms.ln-problems.slower-toward-the-city`: it finds a time by integrating 1 ÷ speed over distance, with the time for one kilometer given in the stem. Finding time from a velocity that depends on position is a Specialist topic. Decide whether to keep it.
 - `meth.trigonometry.equations.angle-chosen-at-random`: it uses a probability that is a share of a length, given in the stem, in Unit 1, before continuous random variables in Unit 4. Decide whether to keep it.
 - `meth.probability.events-sets.where-the-brackets-go`: it proves an "exactly when" result about three events in both directions. The syllabus doesn't list set identities like this. Decide whether to keep it.
+- `meth.discrete.binomial-problems.will-the-family-die-out`: it proves that a bound passes from each hour to the next, with a hint, and never uses the word induction. Proof by induction is a Specialist topic. Decide whether to keep it.
+- `meth.discrete.expectation.the-higher-and-the-lower`: it uses the rule for the mean of a sum, given in the stem. The syllabus doesn't name this rule. Decide whether to keep it.
+- `meth.trigonometry.modeling.power-from-a-socket`: it proves an identity for the square of a sine from the angle sum identity, then uses it in a model. Double angles are a named Specialist topic. Decide whether to keep it.
+- `meth.continuous.expectation.where-one-over-k-comes-from`: it finds the mean of a variable with no greatest value, by letting the upper limit of an integral increase, with the two limits given in the stem. Decide whether to keep it.
+- Searching for repeats: many stems are templates, so a search of the question files misses text that comes from the variants. Fill in the first variant and include the solutions before searching. This run found one repeat that way and replaced it.
