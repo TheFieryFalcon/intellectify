@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 08:34
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -312,10 +312,25 @@ Claim: 2026-12-25 08:34
 | `meth.integrals.initial-conditions` | 2026-12-25 05:16 | `cable-between-uneven-towers`, `gradient-graph-moved`, `two-small-mistakes`, `constant-from-the-least-gradient`, `sliding-within-the-family` |
 | `meth.logarithms.log-graphs` | 2026-12-25 05:16 | `same-rule-larger-domain`, `a-logarithm-of-a-logarithm`, `facing-the-other-way`, `matching-chords`, `corner-rounded-off` |
 | `meth.proportions.sampling` | 2026-12-25 05:16 | `how-many-samples-are-possible`, `making-random-numbers-count`, `people-who-say-they-voted`, `asked-by-both-surveys`, `middle-of-three` |
+| `meth.continuous.normal-probabilities` | 2026-12-25 08:34 | `solutions-by-chance`, `percentiles-that-do-not-fit`, `normal-after-a-logarithm`, `adding-many-probabilities`, `line-with-the-fewest-mistakes` |
+| `meth.discrete.binomial` | 2026-12-25 08:34 | `one-chance-in-n`, `at-least-one-of-each` |
+| `meth.further-differentiation.optimization` | 2026-12-25 08:34 | `closest-to-its-mirror-image`, `how-many-checks`, `two-boxes-under-a-curve` |
+| `meth.integrals.areas` | 2026-12-25 08:34 | `curve-halfway-between`, `whichever-graph-is-higher`, `three-conditions-at-once`, `line-that-rests-on-a-curve`, `graph-that-cannot-drop-fast` |
+| `meth.integrals.fundamental-theorem` | 2026-12-25 08:34 | `where-an-area-function-is-zero`, `area-function-inside-itself`, `one-solution-nobody-can-find` |
+| `meth.logarithms.ln-calculus` | 2026-12-25 08:34 | `smallest-gap-between-two-logarithms`, `curve-that-just-touches-ln`, `adding-and-subtracting-fractions` |
+| `meth.proportions.confidence-intervals` | 2026-12-25 08:34 | `same-width-more-confidence`, `results-for-every-region` |
+| `meth.continuous.pdfs` | 2026-12-25 08:34 | `index-from-one-probability`, `first-part-to-fail`, `time-from-a-random-speed`, `density-of-what-is-left` |
 
 ## Full
 
-None yet.
+Fewer than 5 new ideas were found on 2026-12-25, after checking every idea against all of Methods.
+
+- `meth.discrete.binomial`
+- `meth.further-differentiation.optimization`
+- `meth.integrals.fundamental-theorem`
+- `meth.logarithms.ln-calculus`
+- `meth.proportions.confidence-intervals`
+- `meth.continuous.pdfs`
 
 ## Needs the Owner
 
@@ -470,3 +485,12 @@ None yet.
 - `meth.logarithms.log-graphs.a-logarithm-of-a-logarithm`: it finds the domain of log₂(log₂ x). The syllabus doesn't list logarithms inside logarithms. Decide whether to keep it.
 - `meth.integrals.definite-integrals.adding-up-a-staircase`: it integrates a step function, explained in the stem. The tutorial covers no step functions. Decide whether to keep it.
 - `meth.proportions.sampling.people-who-say-they-voted`: it corrects a survey for wrong answers with a linear equation, close to `secret-coin`. Decide whether to keep both.
+- `meth.continuous.normal-probabilities.normal-after-a-logarithm`: it uses a variable whose logarithm is normal (the log-normal distribution, not named). The syllabus doesn't list it. Decide whether to keep it.
+- `meth.continuous.normal-probabilities.line-with-the-fewest-mistakes`: it takes the idea of `meth.continuous.normal.sorting-two-kinds` further, to unequal numbers of the two kinds, with a derivative. The syllabus doesn't list decision rules. Decide whether to keep it.
+- `meth.further-differentiation.optimization.closest-to-its-mirror-image`: it reflects y = e^x in y = x, with the reflection and the distance to the line given in the stem. Inverse functions are a Specialist topic, and the question doesn't name them. Decide whether to keep it.
+- `meth.further-differentiation.optimization.two-boxes-under-a-curve`: it chooses two numbers, one at a time. The syllabus covers one variable. Decide whether to keep it.
+- `meth.logarithms.ln-calculus.adding-and-subtracting-fractions`: it proves how fast 1 − 1/2 + 1/3 − … approaches ln 2, with the sum of powers given in the stem. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.integrals.fundamental-theorem.one-solution-nobody-can-find`: it uses the fact that a graph with no breaks can't change sign without being 0 (the intermediate value theorem, not named), given in the stem. Decide whether to keep it.
+- `meth.integrals.areas.graph-that-cannot-drop-fast`: it limits an area from a limit on the gradient. The syllabus doesn't list it. Decide whether to keep it.
+- `meth.continuous.pdfs.time-from-a-random-speed`: it finds the density of a fixed distance divided by V. The syllabus covers only changes of the form aX + b. Decide whether to keep it.
+- Running out of ideas: `meth.differentiation.polynomial-derivatives` was read too, but a quick look found no clearly new idea, so nothing was written and it isn't marked Full. The next runs may get more from the Specialist lane, which has far fewer extra questions.
