@@ -78,7 +78,7 @@ Write the equation and the $K_a$ expression for hypochlorous acid, $\ce{HOCl}$, 
 ### Example 2
 In 0.0200 mol L⁻¹ propanoic acid, $[\ce{H3O+}] = 5.1 \times 10^{-4}$ mol L⁻¹. Find the percentage ionization.
 
-1. $\dfrac{5.1 \times 10^{-4}}{0.0200} \times 100\% = 2.6\%$
+1. $\dfrac{5.1 \times 10^{-4}}{0.0200} \times 100\% = 2.55\%$
 
 ### Example 3
 Solutions of ethanoic acid and hydrocyanic acid have the same concentration. Compare their pH, and explain.

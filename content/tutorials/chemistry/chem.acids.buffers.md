@@ -89,7 +89,7 @@ Explain what happens when a little sodium hydroxide is added to a buffer of $\ce
 50.0 mL of 0.200 mol L⁻¹ propanoic acid is mixed with 30.0 mL of 0.100 mol L⁻¹ sodium hydroxide solution. Is the product a buffer?
 
 1. $n(\ce{CH3CH2COOH}) = 0.200 \times 0.0500 = 0.0100$ mol and $n(\ce{NaOH}) = 0.100 \times 0.0300 = 0.00300$ mol
-2. The hydroxide turns 0.00300 mol of the acid into $\ce{CH3CH2COO-}$. This leaves $0.0100 - 0.00300 = 0.0070$ mol of the acid.
+2. The hydroxide turns 0.00300 mol of the acid into $\ce{CH3CH2COO-}$. This leaves $0.0100 - 0.00300 = 0.00700$ mol of the acid.
 3. The solution contains a weak acid and its conjugate base in similar amounts, so it is a buffer.
 
 ## Watch out
