@@ -21,6 +21,8 @@ terms:
 
 **What a titration gives.** At the [equivalence point](/chemistry/learn/chem.acids.indicators), the acid and the base have reacted in the mole ratio of the equation. If the concentration of one solution is known, the volumes give the concentration of the other.
 
+In the equation, write the salt of an organic acid with the metal last, because it takes the place of the hydrogen that was lost: $\ce{CH3COOH}$ gives $\ce{CH3COONa}$ and $\ce{(CH3COO)2Ba}$.
+
 **Standard solutions.** The known solution is a [standard solution](/chemistry/learn/chem.atoms.spectroscopy). The best way to make one is to weigh a **primary standard**. This is a substance that
 
 - is available very pure
@@ -122,4 +124,3 @@ A 0.850 g sample of impure magnesium oxide is added to 50.00 mL of 1.00 mol L⁻
 - Leave out any titer that isn't concordant, instead of averaging all of them.
 - In a back titration, the titer gives the amount *left over*, not the amount that reacted with the sample.
 - Scale up exactly once: from the aliquot to the flask, or from the diluted solution to the original.
-- In the salt of an organic acid, the metal is written last, because it takes the place of the hydrogen that was lost: $\ce{CH3COOH}$ gives $\ce{CH3COONa}$ and $\ce{(CH3COO)2Ba}$.
