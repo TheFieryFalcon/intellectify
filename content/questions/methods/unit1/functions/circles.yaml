@@ -810,3 +810,243 @@
         M = (P + Q)/2
         s = solve([-k - M[0], -k/2 - M[1]], k, dict=True)[0][k]
         return {"b": s, "c": sqrt((P - M).dot(P - M))}
+
+# Rating: places a circle on axes and finds its radius from a half chord and a height; nearest anchor: vowels together (1450).
+- id: meth.functions.circles.bridge-from-part-of-a-circle
+  title: "A Bridge Shaped Like Part of a Circle"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450, reading: 1430 }
+  variants:
+    - { s: 24, w: 12, h: 8, r: 13, c: 5, R: 169, W: 144, H: 64, T: 16, U: 208, x: 5, X: 25, q: 12, y: 7 }
+    - { s: 16, w: 8, h: 4, r: 10, c: 6, R: 100, W: 64, H: 16, T: 8, U: 80, x: 6, X: 36, q: 8, y: 2 }
+    - { s: 30, w: 15, h: 9, r: 17, c: 8, R: 289, W: 225, H: 81, T: 18, U: 306, x: 8, X: 64, q: 15, y: 7 }
+    - { s: 48, w: 24, h: 18, r: 25, c: 7, R: 625, W: 576, H: 324, T: 36, U: 900, x: 15, X: 225, q: 20, y: 13 }
+  stem: |
+    The underside of a stone bridge is part of a circle. It is {{s}} m wide at the level of the water, and its highest point is {{h}} m above the water.
+
+    Put the origin on the water, exactly below the highest point, with the $x$-axis along the water and the $y$-axis pointing up. One unit is 1 m.
+  parts:
+    - id: a
+      prompt: Find the equation of the circle.
+      marks: 3
+      rating: 1460
+      answer: { type: equation, key: 'x^2 + (y + {{c}})^2 = {{R}}', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: How high above the water is the underside of the bridge, {{x}} m to one side of the middle? Answer in meters.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** The center is on the $y$-axis, because the bridge is the same on both sides. Let the radius be $r$. The highest point is $(0, {{h}})$, so the center is $r$ below it, at $(0, {{h}} - r)$.
+
+    The circle passes through $({{w}}, 0)$, where the bridge meets the water. So
+    $${{w}}^2 + (r - {{h}})^2 = r^2.$$
+
+    Expand: ${{W}} + r^2 - {{T}}r + {{H}} = r^2$. So ${{T}}r = {{U}}$ and $r = {{r}}$. The center is $(0, -{{c}})$, and the equation is
+    $$x^2 + (y + {{c}})^2 = {{R}}.$$
+
+    **(b)** Put $x = {{x}}$ into the equation:
+    $$(y + {{c}})^2 = {{R}} - {{X}} = {{q}}^2.$$
+
+    The bridge is above the water, so $y + {{c}} = {{q}}$ and $y = {{y}}$. The height is {{y}} m.
+  verify: |
+    def answers(s, h, x, **rest):
+        X, Y, c, r = symbols("x y c r")
+        sol = solve([Rational(s, 2)**2 + c**2 - r**2, (h - c)**2 - r**2], [c, r], dict=True)
+        sol = [t for t in sol if t[r] > 0][0]
+        heights = [v for v in solve(x**2 + (Y - sol[c])**2 - sol[r]**2, Y) if v > 0]
+        assert len(heights) == 1
+        return {"a": Eq(X**2 + (Y - sol[c])**2, sol[r]**2), "b": heights[0]}
+
+# Rating: subtracts circle equations in pairs to get straight lines, then solves them; nearest anchor: angle between vectors from lengths (1450).
+- id: meth.functions.circles.where-the-earthquake-began
+  title: "Where Did the Earthquake Begin?"
+  skills: { primary: meth.functions.circles }
+  subsection: "Center and radius"
+  rating: 1540
+  responseSkills: { calculation: 1500, reasoning: 1530, reading: 1490 }
+  variants:
+    - { d1: 5, Bx: 11, By: 10, d2: 10, Cx: -9, Cy: 9, d3: 13, x: 3, y: 4, S: 25, s2: 100, s3: 169, q2: 221, q3: 162, B: '(x - 11)^2 + (y - 10)^2', C: '(x + 9)^2 + (y - 9)^2', e2: '22x + 20y', f2: 146, e3: '-18x + 18y', f3: 18 }
+    - { d1: 10, Bx: 11, By: 10, d2: 5, Cx: -7, Cy: -2, d3: 17, x: 8, y: 6, S: 100, s2: 25, s3: 289, q2: 221, q3: 53, B: '(x - 11)^2 + (y - 10)^2', C: '(x + 7)^2 + (y + 2)^2', e2: '22x + 20y', f2: 296, e3: '-14x - 4y', f3: -136 }
+    - { d1: 13, Bx: 13, By: 6, d2: 10, Cx: -7, Cy: 3, d3: 15, x: 5, y: 12, S: 169, s2: 100, s3: 225, q2: 205, q3: 58, B: '(x - 13)^2 + (y - 6)^2', C: '(x + 7)^2 + (y - 3)^2', e2: '26x + 12y', f2: 274, e3: '-14x + 6y', f3: 2 }
+  stem: |
+    A station that records earthquakes can work out how far away an earthquake began, but not in which direction.
+
+    On a map, one unit is 10 km. Station $A$ is at $(0, 0)$, station $B$ is at $({{Bx}}, {{By}})$ and station $C$ is at $({{Cx}}, {{Cy}})$. An earthquake began {{d1}} units from $A$, {{d2}} units from $B$ and {{d3}} units from $C$. Find the point on the map where it began.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: features, features: [{ id: p, label: Where it began, element: point, key: ['({{x}}, {{y}})'] }] }
+  solution: |
+    Let the point be $(x, y)$. It is on three circles, one around each station:
+    $$x^2 + y^2 = {{S}}, \qquad {{B}} = {{s2}}, \qquad {{C}} = {{s3}}.$$
+
+    Expand the second equation, and then the third. In both, replace $x^2 + y^2$ with {{S}}, so that the squares go:
+    - From $B$: ${{S}} - ({{e2}}) + {{q2}} = {{s2}}$, so ${{e2}} = {{f2}}$.
+    - From $C$: ${{S}} - ({{e3}}) + {{q3}} = {{s3}}$, so ${{e3}} = {{f3}}$.
+
+    These are two straight lines. Solve the equations together to get $x = {{x}}$ and $y = {{y}}$.
+
+    The earthquake began at $({{x}}, {{y}})$. This is on the first circle too, since ${{x}}^2 + {{y}}^2 = {{S}}$. Two stations alone would usually leave two possible points.
+  verify: |
+    def answers(d1, Bx, By, d2, Cx, Cy, d3, **rest):
+        X, Y = symbols("X Y", real=True)
+        two = solve([X**2 + Y**2 - d1**2, (X - Bx)**2 + (Y - By)**2 - d2**2], [X, Y])
+        hits = [p for p in two if simplify((p[0] - Cx)**2 + (p[1] - Cy)**2 - d3**2) == 0]
+        assert len(hits) == 1
+        return {"a": [Tuple(*hits[0])]}
+
+# Rating: counts along horizontal lines and adds the counts; nearest anchor: three-set Venn count (1420).
+- id: meth.functions.circles.counting-points-inside
+  title: "Counting Points Inside a Sideways Parabola"
+  skills: { primary: meth.functions.circles }
+  subsection: "The graph of y² = x"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { N: 20, m: 4, h: 5, b: 129, L: '21 + 2(20 + 17 + 12 + 5)' }
+    - { N: 12, m: 3, h: 4, b: 63, L: '13 + 2(12 + 9 + 4)' }
+    - { N: 30, m: 5, h: 6, b: 231, L: '31 + 2(30 + 27 + 22 + 15 + 6)' }
+    - { N: 6, m: 2, h: 3, b: 25, L: '7 + 2(6 + 3)' }
+  stem: |
+    Draw the graph of $y^2 = x$ and the line $x = {{N}}$. Together they enclose a region. Count the points of this region whose coordinates are both integers. Include the points on the graph and on the line.
+  parts:
+    - id: a
+      prompt: How many of these points are on the $x$-axis or above it, on the line $x = {{N}}$?
+      marks: 1
+      rating: 1290
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: How many of these points are there altogether?
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** On the line $x = {{N}}$, a point of the region has $y^2 \le {{N}}$. The integers from 0 up whose squares are at most {{N}} are 0 to {{m}}, so there are {{h}} points.
+
+    **(b)** Count along each *horizontal* line. At a height of $y$, the region goes from the graph, where $x = y^2$, to $x = {{N}}$. So the number of points is ${{N}} - y^2 + 1$.
+
+    The heights are the integers from $-{{m}}$ to {{m}}. The heights $y$ and $-y$ give the same number, so the total is
+    $${{L}} = {{b}}.$$
+  verify: |
+    def answers(N, **rest):
+        pts = [(x, y) for x in range(N + 1) for y in range(-N, N + 1) if y*y <= x]
+        return {"a": len([p for p in pts if p[0] == N and p[1] >= 0]), "b": len(pts)}
+
+# Rating: turns "at right angles" into Pythagoras for the centers, then checks it for a whole family; nearest anchor: Tier 4 proofs near 1610.
+- id: meth.functions.circles.circles-that-cross-at-right-angles
+  title: "Circles That Cross at Right Angles"
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1620 }
+  stem: |
+    Two circles with centers $A$ and $B$ meet at a point $P$. They cross *at right angles* if the angle $APB$ is $90°$.
+
+    For each number $k > 3$, let $C_k$ be the circle
+    $$x^2 + y^2 - 2kx + 9 = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        The circle $C_5$ has equation $x^2 + y^2 - 10x + 9 = 0$. Find its radius.
+      marks: 1
+      rating: 1290
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: Find both points where $C_5$ meets the circle $x^2 + y^2 = 9$.
+      marks: 2
+      rating: 1450
+      answer: { type: set, element: point, key: ['(\frac{9}{5}, \frac{12}{5})', '(\frac{9}{5}, -\frac{12}{5})'] }
+    - id: c
+      prompt: Prove that *every* circle $C_k$ crosses the circle $x^2 + y^2 = 9$ at right angles. You may assume that the two circles meet.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: square, description: "Completes the square to find the center (k, 0) and radius √(k² − 9) of C_k", points: 1, dimension: reasoning }
+          - { id: sides, description: "Compares the squares of the three sides of triangle APB: the two radii squared, 9 and k² − 9, and the distance between the centers squared, k²", points: 1, dimension: reasoning }
+          - { id: converse, description: "Concludes that the angle at P is 90° because 9 + (k² − 9) = k² (the converse of Pythagoras), for every k > 3", points: 1, dimension: proof }
+  solution: |
+    **(a)** Complete the square: $(x - 5)^2 - 25 + y^2 + 9 = 0$, so $(x - 5)^2 + y^2 = 16$. The radius is 4.
+
+    **(b)** At a point on both circles, $x^2 + y^2 = 9$. Put this into the equation of $C_5$:
+    $$9 - 10x + 9 = 0, \qquad x = \frac{9}{5}.$$
+
+    Then $y^2 = 9 - \dfrac{81}{25} = \dfrac{144}{25}$, so $y = \pm\dfrac{12}{5}$. The points are $\left(\dfrac{9}{5}, \dfrac{12}{5}\right)$ and $\left(\dfrac{9}{5}, -\dfrac{12}{5}\right)$.
+
+    **(c)** Complete the square for $C_k$:
+    $$(x - k)^2 + y^2 = k^2 - 9.$$
+
+    So its center is $B(k, 0)$ and its radius is $\sqrt{k^2 - 9}$. This is a positive number, because $k > 3$. The other circle has center $A(0, 0)$ and radius 3.
+
+    Let $P$ be a point where the circles meet. The sides of triangle $APB$ are $AP = 3$, $BP = \sqrt{k^2 - 9}$ and $AB = k$. Then
+    $$AP^2 + BP^2 = 9 + (k^2 - 9) = k^2 = AB^2.$$
+
+    By the converse of Pythagoras' theorem, the angle $APB$ is $90°$. This works for every $k > 3$, so every one of the circles crosses $x^2 + y^2 = 9$ at right angles.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        E = x**2 + y**2 - 10*x + 9
+        pts = solve([E, x**2 + y**2 - 9], [x, y])
+        for p in pts:
+            assert p[0]*(p[0] - 5) + p[1]*p[1] == 0
+        c = Rational(-E.coeff(x, 1), 2)
+        return {"a": sqrt(c**2 - 9), "b": [Tuple(*p) for p in pts]}
+
+# Rating: links the length of a chord to its distance from the center, then counts two chords for each distance strictly between the ends; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.circles.chords-with-whole-number-lengths
+  title: "Chords With Whole-Number Lengths"
+  skills: { primary: meth.functions.circles }
+  subsection: "Circles centered at the origin"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1710 }
+  variants:
+    - { px: 3, py: 4, R: 169, r: 13, d: 5, D: 25, h: 12, m: 24, M: 26, list: '25', n: 1, k: 4 }
+    - { px: 6, py: 0, R: 100, r: 10, d: 6, D: 36, h: 8, m: 16, M: 20, list: '17, 18 and 19', n: 3, k: 8 }
+    - { px: 9, py: 12, R: 289, r: 17, d: 15, D: 225, h: 8, m: 16, M: 34, list: '17 to 33', n: 17, k: 36 }
+  stem: |
+    $P$ is the point $({{px}}, {{py}})$, inside the circle $x^2 + y^2 = {{R}}$. Many chords of the circle pass through $P$. (A chord is a line segment that joins two points of the circle.)
+  parts:
+    - id: a
+      prompt: Find the length of the shortest chord through $P$.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: How many of the chords through $P$ have a length that is a whole number?
+      marks: 3
+      rating: 1710
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $O$ be the center, and let $s$ be the distance from $O$ to a chord. The line from $O$ to the middle of the chord is perpendicular to the chord. So by Pythagoras, half of the chord is $\sqrt{ {{R}} - s^2}$, and its length is
+    $$2\sqrt{ {{R}} - s^2}.$$
+
+    The chord is shortest when $s$ is as large as possible. The distance from $O$ to a chord through $P$ is never more than $OP = {{d}}$, and it is exactly {{d}} when the chord is perpendicular to $OP$. So the shortest length is
+    $$2\sqrt{ {{R}} - {{D}} } = {{m}}.$$
+
+    **(b)** The longest chord through $P$ is the diameter, with $s = 0$ and length {{M}}. So the whole-number lengths are from {{m}} to {{M}}.
+
+    Turn a line about $P$, from the direction of $OP$ to the perpendicular direction. The distance $s$ grows from 0 to {{d}}, so the length takes every value from {{M}} down to {{m}}, once each. Turning the line the other way gives the mirror images of the same chords. So:
+    - length {{M}} happens once, because the diameter is its own mirror image
+    - length {{m}} happens once, for the same reason
+    - each length strictly between them ({{list}}) happens *twice*.
+
+    The number of chords is $1 + 1 + 2 \times {{n}} = {{k}}$.
+  verify: |
+    def answers(px, py, R, **rest):
+        r = sqrt(R)
+        shortest = 2*sqrt(R - px**2 - py**2)
+        # Chord direction (cos t, sin t): distance from O is |px sin t - py cos t|. Count directions for each length.
+        count = 0
+        for L in range(1, int(2*r) + 1):
+            s2 = Rational(4*R - L*L, 4)
+            if s2 < 0 or s2 > px**2 + py**2:
+                continue
+            t = symbols("t")
+            # Lines through P with direction (1, u) or (0, 1)
+            u = symbols("u", real=True)
+            slopes = solve((px*u - py)**2 - s2*(1 + u**2), u)
+            count += len(set(slopes)) + (1 if px**2 == s2 else 0)
+        return {"a": shortest, "b": count}

@@ -2068,3 +2068,273 @@
         n = floor(Rational(c, 100)/p)
         assert 1 - (1 - p)**n <= n*p
         return {"c": n}
+
+# Rating: solves an "at least one" inequality and compares it with a common guess; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.who-shares-your-birthday
+  title: "Who Shares Your Birthday?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1420 }
+  stem: |
+    Suppose that each person you meet has your birthday with probability $\dfrac{1}{365}$, independently of the others.
+  parts:
+    - id: a
+      prompt: You are in a class with 30 *other* students. Find the probability that at least one of them has your birthday, correct to 4 decimal places.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '0.079008598', rounding: probability }
+    - id: b
+      prompt: How many other people must there be, at least, so that the probability that somebody has your birthday is 0.5 or more?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '253' }
+    - id: c
+      prompt: A friend says, "With 183 people you have covered half of the 365 days, so 183 is enough." What is wrong with this?
+      marks: 1
+      rating: 1460
+      options:
+        - { id: A, text: "Several of the 183 people may share a birthday with each other, so they cover fewer than 183 days" }
+        - { id: B, text: "The expected number of people with your birthday is less than 1 for any group" }
+        - { id: C, text: "The 183 people aren't independent, because there are only 365 days" }
+        - { id: D, text: "Nothing is wrong, because 183 people give a probability of just over 0.5" }
+      answer: { type: mcq, key: A }
+  solution: |
+    **(a)** Let $X$ be the number of the 30 students with your birthday. $X \sim \text{Bin}\left(30, \dfrac{1}{365}\right)$, and
+    $$P(X \ge 1) = 1 - \left(\frac{364}{365}\right)^{30} \approx 0.0790.$$
+
+    **(b)** With $n$ people we need
+    $$1 - \left(\frac{364}{365}\right)^n \ge 0.5, \qquad \left(\frac{364}{365}\right)^n \le 0.5.$$
+
+    Solving $\left(\dfrac{364}{365}\right)^n = 0.5$ on a calculator gives $n \approx 252.65$. The left side falls as $n$ grows, so the smallest number is 253.
+
+    **(c)** The friend counts 183 different days. But some of the 183 people probably share a birthday with each other, so together they cover fewer days. With 183 people the probability is only $1 - \left(\dfrac{364}{365}\right)^{183} \approx 0.39$.
+  verify: |
+    def answers():
+        q = Rational(364, 365)
+        n = 1
+        while 1 - N(q, 40)**n < Rational(1, 2):
+            n += 1
+        assert 1 - N(q, 40)**183 < Rational(2, 5)
+        return {"a": N(1 - q**30, 15), "b": n, "c": "A"}
+
+# Rating: finds a cut-off from a list of binomial tail probabilities; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.can-they-taste-the-difference
+  title: "Can They Taste the Difference?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1460 }
+  variants:
+    - { n: 12, k: 6, a: 0.177722456, A: '0.1777', r: 8, b: 7, x: '0.0664', y: '0.0188' }
+    - { n: 9, k: 5, a: 0.144845806, A: '0.1448', r: 6, b: 5, x: '0.1448', y: '0.0424' }
+    - { n: 15, k: 7, a: 0.203038949, A: '0.2030', r: 9, b: 8, x: '0.0882', y: '0.0308' }
+    - { n: 18, k: 8, a: 0.223260162, A: '0.2233', r: 10, b: 9, x: '0.1076', y: '0.0433' }
+  stem: |
+    A company has made its cola cheaper to produce, and wants to know if people can taste the change. Each of {{n}} people gets three cups. Two hold the same cola and the third holds the other kind. The person has to say which cup is different.
+
+    Suppose that nobody can taste any change, so everyone guesses, independently of the others.
+  parts:
+    - id: a
+      prompt: Find the probability that {{k}} or more of the {{n}} people choose the right cup, correct to 4 decimal places.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The company will decide that people *can* taste the change if at least $r$ of the {{n}} choose the right cup. If everyone is guessing, it wants the probability of this decision to be less than 0.05. What is the smallest $r$ it can use?
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** A person who guesses is right with probability $\dfrac{1}{3}$. Let $X$ be the number who are right, so $X \sim \text{Bin}\left({{n}}, \dfrac{1}{3}\right)$. Then
+    $$P(X \ge {{k}}) \approx {{A}}.$$
+
+    So this would often happen by luck alone.
+
+    **(b)** We need $P(X \ge r) < 0.05$. This probability falls as $r$ grows, so look for the first $r$ that works:
+    $$P(X \ge {{b}}) \approx {{x}}, \qquad P(X \ge {{r}}) \approx {{y}}.$$
+
+    The smallest is $r = {{r}}$.
+  verify: |
+    def answers(n, k, **rest):
+        p = Rational(1, 3)
+        tail = lambda r: sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(r, n + 1))
+        r = next(r for r in range(n + 2) if tail(r) < Rational(1, 20))
+        return {"a": N(tail(k), 15), "b": r}
+
+# Rating: works out two kinds of mistake for two rules, turning each into the right binomial event; nearest anchor: distance to a line by a projection (1500).
+- id: meth.discrete.binomial-problems.three-smoke-alarms
+  title: "Three Smoke Alarms, Two Kinds of Mistake"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1470 }
+  stem: |
+    A smoke alarm can make two kinds of mistake. In a fire, it stays silent with probability 0.1. On a night with no fire, it goes off with probability 0.02.
+
+    A hotel has three of these alarms, which work independently. It is choosing between two rules for calling the fire service.
+    - **Rule 1:** call if *any* of the alarms goes off.
+    - **Rule 2:** call if *at least two* of the alarms go off.
+  parts:
+    - id: a
+      prompt: There is a fire. Find the exact probability that nobody is called under Rule 1.
+      marks: 1
+      rating: 1340
+      answer: { type: numeric, key: '0.001', rounding: probability }
+    - id: b
+      prompt: There is a fire. Find the exact probability that nobody is called under Rule 2.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '0.028', rounding: probability }
+    - id: c
+      prompt: There is no fire tonight. How many times as likely is a false call under Rule 1 as under Rule 2? Answer correct to 1 decimal place.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '49.668918919', places: 1 }
+  solution: |
+    **(a)** Under Rule 1, nobody is called only if all three alarms stay silent: $0.1^3 = 0.001$.
+
+    **(b)** Under Rule 2, nobody is called if at least two alarms stay silent. The number of silent alarms is $\text{Bin}(3, 0.1)$, so the probability is
+    $$\binom{3}{2} \times 0.1^2 \times 0.9 + 0.1^3 = 0.027 + 0.001 = 0.028.$$
+
+    **(c)** With no fire, the number of alarms that go off is $\text{Bin}(3, 0.02)$.
+    - Rule 1 gives a false call with probability $1 - 0.98^3 = 0.058808$.
+    - Rule 2 gives a false call with probability $\dbinom{3}{2} \times 0.02^2 \times 0.98 + 0.02^3 = 0.001184$.
+
+    The ratio is $\dfrac{0.058808}{0.001184} \approx 49.7$.
+
+    Rule 2 almost stops the false calls, but it is 28 times as likely as Rule 1 to miss a real fire. No rule is better for both kinds of mistake.
+  verify: |
+    def answers():
+        def calls(p, need):
+            total = Integer(0)
+            for a in (0, 1):
+                for b in (0, 1):
+                    for c in (0, 1):
+                        if a + b + c >= need:
+                            total += prod([p if s else 1 - p for s in (a, b, c)])
+            return total
+        ring, false = Rational(9, 10), Rational(1, 50)
+        return {"a": 1 - calls(ring, 1), "b": 1 - calls(ring, 2), "c": N(calls(false, 1)/calls(false, 2), 15)}
+
+# Rating: rewrites a power so that two probabilities can be compared term against term; nearest anchor: Tier 4 proofs near 1600.
+- id: meth.discrete.binomial-problems.more-tickets-or-better-tickets
+  title: "Twice as Many Tickets, or Twice the Chance?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1600 }
+  stem: |
+    Each ticket in a game wins a prize with probability $p$, where $0 < p < \dfrac{1}{2}$, independently of the others. A player has $n$ tickets and may choose one of two offers.
+    - **Offer A:** get $n$ extra tickets, so there are $2n$ tickets.
+    - **Offer B:** keep the $n$ tickets, but each one now wins with probability $2p$.
+  parts:
+    - id: a
+      prompt: Show that the expected number of winning tickets is the same for both offers.
+      marks: 1
+      rating: 1290
+      rubric:
+        criteria:
+          - { id: means, description: "Finds that both expected values are 2np", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that Offer B always gives the higher probability of winning at least one prize.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: none, description: "Writes the probability of no prize for each offer: (1 − p)^(2n) and (1 − 2p)^n", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares them by writing (1 − p)^(2n) as ((1 − p)²)^n and expanding the square to 1 − 2p + p²", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that Offer B is less likely to give no prize, so more likely to give at least one (using the fact that both bases are positive)", points: 1, dimension: proof }
+    - id: c
+      prompt: Offer B wins at least one prize more often, but the expected number of wins is the same. Explain how both can be true.
+      marks: 1
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: several, description: "Explains that Offer A must make up for it by winning several prizes more often", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** For Offer A the number of winning tickets is $\text{Bin}(2n, p)$, with mean $2np$. For Offer B it is $\text{Bin}(n, 2p)$, with mean $n \times 2p = 2np$.
+
+    **(b)** Compare the probabilities of winning *nothing*. They are
+    $$(1 - p)^{2n} \text{ for Offer A}, \qquad (1 - 2p)^n \text{ for Offer B}.$$
+
+    Write the first one as a power with index $n$ too:
+    $$(1 - p)^{2n} = \left((1 - p)^2\right)^n = \left(1 - 2p + p^2\right)^n.$$
+
+    Since $p^2 > 0$, we have $1 - 2p + p^2 > 1 - 2p$. Both are positive, because $p < \dfrac{1}{2}$. So the same is true of their $n$th powers:
+    $$(1 - p)^{2n} > (1 - 2p)^n.$$
+
+    Offer B is less likely to win nothing. So it is more likely to win at least one prize.
+
+    **(c)** Both offers win the same number of prizes on average. Offer A wins nothing more often, so when it does win, it must win more prizes on average. With more tickets, there is more room for several wins at once.
+
+# Rating: sets up a square of an earlier probability, then shows that a bound passes from each hour to the next; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.binomial-problems.will-the-family-die-out
+  title: "Will the Whole Family Die Out?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1730
+  responseSkills: { calculation: 1620, reasoning: 1710, proof: 1730 }
+  stem: |
+    A scientist starts with one cell. At the end of every hour, each living cell dies with probability $\dfrac{1}{4}$ or splits into two living cells with probability $\dfrac{3}{4}$, independently of the other cells.
+
+    Let $x_n$ be the probability that no cells are left after $n$ hours. So $x_1 = \dfrac{1}{4}$.
+  parts:
+    - id: a
+      prompt: Find $x_2$ as a fraction.
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '\frac{19}{64}', form: [exact] }
+    - id: b
+      prompt: Explain why $x_{n + 1} = \dfrac{1}{4} + \dfrac{3}{4}\left(x_n\right)^2$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: first-hour, description: "Splits by what the first cell does in the first hour: it dies, or it splits into two", points: 1, dimension: reasoning }
+          - { id: square, description: "Explains that both new cells' families must then die out within the next n hours, independently, with probability x_n each", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Prove that $x_n < \dfrac{1}{3}$ for every $n$. What does this tell you about the cells?
+
+        (Hint: suppose that one of the numbers $x_1, x_2, x_3, \ldots$ is less than $\dfrac{1}{3}$. What about the next one?)
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: next, description: "Shows that if x_n < 1/3, then x_(n+1) < 1/4 + 3/4 × 1/9 = 1/3", points: 1, dimension: proof }
+          - { id: chain, description: "Starts from x_1 = 1/4 < 1/3 and passes the bound along to every later number", points: 1, dimension: proof }
+          - { id: meaning, description: "Says what it means: however long you wait, there is a probability of more than 2/3 that some cells are left", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The family can be gone after 2 hours in two ways.
+    - The first cell dies in the first hour, with probability $\dfrac{1}{4}$.
+    - It splits, with probability $\dfrac{3}{4}$, and then both new cells die, with probability $\left(\dfrac{1}{4}\right)^2 = \dfrac{1}{16}$.
+
+    So $x_2 = \dfrac{1}{4} + \dfrac{3}{4} \times \dfrac{1}{16} = \dfrac{19}{64}$.
+
+    **(b)** Look at the first of the $n + 1$ hours. The first cell dies with probability $\dfrac{1}{4}$, and then nothing is left.
+
+    With probability $\dfrac{3}{4}$ it splits into two. There are $n$ hours to go, and each new cell starts a family of its own, just like the first cell did. Each family is gone after $n$ hours with probability $x_n$. The two families are independent, so both are gone with probability $\left(x_n\right)^2$. Add the two cases:
+    $$x_{n + 1} = \frac{1}{4} + \frac{3}{4}\left(x_n\right)^2.$$
+
+    **(c)** Suppose that $x_n < \dfrac{1}{3}$. Since $x_n$ isn't negative, $\left(x_n\right)^2 < \dfrac{1}{9}$, and
+    $$x_{n + 1} < \frac{1}{4} + \frac{3}{4} \times \frac{1}{9} = \frac{1}{4} + \frac{1}{12} = \frac{1}{3}.$$
+
+    So whenever one of the numbers is less than $\dfrac{1}{3}$, the next one is too. The first one is, because $x_1 = \dfrac{1}{4}$. So $x_2$ is, and then $x_3$, and so on forever.
+
+    However long you wait, the probability that all the cells are gone is less than $\dfrac{1}{3}$. So the probability that some are left is always more than $\dfrac{2}{3}$.
+  verify: |
+    def answers():
+        # Follow the number of living cells hour by hour
+        d, s = Rational(1, 4), Rational(3, 4)
+        cells = {1: Integer(1)}
+        for hour in range(2):
+            new = {}
+            for m, p in cells.items():
+                for j in range(m + 1):
+                    new[2*j] = new.get(2*j, 0) + p*binomial(m, j)*s**j*d**(m - j)
+            cells = new
+        return {"a": cells[0]}

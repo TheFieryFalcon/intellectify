@@ -1110,3 +1110,235 @@
         for m in (3, 4, 5, 6):
             assert len({sum(m*r + c + 1 for r, c in enumerate(p)) for p in permutations(range(m))}) == 1
         return {"a": sum(10*r + r + 1 for r in range(10))}
+
+# Rating: builds a running total from two simple series and finds where a value falls; nearest anchor: three-set Venn count (1420).
+- id: meth.sequences.arithmetic-series.chimes-through-the-night
+  title: "Chimes Through the Night"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1450
+  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1420 }
+  stem: |
+    A clock chimes once at 1:00, twice at 2:00, and so on, up to 12 times at 12:00. It also chimes once at every half hour, such as 12:30 and 1:30.
+
+    Someone who can't sleep starts to count the chimes just after midnight.
+  parts:
+    - id: a
+      prompt: How many chimes are there after midnight, up to and including the ones at 12:00 noon?
+      marks: 2
+      rating: 1380
+      answer: { type: numeric, key: '90' }
+    - id: b
+      prompt: The 50th chime is one of the chimes at an exact hour. Which hour? Give a whole number from 1 to 12.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '9' }
+  solution: |
+    **(a)** The hours give $1 + 2 + 3 + \cdots + 12 = \dfrac{12}{2}(1 + 12) = 78$ chimes. There are 12 half hours, from 12:30 to 11:30, and each gives 1 more. The total is $78 + 12 = 90$.
+
+    **(b)** Up to and including $n$ o'clock, the hours give $1 + 2 + \cdots + n = \dfrac{n(n + 1)}{2}$ chimes, and the $n$ half hours from 12:30 give another $n$. So the total is
+    $$\frac{n(n + 1)}{2} + n.$$
+
+    - For $n = 8$ this is $36 + 8 = 44$.
+    - For $n = 9$ this is $45 + 9 = 54$.
+
+    Chime 45 is the one at 8:30, and chimes 46 to 54 are at 9:00. So the 50th chime is at 9:00.
+  verify: |
+    def answers():
+        chimes = []
+        for h in range(1, 13):
+            chimes.append("half")
+            chimes += [h]*h
+        return {"a": len(chimes), "b": chimes[49]}
+
+# Rating: divides the sum formula by n and reads the result as a new sequence; nearest anchor: Tier 3 proofs near 1500.
+- id: meth.sequences.arithmetic-series.average-so-far
+  title: "The Average So Far"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Deriving the sum formula"
+  rating: 1510
+  responseSkills: { calculation: 1450, reasoning: 1500, proof: 1500 }
+  stem: |
+    An arithmetic sequence $t_1, t_2, t_3, \ldots$ has common difference $d$. Let $A_n$ be the average of its first $n$ terms.
+  parts:
+    - id: a
+      prompt: Prove that $A_1, A_2, A_3, \ldots$ is an arithmetic sequence, and find its common difference in terms of $d$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: average, description: "Writes A_n as S_n divided by n and simplifies it (e.g. A_n = t_1 + (n − 1)d/2)", points: 1, dimension: reasoning }
+          - { id: arithmetic, description: "Shows that A_(n+1) − A_n is the same for every n, or that A_n has the form of a general term", points: 1, dimension: proof }
+          - { id: half, description: "States that the common difference is d/2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A runner goes a little farther every day, always by the same amount. An app shows the average distance per day so far. It shows 4 km after day 1, and this average rises by 0.25 km each day. How far does the runner go on day 15, in kilometers?
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '11' }
+  solution: |
+    **(a)** The sum of the first $n$ terms is $S_n = \dfrac{n}{2}\left(2t_1 + (n - 1)d\right)$. Divide by $n$:
+    $$A_n = \frac{S_n}{n} = \frac{2t_1 + (n - 1)d}{2} = t_1 + (n - 1) \times \frac{d}{2}.$$
+
+    This is the general term of an arithmetic sequence with first term $t_1$ and common difference $\dfrac{d}{2}$.
+
+    **(b)** The average rises by half as much as the daily distance does. So the daily distance rises by $2 \times 0.25 = 0.5$ km each day. On day 1 the average is the same as the distance, so $t_1 = 4$. Then
+    $$t_{15} = 4 + 14 \times 0.5 = 11.$$
+
+    The runner goes 11 km on day 15. The app shows only $4 + 14 \times 0.25 = 7.5$ km on that day.
+  verify: |
+    def answers():
+        t, d = symbols("t d")
+        run = lambda n: sum(t + k*d for k in range(n))/n
+        s = solve([run(1) - 4, run(2) - run(1) - Rational(1, 4), run(9) - run(8) - Rational(1, 4)], [t, d])
+        return {"b": s[t] + 14*s[d]}
+
+# Rating: finds the most terms by testing a total, then uses the amount left over; nearest anchor: Tier 4 questions near 1560.
+- id: meth.sequences.arithmetic-series.no-two-children-the-same
+  title: "No Two Children Get the Same Number"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Finding the number of terms"
+  rating: 1560
+  responseSkills: { calculation: 1480, reasoning: 1560 }
+  variants:
+    - { N: 200, n: 19, T: 190, m: 20, M: 210, o: 10 }
+    - { N: 150, n: 16, T: 136, m: 17, M: 153, o: 3 }
+    - { N: 100, n: 13, T: 91, m: 14, M: 105, o: 5 }
+    - { N: 250, n: 21, T: 231, m: 22, M: 253, o: 3 }
+  stem: |
+    A teacher gives all of {{N}} stickers to some children. Every child gets at least one sticker, and no two children get the same number.
+  parts:
+    - id: a
+      prompt: What is the greatest possible number of children?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Suppose that there are this many children. The teacher wants the child with the most stickers to have as few as possible. How many stickers does that child get?
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: |
+        In part (b), which number of stickers, less than the greatest, does nobody get?
+      marks: 1
+      rating: 1560
+      answer: { type: numeric, key: '{{o}}' }
+  solution: |
+    **(a)** The smallest total for $n$ children is $1 + 2 + 3 + \cdots + n = \dfrac{n(n + 1)}{2}$.
+
+    - For {{n}} children this is {{T}}, which is not more than {{N}}. The stickers left over can go to the child who has the most, so {{n}} children are possible.
+    - For {{m}} children it is {{M}}, which is more than {{N}}.
+
+    So the greatest number is {{n}}.
+
+    **(b)** If nobody had more than {{n}}, the {{n}} children would have exactly the numbers 1 to {{n}}. These add to {{T}}, not {{N}}. So some child has at least {{m}}.
+
+    Can {{m}} be the greatest? Then the children have {{n}} of the numbers from 1 to {{m}}, so exactly one number is missing. The numbers 1 to {{m}} add to {{M}}, so the missing number has to be ${{M}} - {{N}} = {{o}}$. This works, so the answer is {{m}}.
+
+    **(c)** Nobody gets {{o}} stickers.
+  verify: |
+    def answers(N, **rest):
+        n = 0
+        while (n + 1)*(n + 2)//2 <= N:
+            n += 1
+        # reach[top] = can n different numbers from 1 to top add to N?
+        top = n
+        while True:
+            sets = {(0, 0)}
+            for k in range(1, top + 1):
+                sets |= {(c + 1, s + k) for c, s in sets if c < n and s + k <= N}
+            if (n, N) in sets:
+                break
+            top += 1
+        missing = [k for k in range(1, top + 1) if sum(range(1, top + 1)) - k == N]
+        assert top == n + 1 and len(missing) == 1
+        return {"a": n, "b": top, "c": missing[0]}
+
+# Rating: sees that a middle term is an average of an odd number of terms, so a ratio of terms is a ratio of sums; nearest anchor: Tier 4 questions near 1650.
+- id: meth.sequences.arithmetic-series.two-totals-in-a-ratio
+  title: "Two Totals in a Known Ratio"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums of n terms"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1650 }
+  variants:
+    - { P: '5n + 3', Q: '2n + 7', p: 5, q: 3, r: 2, s: 7, k: 8, m: 15, F: '\frac{78}{37}', c: 2, j: 11, N: 6 }
+    - { P: '7n + 5', Q: '2n + 10', p: 7, q: 5, r: 2, s: 10, k: 5, m: 9, F: '\frac{17}{7}', c: 3, j: 25, N: 13 }
+    - { P: '4n + 3', Q: 'n + 6', p: 4, q: 3, r: 1, s: 6, k: 6, m: 11, F: '\frac{47}{17}', c: 3, j: 15, N: 8 }
+  stem: |
+    Two arithmetic sequences are $t_1, t_2, t_3, \ldots$ and $u_1, u_2, u_3, \ldots$ All of their terms are positive. The sums of their first $n$ terms are $S_n$ and $U_n$, and for every $n$,
+    $$\frac{S_n}{U_n} = \frac{ {{P}} }{ {{Q}} }.$$
+  parts:
+    - id: a
+      prompt: Find the exact value of $\dfrac{t_{ {{k}} } }{u_{ {{k}} } }$.
+      marks: 3
+      rating: 1630
+      answer: { type: numeric, key: '{{F}}' }
+    - id: b
+      prompt: For which value of $n$ is $t_n$ exactly {{c}} times $u_n$?
+      marks: 2
+      rating: 1650
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** Term {{k}} is the *middle* one of the first {{m}} terms, because {{m}} is odd and $\dfrac{ {{m}} + 1}{2} = {{k}}$. The terms on either side of it pair off with an average of $t_{ {{k}} }$. So the average of all {{m}} terms is $t_{ {{k}} }$, and
+    $$S_{ {{m}} } = {{m}}\,t_{ {{k}} }, \qquad U_{ {{m}} } = {{m}}\,u_{ {{k}} }.$$
+
+    Divide, and the {{m}}s cancel. So the ratio of the terms is the ratio of the sums with $n = {{m}}$:
+    $$\frac{t_{ {{k}} } }{u_{ {{k}} } } = \frac{S_{ {{m}} } }{U_{ {{m}} } } = \frac{ {{p}} \times {{m}} + {{q}} }{ {{r}} \times {{m}} + {{s}} } = {{F}}.$$
+
+    **(b)** In the same way, $t_n$ is the middle one of the first $2n - 1$ terms. Let $j = 2n - 1$. Then
+    $$\frac{t_n}{u_n} = \frac{S_j}{U_j} = \frac{ {{p}}j + {{q}} }{ {{r}}j + {{s}} } = {{c}}.$$
+
+    So ${{p}}j + {{q}} = {{c}}({{r}}j + {{s}})$, which gives $j = {{j}}$. Then $2n - 1 = {{j}}$ and $n = {{N}}$.
+  verify: |
+    def answers(p, q, r, s, k, c, **rest):
+        # Sequences with these sums: S_n = n(pn + q) and U_n = n(rn + s), up to one common factor
+        S = lambda n: n*(p*n + q)
+        U = lambda n: n*(r*n + s)
+        t = lambda n: S(n) - S(n - 1)
+        u = lambda n: U(n) - U(n - 1)
+        hits = [n for n in range(1, 500) if t(n) == c*u(n)]
+        assert len(hits) == 1
+        return {"a": Rational(t(k), u(k)), "b": hits[0]}
+
+# Rating: splits into two cases by the size of one middle number, with the first case suggested; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic-series.half-of-the-marbles
+  title: "Three Friends With Half of the Marbles"
+  skills: { primary: meth.sequences.arithmetic-series }
+  subsection: "Sums in context"
+  rating: 1720
+  responseSkills: { reasoning: 1700, proof: 1720 }
+  stem: |
+    Seven friends have 100 marbles altogether. Each friend has a different whole number of marbles.
+
+    Put the friends in order from the most marbles to the fewest. Let $m$ be the number of marbles that the *fourth* friend has.
+  parts:
+    - id: a
+      prompt: Suppose that $m \ge 15$. Prove that the first three friends have at least 51 marbles together.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: steps, description: "Uses the fact that the numbers are different whole numbers, so the first three are at least m + 1, m + 2 and m + 3", points: 1, dimension: reasoning }
+          - { id: total, description: "Concludes that they add to at least 16 + 17 + 18 = 51", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that, whatever the value of $m$, there are always three friends who have at least 50 marbles together.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: other-case, description: "Sets up the other case, m ≤ 14, so that every value of m is covered", points: 1, dimension: proof }
+          - { id: bound, description: "Finds the greatest possible total of the other four friends (at most 14 + 13 + 12 + 11 = 50)", points: 1, dimension: reasoning }
+          - { id: rest, description: "Concludes that the first three have at least 100 − 50 = 50 marbles, and joins the two cases", points: 1, dimension: proof }
+  solution: |
+    **(a)** The numbers are different whole numbers, so each friend has at least 1 more than the next friend in the order. The third friend has at least $m + 1 \ge 16$, the second at least 17 and the first at least 18. Together they have at least $16 + 17 + 18 = 51$.
+
+    **(b)** *If $m \ge 15$*, part (a) shows that the first three friends have at least 51.
+
+    *If $m \le 14$*, look at the other four friends. The fourth has at most 14, the fifth at most 13, the sixth at most 12 and the seventh at most 11. Together they have at most
+    $$14 + 13 + 12 + 11 = \frac{4}{2}(14 + 11) = 50.$$
+
+    So the first three have at least $100 - 50 = 50$.
+
+    Every value of $m$ is in one of the two cases, so the first three friends always have at least 50 marbles together.

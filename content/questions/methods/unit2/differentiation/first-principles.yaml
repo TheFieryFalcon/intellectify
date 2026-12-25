@@ -1819,3 +1819,250 @@
     Which of the two it is may change again and again as $h$ gets smaller. That doesn't matter. As $h \to 0$, *both* of these quotients approach $m$. So once $h$ is close enough to 0, both are as close to $m$ as we like, and so is the quotient of $M$, because it is always one of them.
 
     So the quotient of $M$ approaches $m$, which means that $M'(a) = m$.
+
+# Rating: lets one end of a chord move to the other, then uses a chord from a known point to find the whole function; nearest anchor: vowels together (1450).
+- id: meth.differentiation.first-principles.gradient-of-every-chord
+  title: "The Gradient of Every Chord"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Limits of difference quotients"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { p: '- 5', pn: -5, q: 4, B: 'b^2 - 5', f: 'x^3 - 5x + 4', d: '3x^2 - 5' }
+    - { p: '+ 2', pn: 2, q: 7, B: 'b^2 + 2', f: 'x^3 + 2x + 7', d: '3x^2 + 2' }
+    - { p: '- 1', pn: -1, q: 3, B: 'b^2 - 1', f: 'x^3 - x + 3', d: '3x^2 - 1' }
+    - { p: '+ 6', pn: 6, q: 1, B: 'b^2 + 6', f: 'x^3 + 6x + 1', d: '3x^2 + 6' }
+  stem: |
+    You aren't told the rule for a function $f$. But whenever $a \ne b$, the chord that joins the points on its graph where $x = a$ and $x = b$ has gradient
+    $$a^2 + ab + b^2 {{p}}.$$
+
+    Also, $f(0) = {{q}}$.
+  parts:
+    - id: a
+      prompt: |
+        $f'(x) =$
+      marks: 2
+      rating: 1430
+      answer: { type: expression, key: '{{d}}', vars: { x: {} } }
+    - id: b
+      prompt: |
+        $f(x) =$
+      marks: 2
+      rating: 1470
+      answer: { type: expression, key: '{{f}}', vars: { x: {} } }
+  solution: |
+    **(a)** Keep one end of the chord at $x = a$ and let $b$ approach $a$. The gradient of the chord approaches the gradient of the graph at $x = a$:
+    $$f'(a) = \lim_{b \to a}\left(a^2 + ab + b^2 {{p}}\right) = a^2 + a^2 + a^2 {{p}} = 3a^2 {{p}}.$$
+
+    So $f'(x) = {{d}}$.
+
+    **(b)** Now use the chord from $x = 0$ to $x = b$. With $a = 0$, its gradient is ${{B}}$. So for $b \ne 0$,
+    $$\frac{f(b) - f(0)}{b - 0} = {{B}}, \qquad f(b) = b\left({{B}}\right) + {{q}}.$$
+
+    So $f(x) = {{f}}$, which is right for $x = 0$ too.
+  verify: |
+    def answers(pn, q, **rest):
+        x, a, b = symbols("x a b")
+        G = a**2 + a*b + b**2 + pn
+        f = expand(q + x*G.subs({a: 0, b: x}))
+        assert simplify((f.subs(x, b) - f.subs(x, a))/(b - a) - G) == 0
+        return {"a": limit((f.subs(x, a + b) - f.subs(x, a))/b, b, 0).subs(a, x), "b": f}
+
+# Rating: splits one difference quotient into two, then tests the same idea on a product; nearest anchor: chaining two taught facts (1380 to 1500).
+- id: meth.differentiation.first-principles.why-sums-are-easy
+  title: "Why You Can Differentiate Term by Term"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1410
+  responseSkills: { reasoning: 1400, proof: 1410 }
+  stem: |
+    $f$ and $g$ are functions whose derivatives exist for every $x$. You may use this fact: if two expressions approach the limits $L$ and $M$ as $h \to 0$, then their sum approaches $L + M$.
+  parts:
+    - id: a
+      prompt: Let $s(x) = f(x) + g(x)$. Prove from first principles that $s'(x) = f'(x) + g'(x)$.
+      marks: 3
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: quotient, description: "Writes the difference quotient of s in terms of f and g", points: 1, dimension: reasoning }
+          - { id: split, description: "Rearranges it into the difference quotient of f plus the difference quotient of g", points: 1, dimension: proof }
+          - { id: limit, description: "Lets h approach 0 and uses the given fact to reach f′(x) + g′(x)", points: 1, dimension: proof }
+    - id: b
+      prompt: A student thinks that the same is true for products, so that the derivative of $f(x) \times g(x)$ is always $f'(x) \times g'(x)$. Give an example that shows this is wrong.
+      marks: 2
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: example, description: "Chooses two functions and finds the derivative of their product (e.g. x × x = x², with derivative 2x)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Finds the product of the two derivatives and shows that it is different (e.g. 1 × 1 = 1)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The difference quotient of $s$ is
+    $$\frac{s(x + h) - s(x)}{h} = \frac{\left(f(x + h) + g(x + h)\right) - \left(f(x) + g(x)\right)}{h}.$$
+
+    Put the terms with $f$ together, and the terms with $g$ together:
+    $$\frac{s(x + h) - s(x)}{h} = \frac{f(x + h) - f(x)}{h} + \frac{g(x + h) - g(x)}{h}.$$
+
+    As $h \to 0$, the first fraction approaches $f'(x)$ and the second approaches $g'(x)$. By the given fact, their sum approaches $f'(x) + g'(x)$. So $s'(x) = f'(x) + g'(x)$.
+
+    **(b)** Let $f(x) = x$ and $g(x) = x$. The product is $x^2$, and its derivative is $2x$. But $f'(x) \times g'(x) = 1 \times 1 = 1$. These are different, for example at $x = 3$, where they are 6 and 1.
+
+# Rating: turns a fan of tangents into one equation for the power; nearest anchor: three-set Venn count (1420).
+- id: meth.differentiation.first-principles.powers-that-meet-at-one-one
+  title: "All the Powers Meet at (1, 1)"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "The derivative of xⁿ"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { c: 0.95, g: 0.05, n: 20, N: 19 }
+    - { c: 0.9, g: 0.1, n: 10, N: 9 }
+    - { c: 0.96, g: 0.04, n: 25, N: 24 }
+    - { c: 0.98, g: 0.02, n: 50, N: 49 }
+  stem: |
+    For every positive whole number $n$, the graph of $y = x^n$ passes through $(1, 1)$. A straight line through $(1, 1)$ has the same gradient as the graph has there.
+  parts:
+    - id: a
+      prompt: |
+        Find the equation of this line in terms of $x$ and $n$.
+
+        $y =$
+      marks: 2
+      rating: 1390
+      answer: { type: expression, key: 'nx - n + 1', vars: { x: {}, n: { domain: [1, 9] } } }
+    - id: b
+      prompt: For which $n$ does this line cross the $x$-axis at $x = {{c}}$?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** The derivative of $x^n$ is $nx^{n - 1}$. At $x = 1$ this is $n \times 1 = n$, so the line has gradient $n$. It passes through $(1, 1)$:
+    $$y - 1 = n(x - 1), \qquad y = nx - n + 1.$$
+
+    **(b)** Going from $(1, 1)$ to the $x$-axis, the line goes down 1 and to the left by $1 - {{c}} = {{g}}$. So its gradient is
+    $$n = \frac{1}{ {{g}} } = {{n}}.$$
+
+    The graph of $y = x^{ {{n}} }$ is almost flat for most of the way from 0 to 1, and then climbs very steeply.
+  verify: |
+    def answers(c, **rest):
+        x, n = symbols("x n", positive=True)
+        line = 1 + diff(x**n, x).subs(x, 1)*(x - 1)
+        return {"a": expand(line), "b": solve(line.subs(x, Rational(str(c))), n)[0]}
+
+# Rating: rationalizes the top of a difference quotient with a term inside the root; nearest anchor: Tier 4 proofs near 1560.
+- id: meth.differentiation.first-principles.root-of-a-line
+  title: "The Square Root of a Line"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Differentiating from first principles"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1570 }
+  stem: |
+    Let $f(x) = \sqrt{2x + 1}$ for $x > -\dfrac{1}{2}$. You may use that $f(x + h) \to f(x)$ as $h \to 0$.
+  parts:
+    - id: a
+      prompt: Prove from first principles that $f'(x) = \dfrac{1}{\sqrt{2x + 1} }$.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: quotient, description: "Writes the difference quotient of f correctly, with 2(x + h) + 1 inside the first root", points: 1, dimension: reasoning }
+          - { id: roots, description: "Removes the roots from the top (e.g. multiplies the top and bottom by the sum of the two roots)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Simplifies the top to 2h and cancels h", points: 1, dimension: proof }
+          - { id: limit, description: "Lets h approach 0 to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: At which point of the graph of $f$ is the gradient $\dfrac{1}{3}$?
+      marks: 2
+      rating: 1420
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['(4, 3)'] }] }
+  solution: |
+    **(a)** The difference quotient is
+    $$\frac{\sqrt{2(x + h) + 1} - \sqrt{2x + 1} }{h}.$$
+
+    Multiply the top and bottom by $\sqrt{2(x + h) + 1} + \sqrt{2x + 1}$. The top becomes a difference of two squares:
+    $$\left(2(x + h) + 1\right) - (2x + 1) = 2h.$$
+
+    So for $h \ne 0$, the difference quotient is
+    $$\frac{2h}{h\left(\sqrt{2(x + h) + 1} + \sqrt{2x + 1}\right)} = \frac{2}{\sqrt{2(x + h) + 1} + \sqrt{2x + 1} }.$$
+
+    As $h \to 0$, the first root approaches the second one. So
+    $$f'(x) = \frac{2}{2\sqrt{2x + 1} } = \frac{1}{\sqrt{2x + 1} }.$$
+
+    **(b)** We need $\sqrt{2x + 1} = 3$, so $2x + 1 = 9$ and $x = 4$. Then $y = f(4) = 3$. The point is $(4, 3)$.
+  verify: |
+    def answers():
+        x, h = symbols("x h", positive=True)
+        f = sqrt(2*x + 1)
+        d = limit((f.subs(x, x + h) - f)/h, h, 0)
+        s = solve(d - Rational(1, 3), x)
+        assert len(s) == 1
+        return {"b": [Tuple(s[0], f.subs(x, s[0]))]}
+
+# Rating: finds that the error of an estimate is a fixed multiple of h squared, then mixes two estimates so that it cancels; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.first-principles.mixing-two-estimates
+  title: "Mixing Two Estimates to Remove the Error"
+  skills: { primary: meth.differentiation.first-principles }
+  subsection: "Estimating a derivative"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1690, proof: 1710 }
+  stem: |
+    One way to estimate $f'(x)$ is
+    $$E(h) = \frac{f(x + h) - f(x - h)}{2h}, \qquad h \ne 0.$$
+
+    Let $f(x) = ax^3 + bx^2 + cx + d$, where $a$, $b$, $c$ and $d$ are constants. You may use that $f'(x) = 3ax^2 + 2bx + c$.
+  parts:
+    - id: a
+      prompt: Prove that $E(h) = f'(x) + ah^2$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(x + h) − f(x − h), with the terms that have an even power of h canceling", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by 2h to get 3ax² + ah² + 2bx + c", points: 1, dimension: reasoning }
+          - { id: match, description: "Recognizes f′(x) in the result", points: 1, dimension: proof }
+    - id: b
+      prompt: Find two numbers $p$ and $q$ for which $p\,E(h) + q\,E(2h)$ is *exactly* $f'(x)$, for every cubic function $f$, every $x$ and every $h \ne 0$. Prove that they work.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: second, description: "Finds E(2h) = f′(x) + 4ah²", points: 1, dimension: reasoning }
+          - { id: conditions, description: "Finds p = 4/3 and q = −1/3 (e.g. from p + q = 1 and p + 4q = 0)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that the mixture is then f′(x), whatever a, b, c, d, x and h are", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The position of a drone after $t$ seconds is a cubic function of $t$. The table shows some of its positions, in meters.
+
+        | $t$ | 2 | 2.5 | 3.5 | 4 |
+        |---|---|---|---|---|
+        | Position | 10 | 15.625 | 35.875 | 52 |
+
+        Find the exact velocity of the drone at $t = 3$, in m/s.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '20' }
+  solution: |
+    **(a)** Take the terms of $f(x + h) - f(x - h)$ one by one.
+    - $(x + h)^3 - (x - h)^3 = 6x^2h + 2h^3$
+    - $(x + h)^2 - (x - h)^2 = 4xh$
+    - $(x + h) - (x - h) = 2h$
+
+    So
+    $$E(h) = \frac{a(6x^2h + 2h^3) + b(4xh) + c(2h)}{2h} = 3ax^2 + ah^2 + 2bx + c = f'(x) + ah^2.$$
+
+    **(b)** Put $2h$ in place of $h$: $E(2h) = f'(x) + 4ah^2$. So the error is 4 times as large. Then
+    $$p\,E(h) + q\,E(2h) = (p + q)f'(x) + (p + 4q)ah^2.$$
+
+    This is $f'(x)$ if $p + q = 1$ and $p + 4q = 0$. Subtract: $3q = -1$, so $q = -\dfrac{1}{3}$ and $p = \dfrac{4}{3}$. With these numbers,
+    $$\frac{4E(h) - E(2h)}{3} = f'(x),$$
+    whatever $a$, $b$, $c$, $d$, $x$ and $h$ are.
+
+    **(c)** Use $x = 3$ and $h = 0.5$, so $2h = 1$:
+    $$E(0.5) = \frac{35.875 - 15.625}{1} = 20.25, \qquad E(1) = \frac{52 - 10}{2} = 21.$$
+
+    The velocity is $\dfrac{4 \times 20.25 - 21}{3} = \dfrac{60}{3} = 20$ m/s.
+  verify: |
+    def answers():
+        t, a, b, c, d = symbols("t a b c d")
+        f = a*t**3 + b*t**2 + c*t + d
+        data = [(2, 10), (Rational(5, 2), Rational(125, 8)), (Rational(7, 2), Rational(287, 8)), (4, 52)]
+        s = solve([f.subs(t, u) - v for u, v in data], [a, b, c, d])
+        return {"c": diff(f, t).subs(s).subs(t, 3)}

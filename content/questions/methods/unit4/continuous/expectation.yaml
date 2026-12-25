@@ -2003,3 +2003,266 @@
         f = diff(F, x)
         assert simplify(F.subs(x, a + b) - 1) == 0
         return {"a": qa[0], "c": nsimplify(N(Integral(x*f, (x, 0, a + b)).evalf(25), 20), rational=True, tolerance=1e-15)}
+
+# Rating: finds the mean of a stepped charge from four probabilities, then compares it with a mean from an integral; nearest anchor: vowels together (1450).
+- id: meth.continuous.expectation.every-hour-you-start
+  title: "Paying for Every Hour You Start"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470, reading: 1450 }
+  stem: |
+    A shop rents out kayaks for \$6 per hour. Part of an hour counts as a whole hour, so 2 hours and 10 minutes costs \$18. The time $X$ hours that a customer keeps a kayak has the probability density function $f(x) = \dfrac{x}{8}$ for $0 \le x \le 4$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: Find the exact probability that a customer pays \$18.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '\frac{5}{16}', rounding: probability }
+    - id: b
+      prompt: Find the mean amount that a customer pays, in dollars.
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '18.75' }
+    - id: c
+      prompt: The shop thinks about charging for the exact time, at the same \$6 per hour. How much less would the mean amount be, in dollars?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '2.75' }
+  solution: |
+    **(a)** A customer pays \$18 when $2 < X \le 3$:
+    $$P(2 < X \le 3) = \int_2^3 \frac{x}{8}\,dx = \left[\frac{x^2}{16}\right]_2^3 = \frac{9 - 4}{16} = \frac{5}{16}.$$
+
+    **(b)** The number of hours that a customer pays for is a *discrete* random variable. Find its other probabilities in the same way.
+
+    | Hours paid for | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|
+    | Probability | $\frac{1}{16}$ | $\frac{3}{16}$ | $\frac{5}{16}$ | $\frac{7}{16}$ |
+
+    The mean number of hours paid for is
+    $$\frac{1 + 6 + 15 + 28}{16} = \frac{50}{16} = 3.125.$$
+
+    The mean amount is $6 \times 3.125 = 18.75$ dollars.
+
+    **(c)** The mean of the exact time is
+    $$E(X) = \int_0^4 x \times \frac{x}{8}\,dx = \left[\frac{x^3}{24}\right]_0^4 = \frac{8}{3} \text{ hours}.$$
+
+    So the mean amount would be $6 \times \dfrac{8}{3} = 16$ dollars. This is \$2.75 less.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = x/8
+        P = [integrate(f, (x, k, k + 1)) for k in range(4)]
+        fee = sum(6*(k + 1)*P[k] for k in range(4))
+        return {"a": P[2], "b": fee, "c": fee - 6*integrate(x*f, (x, 0, 4))}
+
+# Rating: finds a percentile, then compares a part of the mean's integral with the whole of it; nearest anchor: Tier 4 questions near 1580.
+- id: meth.continuous.expectation.share-of-the-largest-farms
+  title: "How Much Land Do the Largest Farms Have?"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1590
+  responseSkills: { calculation: 1550, reasoning: 1590, reading: 1540 }
+  stem: |
+    A country has a very large number of farms. The area $X$ km² of a farm chosen at random has the probability density function $f(x) = \dfrac{10 - x}{50}$ for $0 \le x \le 10$, and 0 elsewhere.
+  parts:
+    - id: a
+      prompt: How large is a farm at least, if it is one of the largest 25% of the farms? Answer in km².
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: What percentage of all the *land* belongs to the largest 25% of the farms? (Leave out the % sign.)
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '50' }
+    - id: c
+      prompt: The largest 4% of the farms are the ones over 8 km². What percentage of all the land belongs to them? (Leave out the % sign.)
+      marks: 1
+      rating: 1560
+      answer: { type: numeric, key: '10.4' }
+  solution: |
+    **(a)** Find $c$ with $P(X > c) = 0.25$:
+    $$\int_c^{10} \frac{10 - x}{50}\,dx = \left[-\frac{(10 - x)^2}{100}\right]_c^{10} = \frac{(10 - c)^2}{100} = 0.25.$$
+
+    So $10 - c = 5$, and $c = 5$.
+
+    **(b)** Suppose that there are $N$ farms. About $N f(x)\,\delta x$ of them have an area near $x$, and together these farms have about $x \times N f(x)\,\delta x$ of land. So all the land is
+    $$N\int_0^{10} x f(x)\,dx = N \times E(X),$$
+    and the land of the farms over 5 km² is $N\displaystyle\int_5^{10} x f(x)\,dx$. The $N$ cancels when we divide.
+
+    An antiderivative of $x f(x) = \dfrac{10x - x^2}{50}$ is $\dfrac{1}{50}\left(5x^2 - \dfrac{x^3}{3}\right)$. So
+    $$\int_0^{10} x f(x)\,dx = \frac{1}{50}\left(500 - \frac{1000}{3}\right) = \frac{10}{3}, \qquad \int_5^{10} x f(x)\,dx = \frac{10}{3} - \frac{1}{50}\left(125 - \frac{125}{3}\right) = \frac{5}{3}.$$
+
+    The share is $\dfrac{5}{3} \div \dfrac{10}{3} = \dfrac{1}{2}$, or 50%. One quarter of the farms have half of the land.
+
+    **(c)** In the same way,
+    $$\int_8^{10} x f(x)\,dx = \frac{10}{3} - \frac{1}{50}\left(320 - \frac{512}{3}\right) = \frac{26}{75}.$$
+
+    The share is $\dfrac{26}{75} \div \dfrac{10}{3} = 0.104$, or 10.4%.
+  verify: |
+    def answers():
+        x, c = symbols("x c")
+        f = (10 - x)/50
+        cut = lambda p: [v for v in solve(integrate(f, (x, c, 10)) - p, c) if 0 <= v <= 10][0]
+        mean = integrate(x*f, (x, 0, 10))
+        share = lambda a: 100*integrate(x*f, (x, a, 10))/mean
+        assert cut(Rational(1, 25)) == 8
+        a = cut(Rational(1, 4))
+        return {"a": a, "b": share(a), "c": share(8)}
+
+# Rating: sees that a mirrored variable has the same distribution, then solves for the mean; nearest anchor: Tier 4 proofs near 1600.
+- id: meth.continuous.expectation.why-symmetry-fixes-the-mean
+  title: "Why Symmetry Fixes the Mean"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Linear changes"
+  rating: 1610
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1610 }
+  stem: |
+    A continuous random variable $X$ has mean $\mu$. Its probability density function $f$ is symmetrical about the line $x = c$, so $f(2c - x) = f(x)$ for every $x$.
+
+    Let $Y = 2c - X$. The point $Y$ is the mirror image of $X$ in the line $x = c$.
+  parts:
+    - id: a
+      prompt: Explain why $X$ and $Y$ have the same density function, and use this to prove that $\mu = c$. Don't use an integral.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: same, description: "Explains that the density function of Y is the graph of f reflected in x = c, which is f again because of the symmetry", points: 1, dimension: reasoning }
+          - { id: two-ways, description: "Writes E(Y) in two ways: it equals μ because the distributions are the same, and it equals 2c − μ by the rule for linear changes", points: 1, dimension: proof }
+          - { id: solve, description: "Solves μ = 2c − μ to get μ = c", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The random variable $W$ has the density function $g(x) = kx^4(6 - x)^4$ for $0 \le x \le 6$, and 0 elsewhere, where $k$ is a constant. Find $E(5W + 2)$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '17' }
+  solution: |
+    **(a)** When $X$ is near $x$, $Y$ is near $2c - x$. So the graph of the density function of $Y$ is the graph of $f$ reflected in the line $x = c$. The graph of $f$ is symmetrical about this line, so the reflection doesn't change it. So $X$ and $Y$ have the same density function.
+
+    Two random variables with the same density function have the same mean, so $E(Y) = \mu$. But $Y = -X + 2c$ is a linear change of $X$, so $E(Y) = -\mu + 2c$. Then
+    $$\mu = -\mu + 2c, \qquad 2\mu = 2c, \qquad \mu = c.$$
+
+    **(b)** Replace $x$ with $6 - x$ in $g(x)$: the brackets $x^4$ and $(6 - x)^4$ swap places, so $g(6 - x) = g(x)$. The graph is symmetrical about $x = 3$, so $E(W) = 3$. We don't need $k$.
+
+    Then $E(5W + 2) = 5 \times 3 + 2 = 17$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        g = expand(x**4*(6 - x)**4)
+        k = 1/integrate(g, (x, 0, 6))
+        return {"b": integrate((5*x + 2)*k*g, (x, 0, 6))}
+
+# Rating: reads an integral backward from a derivative that is given to be found, then takes a limit; nearest anchor: Tier 4 questions near 1580.
+- id: meth.continuous.expectation.where-one-over-k-comes-from
+  title: "Where the Mean 1/k Comes From"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Expected value"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560, proof: 1560 }
+  stem: |
+    The time $X$ minutes until the next call to a help line has the probability density function $f(x) = ke^{-kx}$ for $x \ge 0$, and 0 elsewhere, where $k > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Let $G(x) = -\left(x + \dfrac{1}{k}\right)e^{-kx}$. Show that $G'(x) = xf(x)$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: rule, description: "Uses the product rule on G, with the derivative of e^(−kx) equal to −ke^(−kx)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies to kxe^(−kx) and recognizes this as xf(x)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $X$ can be any positive number, so its mean is the number that $\displaystyle\int_0^b xf(x)\,dx$ approaches as $b$ increases without limit. Prove that $E(X) = \dfrac{1}{k}$.
+
+        You may use the facts that $e^{-kb}$ and $be^{-kb}$ both approach 0 as $b$ increases without limit.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: integral, description: "Evaluates the integral from 0 to b with G, including G(0) = −1/k", points: 1, dimension: reasoning }
+          - { id: limit, description: "Shows that every term with b approaches 0, which leaves 1/k", points: 1, dimension: proof }
+    - id: c
+      prompt: The probability that the next call comes within 4 minutes is $\dfrac{3}{4}$. Find the exact mean time until the next call, in minutes.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '\frac{2}{\ln 2}', form: [exact] }
+  solution: |
+    **(a)** By the product rule,
+    $$G'(x) = -1 \times e^{-kx} - \left(x + \frac{1}{k}\right) \times \left(-ke^{-kx}\right) = -e^{-kx} + kxe^{-kx} + e^{-kx} = kxe^{-kx}.$$
+
+    This is $x \times ke^{-kx} = xf(x)$.
+
+    **(b)** By part (a),
+    $$\int_0^b xf(x)\,dx = G(b) - G(0) = -be^{-kb} - \frac{1}{k}e^{-kb} + \frac{1}{k}.$$
+
+    As $b$ increases without limit, the first two terms approach 0. So the integral approaches $\dfrac{1}{k}$, and $E(X) = \dfrac{1}{k}$.
+
+    **(c)** The probability is
+    $$\int_0^4 ke^{-kx}\,dx = \left[-e^{-kx}\right]_0^4 = 1 - e^{-4k} = \frac{3}{4}.$$
+
+    So $e^{-4k} = \dfrac{1}{4}$, and $4k = \ln 4 = 2\ln 2$. Then $k = \dfrac{\ln 2}{2}$, and the mean is $\dfrac{1}{k} = \dfrac{2}{\ln 2}$ minutes.
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        K = solve(integrate(k*exp(-k*x), (x, 0, 4)) - Rational(3, 4), k)
+        K = [v for v in K if v.is_real and v > 0][0]
+        return {"c": N(integrate(x*k*exp(-k*x), (x, 0, oo)).subs(k, K), 20)}
+
+# Rating: recognizes F times f as the derivative of half of F squared, which gives a mean that never depends on X; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.expectation.your-place-in-the-crowd
+  title: "Your Place in the Crowd Is Always Uniform"
+  skills: { primary: meth.continuous.expectation }
+  subsection: "Variance and standard deviation"
+  rating: 1730
+  responseSkills: { calculation: 1640, reasoning: 1710, proof: 1730 }
+  stem: |
+    $X$ takes values from $a$ to $b$. It has probability density function $f$ and cumulative distribution function $F$.
+
+    Let $R = F(X)$. For example, if $X$ is the time of a runner in a very large race, then $R$ is the fraction of the runners who were faster than this runner.
+  parts:
+    - id: a
+      prompt: |
+        Differentiate $\left(F(x)\right)^2$, and use the result to prove that $E(R) = \dfrac{1}{2}$, whatever the distribution of $X$ is.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates (F(x))² with the chain rule, and uses F′(x) = f(x), to get 2F(x)f(x)", points: 1, dimension: reasoning }
+          - { id: mean, description: "Writes E(R) as the integral of F(x)f(x) from a to b, and evaluates it with half of (F(x))²", points: 1, dimension: proof }
+          - { id: ends, description: "Uses F(a) = 0 and F(b) = 1 to reach 1/2", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the exact value of $\text{Var}(R)$.
+      marks: 3
+      rating: 1730
+      answer: { type: numeric, key: '\frac{1}{12}' }
+  solution: |
+    **(a)** The derivative of a cumulative distribution function is the density function: $F'(x) = f(x)$. So by the chain rule,
+    $$\frac{d}{dx}\left(F(x)\right)^2 = 2F(x)f(x).$$
+
+    The mean of a function of $X$ is the integral of that function multiplied by $f(x)$. So
+    $$E(R) = \int_a^b F(x)f(x)\,dx = \left[\frac{\left(F(x)\right)^2}{2}\right]_a^b = \frac{\left(F(b)\right)^2 - \left(F(a)\right)^2}{2}.$$
+
+    Since $F(a) = 0$ and $F(b) = 1$, this is $\dfrac{1}{2}$. It doesn't depend on $f$.
+
+    **(b)** In the same way, the derivative of $\left(F(x)\right)^3$ is $3\left(F(x)\right)^2f(x)$. So
+    $$E(R^2) = \int_a^b \left(F(x)\right)^2f(x)\,dx = \left[\frac{\left(F(x)\right)^3}{3}\right]_a^b = \frac{1}{3}.$$
+
+    Then
+    $$\text{Var}(R) = E(R^2) - \left(E(R)\right)^2 = \frac{1}{3} - \frac{1}{4} = \frac{1}{12}.$$
+
+    These are the mean and variance of a number that is equally likely to be anywhere from 0 to 1. This makes sense: 10% of the runners are in the first 10%, 20% are in the first 20%, and so on.
+  verify: |
+    def answers():
+        x = symbols("x")
+        out = set()
+        for f, a, b in ((x/8, 0, 4), (Rational(1, 5), 2, 7), (3*x**2/64, 0, 4), ((10 - x)/50, 0, 10)):
+            t = symbols("t")
+            F = integrate(f.subs(x, t) if hasattr(f, "subs") else f, (t, a, x))
+            m = integrate(F*f, (x, a, b))
+            assert m == Rational(1, 2)
+            out.add(simplify(integrate(F**2*f, (x, a, b)) - m**2))
+        assert len(out) == 1
+        return {"b": out.pop()}

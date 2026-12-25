@@ -1770,3 +1770,243 @@
         k = solve(S.subs(x, 1) - 1, c)[0]
         assert rem(Poly(expand(S.subs(c, k) - 1), x), Poly(expand((x - 1)**u), x)).is_zero
         return {"c": k}
+
+# Rating: tests mixtures of two antiderivatives by the sum of their coefficients; nearest anchor: Tier 3 questions near 1440.
+- id: meth.integrals.antidifferentiation.mixing-two-antiderivatives
+  title: "Mixing Two Antiderivatives"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Linearity"
+  rating: 1440
+  responseSkills: { reasoning: 1440 }
+  stem: |
+    $F$ and $G$ are two different antiderivatives of the same function $f$, and $f(x)$ isn't always 0. Which of these must also be antiderivatives of $f$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$F(x) + G(x)$" }
+        - { id: b, text: "$\\dfrac{F(x) + G(x)}{2}$" }
+        - { id: c, text: "$3F(x) - 2G(x)$" }
+        - { id: d, text: "$F(x) - G(x)$" }
+        - { id: e, text: "$5G(x) - 4F(x) + 7$" }
+        - { id: f, text: "$F(x) \\times G(x)$" }
+      marks: 2
+      answer: { type: multi-select, key: [b, c, e] }
+  solution: |
+    Differentiate each one, with $F'(x) = G'(x) = f(x)$. It is an antiderivative of $f$ if the result is $f(x)$.
+
+    - $F + G$ gives $2f(x)$, so it isn't.
+    - $\dfrac{F + G}{2}$ gives $\dfrac{2f(x)}{2} = f(x)$, so it is.
+    - $3F - 2G$ gives $3f(x) - 2f(x) = f(x)$, so it is.
+    - $F - G$ gives 0, so it isn't. (Two antiderivatives of $f$ differ by a constant.)
+    - $5G - 4F + 7$ gives $5f(x) - 4f(x) + 0 = f(x)$, so it is.
+    - $F \times G$ doesn't work in general. With $f(x) = 1$, $F(x) = x$ and $G(x) = x + 1$, the product is $x^2 + x$, with derivative $2x + 1$.
+
+    A mixture $aF + bG$ is an antiderivative of $f$ when $a + b = 1$.
+
+# Rating: multiplies an antiderivative by a derivative and solves for the index, which can be negative; nearest anchor: Tier 3 questions near 1450.
+- id: meth.integrals.antidifferentiation.integral-times-derivative
+  title: "The Integral Times the Derivative"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Integrating powers"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { u: '\frac{4}{5}', un: '4/5', p: 4, v: '\frac{3}{2}', vn: '3/2', q: -3, L: '4n + 4', R: '5n', l: '3n + 3', r: '2n' }
+    - { u: '\frac{2}{3}', un: '2/3', p: 2, v: '\frac{4}{3}', vn: '4/3', q: -4, L: '2n + 2', R: '3n', l: '4n + 4', r: '3n' }
+    - { u: '\frac{5}{6}', un: '5/6', p: 5, v: '2', vn: '2', q: -2, L: '5n + 5', R: '6n', l: '2n + 2', r: 'n' }
+    - { u: '\frac{3}{4}', un: '3/4', p: 3, v: '\frac{5}{4}', vn: '5/4', q: -5, L: '3n + 3', R: '4n', l: '5n + 5', r: '4n' }
+  stem: |
+    Let $f(x) = x^n$ for $x > 0$, where $n$ is a constant that isn't $-1$. Let $F$ be the antiderivative of $f$ that is found with the power rule, with a constant of integration of 0. Then for every $x > 0$,
+    $$F(x) \times f'(x) = k\left(f(x)\right)^2,$$
+    where $k$ depends only on $n$.
+  parts:
+    - id: a
+      prompt: Find $k$ in terms of $n$.
+      marks: 2
+      rating: 1430
+      answer: { type: expression, key: '\frac{n}{n + 1}', vars: { n: { domain: [0, 6] } } }
+    - id: b
+      prompt: Find $n$ when $k = {{u}}$.
+      marks: 1
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}' }
+    - id: c
+      prompt: Find $n$ when $k = {{v}}$.
+      marks: 1
+      rating: 1470
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    **(a)** $F(x) = \dfrac{x^{n + 1} }{n + 1}$ and $f'(x) = nx^{n - 1}$. Multiply, and add the indices:
+    $$F(x) \times f'(x) = \frac{n}{n + 1}x^{(n + 1) + (n - 1)} = \frac{n}{n + 1}x^{2n}.$$
+
+    Since $\left(f(x)\right)^2 = x^{2n}$, $k = \dfrac{n}{n + 1}$.
+
+    **(b)** $\dfrac{n}{n + 1} = {{u}}$ gives ${{R}} = {{L}}$, so $n = {{p}}$.
+
+    **(c)** $\dfrac{n}{n + 1} = {{v}}$ gives ${{r}} = {{l}}$, so $n = {{q}}$. When $k$ is greater than 1, the index is negative.
+  verify: |
+    def answers(un, vn, **rest):
+        x, n = symbols("x n", positive=True)
+        f = x**n
+        k = simplify(x**(n + 1)/(n + 1)*diff(f, x)/f**2)
+        m = symbols("m")
+        K = k.subs(n, m)
+        return {"a": k, "b": solve(K - Rational(str(un)), m)[0], "c": solve(K - Rational(str(vn)), m)[0]}
+
+# Rating: rewrites x in terms of a bracket so that a long expansion isn't needed; nearest anchor: Tier 4 questions near 1560.
+- id: meth.integrals.antidifferentiation.x-in-terms-of-the-bracket
+  title: "Writing x in Terms of the Bracket"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Rewriting before integrating"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { a: 2, n: 10, m: 11, p: 12, K: '\frac{(x - 2)^{12} }{12} + \frac{2(x - 2)^{11} }{11}' }
+    - { a: 3, n: 8, m: 9, p: 10, K: '\frac{(x - 3)^{10} }{10} + \frac{(x - 3)^9}{3}' }
+    - { a: 1, n: 12, m: 13, p: 14, K: '\frac{(x - 1)^{14} }{14} + \frac{(x - 1)^{13} }{13}' }
+    - { a: 4, n: 9, m: 10, p: 11, K: '\frac{(x - 4)^{11} }{11} + \frac{2(x - 4)^{10} }{5}' }
+  stem: |
+    Find $\displaystyle\int x(x - {{a}})^{ {{n}} }\,dx$ without expanding the power of the bracket.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: expression, key: '{{K}} + C', vars: { x: { domain: [5, 6] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    A power of the bracket alone is easy to integrate, because the derivative of $(x - {{a}})^m$ is $m(x - {{a}})^{m - 1}$. The factor $x$ is in the way. So write it with the same bracket: $x = (x - {{a}}) + {{a}}$. Then
+    $$x(x - {{a}})^{ {{n}} } = (x - {{a}})^{ {{m}} } + {{a}}(x - {{a}})^{ {{n}} }.$$
+
+    Now integrate each term. The first gives $\dfrac{(x - {{a}})^{ {{p}} } }{ {{p}} }$, and the second gives ${{a}} \times \dfrac{(x - {{a}})^{ {{m}} } }{ {{m}} }$. So
+    $$\int x(x - {{a}})^{ {{n}} }\,dx = {{K}} + c.$$
+  verify: |
+    def answers(a, n, **rest):
+        x = symbols("x")
+        G = integrate(expand(x*(x - a)**n), x)
+        # The same polynomial in powers of (x - a), without its constant
+        w = symbols("w")
+        P = expand(G.subs(x, w + a))
+        P = P - P.subs(w, 0)
+        return {"a": P.subs(w, x - a)}
+
+# Rating: matches coefficients after differentiating a fraction whose form is given; nearest anchor: Tier 4 questions near 1550.
+- id: meth.integrals.antidifferentiation.two-unknowns-in-the-answer
+  title: "An Answer With Two Unknown Numbers"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Reversing differentiation"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { N: '3 - 4x - 3x^2', p: 3, q: 2, K: '\frac{3x + 2}{x^2 + 1}', Q: '-4', s: 5, z: '-\frac{5}{2}' }
+    - { N: '5 + 6x - 5x^2', p: 5, q: -3, K: '\frac{5x - 3}{x^2 + 1}', Q: '6', s: 2, z: '-1' }
+    - { N: '2 - 10x - 2x^2', p: 2, q: 5, K: '\frac{2x + 5}{x^2 + 1}', Q: '-10', s: 7, z: '-\frac{7}{2}' }
+    - { N: '4 + 2x - 4x^2', p: 4, q: -1, K: '\frac{4x - 1}{x^2 + 1}', Q: '2', s: 3, z: '-\frac{3}{2}' }
+  stem: |
+    There are constants $p$ and $q$ for which $\dfrac{px + q}{x^2 + 1}$ is an antiderivative of
+    $$\frac{ {{N}} }{(x^2 + 1)^2}.$$
+  parts:
+    - id: a
+      prompt: |
+        $p =$
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        $q =$
+      marks: 1
+      rating: 1540
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: |
+        Every other antiderivative is this one plus a constant. One of them is 0 at $x = 1$. What number does it approach as $x$ gets larger and larger? Give an exact value.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{z}}' }
+  solution: |
+    Differentiate the fraction with the quotient rule:
+    $$\frac{p(x^2 + 1) - (px + q) \times 2x}{(x^2 + 1)^2} = \frac{p - 2qx - px^2}{(x^2 + 1)^2}.$$
+
+    The top has to be ${{N}}$ for every $x$, so the coefficients match.
+
+    **(a)** The constant terms give $p = {{p}}$. The $x^2$ terms, $-p$, agree with this.
+
+    **(b)** The $x$ terms give $-2q = {{Q}}$, so $q = {{q}}$.
+
+    **(c)** The antiderivative is ${{K}} + c$. At $x = 1$ the fraction is $\dfrac{ {{s}} }{2}$, so $c = {{z}}$. As $x$ gets larger and larger, the bottom of the fraction grows much faster than the top, so the fraction approaches 0. What is left is $c = {{z}}$.
+  verify: |
+    def answers(N, **rest):
+        x, p, q = symbols("x p q")
+        a, b = {"3 - 4x - 3x^2": (3, -4), "5 + 6x - 5x^2": (5, 6), "2 - 10x - 2x^2": (2, -10), "4 + 2x - 4x^2": (4, 2)}[N]
+        top = a + b*x - a*x**2
+        s = solve(Poly(expand(numer(together(diff((p*x + q)/(x**2 + 1), x)*(x**2 + 1)**2)) - top), x).coeffs(), [p, q], dict=True)
+        assert len(s) == 1
+        F = ((p*x + q)/(x**2 + 1)).subs(s[0])
+        assert simplify(diff(F, x) - top/(x**2 + 1)**2) == 0
+        return {"a": s[0][p], "b": s[0][q], "c": limit(F - F.subs(x, 1), x, oo)}
+
+# Rating: sees that a condition on one step decides the constant of the step before; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.antidifferentiation.constant-decided-one-step-later
+  title: "The Constant That the Next Step Decides"
+  skills: { primary: meth.integrals.antidifferentiation }
+  subsection: "Indefinite integral notation"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1690 }
+  stem: |
+    A list of polynomials $P_1(x), P_2(x), P_3(x), \ldots$ starts with $P_1(x) = x - \dfrac{1}{2}$. Each one after that is an antiderivative of the one before:
+    $$P_2(x) = \int P_1(x)\,dx, \qquad P_3(x) = \int P_2(x)\,dx, \qquad \text{and so on}.$$
+
+    Every integration brings in a new constant. The constants are chosen so that every polynomial from $P_2$ on has the same value at $x = 0$ as at $x = 1$.
+  parts:
+    - id: a
+      prompt: Prove that $P_2(0) = P_2(1)$ whatever constant is used in $P_2$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates to get P₂(x) = x²/2 − x/2 + c", points: 1, dimension: reasoning }
+          - { id: equal, description: "Shows that P₂(0) and P₂(1) are both c", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        So the condition on $P_2$ doesn't tell you its constant. But the condition on $P_3$ does. Find $P_2(x)$.
+
+        $P_2(x) =$
+      marks: 3
+      rating: 1710
+      answer: { type: expression, key: '\frac{x^2}{2} - \frac{x}{2} + \frac{1}{12}', vars: { x: { domain: [-2, 3] } } }
+    - id: c
+      prompt: |
+        Find $P_3(x)$.
+
+        $P_3(x) =$
+      marks: 3
+      rating: 1700
+      answer: { type: expression, key: '\frac{x^3}{6} - \frac{x^2}{4} + \frac{x}{12}', vars: { x: { domain: [-2, 3] } } }
+  solution: |
+    **(a)** $P_2(x) = \displaystyle\int \left(x - \frac{1}{2}\right)dx = \frac{x^2}{2} - \frac{x}{2} + c$ for some constant $c$. Then $P_2(0) = c$, and $P_2(1) = \dfrac{1}{2} - \dfrac{1}{2} + c = c$. These are equal for every $c$.
+
+    **(b)** Integrate again, with a new constant $k$:
+    $$P_3(x) = \frac{x^3}{6} - \frac{x^2}{4} + cx + k.$$
+
+    Now $P_3(0) = k$ and $P_3(1) = \dfrac{1}{6} - \dfrac{1}{4} + c + k$. For these to be equal,
+    $$\frac{1}{6} - \frac{1}{4} + c = 0, \qquad c = \frac{1}{12}.$$
+
+    So $P_2(x) = \dfrac{x^2}{2} - \dfrac{x}{2} + \dfrac{1}{12}$. The constant $k$ canceled, so it is still unknown.
+
+    **(c)** To find $k$, go one step further. With $c = \dfrac{1}{12}$,
+    $$P_4(x) = \frac{x^4}{24} - \frac{x^3}{12} + \frac{x^2}{24} + kx + m.$$
+
+    The condition $P_4(0) = P_4(1)$ gives
+    $$\frac{1}{24} - \frac{1}{12} + \frac{1}{24} + k = 0, \qquad k = 0.$$
+
+    So $P_3(x) = \dfrac{x^3}{6} - \dfrac{x^2}{4} + \dfrac{x}{12}$.
+  verify: |
+    def answers():
+        x, c = symbols("x c")
+        P = [x - Rational(1, 2)]
+        for step in range(2):
+            trial = integrate(P[-1], x) + c
+            after = integrate(trial, x)
+            s = solve(after.subs(x, 1) - after.subs(x, 0), c)
+            assert len(s) == 1
+            P.append(expand(trial.subs(c, s[0])))
+        assert all(p.subs(x, 0) == p.subs(x, 1) for p in P[1:])
+        return {"b": P[1], "c": P[2]}
