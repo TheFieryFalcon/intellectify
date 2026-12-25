@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-24 23:45 UTC
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -282,6 +282,16 @@ Claim: 2026-12-24 23:45 UTC
 | `meth.differentiation.derivative-meaning` | 2026-12-24 23:12 | `water-in-water-out`, `gradient-graph-touches-the-axis`, `playing-a-video-differently`, `swapping-the-axes`, `graph-that-must-cross` |
 | `meth.differentiation.tangents` | 2026-12-24 23:12 | `angle-between-two-curves`, `how-many-tangents-with-this-gradient`, `tangent-after-tangent`, `ball-stuck-in-a-bowl`, `gradients-at-three-zeros` |
 | `meth.further-differentiation.second-derivative` | 2026-12-24 23:12 | `speeding-up-on-a-swing`, `boat-with-its-engine-off`, `one-ball-seen-from-another`, `polynomial-from-its-gradient-squared`, `pinned-at-both-ends` |
+| `meth.integrals.total-change` | 2026-12-24 23:47 | `cost-of-the-third-batch`, `a-tax-on-every-item`, `cheapest-time-to-charge`, `warm-enough-to-grow`, `a-rate-with-a-partner` |
+| `meth.logarithms.log-models` | 2026-12-24 23:47 | `pointing-at-a-button`, `one-reading-is-wrong`, `an-error-in-the-age`, `width-of-a-crater`, `from-one-tenth-to-nine-tenths` |
+| `meth.continuous.expectation` | 2026-12-24 23:47 | `every-uniform-is-the-same`, `three-equal-bands`, `you-pay-the-first-part`, `two-trucks-on-one-road`, `mean-from-every-percentile` |
+| `meth.differentiation.first-principles` | 2026-12-24 23:47 | `step-of-one-over-n`, `ratio-of-percentage-changes`, `how-much-steeper`, `exact-in-the-middle`, `the-higher-of-two-graphs` |
+| `meth.discrete.binomial-problems` | 2026-12-24 23:47 | `a-probability-you-dont-need`, `how-many-parts-at-most`, `two-ways-to-be-wrong`, `your-vote-decides`, `no-more-than-the-mean` |
+| `meth.discrete.expectation` | 2026-12-24 23:47 | `a-tie-goes-to-ann`, `three-facts-three-unknowns`, `a-little-over-a-little-under`, `replace-it-before-it-breaks`, `someone-reaches-the-average` |
+| `meth.further-differentiation.product-quotient` | 2026-12-24 23:47 | `keeping-a-photo-sharp`, `split-before-you-differentiate`, `does-a-higher-price-pay`, `how-steep-can-it-get`, `tangents-that-meet-on-the-axis` |
+| `meth.integrals.antidifferentiation` | 2026-12-24 23:47 | `one-curve-touches-the-line`, `a-curve-that-settles-down`, `cube-root-on-the-bottom`, `a-function-and-its-mirror-image`, `one-factor-more` |
+| `meth.integrals.exp-trig-integrals` | 2026-12-24 23:47 | `three-students-one-integral`, `a-square-under-a-power`, `integrating-or-differentiating`, `one-spare-exponential`, `an-old-integral-in-disguise` |
+| `meth.integrals.kinematics` | 2026-12-24 23:47 | `one-lap-ahead`, `average-speed-and-average-velocity`, `a-gentle-start`, `when-to-start-braking`, `early-pushes-count-more` |
 
 ## Full
 
@@ -423,3 +433,11 @@ None yet.
 - `meth.logarithms.ln-calculus.balloon-near-its-ceiling`: it finds a time by integrating 1 ÷ speed, where the speed depends on height. The stem explains the idea, but it is close to separable differential equations, a Specialist topic. Decide whether to keep it.
 - `meth.sequences.geometric-series.decimals-that-close-in`: part (c) finds the fraction that a repeating decimal approaches. It uses only sums of n terms, but it is close to the sum of an infinite series, which the course doesn't name. Decide whether to keep it.
 - CI compares each push only with the push before it. If a push fails and the fix touches fewer files, the other files never get their SymPy check, although CI is green. That happened here: `65ad8387` stopped at two badly written keys in `growth.yaml`, and the green run on `843b84e4` checked only that file. This run checked the other nine files with `pnpm verify` afterwards, and all passed. Decide whether CI should compare with the last green push.
+- `meth.discrete.expectation.someone-reaches-the-average`: it uses an expected value to prove that three neighbors on a circle must have a large total. The syllabus doesn't list this kind of proof. Decide whether to keep it.
+- `meth.discrete.expectation.replace-it-before-it-breaks`: it finds a long-run cost per month as mean cost ÷ mean life. The solution explains why, but the syllabus doesn't list it. Decide whether to keep it.
+- `meth.discrete.binomial-problems.no-more-than-the-mean`: it proves P(X ≥ 1) ≤ np and so (1 − p)ⁿ ≥ 1 − np (Bernoulli's inequality, not named). Decide whether to keep it.
+- `meth.continuous.expectation.mean-from-every-percentile`: it finds a mean by integrating the percentiles, with the function to differentiate given. The syllabus doesn't list this. Decide whether to keep it.
+- `meth.integrals.kinematics.early-pushes-count-more`: it differentiates a given product to write a displacement as one integral of the acceleration. This is integration by parts, a Specialist topic, without the name. Decide whether to keep it.
+- `meth.integrals.exp-trig-integrals.three-students-one-integral`: `meth.logarithms.ln-calculus.three-answers-to-one-integral` has the same setting, with logarithms in place of trig identities. Decide whether to keep both.
+- `meth.integrals.exp-trig-integrals.one-spare-exponential` and `an-old-integral-in-disguise`: both reverse the chain rule, which is close to integration by substitution, a Specialist topic. Decide whether to keep them.
+- `meth.integrals.exp-trig-integrals.three-students-one-integral`: a "select all" part can't be in a question with SymPy checks, because the check compares its answers as one piece of text. The part asks for the one wrong answer instead. Decide whether `packages/content/src/verify-core.ts` should support "select all".
