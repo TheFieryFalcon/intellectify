@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 09:06
+Claim: 2026-12-25 09:08
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -320,6 +320,16 @@ Claim: 2026-12-25 09:06
 | `meth.logarithms.ln-calculus` | 2026-12-25 08:34 | `smallest-gap-between-two-logarithms`, `curve-that-just-touches-ln`, `adding-and-subtracting-fractions` |
 | `meth.proportions.confidence-intervals` | 2026-12-25 08:34 | `same-width-more-confidence`, `results-for-every-region` |
 | `meth.continuous.pdfs` | 2026-12-25 08:34 | `index-from-one-probability`, `first-part-to-fail`, `time-from-a-random-speed`, `density-of-what-is-left` |
+| `meth.differentiation.polynomial-derivatives` | 2026-12-25 09:08 | `wider-or-taller`, `one-gradient-for-every-curve`, `multiplied-by-its-own-derivative` |
+| `meth.functions.functions` | 2026-12-25 09:08 | `domain-of-two-numbers`, `squaring-the-last-digit`, `round-then-double`, `one-formula-for-the-larger`, `fewest-coins` |
+| `meth.functions.polynomials` | 2026-12-25 09:08 | `two-cubics-that-share-brackets`, `pattern-that-breaks`, `when-one-number-divides-another`, `two-opposite-solutions`, `odd-at-zero-and-at-one` |
+| `meth.functions.quadratic-graphs` | 2026-12-25 09:08 | `square-under-a-parabola`, `third-point-decides`, `how-wide-halfway-up`, `adding-a-line-only-moves-it`, `smallest-triangle-on-a-parabola` |
+| `meth.functions.transformations` | 2026-12-25 09:08 | `either-order-will-do`, `same-picture-new-scales`, `dilating-from-another-line`, `one-copy-through-any-two-points`, `a-mirror-line-and-a-half-turn` |
+| `meth.further-differentiation.concavity` | 2026-12-25 09:08 | `estimates-that-are-too-high`, `when-each-dollar-does-less`, `path-of-the-inflections`, `one-hump-or-two`, `no-line-meets-it-three-times` |
+| `meth.logarithms.log-laws` | 2026-12-25 09:08 | `same-digits-different-size`, `average-of-the-logarithms`, `logarithms-in-a-right-angled-triangle`, `whole-number-or-irrational` |
+| `meth.trigonometry.triangles` | 2026-12-25 09:08 | `three-angles-and-a-perimeter`, `trees-across-the-river`, `keeping-every-angle-acute`, `three-distances-that-never-change` |
+| `meth.proportions.margin-of-error` | 2026-12-25 09:08 | `counting-the-others`, `half-the-margin-not-four-times`, `decimal-places-that-mean-nothing`, `one-more-answer-wider-interval` |
+| `meth.differentiation.antiderivatives` | 2026-12-25 09:08 | `greatest-value-fixes-the-constant`, `two-answers-that-look-different`, `went-the-wrong-way`, `tank-that-empties-gently`, `one-curve-for-every-line` |
 
 ## Full
 
@@ -331,6 +341,10 @@ Fewer than 5 new ideas were found on 2026-12-25, after checking every idea again
 - `meth.logarithms.ln-calculus`
 - `meth.proportions.confidence-intervals`
 - `meth.continuous.pdfs`
+- `meth.differentiation.polynomial-derivatives`
+- `meth.logarithms.log-laws`
+- `meth.trigonometry.triangles`
+- `meth.proportions.margin-of-error`
 
 ## Needs the Owner
 
@@ -494,3 +508,6 @@ Fewer than 5 new ideas were found on 2026-12-25, after checking every idea again
 - `meth.integrals.areas.graph-that-cannot-drop-fast`: it limits an area from a limit on the gradient. The syllabus doesn't list it. Decide whether to keep it.
 - `meth.continuous.pdfs.time-from-a-random-speed`: it finds the density of a fixed distance divided by V. The syllabus covers only changes of the form aX + b. Decide whether to keep it.
 - Running out of ideas: `meth.differentiation.polynomial-derivatives` was read too, but a quick look found no clearly new idea, so nothing was written and it isn't marked Full. The next runs may get more from the Specialist lane, which has far fewer extra questions.
+- `meth.functions.transformations.dilating-from-another-line`: it measures a vertical dilation from a line other than the x-axis, explained in the stem. The syllabus names only y = cf(x). Decide whether to keep it.
+- `meth.functions.functions.one-formula-for-the-larger`: it uses √((a − b)²) for the size of a difference, without the absolute value sign, a Specialist topic. Decide whether to keep it.
+- `meth.further-differentiation.concavity.no-line-meets-it-three-times`: it uses Rolle's theorem, given in the stem and not named. `meth.logarithms.log-graphs.no-line-meets-it-three-times` is the special case for a logarithm. Decide whether to keep both.
