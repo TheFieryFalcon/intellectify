@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-25 14:54 UTC
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -10,6 +10,10 @@ Claim: 2026-12-25 14:54 UTC
 | `phys.motion.vectors` | 2026-12-25 12:58 | 14 of 18 and the tutorial | 3 ratings: `below-zero` (1430 to 1350), `turning-at-an-intersection` (1440 to 1380) and `two-ropes-one-boat` (1470 to 1390) follow the tutorial's text, Example 2 and Example 3. `tug-of-war`, `corner-of-the-oval`, `pulling-a-suitcase` and `rebound-off-a-wall` aren't counted: their keys were seen before they were solved, though no error was found in them |
 | `phys.motion.displacement-velocity` | 2026-12-25 12:58 | 14 and the tutorial | 1 rating: `never-greater` (1400 to 1350), because the tutorial gives half of the answer |
 | `phys.motion.uniform-acceleration` | 2026-12-25 12:58 | 41 and the tutorial | 4: `uneven-pedal` said only that most of the increase in speed came in the first 2.0 s, which doesn't settle whether the distance is more than 90 m, so it now gives the speed at 2.0 s; the title of `car-advertisement` said "a Hundred", but two variants have 60.0 and 80.0 km/h; 2 ratings, `does-negative-mean-slower` (1420 to 1350, the tutorial gives the answer) and `braking-from-the-speed-limit` (1400 to 1380, close to Example 2) |
+| `phys.motion.motion-graphs` | 2026-12-25 14:57 | 23 of 25 and the tutorial | 6: the title of `steps-from-slopes` said "Slopes", now "Gradients"; 5 ratings follow the tutorial's text, table or worked graph: `steps-from-slopes` (1410 to 1370), `lines-that-cross` (1420 to 1370), `displacement-to-velocity` (1430 to 1380), `over-and-back` (1460 to 1390) and `why-area-works` (1570 to 1470, now marked as bookwork). `straight-line-velocity` and `four-sections` aren't counted: their keys were seen before they were solved, though no error was found in them |
+| `phys.motion.vertical-motion` | 2026-12-25 14:57 | 18 and the tutorial | 5: `dropped-and-thrown-to-meet` (b) asked for the smallest speed at which the balls meet "before" B lands, but at the key they meet as it lands, so it now says "by the time"; 4 ratings, `thrown-down-a-shaft` (1410 to 1390), `over-the-cliff-edge` (1460 to 1390, Example 3), `sandbag-from-a-balloon` (1500 to 1450) and `one-up-one-down` (1530 to 1480) |
+| `phys.motion.free-body-diagrams` | 2026-12-25 14:57 | 16 and the tutorial | 7: `book-in-the-middle` (c) had the key −12 for "the change" in a force, so 12 N was marked wrong, and it now asks for the magnitude (key 12); 6 ratings, `skier-on-a-smooth-run` (1400 to 1350), `dragging-a-bag` (1430 to 1370), `force-of-motion` (1440 to 1380), `pushing-a-mower` (1450 to 1400), `sled-on-a-rope` (1460 to 1370, Example 2) and `book-in-the-middle` (1550 to 1450) |
+| `phys.motion.newtons-laws` | 2026-12-25 14:57 | 40 and the tutorial | 6: the solution of `lift-off` rounded the weight too early, so its working didn't give its answer in two variants; 5 ratings, `lift-speeding-up` (1410 to 1350), `cable-on-a-lift` (1470 to 1380, Example 2), `two-hanging-masses` (1530 to 1450, Example 3), `heavier-going-up` (1580 to 1450, the tutorial's table) and `skaters-push-apart` (1560 to 1510) |
 
 ## Needs the Owner
 
@@ -17,3 +21,5 @@ Claim: 2026-12-25 14:54 UTC
 - `phys.motion.uncertainty` (`ring-in-a-measuring-cylinder`, 1510, and `two-legs-of-a-run`, 1460): they join the tutorial's Examples 2 and 3 with new data, so they may be Tier 2 or low Tier 3. They were left alone because each needs both. Decide the ratings.
 - `phys.motion.uniform-acceleration` (`uneven-pedal`, 1510): its data were changed during a review, so nobody else has checked the new version. Check the question and its rating.
 - The 4 skills from uncertainty to uniform acceleration, logged first on 2026-12-25, took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, by hand and partly with a script, before the solutions were opened, except in the 4 questions above. For the written questions only key points were noted, not full arguments, and `oil-drips` (a) and `trolley-and-t-squared` (a) have only a line. Decide whether that is enough for the reviews.
+- `phys.motion.free-body-diagrams`: after the lower ratings it has 3 questions at Tier 3 and 2 at Tier 4, out of 16. Decide whether to add harder ones.
+- The 4 skills from motion graphs to Newton's laws took a few minutes by the clock, CI included. Every answer was worked out from the stem for every variant before the solutions were opened, except in the 2 questions above. For the written questions only the key points of the argument were noted. Decide whether that is enough for the reviews.
