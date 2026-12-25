@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 04:41
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -292,6 +292,16 @@ Claim: 2026-12-25 04:41
 | `meth.integrals.antidifferentiation` | 2026-12-24 23:47 | `one-curve-touches-the-line`, `a-curve-that-settles-down`, `cube-root-on-the-bottom`, `a-function-and-its-mirror-image`, `one-factor-more` |
 | `meth.integrals.exp-trig-integrals` | 2026-12-24 23:47 | `three-students-one-integral`, `a-square-under-a-power`, `integrating-or-differentiating`, `one-spare-exponential`, `an-old-integral-in-disguise` |
 | `meth.integrals.kinematics` | 2026-12-24 23:47 | `one-lap-ahead`, `average-speed-and-average-velocity`, `a-gentle-start`, `when-to-start-braking`, `early-pushes-count-more` |
+| `meth.proportions.sample-proportions` | 2026-12-25 04:39 | `can-it-equal-p`, `forms-lost-in-the-mail`, `two-samples-differ-by-chance`, `one-value-as-a-strip`, `everyone-in-the-sample-says-yes` |
+| `meth.trigonometry.unit-circle` | 2026-12-25 04:39 | `half-the-angles-of-a-triangle`, `line-that-cuts-at-an-exact-angle`, `share-of-a-lap`, `squares-of-the-heights`, `formula-that-takes-away-by-itself` |
+| `meth.trigonometry.equations` | 2026-12-25 04:39 | `tangent-from-the-sum-of-its-solutions`, `light-that-cannot-get-out`, `always-true-or-only-twice`, `perimeter-of-a-double-angle-triangle`, `solutions-close-to-an-asymptote` |
+| `meth.probability.independence` | 2026-12-25 04:39 | `strips-of-a-square-target`, `does-a-hit-follow-a-hit`, `added-by-mistake`, `three-links-three-unions`, `lamps-that-share-a-supply` |
+| `meth.trigonometry.graphs` | 2026-12-25 04:39 | `waves-that-help-or-cancel`, `quarter-and-half-a-period-later`, `reflect-it-or-move-it`, `wave-under-a-fraction`, `where-the-wave-crosses-both-axes` |
+| `meth.differentiation.optimization` | 2026-12-25 04:39 | `where-a-little-more-matters-most`, `two-cubes-from-one-wire`, `largest-print-inside-a-frame`, `three-generators-share-the-load`, `which-end-wins` |
+| `meth.further-differentiation.chain-rule` | 2026-12-25 04:39 | `when-forgetting-does-no-harm`, `graph-run-backward`, `which-entry-do-you-need`, `wave-inside-an-unknown-function`, `two-numbers-that-swap` |
+| `meth.logarithms.log-equations` | 2026-12-25 04:39 | `below-a-falling-line`, `vertical-gap-between-two-logs`, `unknowns-you-never-find`, `the-one-constant-with-no-solution`, `bases-that-cross-in-a-window` |
+| `meth.probability.combinations` | 2026-12-25 04:39 | `threes-against-twos`, `locks-that-need-three-people`, `exactly-two-colors`, `lines-with-some-parallel`, `when-bigger-groups-stop-helping` |
+| `meth.probability.binomial-expansion` | 2026-12-25 04:39 | `brackets-with-different-steps`, `which-indices-give-a-constant`, `sum-that-is-an-expansion`, `equal-neighbors-in-an-expansion`, `how-large-is-the-middle` |
 
 ## Full
 
@@ -441,3 +451,7 @@ None yet.
 - `meth.integrals.exp-trig-integrals.three-students-one-integral`: `meth.logarithms.ln-calculus.three-answers-to-one-integral` has the same setting, with logarithms in place of trig identities. Decide whether to keep both.
 - `meth.integrals.exp-trig-integrals.one-spare-exponential` and `an-old-integral-in-disguise`: both reverse the chain rule, which is close to integration by substitution, a Specialist topic. Decide whether to keep them.
 - `meth.integrals.exp-trig-integrals.three-students-one-integral`: a "select all" part can't be in a question with SymPy checks, because the check compares its answers as one piece of text. The part asks for the one wrong answer instead. Decide whether `packages/content/src/verify-core.ts` should support "select all".
+- `meth.probability.combinations.locks-that-need-three-people`: it proves how many locks and keys are needed so that any three of five people can open a chest, but no two can. This is a known puzzle, but the parts lead to its idea. Decide whether to keep it.
+- `meth.trigonometry.equations.always-true-or-only-twice`: it factorizes an equation with a phase shift in it, after expanding both sides with the angle sum identities. It asks for the values of a constant that make an equation true for every x. Decide whether to keep it.
+- `meth.differentiation.optimization.three-generators-share-the-load`: it optimizes with three variables, by holding one still and comparing the other two. The syllabus covers one variable. Decide whether to keep it.
+- `meth.proportions.sample-proportions.two-samples-differ-by-chance`: it uses the spread of the difference of two sample proportions, given in the stem. The syllabus covers one sample at a time. Decide whether to keep it.
