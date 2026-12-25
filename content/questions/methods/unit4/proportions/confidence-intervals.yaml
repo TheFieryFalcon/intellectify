@@ -3164,3 +3164,101 @@
         w = {-1: t, 0: 1 - 2*t, 1: t}
         good = lambda n: sum(prod([w[s] for s in c]) for c in product(w, repeat=n) if max(c) == 0)
         return {"a": good(2), "b": good(3)}
+
+# Rating: links width, level and sample size without knowing the sample proportion; nearest anchor: tape vowels together (1450).
+- id: meth.proportions.confidence-intervals.same-width-more-confidence
+  title: "The Price of More Confidence at the Same Width"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Working back from an interval"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { n: 400, m: 1600, a: '980.9336591485', A: 981 }
+    - { n: 500, m: 2000, a: '1226.1670739356', A: 1226 }
+    - { n: 600, m: 2400, a: '1471.4004887227', A: 1471 }
+    - { n: 900, m: 3600, a: '2207.1007330841', A: 2207 }
+  stem: |
+    Three teams take random samples from the same population and find confidence intervals for the same proportion. All three get exactly the same sample proportion, and their three intervals are exactly the same. But they used different confidence levels.
+
+    | Team | People in the sample | Confidence level |
+    |---|---|---|
+    | 1 | {{n}} | 90% |
+    | 2 | ? | 99% |
+    | 3 | {{m}} | ? |
+  parts:
+    - id: a
+      prompt: |
+        About how many people were in team 2's sample? Give your answer to the nearest whole number.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}', places: 0 }
+    - id: b
+      prompt: |
+        Find team 3's confidence level, as a percentage correct to 1 decimal place. (Leave out the % sign.)
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '99.8997083334', places: 1 }
+  solution: |
+    The distance from the center of an interval to each end is $z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. The sample proportion $\hat{p}$ is the same for all three teams, so $\dfrac{z}{\sqrt{n} }$ must be the same too.
+
+    **(a)** For 90%, $z \approx 1.6449$. For 99%, $z \approx 2.5758$. So
+    $$\frac{2.5758}{\sqrt{n_2} } = \frac{1.6449}{\sqrt{ {{n}} } } \quad\Rightarrow\quad n_2 = {{n}} \times \left(\frac{2.5758}{1.6449}\right)^2 \approx {{A}}.$$
+    (Use the full calculator values of $z$.)
+
+    **(b)** Team 3's sample is 4 times as large as team 1's, so $\sqrt{n}$ is 2 times as large. So $z$ is 2 times as large as well: $z \approx 2 \times 1.6449 = 3.2897$. The confidence level is
+    $$P(-3.2897 < Z < 3.2897) \approx 0.9990 = 99.9\%.$$
+  verify: |
+    def answers(n, m, **rest):
+        z = lambda level: sqrt(2)*erfinv(level)
+        a = n*(z(Rational(99, 100))/z(Rational(9, 10)))**2
+        z3 = z(Rational(9, 10))*sqrt(Rational(m, n))
+        return {"a": N(a, 25), "b": N(100*erf(z3/sqrt(2)), 25)}
+
+# Rating: scales the width, then many chances to miss; nearest anchor: tape vowels together (1450) and a little more.
+- id: meth.proportions.confidence-intervals.results-for-every-region
+  title: "A National Survey Split Into Regions"
+  skills: { primary: meth.proportions.confidence-intervals }
+  subsection: "Intervals that miss p"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1500, clarity: 1460 }
+  variants:
+    - { r: 9, N: 9000, n: 1000, f: 3, b: '0.3697505903', B: '0.3698' }
+    - { r: 16, N: 9600, n: 600, f: 4, b: '0.5598733313', B: '0.5599' }
+    - { r: 4, N: 3200, n: 800, f: 2, b: '0.18549375', B: '0.1855' }
+  stem: |
+    A newspaper asks a random sample of {{N}} adults one question. The country has {{r}} regions, and there are exactly {{n}} people from each region in the sample. The newspaper finds a 95% confidence interval for the whole country from all {{N}} answers, and another for each region from its {{n}} answers.
+  parts:
+    - id: a
+      prompt: |
+        In one region, the sample proportion is exactly the same as for the whole sample. How many times as wide as the national interval is this region's interval?
+      rating: 1440
+      answer: { type: numeric, key: '{{f}}' }
+    - id: b
+      prompt: |
+        Before the survey, what is the probability that at least one of the {{r}} regional intervals will miss the true proportion for its region? The regions' samples are independent.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        After the survey, one region's interval is completely above the national sample proportion. The newspaper looks through all {{r}} intervals, finds this one, and prints "This region is different from the rest of the country". Explain why this isn't strong evidence.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: chance, description: "Says that an interval can miss the true value by chance, even if the region is no different from the rest of the country", points: 1, dimension: reasoning }
+          - { id: many, description: "Says that with this many intervals, chosen from after seeing them, at least one unusual interval is quite likely (e.g. uses the probability in part (b))", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The width is $2z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. Here $z$ and $\hat{p}$ are the same, and the region's sample is {{r}} times as small. So the width is $\sqrt{ {{r}} } = {{f}}$ times as large.
+
+    **(b)** Each interval contains its true proportion with a probability of about $0.95$. So
+    $$P(\text{at least one misses}) = 1 - 0.95^{ {{r}} } \approx {{B}}.$$
+
+    **(c)** Suppose that every region has the same true proportion. Each regional interval still misses it with a probability of 5%, just by chance. With {{r}} intervals, the probability that at least one of them misses is about ${{B}}$, as in part (b). So a result like this could easily happen even if no region is different. The newspaper chose this region *because* its result was unusual, so its interval can't be judged as if it were the only one. A new sample from this region would be a better test.
+  verify: |
+    def answers(r, N, n, **rest):
+        p = Rational(2, 5)
+        width = lambda k: 2*sqrt(p*(1 - p)/k)
+        return {"a": simplify(width(n)/width(N)), "b": 1 - Rational(95, 100)**r}

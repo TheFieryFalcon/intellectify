@@ -2992,3 +2992,238 @@
         part = simplify(integrate(1 - x**n, (x, 0, 1)))
         least = next(m for m in range(2, 200, 2) if part.subs(n, m) > Rational(95, 100))
         return {"b": part, "c": least}
+
+# Rating: the difference of the two curves is halved; short proof and one step further; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.areas.curve-halfway-between
+  title: "A Curve Halfway Between Two Others"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, proof: 1450 }
+  variants:
+    - { p: '\frac{1}{5}', A: 40, B: 8 }
+    - { p: '\frac{1}{3}', A: 36, B: 12 }
+    - { p: '\frac{1}{4}', A: 28, B: 7 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ have no breaks. They meet at $x = a$ and at $x = b$, and $f(x) > g(x)$ for $a < x < b$. So they enclose a region.
+  parts:
+    - id: a
+      prompt: |
+        Let $h(x) = \dfrac{f(x) + g(x)}{2}$. Prove that the graph of $y = h(x)$ cuts the region into two parts with equal areas.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: between, description: "Shows that the graph of h is between the other two for a < x < b (e.g. from the signs of f − h and h − g)", points: 1, dimension: reasoning }
+          - { id: differences, description: "Finds that the two vertical gaps, f − h and h − g, are equal for every x (each is half of f − g)", points: 1, dimension: reasoning }
+          - { id: areas, description: "Integrates the gaps from a to b and concludes that the two areas are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The whole region has an area of {{A}}. Now let $k(x) = f(x) - c\left(f(x) - g(x)\right)$, where $c$ is a constant. The area between the graphs of $y = f(x)$ and $y = k(x)$ is {{B}}, and $k(x) < f(x)$ for $a < x < b$. Find $c$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** The vertical gaps between the graphs are
+    $$f(x) - h(x) = \frac{f(x) - g(x)}{2} \qquad \text{and} \qquad h(x) - g(x) = \frac{f(x) - g(x)}{2}.$$
+    Both are positive for $a < x < b$, so the graph of $h$ is between the other two. The gaps are equal for every $x$, so
+    $$\int_a^b \left(f(x) - h(x)\right)dx = \int_a^b \left(h(x) - g(x)\right)dx.$$
+    These integrals are the areas above and below the graph of $h$, so the two parts have equal areas.
+
+    **(b)** Here the gap is $f(x) - k(x) = c\left(f(x) - g(x)\right)$. So the area between $f$ and $k$ is
+    $$\int_a^b c\left(f(x) - g(x)\right)dx = c \times {{A}} = {{B}} \quad\Rightarrow\quad c = {{p}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        # an example with the right area: f - g is a multiple of x(6 - x) from 0 to 6
+        x, c = symbols("x c")
+        f, d = sin(x), Rational(A, 36)*x*(6 - x)
+        assert integrate(d, (x, 0, 6)) == A
+        k = f - c*d
+        s = solve(integrate(expand(f - k), (x, 0, 6)) - B, c)
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: seeing that the sum and the difference of the two totals are known; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.whichever-graph-is-higher
+  title: "The Area Under Whichever Graph Is Higher"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { b: 6, F: 20, G: 14, A: 10, S: 34, u: 22, l: 12 }
+    - { b: 8, F: 17, G: 25, A: 12, S: 42, u: 27, l: 15 }
+    - { b: 5, F: 11, G: 13, A: 8, S: 24, u: 16, l: 8 }
+    - { b: 9, F: 30, G: 18, A: 20, S: 48, u: 34, l: 14 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ have no breaks, and they cross several times between $x = 0$ and $x = {{b}}$. All that is known is
+    $$\int_0^{ {{b}} } f(x)\,dx = {{F}}, \qquad \int_0^{ {{b}} } g(x)\,dx = {{G}},$$
+    and that the total area between the two graphs from $x = 0$ to $x = {{b}}$ is {{A}}.
+
+    For each $x$, let $M(x)$ be the larger of the two numbers $f(x)$ and $g(x)$. (If they are equal, $M(x)$ is that number.)
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{b}} } M(x)\,dx$.
+      marks: 3
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    Let $m(x)$ be the *smaller* of the two numbers. For every $x$, one of $f(x)$ and $g(x)$ is $M(x)$ and the other is $m(x)$. So
+    $$M(x) + m(x) = f(x) + g(x) \quad\Rightarrow\quad \int_0^{ {{b}} } M(x)\,dx + \int_0^{ {{b}} } m(x)\,dx = {{F}} + {{G}} = {{S}}.$$
+
+    The vertical gap between the graphs is always $M(x) - m(x)$, whichever graph is higher. So the total area between them is
+    $$\int_0^{ {{b}} } M(x)\,dx - \int_0^{ {{b}} } m(x)\,dx = {{A}}.$$
+
+    Add the two equations:
+    $$2\int_0^{ {{b}} } M(x)\,dx = {{S}} + {{A}} \quad\Rightarrow\quad \int_0^{ {{b}} } M(x)\,dx = {{u}}.$$
+    (The integral of the smaller number is ${{l}}$.)
+  verify: |
+    def answers(b, F, G, A, **rest):
+        # split the interval into two pieces: f is higher on the first, g on the second
+        p, q = symbols("p q")
+        # p = area where f is higher, q = area where g is higher
+        s = solve([p + q - A, p - q - (F - G)], [p, q])
+        assert s[p] >= 0 and s[q] >= 0
+        return {"a": G + s[p]}
+
+# Rating: the corners decide where the top boundary changes; nearest anchor: a three-set Venn count (1420) with more steps.
+- id: meth.integrals.areas.three-conditions-at-once
+  title: "Points That Satisfy Three Conditions"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1480, reading: 1450 }
+  variants:
+    - { a: 1, b: 3, k: 2, l: '2x + 3', K: 4, t: '\frac{1}{2}', u: '\frac{15}{4}', v: '6', w: '3', r: '\frac{27}{4}', B: 9 }
+    - { a: 1, b: 4, k: 2, l: '3x + 4', K: 4, t: '0', u: '\frac{5}{2}', v: '8', w: '3', r: '\frac{15}{2}', B: 16 }
+    - { a: 1, b: 4, k: 3, l: '3x + 4', K: 9, t: '\frac{5}{3}', u: '\frac{40}{3}', v: '12', w: '\frac{28}{3}', r: '16', B: 16 }
+    - { a: 1, b: 5, k: 3, l: '4x + 5', K: 9, t: '1', u: '10', v: '18', w: '\frac{28}{3}', r: '\frac{56}{3}', B: 25 }
+  stem: |
+    A region is made of all the points $(x, y)$ that satisfy all three of these conditions:
+    $$y \ge x^2, \qquad y \le {{l}}, \qquad y \le {{K}}.$$
+    Find the exact area of the region.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    The bottom of the region is the parabola. The top is whichever of the lines $y = {{l}}$ and $y = {{K}}$ is *lower*.
+
+    Find where the graphs meet.
+    - The line $y = {{l}}$ meets the parabola at $x = -{{a}}$ and $x = {{b}}$, where the heights are 1 and {{B}}.
+    - The line $y = {{K}}$ meets the parabola at $x = \pm {{k}}$.
+    - The two lines meet at $x = {{t}}$.
+
+    So the region starts at $x = -{{a}}$. The line $y = {{l}}$ is the top until $x = {{t}}$. After that $y = {{K}}$ is the top, until it meets the parabola at $x = {{k}}$.
+
+    The area under the top, from $x = -{{a}}$ to $x = {{k}}$, is
+    $$\int_{-{{a}} }^{ {{t}} } ({{l}})\,dx + {{K}}\left({{k}} - {{t}}\right) = {{u}} + {{v}}.$$
+    The area under the parabola is $\displaystyle\int_{-{{a}} }^{ {{k}} } x^2\,dx = {{w}}$. So the area of the region is
+    $${{u}} + {{v}} - {{w}} = {{r}}.$$
+  verify: |
+    def answers(a, b, k, **rest):
+        # slice the other way: for each height y, find the width of the region
+        y = symbols("y", positive=True)
+        m, c = b - a, a*b
+        left = lambda: (y - c)/m
+        # up to height a**2 the parabola is the left edge, and after that the line is
+        low = integrate(2*sqrt(y), (y, 0, a**2))
+        high = integrate(sqrt(y) - left(), (y, a**2, k**2))
+        return {"a": nsimplify(low + high)}
+
+# Rating: recognizes a perfect square after checking the touching points; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.line-that-rests-on-a-curve
+  title: "The Region Above a Line That Touches Twice"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1540 }
+  variants:
+    - { a: 2, s: 4, f: 'x^4 - 8x^2 + 3x + 20', l: '3x + 4', d: 'x^4 - 8x^2 + 16', T: '\frac{x^5}{5} - \frac{8x^3}{3} + 16x', h: '\frac{256}{15}', r: '\frac{512}{15}', q: 8, c1: 3, c0: 20, m0: 4 }
+    - { a: 1, s: 1, f: 'x^4 - 2x^2 + 2x + 6', l: '2x + 5', d: 'x^4 - 2x^2 + 1', T: '\frac{x^5}{5} - \frac{2x^3}{3} + x', h: '\frac{8}{15}', r: '\frac{16}{15}', q: 2, c1: 2, c0: 6, m0: 5 }
+    - { a: 3, s: 9, f: 'x^4 - 18x^2 + 5x + 88', l: '5x + 7', d: 'x^4 - 18x^2 + 81', T: '\frac{x^5}{5} - 6x^3 + 81x', h: '\frac{648}{5}', r: '\frac{1296}{5}', q: 18, c1: 5, c0: 88, m0: 7 }
+  stem: |
+    The line $y = {{l}}$ meets the curve $y = {{f}}$ at exactly two points, and it doesn't cross the curve at either of them.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of the two points. $x =$
+      marks: 2
+      rating: 1480
+      answer: { type: set, key: ['-{{a}}', '{{a}}'] }
+    - id: b
+      prompt: |
+        Find the exact area of the region enclosed by the line and the curve.
+      marks: 3
+      rating: 1550
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    **(a)** Subtract the line from the curve:
+    $$({{f}}) - ({{l}}) = {{d}} = \left(x^2 - {{s}}\right)^2.$$
+    This is 0 when $x^2 = {{s}}$, so $x = \pm {{a}}$. It is a square, so it is never negative. The curve is above the line everywhere else, and it only touches the line at these points.
+
+    **(b)** The curve is on top from $x = -{{a}}$ to $x = {{a}}$, and the difference is symmetrical about the $y$-axis. So the area is
+    $$2\int_0^{ {{a}} } \left({{d}}\right)dx = 2\left[{{T}}\right]_0^{ {{a}} } = 2 \times {{h}} = {{r}}.$$
+  verify: |
+    def answers(q, c1, c0, m0, **rest):
+        x = symbols("x", real=True)
+        d = (x**4 - q*x**2 + c1*x + c0) - (c1*x + m0)
+        s = sorted(solve(d, x))
+        assert len(s) == 2 and all(diff(d, x).subs(x, t) == 0 for t in s)
+        return {"a": s, "b": integrate(d, (x, s[0], s[1]))}
+
+# Rating: one idea, that a limit on the gradient keeps the graph above two lines; nearest: Specialist questions near 1650.
+- id: meth.integrals.areas.graph-that-cannot-drop-fast
+  title: "A Graph That Can't Drop Too Fast"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710 }
+  stem: |
+    The function $f$ can be differentiated for every real $x$, and the graph of $f'$ has no breaks. Also,
+    $$f(x) \ge 0 \qquad \text{and} \qquad -1 \le f'(x) \le 1 \qquad \text{for every real } x.$$
+    Nothing else is known about $f$, except that $f(5) = 3$.
+  parts:
+    - id: a
+      prompt: |
+        By integrating $f'$, prove that $f(x) \ge 8 - x$ for every $x \ge 5$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: change, description: "Writes the change f(x) − f(5) as the integral of f′ from 5 to x", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses f′ ≥ −1 to show that this is at least −(x − 5), and concludes that f(x) ≥ 8 − x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the area under the graph of $y = f(x)$ from $x = 2$ to $x = 8$ is at least 9.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: left, description: "Finds a similar lower limit for f(x) to the left of x = 5 (f(x) ≥ x − 2), using f′ ≤ 1", points: 1, dimension: reasoning }
+          - { id: region, description: "Compares the region under the graph with the region under the two lines (e.g. a triangle with base 6 and height 3)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds that this region has area 9 and concludes that the area under the graph is at least 9", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Another function $g$ satisfies $g(x) \ge 0$ and $-2 \le g'(x) \le 2$ for every real $x$, and $g(0) = 10$. In the same way, find the greatest number that the area under $y = g(x)$ from $x = -5$ to $x = 5$ is *certain* to be at least.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '50' }
+  solution: |
+    **(a)** Let $x \ge 5$. Since $f'(t) \ge -1$ for every $t$,
+    $$f(x) - f(5) = \int_5^x f'(t)\,dt \ge \int_5^x (-1)\,dt = -(x - 5).$$
+    So $f(x) \ge 3 - (x - 5) = 8 - x$.
+
+    **(b)** Let $x \le 5$. Since $f'(t) \le 1$ for every $t$,
+    $$f(5) - f(x) = \int_x^5 f'(t)\,dt \le 5 - x \quad\Rightarrow\quad f(x) \ge 3 - (5 - x) = x - 2.$$
+
+    So from $x = 2$ to $x = 5$ the graph is never below the line $y = x - 2$, and from $x = 5$ to $x = 8$ it is never below the line $y = 8 - x$. These lines and the $x$-axis make a triangle with base $8 - 2 = 6$ and height 3. The area under the graph is at least the area of this triangle:
+    $$\frac{1}{2} \times 6 \times 3 = 9.$$
+
+    **(c)** In the same way, $g(x) \ge 10 - 2x$ for $x \ge 0$ and $g(x) \ge 10 + 2x$ for $x \le 0$. These lines reach the $x$-axis at $x = 5$ and $x = -5$. So the area is at least $\dfrac{1}{2} \times 10 \times 10 = 50$.
+
+    No greater number is certain. The two lines meet in a sharp corner, but a graph can follow them as closely as we like and just round off the corner, so its area can be as close to 50 as we like.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"c": integrate(10 + 2*x, (x, -5, 0)) + integrate(10 - 2*x, (x, 0, 5))}

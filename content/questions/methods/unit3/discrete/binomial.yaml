@@ -3263,3 +3263,102 @@
     Since $n \ge 2$, the term with $d^2$ is always there. If $p \ne \dfrac{1}{2}$, then $d^2 > 0$ and this term is positive, so $A$ is greater than its value at $\dfrac{1}{2}$. So $A$ is least when $p = \dfrac{1}{2}$, and for no other value of $p$.
 
     (A derivative works too: $\dfrac{dA}{dp} = n\left(p^{n-1} - (1 - p)^{n-1}\right)$ is negative for $p < \dfrac{1}{2}$ and positive for $p > \dfrac{1}{2}$.)
+
+# Rating: spots that n × 1/n isn't certainty, then uses a given limit k times over; nearest: Specialist questions near 1550.
+- id: meth.discrete.binomial.one-chance-in-n
+  title: "One Chance in n, Tried n Times"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "At least and at most"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { n: 20, r: 19, a: '0.6415140776', A: '0.6415' }
+    - { n: 50, r: 49, a: '0.6358303199', A: '0.6358' }
+    - { n: 100, r: 99, a: '0.6339676587', A: '0.6340' }
+    - { n: 200, r: 199, a: '0.6330421783', A: '0.6330' }
+  words: { who: person }
+  stem: |
+    In a game, each ticket wins with probability $\dfrac{1}{n}$, independently of the others. {{who}} says, "If I buy $n$ tickets, I'm sure to win at least once."
+
+    You may use this fact: as $n$ increases, $\left(1 - \dfrac{1}{n}\right)^n$ gets closer and closer to $\dfrac{1}{e}$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $n = {{n}}$, and {{who}} buys {{n}} tickets. Find the probability that at least one of them wins.
+      rating: 1330
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        In general, {{who}} buys $n$ tickets when each one wins with probability $\dfrac{1}{n}$. What exact number does the probability of at least one win get closer and closer to as $n$ increases?
+      rating: 1450
+      answer: { type: numeric, key: '1 - \frac{1}{e}', form: [exact] }
+    - id: c
+      prompt: |
+        Now $n$ is very large, and {{who}} buys $kn$ tickets, where $k$ is a whole number. What is the smallest $k$ that makes the probability of at least one win more than $0.95$?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '3' }
+  solution: |
+    **(a)** The number of winning tickets has the distribution $\text{Bin}\left({{n}}, \frac{1}{ {{n}} }\right)$. So
+    $$P(\text{at least one}) = 1 - \left(\frac{ {{r}} }{ {{n}} }\right)^{ {{n}} } \approx {{A}}.$$
+    {{who}} is far from sure to win. Only the *expected* number of wins is 1.
+
+    **(b)** The probability is $1 - \left(1 - \dfrac{1}{n}\right)^n$. By the fact given, it gets closer and closer to $1 - \dfrac{1}{e} \approx 0.6321$.
+
+    **(c)** The probability that none of $kn$ tickets wins is
+    $$\left(1 - \frac{1}{n}\right)^{kn} = \left(\left(1 - \frac{1}{n}\right)^n\right)^k,$$
+    which is very close to $\left(\dfrac{1}{e}\right)^k = e^{-k}$ when $n$ is very large. So the probability of at least one win is very close to $1 - e^{-k}$.
+    - For $k = 2$, this is about $0.8647$.
+    - For $k = 3$, this is about $0.9502$.
+
+    So the smallest $k$ is 3.
+  verify: |
+    def answers(n, **rest):
+        m = symbols("m", positive=True)
+        win = lambda k: 1 - N(limit((1 - 1/m)**(k*m), m, oo), 30)
+        least = next(k for k in range(1, 20) if win(k) > Rational(95, 100))
+        return {"a": N(1 - (1 - Rational(1, n))**n, 25), "b": 1 - limit((1 - 1/m)**m, m, oo), "c": least}
+
+# Rating: two excluded cases and a search for the least n; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.binomial.at-least-one-of-each
+  title: "Enough Seedlings to Get Both Colors"
+  skills: { primary: meth.discrete.binomial }
+  subsection: "Bernoulli trials"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { p: '0.2', q: '0.8', n: 5, a: '0.672', A: '0.672', N: 14, M: 13, u: '0.9450', v: '0.9560' }
+    - { p: '0.3', q: '0.7', n: 8, a: '0.94228638', A: '0.9423', N: 9, M: 8, u: '0.9423', v: '0.9596' }
+    - { p: '0.25', q: '0.75', n: 5, a: '0.76171875', A: '0.7617', N: 11, M: 10, u: '0.9437', v: '0.9578' }
+    - { p: '0.1', q: '0.9', n: 8, a: '0.56953278', A: '0.5695', N: 29, M: 28, u: '0.9477', v: '0.9529' }
+  stem: |
+    Seeds of a certain plant all look the same. Each one grows into a plant with white flowers with probability ${{p}}$, and otherwise into a plant with purple flowers, independently of the others. A gardener wants *both* colors.
+  parts:
+    - id: a
+      prompt: |
+        The gardener plants {{n}} seeds, and all of them grow. Find the probability of getting both colors.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        What is the least number of seeds that gives a probability of at least $0.95$ of getting both colors?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** The gardener fails to get both colors in only two ways: every plant is white, or every plant is purple. These can't both happen, so
+    $$P(\text{both colors}) = 1 - {{p}}^{ {{n}} } - {{q}}^{ {{n}} } \approx {{A}}.$$
+
+    **(b)** With $n$ seeds, the probability is $1 - {{p}}^n - {{q}}^n$. It increases as $n$ increases, because both powers get smaller. Try values of $n$ on a calculator:
+    - $n = {{M}}$ gives about ${{u}}$, which is too small.
+    - $n = {{N}}$ gives about ${{v}}$, which is enough.
+
+    So the least number is {{N}}.
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(p)
+        both = lambda k: sum(binomial(k, x)*p**x*(1 - p)**(k - x) for x in range(1, k))
+        return {"a": both(n), "b": next(k for k in range(2, 100) if both(k) >= Rational(95, 100))}

@@ -2920,3 +2920,143 @@
         s = solve(d.coeffs(), [m, c])
         assert simplify(integrate(sin(2*pi*t), (t, x, x + 1))) == 0
         return {"a": s[m]*t + s[c]}
+
+# Rating: evaluates an area function and uses the solution that is known from the limits; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.where-an-area-function-is-zero
+  title: "Where Is an Area Function Zero?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { p: 1, f: '3t^2 - 14t + 14', b: -14, c: 14, G: 'x^3 - 7x^2 + 14x', T: 't^3 - 7t^2 + 14t', k: 8, Q: 'x^2 - 6x + 8', q: 2, r: 4 }
+    - { p: 1, f: '3t^2 - 16t + 19', b: -16, c: 19, G: 'x^3 - 8x^2 + 19x', T: 't^3 - 8t^2 + 19t', k: 12, Q: 'x^2 - 7x + 12', q: 3, r: 4 }
+    - { p: 2, f: '3t^2 - 16t + 17', b: -16, c: 17, G: 'x^3 - 8x^2 + 17x', T: 't^3 - 8t^2 + 17t', k: 10, Q: 'x^2 - 6x + 5', q: 1, r: 5 }
+    - { p: 3, f: '3t^2 - 16t + 19', b: -16, c: 19, G: 'x^3 - 8x^2 + 19x', T: 't^3 - 8t^2 + 19t', k: 12, Q: 'x^2 - 5x + 4', q: 1, r: 4 }
+  stem: |
+    Let $F(x) = \displaystyle\int_{ {{p}} }^x ({{f}})\,dt$ for every real $x$.
+  parts:
+    - id: a
+      prompt: |
+        One solution of $F(x) = 0$ can be found without any working. What is it?
+      rating: 1300
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find all the *other* solutions of $F(x) = 0$. $x =$
+      marks: 3
+      rating: 1450
+      answer: { type: set, key: ['{{q}}', '{{r}}'] }
+  solution: |
+    **(a)** At $x = {{p}}$ the integral starts and ends at the same number, so $F({{p}}) = 0$. The solution is $x = {{p}}$.
+
+    **(b)** Evaluate the integral:
+    $$F(x) = \left[{{T}}\right]_{ {{p}} }^x = {{G}} - {{k}}.$$
+    By part (a), $x = {{p}}$ is a zero of this cubic, so $x - {{p}}$ is a factor:
+    $$F(x) = (x - {{p}})({{Q}}) = (x - {{p}})(x - {{q}})(x - {{r}}).$$
+    So the other solutions are $x = {{q}}$ and $x = {{r}}$. From $t = {{p}}$ to each of these numbers, the graph of $y = {{f}}$ has equal areas above and below the $t$-axis.
+  verify: |
+    def answers(p, b, c, **rest):
+        t, x = symbols("t x", real=True)
+        F = integrate(3*t**2 + b*t + c, (t, p, x))
+        s = solve(F, x)
+        assert len(s) == 3 and p in s
+        return {"a": Integer(p), "b": [v for v in s if v != p]}
+
+# Rating: the chain rule on a limit that is itself an area function; nearest: Specialist questions near 1560.
+- id: meth.integrals.fundamental-theorem.area-function-inside-itself
+  title: "An Area Function Used Twice"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  variants:
+    - { x: 2, y: 3, z: 8, f2: 4, f3: 5, f8: 1, F8: 21, d: 20 }
+    - { x: 1, y: 4, z: 9, f2: 6, f3: 3, f8: 2, F8: 23, d: 18 }
+    - { x: 2, y: 5, z: 12, f2: 3, f3: 7, f8: 4, F8: 45, d: 21 }
+    - { x: 3, y: 4, z: 6, f2: 2, f3: 8, f8: 5, F8: 19, d: 16 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and $f(t) > 0$ for every real $t$. Let
+    $$F(x) = \int_0^x f(t)\,dt \qquad \text{and} \qquad G(x) = \int_0^{F(x)} f(t)\,dt.$$
+    The table gives some values of $f$ and $F$.
+
+    | $x$ | {{x}} | {{y}} | {{z}} |
+    |---|---|---|---|
+    | $f(x)$ | {{f2}} | {{f3}} | {{f8}} |
+    | $F(x)$ | {{y}} | {{z}} | {{F8}} |
+  parts:
+    - id: a
+      prompt: |
+        Find $G({{x}})$.
+      rating: 1440
+      answer: { type: numeric, key: '{{z}}' }
+    - id: b
+      prompt: |
+        Find $G'({{x}})$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** The top limit is $F({{x}}) = {{y}}$. So
+    $$G({{x}}) = \int_0^{ {{y}} } f(t)\,dt = F({{y}}) = {{z}}.$$
+
+    **(b)** $G(x)$ is the function $F$ applied to $F(x)$, so $G(x) = F(F(x))$. The fundamental theorem gives $F'(x) = f(x)$. By the chain rule,
+    $$G'(x) = F'(F(x)) \times F'(x) = f(F(x)) \times f(x).$$
+    So
+    $$G'({{x}}) = f({{y}}) \times f({{x}}) = {{f3}} \times {{f2}} = {{d}}.$$
+  verify: |
+    def answers(x, y, z, f2, f3, f8, F8, **rest):
+        # the polynomial F with the values of F and f in the table, and F(0) = 0
+        t = symbols("t")
+        a = symbols("a1:7")
+        P = sum(c*t**(i + 1) for i, c in enumerate(a))
+        eqs = [P.subs(t, u) - v for u, v in ((x, y), (y, z), (z, F8))] + [diff(P, t).subs(t, u) - v for u, v in ((x, f2), (y, f3), (z, f8))]
+        P = P.subs(solve(eqs, a))
+        G = P.subs(t, P)
+        return {"a": G.subs(t, x), "b": diff(G, t).subs(t, x)}
+
+# Rating: sets up one increasing function and uses its signs; nearest: Specialist questions near 1590.
+- id: meth.integrals.fundamental-theorem.one-solution-nobody-can-find
+  title: "An Equation With One Solution That Has No Formula"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600 }
+  stem: |
+    Look at the equation
+    $$\int_0^x e^{t^2}\,dt = 10 - x.$$
+    There is no formula for the integral, so the equation can't be solved exactly. You may use this fact: if a function has no breaks in its graph, and it is negative at one number and positive at another, then it is 0 somewhere between them.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation can't have more than one real solution.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: function, description: "Turns the equation into one about a single function (e.g. H(x) = the integral + x − 10, with H(x) = 0)", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates it with the fundamental theorem and shows that the derivative is always positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that an increasing function has any value at most once, so there is at most one solution", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that it does have a solution, and that this solution is between 0 and 5.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: zero, description: "Finds the sign at x = 0 (e.g. H(0) = −10 < 0)", points: 1, dimension: reasoning }
+          - { id: five, description: "Proves the sign at x = 5 without a formula for the integral (e.g. e^(t²) > 1 for 0 < t ≤ 5, so the integral is more than 5 and H(5) > 0)", points: 1, dimension: reasoning }
+          - { id: between, description: "Uses the given fact to conclude that there is a solution between 0 and 5", points: 1, dimension: proof }
+  solution: |
+    Let $H(x) = \displaystyle\int_0^x e^{t^2}\,dt + x - 10$. The equation is the same as $H(x) = 0$.
+
+    **(a)** By the fundamental theorem,
+    $$H'(x) = e^{x^2} + 1.$$
+    This is positive for every real $x$, so $H$ is always increasing. An increasing function can't have the same value at two different numbers. So $H(x) = 0$ for at most one real $x$.
+
+    **(b)** At $x = 0$ the integral is 0, so $H(0) = -10 < 0$.
+
+    For $0 < t \le 5$, $t^2 > 0$ and so $e^{t^2} > 1$. The area under $y = e^{t^2}$ from $t = 0$ to $t = 5$ is therefore greater than the area of a rectangle with width 5 and height 1:
+    $$\int_0^5 e^{t^2}\,dt > 5 \quad\Rightarrow\quad H(5) > 5 + 5 - 10 = 0.$$
+
+    $H$ can be differentiated, so its graph has no breaks. It is negative at 0 and positive at 5, so $H(x) = 0$ for some $x$ between 0 and 5. By part (a), this is the only solution.

@@ -3371,3 +3371,164 @@
     This is positive, because $g'(m) > 0$ and $S > T$.
 
     So $h(m) > 0 = h(n)$. A decreasing function has its larger value at the smaller input, so $m < n$. After $m$ seconds in the new garden, the average rate is still rising, and the bee should stay longer.
+
+# Rating: the closest point is routine; splitting the gap at the mirror line has to be seen; nearest: Specialist questions near 1640.
+- id: meth.further-differentiation.optimization.closest-to-its-mirror-image
+  title: "How Close Is a Curve to Its Mirror Image?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1710
+  responseSkills: { calculation: 1560, reasoning: 1700, proof: 1700 }
+  stem: |
+    The curve $C$ is $y = e^x$. The curve $D$ is the reflection of $C$ in the line $y = x$. The reflection takes each point $(a, b)$ to $(b, a)$.
+
+    You may use these facts:
+    - $C$ is above the line $y = x$ everywhere, so $D$ is below it everywhere.
+    - The shortest distance from the point $(a, b)$ to the line $y = x$ is $\dfrac{b - a}{\sqrt{2} }$ when $b > a$.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact distance from the line $y = x$ to the closest point of $C$.
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '\frac{\sqrt{2} }{2}', form: [exact] }
+    - id: b
+      prompt: |
+        $P$ is any point on $C$, and $Q$ is any point on $D$. Prove that the distance $PQ$ is at least $\sqrt{2}$, and that it can be exactly $\sqrt{2}$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: cross, description: "Uses the line y = x to split the gap (e.g. P and Q are on opposite sides of it, so PQ meets it at a point R)", points: 1, dimension: reasoning }
+          - { id: each, description: "Shows that each of the two pieces is at least as long as the least distance from its curve to the line, using the reflection for the curve D", points: 1, dimension: reasoning }
+          - { id: bound, description: "Adds the pieces to conclude that PQ is at least √2", points: 1, dimension: proof }
+          - { id: reached, description: "Gives points for which PQ is exactly √2, (0, 1) and (1, 0)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The point of $C$ with $x$-coordinate $x$ is $(x, e^x)$. Its distance from the line is $\dfrac{h(x)}{\sqrt{2} }$, where $h(x) = e^x - x$. So make $h(x)$ as small as possible:
+    $$h'(x) = e^x - 1 = 0 \quad\Rightarrow\quad x = 0.$$
+    $h''(x) = e^x > 0$ for every $x$, so this is the least value: $h(0) = 1$. The closest point is $(0, 1)$, and its distance from the line is $\dfrac{1}{\sqrt{2} } = \dfrac{\sqrt{2} }{2}$.
+
+    **(b)** $P$ is above the line $y = x$ and $Q$ is below it, so the segment $PQ$ meets the line at a point $R$.
+
+    $R$ is on the line, so $PR$ is at least as long as the shortest distance from $P$ to the line. By part (a), $PR \ge \dfrac{1}{\sqrt{2} }$.
+
+    $D$ is the reflection of $C$ in the line, and a reflection doesn't change the distance from the line. So every point of $D$ is also at least $\dfrac{1}{\sqrt{2} }$ from the line, and $QR \ge \dfrac{1}{\sqrt{2} }$. Therefore
+    $$PQ = PR + QR \ge \frac{2}{\sqrt{2} } = \sqrt{2}.$$
+
+    The point $(0, 1)$ is on $C$, so its reflection $(1, 0)$ is on $D$. The distance between them is $\sqrt{1^2 + 1^2} = \sqrt{2}$, so $PQ$ can be exactly $\sqrt{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = (exp(x) - x)/sqrt(2)
+        s = solve(diff(d, x), x)
+        assert s == [0]
+        return {"a": d.subs(x, 0)}
+
+# Rating: a derivative with an exponential, then a comparison of whole numbers; nearest anchor: a projection for a distance to a line (1500).
+- id: meth.further-differentiation.optimization.how-many-checks
+  title: "How Many Times Should a Part Be Checked?"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Costs, profits and rates"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1490, reading: 1460 }
+  variants:
+    - { a: 20, L: 5000, x: '4.7531520622', D: '1.2', LD: 6000, r: 300, t: '4.75', p: 4, q: 5, cp: '121.15', cq: '112.39', n: 5 }
+    - { a: 15, L: 2000, x: '5.3194352698', D: '0.9', LD: 1800, r: 120, t: '5.32', p: 5, q: 6, cp: '97.22', cq: '99.03', n: 5 }
+    - { a: 50, L: 9000, x: '4.8075154824', D: '1.1', LD: 9900, r: 198, t: '4.81', p: 4, q: 5, cp: '310.50', cq: '286.78', n: 5 }
+    - { a: 30, L: 7000, x: '3.9052887697', D: '1.5', LD: 10500, r: 350, t: '3.91', p: 3, q: 4, cp: '167.76', cq: '137.35', n: 4 }
+  stem: |
+    A faulty airplane part can be found by checking it, but a check sometimes misses the fault. Suppose that a part is faulty. After $n$ checks, the probability that the fault still hasn't been found is $e^{-{{D}}n}$.
+
+    Each check costs \${{a}}. A fault that isn't found costs \${{L}}. So the mean total cost for a faulty part, in dollars, is
+    $$C(n) = {{a}}n + {{L}}e^{-{{D}}n}.$$
+  parts:
+    - id: a
+      prompt: |
+        First let $n$ be any positive number. Find the value of $n$ that makes $C(n)$ least, correct to 2 decimal places.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        How many checks should be made to give the least mean cost?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Differentiate and set the derivative equal to 0:
+    $$C'(n) = {{a}} - {{LD}}e^{-{{D}}n} = 0 \quad\Rightarrow\quad e^{ {{D}}n} = {{r}}.$$
+    A calculator gives $n \approx {{t}}$. Also, $C''(n) = {{D}} \times {{LD}}e^{-{{D}}n} > 0$ for every $n$, so this is where $C(n)$ is least.
+
+    **(b)** The number of checks must be a whole number. $C(n)$ decreases until $n \approx {{t}}$ and increases after it, so only the whole numbers on each side can be best:
+    $$C({{p}}) \approx {{cp}} \qquad \text{and} \qquad C({{q}}) \approx {{cq}}.$$
+    So {{n}} checks give the least mean cost.
+  verify: |
+    def answers(a, L, D, **rest):
+        n = symbols("n", positive=True)
+        C = a*n + L*exp(-Rational(D)*n)
+        s = nsolve(diff(C, n), n, 4, prec=30)
+        best = min(range(0, 40), key=lambda k: N(C.subs(n, k), 30))
+        return {"a": N(s, 25), "b": best}
+
+# Rating: seeing that the second box can be settled first, for any first box; nearest: Specialist questions near 1650.
+- id: meth.further-differentiation.optimization.two-boxes-under-a-curve
+  title: "Two Boxes Under a Falling Curve"
+  skills: { primary: meth.further-differentiation.optimization }
+  subsection: "Optimizing with exponential and trigonometric functions"
+  rating: 1720
+  responseSkills: { calculation: 1690, reasoning: 1710 }
+  stem: |
+    Two boxes are drawn side by side under the curve $y = e^{-x}$, for $x \ge 0$. The first is a rectangle from $x = 0$ to $x = a$. The second is a rectangle from $x = a$ to $x = b$, where $0 < a < b$. Each stands on the $x$-axis and is as tall as possible, so its top right corner is on the curve.
+
+    ```diagram
+    view: [-0.3, 3.2, -0.25, 1.25]
+    width: 340
+    axes: { x: x, y: y }
+    alt: "The falling curve from (0, 1), with a box from x = 0 to x = a and a lower box from x = a to x = b. The top right corner of each box is on the curve"
+    draw:
+      - { type: region, fn: '0.5326', from: 0, to: 0.63, color: good }
+      - { type: region, fn: '0.1959', from: 0.63, to: 1.63, color: good }
+      - { type: function, fn: 'e^(-x)', domain: [0, 3.05], color: accent }
+      - { type: segment, from: [0, 0.5326], to: [0.63, 0.5326] }
+      - { type: segment, from: [0.63, 0], to: [0.63, 0.5326] }
+      - { type: segment, from: [0.63, 0.1959], to: [1.63, 0.1959] }
+      - { type: segment, from: [1.63, 0], to: [1.63, 0.1959] }
+      - { type: text, at: [0.63, -0.12], text: 'a' }
+      - { type: text, at: [1.63, -0.12], text: 'b' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $a$ has already been chosen. Find the value of $b$, in terms of $a$, that gives the second box the greatest area.
+      marks: 3
+      rating: 1590
+      answer: { type: expression, key: 'a + 1', vars: { a: { domain: [0.1, 5] } } }
+    - id: b
+      prompt: |
+        Now both $a$ and $b$ can be chosen. Find the exact value of $a$ that gives the greatest *total* area.
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '1 - \frac{1}{e}', form: [exact] }
+  solution: |
+    **(a)** The second box is $b - a$ wide and $e^{-b}$ high, so its area is $S = (b - a)e^{-b}$. Here $a$ is a constant. By the product rule,
+    $$\frac{dS}{db} = e^{-b} - (b - a)e^{-b} = (1 + a - b)e^{-b}.$$
+    This is 0 when $b = a + 1$. It is positive for smaller values of $b$ and negative for larger ones, so $b = a + 1$ gives the greatest area.
+
+    **(b)** The choice of $b$ makes no difference to the first box. So whatever $a$ is, the best second box is the one in part (a), with $b = a + 1$. Its area is $e^{-(a + 1)}$. Now the total area depends only on $a$:
+    $$T = ae^{-a} + e^{-(a + 1)} = \left(a + \frac{1}{e}\right)e^{-a}.$$
+    Differentiate:
+    $$\frac{dT}{da} = e^{-a} - \left(a + \frac{1}{e}\right)e^{-a} = \left(1 - \frac{1}{e} - a\right)e^{-a}.$$
+    This is 0 when $a = 1 - \dfrac{1}{e} \approx 0.63$. It is positive for smaller values of $a$ and negative for larger ones, so this gives the greatest total area.
+  verify: |
+    def answers():
+        a, b = symbols("a b", positive=True)
+        S = (b - a)*exp(-b)
+        top = solve(diff(S, b), b)
+        T = a*exp(-a) + S
+        s = solve(simplify(diff(T.subs(b, top[0]), a)*exp(a)), a)
+        assert len(top) == 1 and len(s) == 1
+        # compare with a grid of choices of both numbers
+        best = N(T.subs(b, top[0]).subs(a, s[0]))
+        assert all(N(T.subs({a: Rational(i, 10), b: Rational(j, 10)})) <= best for i in range(1, 20) for j in range(i + 1, 40))
+        return {"a": top[0], "b": s[0]}

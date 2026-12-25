@@ -2910,3 +2910,143 @@
         digits = int(floor(low)) + 1
         assert digits <= len(str(factorial(100)))
         return {"c": digits}
+
+# Rating: a quotient or difference of logarithms and one stationary point; nearest anchor: tape vowels together (1450).
+- id: meth.logarithms.ln-calculus.smallest-gap-between-two-logarithms
+  title: "The Smallest Gap Between Two Logarithm Graphs"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Derivatives of ln f(x)"
+  rating: 1450
+  responseSkills: { calculation: 1440, reasoning: 1430 }
+  variants:
+    - { s: 9, d: 2, c: 3, D: 18, B: 6, r: 3 }
+    - { s: 16, d: 1, c: 4, D: 32, B: 4, r: 8 }
+    - { s: 25, d: 2, c: 5, D: 50, B: 10, r: 5 }
+    - { s: 49, d: 7, c: 7, D: 98, B: 49, r: 2 }
+  stem: |
+    For $x > 0$, the graph of $y = \ln\left(x^2 + {{s}}\right)$ is always above the graph of $y = \ln({{d}}x)$. At each $x$, the *gap* is the vertical distance between the two graphs.
+  parts:
+    - id: a
+      prompt: |
+        At what value of $x$ is the gap smallest? $x =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the smallest gap, exactly.
+      rating: 1450
+      answer: { type: numeric, key: '\ln {{r}}', form: [exact] }
+  solution: |
+    **(a)** The gap is $g(x) = \ln\left(x^2 + {{s}}\right) - \ln({{d}}x)$. Since $\ln({{d}}x) = \ln {{d}} + \ln x$, its derivative is $\dfrac{1}{x}$. So
+    $$g'(x) = \frac{2x}{x^2 + {{s}} } - \frac{1}{x} = \frac{2x^2 - (x^2 + {{s}})}{x(x^2 + {{s}})} = \frac{x^2 - {{s}} }{x(x^2 + {{s}})}.$$
+    For $x > 0$ this is 0 only when $x = {{c}}$. It is negative before ${{c}}$ and positive after it, so the gap is smallest at $x = {{c}}$.
+
+    **(b)** The smallest gap is
+    $$g({{c}}) = \ln {{D}} - \ln {{B}} = \ln {{r}}.$$
+  verify: |
+    def answers(s, d, **rest):
+        x = symbols("x", positive=True)
+        g = log(x**2 + s) - log(d*x)
+        c = solve(diff(g, x), x)
+        assert len(c) == 1 and N(diff(g, x, 2).subs(x, c[0])) > 0
+        return {"a": c[0], "b": N(g.subs(x, c[0]), 25)}
+
+# Rating: two conditions at an unknown point, solved together; nearest: the 1500 anchors.
+- id: meth.logarithms.ln-calculus.curve-that-just-touches-ln
+  title: "A Power Curve That Just Touches ln x"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "The derivative of ln x"
+  rating: 1530
+  responseSkills: { calculation: 1510, reasoning: 1520 }
+  variants:
+    - { n: 2, m: 1, x: '\sqrt{e}', k: '\frac{1}{2e}' }
+    - { n: 3, m: 2, x: '\sqrt[3]{e}', k: '\frac{1}{3e}' }
+    - { n: 4, m: 3, x: '\sqrt[4]{e}', k: '\frac{1}{4e}' }
+  stem: |
+    For one value of the constant $k$, the curves $y = kx^{ {{n}} }$ and $y = \ln x$ touch: they meet at a point $P$, and they have the same tangent there.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact $x$-coordinate of $P$. $x =$
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the exact value of $k$. $k =$
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Let $P$ be the point where $x = p$. The gradients are equal there:
+    $$ {{n}}kp^{ {{m}} } = \frac{1}{p} \quad\Rightarrow\quad kp^{ {{n}} } = \frac{1}{ {{n}} }.$$
+    The heights are equal too, so $\ln p = kp^{ {{n}} } = \dfrac{1}{ {{n}} }$. So
+    $$p = e^{\frac{1}{ {{n}} } } = {{x}}.$$
+
+    **(b)** $p^{ {{n}} } = e$, so $kp^{ {{n}} } = \dfrac{1}{ {{n}} }$ becomes $ke = \dfrac{1}{ {{n}} }$. Therefore $k = {{k}}$.
+  verify: |
+    def answers(n, **rest):
+        p, k = symbols("p k", positive=True)
+        K = solve(diff(k*p**n, p) - 1/p, k)[0]
+        s = solve(simplify(K*p**n) - log(p), p)
+        assert len(s) == 1
+        return {"a": N(s[0], 25), "b": N(K.subs(p, s[0]), 25)}
+
+# Rating: a given identity is integrated, and the last term has to be bounded; nearest: Specialist questions near 1660.
+- id: meth.logarithms.ln-calculus.adding-and-subtracting-fractions
+  title: "Adding and Subtracting Fractions to Reach ln 2"
+  skills: { primary: meth.logarithms.ln-calculus }
+  subsection: "Integrating 1/x"
+  rating: 1740
+  responseSkills: { calculation: 1600, reasoning: 1730, proof: 1730 }
+  stem: |
+    Let $n$ be an even positive whole number, and let
+    $$A_n = 1 - \frac{1}{2} + \frac{1}{3} - \frac{1}{4} + \cdots - \frac{1}{n}.$$
+    You may use the fact that for $x \ge 0$,
+    $$1 - x + x^2 - x^3 + \cdots - x^{n - 1} = \frac{1}{1 + x} - \frac{x^n}{1 + x}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $A_n = \ln 2 - \displaystyle\int_0^1 \frac{x^n}{1 + x}\,dx$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: integrate, description: "Integrates both sides of the given fact from 0 to 1", points: 1, dimension: reasoning }
+          - { id: left, description: "Shows that the left side becomes A_n", points: 1, dimension: reasoning }
+          - { id: right, description: "Finds that the integral of 1/(1 + x) from 0 to 1 is ln 2, and completes the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\ln 2 - \dfrac{1}{n + 1} < A_n < \ln 2$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: positive, description: "Shows that the integral in part (a) is positive, so A_n < ln 2", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the integrand with a simpler function that is at least as large (e.g. x^n/(1 + x) < x^n for 0 < x ≤ 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Integrates to get an integral less than 1/(n + 1), and concludes the other half of the inequality", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Use part (b) to find an even number $n$ that is certain to make $A_n$ differ from $\ln 2$ by less than $0.001$. Give the smallest such $n$ that part (b) allows.
+      rating: 1500
+      answer: { type: numeric, key: '1000' }
+  solution: |
+    **(a)** Integrate both sides of the given fact from $x = 0$ to $x = 1$. On the left,
+    $$\left[x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots - \frac{x^n}{n}\right]_0^1 = 1 - \frac{1}{2} + \frac{1}{3} - \cdots - \frac{1}{n} = A_n.$$
+    On the right, $\displaystyle\int_0^1 \frac{1}{1 + x}\,dx = \left[\ln(1 + x)\right]_0^1 = \ln 2$. So
+    $$A_n = \ln 2 - \int_0^1 \frac{x^n}{1 + x}\,dx.$$
+
+    **(b)** For $0 < x \le 1$, the bottom $1 + x$ is greater than 1, so
+    $$0 < \frac{x^n}{1 + x} < x^n.$$
+    Compare the areas under these graphs from 0 to 1:
+    $$0 < \int_0^1 \frac{x^n}{1 + x}\,dx < \int_0^1 x^n\,dx = \frac{1}{n + 1}.$$
+    By part (a), $A_n$ is less than $\ln 2$ by exactly the integral in the middle. So
+    $$\ln 2 - \frac{1}{n + 1} < A_n < \ln 2.$$
+
+    **(c)** The difference is less than $\dfrac{1}{n + 1}$. This is at most $0.001$ when $n + 1 \ge 1000$, so $n \ge 999$. The smallest even number is 1000.
+  verify: |
+    def answers():
+        n = next(m for m in range(2, 5000, 2) if Rational(1, m + 1) <= Rational(1, 1000))
+        gap = log(2) - sum(Rational((-1)**(k + 1), k) for k in range(1, n + 1))
+        assert 0 < N(gap, 30) < Rational(1, 1000)
+        return {"c": n}

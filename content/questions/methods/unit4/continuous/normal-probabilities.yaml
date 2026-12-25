@@ -2938,3 +2938,275 @@
             else: hi = c
         assert abs(lo - round(lo)) < 1e-9
         return {"c": round(lo)}
+
+# Rating: turns the discriminant into two tails, then a conditional probability; nearest anchor: sec²x = 2 tan x (1420) and a little more.
+- id: meth.continuous.normal-probabilities.solutions-by-chance
+  title: "Does a Random Quadratic Have Solutions?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { m: 1, s: 5, c: 9, d: 36, r: 6, u: '0.1587', v: '0.0808', a: '0.2394119132', A: '0.2394', b: '0.6626873819', B: '0.6627' }
+    - { m: 2, s: 5, c: 16, d: 64, r: 8, u: '0.1151', v: '0.0228', a: '0.1378198022', A: '0.1378', b: '0.834928424', B: '0.8349' }
+    - { m: 2, s: 6, c: 9, d: 36, r: 6, u: '0.2525', v: '0.0912', a: '0.3437037573', A: '0.3437', b: '0.7346225702', B: '0.7346' }
+    - { m: 1, s: 4, c: 4, d: 16, r: 4, u: '0.2266', v: '0.1056', a: '0.3322771260', A: '0.3323', b: '0.6820431941', B: '0.6820' }
+  stem: |
+    A computer chooses a number $B$ from a normal distribution with mean {{m}} and standard deviation {{s}}. Then it solves the equation
+    $$x^2 - Bx + {{c}} = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the equation has two different real solutions.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The equation has two different real solutions. Find the probability that both of them are positive.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** There are two different real solutions when the discriminant is positive:
+    $$B^2 - 4 \times {{c}} > 0 \quad\Rightarrow\quad B^2 > {{d}} \quad\Rightarrow\quad B > {{r}} \text{ or } B < -{{r}}.$$
+    From a calculator, $P(B > {{r}}) \approx {{u}}$ and $P(B < -{{r}}) \approx {{v}}$. The probability is their sum, about ${{A}}$.
+
+    **(b)** If the solutions are $p$ and $q$, then $x^2 - Bx + {{c}} = (x - p)(x - q)$, so $pq = {{c}}$ and $p + q = B$. The product is positive, so the two solutions have the same sign. They are both positive when their sum, $B$, is positive. So we want $B > {{r}}$, given that $B > {{r}}$ or $B < -{{r}}$:
+    $$\frac{P(B > {{r}})}{P(B > {{r}}) + P(B < -{{r}})} \approx {{B}}.$$
+    (Use the full calculator values.)
+  verify: |
+    def answers(m, s, c, **rest):
+        F = lambda t: (1 + erf(Rational(t - m, s)/sqrt(2)))/2
+        r = sqrt(Integer(4*c))
+        assert r.is_integer
+        up, down = 1 - F(r), F(-r)
+        # with B just past each end, check the signs of the solutions
+        x = symbols("x")
+        assert all(t > 0 for t in solve(x**2 - (r + 1)*x + c, x))
+        assert all(t < 0 for t in solve(x**2 + (r + 1)*x + c, x))
+        return {"a": N(up + down, 25), "b": N(up/(up + down), 25)}
+
+# Rating: uses symmetry and then the known spread of the curve to reject a model; nearest anchor: a three-set Venn count (1420).
+- id: meth.continuous.normal-probabilities.percentiles-that-do-not-fit
+  title: "Percentiles That Don't Fit a Normal Curve"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470, clarity: 1430 }
+  stem: |
+    {{who}} wants to use a normal distribution as a model for some data. First {{who}} looks at a few percentiles.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: |
+        For the waiting times at a clinic, the 10th percentile is 20 minutes, the 50th percentile is 34 minutes and the 90th percentile is 70 minutes. Explain why no normal distribution has these three percentiles.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Uses the symmetry of a normal curve: the 50th percentile is the mean, and the 10th and 90th percentiles are the same distance from it", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that this fails here (e.g. the distances are 14 and 36 minutes, or the 90th percentile should be 48 minutes)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        For the lengths of some worms, the 25th percentile is 30 mm, the 50th percentile is 40 mm and the 75th percentile is 50 mm. Find the 90th percentile, in millimeters, of the normal distribution that has these three percentiles.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '59.0003119421' }
+    - id: c
+      prompt: |
+        In fact, the 10th percentile of the worms' lengths is 10 mm, and the 90th percentile is 70 mm. {{who}} says, "The percentiles are the same distance above and below 40 mm, so the lengths must be normally distributed." Explain why this is wrong.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: evidence, description: "Points to the evidence that the model fails (e.g. the 90th percentile is 70 mm, but the normal distribution with the same 25th and 75th percentiles has about 59 mm)", points: 1, dimension: reasoning }
+          - { id: not-enough, description: "Says that symmetry isn't enough: a normal curve also has a fixed shape, so one pair of percentiles decides all the others", points: 1, dimension: clarity }
+  solution: |
+    **(a)** A normal curve is symmetrical about its mean, so the mean is the 50th percentile. The 10th and the 90th percentiles have equal tails, so they are the same distance from the mean. Here the 10th percentile is $34 - 20 = 14$ minutes below 34, but the 90th is $70 - 34 = 36$ minutes above it. So no normal distribution has these percentiles.
+
+    **(b)** The mean is 40 mm. For the standard normal distribution, the 75th percentile is about $0.6745$, so
+    $$0.6745\sigma \approx 50 - 40 \quad\Rightarrow\quad \sigma \approx 14.826.$$
+    The 90th percentile of the standard normal distribution is about $1.2816$. So the 90th percentile of the model is
+    $$40 + 1.2816 \times 14.826 \approx 59.00 \text{ mm}.$$
+
+    **(c)** The real 90th percentile is 70 mm, 11 mm more than the model in part (b) gives, so the model doesn't fit. Every normal distribution is symmetrical, but not every symmetrical distribution is normal. A normal curve also has a fixed shape: once the 25th and 75th percentiles are known, all its other percentiles are decided. Here far more worms are very short or very long than a normal curve allows.
+  verify: |
+    def answers():
+        z = lambda p: sqrt(2)*erfinv(2*p - 1)
+        s = 10/z(Rational(3, 4))
+        return {"b": N(40 + s*z(Rational(9, 10)), 25)}
+
+# Rating: one idea, that taking ln turns each question into one about a normal variable; nearest: Specialist questions near 1580.
+- id: meth.continuous.normal-probabilities.normal-after-a-logarithm
+  title: "Normal Only After Taking Logarithms"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, clarity: 1520 }
+  variants:
+    - { m: 4, s: '0.6', k: 100, l: '4.6052', a: 'e^4', ad: '54.60', b: '0.1565791812', B: '0.1566', q: '0.7689', c: '2.1574585664', C: '2.16' }
+    - { m: 4, s: '0.5', k: 90, l: '4.4998', a: 'e^4', ad: '54.60', b: '0.1587473799', B: '0.1587', q: '0.6408', c: '1.8979527073', C: '1.90' }
+    - { m: 3, s: '0.7', k: 40, l: '3.6889', a: 'e^3', ad: '20.09', b: '0.1625298535', B: '0.1625', q: '0.8971', c: '2.4524464954', C: '2.45' }
+  stem: |
+    In a certain country, a person's yearly income is $X$ thousand dollars. $X$ isn't normally distributed, but its natural logarithm is: $\ln X$ has a normal distribution with mean {{m}} and standard deviation ${{s}}$.
+  parts:
+    - id: a
+      prompt: |
+        Half of the people have an income of less than $m$ thousand dollars. Find the exact value of $m$.
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that a person chosen at random has an income of more than {{k}} thousand dollars.
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        10% of the people have an income of more than $h$ thousand dollars. How many times as large as $m$ is $h$?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{c}}' }
+    - id: d
+      prompt: |
+        Explain why $X$ itself can't be normally distributed.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: feature, description: "Uses a property that every normal distribution has (e.g. symmetry about its mean, so that equal tails start at equal distances from the middle, or that some values are negative)", points: 1, dimension: reasoning }
+          - { id: fails, description: "Shows that X doesn't have it (e.g. the income with 10% below it is m divided by the number in part (c), which isn't as far from m as h is; or X = e to a power is always positive)", points: 1, dimension: clarity }
+  solution: |
+    The function $\ln$ is increasing, so $X < x$ happens exactly when $\ln X < \ln x$. This turns each question about $X$ into one about the normal variable $Y = \ln X$.
+
+    **(a)** Half of the values of $Y$ are below its mean, {{m}}. So $\ln m = {{m}}$ and $m = {{a}} \approx {{ad}}$.
+
+    **(b)** $P(X > {{k}}) = P(Y > \ln {{k}}) \approx P(Y > {{l}}) \approx {{B}}$.
+
+    **(c)** 10% of the values of $Y$ are above ${{m}} + 1.2816 \times {{s}} \approx {{m}} + {{q}}$. So
+    $$h \approx e^{ {{m}} + {{q}} } = {{a}} \times e^{ {{q}} } \approx {{C}}m.$$
+    So $h$ is about ${{C}}$ times as large as $m$.
+
+    **(d)** By symmetry, 10% of the values of $Y$ are below ${{m}} - {{q}}$. So 10% of the incomes are below $m \div {{C}}$. If $X$ were normally distributed, this income and $h$ would be the same distance from $m$. But dividing $m$ by a number greater than 1 moves it down by less than multiplying by that number moves it up. So the distribution of $X$ isn't symmetrical, and it isn't normal.
+
+    (Another reason: $X = e^Y$ is never negative, but every normal distribution has some probability below 0.)
+  verify: |
+    def answers(m, s, k, **rest):
+        s = Rational(s)
+        z = sqrt(2)*erfinv(Rational(4, 5))
+        return {"a": exp(Integer(m)), "b": N((1 - erf((log(Integer(k)) - m)/s/sqrt(2)))/2, 25), "c": N(exp(m + s*z)/exp(m), 25)}
+
+# Rating: the pairing has to be seen; nearest: Specialist questions near 1550, with short working.
+- id: meth.continuous.normal-probabilities.adding-many-probabilities
+  title: "Adding Many Probabilities Without a Calculator"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1530
+  responseSkills: { calculation: 1450, reasoning: 1520 }
+  variants:
+    - { m: 50, p: 30, q: 35, r: 40, l: 70, d: 5, n: 9, h: 4, a: '\frac{9}{2}' }
+    - { m: 100, p: 88, q: 90, r: 92, l: 112, d: 2, n: 13, h: 6, a: '\frac{13}{2}' }
+    - { m: 60, p: 30, q: 40, r: 50, l: 90, d: 10, n: 7, h: 3, a: '\frac{7}{2}' }
+    - { m: 20, p: 15, q: 16, r: 17, l: 25, d: 1, n: 11, h: 5, a: '\frac{11}{2}' }
+  stem: |
+    $X$ is normally distributed with mean {{m}}. You don't know its standard deviation. Find the exact value of the sum
+    $$P(X < {{p}}) + P(X < {{q}}) + P(X < {{r}}) + \cdots + P(X < {{l}}),$$
+    in which the numbers go up by {{d}} each time.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    The numbers ${{p}}, {{q}}, \ldots, {{l}}$ are spread evenly on both sides of the mean, {{m}}. Pair the first with the last, the second with the second-last, and so on. The two numbers in a pair are the same distance from the mean.
+
+    By symmetry, $P(X < {{p}}) = P(X > {{l}})$. So
+    $$P(X < {{p}}) + P(X < {{l}}) = P(X > {{l}}) + P(X < {{l}}) = 1.$$
+    In the same way, every pair adds to 1.
+
+    There are $({{l}} - {{p}}) \div {{d}} + 1 = {{n}}$ numbers. They make {{h}} pairs, and the mean is left over in the middle, with $P(X < {{m}}) = \dfrac{1}{2}$. So the sum is
+    $${{h}} + \frac{1}{2} = {{a}},$$
+    whatever the standard deviation is.
+  verify: |
+    def answers(m, p, l, d, **rest):
+        # two different standard deviations must give the same total
+        tot = [sum(N((1 + erf((t - m)/(s*sqrt(2))))/2, 30) for t in range(p, l + 1, d)) for s in (Integer(7), Integer(23))]
+        assert abs(tot[0] - tot[1]) < 1e-20
+        return {"a": nsimplify(tot[0], rational=True, tolerance=1e-15)}
+
+# Rating: one idea, that the best line is where the weighted curves cross; nearest: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.line-with-the-fewest-mistakes
+  title: "The Sorting Line With the Fewest Mistakes"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1730
+  requiresCalculator: true
+  responseSkills: { calculation: 1700, reasoning: 1720, proof: 1650 }
+  variants:
+    - { u: 20, v: 26, s: 2, w: 8, R: 3, T: 4, M: 23, D: 12, E: 276, key: '23 + \frac{2}{3}\ln 3', cd: '23.7324', g: '0.0310', h: '0.1284', b: '0.0553648273', B: '0.0554' }
+    - { u: 30, v: 38, s: 4, w: 32, R: 4, T: 5, M: 34, D: 16, E: 544, key: '34 + 2\ln 4', cd: '36.7726', g: '0.0452', h: '0.3795', b: '0.1120665225', B: '0.1121' }
+    - { u: 50, v: 60, s: 5, w: 50, R: 2, T: 3, M: 55, D: 20, E: 1100, key: '55 + \frac{5}{2}\ln 2', cd: '56.7329', g: '0.0891', h: '0.2567', b: '0.1449527711', B: '0.1450' }
+    - { u: 12, v: 18, s: 3, w: 18, R: 5, T: 6, M: 15, D: 12, E: 180, key: '15 + \frac{3}{2}\ln 5', cd: '17.4142', g: '0.0356', h: '0.4226', b: '0.1000638580', B: '0.1001' }
+  stem: |
+    A machine sorts nuts of two kinds by mass. The masses, in grams, are normally distributed with standard deviation {{s}} for both kinds. The mean is {{u}} for kind $A$ and {{v}} for kind $B$. There are {{R}} times as many nuts of kind $A$ as of kind $B$.
+
+    A nut with a mass of less than $c$ g is put with kind $A$, and any other nut is put with kind $B$. Let $M(c)$ be the proportion of all the nuts that are put with the wrong kind.
+
+    The two density functions are
+    $$f(x) = ke^{-\frac{(x - {{u}})^2}{ {{w}} } } \text{ for kind } A \qquad \text{and} \qquad g(x) = ke^{-\frac{(x - {{v}})^2}{ {{w}} } } \text{ for kind } B,$$
+    where $k$ is the same positive constant in both.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $M'(c) = \dfrac{g(c) - {{R}}f(c)}{ {{T}} }$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: write, description: "Writes M(c) as the sum of the two kinds of mistake with the right weights: kind A at or above c, and kind B below c", points: 1, dimension: reasoning }
+          - { id: areas, description: "Writes these probabilities with cumulative distribution functions or integrals of f and g up to c", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates with the fundamental theorem and simplifies to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $M(c)$ is least at the value of $c$ for which $M'(c) = 0$. Find this value exactly.
+      marks: 3
+      rating: 1730
+      answer: { type: numeric, key: '{{key}}', form: [exact] }
+    - id: c
+      prompt: |
+        For this value of $c$, find the proportion of all the nuts that are put with the wrong kind.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Out of every {{T}} nuts, {{R}} are of kind $A$ and 1 is of kind $B$. Let $F$ and $G$ be the cumulative distribution functions of the masses of the two kinds, so $F' = f$ and $G' = g$. There are two kinds of mistake:
+    - a nut of kind $A$ with a mass of $c$ or more, with probability $\dfrac{ {{R}} }{ {{T}} }\left(1 - F(c)\right)$
+    - a nut of kind $B$ with a mass of less than $c$, with probability $\dfrac{1}{ {{T}} }G(c)$
+
+    So
+    $$M(c) = \frac{ {{R}} - {{R}}F(c) + G(c)}{ {{T}} } \quad\Rightarrow\quad M'(c) = \frac{g(c) - {{R}}f(c)}{ {{T}} }.$$
+
+    **(b)** $M'(c) = 0$ when $g(c) = {{R}}f(c)$. Divide both sides by $f(c)$, which isn't 0. The constant $k$ cancels:
+    $$e^{\frac{(c - {{u}})^2 - (c - {{v}})^2}{ {{w}} } } = {{R}}.$$
+    Expand the top of the index. The $c^2$ terms cancel, and it becomes ${{D}}c - {{E}}$. So
+    $$\frac{ {{D}}c - {{E}} }{ {{w}} } = \ln {{R}} \quad\Rightarrow\quad c = {{key}} \approx {{cd}}.$$
+    The left side of the first equation increases as $c$ increases. So $M'(c)$ is negative before this value and positive after it, and $M(c)$ is least here.
+
+    If there were equal numbers of both kinds, the best line would be halfway between the means, at {{M}}. Because kind $A$ is more common, the line moves toward kind $B$.
+
+    **(c)** From a calculator, about ${{g}}$ of kind $A$ have a mass of $c$ or more, and about ${{h}}$ of kind $B$ have a mass of less than $c$. So
+    $$M(c) \approx \frac{ {{R}} \times {{g}} + {{h}} }{ {{T}} } \approx {{B}}.$$
+    (Use the full calculator values.)
+  verify: |
+    def answers(u, v, s, R, T, **rest):
+        c = symbols("c", real=True)
+        ratio = expand(((c - u)**2 - (c - v)**2)/(2*Integer(s)**2))
+        best = solve(ratio - log(Integer(R)), c)
+        assert len(best) == 1
+        F = lambda t, m: (1 + erf((t - m)/(s*sqrt(2))))/2
+        M = lambda t: (R*(1 - F(t, u)) + F(t, v))/T
+        b = best[0]
+        assert N(M(b), 30) < min(N(M(b - Rational(1, 100)), 30), N(M(b + Rational(1, 100)), 30))
+        return {"b": N(b, 25), "c": N(M(b), 25)}

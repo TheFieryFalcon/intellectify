@@ -1917,3 +1917,199 @@
         assert simplify(expand_log(F(5*y) - F(5) - F(y), force=True)) == 0
         assert abs(N((F(y/2) + F(10) - F(5) - F(y)).subs(y, 7))) < 1e-12
         return {"a": N(K, 20), "b": N(integrate(K/x, (x, 1, 2)), 20)}
+
+# Rating: two unknowns from two conditions, with the constant canceling; nearest anchor: tape vowels together (1450).
+- id: meth.continuous.pdfs.index-from-one-probability
+  title: "Finding the Index From One Probability"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Finding an unknown constant"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  variants:
+    - { a: 2, c: 1, p: '\frac{1}{16}', d: 2, P: 16, n: 3, m: 4, k: '\frac{1}{4}' }
+    - { a: 2, c: 1, p: '\frac{1}{32}', d: 2, P: 32, n: 4, m: 5, k: '\frac{5}{32}' }
+    - { a: 4, c: 2, p: '\frac{1}{8}', d: 2, P: 8, n: 2, m: 3, k: '\frac{3}{64}' }
+    - { a: 3, c: 1, p: '\frac{1}{27}', d: 3, P: 27, n: 2, m: 3, k: '\frac{1}{9}' }
+  stem: |
+    $X$ has the probability density function $f(x) = kx^n$ for $0 \le x \le {{a}}$, and 0 elsewhere, where $k$ is a constant and $n$ is a positive whole number. Also, $P(X \le {{c}}) = {{p}}$.
+  parts:
+    - id: a
+      prompt: "$n =$"
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: "$k =$"
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The area from 0 to any number $x \le {{a}}$ is $\displaystyle\int_0^x kt^n\,dt = \frac{kx^{n + 1} }{n + 1}$. The whole area is 1, so
+    $$P(X \le {{c}}) = \frac{P(X \le {{c}})}{P(X \le {{a}})} = \frac{ {{c}}^{n + 1} }{ {{a}}^{n + 1} } = \left(\frac{1}{ {{d}} }\right)^{n + 1},$$
+    because everything else cancels. So ${{d}}^{n + 1} = {{P}}$, which gives $n + 1 = {{m}}$ and $n = {{n}}$.
+
+    **(b)** The whole area is 1:
+    $$\frac{k \times {{a}}^{ {{m}} } }{ {{m}} } = 1 \quad\Rightarrow\quad k = {{k}}.$$
+  verify: |
+    def answers(a, c, P, **rest):
+        x = symbols("x", positive=True)
+        found = [m for m in range(1, 12) if integrate(x**m, (x, 0, c))/integrate(x**m, (x, 0, a)) == Rational(1, P)]
+        assert len(found) == 1
+        return {"a": found[0], "b": 1/integrate(x**found[0], (x, 0, a))}
+
+# Rating: works with "none has failed yet" to reach the distribution; nearest: Specialist questions near 1560.
+- id: meth.continuous.pdfs.first-part-to-fail
+  title: "A Machine That Stops at the First Failure"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1570
+  responseSkills: { calculation: 1540, reasoning: 1560 }
+  variants:
+    - { R: 4, S: 16, k: 3, w: three, t: 2, u: '\frac{3}{4}', a: '\frac{27}{64}', F: '1 - \left(1 - \frac{t^2}{16}\right)^3', f: '\frac{3t}{8}\left(1 - \frac{t^2}{16}\right)^2', o: '\frac{t}{8}' }
+    - { R: 6, S: 36, k: 3, w: three, t: 3, u: '\frac{3}{4}', a: '\frac{27}{64}', F: '1 - \left(1 - \frac{t^2}{36}\right)^3', f: '\frac{t}{6}\left(1 - \frac{t^2}{36}\right)^2', o: '\frac{t}{18}' }
+    - { R: 5, S: 25, k: 4, w: four, t: 3, u: '\frac{16}{25}', a: '\frac{65536}{390625}', F: '1 - \left(1 - \frac{t^2}{25}\right)^4', f: '\frac{8t}{25}\left(1 - \frac{t^2}{25}\right)^3', o: '\frac{2t}{25}' }
+  stem: |
+    A machine has {{w}} parts of the same kind. The number of years that a part lasts has the cumulative distribution function
+    $$F(x) = \frac{x^2}{ {{S}} } \qquad \text{for } 0 \le x \le {{R}},$$
+    and the parts fail independently. The machine stops as soon as *any* of its parts fails. Let $T$ be the number of years until the machine stops.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact probability that the machine is still working after {{t}} years.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        For $0 \le t \le {{R}}$, find $P(T \le t)$ in terms of $t$.
+      marks: 2
+      rating: 1570
+      answer: { type: expression, key: '{{F}}', vars: { t: { domain: [0.2, 3.8] } } }
+    - id: c
+      prompt: |
+        Find the probability density function of $T$ for $0 \le t \le {{R}}$.
+      marks: 2
+      rating: 1530
+      answer: { type: expression, key: '{{f}}', vars: { t: { domain: [0.2, 3.8] } } }
+  solution: |
+    **(a)** One part is still working after {{t}} years with probability $1 - F({{t}}) = {{u}}$. The machine is still working only if all {{w}} parts are. They are independent, so the probability is
+    $$\left({{u}}\right)^{ {{k}} } = {{a}}.$$
+
+    **(b)** In the same way, the machine is still working after $t$ years with probability
+    $$P(T > t) = \left(1 - \frac{t^2}{ {{S}} }\right)^{ {{k}} }.$$
+    So
+    $$P(T \le t) = {{F}}.$$
+
+    **(c)** Differentiate with the chain rule. The derivative of $\dfrac{t^2}{ {{S}} }$ is ${{o}}$, so the density function is
+    $${{k}}\left(1 - \frac{t^2}{ {{S}} }\right)^{ {{k}} - 1} \times {{o}} = {{f}}.$$
+  verify: |
+    def answers(S, k, R, t, **rest):
+        s = symbols("t", positive=True)
+        # add up the ways for 1, 2, ..., k parts to have failed by time s
+        q = s**2/Integer(S)
+        G = sum(binomial(k, j)*q**j*(1 - q)**(k - j) for j in range(1, k + 1))
+        assert simplify(G.subs(s, R)) == 1
+        return {"a": 1 - G.subs(s, t), "b": expand(G), "c": diff(expand(G), s)}
+
+# Rating: a decreasing change of variable, turned into an inequality about V; nearest: Specialist questions near 1580.
+- id: meth.continuous.pdfs.time-from-a-random-speed
+  title: "The Time for a Trip at a Random Speed"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Cumulative distribution functions"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1590, clarity: 1540 }
+  variants:
+    - { D: 100, p: 10, q: 20, r: 5, s: 10, w: 10, t: 8, v: '12.5', a: '\frac{3}{4}', F: '2 - \frac{10}{t}', f: '\frac{10}{t^2}' }
+    - { D: 60, p: 10, q: 20, r: 3, s: 6, w: 10, t: 4, v: '15', a: '\frac{1}{2}', F: '2 - \frac{6}{t}', f: '\frac{6}{t^2}' }
+    - { D: 120, p: 20, q: 30, r: 4, s: 6, w: 10, t: 5, v: '24', a: '\frac{3}{5}', F: '3 - \frac{12}{t}', f: '\frac{12}{t^2}' }
+  stem: |
+    A robot carries a box {{D}} m along a corridor at a constant speed of $V$ m/s. The speed is equally likely to be anywhere from {{p}} to {{q}}. The trip takes $T = \dfrac{ {{D}} }{V}$ seconds, so $T$ takes values from {{r}} to {{s}}.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(T \le {{t}})$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        For ${{r}} \le t \le {{s}}$, find the probability density function of $T$. $f(t) =$
+      marks: 3
+      rating: 1600
+      answer: { type: expression, key: '{{f}}', vars: { t: { domain: [2, 8] } } }
+    - id: c
+      prompt: |
+        {{who}} says, "All speeds are equally likely, so all times from {{r}} to {{s}} seconds must be equally likely too." Use part (b) to explain why this is wrong.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: density, description: "Says that the density of T isn't constant: it decreases as t increases, so short times are more likely than long ones", points: 1, dimension: reasoning }
+          - { id: compare, description: "Supports this clearly (e.g. a time interval near the start comes from a wider range of speeds than one of equal length near the end)", points: 1, dimension: clarity }
+  words: { who: person }
+  solution: |
+    **(a)** A short time means a high speed. $T \le {{t}}$ means that $\dfrac{ {{D}} }{V} \le {{t}}$, so $V \ge \dfrac{ {{D}} }{ {{t}} } = {{v}}$. The speeds cover an interval of length {{w}}, so
+    $$P(T \le {{t}}) = \frac{ {{q}} - {{v}} }{ {{w}} } = {{a}}.$$
+
+    **(b)** In the same way, for any $t$ from {{r}} to {{s}},
+    $$P(T \le t) = P\left(V \ge \frac{ {{D}} }{t}\right) = \frac{1}{ {{w}} }\left({{q}} - \frac{ {{D}} }{t}\right) = {{F}}.$$
+    Differentiate this cumulative distribution function:
+    $$f(t) = {{f}}.$$
+
+    **(c)** The density function ${{f}}$ isn't constant. It decreases as $t$ increases, so a time near {{r}} seconds is more likely than a time near {{s}} seconds. The reason is that a small change in the time near {{r}} seconds needs a large change in the speed, so more of the possible speeds give those times.
+  verify: |
+    def answers(D, p, q, r, s, t, **rest):
+        u = symbols("t", positive=True)
+        v = symbols("v", positive=True)
+        G = integrate(Rational(1, q - p), (v, D/u, q))
+        assert G.subs(u, r) == 0 and G.subs(u, s) == 1
+        return {"a": G.subs(u, t), "b": diff(G, u)}
+
+# Rating: a conditional probability for every y, then a general proof; nearest: Specialist questions near 1590.
+- id: meth.continuous.pdfs.density-of-what-is-left
+  title: "The Density of the Lives That Are Left"
+  skills: { primary: meth.continuous.pdfs }
+  subsection: "Probabilities as areas"
+  rating: 1610
+  responseSkills: { calculation: 1540, reasoning: 1600, proof: 1600 }
+  variants:
+    - { M: 6, c: 2, F: 36, d: '\frac{8}{9}', b: '\frac{y^2 - 4}{32}', C: 4, g: '\frac{y}{16}' }
+    - { M: 5, c: 3, F: 25, d: '\frac{16}{25}', b: '\frac{y^2 - 9}{16}', C: 9, g: '\frac{y}{8}' }
+    - { M: 4, c: 2, F: 16, d: '\frac{3}{4}', b: '\frac{y^2 - 4}{12}', C: 4, g: '\frac{y}{6}' }
+  stem: |
+    The number of years that a pump lasts is $X$, with cumulative distribution function $\dfrac{x^2}{ {{F}} }$ for $0 \le x \le {{M}}$. A factory looks only at its pumps that are still working after {{c}} years. For one of these pumps, chosen at random, let $Y$ be the number of years that it lasts altogether, so $Y$ takes values from {{c}} to {{M}}.
+  parts:
+    - id: a
+      prompt: |
+        For ${{c}} \le y \le {{M}}$, find $P(Y \le y)$ in terms of $y$.
+      marks: 3
+      rating: 1560
+      answer: { type: expression, key: '{{b}}', vars: { y: { domain: [2, 6] } } }
+    - id: b
+      prompt: |
+        Now let $X$ be *any* continuous random variable with probability density function $f$, whose graph has no breaks, and let $q = P(X > c)$, where $q > 0$. Only the values of $X$ greater than $c$ are kept. Prove that the density function of the values that are kept is $\dfrac{f(y)}{q}$ for $y > c$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: conditional, description: "Writes the probability that a kept value is at most y as a conditional probability, P(c < X ≤ y) ÷ P(X > c)", points: 1, dimension: reasoning }
+          - { id: integral, description: "Writes the top as an integral of f from c to y", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates with respect to y, with q constant, to get f(y)/q", points: 1, dimension: proof }
+  solution: |
+    **(a)** $Y$ is $X$ for a pump with $X > {{c}}$, so this is a conditional probability:
+    $$P(Y \le y) = P(X \le y \mid X > {{c}}) = \frac{P({{c}} < X \le y)}{P(X > {{c}})}.$$
+    The top is $\dfrac{y^2 - {{C}} }{ {{F}} }$, and the bottom is $1 - \dfrac{ {{C}} }{ {{F}} } = {{d}}$. So
+    $$P(Y \le y) = {{b}}.$$
+    Check: at $y = {{M}}$ this is 1.
+
+    **(b)** Let $y > c$. The probability that a kept value is at most $y$ is
+    $$P(X \le y \mid X > c) = \frac{P(c < X \le y)}{P(X > c)} = \frac{1}{q}\int_c^y f(x)\,dx.$$
+    This is the cumulative distribution function of the kept values. Its derivative is their density function. Since $q$ is a constant, the fundamental theorem gives
+    $$\frac{d}{dy}\left(\frac{1}{q}\int_c^y f(x)\,dx\right) = \frac{f(y)}{q}.$$
+    So the graph keeps its shape to the right of $c$, and every height is divided by $q$ to make the area 1 again. In part (a), the density function is ${{g}}$.
+  verify: |
+    def answers(M, c, F, **rest):
+        x, y = symbols("x y", positive=True)
+        f = diff(x**2/Integer(F), x)
+        G = integrate(f, (x, c, y))/integrate(f, (x, c, M))
+        assert G.subs(y, M) == 1
+        return {"a": simplify(G)}
