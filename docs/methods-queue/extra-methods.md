@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 05:14
+Claim: free
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -302,6 +302,16 @@ Claim: 2026-12-25 05:14
 | `meth.logarithms.log-equations` | 2026-12-25 04:39 | `below-a-falling-line`, `vertical-gap-between-two-logs`, `unknowns-you-never-find`, `the-one-constant-with-no-solution`, `bases-that-cross-in-a-window` |
 | `meth.probability.combinations` | 2026-12-25 04:39 | `threes-against-twos`, `locks-that-need-three-people`, `exactly-two-colors`, `lines-with-some-parallel`, `when-bigger-groups-stop-helping` |
 | `meth.probability.binomial-expansion` | 2026-12-25 04:39 | `brackets-with-different-steps`, `which-indices-give-a-constant`, `sum-that-is-an-expansion`, `equal-neighbors-in-an-expansion`, `how-large-is-the-middle` |
+| `meth.trigonometry.radians` | 2026-12-25 05:16 | `over-the-pole`, `which-ring-road`, `half-triangle-half-segment`, `unit-made-for-areas`, `slices-cut-by-arcs` |
+| `meth.trigonometry.angle-sums` | 2026-12-25 05:16 | `two-equal-chords`, `when-the-wrong-rule-works`, `standing-a-cabinet-up`, `cosine-rule-from-the-sine-rule`, `twice-the-angle` |
+| `meth.exponentials.index-laws` | 2026-12-25 05:16 | `sizes-of-a-sheet`, `which-negative-power-is-larger`, `numbers-that-rounding-leaves-alone`, `too-small-to-matter`, `copies-that-make-a-power` |
+| `meth.exponentials.exponential-graphs` | 2026-12-25 05:16 | `through-three-quadrants`, `enlarged-or-moved`, `square-under-a-peak`, `copies-of-one-strip`, `rise-compared-with-height` |
+| `meth.exponentials.exponential-models` | 2026-12-25 05:16 | `twice-the-rate`, `always-days-behind`, `back-to-the-first-person`, `only-the-increases`, `from-ninety-to-ten` |
+| `meth.differentiation.motion` | 2026-12-25 05:16 | `equal-times-odd-distances`, `film-played-backward`, `top-speed-between-stations`, `same-throw-another-planet`, `height-from-two-times` |
+| `meth.integrals.definite-integrals` | 2026-12-25 05:16 | `two-parts-from-two-totals`, `round-trip-of-limits`, `half-turn-about-a-point`, `adding-up-a-staircase`, `largest-wall-under-a-limit` |
+| `meth.integrals.initial-conditions` | 2026-12-25 05:16 | `cable-between-uneven-towers`, `gradient-graph-moved`, `two-small-mistakes`, `constant-from-the-least-gradient`, `sliding-within-the-family` |
+| `meth.logarithms.log-graphs` | 2026-12-25 05:16 | `same-rule-larger-domain`, `a-logarithm-of-a-logarithm`, `facing-the-other-way`, `matching-chords`, `corner-rounded-off` |
+| `meth.proportions.sampling` | 2026-12-25 05:16 | `how-many-samples-are-possible`, `making-random-numbers-count`, `people-who-say-they-voted`, `asked-by-both-surveys`, `middle-of-three` |
 
 ## Full
 
@@ -455,3 +465,8 @@ None yet.
 - `meth.trigonometry.equations.always-true-or-only-twice`: it factorizes an equation with a phase shift in it, after expanding both sides with the angle sum identities. It asks for the values of a constant that make an equation true for every x. Decide whether to keep it.
 - `meth.differentiation.optimization.three-generators-share-the-load`: it optimizes with three variables, by holding one still and comparing the other two. The syllabus covers one variable. Decide whether to keep it.
 - `meth.proportions.sample-proportions.two-samples-differ-by-chance`: it uses the spread of the difference of two sample proportions, given in the stem. The syllabus covers one sample at a time. Decide whether to keep it.
+- `meth.trigonometry.angle-sums.standing-a-cabinet-up`: it finds the greatest value of a sin θ + b cos θ from the diagonal of a rectangle. The auxiliary angle method gives the same result and is a Specialist topic, but the question doesn't use or name it. Decide whether to keep it.
+- `meth.exponentials.exponential-graphs.copies-of-one-strip`: it compares areas under y = 2ˣ in Unit 2, before integration. It uses only translations and dilations, which the stem explains. Decide whether to keep it.
+- `meth.logarithms.log-graphs.a-logarithm-of-a-logarithm`: it finds the domain of log₂(log₂ x). The syllabus doesn't list logarithms inside logarithms. Decide whether to keep it.
+- `meth.integrals.definite-integrals.adding-up-a-staircase`: it integrates a step function, explained in the stem. The tutorial covers no step functions. Decide whether to keep it.
+- `meth.proportions.sampling.people-who-say-they-voted`: it corrects a survey for wrong answers with a linear equation, close to `secret-coin`. Decide whether to keep both.
