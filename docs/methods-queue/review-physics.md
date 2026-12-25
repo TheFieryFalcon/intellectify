@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-25 17:55
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -14,6 +14,10 @@ Claim: 2026-12-25 17:55
 | `phys.motion.vertical-motion` | 2026-12-25 14:57 | 18 and the tutorial | 5: `dropped-and-thrown-to-meet` (b) asked for the smallest speed at which the balls meet "before" B lands, but at the key they meet as it lands, so it now says "by the time"; 4 ratings, `thrown-down-a-shaft` (1410 to 1390), `over-the-cliff-edge` (1460 to 1390, Example 3), `sandbag-from-a-balloon` (1500 to 1450) and `one-up-one-down` (1530 to 1480) |
 | `phys.motion.free-body-diagrams` | 2026-12-25 14:57 | 16 and the tutorial | 7: `book-in-the-middle` (c) had the key −12 for "the change" in a force, so 12 N was marked wrong, and it now asks for the magnitude (key 12); 6 ratings, `skier-on-a-smooth-run` (1400 to 1350), `dragging-a-bag` (1430 to 1370), `force-of-motion` (1440 to 1380), `pushing-a-mower` (1450 to 1400), `sled-on-a-rope` (1460 to 1370, Example 2) and `book-in-the-middle` (1550 to 1450) |
 | `phys.motion.newtons-laws` | 2026-12-25 14:57 | 40 and the tutorial | 6: the solution of `lift-off` rounded the weight too early, so its working didn't give its answer in two variants; 5 ratings, `lift-speeding-up` (1410 to 1350), `cable-on-a-lift` (1470 to 1380, Example 2), `two-hanging-masses` (1530 to 1450, Example 3), `heavier-going-up` (1580 to 1450, the tutorial's table) and `skaters-push-apart` (1560 to 1510) |
+| `phys.motion.weight-friction` | 2026-12-25 17:57 | 19 and the tutorial | 4 ratings follow the tutorial's text, graph or examples: `astronaut-and-the-rock` (1420 to 1350), `pushed-across-the-floor` (1420 to 1370), `reading-the-friction-graph` (1440 to 1390) and `rope-lifts-a-little` (1510 to 1390, Example 3) |
+| `phys.motion.inclined-planes` | 2026-12-25 17:57 | 25 and the tutorial | 9: the title of `steeper-and-lighter` said "Smaller Push", which is half of the answer; 8 ratings, `steeper-and-lighter` (1420 to 1370), `ramp-speed-and-time` (1420 to 1380), `which-way-does-friction-act` (1430 to 1370), `tilting-board` (1450 to 1390), `crate-up-at-steady-speed` (1460 to 1390), `sliding-with-friction` (1460 to 1370), `winch-and-boat` (1490 to 1390, Example 3) and `two-sleds-one-hill` (1560 to 1490) |
+| `phys.motion.momentum` | 2026-12-25 17:57 | 25 and the tutorial | 5: the solution of `two-stones-one-at-a-time` (c) counted only the first stone's extra backward momentum and left out that the second carries less, so it didn't prove the result. It now has a full argument, and the rubric accepts either route; 4 ratings, `head-on-and-locked` (1420 to 1370, Example 2), `why-the-cannon-is-slow` (1420 to 1370), `puck-bounces-back` (1430 to 1390) and `probe-separates` (1450 to 1390, Example 3) |
+| `phys.motion.impulse` | 2026-12-25 17:57 | 17 and the tutorial | 4: `two-landing-mats` (b) gave a point for a controlled variable that the question already states (the ball, the drop height), so it now asks for one other; 3 ratings, `why-airbags-work` (1410 to 1360), `hockey-ball-reverses` (1410 to 1360, Example 2) and `which-ball-topples-the-block` (1560 to 1490) |
 
 ## Needs the Owner
 
@@ -23,3 +27,7 @@ Claim: 2026-12-25 17:55
 - The 4 skills from uncertainty to uniform acceleration, logged first on 2026-12-25, took about 6 minutes by the clock, CI included. Answers were worked out from the stems for every variant, by hand and partly with a script, before the solutions were opened, except in the 4 questions above. For the written questions only key points were noted, not full arguments, and `oil-drips` (a) and `trolley-and-t-squared` (a) have only a line. Decide whether that is enough for the reviews.
 - `phys.motion.free-body-diagrams`: after the lower ratings it has 3 questions at Tier 3 and 2 at Tier 4, out of 16. Decide whether to add harder ones.
 - The 4 skills from motion graphs to Newton's laws took a few minutes by the clock, CI included. Every answer was worked out from the stem for every variant before the solutions were opened, except in the 2 questions above. For the written questions only the key points of the argument were noted. Decide whether that is enough for the reviews.
+- `phys.motion.momentum` (`two-stones-one-at-a-time`): the solution and rubric of (c) were rewritten during a review, so nobody else has checked the new version. Check them.
+- `phys.motion.momentum` (`two-cars-one-road`, `head-on-and-locked`): the direction in (b) is the same in every variant (west, and south). Decide whether some variants should go the other way, which needs the solutions reworded.
+- `phys.motion.inclined-planes`: after the lower ratings, 11 of the 25 questions are at Tier 2 and 5 at Tier 3. Decide whether to add harder ones.
+- The 4 skills from weight and friction to impulse took about 5 minutes by the clock, CI included. Every calculated and multiple-choice answer was worked out from the stem for every variant, with a script, before the solutions were opened. For the written questions only the key points of the argument were noted, not full arguments. Decide whether that is enough for the reviews.
