@@ -22,7 +22,7 @@ If a salt contains only such ions, its solution is *neutral*. Sodium chloride an
 
 $$\ce{CH3COO-(aq) + H2O(l) <=> CH3COOH(aq) + OH-(aq)}$$
 
-$\ce{OH-}$ ions form, so the solution is basic. Other examples are $\ce{F-}$, $\ce{CO3^2-}$, $\ce{PO4^3-}$, $\ce{S^2-}$ and $\ce{CN-}$. The weaker the acid, the stronger its conjugate base, and the more basic the solution.
+$\ce{OH-}$ ions form, so the solution is basic. Other examples are $\ce{F-}$, $\ce{CO3^2-}$, $\ce{PO4^3-}$ and $\ce{CN-}$. The weaker the acid, the stronger its conjugate base, and the more basic the solution.
 
 **Positive ions that make a solution acidic.** The ammonium ion is the conjugate acid of the weak base ammonia. It donates protons to water:
 
@@ -34,7 +34,7 @@ Small metal ions with a high charge, such as $\ce{Al^3+}$ and $\ce{Fe^3+}$, also
 
 $$\ce{[Al(H2O)6]^3+(aq) + H2O(l) <=> [Al(H2O)5(OH)]^2+(aq) + H3O+(aq)}$$
 
-**Hydrolysis is slight.** All of these ions are weak acids or weak bases, so the equilibrium favors the reactants. In 0.1 mol L⁻¹ sodium ethanoate, fewer than 1 in 10 000 ethanoate ions have reacted. That is still enough to raise the pH to about 8.9. Always use a double arrow.
+**Hydrolysis is slight.** Nearly all of these ions are weak acids or weak bases, so the equilibrium favors the reactants. In 0.1 mol L⁻¹ sodium ethanoate, fewer than 1 in 10 000 ethanoate ions have reacted. That is still enough to raise the pH to about 8.9. Always use a double arrow.
 
 **Ions of polyprotic acids.** An ion such as $\ce{HCO3-}$ still has a proton to give, but it can also accept one:
 

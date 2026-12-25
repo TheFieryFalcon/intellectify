@@ -159,13 +159,12 @@
     def answers(c, **rest):
         return {"a": N(-log(Rational(1, 10**14)/(2*Rational(c)), 10), 15)}
 
-# ─────────────── Tier 3 ───────────────
 - id: chem.acids.ph-calculations.diluted-then-measured
   title: "The pH After Dilution"
   skills: { primary: chem.acids.ph-calculations }
   subsection: "pH of strong acids"
-  rating: 1410
-  responseSkills: { calculation: 1410 }
+  rating: 1370
+  responseSkills: { calculation: 1370 }
   requiresCalculator: true
   variants:
     - { x: 'hydrochloric acid', c: '0.500', v: '25.0', w: '250.0', d: '0.0500', key: '1.30103', kr: '1.30' }
@@ -192,8 +191,8 @@
   title: "How Precise Can This pH Be?"
   skills: { primary: chem.acids.ph-calculations }
   subsection: "pH of strong acids"
-  rating: 1420
-  responseSkills: { calculation: 1400, clarity: 1420 }
+  rating: 1370
+  responseSkills: { calculation: 1350, clarity: 1370 }
   requiresCalculator: true
   variants:
     - { x: 'nitric acid', c: '0.0250', key: '1.602060', kr: '1.602' }
@@ -214,6 +213,38 @@
     def answers(c, **rest):
         return {"a": N(-log(Rational(c), 10), 15)}
 
+- id: chem.acids.ph-calculations.acid-meets-base
+  title: "A Strong Acid Mixed With a Strong Base"
+  skills: { primary: chem.acids.ph-calculations }
+  subsection: "pH after mixing"
+  rating: 1390
+  responseSkills: { calculation: 1390, reasoning: 1370 }
+  requiresCalculator: true
+  variants:
+    - { va: '50.0', ca: '0.200', vb: '40.0', cb: '0.150', na: '0.01000', nb: '0.00600', x: 'H3O+', d: '0.00400', vt: '0.0900', c: '0.0444', extra: '', key: '1.352183', kr: '1.35' }
+    - { va: '30.0', ca: '0.100', vb: '20.0', cb: '0.250', na: '0.00300', nb: '0.00500', x: 'OH-', d: '0.00200', vt: '0.0500', c: '0.0400', extra: '[\ce{H3O+}] = \frac{1.00 \times 10^{-14}}{0.0400} = 2.50 \times 10^{-13}\ \text{mol L}^{-1} \qquad ', key: '12.60206', kr: '12.6' }
+    - { va: '75.0', ca: '0.0800', vb: '25.0', cb: '0.120', na: '0.00600', nb: '0.00300', x: 'H3O+', d: '0.00300', vt: '0.1000', c: '0.0300', extra: '', key: '1.522879', kr: '1.52' }
+  stem: |
+    A {{va}} mL sample of {{ca}} mol L⁻¹ hydrochloric acid is mixed with {{vb}} mL of {{cb}} mol L⁻¹ potassium hydroxide solution at 25°C. Calculate the pH of the mixture.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
+  solution: |
+    $$n(\ce{H3O+}) = {{ca}} \times \frac{ {{va}} }{1000} = {{na}}\ \text{mol} \qquad n(\ce{OH-}) = {{cb}} \times \frac{ {{vb}} }{1000} = {{nb}}\ \text{mol}$$
+
+    They react in the ratio 1 : 1, so $\ce{ {{x}} }$ is in excess by {{d}} mol. The total volume is {{vt}} L:
+
+    $$[\ce{ {{x}} }] = \frac{ {{d}} }{ {{vt}} } = {{c}}\ \text{mol L}^{-1}$$
+
+    $${{extra}}\text{pH} = {{kr}}$$
+  verify: |
+    def answers(va, ca, vb, cb, **rest):
+        na, nb = Rational(va)*Rational(ca), Rational(vb)*Rational(cb)
+        c = (na - nb)/(Rational(va) + Rational(vb))
+        h = c if c > 0 else Rational(1, 10**14)/(-c)
+        return {"a": N(-log(h, 10), 15)}
+
+# ─────────────── Tier 3 ───────────────
 - id: chem.acids.ph-calculations.basic-cleaner
   title: "Hydroxide in a Cleaning Spray"
   skills: { primary: chem.acids.ph-calculations }
@@ -363,43 +394,12 @@
     def answers(**rest):
         return {"a": N(-log(sqrt(Rational("9.55")/10**14), 10), 15)}
 
-- id: chem.acids.ph-calculations.acid-meets-base
-  title: "A Strong Acid Mixed With a Strong Base"
-  skills: { primary: chem.acids.ph-calculations }
-  subsection: "pH after mixing"
-  rating: 1510
-  responseSkills: { calculation: 1510, reasoning: 1490 }
-  requiresCalculator: true
-  variants:
-    - { va: '50.0', ca: '0.200', vb: '40.0', cb: '0.150', na: '0.01000', nb: '0.00600', x: 'H3O+', d: '0.00400', vt: '0.0900', c: '0.0444', extra: '', key: '1.352183', kr: '1.35' }
-    - { va: '30.0', ca: '0.100', vb: '20.0', cb: '0.250', na: '0.00300', nb: '0.00500', x: 'OH-', d: '0.00200', vt: '0.0500', c: '0.0400', extra: '[\ce{H3O+}] = \frac{1.00 \times 10^{-14}}{0.0400} = 2.50 \times 10^{-13}\ \text{mol L}^{-1} \qquad ', key: '12.60206', kr: '12.6' }
-    - { va: '75.0', ca: '0.0800', vb: '25.0', cb: '0.120', na: '0.00600', nb: '0.00300', x: 'H3O+', d: '0.00300', vt: '0.1000', c: '0.0300', extra: '', key: '1.522879', kr: '1.52' }
-  stem: |
-    A {{va}} mL sample of {{ca}} mol L⁻¹ hydrochloric acid is mixed with {{vb}} mL of {{cb}} mol L⁻¹ potassium hydroxide solution at 25°C. Calculate the pH of the mixture.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3 }
-  solution: |
-    $$n(\ce{H3O+}) = {{ca}} \times \frac{ {{va}} }{1000} = {{na}}\ \text{mol} \qquad n(\ce{OH-}) = {{cb}} \times \frac{ {{vb}} }{1000} = {{nb}}\ \text{mol}$$
-
-    They react in the ratio 1 : 1, so $\ce{ {{x}} }$ is in excess by {{d}} mol. The total volume is {{vt}} L:
-
-    $$[\ce{ {{x}} }] = \frac{ {{d}} }{ {{vt}} } = {{c}}\ \text{mol L}^{-1}$$
-
-    $${{extra}}\text{pH} = {{kr}}$$
-  verify: |
-    def answers(va, ca, vb, cb, **rest):
-        na, nb = Rational(va)*Rational(ca), Rational(vb)*Rational(cb)
-        c = (na - nb)/(Rational(va) + Rational(vb))
-        h = c if c > 0 else Rational(1, 10**14)/(-c)
-        return {"a": N(-log(h, 10), 15)}
-
 - id: chem.acids.ph-calculations.spill-in-the-lab
   title: "Did They Add Enough Base?"
   skills: { primary: chem.acids.ph-calculations }
   subsection: "pH after mixing"
-  rating: 1530
-  responseSkills: { calculation: 1530, clarity: 1500, reasoning: 1510 }
+  rating: 1450
+  responseSkills: { calculation: 1450, clarity: 1420, reasoning: 1430 }
   requiresCalculator: true
   stem: |
     Before pouring waste acid down the sink, a technician mixes 40.0 mL of 0.125 mol L⁻¹ nitric acid with 85.0 mL of 0.0800 mol L⁻¹ sodium hydroxide solution at 25°C. The rules allow only a pH between 6 and 10.
