@@ -73,7 +73,7 @@ Read these from a curve:
 - *The steep part:* the equivalence point is in the middle of it. One drop changes the pH by several units.
 - *The volume at the equivalence point:* it is the same for both acids. It depends on the *amount* of acid, not on its strength.
 
-**Choosing an indicator.** The range of the indicator must lie within the steep part of the curve. Then one drop takes it through its whole color change, and the end point is at the equivalence point.
+**Choosing an indicator.** The range of the indicator must lie within the steep part of the curve, or almost. Then one or two drops take it through its color change, and the end point is at the equivalence point.
 
 | Titration | Steep part (about) | Suitable |
 |---|---|---|

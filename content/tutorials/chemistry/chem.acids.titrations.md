@@ -122,3 +122,4 @@ A 0.850 g sample of impure magnesium oxide is added to 50.00 mL of 1.00 mol L⁻
 - Leave out any titer that isn't concordant, instead of averaging all of them.
 - In a back titration, the titer gives the amount *left over*, not the amount that reacted with the sample.
 - Scale up exactly once: from the aliquot to the flask, or from the diluted solution to the original.
+- In the salt of an organic acid, the metal is written last, because it takes the place of the hydrogen that was lost: $\ce{CH3COOH}$ gives $\ce{CH3COONa}$ and $\ce{(CH3COO)2Ba}$.
