@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every game in `games.md` is finished or blocked and its Findings are written.
 
-Claim: 2026-12-25 12:42
+Claim: 2026-12-25 12:45
 
 | Skill | Added (UTC) | Question IDs |
 |---|---|---|
@@ -330,6 +330,16 @@ Claim: 2026-12-25 12:42
 | `meth.trigonometry.triangles` | 2026-12-25 09:08 | `three-angles-and-a-perimeter`, `trees-across-the-river`, `keeping-every-angle-acute`, `three-distances-that-never-change` |
 | `meth.proportions.margin-of-error` | 2026-12-25 09:08 | `counting-the-others`, `half-the-margin-not-four-times`, `decimal-places-that-mean-nothing`, `one-more-answer-wider-interval` |
 | `meth.differentiation.antiderivatives` | 2026-12-25 09:08 | `greatest-value-fixes-the-constant`, `two-answers-that-look-different`, `went-the-wrong-way`, `tank-that-empties-gently`, `one-curve-for-every-line` |
+| `meth.functions.linear` | 2026-12-25 12:42 | `thermometer-that-reads-wrong`, `triangle-with-a-known-perimeter`, `sharing-a-triangular-field`, `steeper-on-both-halves`, `two-walkers-who-pass` |
+| `meth.logarithms.natural-log` | 2026-12-25 12:42 | `how-many-share-a-whole-part`, `camera-flash-running-down`, `number-to-its-own-logarithm`, `pressing-ln-until-it-fails`, `two-equations-one-secret` |
+| `meth.probability.events-sets` | 2026-12-25 12:42 | `at-most-one-of-two`, `second-spin-is-greater`, `every-two-but-never-three`, `everything-from-two-events`, `where-the-brackets-go` |
+| `meth.differentiation.curve-sketching` | 2026-12-25 12:42 | `halfway-between-two-whole-numbers`, `curve-that-fills-the-square`, `counting-from-four-heights`, `adding-a-mirror-image`, `every-flat-point-on-the-axis` |
+| `meth.functions.quadratic-equations` | 2026-12-25 12:42 | `solution-that-the-calculator-loses`, `coefficients-that-are-solutions`, `messenger-and-the-long-line`, `which-numbers-are-discriminants`, `three-equations-in-a-cycle` |
+| `meth.further-differentiation.combined-rules` | 2026-12-25 12:42 | `three-unknown-factors`, `clocks-on-a-fast-ship`, `does-the-wind-cancel-out`, `rule-for-doubled-inputs`, `tangent-of-twice-the-angle` |
+| `meth.probability.conditional` | 2026-12-25 12:42 | `odd-or-even-product`, `most-patients-had-the-vaccine`, `the-day-in-between`, `when-to-search-somewhere-else`, `guessing-the-larger-card` |
+| `meth.trigonometry.equations` | 2026-12-25 12:42 | `circles-around-the-earth`, `angle-chosen-at-random`, `what-comes-after-two-solutions`, `three-sines-that-cancel`, `product-of-three-sines` |
+| `meth.logarithms.ln-problems` | 2026-12-25 12:42 | `fastest-nerve`, `slower-toward-the-city`, `how-many-boxes-to-sort-into`, `how-much-to-risk` |
+| `meth.sequences.arithmetic` | 2026-12-25 12:42 | `van-that-loses-value`, `savings-in-two-places`, `medicine-around-the-clock`, `terms-chosen-by-the-terms`, `three-primes-equally-spaced` |
 
 ## Full
 
@@ -345,6 +355,7 @@ Fewer than 5 new ideas were found on 2026-12-25, after checking every idea again
 - `meth.logarithms.log-laws`
 - `meth.trigonometry.triangles`
 - `meth.proportions.margin-of-error`
+- `meth.logarithms.ln-problems`
 
 ## Needs the Owner
 
@@ -511,3 +522,9 @@ Fewer than 5 new ideas were found on 2026-12-25, after checking every idea again
 - `meth.functions.transformations.dilating-from-another-line`: it measures a vertical dilation from a line other than the x-axis, explained in the stem. The syllabus names only y = cf(x). Decide whether to keep it.
 - `meth.functions.functions.one-formula-for-the-larger`: it uses √((a − b)²) for the size of a difference, without the absolute value sign, a Specialist topic. Decide whether to keep it.
 - `meth.further-differentiation.concavity.no-line-meets-it-three-times`: it uses Rolle's theorem, given in the stem and not named. `meth.logarithms.log-graphs.no-line-meets-it-three-times` is the special case for a logarithm. Decide whether to keep both.
+- `meth.trigonometry.equations.three-sines-that-cancel` and `product-of-three-sines`: the first turns a sum of two sines into a product, and the second simplifies a product of three sines. Each identity is proved in part (a) with the angle sum and difference identities. Sums to products is a named Specialist identity. Decide whether to keep them.
+- `meth.sequences.arithmetic.three-primes-equally-spaced` and `meth.functions.quadratic-equations.which-numbers-are-discriminants`: both proofs use remainders of whole numbers. The syllabus doesn't list this, but Years 7 to 10 cover it. Decide whether to keep them.
+- `meth.logarithms.ln-problems.how-much-to-risk`: it finds the best fraction of your points to risk in a repeated game (the Kelly criterion, not named). `a-score-that-rewards-honesty` in the same skill has a similar derivative. Decide whether to keep both.
+- `meth.logarithms.ln-problems.slower-toward-the-city`: it finds a time by integrating 1 ÷ speed over distance, with the time for one kilometer given in the stem. Finding time from a velocity that depends on position is a Specialist topic. Decide whether to keep it.
+- `meth.trigonometry.equations.angle-chosen-at-random`: it uses a probability that is a share of a length, given in the stem, in Unit 1, before continuous random variables in Unit 4. Decide whether to keep it.
+- `meth.probability.events-sets.where-the-brackets-go`: it proves an "exactly when" result about three events in both directions. The syllabus doesn't list set identities like this. Decide whether to keep it.
