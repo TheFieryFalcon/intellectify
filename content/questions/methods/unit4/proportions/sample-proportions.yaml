@@ -1799,3 +1799,244 @@
         for size in (2, 3, 6):
             assert expand(mean(size) - (p + (size - 1)*p*(1 - p)/Integer(size))) == 0
         return {"a": mean(5).subs(p, Rational(1, 2)), "c": limit(p + (n - 1)*p*(1 - p)/n, n, oo)}
+
+# Rating: finds the most likely count and turns it into a proportion, then uses a fraction in lowest terms; nearest anchor: a three-set Venn count (1420).
+- id: meth.proportions.sample-proportions.can-it-equal-p
+  title: "Can the Sample Proportion Equal p Exactly?"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.binomial] }
+  subsection: "The sample proportion as a random variable"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1430 }
+  variants:
+    - { p: '0.3', n: 8, k: 2, v: '0.25', i: 1, j: 3, x: '0.1977', y: '0.2965', z: '0.2541', m: 10, s: 3, f: '\frac{3}{10}' }
+    - { p: '0.35', n: 8, k: 3, v: '0.375', i: 2, j: 4, x: '0.2587', y: '0.2786', z: '0.1875', m: 20, s: 7, f: '\frac{7}{20}' }
+    - { p: '0.28', n: 10, k: 3, v: '0.3', i: 2, j: 4, x: '0.2548', y: '0.2642', z: '0.1798', m: 25, s: 7, f: '\frac{7}{25}' }
+    - { p: '0.45', n: 8, k: 4, v: '0.5', i: 3, j: 5, x: '0.2568', y: '0.2627', z: '0.1719', m: 20, s: 9, f: '\frac{9}{20}' }
+  stem: |
+    In a large population, the proportion of people who can whistle is $p = {{p}}$. Random samples of $n$ people are taken, and $\hat{p}$ is the proportion of a sample who can whistle.
+  parts:
+    - id: a
+      prompt: |
+        Let $n = {{n}}$. Which value of $\hat{p}$ is the most likely?
+      rating: 1420
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        What is the smallest sample size for which $\hat{p}$ can be exactly ${{p}}$?
+      rating: 1410
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: |
+        A student says, "The mean of $\hat{p}$ is $p$, so $p$ is always the most likely value of $\hat{p}$." Use part (a) to explain why this is wrong.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: values, description: "Says that p̂ can only take certain values (multiples of 1/n), and that p isn't one of them for the sample size in part (a), so the probability of p̂ = p is 0", points: 1, dimension: reasoning }
+          - { id: mean, description: "Says what the mean really is, e.g. the average of p̂ over many samples, which doesn't have to be a possible value", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The number of whistlers in the sample is $X \sim \text{Bin}({{n}}, {{p}})$. The largest probabilities are
+
+    - $P(X = {{i}}) \approx {{x}}$
+    - $P(X = {{k}}) \approx {{y}}$
+    - $P(X = {{j}}) \approx {{z}}$
+
+    So $X = {{k}}$ is the most likely, and then $\hat{p} = \dfrac{ {{k}} }{ {{n}} } = {{v}}$.
+
+    **(b)** We need $\dfrac{x}{n} = {{p}} = {{f}}$ for some whole number $x$. This fraction is in lowest terms, so $n$ must be a multiple of {{m}}. The smallest is $n = {{m}}$, with $x = {{s}}$.
+
+    **(c)** With $n = {{n}}$, the only possible values of $\hat{p}$ are $0, \dfrac{1}{ {{n}} }, \dfrac{2}{ {{n}} }, \ldots, 1$. The number ${{p}}$ isn't one of them, so $\hat{p}$ is *never* equal to $p$ here. The mean is the average of $\hat{p}$ over very many samples, and an average doesn't have to be a possible value.
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(str(p))
+        probs = [binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(n + 1)]
+        best = max(range(n + 1), key=lambda x: probs[x])
+        assert probs.count(probs[best]) == 1
+        size = next(m for m in range(1, 200) if any(Rational(x, m) == p for x in range(m + 1)))
+        return {"a": Rational(best, n), "b": size}
+
+# Rating: the spread depends on one over the square root of the sample size, used twice; nearest anchor: the radius from a tangent and a secant (1420).
+- id: meth.proportions.sample-proportions.forms-lost-in-the-mail
+  title: "Survey Forms Lost in the Mail"
+  skills: { primary: meth.proportions.sample-proportions }
+  subsection: "Mean and standard deviation of p̂"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1390 }
+  variants:
+    - { L: 36, r: '0.64', t: '0.8', k: '1.25', n: 400, m: 256, N: 625 }
+    - { L: 75, r: '0.25', t: '0.5', k: '2', n: 300, m: 75, N: 1200 }
+    - { L: 84, r: '0.16', t: '0.4', k: '2.5', n: 400, m: 64, N: 2500 }
+  stem: |
+    A researcher mails a form with one yes-or-no question to a random sample of {{n}} people from a large population. Everyone fills in the form and mails it back, but {{L}}% of the forms are lost in the mail. Which forms are lost has nothing to do with the answers on them. The researcher finds the sample proportion $\hat{p}$ of "yes" answers from the forms that arrive.
+  parts:
+    - id: a
+      prompt: |
+        The standard deviation of $\hat{p}$ is $k$ times what it would be if no forms were lost. Find $k$.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How many people should get a form, so that the standard deviation is the same as for {{n}} people with no forms lost?
+      rating: 1400
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The lost forms are chosen by chance, so the forms that arrive are still a random sample. It is only smaller.
+
+    **(a)** ${{r}} \times {{n}} = {{m}}$ forms arrive. The standard deviation is $\sqrt{\dfrac{p(1 - p)}{ {{m}} }}$ in place of $\sqrt{\dfrac{p(1 - p)}{ {{n}} }}$. Divide the first by the second, and $p(1 - p)$ cancels:
+    $$k = \sqrt{\frac{ {{n}} }{ {{m}} }} = \frac{1}{\sqrt{ {{r}} }} = \frac{1}{ {{t}} } = {{k}}.$$
+
+    **(b)** {{n}} forms must arrive. If $N$ are mailed, ${{r}}N$ arrive, so
+    $$N = \frac{ {{n}} }{ {{r}} } = {{N}}.$$
+
+    Mailing {{L}}% more isn't enough, because {{L}}% of the extra forms are lost too.
+  verify: |
+    def answers(L, n, **rest):
+        p, N = symbols("p N", positive=True)
+        keep = 1 - Rational(L, 100)
+        sd = lambda size: sqrt(p*(1 - p)/size)
+        k = simplify(sd(keep*n)/sd(n))
+        return {"a": k, "b": solve(keep*N - n, N)[0]}
+
+# Rating: the spread of a difference of two sample proportions, then the sample size for a two-sided probability; nearest anchor: Specialist questions near 1560.
+- id: meth.proportions.sample-proportions.two-samples-differ-by-chance
+  title: "How Different Can Two Samples Be by Chance?"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Probabilities for p̂"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1560, synthesis: 1560 }
+  variants:
+    - { p: '0.4', P: 40, q: '0.6', n: 150, d: '0.1', g: 10, v: '0.48', s: '0.05657', k: '0.0770998717', r: '0.0771', z: '2.5758', N: '318.5', m: 319 }
+    - { p: '0.3', P: 30, q: '0.7', n: 120, d: '0.1', g: 10, v: '0.42', s: '0.05916', k: '0.0909689480', r: '0.0910', z: '2.5758', N: '278.7', m: 279 }
+    - { p: '0.5', P: 50, q: '0.5', n: 200, d: '0.1', g: 10, v: '0.5', s: '0.05000', k: '0.0455002639', r: '0.0455', z: '2.5758', N: '331.7', m: 332 }
+    - { p: '0.2', P: 20, q: '0.8', n: 250, d: '0.05', g: 5, v: '0.32', s: '0.03578', k: '0.1622504998', r: '0.1623', z: '2.5758', N: '849.3', m: 850 }
+  stem: |
+    A company changes the color of its website, and wonders whether more visitors now buy something. In fact the color makes no difference at all: {{P}}% of all visitors buy something, whatever color they see. The company doesn't know this, so it does a test. A random sample of $n$ visitors sees the old color, and another random sample of $n$ visitors sees the new color. The sample proportions who buy something are $\hat{p}_1$ and $\hat{p}_2$.
+
+    You may use these facts: the variance of $\hat{p}_2 - \hat{p}_1$ is the *sum* of the variances of $\hat{p}_1$ and $\hat{p}_2$, and for large $n$ the difference is approximately normal.
+  parts:
+    - id: a
+      prompt: |
+        For $n = {{n}}$, find the probability that the two sample proportions are more than ${{d}}$ apart.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the smallest $n$ for which this probability is less than $0.01$.
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Both sample proportions have mean ${{p}}$, so the difference has mean 0. Its variance is
+    $$\frac{ {{p}} \times {{q}} }{n} + \frac{ {{p}} \times {{q}} }{n} = \frac{ {{v}} }{n}.$$
+
+    **(a)** For $n = {{n}}$ the standard deviation is $\sqrt{\dfrac{ {{v}} }{ {{n}} }} \approx {{s}}$. The difference can be more than ${{d}}$ in either direction, so add both tails:
+    $$P(\text{more than } {{d}} \text{ apart}) \approx {{r}}.$$
+
+    **(b)** Each tail must be less than $0.005$. The standard score with $0.005$ above it is about ${{z}}$, so we need
+    $${{d}} > {{z}}\sqrt{\frac{ {{v}} }{n}}, \qquad n > \frac{ {{z}}^2 \times {{v}} }{ {{d}}^2} \approx {{N}}.$$
+
+    So the smallest is $n = {{m}}$. With smaller samples, a gap of {{g}} percentage points doesn't show that the color matters.
+  verify: |
+    def answers(p, n, d, **rest):
+        p, d = Rational(str(p)), Rational(str(d))
+        tail = lambda m: N(erfc(d/sqrt(2*p*(1 - p)/m)/sqrt(2)), 20)
+        m = 1
+        while tail(m) >= Rational(1, 100):
+            m += 1
+        return {"a": N(tail(n), 12), "b": m}
+
+# Rating: turns one value into a strip of the right width, then explains why; nearest anchor: Specialist questions near 1500.
+- id: meth.proportions.sample-proportions.one-value-as-a-strip
+  title: "One Exact Value as a Strip Under the Curve"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.continuous.normal-probabilities] }
+  subsection: "Approximate normality"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1500, synthesis: 1490 }
+  variants:
+    - { p: '0.5', n: 100, x: 50, xl: '49.5', xh: '50.5', e: '0.0795892374', er: '0.0796', s: '0.05', a: '0.0796556746', ar: '0.0797' }
+    - { p: '0.4', n: 150, x: 60, xl: '59.5', xh: '60.5', e: '0.0663735101', er: '0.0664', s: '0.04', a: '0.0664135037', ar: '0.0664' }
+    - { p: '0.3', n: 200, x: 60, xl: '59.5', xh: '60.5', e: '0.0614617168', er: '0.0615', s: '0.0324', a: '0.0614971152', ar: '0.0615' }
+    - { p: '0.6', n: 240, x: 144, xl: '143.5', xh: '144.5', e: '0.0525074954', er: '0.0525', s: '0.03162', a: '0.0525272610', ar: '0.0525' }
+  stem: |
+    Random samples of {{n}} people are taken from a large population with $p = {{p}}$. This question is about the probability that $\hat{p}$ is *exactly* ${{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Use the binomial distribution to find $P(\hat{p} = {{p}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: b
+      prompt: |
+        Use the normal distribution with the same mean and standard deviation as $\hat{p}$ to find the probability of a value between $\dfrac{ {{xl}} }{ {{n}} }$ and $\dfrac{ {{xh}} }{ {{n}} }$.
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: c
+      prompt: |
+        Explain why the normal distribution gives 0 for the probability of exactly ${{p}}$, and why the strip in part (b) is a sensible replacement.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that a continuous random variable has probability 0 of any single value, e.g. because the area above one point has no width", points: 1, dimension: reasoning }
+          - { id: strip, description: "Justifies the strip: possible values of p̂ are 1/n apart, so it reaches halfway to the possible value on each side (or it matches the column for this value in a histogram)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\hat{p} = {{p}}$ means that exactly {{x}} of the {{n}} people are successes. With $X \sim \text{Bin}({{n}}, {{p}})$, $P(X = {{x}}) \approx {{er}}$.
+
+    **(b)** The standard deviation is $\sqrt{\dfrac{ {{p}}(1 - {{p}})}{ {{n}} }} \approx {{s}}$. The normal probability between the two values is about ${{ar}}$, very close to part (a).
+
+    **(c)** A normal variable is continuous, so its probabilities are areas. Above a single value there is no width, so the area is 0.
+
+    But $\hat{p}$ moves in steps of $\dfrac{1}{ {{n}} }$. In a histogram of $\hat{p}$, the column for $\dfrac{ {{x}} }{ {{n}} }$ is one step wide. It goes from halfway to the value below to halfway to the value above, which is from $\dfrac{ {{xl}} }{ {{n}} }$ to $\dfrac{ {{xh}} }{ {{n}} }$. The strip under the curve between the same two values has nearly the same area as the column.
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(str(p))
+        x = p*n
+        s = sqrt(p*(1 - p)/n)
+        cdf = lambda t: (1 + erf((t - p)/(s*sqrt(2))))/2
+        strip = cdf((x + Rational(1, 2))/n) - cdf((x - Rational(1, 2))/n)
+        return {"a": N(binomial(n, x)*p**x*(1 - p)**(n - x), 12), "b": N(strip, 12)}
+
+# Rating: a perfect sample gives a power of p, then a binomial probability read from a condition on the proportion; nearest anchor: at least one of a group (1380).
+- id: meth.proportions.sample-proportions.everyone-in-the-sample-says-yes
+  title: "Everyone in the Sample Says Yes"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.binomial] }
+  subsection: "The sample proportion as a random variable"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1390, synthesis: 1380 }
+  variants:
+    - { n: 3, a: '0.343', p: '0.7', q: '0.3', c: '0.5', w: '2 or 3', m: 2, b: '0.441', k: '0.784', kr: '0.784' }
+    - { n: 4, a: '0.1296', p: '0.6', q: '0.4', c: '0.5', w: '3 or 4', m: 3, b: '0.3456', k: '0.4752', kr: '0.4752' }
+    - { n: 3, a: '0.512', p: '0.8', q: '0.2', c: '0.5', w: '2 or 3', m: 2, b: '0.384', k: '0.896', kr: '0.896' }
+    - { n: 5, a: '0.16807', p: '0.7', q: '0.3', c: '0.7', w: '4 or 5', m: 4, b: '0.36015', k: '0.52822', kr: '0.5282' }
+  stem: |
+    A random sample of {{n}} people is taken from a large population, and $\hat{p}$ is the proportion of them who drink coffee. It is known that $P(\hat{p} = 1) = {{a}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the population proportion $p$.
+      rating: 1370
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find $P(\hat{p} > {{c}})$.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $\hat{p} = 1$ means that all {{n}} people drink coffee, so
+    $$p^{ {{n}} } = {{a}}, \qquad p = {{p}}.$$
+
+    **(b)** The number of coffee drinkers, $X$, is binomial with $n = {{n}}$ and $p = {{p}}$. For $\hat{p} > {{c}}$ we need $X > {{c}} \times {{n}}$, so $X$ is {{w}}.
+
+    - $P(X = {{m}}) = {{n}} \times {{p}}^{ {{m}} } \times {{q}} = {{b}}$
+    - $P(X = {{n}}) = {{a}}$
+
+    So $P(\hat{p} > {{c}}) = {{b}} + {{a}} = {{k}}$.
+  verify: |
+    def answers(n, a, c, **rest):
+        t = symbols("t", positive=True)
+        p = [r for r in solve(t**n - Rational(str(a)), t) if r.is_real][0]
+        c = Rational(str(c))
+        total = sum(binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(n + 1) if Rational(x, n) > c)
+        return {"a": p, "b": simplify(total)}

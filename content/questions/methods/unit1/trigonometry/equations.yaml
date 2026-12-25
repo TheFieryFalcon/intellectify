@@ -2876,3 +2876,282 @@
             assert abs(N(2*cos(k*pi), 25) - r) < 1e-15
             out.append(k*pi)
         return {"b": out}
+
+# Rating: uses the half-turn gap between solutions to turn a sum into one angle, then compares with sine; nearest anchor: an angle sum with exact tangents (1450).
+- id: meth.trigonometry.equations.tangent-from-the-sum-of-its-solutions
+  title: "The Sum of the Solutions Gives the Tangent"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { S: '\frac{5\pi}{3}', D: '5/3', a: '\frac{\pi}{3}', b: '\frac{4\pi}{3}', T: '\frac{2\pi}{3}', k: '\sqrt{3}' }
+    - { S: '\frac{4\pi}{3}', D: '4/3', a: '\frac{\pi}{6}', b: '\frac{7\pi}{6}', T: '\frac{\pi}{3}', k: '\frac{\sqrt{3}}{3}' }
+    - { S: '\frac{3\pi}{2}', D: '3/2', a: '\frac{\pi}{4}', b: '\frac{5\pi}{4}', T: '\frac{\pi}{2}', k: '1' }
+    - { S: '\frac{7\pi}{3}', D: '7/3', a: '\frac{2\pi}{3}', b: '\frac{5\pi}{3}', T: '\frac{4\pi}{3}', k: '-\sqrt{3}' }
+    - { S: '\frac{5\pi}{2}', D: '5/2', a: '\frac{3\pi}{4}', b: '\frac{7\pi}{4}', T: '\frac{3\pi}{2}', k: '-1' }
+  stem: |
+    All solutions in this question are for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        The equation $\tan x = k$, where $k \ne 0$, has two solutions. They add to ${{S}}$. Find the exact value of $k$. $k =$
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        The equation $\sin x = c$, where $0 < c < 1$, also has two solutions. Can $c$ be found from the sum of its two solutions? Explain.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: sum, description: "Finds that the two solutions are α and π − α, so they always add to π", points: 1, dimension: reasoning }
+          - { id: no, description: "Concludes that c can't be found, because the sum is the same for every c", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The tangent repeats every $\pi$, so the solutions are $\alpha$ and $\alpha + \pi$. They add to
+    $$2\alpha + \pi = {{S}}, \qquad 2\alpha = {{T}}, \qquad \alpha = {{a}}.$$
+
+    The solutions are ${{a}}$ and ${{b}}$, and $k = \tan{{a}} = {{k}}$.
+
+    **(b)** No. When $0 < c < 1$, the points on the unit circle at height $c$ are mirror images in the $y$-axis. The solutions are $\alpha$ and $\pi - \alpha$, and they add to $\pi$ whatever $c$ is. So the sum says nothing about $c$.
+  verify: |
+    def answers(D, **rest):
+        S = Rational(D)*pi
+        found = []
+        for n in range(1, 24):
+            t = n*pi/24
+            for x in (t,):
+                if t != pi/2 and x + pi <= 2*pi and x + (x + pi) == S:
+                    found.append(tan(x))
+        assert len(found) == 1
+        return {"a": simplify(found[0])}
+
+# Rating: solves for an angle inside a product, then finds when a sine would have to pass 1; nearest anchor: a wave equation solved with technology (1450).
+- id: meth.trigonometry.equations.light-that-cannot-get-out
+  title: "Light That Can't Get Out"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving with technology"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1480, reading: 1450 }
+  variants:
+    - { w: 'water', n: '1.33', y: 30, s: '0.6650', x: '41.6823253933', xr: '41.7', c: '48.7534666313', cr: '48.8', r: '0.7519' }
+    - { w: 'glass', n: '1.5', y: 25, s: '0.6339', x: '39.3404765045', xr: '39.3', c: '41.8103148958', cr: '41.8', r: '0.6667' }
+    - { w: 'diamond', n: '2.42', y: 20, s: '0.8277', x: '55.8620433075', xr: '55.9', c: '24.4074689180', cr: '24.4', r: '0.4132' }
+  stem: |
+    A thin ray of light passes from {{w}} into air, and bends at the flat surface. Inside the {{w}} it makes an angle of $y$ degrees with a line at right angles to the surface. In the air it makes an angle of $x$ degrees with the same line. Both angles are between $0°$ and $90°$, and
+    $$\sin x = {{n}}\sin y.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $x$ when $y = {{y}}$. Answer in degrees, correct to 1 decimal place.
+      rating: 1400
+      answer: { type: numeric, key: '{{x}}', places: 1, unit: '°' }
+    - id: b
+      prompt: |
+        Find the greatest value of $y$ for which the equation has a solution $x$. Answer in degrees, correct to 1 decimal place.
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}', places: 1, unit: '°' }
+    - id: c
+      prompt: |
+        For larger values of $y$, no light gets out into the air. Explain how the equation shows this.
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: over, description: "Says that the equation would need a sine greater than 1, which no angle has", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\sin x = {{n}}\sin {{y}}° \approx {{s}}$, so $x \approx {{xr}}°$. (The other solution between $0°$ and $180°$ is obtuse, so it isn't allowed.)
+
+    **(b)** For $0° < y < 90°$, $\sin y$ increases as $y$ increases. The equation has a solution as long as ${{n}}\sin y$ is at most 1. So the greatest value of $y$ has
+    $$\sin y = \frac{1}{ {{n}} } \approx {{r}}, \qquad y \approx {{cr}}°.$$
+    There $x = 90°$, and the light runs along the surface.
+
+    **(c)** For a larger $y$, ${{n}}\sin y$ is greater than 1. The equation then needs $\sin x > 1$, and no angle has a sine like that. So there is no direction in the air for the light to take. All of it is reflected back into the {{w}}.
+  verify: |
+    def answers(n, y, **rest):
+        n = Rational(str(n))
+        x = asin(n*sin(y*pi/180))*180/pi
+        c = asin(1/n)*180/pi
+        return {"a": N(x, 13), "b": N(c, 13)}
+
+# Rating: a condition for an identity, then a factorization that gives every other case; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.trigonometry.equations.always-true-or-only-twice
+  title: "True for Every x, or for Only Two"
+  skills: { primary: meth.trigonometry.equations, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Equations with a phase shift"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1620, synthesis: 1610 }
+  stem: |
+    Consider the equation
+    $$\sin(x + c) = \cos(x - c),$$
+    where $c$ is a constant with $0 \le c < 2\pi$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation is the same as $(\sin x - \cos x)(\cos c - \sin c) = 0$.
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands both sides correctly with the angle sum and difference identities", points: 1, dimension: reasoning }
+          - { id: factor, description: "Collects the terms on one side and factorizes them", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For which values of $c$ is the equation true for every $x$? $c =$
+      rating: 1590
+      answer: { type: set, key: ['\frac{\pi}{4}', '\frac{5\pi}{4}'] }
+    - id: c
+      prompt: |
+        Prove that for every other value of $c$, the equation has the same two solutions with $0 \le x \le 2\pi$, and find them.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: divide, description: "Says that cos c − sin c isn't 0, so sin x − cos x must be 0, whatever c is", points: 1, dimension: proof }
+          - { id: solve, description: "Solves sin x = cos x to get x = π/4 and x = 5π/4", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Expand both sides:
+    $$\sin x\cos c + \cos x\sin c = \cos x\cos c + \sin x\sin c.$$
+
+    Move everything to the left, and group the terms with $\cos c$ and the terms with $\sin c$:
+    $$\begin{aligned} (\sin x - \cos x)\cos c - (\sin x - \cos x)\sin c &= 0 \\ (\sin x - \cos x)(\cos c - \sin c) &= 0. \end{aligned}$$
+    Each step can be reversed, so the two equations have the same solutions.
+
+    **(b)** $\sin x - \cos x$ isn't 0 for every $x$. For example, it is 1 when $x = \dfrac{\pi}{2}$. So the equation is true for every $x$ only when the other factor is 0:
+    $$\cos c = \sin c, \qquad \tan c = 1, \qquad c = \frac{\pi}{4} \text{ or } \frac{5\pi}{4}.$$
+
+    **(c)** For every other $c$, $\cos c - \sin c \ne 0$. The product is 0 only if $\sin x - \cos x = 0$. This equation doesn't contain $c$. It gives $\tan x = 1$, so $x = \dfrac{\pi}{4}$ or $x = \dfrac{5\pi}{4}$.
+
+    Changing $c$ moves both waves, but the places where they cross stay still.
+  verify: |
+    def answers():
+        x, c = symbols("x c", real=True)
+        gap = expand_trig(sin(x + c)) - expand_trig(cos(x - c))
+        assert simplify(gap - (sin(x) - cos(x))*(cos(c) - sin(c))) == 0
+        always = [k*pi/12 for k in range(24) if all(abs(N((sin(x + c) - cos(x - c)).subs({x: Rational(j, 7), c: k*pi/12}), 20)) < 1e-15 for j in range(1, 9))]
+        return {"b": always}
+
+# Rating: sets up two sides with the sine rule, solves with technology, then finds the values of x that make sense; nearest anchor: Specialist questions near 1560.
+- id: meth.trigonometry.equations.perimeter-of-a-double-angle-triangle
+  title: "A Perimeter With an Angle and Its Double"
+  skills: { primary: meth.trigonometry.equations, secondary: [meth.trigonometry.triangles] }
+  subsection: "Solving with technology"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1550, proof: 1550, synthesis: 1550 }
+  variants:
+    - { L: 10, P: 24, m: 14, h: '5.16', j: '8.84', x: '31.0027191339', xr: '31.0' }
+    - { L: 8, P: 20, m: 12, h: '4.50', j: '7.50', x: '33.5573097619', xr: '33.6' }
+    - { L: 12, P: 32, m: 20, h: '7.69', j: '12.31', x: '36.8698976458', xr: '36.9' }
+    - { L: 10, P: 30, m: 20, h: '8.00', j: '12.00', x: '41.4096221093', xr: '41.4' }
+  stem: |
+    In triangle $ABC$, the side $BC$ is {{L}} cm long. The angle at $B$ is $x°$, and the angle at $C$ is $2x°$.
+  parts:
+    - id: a
+      prompt: |
+        What values can $x$ have?
+      rating: 1420
+      answer: { type: interval, variable: x, key: '(0, 60)' }
+    - id: b
+      prompt: |
+        Show that the perimeter of the triangle, in centimeters, is
+        $${{L}} + \frac{ {{L}}(\sin x° + \sin 2x°)}{\sin 3x°}.$$
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: third, description: "Finds that the angle at A is 180° − 3x°, with the same sine as 3x°", points: 1, dimension: reasoning }
+          - { id: rule, description: "Uses the sine rule to write both other sides in terms of x", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the three sides to get the given expression", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The perimeter is {{P}} cm. Find $x$, correct to 1 decimal place. (There is only one solution. Give a number without the degree sign.) $x =$
+      rating: 1530
+      answer: { type: numeric, key: '{{x}}', places: 1 }
+  solution: |
+    **(a)** The angle at $A$ is $180° - 3x°$, and it must be more than 0. So $0 < x < 60$.
+
+    **(b)** The sine of the angle at $A$ is $\sin(180° - 3x°) = \sin 3x°$. By the sine rule,
+    $$\frac{AC}{\sin x°} = \frac{AB}{\sin 2x°} = \frac{ {{L}} }{\sin 3x°}.$$
+
+    So $AC = \dfrac{ {{L}}\sin x°}{\sin 3x°}$ and $AB = \dfrac{ {{L}}\sin 2x°}{\sin 3x°}$. Adding the three sides gives
+    $${{L}} + \frac{ {{L}}(\sin x° + \sin 2x°)}{\sin 3x°}.$$
+
+    **(c)** Solve this expression $= {{P}}$ with a calculator in degrees, for $0 < x < 60$. The solution is $x \approx {{xr}}$.
+
+    As a check, the other two sides are then about {{h}} cm and {{j}} cm, which add to {{m}} cm. A solution outside $0 < x < 60$ wouldn't make a triangle.
+  verify: |
+    def answers(L, P, **rest):
+        d = pi/180
+        f = lambda x: N(L + L*(sin(x*d) + sin(2*x*d))/sin(3*x*d) - P, 30)
+        grid = [Rational(k, 10) for k in range(1, 600)]
+        signs = [f(g) > 0 for g in grid]
+        change = [i for i in range(len(grid) - 1) if signs[i] != signs[i + 1]]
+        assert len(change) == 1
+        lo, hi = grid[change[0]], grid[change[0] + 1]
+        up = f(hi) > 0
+        for _ in range(60):
+            mid = (lo + hi)/2
+            if (f(mid) > 0) == up:
+                hi = mid
+            else:
+                lo = mid
+        return {"a": Interval.open(0, 60), "c": N(lo, 13)}
+
+# Rating: a complementary angle turns a solution near an asymptote into a small angle; nearest anchor: Specialist questions near 1500.
+- id: meth.trigonometry.equations.solutions-close-to-an-asymptote
+  title: "Solutions Close to an Asymptote"
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Solving tan x = k"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1510, proof: 1490 }
+  variants:
+    - { k: 100, g: '0.5729386977', gr: '0.5729', x: '89.4271', G: '0.1', t: '572.96', K: 573 }
+    - { k: 50, g: '1.1457628382', gr: '1.1458', x: '88.8542', G: '0.05', t: '1145.92', K: 1146 }
+    - { k: 200, g: '0.2864765103', gr: '0.2865', x: '89.7135', G: '0.2', t: '286.48', K: 287 }
+    - { k: 25, g: '2.2906100426', gr: '2.2906', x: '87.7094', G: '0.5', t: '114.59', K: 115 }
+  stem: |
+    For $k > 0$, the equation $\tan x = k$ has one solution between $0°$ and $90°$. When $k$ is large, this solution is close to the asymptote at $90°$. Let $g$ be the gap between them, so $x = 90° - g$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\tan g = \dfrac{1}{k}$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: swap, description: "Uses complementary angles to write tan(90° − g) as cos g/sin g (or swaps the opposite and adjacent sides in a right-angled triangle)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Concludes that k = 1/tan g, so tan g = 1/k", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $g$ when $k = {{k}}$. Answer in degrees, correct to 4 decimal places.
+      rating: 1430
+      answer: { type: numeric, key: '{{g}}', places: 4, unit: '°' }
+    - id: c
+      prompt: |
+        Find the smallest whole number $k$ for which the gap is less than ${{G}}°$.
+      rating: 1520
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    **(a)** The angles $g$ and $90° - g$ are complementary, so
+    $$k = \tan(90° - g) = \frac{\sin(90° - g)}{\cos(90° - g)} = \frac{\cos g}{\sin g} = \frac{1}{\tan g}.$$
+    So $\tan g = \dfrac{1}{k}$.
+
+    **(b)** $\tan g = \dfrac{1}{ {{k}} }$ gives $g \approx {{gr}}°$. So $x \approx {{x}}°$.
+
+    **(c)** Between $0°$ and $90°$, a smaller angle has a smaller tangent. So $g < {{G}}°$ means that
+    $$\frac{1}{k} < \tan {{G}}°, \qquad k > \frac{1}{\tan {{G}}°} \approx {{t}}.$$
+    The smallest whole number is $k = {{K}}$.
+  verify: |
+    def answers(k, G, **rest):
+        gap = lambda n: N(90 - atan(n)*180/pi, 25)
+        G = Rational(str(G))
+        lo, hi = 1, 10**5
+        while lo < hi:
+            mid = (lo + hi)//2
+            if gap(mid) < G:
+                hi = mid
+            else:
+                lo = mid + 1
+        return {"b": N(gap(k), 12), "c": lo}

@@ -1603,3 +1603,219 @@
         assert all(g(1 + (r - 1)*Rational(j, 20)) > 0 for j in range(1, 20))
         assert all(g(r + Rational(j, 5)) < 0 for j in range(1, 60))
         return {"a": r, "b": Interval.open(1, r), "c": Union(Interval.open(0, 1), Interval.open(r, oo))}
+
+# Rating: spots a whole-number crossing, then uses a rising and a falling graph and the domain; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-equations.below-a-falling-line
+  title: "Where the Logarithm Is Below a Falling Line"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { b: 2, s: 4, k: 2, c: 6 }
+    - { b: 3, s: 3, k: 1, c: 4 }
+    - { b: 2, s: 8, k: 3, c: 11 }
+    - { b: 3, s: 9, k: 2, c: 11 }
+  stem: |
+    Sketch the graphs of $y = \log_{ {{b}} } x$ and $y = {{c}} - x$ on the same axes.
+  parts:
+    - id: a
+      prompt: |
+        The equation $\log_{ {{b}} } x = {{c}} - x$ has one solution, and it is a whole number. Find it. $x =$
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\log_{ {{b}} } x < {{c}} - x$?
+      rating: 1430
+      answer: { type: interval, variable: x, key: '(0, {{s}})' }
+  solution: |
+    **(a)** Try powers of {{b}}, because their logarithms are whole numbers. At $x = {{s}}$, $\log_{ {{b}} } {{s}} = {{k}}$ and ${{c}} - {{s}} = {{k}}$. So the graphs cross at $({{s}}, {{k}})$.
+
+    The logarithm always rises and the line always falls, so they can't cross again.
+
+    **(b)** To the left of the crossing, the rising graph is below the falling one. To the right it is above. The logarithm exists only for $x > 0$, so the answer is $0 < x < {{s}}$.
+  verify: |
+    def answers(b, c, **rest):
+        f = lambda t: N(log(t)/log(b) - (c - t), 25)
+        whole = [t for t in range(1, 60) if abs(f(Integer(t))) < 1e-18]
+        assert len(whole) == 1
+        s = whole[0]
+        assert all((f(Rational(k, 10)) < 0) == (Rational(k, 10) < s) for k in range(1, 300) if Rational(k, 10) != s)
+        return {"a": s, "b": Interval.open(0, s)}
+
+# Rating: a change of base turns the gap into one logarithm, with a second line where the graphs swap over; nearest anchor: the angle between two vectors (1450).
+- id: meth.logarithms.log-equations.vertical-gap-between-two-logs
+  title: "A Vertical Gap Between Two Logarithmic Graphs"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { a: 2, b: 4, m: 2, g: 3, p: 64, e: 6, f: '\frac{1}{2}', i: '\frac{1}{2}', r: '\frac{1}{64}' }
+    - { a: 3, b: 9, m: 2, g: 2, p: 81, e: 4, f: '\frac{1}{2}', i: '\frac{1}{2}', r: '\frac{1}{81}' }
+    - { a: 2, b: 8, m: 3, g: 2, p: 8, e: 3, f: '\frac{2}{3}', i: '\frac{1}{3}', r: '\frac{1}{8}' }
+    - { a: 2, b: 16, m: 4, g: 3, p: 16, e: 4, f: '\frac{3}{4}', i: '\frac{1}{4}', r: '\frac{1}{16}' }
+  stem: |
+    A vertical line $x = p$ crosses the graph of $y = \log_{ {{a}} } x$ at $A$, and the graph of $y = \log_{ {{b}} } x$ at $B$. The points $A$ and $B$ are exactly {{g}} units apart. Find all the possible values of $p$.
+  parts:
+    - id: a
+      prompt: |
+        $p =$
+      answer: { type: set, key: ['{{p}}', '{{r}}'] }
+  solution: |
+    Write both logarithms with the same base. If $y = \log_{ {{b}} } p$, then ${{b}}^y = p$, so ${{a}}^{ {{m}}y} = p$ and $y = {{i}}\log_{ {{a}} } p$.
+
+    The difference between the heights of $A$ and $B$ is
+    $$\log_{ {{a}} } p - {{i}}\log_{ {{a}} } p = {{f}}\log_{ {{a}} } p.$$
+
+    The points are {{g}} units apart, but either one can be higher:
+
+    - For $p > 1$, $A$ is higher: ${{f}}\log_{ {{a}} } p = {{g}}$, so $\log_{ {{a}} } p = {{e}}$ and $p = {{p}}$.
+    - For $0 < p < 1$, both logarithms are negative and $B$ is higher: ${{f}}\log_{ {{a}} } p = -{{g}}$, so $\log_{ {{a}} } p = -{{e}}$ and $p = {{r}}$.
+  verify: |
+    def answers(a, b, g, **rest):
+        t = symbols("t", real=True)
+        gap = t - t*log(a)/log(b)   # t is the logarithm of p with base a
+        r = [solve(gap - s*g, t)[0] for s in (1, -1)]
+        return {"a": [nsimplify(N(a**v, 30), rational=True, tolerance=1e-20) for v in r]}
+
+# Rating: sees that putting each equation inside the next multiplies the indices, so no unknown is needed; nearest anchor: a separable equation with several steps (1480).
+- id: meth.logarithms.log-equations.unknowns-you-never-find
+  title: "Three Unknown Indices You Never Find"
+  skills: { primary: meth.logarithms.log-equations, secondary: [meth.exponentials.index-laws] }
+  subsection: "Index equations"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490, synthesis: 1480 }
+  variants:
+    - { a: 2, b: 3, c: 5, d: 16, k: 4 }
+    - { a: 3, b: 2, c: 7, d: 81, k: 4 }
+    - { a: 2, b: 5, c: 3, d: 32, k: 5 }
+    - { a: 5, b: 2, c: 3, d: 125, k: 3 }
+  stem: |
+    The real numbers $x$, $y$ and $z$ satisfy
+    $${{a}}^x = {{b}}, \qquad {{b}}^y = {{c}} \qquad \text{and} \qquad {{c}}^z = {{d}}.$$
+    Without a calculator, find the exact value of the product $xyz$.
+  parts:
+    - id: a
+      prompt: |
+        $xyz =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Start from the last equation and put the others into it. Since ${{c}} = {{b}}^y$,
+    $${{d}} = {{c}}^z = \left({{b}}^y\right)^z = {{b}}^{yz}.$$
+
+    Since ${{b}} = {{a}}^x$,
+    $${{d}} = \left({{a}}^x\right)^{yz} = {{a}}^{xyz}.$$
+
+    But ${{d}} = {{a}}^{ {{k}} }$, so $xyz = {{k}}$.
+
+    With logarithms, this says that $\log_{ {{a}} } {{b}} \times \log_{ {{b}} } {{c}} \times \log_{ {{c}} } {{d}} = \log_{ {{a}} } {{d}}$. None of $x$, $y$ and $z$ is a neat number on its own, but their product is.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        v = N(log(b)/log(a), 40)*N(log(c)/log(b), 40)*N(log(d)/log(c), 40)
+        assert abs(v - round(v)) < 1e-30
+        return {"a": round(v)}
+
+# Rating: solves an equation with a constant in the index, then finds when the coefficient of x is 0 and when it is positive; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.logarithms.log-equations.the-one-constant-with-no-solution
+  title: "The One Constant That Gives No Solution"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Index equations"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  variants:
+    - { a: 2, b: 3, k: 2, A: 4, B: '\frac{4}{3}', x: '3.8188416793', xr: '3.82', K: '\log_{2} 3', d: '1.5850' }
+    - { a: 3, b: 5, k: 2, A: 9, B: '\frac{9}{5}', x: '2.7381327419', xr: '2.74', K: '\log_{3} 5', d: '1.4650' }
+    - { a: 2, b: 5, k: 3, A: 8, B: '\frac{8}{5}', x: '3.4243095421', xr: '3.42', K: '\log_{2} 5', d: '2.3219' }
+    - { a: 3, b: 4, k: 2, A: 9, B: '\frac{9}{4}', x: '1.7095112914', xr: '1.71', K: '\log_{3} 4', d: '1.2619' }
+  stem: |
+    Consider the equation
+    $${{a}}^{kx} = {{b}}^{x + 1},$$
+    where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Solve the equation when $k = {{k}}$, correct to 2 decimal places. $x =$
+      rating: 1440
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        For one value of $k$, the equation has no solution. Write this value as a single logarithm. $k =$
+      rating: 1570
+      answer: { type: numeric, key: '{{K}}', form: [exact] }
+    - id: c
+      prompt: |
+        For which values of $k$ does the equation have a **positive** solution? Give an exact answer.
+      rating: 1590
+      answer: { type: interval, variable: k, key: '\left({{K}}, \infty\right)' }
+  solution: |
+    Take logarithms with base {{a}} of both sides:
+    $$kx = (x + 1)\log_{ {{a}} } {{b}}, \qquad x\left(k - \log_{ {{a}} } {{b}}\right) = \log_{ {{a}} } {{b}}.$$
+
+    **(a)** With $k = {{k}}$, $x = \dfrac{\log_{ {{a}} } {{b}} }{ {{k}} - \log_{ {{a}} } {{b}} }$. Since $\log_{ {{a}} } {{b}} \approx {{d}}$, this is $x \approx {{xr}}$.
+
+    **(b)** If $k = \log_{ {{a}} } {{b}}$, the left side is 0 for every $x$, but the right side isn't 0. So there is no solution. For every other $k$ we can divide, and there is exactly one solution.
+
+    This makes sense: if $k = \log_{ {{a}} } {{b}}$, then ${{a}}^{kx} = {{b}}^x$, and ${{b}}^x$ can never equal ${{b}}^{x + 1}$.
+
+    **(c)** $x = \dfrac{\log_{ {{a}} } {{b}} }{k - \log_{ {{a}} } {{b}} }$. The top is positive, because {{b}} is more than 1. So $x$ is positive exactly when the bottom is positive, which is $k > \log_{ {{a}} } {{b}}$.
+  verify: |
+    def answers(a, b, k, **rest):
+        c = N(log(b)/log(a), 30)
+        # the solution for a constant m, from m x log a = (x + 1) log b
+        sol = lambda m: N(log(b), 30)/(m*N(log(a), 30) - N(log(b), 30))
+        for j in range(-20, 60):
+            m = Rational(j, 10)
+            v = sol(m)
+            assert abs(N(a, 30)**(m*v) - N(b, 30)**(v + 1)) < 1e-9*(1 + N(b, 30)**(v + 1))
+            assert (v > 0) == (m > c)
+        return {"a": N(sol(k), 13), "b": N(c, 15), "c": Interval.open(N(c, 15), oo)}
+
+# Rating: turns the position of a crossing into two inequalities for the base, one at each end; nearest anchor: Specialist questions near 1590.
+- id: meth.logarithms.log-equations.bases-that-cross-in-a-window
+  title: "Which Bases Cross the Line in This Window?"
+  skills: { primary: meth.logarithms.log-equations }
+  subsection: "Solving graphically"
+  rating: 1610
+  responseSkills: { calculation: 1550, reasoning: 1610 }
+  variants:
+    - { s: 4, s1: 5, c: 6, k: 2, j: 1, lo: '2', hi: '5', e: 'b^2 > 4', g: 'b > 2', h: '$b < 5$' }
+    - { s: 9, s1: 10, c: 11, k: 2, j: 1, lo: '3', hi: '10', e: 'b^2 > 9', g: 'b > 3', h: '$b < 10$' }
+    - { s: 8, s1: 9, c: 11, k: 3, j: 2, lo: '2', hi: '3', e: 'b^3 > 8', g: 'b > 2', h: '$b^2 < 9$, so $b < 3$' }
+    - { s: 16, s1: 17, c: 18, k: 2, j: 1, lo: '4', hi: '17', e: 'b^2 > 16', g: 'b > 4', h: '$b < 17$' }
+  stem: |
+    Let $b > 1$. The graph of $y = \log_b x$ always rises, and the line $y = {{c}} - x$ always falls, so they cross exactly once. You may use the fact that both graphs have no breaks.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $b$ do they cross at $x = {{s}}$? $b =$
+      rating: 1450
+      answer: { type: numeric, key: '{{lo}}' }
+    - id: b
+      prompt: |
+        For which values of $b$ do they cross between $x = {{s}}$ and $x = {{s1}}$, but not at either of these two values?
+      rating: 1610
+      answer: { type: interval, variable: b, key: '({{lo}}, {{hi}})' }
+  solution: |
+    **(a)** At $x = {{s}}$ the line has height ${{c}} - {{s}} = {{k}}$. So $\log_b {{s}} = {{k}}$, which means $b^{ {{k}} } = {{s}}$ and $b = {{lo}}$.
+
+    **(b)** The logarithm rises and the line falls. So the crossing is between the two values exactly when the logarithm is *below* the line at $x = {{s}}$ and *above* it at $x = {{s1}}$.
+
+    - At $x = {{s}}$: $\log_b {{s}} < {{k}}$. Since $b > 1$, this means that ${{e}}$, so ${{g}}$.
+    - At $x = {{s1}}$, the line has height {{j}}: $\log_b {{s1}} > {{j}}$. This means that {{h}}.
+
+    Both must be true, so ${{lo}} < b < {{hi}}$.
+  verify: |
+    def answers(s, s1, c, **rest):
+        b = symbols("b", positive=True)
+        low = [r for r in solve(b**(c - s) - s, b) if r.is_real][0]
+        high = [r for r in solve(b**(c - s1) - s1, b) if r.is_real][0]
+        # find the crossing for many bases and compare
+        for k in range(11, 200):
+            q = Rational(k, 10)
+            f = lambda x: N(log(x)/log(q) - (c - x), 25)
+            inside = f(Integer(s)) < -1e-20 and f(Integer(s1)) > 1e-20
+            assert inside == (low < q < high)
+        return {"a": low, "b": Interval.open(low, high)}

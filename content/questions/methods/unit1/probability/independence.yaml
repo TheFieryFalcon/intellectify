@@ -1974,3 +1974,291 @@
     An event with no outcomes has probability 0. So each of the 8 combinations contains at least one outcome. An outcome can't belong to two different combinations, because in one of them some event happens and in the other it doesn't. So the 8 combinations contain at least 8 different outcomes.
 
     **(b)** With six events there are $2^6 = 64$ combinations. By the same argument, each one would need an outcome of its own, so the experiment would have at least 64 outcomes. The two dice have only 36, so there can't be six such events.
+
+# Rating: turns areas into probabilities, then sees that the condition leaves only the sum of the two edges; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.independence.strips-of-a-square-target
+  title: "Strips of a Square Target"
+  skills: { primary: meth.probability.independence }
+  subsection: "Testing for independence"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590, reading: 1550 }
+  variants:
+    - { a: '0.3', c: '0.5', w: '0.2', v: '0.08', b: '0.7', u: '0.1' }
+    - { a: '0.2', c: '0.6', w: '0.4', v: '0.16', b: '0.8', u: '0.2' }
+    - { a: '0.1', c: '0.5', w: '0.4', v: '0.12', b: '0.9', u: '0.2' }
+    - { a: '0.4', c: '0.5', w: '0.1', v: '0.045', b: '0.6', u: '0.05' }
+  stem: |
+    A target is a square with corners $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$. A dart lands at a random point of it. The probability that it lands in any part of the square is the area of that part.
+
+    Let $D$ be "the dart lands below the diagonal $y = x$". Let $S$ be "the dart lands between the vertical lines $x = a$ and $x = b$", where $0 \le a < b \le 1$.
+
+    ```diagram
+    view: [-0.2, 1.25, -0.2, 1.15]
+    width: 260
+    axes: { x: x, y: y }
+    alt: "A unit square with its diagonal from the bottom left to the top right. A vertical strip between x = a and x = b is marked, and the part of the strip below the diagonal is shaded"
+    points: { O: [0, 0], A: [1, 0], B: [1, 1], C: [0, 1], P: [0.35, 0], Q: [0.35, 1], R: [0.75, 0], T: [0.75, 1] }
+    draw:
+      - { type: region, fn: 'x', from: 0.35, to: 0.75, color: accent }
+      - { type: polygon, points: [O, A, B, C] }
+      - { type: segment, from: O, to: B }
+      - { type: segment, from: P, to: Q, dashed: true }
+      - { type: segment, from: R, to: T, dashed: true }
+      - { type: text, at: [0.35, -0.1], text: 'a' }
+      - { type: text, at: [0.75, -0.1], text: 'b' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Let $a = {{a}}$ and $b = {{c}}$. Find $P(S \cap D)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: |
+        Let $a = {{a}}$. For which value of $b$ are $S$ and $D$ independent? $b =$
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Prove that $S$ and $D$ are independent only when the strip is in the middle of the square, as far from the left side as from the right side.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: areas, description: "Finds P(S) = b − a and P(S ∩ D) in terms of a and b (e.g. as the area of a trapezium)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Uses the test for independence to get a + b = 1, dividing by b − a, which isn't 0", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that a + b = 1 means that the gaps a and 1 − b at the two sides are equal", points: 1, dimension: reasoning }
+  solution: |
+    The part of the strip below the diagonal is a trapezium. Its parallel sides are vertical, with lengths $a$ and $b$, and its width is $b - a$. (If $a = 0$ it is a triangle, and the formula still works.) So
+    $$P(S \cap D) = \frac{1}{2}(a + b)(b - a).$$
+
+    **(a)** $\dfrac{1}{2} \times ({{a}} + {{c}}) \times ({{c}} - {{a}}) = {{v}}$.
+
+    **(b)** $P(D) = \dfrac{1}{2}$ and $P(S) = b - a$. The events are independent when $P(S \cap D) = P(S) \times P(D)$:
+    $$\frac{1}{2}(a + b)(b - a) = \frac{1}{2}(b - a).$$
+    Since $b > a$, we can divide by $\dfrac{1}{2}(b - a)$, which leaves $a + b = 1$. With $a = {{a}}$, $b = {{b}}$.
+
+    **(c)** The working in (b) holds for any $a$ and $b$ with $a < b$. So $S$ and $D$ are independent exactly when $a + b = 1$, which is $a = 1 - b$. Here $a$ is the distance from the left side of the square to the strip, and $1 - b$ is the distance from the strip to the right side. They are equal, so the strip is in the middle.
+  verify: |
+    def answers(a, c, **rest):
+        x, b = symbols("x b", positive=True)
+        a, c = Rational(str(a)), Rational(str(c))
+        below = lambda lo, hi: integrate(x, (x, lo, hi))
+        sols = [s for s in solve(below(a, b) - (b - a)*Rational(1, 2), b) if a < s <= 1]
+        assert len(sols) == 1
+        return {"a": below(a, c), "b": sols[0]}
+
+# Rating: turns one long list into two groups of pairs, then judges a small sample; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.independence.does-a-hit-follow-a-hit
+  title: "Is a Hit More Likely After a Hit?"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independence from data"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1440 }
+  words: { who: person }
+  variants:
+    - { s: 'HHHMHHHHMMMHMMHHMMHHH', t: 'HHHMHHH, HMMMHMM, HHMMHHH', hh: 8, hm: 4, mh: 4, mm: 4, h: 12, m: 8, a: '\frac{2}{3}', b: '\frac{1}{2}', da: '0.67', db: '0.50' }
+    - { s: 'HHHHMMMHHHHHMHHMMMMHH', t: 'HHHHMMM, HHHHHMH, HMMMMHH', hh: 9, hm: 3, mh: 3, mm: 5, h: 12, m: 8, a: '\frac{3}{4}', b: '\frac{3}{8}', da: '0.75', db: '0.375' }
+    - { s: 'HHMMMMHHHMHHMMMHHHMMH', t: 'HHMMMMH, HHMHHMM, MHHHMMH', hh: 6, hm: 4, mh: 4, mm: 6, h: 10, m: 10, a: '\frac{3}{5}', b: '\frac{2}{5}', da: '0.60', db: '0.40' }
+  stem: |
+    A basketball player takes 21 shots, one after another. Each one is a hit (H) or a miss (M). These are the results in order, with the last shot of each group followed by the first shot of the next group:
+
+    {{t}}
+
+    Every shot except the first comes straight after another shot. {{who}} wants to know whether a hit is more likely after a hit than after a miss. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Of the shots that come straight after a **hit**, what fraction are hits?
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' , form: [exact] }
+    - id: b
+      prompt: |
+        Of the shots that come straight after a **miss**, what fraction are hits?
+      rating: 1410
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: c
+      prompt: |
+        {{who}} says, "The fractions are different, so a shot does depend on the one before it." Is {{who}} right? Explain.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: compare, description: "Says that independence would make the two probabilities equal, and that these data do lean the way described (different fractions)", points: 1, dimension: reasoning }
+          - { id: small, description: "Says that this isn't enough to be sure, because so few shots can easily give different fractions by chance", points: 1, dimension: reasoning }
+  solution: |
+    Go along the list and look at each pair of neighbors.
+
+    | | Next is a hit | Next is a miss | Total |
+    |---|---|---|---|
+    | After a hit | {{hh}} | {{hm}} | {{h}} |
+    | After a miss | {{mh}} | {{mm}} | {{m}} |
+
+    The totals add to 20, because the first shot doesn't come after another one.
+
+    **(a)** $\dfrac{ {{hh}} }{ {{h}} }$, which is ${{a}}$.
+
+    **(b)** $\dfrac{ {{mh}} }{ {{m}} }$, which is ${{b}}$.
+
+    **(c)** {{who}} can't be sure. If each shot were independent of the one before, the probability of a hit would be the same after a hit and after a miss. Here the fractions are about ${{da}}$ and ${{db}}$, so the data lean toward a connection. But there are only {{h}} shots after a hit and {{m}} after a miss. With so few, the fractions often differ this much by chance, even when the shots are independent. {{who}} needs many more shots to decide.
+  verify: |
+    def answers(s, **rest):
+        after = {"H": [], "M": []}
+        for one, two in zip(s, s[1:]):
+            after[one].append(two)
+        f = lambda c: Rational(after[c].count("H"), len(after[c]))
+        return {"a": f("H"), "b": f("M")}
+
+# Rating: the mistake is exactly the product, which gives two numbers from a sum and a product, then a bound by completing the square; nearest anchor: Specialist questions near 1560.
+- id: meth.probability.independence.added-by-mistake
+  title: "Probabilities Added by Mistake"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1560 }
+  words: { who: person }
+  variants:
+    - { s: '0.9', u: '0.7', m: '0.2', p: '0.4', q: '0.5' }
+    - { s: '0.9', u: '0.72', m: '0.18', p: '0.3', q: '0.6' }
+    - { s: '0.9', u: '0.76', m: '0.14', p: '0.2', q: '0.7' }
+    - { s: '0.8', u: '0.65', m: '0.15', p: '0.3', q: '0.5' }
+  stem: |
+    $A$ and $B$ are independent events. {{who}} wants to find $P(A \cup B)$, but treats the events as mutually exclusive and just adds $P(A)$ and $P(B)$.
+  parts:
+    - id: a
+      prompt: |
+        {{who}} gets ${{s}}$, but the right answer is ${{u}}$. Find $P(A)$ and $P(B)$, in either order.
+      rating: 1480
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Now let $P(A)$ and $P(B)$ be any two numbers that add to $s$, where $0 \le s \le 1$. Prove that {{who}}'s answer is too large by at most $\dfrac{s^2}{4}$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: error, description: "Shows that the mistake is P(A) × P(B)", points: 1, dimension: reasoning }
+          - { id: one, description: "Writes the product in terms of s and one unknown, e.g. p(s − p)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Proves that the product is never more than s²/4, e.g. by completing the square", points: 1, dimension: proof }
+  solution: |
+    For any two events, $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Here the events are independent, so $P(A \cap B) = P(A) \times P(B)$. This product is exactly what {{who}} forgot to take away.
+
+    **(a)** The two probabilities add to ${{s}}$, and their product is ${{s}} - {{u}} = {{m}}$. So they are the solutions of
+    $$x^2 - {{s}}x + {{m}} = 0, \qquad (x - {{p}})(x - {{q}}) = 0.$$
+    The probabilities are ${{p}}$ and ${{q}}$.
+
+    **(b)** Let $P(A) = p$, so $P(B) = s - p$. The mistake is
+    $$p(s - p) = sp - p^2 = \frac{s^2}{4} - \left(p - \frac{s}{2}\right)^2.$$
+    A square is never negative, so the mistake is never more than $\dfrac{s^2}{4}$. It is exactly this large when both probabilities are $\dfrac{s}{2}$.
+
+    So the mistake is small when both events are unlikely. For $s = 0.1$ it is at most $0.0025$.
+  verify: |
+    def answers(s, u, **rest):
+        x, p, t = symbols("x p t", real=True)
+        s, u = Rational(str(s)), Rational(str(u))
+        assert expand(t**2/4 - (p - t/2)**2 - p*(t - p)) == 0
+        return {"a": sorted(solve(x + (s - x) - x*(s - x) - u, x))}
+
+# Rating: one rule used with three different overlaps; nearest anchor: exactly two of a group (1300) with a choice of rule.
+- id: meth.probability.independence.three-links-three-unions
+  title: "Three Ways Two Events Can Be Linked"
+  skills: { primary: meth.probability.independence }
+  subsection: "Independent or mutually exclusive"
+  rating: 1330
+  responseSkills: { calculation: 1290, reasoning: 1320 }
+  variants:
+    - { a: '0.3', b: '0.4', x: '0.7', m: '0.12', i: '0.58' }
+    - { a: '0.2', b: '0.5', x: '0.7', m: '0.1', i: '0.6' }
+    - { a: '0.4', b: '0.5', x: '0.9', m: '0.2', i: '0.7' }
+    - { a: '0.1', b: '0.6', x: '0.7', m: '0.06', i: '0.64' }
+  stem: |
+    Two events have $P(A) = {{a}}$ and $P(B) = {{b}}$. Find $P(A \cup B)$ in each case.
+  parts:
+    - id: a
+      prompt: |
+        $A$ and $B$ are mutually exclusive.
+      rating: 1260
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        $A$ and $B$ are independent.
+      rating: 1300
+      answer: { type: numeric, key: '{{i}}' }
+    - id: c
+      prompt: |
+        Whenever $A$ happens, $B$ happens too.
+      rating: 1330
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Use $P(A \cup B) = P(A) + P(B) - P(A \cap B)$. Only the overlap changes.
+
+    **(a)** Mutually exclusive events have no overlap, so $P(A \cup B) = {{a}} + {{b}} = {{x}}$.
+
+    **(b)** For independent events the overlap is ${{a}} \times {{b}} = {{m}}$, so $P(A \cup B) = {{x}} - {{m}} = {{i}}$.
+
+    **(c)** All of $A$ is inside $B$, so the overlap is $P(A) = {{a}}$, and $P(A \cup B) = {{a}} + {{b}} - {{a}} = {{b}}$. In other words, "$A$ or $B$" is the same event as $B$.
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        union = lambda overlap: (a - overlap) + overlap + (b - overlap)
+        return {"a": union(0), "b": 1 - (1 - a)*(1 - b), "c": union(a)}
+
+# Rating: a shared cause, handled with a tree, then a general comparison of two products; nearest anchor: Specialist questions near 1560.
+- id: meth.probability.independence.lamps-that-share-a-supply
+  title: "Two Lamps That Share One Supply"
+  skills: { primary: meth.probability.independence, secondary: [meth.probability.conditional] }
+  subsection: "Testing for independence"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, proof: 1560, synthesis: 1560 }
+  variants:
+    - { s: '0.9', r: '0.8', o: '0.72', b: '0.576', i: '0.5184' }
+    - { s: '0.8', r: '0.9', o: '0.72', b: '0.648', i: '0.5184' }
+    - { s: '0.9', r: '0.6', o: '0.54', b: '0.324', i: '0.2916' }
+    - { s: '0.7', r: '0.8', o: '0.56', b: '0.448', i: '0.3136' }
+  stem: |
+    Two old lamps are plugged into the same supply. When somebody presses the switch, the supply works with probability $s$. If the supply works, each lamp lights with probability $r$, independently of the other lamp. If the supply doesn't work, neither lamp lights. Let $A$ be "the first lamp lights", and let $B$ be "the second lamp lights".
+  parts:
+    - id: a
+      prompt: |
+        Let $s = {{s}}$ and $r = {{r}}$. Find $P(A)$.
+      rating: 1410
+      answer: { type: numeric, key: '{{o}}', rounding: probability }
+    - id: b
+      prompt: |
+        For the same numbers, find $P(B \mid A)$.
+      rating: 1530
+      answer: { type: numeric, key: '{{r}}', rounding: probability }
+    - id: c
+      prompt: |
+        Now let $s$ and $r$ be any numbers with $0 < s < 1$ and $0 < r < 1$. Prove that $A$ and $B$ are not independent, and explain in words why seeing the first lamp light makes the second more likely to light.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: both, description: "Finds P(A) = P(B) = sr and P(A ∩ B) = sr²", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that sr² isn't equal to s²r² (or that P(B | A) = r isn't equal to sr), because s isn't 1 and neither letter is 0", points: 1, dimension: proof }
+          - { id: words, description: "Explains that a lit lamp shows that the supply works, which helps the other lamp", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The first lamp lights only if the supply works and then the lamp lights: $P(A) = {{s}} \times {{r}} = {{o}}$.
+
+    **(b)** Both lamps light with probability ${{s}} \times {{r}} \times {{r}} = {{b}}$. So
+    $$P(B \mid A) = \frac{ {{b}} }{ {{o}} } = {{r}}.$$
+    This is more than $P(B)$, which is also ${{o}}$.
+
+    **(c)** In general, $P(A) = P(B) = sr$ and $P(A \cap B) = sr^2$. If the events were independent, $P(A \cap B)$ would be $sr \times sr = s^2r^2$. But
+    $$sr^2 - s^2r^2 = sr^2(1 - s) > 0,$$
+    because $s$ and $r$ are positive and $s < 1$. So $A$ and $B$ are not independent.
+
+    If the first lamp lights, the supply must be working. The second lamp then has only its own fault to worry about, so its probability goes up from $sr$ to $r$. The lamps don't affect each other. They are linked because they share a supply.
+  verify: |
+    def answers(s, r, **rest):
+        s, r = Rational(str(s)), Rational(str(r))
+        table = {}
+        for power, p in ((1, s), (0, 1 - s)):
+            for one in (0, 1):
+                for two in (0, 1):
+                    f = lambda lamp: (r if lamp else 1 - r) if power else (0 if lamp else 1)
+                    table[(one, two)] = table.get((one, two), 0) + p*f(one)*f(two)
+        assert sum(table.values()) == 1
+        first = table[(1, 0)] + table[(1, 1)]
+        return {"a": first, "b": table[(1, 1)]/first}
