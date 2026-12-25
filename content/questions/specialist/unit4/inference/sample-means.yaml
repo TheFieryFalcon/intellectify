@@ -588,3 +588,178 @@
             det = (1 - Phi((3 - 4)/sd)) + Phi((-3 - 4)/sd)
             return N(fa) <= 0.05 and N(det) >= 0.9
         return {"a": [n for n in range(1, 400) if ok(n)][0]}
+
+# Rating: s from a frequency table, then a standard probability for the mean; nearest anchor: μ from a stated probability for X̄ (1400).
+- id: spec.inference.sample-means.pets-in-fifty-homes
+  title: "Testing a Claim About Pets With a Table of Counts"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Using s in place of σ"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reading: 1370 }
+  stem: |
+    The table shows the number of pets in each of 50 randomly chosen homes.
+
+    | Pets | 0 | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|---|
+    | Homes | 9 | 14 | 12 | 8 | 5 | 2 |
+  parts:
+    - id: s
+      prompt: Find the sample standard deviation $s$ (the one that divides by $n - 1$).
+      rating: 1290
+      answer: { type: numeric, key: '1.39034572121102' }
+    - id: p
+      prompt: A pet shop claims that the mean for all homes is 1.5 pets. If this is true, estimate the probability that a sample of 50 has a mean at least as large as this one. Use the unrounded value of $s$.
+      answer: { type: numeric, key: '0.0418881179324674', rounding: probability }
+  solution: |
+    (a) The total number of pets is $0 + 14 + 24 + 24 + 20 + 10 = 92$, so $\bar{x} = \dfrac{92}{50} = 1.84$. The calculator's one-variable statistics give $s \approx 1.3903$, which is 1.39.
+
+    (b) $n = 50 \ge 30$, so $\bar{X}$ is approximately normal. If the claim is true, its mean is 1.5 and its standard deviation is about $\dfrac{1.3903}{\sqrt{50}} \approx 0.1966$. So
+    $$P(\bar{X} \ge 1.84) \approx P\left(Z \ge \frac{1.84 - 1.5}{0.1966}\right) = P(Z \ge 1.729) \approx 0.0419.$$
+  verify: |
+    def answers():
+        data = [v for v, f in enumerate([9, 14, 12, 8, 5, 2]) for _ in range(f)]
+        n = len(data)
+        m = Rational(sum(data), n)
+        s = sqrt(sum((v - m)**2 for v in data)/(n - 1))
+        z = (m - Rational(3, 2))/(s/sqrt(n))
+        return {"s": N(s, 30), "p": N((1 - erf(z/sqrt(2)))/2, 30)}
+
+# Rating: listing the cases for two and then three draws, and finding μ; nearest anchor: a three-set Venn count (1420).
+- id: spec.inference.sample-means.beating-the-population-mean
+  title: "How Often Does a Sample Mean Beat the Population Mean?"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The sample mean as a random variable"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    A box holds three cards, numbered 1, 1 and 4. A card is drawn at random, its number is written down, and it is put back. $\bar{X}$ is the mean of the numbers written down.
+  parts:
+    - id: two
+      prompt: Two cards are drawn this way. Find $P(\bar{X} = 2.5)$ exactly.
+      rating: 1290
+      answer: { type: numeric, key: '\frac{4}{9}', form: [exact] }
+    - id: three
+      prompt: Three cards are drawn this way. Find the exact probability that $\bar{X}$ is greater than the mean of the numbers in the box.
+      answer: { type: numeric, key: '\frac{7}{27}', form: [exact] }
+  solution: |
+    Each draw is a 1 with probability $\dfrac{2}{3}$ and a 4 with probability $\dfrac{1}{3}$, independently of the others.
+
+    (a) The mean is 2.5 when the total is 5, which is one 1 and one 4, in either order: $2 \times \dfrac{2}{3} \times \dfrac{1}{3} = \dfrac{4}{9}$.
+
+    (b) The mean of the numbers in the box is $\dfrac{1 + 1 + 4}{3} = 2$. If $k$ of the three draws are 4s, the total is $3 + 3k$ and the mean is $1 + k$. This is greater than 2 when $k = 2$ or $k = 3$:
+    $$3\left(\frac{1}{3}\right)^2\left(\frac{2}{3}\right) + \left(\frac{1}{3}\right)^3 = \frac{6}{27} + \frac{1}{27} = \frac{7}{27}.$$
+
+    The expected value of $\bar{X}$ is 2, but $\bar{X}$ is greater than 2 much less than half the time.
+  verify: |
+    def answers():
+        from itertools import product
+        cards = [1, 1, 4]
+        mu = Rational(sum(cards), 3)
+        two = [Rational(a + b, 2) for a, b in product(cards, repeat=2)]
+        three = [Rational(sum(t), 3) for t in product(cards, repeat=3)]
+        return {"two": Rational(two.count(Rational(5, 2)), len(two)), "three": Rational(sum(m > mu for m in three), len(three))}
+
+# Rating: the errors are equal at one cut-off, found before n is known, then n from a one-sided probability; nearest anchor: derangements of 5 (1600), less.
+- id: spec.inference.sample-means.which-machine-made-them
+  title: "Which of Two Machines Made This Batch?"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Probabilities for sample means"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  stem: |
+    Machine $A$ makes rods whose lengths are normally distributed with mean 100 mm and standard deviation 10 mm. Machine $B$'s rods have mean 106 mm and standard deviation 20 mm, also normally distributed.
+
+    A large batch came from one of the machines, but nobody knows which. An inspector measures $n$ randomly chosen rods. If their mean length is less than $c$ mm the inspector says $A$, and otherwise $B$.
+  parts:
+    - id: c
+      prompt: Find the value of $c$ that makes the inspector equally likely to be wrong whichever machine made the batch.
+      rating: 1540
+      answer: { type: numeric, key: '102' }
+    - id: n
+      prompt: With this $c$, find the smallest $n$ for which the probability of being wrong is at most 0.01.
+      answer: { type: numeric, key: '136' }
+  solution: |
+    (a) If the batch is from $A$, the inspector is wrong when $\bar{X} \ge c$, which has probability $P\left(Z \ge \dfrac{c - 100}{10/\sqrt{n}}\right)$. If it is from $B$, the inspector is wrong when $\bar{X} < c$, which has probability $P\left(Z < \dfrac{c - 106}{20/\sqrt{n}}\right) = P\left(Z > \dfrac{106 - c}{20/\sqrt{n}}\right)$.
+
+    These are equal when $\dfrac{c - 100}{10} = \dfrac{106 - c}{20}$. Then $2c - 200 = 106 - c$, so $c = 102$, whatever $n$ is.
+
+    (b) The probability of being wrong is $P\left(Z \ge \dfrac{2}{10/\sqrt{n}}\right) = P\left(Z \ge 0.2\sqrt{n}\right)$. This is at most 0.01 when $0.2\sqrt{n} \ge 2.3263$. So $\sqrt{n} \ge 11.632$ and $n \ge 135.3$: the smallest $n$ is 136.
+  verify: |
+    def answers():
+        c = symbols("c")
+        cut = solve((c - 100)/10 - (106 - c)/20, c)[0]
+        tail = lambda z: N((1 - erf(z/sqrt(2)))/2, 20)
+        def worst(n):
+            return max(tail((cut - 100)*sqrt(n)/10), tail((106 - cut)*sqrt(n)/20))
+        n = next(k for k in range(1, 1000) if worst(k) <= Rational(1, 100))
+        return {"c": cut, "n": n}
+
+# Rating: X̄ contains X₁, so the difference has to be rewritten as independent pieces before the variance is found; nearest anchor: derangements of 5 (1600).
+- id: spec.inference.sample-means.first-value-against-its-own-mean
+  title: "The First Value Compared With Its Own Sample's Mean"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "Mean and standard deviation of X̄"
+  rating: 1620
+  requiresCalculator: true
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    A normal population has standard deviation 10. A random sample $X_1, X_2, X_3, X_4, X_5$ is taken, with mean $\bar{X}$.
+
+    You may use that if $U$ and $V$ are independent normal variables, then $aU + bV$ is normal with variance $a^2\text{Var}(U) + b^2\text{Var}(V)$, and similarly for more than two variables.
+  parts:
+    - id: v
+      prompt: Find the variance of $X_1 - \bar{X}$.
+      answer: { type: numeric, key: '80' }
+    - id: p
+      prompt: Find the probability that the first value is more than 10 above the sample's mean.
+      rating: 1560
+      answer: { type: numeric, key: '0.131776238641486', rounding: probability }
+  solution: |
+    (a) $X_1$ is one of the values in $\bar{X}$, so $X_1$ and $\bar{X}$ are not independent and their variances can't just be added. Write the difference in terms of the five values, which are independent:
+    $$X_1 - \bar{X} = \frac{4}{5}X_1 - \frac{1}{5}X_2 - \frac{1}{5}X_3 - \frac{1}{5}X_4 - \frac{1}{5}X_5.$$
+    Each value has variance 100, so
+    $$\text{Var}(X_1 - \bar{X}) = \left(\frac{16}{25} + 4 \times \frac{1}{25}\right) \times 100 = \frac{20}{25} \times 100 = 80.$$
+
+    (b) $X_1 - \bar{X}$ is normal with mean $\mu - \mu = 0$ and standard deviation $\sqrt{80} \approx 8.944$. So
+    $$P(X_1 - \bar{X} > 10) = P\left(Z > \frac{10}{\sqrt{80}}\right) = P(Z > 1.118) \approx 0.1318.$$
+  verify: |
+    def answers():
+        w = Matrix([1, 0, 0, 0, 0]) - ones(5, 1)/5
+        v = 100*w.dot(w)
+        return {"v": v, "p": N((1 - erf(10/sqrt(v)/sqrt(2)))/2, 30)}
+
+# Rating: the CLT is about sums, so a product has to be turned into one with logarithms, which nothing in the question suggests; nearest anchor: when two reflections commute (1700).
+- id: spec.inference.sample-means.price-after-a-hundred-days
+  title: "A Price That Rises or Falls 10% Every Day"
+  skills: { primary: spec.inference.sample-means }
+  subsection: "The Central Limit Theorem"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1700 }
+  stem: |
+    Every day, the price of a digital coin is multiplied by either 1.1 or 0.9. Each is equally likely, whatever happened on other days.
+
+    Use the Central Limit Theorem, without any continuity correction, to estimate the probability that the price after 100 days is higher than the starting price.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.308242835045769', rounding: probability }
+  solution: |
+    Let $M_1, M_2, \dots, M_{100}$ be the numbers the price is multiplied by. The price has gone up if $M_1M_2\cdots M_{100} > 1$. The Central Limit Theorem is about sums, not products, so take logarithms:
+    $$\ln M_1 + \ln M_2 + \dots + \ln M_{100} > 0.$$
+
+    Let $Y = \ln M$, which is $\ln 1.1$ or $\ln 0.9$ with probability $\dfrac{1}{2}$ each. Its mean is halfway between the two values, and its standard deviation is half the distance between them:
+    $$E(Y) = \frac{\ln 1.1 + \ln 0.9}{2} \approx -0.005025, \qquad \text{SD}(Y) = \frac{\ln 1.1 - \ln 0.9}{2} \approx 0.100335.$$
+
+    The total $T$ of 100 of these is approximately normal with mean $-0.5025$ and standard deviation $0.100335 \times \sqrt{100} = 1.00335$. So
+    $$P(T > 0) \approx P\left(Z > \frac{0.5025}{1.00335}\right) = P(Z > 0.5008) \approx 0.3082.$$
+
+    The price is more likely to end lower, because a rise of 10% and a fall of 10% together multiply it by $1.1 \times 0.9 = 0.99$.
+  verify: |
+    def answers():
+        up, down = log(Rational(11, 10)), log(Rational(9, 10))
+        mean = (up + down)/2
+        var = (up**2 + down**2)/2 - mean**2
+        z = (0 - 100*mean)/sqrt(100*var)
+        return {"a": N((1 - erf(z/sqrt(2)))/2, 30)}

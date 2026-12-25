@@ -647,3 +647,168 @@
     If $m \ge 2$, then $(m - 1)^2 < m(m - 1) < m^2$, so $m(m - 1)$ is not a perfect square. If $m \le -1$, write $m = -j$ with $j \ge 1$: $m(m - 1) = j(j + 1)$ lies strictly between $j^2$ and $(j + 1)^2$. So $m = 1$, giving $n = 0$ and $k = 0$.
 
     Finally, $k = 0$ works: $A = I$, whose inverse is $I$.
+
+# Rating: choosing how to pair the numbers in ad − bc, then counting the arrangements; nearest anchor: a three-set Venn count (1420).
+- id: spec.matrices.determinant-inverse.greatest-determinant-from-four-primes
+  title: "The Greatest Determinant From 2, 3, 5 and 7"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Determinants"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    The numbers 2, 3, 5 and 7 are placed in a $2 \times 2$ matrix, each used exactly once.
+  parts:
+    - id: max
+      prompt: Find the greatest possible determinant.
+      rating: 1380
+      answer: { type: numeric, key: '29' }
+    - id: ways
+      prompt: How many different matrices have this determinant?
+      answer: { type: numeric, key: '4' }
+  solution: |
+    (a) The determinant is $ad - bc$, where $a$ and $d$ are one pair and $b$ and $c$ the other. There are three ways to split the numbers into pairs, and the larger product should be $ad$:
+    - $35 - 6 = 29$
+    - $21 - 10 = 11$
+    - $15 - 14 = 1$
+
+    The greatest is 29.
+
+    (b) $a$ and $d$ must be 5 and 7, in either order, and $b$ and $c$ must be 2 and 3, in either order. That is $2 \times 2 = 4$ matrices.
+  verify: |
+    def answers():
+        from itertools import permutations
+        dets = [Matrix(2, 2, p).det() for p in permutations([2, 3, 5, 7])]
+        return {"max": max(dets), "ways": dets.count(max(dets))}
+
+# Rating: seeing that squaring the first result gives the next one, twice; nearest anchor: solve XA = X + B (1480).
+- id: spec.matrices.determinant-inverse.powers-plus-inverse-powers
+  title: "Adding a Power to the Power of the Inverse"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    $A = \begin{bmatrix} 5 & 3 \\ 3 & 2 \end{bmatrix}$. In this question, $A^{-4}$ means $(A^{-1})^4$.
+  parts:
+    - id: k
+      prompt: Find the number $k$ for which $A + A^{-1} = kI$.
+      rating: 1240
+      answer: { type: numeric, key: '7' }
+    - id: m
+      prompt: Find the number $m$ for which $A^4 + A^{-4} = mI$.
+      answer: { type: numeric, key: '2207' }
+  solution: |
+    (a) $\det A = 10 - 9 = 1$, so $A^{-1} = \begin{bmatrix} 2 & -3 \\ -3 & 5 \end{bmatrix}$ and $A + A^{-1} = \begin{bmatrix} 7 & 0 \\ 0 & 7 \end{bmatrix} = 7I$.
+
+    (b) Square both sides. $A$ and $A^{-1}$ multiply to $I$ in either order, so
+    $$(A + A^{-1})^2 = A^2 + 2I + A^{-2} = 49I, \qquad\text{which gives}\qquad A^2 + A^{-2} = 47I.$$
+    Square again:
+    $$A^4 + 2I + A^{-4} = 47^2I = 2209I, \qquad\text{so}\qquad A^4 + A^{-4} = 2207I.$$
+    So $m = 2207$.
+  verify: |
+    def answers():
+        A = Matrix([[5, 3], [3, 2]])
+        first, last = A + A.inv(), A**4 + A.inv()**4
+        assert first == first[0]*eye(2) and last == last[0]*eye(2)
+        return {"k": first[0], "m": last[0]}
+
+# Rating: eliminating one unknown matrix, then factoring X out on the correct side; nearest anchor: solve XA = X + B (1480), slightly more.
+- id: spec.matrices.determinant-inverse.two-unknown-matrices
+  title: "Two Equations in Two Unknown Matrices"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Solving matrix equations"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  stem: |
+    $A = \begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$. The matrices $X$ and $Y$ satisfy
+    $$X + Y = \begin{bmatrix} 3 & 2 \\ 1 & 2 \end{bmatrix} \qquad\text{and}\qquad AX + Y = \begin{bmatrix} 5 & 5 \\ 2 & 3 \end{bmatrix}.$$
+  parts:
+    - id: x
+      prompt: $X =$
+      answer: { type: matrix, key: [['1', '2'], ['0', '-1']] }
+    - id: y
+      prompt: $Y =$
+      rating: 1420
+      answer: { type: matrix, key: [['2', '0'], ['1', '3']] }
+  solution: |
+    Subtract the first equation from the second to remove $Y$:
+    $$AX - X = \begin{bmatrix} 2 & 3 \\ 1 & 1 \end{bmatrix}, \qquad\text{so}\qquad (A - I)X = \begin{bmatrix} 2 & 3 \\ 1 & 1 \end{bmatrix}.$$
+
+    $A - I = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$ has determinant 1 and inverse $\begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$. Multiply on the left by it:
+    $$X = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 2 & 3 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 0 & -1 \end{bmatrix}.$$
+
+    Then $Y = \begin{bmatrix} 3 & 2 \\ 1 & 2 \end{bmatrix} - X = \begin{bmatrix} 2 & 0 \\ 1 & 3 \end{bmatrix}$.
+  verify: |
+    def answers():
+        v = symbols("v0:8")
+        X, Y = Matrix(2, 2, v[:4]), Matrix(2, 2, v[4:])
+        A = Matrix([[3, 1], [1, 2]])
+        eqs = list(X + Y - Matrix([[3, 2], [1, 2]])) + list(A*X + Y - Matrix([[5, 5], [2, 3]]))
+        s = solve(eqs, v, dict=True)
+        assert len(s) == 1
+        return {"x": X.subs(s[0]), "y": Y.subs(s[0])}
+
+# Rating: using ad = bc inside A² to factor out a + d, in letters, then applying it nine times; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.matrices.determinant-inverse.powers-of-a-singular-matrix
+  title: "Every Power of a Singular Matrix"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Singular matrices"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1550 }
+  stem: |
+    $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ is singular.
+  parts:
+    - id: proof
+      prompt: Prove that $A^2 = (a + d)A$.
+      rubric:
+        criteria:
+          - { id: singular, description: "Uses that A is singular to write ad = bc", points: 1, dimension: reasoning }
+          - { id: square, description: "Works out A² and replaces bc by ad in the entries on the leading diagonal", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Factors a + d out of every entry and reaches the result", points: 1, dimension: proof }
+    - id: k
+      prompt: Find the number $k$ for which $\begin{bmatrix} 6 & -4 \\ 3 & -2 \end{bmatrix}^{10} = k\begin{bmatrix} 6 & -4 \\ 3 & -2 \end{bmatrix}$.
+      rating: 1470
+      answer: { type: numeric, key: '262144' }
+  solution: |
+    (a) $A$ is singular, so $ad - bc = 0$, that is, $bc = ad$. Then
+    $$A^2 = \begin{bmatrix} a^2 + bc & ab + bd \\ ca + dc & cb + d^2 \end{bmatrix} = \begin{bmatrix} a^2 + ad & b(a + d) \\ c(a + d) & ad + d^2 \end{bmatrix} = (a + d)\begin{bmatrix} a & b \\ c & d \end{bmatrix}.$$
+
+    (b) This matrix has determinant $6 \times (-2) - (-4) \times 3 = 0$, so it is singular. Here $a + d = 4$, so $A^2 = 4A$. Each extra factor of $A$ multiplies the result by 4 again: $A^3 = 4A^2 = 4^2A$, and so on. $A^{10}$ has 9 factors of $A$ more than $A$ does, so $A^{10} = 4^9A$ and $k = 4^9 = 262\,144$.
+  verify: |
+    def answers():
+        A = Matrix([[6, -4], [3, -2]])
+        P = A**10
+        k = P[0, 0]/A[0, 0]
+        assert P == k*A
+        return {"k": k}
+
+# Rating: the given fact turns the claim into one about columns, and AX has to be tried in the other matrix; nearest anchor: no number followed by the next one up (1760).
+- id: spec.matrices.determinant-inverse.swapping-the-order-inside
+  title: "Does I + BA Have an Inverse Too?"
+  skills: { primary: spec.matrices.determinant-inverse }
+  subsection: "Inverse of a 2×2 matrix"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700 }
+  stem: |
+    $A$ and $B$ are $2 \times 2$ matrices, and $I + AB$ has an inverse. Prove that $I + BA$ has an inverse too.
+
+    You may use this fact: a $2 \times 2$ matrix $M$ has no inverse exactly when $MX = O$ for some $2 \times 1$ matrix $X \ne O$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that I + BA has no inverse and takes X ≠ O with (I + BA)X = O (or gives another valid approach, such as an explicit inverse or comparing determinants)", points: 1, dimension: proof }
+          - { id: link, description: "Connects this with I + AB (e.g. multiplying by A gives (I + AB)(AX) = O)", points: 2, dimension: reasoning }
+          - { id: zero, description: "Uses the inverse of I + AB to deduce that AX = O, and so X = O", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches a contradiction and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Suppose, for contradiction, that $I + BA$ has no inverse. Then there is a column $X \ne O$ with $(I + BA)X = O$, that is,
+    $$X + BAX = O. \qquad (1)$$
+
+    Multiply (1) on the left by $A$:
+    $$AX + ABAX = O, \qquad\text{so}\qquad (I + AB)(AX) = O.$$
+
+    $I + AB$ has an inverse. Multiply on the left by it: $AX = O$.
+
+    Put $AX = O$ into (1): $X + BO = O$, so $X = O$. This contradicts $X \ne O$. So $I + BA$ has an inverse.

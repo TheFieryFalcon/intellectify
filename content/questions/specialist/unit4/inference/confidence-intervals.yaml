@@ -646,3 +646,169 @@
         E1, E2 = c/sqrt(25), c/sqrt(100)
         sd = Rational(3, 4)*sqrt(Rational(1, 25) + Rational(1, 75))
         return {"a": N(2*Phi((E1 - E2)/sd) - 1, 30)}
+
+# Rating: seeing the differences as one sample, then reading what 0 outside the interval means; nearest anchor: μ from a stated probability for X̄ (1400).
+- id: spec.inference.confidence-intervals.old-shoes-and-new-shoes
+  title: "Do the New Shoes Make a Difference?"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Interval estimates for μ"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390, reading: 1360 }
+  stem: |
+    Forty randomly chosen runners each run a course twice, once in their old shoes and once in new ones. For each runner,
+    $$x = \text{time in old shoes} - \text{time in new shoes},$$
+    in seconds. The 40 values of $x$ have mean 1.8 and standard deviation 4.2.
+  parts:
+    - id: lo
+      prompt: Find the lower endpoint of a 95% confidence interval for $\mu$, the mean of $x$ for all such runners, to 2 decimal places.
+      rating: 1280
+      answer: { type: numeric, key: '0.498430432160417' }
+    - id: hi
+      prompt: Upper endpoint
+      rating: 1280
+      answer: { type: numeric, key: '3.10156956783958' }
+    - id: b
+      prompt: What does the interval suggest, at the 95% level?
+      options:
+        - { id: a, text: 'Runners are faster in the new shoes on average, because the whole interval is above 0' }
+        - { id: b, text: 'Runners are slower in the new shoes on average, because the whole interval is above 0' }
+        - { id: c, text: 'There may be no difference on average, because the interval is close to 0' }
+        - { id: d, text: 'About 95% of runners are faster in the new shoes' }
+      answer: { type: mcq, key: a }
+  solution: |
+    (a) and (b) The 40 differences are one sample with $\bar{x} = 1.8$ and $s = 4.2$. The margin of error is $1.96 \times \dfrac{4.2}{\sqrt{40}} \approx 1.30$, so the interval is $(0.50, 3.10)$.
+
+    (c) If the shoes made no difference on average, $\mu$ would be 0. The interval doesn't contain 0, so at this level 0 is not a plausible value of $\mu$. Every value in it is positive, and a positive $x$ means that the old shoes took longer, so runners are faster in the new shoes on average.
+
+    The interval is about the mean, not about individual runners. With a standard deviation of 4.2 seconds, many of them were slower in the new shoes.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        e = z*Rational(42, 10)/sqrt(40)
+        lo, hi = Rational(18, 10) - e, Rational(18, 10) + e
+        return {"lo": N(lo, 30), "hi": N(hi, 30), "b": "a" if N(lo) > 0 else "c"}
+
+# Rating: the unknown mean appears on both sides and cancels; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: spec.inference.confidence-intervals.margin-as-a-share-of-the-mean
+  title: "A Margin of Error of 5% of the Mean"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Margin of error and sample size"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    The time between calls to an emergency line varies in such a way that its standard deviation is equal to its mean $\mu$, but $\mu$ is not known.
+
+    Find the smallest sample size for which the margin of error of a 95% confidence interval for $\mu$, worked out with the true standard deviation, is at most 5% of $\mu$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '1537' }
+  solution: |
+    The standard deviation is $\sigma = \mu$, so the margin of error is $1.96\dfrac{\mu}{\sqrt{n}}$. It must be at most $0.05\mu$:
+    $$1.96\frac{\mu}{\sqrt{n}} \le 0.05\mu.$$
+
+    A mean time is positive, so divide both sides by $\mu$. It cancels, which is why its value isn't needed:
+    $$\sqrt{n} \ge \frac{1.96}{0.05} = 39.2, \qquad n \ge 1536.6.$$
+    So the smallest sample size is 1537.
+  verify: |
+    def answers():
+        z = sqrt(2)*erfinv(2*Rational(975, 1000) - 1)
+        return {"a": next(n for n in range(1, 5000) if N(z/sqrt(n), 30) <= Rational(5, 100))}
+
+# Rating: repeated tries make a wrong result likely; a complement and a power inequality; nearest anchor: μ and σ from two probabilities for X̄ (1480).
+- id: spec.inference.confidence-intervals.keep-sampling-until-it-works
+  title: "Sampling Again Until the Result Looks Interesting"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "What the confidence level means"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  stem: |
+    A company says its light bulbs last 1000 hours on average, and this is exactly true. A journalist hopes to show that it is false. The journalist takes a random sample and works out a 95% confidence interval for the mean. If the interval contains 1000, the journalist takes a new independent sample and tries again, and stops as soon as an interval doesn't contain 1000.
+
+    Take the probability that each interval contains the true mean to be exactly 0.95.
+  parts:
+    - id: two
+      prompt: Find the probability that the journalist has stopped by the second sample.
+      rating: 1390
+      answer: { type: numeric, key: '0.0975', rounding: probability }
+    - id: n
+      prompt: What is the smallest number of samples for which the probability that the journalist has stopped is more than $\dfrac{1}{2}$?
+      answer: { type: numeric, key: '14' }
+  solution: |
+    (a) The true mean is 1000, so each interval contains it with probability 0.95. The journalist is still going after two samples only if both intervals contain 1000, which has probability $0.95^2 = 0.9025$. So the probability of having stopped is $1 - 0.9025 = 0.0975$.
+
+    (b) In the same way, the journalist has stopped by sample $n$ with probability $1 - 0.95^n$. This is more than $\dfrac{1}{2}$ when $0.95^n < 0.5$:
+    $$n > \frac{\ln 0.5}{\ln 0.95} \approx 13.51.$$
+    So 14 samples are needed.
+
+    A true claim will look false in the end if someone keeps trying, so a report should say how many samples were taken.
+  verify: |
+    def answers():
+        p = Rational(95, 100)
+        return {"two": 1 - p**2, "n": next(n for n in range(1, 200) if 1 - p**n > Rational(1, 2))}
+
+# Rating: the level for each interval comes from a tenth root, then an inverse normal, then a ratio of widths; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.inference.confidence-intervals.ten-intervals-all-correct
+  title: "Ten Intervals That Are All Correct"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Changing the confidence level"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1540, reading: 1510 }
+  stem: |
+    A report gives confidence intervals for the means of 10 different quantities, each from its own independent sample. Its author wants a probability of 0.95 that **all ten** intervals contain the means they estimate. All ten intervals use the same confidence level.
+  parts:
+    - id: level
+      prompt: Find the confidence level that each interval needs, as a percentage to 2 decimal places.
+      rating: 1480
+      answer: { type: numeric, key: '99.4883803108' }
+    - id: wider
+      prompt: How many times as wide as an ordinary 95% interval from the same sample is each of these intervals? Give your answer to 2 decimal places.
+      answer: { type: numeric, key: '1.42840646123' }
+  solution: |
+    (a) If each level is $p$, the probability that all ten independent intervals are correct is $p^{10}$. So $p^{10} = 0.95$ and $p = 0.95^{1/10} \approx 0.994884$, which is $99.49\%$.
+
+    (b) The middle $0.994884$ of the standard normal leaves $\dfrac{1 - 0.994884}{2} \approx 0.002558$ in each tail. So $P(Z < z) \approx 0.997442$ and $z \approx 2.7996$.
+
+    For the same sample, the width is proportional to $z$. So each interval is $\dfrac{2.7996}{1.9600} \approx 1.43$ times as wide as a 95% interval.
+  verify: |
+    def answers():
+        p = N(Rational(95, 100)**Rational(1, 10), 40)
+        z = lambda c: N(sqrt(2)*erfinv(c), 30)
+        return {"level": N(100*p, 30), "wider": z(p)/z(Rational(95, 100))}
+
+# Rating: turning "contains μ" into an area under the normal curve, then sliding the window to the middle; nearest anchor: no number followed by the next one up (1760).
+- id: spec.inference.confidence-intervals.why-the-middle-is-best
+  title: "Why the Interval Is Centered on the Sample Mean"
+  skills: { primary: spec.inference.confidence-intervals }
+  subsection: "Interval estimates for μ"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1760, clarity: 1720 }
+  stem: |
+    Samples of size $n$ are taken from a normal population with mean $\mu$ and known standard deviation $\sigma$. Let $a$ and $b$ be positive numbers, chosen so that the interval
+    $$\bar{X} - a\frac{\sigma}{\sqrt{n}} < \mu < \bar{X} + b\frac{\sigma}{\sqrt{n}}$$
+    is true for exactly 95% of samples. There are many such pairs, and $a$ and $b$ don't have to be equal.
+
+    Prove that if $a \ne b$, the interval is wider than the usual one, which has $a = b = z$, where $P(-z < Z < z) = 0.95$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: area, description: "Shows that the interval contains μ exactly when −b < Z < a, so P(−b < Z < a) = 0.95", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares this with the centered interval of the same width (e.g. −c < Z < c with c = (a + b)/2)", points: 1, dimension: reasoning }
+          - { id: taller, description: "Shows that the centered one has the greater probability, because the strip it gains is nearer 0, where the curve is higher, than the equally wide strip it loses", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Deduces that c > z, so a + b > 2z and the interval is wider", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Contains μ as a statement about Z.** Let $Z = \dfrac{\bar{X} - \mu}{\sigma/\sqrt{n}}$, which is standard normal. The left inequality rearranges to $Z < a$, and the right one to $Z > -b$. So the interval contains $\mu$ exactly when $-b < Z < a$, and $P(-b < Z < a) = 0.95$.
+
+    The width of the interval is $(a + b)\dfrac{\sigma}{\sqrt{n}}$, so we need to show that $a + b > 2z$.
+
+    **Compare with the centered interval of the same width.** Let $c = \dfrac{a + b}{2}$. The normal curve is symmetrical, so swapping $a$ and $b$ changes nothing, and we can take $a > b$. Then $b < c < a$.
+
+    To go from $-b < Z < a$ to $-c < Z < c$, take away the strip from $c$ to $a$ and add the strip from $-c$ to $-b$. The strips have the same width, because $a - c = c - b$. The standard normal curve is higher closer to 0. In the added strip, every value is within $c$ of 0. In the strip taken away, every value is more than $c$ from 0. So the curve is higher over the added strip, and the added area is greater. Therefore
+    $$P(-c < Z < c) > P(-b < Z < a) = 0.95 = P(-z < Z < z).$$
+
+    **Conclusion.** So $c > z$, which gives $a + b = 2c > 2z$. The interval with $a \ne b$ is wider than the usual one.

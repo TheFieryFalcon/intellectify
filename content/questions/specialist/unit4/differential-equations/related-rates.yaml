@@ -636,3 +636,185 @@
         xdot = solve(xd*sqrt(1 + 1/x**2) - 2, xd)[0]
         phi = atan(1/x)
         return {"a": simplify((diff(phi, x)*xdot).subs(x, 1))}
+
+# Rating: one increment, one exponential solution, then comparing the rates to explain the difference; nearest anchor: ((1 + i)/(1 − i))¹⁰ (1390).
+- id: spec.differential-equations.related-rates.one-long-step-falls-short
+  title: "Why One Long Step Falls Short"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Increments with differential equations"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    A culture of yeast has mass $m$ g after $t$ hours, where $\dfrac{dm}{dt} = 0.4m$. Its mass at $t = 0$ is 10 g.
+  parts:
+    - id: est
+      prompt: Use the increments formula once, with $\delta t = 1$, to estimate the mass at $t = 1$ (g).
+      rating: 1180
+      answer: { type: numeric, key: '14' }
+    - id: exact
+      prompt: Solve the differential equation to find the mass that it predicts at $t = 1$ (g).
+      rating: 1280
+      answer: { type: numeric, key: '10e^{0.4}' }
+    - id: why
+      prompt: Which statement explains the difference?
+      options:
+        - { id: a, text: 'The estimate uses the average rate over the hour, which is too low' }
+        - { id: b, text: 'The estimate uses the rate at the start for the whole hour, but the rate increases' }
+        - { id: c, text: 'The estimate uses the rate at the end for the whole hour, but the rate was lower before that' }
+        - { id: d, text: 'The increments formula always gives an answer that is too low' }
+      answer: { type: mcq, key: b }
+  solution: |
+    (a) At $t = 0$, $\dfrac{dm}{dt} = 0.4 \times 10 = 4$ g/h. So $\delta m \approx 4 \times 1 = 4$, and $m \approx 14$ g.
+
+    (b) $m = 10e^{0.4t}$, so at $t = 1$ the mass is $10e^{0.4} \approx 14.92$ g.
+
+    (c) The estimate keeps the starting rate of 4 g/h for the whole hour. But the rate is $0.4m$, which grows as $m$ grows, so more yeast is added than the estimate allows. For a quantity whose rate is decreasing, the estimate would be too high instead, so the formula isn't always too low.
+  verify: |
+    def answers():
+        t = symbols("t")
+        m = Function("m")
+        sol = dsolve(Eq(m(t).diff(t), Rational(2, 5)*m(t)), m(t), ics={m(0): 10}).rhs
+        est = 10 + Rational(2, 5)*10
+        exact = sol.subs(t, 1)
+        rising = N(diff(sol, t, 2).subs(t, Rational(1, 2))) > 0
+        return {"est": est, "exact": N(exact, 30), "why": "b" if rising and N(exact) > est else "a"}
+
+# Rating: two containers linked by equal and opposite volume rates, and the unknown is the depth; nearest anchor: a vector projection used for a distance (1500).
+- id: spec.differential-equations.related-rates.from-a-cone-into-a-cylinder
+  title: "Falling as Fast as It Rises"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Volumes and areas changing"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  stem: |
+    A conical tank, vertex down, has height 6 m and top radius 3 m. Water runs out of the bottom of it into an empty cylindrical tank of radius 2 m below. The conical tank is full at first.
+
+    Find the depth of the water in the cone (m) at the moment when the level in the cone is falling exactly as fast as the level in the cylinder is rising.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4' }
+  solution: |
+    Let the depths be $h$ in the cone and $y$ in the cylinder. By similar triangles, the water in the cone has radius $r = \dfrac{h}{2}$, so its volume is $\dfrac{1}{3}\pi\left(\dfrac{h}{2}\right)^2h = \dfrac{\pi h^3}{12}$, which changes at the rate $\dfrac{\pi h^2}{4}\dfrac{dh}{dt}$.
+
+    The volume in the cylinder is $4\pi y$, which changes at the rate $4\pi\dfrac{dy}{dt}$.
+
+    Water leaving the cone enters the cylinder, so
+    $$4\pi\frac{dy}{dt} = -\frac{\pi h^2}{4}\frac{dh}{dt}.$$
+
+    The levels change equally fast in opposite directions when $\dfrac{dy}{dt} = -\dfrac{dh}{dt}$. Then $4\pi = \dfrac{\pi h^2}{4}$, so $h^2 = 16$ and $h = 4$.
+
+    This is also when the two water surfaces have the same area, since the water's radius in the cone is then 2 m. The answer doesn't depend on how fast the water runs out.
+  verify: |
+    def answers():
+        h, y = symbols("h y", positive=True)
+        cone = pi*(h/2)**2*h/3
+        cyl = pi*2**2*y
+        return {"a": solve(diff(cone, h) - diff(cyl, y), h)[0]}
+
+# Rating: a percentage error as a function of the angle, then seeing it is smallest where sin 2θ is largest, with radians for the increment; nearest anchor: derangements of 5 (1600).
+- id: spec.differential-equations.related-rates.best-angle-for-measuring-a-tower
+  title: "The Best Place to Measure a Tower From"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "The increments formula"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590, reading: 1560 }
+  stem: |
+    A surveyor stands on level ground at an exactly known distance $d$ from the foot of a vertical tower and measures the angle of elevation $\theta$ of its top. The height is calculated as $h = d\tan\theta$. The measured angle may be wrong by up to $0.5^\circ$ either way.
+  parts:
+    - id: angle
+      prompt: Use the increments formula to find the angle $\theta$, in degrees, at which the greatest possible percentage error in the height is smallest.
+      answer: { type: numeric, key: '45' }
+    - id: pct
+      prompt: Estimate that smallest value of the greatest percentage error (%).
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5\pi}{9}' }
+  solution: |
+    (a) $\dfrac{dh}{d\theta} = d\sec^2\theta$, so $\delta h \approx d\sec^2\theta\,\delta\theta$. Compared with the height,
+    $$\frac{\delta h}{h} \approx \frac{d\sec^2\theta}{d\tan\theta}\,\delta\theta = \frac{\delta\theta}{\sin\theta\cos\theta} = \frac{2\,\delta\theta}{\sin 2\theta}.$$
+    This is smallest when $\sin 2\theta$ is largest. For $0^\circ < \theta < 90^\circ$, that is when $2\theta = 90^\circ$, so $\theta = 45^\circ$: the surveyor should stand as far away as the tower is high.
+
+    (b) The derivative of $\tan\theta$ is $\sec^2\theta$ only when $\theta$ is in radians, so $\delta\theta = 0.5 \times \dfrac{\pi}{180} = \dfrac{\pi}{360}$. At $45^\circ$, $\sin 2\theta = 1$, and
+    $$\frac{\delta h}{h} \approx 2 \times \frac{\pi}{360} = \frac{\pi}{180} \approx 0.01745.$$
+    The greatest percentage error is about $1.75\%$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        rel = diff(tan(x), x)/tan(x)
+        crit = [s for s in solve(cos(2*x), x) if 0 < s < pi/2]
+        assert len(crit) == 1 and simplify(diff(rel, x).subs(x, crit[0])) == 0
+        assert N(rel.subs(x, 0.3)) > N(rel.subs(x, crit[0])) < N(rel.subs(x, 1.2))
+        return {"angle": crit[0]*180/pi, "pct": simplify(100*rel.subs(x, crit[0])*pi/360)}
+
+# Rating: the angle has to be written as a difference and differentiated through tan, with a rate that changes sign; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.differential-equations.related-rates.walking-toward-a-painting
+  title: "Walking Toward a Painting"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  stem: |
+    A painting hangs on a wall with its bottom edge 1 m above a visitor's eye level and its top edge 4 m above it. The visitor walks straight toward the wall at 1 m/s. Let $\theta$ be the angle, at the visitor's eye, between the lines to the top and bottom edges.
+  parts:
+    - id: rate
+      prompt: Find $\dfrac{d\theta}{dt}$ exactly, in rad/s, when the visitor is 4 m from the wall.
+      answer: { type: numeric, key: '\frac{9}{136}', form: [exact] }
+    - id: stop
+      prompt: How far from the wall is the visitor when $\theta$ stops increasing (m)?
+      rating: 1580
+      answer: { type: numeric, key: '2' }
+  solution: |
+    Let the visitor be $x$ m from the wall, so $\dfrac{dx}{dt} = -1$. Let $\alpha$ and $\beta$ be the angles of elevation of the top and bottom edges. Then $\theta = \alpha - \beta$, with $\tan\alpha = \dfrac{4}{x}$ and $\tan\beta = \dfrac{1}{x}$.
+
+    Differentiate $\tan\alpha = \dfrac{4}{x}$ with respect to $x$: $\sec^2\alpha\dfrac{d\alpha}{dx} = -\dfrac{4}{x^2}$. As $\sec^2\alpha = 1 + \tan^2\alpha = \dfrac{x^2 + 16}{x^2}$,
+    $$\frac{d\alpha}{dx} = -\frac{4}{x^2 + 16}, \qquad\text{and in the same way}\qquad \frac{d\beta}{dx} = -\frac{1}{x^2 + 1}.$$
+
+    So
+    $$\frac{d\theta}{dt} = \left(\frac{d\alpha}{dx} - \frac{d\beta}{dx}\right)\frac{dx}{dt} = \frac{4}{x^2 + 16} - \frac{1}{x^2 + 1}.$$
+
+    (a) At $x = 4$: $\dfrac{d\theta}{dt} = \dfrac{4}{32} - \dfrac{1}{17} = \dfrac{1}{8} - \dfrac{1}{17} = \dfrac{9}{136}$ rad/s.
+
+    (b) $\dfrac{d\theta}{dt} = 0$ when $4(x^2 + 1) = x^2 + 16$, so $3x^2 = 12$ and $x = 2$. The rate is positive for $x > 2$ and negative for $x < 2$, so the angle grows until the visitor is 2 m from the wall and then shrinks.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        theta = atan(4/x) - atan(1/x)
+        rate = -diff(theta, x)
+        stop = solve(numer(together(simplify(rate))), x)
+        assert len(stop) == 1 and N(rate.subs(x, 3)) > 0 > N(rate.subs(x, 1))
+        return {"rate": simplify(rate.subs(x, 4)), "stop": stop[0]}
+
+# Rating: differentiating D² twice and then seeing the leftover as a perfect square; nearest anchor: no number followed by the next one up (1760).
+- id: spec.differential-equations.related-rates.two-ships-on-straight-courses
+  title: "Two Ships on Straight Courses"
+  skills: { primary: spec.differential-equations.related-rates }
+  subsection: "Lengths and angles changing"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700 }
+  stem: |
+    Two ships sail in straight lines, each at its own constant velocity, and never collide. At time $t$, the second ship is $x$ km east and $y$ km north of the first, so $\dfrac{dx}{dt} = a$ and $\dfrac{dy}{dt} = b$ are constants. (A negative value means west or south.)
+
+    Let $D$ be the distance between the ships. Prove that $\dfrac{dD}{dt}$ never decreases.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: first, description: "Differentiates D² = x² + y² with respect to t (e.g. D dD/dt = ax + by)", points: 1, dimension: reasoning }
+          - { id: second, description: "Differentiates again to link d²D/dt² with dD/dt (e.g. (dD/dt)² + D d²D/dt² = a² + b²), or uses the quotient rule", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that a² + b² − (dD/dt)² is not negative (e.g. it is (bx − ay)²/D², or dD/dt can't be greater in size than the relative speed)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that d²D/dt² ≥ 0, using D > 0, so dD/dt never decreases", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $D^2 = x^2 + y^2$. Differentiate with respect to $t$ and divide by 2:
+    $$D\frac{dD}{dt} = x\frac{dx}{dt} + y\frac{dy}{dt} = ax + by. \qquad (1)$$
+
+    Differentiate again, using the product rule on the left:
+    $$\left(\frac{dD}{dt}\right)^2 + D\frac{d^2D}{dt^2} = a^2 + b^2. \qquad (2)$$
+
+    From (1), $\left(\dfrac{dD}{dt}\right)^2 = \dfrac{(ax + by)^2}{D^2}$. Substitute this into (2):
+    $$D\frac{d^2D}{dt^2} = \frac{(a^2 + b^2)(x^2 + y^2) - (ax + by)^2}{D^2}.$$
+
+    The top is
+    $$a^2x^2 + a^2y^2 + b^2x^2 + b^2y^2 - a^2x^2 - 2abxy - b^2y^2 = a^2y^2 - 2abxy + b^2x^2 = (bx - ay)^2.$$
+    So $\dfrac{d^2D}{dt^2} = \dfrac{(bx - ay)^2}{D^3}$. The ships never collide, so $D > 0$, and therefore $\dfrac{d^2D}{dt^2} \ge 0$ at all times. So $\dfrac{dD}{dt}$ never decreases.

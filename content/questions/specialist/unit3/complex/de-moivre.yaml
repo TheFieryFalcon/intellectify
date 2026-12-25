@@ -704,3 +704,149 @@
         r = nsimplify(v**2, rational=True, tolerance=1e-40)
         assert abs(N(v**2 - r, 60)) < 1e-45
         return {"a": sqrt(r)}
+
+# Rating: two values of θ give the same number but different "powers"; the options can be tested one by one; nearest anchor: ((1 + i)/(1 − i))¹⁰ (1390).
+- id: spec.complex.de-moivre.why-not-a-half
+  title: "Why the Proof Stops at Integers"
+  skills: { primary: spec.complex.de-moivre }
+  subsection: "Proving de Moivre's theorem"
+  rating: 1400
+  responseSkills: { reasoning: 1390, reading: 1360 }
+  stem: |
+    De Moivre's theorem says that $(\operatorname{cis}\theta)^n = \operatorname{cis} n\theta$ for every integer $n$. A student uses it with $n = \dfrac{1}{2}$:
+
+    *$1 = \operatorname{cis} 0$, so $1^{1/2} = \operatorname{cis} 0 = 1$. Also $1 = \operatorname{cis} 2\pi$, so $1^{1/2} = \operatorname{cis}\pi = -1$. So $1 = -1$.*
+
+    What is the mistake?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\operatorname{cis} 2\pi$ is not equal to 1' }
+        - { id: b, text: '$\operatorname{cis}\pi$ is not equal to $-1$' }
+        - { id: c, text: 'The theorem is only true when $-\pi < \theta \le \pi$, so $\theta = 2\pi$ is never allowed' }
+        - { id: d, text: 'The theorem was proved for integers only, and $\operatorname{cis}\frac{\theta}{2}$ depends on which angle is chosen for the same number' }
+      answer: { type: mcq, key: d }
+  solution: |
+    $\operatorname{cis} 2\pi = 1$ and $\operatorname{cis}\pi = -1$ are both correct. For an integer $n$, the theorem is true for every angle $\theta$, however large. Adding $2\pi$ to $\theta$ adds $2\pi n$ to $n\theta$, which is a whole number of turns, so the answer is the same whichever angle is used.
+
+    For $n = \dfrac{1}{2}$, adding $2\pi$ to $\theta$ adds only $\pi$ to $\dfrac{\theta}{2}$, which changes the sign of the answer. The angles 0 and $2\pi$ give the same number, 1, but lead to its two different square roots. The induction proof only covers whole-number powers, so it says nothing about $n = \dfrac{1}{2}$.
+
+# Rating: the powers go around in steps of 100°, so a common multiple gives the count, then sorting them by the sign of the cosine; nearest anchor: sec²x = 2 tan x (1420), slightly more.
+- id: spec.complex.de-moivre.how-many-different-powers
+  title: "How Many Different Powers of z Are There?"
+  skills: { primary: spec.complex.de-moivre }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    $z = \operatorname{cis}\dfrac{5\pi}{9}$. The list $z, z^2, z^3, z^4, \dots$ goes on forever, but it contains only a limited number of different complex numbers.
+  parts:
+    - id: count
+      prompt: How many different numbers are in the list?
+      rating: 1410
+      answer: { type: numeric, key: '18' }
+    - id: neg
+      prompt: How many of these different numbers have a negative real part?
+      answer: { type: numeric, key: '9' }
+  solution: |
+    (a) By de Moivre's theorem, $z^n = \operatorname{cis}\dfrac{5n\pi}{9}$. The list starts to repeat after the first power that equals 1, when $\dfrac{5n\pi}{9}$ is a multiple of $2\pi$, that is, when $\dfrac{5n}{18}$ is an integer. As 5 and 18 have no common factor, the smallest such $n$ is 18. The powers before that are all different: if $z^p = z^q$ with $p < q \le 18$, then $z^{q-p} = 1$ with $q - p < 18$, which is impossible. So there are 18 different numbers.
+
+    (b) Each of the 18 numbers has an argument that is a multiple of $\dfrac{\pi}{9} = 20^\circ$, and there are only 18 multiples of $20^\circ$ in a full turn. So the list contains them all: $\operatorname{cis} 0^\circ, \operatorname{cis} 20^\circ, \dots, \operatorname{cis} 340^\circ$.
+
+    The real part is negative for angles strictly between $90^\circ$ and $270^\circ$: $100^\circ, 120^\circ, \dots, 260^\circ$, which is 9 numbers.
+  verify: |
+    def answers():
+        angles = {Rational(5*n, 9) % 2 for n in range(1, 500)}
+        return {"count": len(angles), "neg": sum(cos(pi*a).evalf(30) < 0 for a in angles)}
+
+# Rating: seeing the angles as arguments and their sum as the argument of a product; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.de-moivre.adding-inverse-tangents
+  title: "Adding Inverse Tangents With Complex Numbers"
+  skills: { primary: spec.complex.de-moivre }
+  subsection: "Multiplying and dividing in polar form"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1550 }
+  stem: |
+    By choosing complex numbers whose arguments are $\tan^{-1}\dfrac{1}{3}$ and $\tan^{-1}\dfrac{1}{7}$, find the exact value of
+    $$2\tan^{-1}\frac{1}{3} + \tan^{-1}\frac{1}{7}.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+  solution: |
+    $3 + i$ is in the first quadrant, so $\arg(3 + i) = \tan^{-1}\dfrac{1}{3}$. In the same way, $\arg(7 + i) = \tan^{-1}\dfrac{1}{7}$.
+
+    Multiplying adds arguments, so the sum is an argument of $(3 + i)^2(7 + i)$:
+    $$(3 + i)^2(7 + i) = (8 + 6i)(7 + i) = 56 + 8i + 42i - 6 = 50 + 50i.$$
+
+    $\arg(50 + 50i) = \dfrac{\pi}{4}$, so the sum is $\dfrac{\pi}{4}$ or differs from it by a multiple of $2\pi$. Both inverse tangents are between 0 and $\dfrac{\pi}{4}$, so the sum is between 0 and $\dfrac{3\pi}{4}$. It is exactly $\dfrac{\pi}{4}$.
+  verify: |
+    def answers():
+        w = expand((3 + I)**2*(7 + I))
+        a = arg(w)
+        assert abs(N(2*atan(Rational(1, 3)) + atan(Rational(1, 7)) - a, 30)) < 1e-20
+        return {"a": a}
+
+# Rating: turning the walk into powers of one complex number and summing a geometric series; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: spec.complex.de-moivre.walk-that-spirals-in
+  title: "A Walk That Spirals Inward"
+  skills: { primary: spec.complex.de-moivre }
+  subsection: "Powers and de Moivre's theorem"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1530 }
+  stem: |
+    A toy car drives 1 m east. It then turns $45^\circ$ to the left and drives $\dfrac{1}{\sqrt{2}}$ m. It keeps going like this: before each new stretch it turns $45^\circ$ to the left, and each stretch is $\dfrac{1}{\sqrt{2}}$ times as long as the one before.
+
+    Find its exact distance from the starting point after 8 stretches (m).
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{15\sqrt{2}}{16}', form: [exact] }
+  solution: |
+    Use the complex plane, with the start at 0 and east along the positive real axis. The first stretch is 1. Turning $45^\circ$ to the left and multiplying the length by $\dfrac{1}{\sqrt{2}}$ is multiplying by
+    $$z = \frac{1}{\sqrt{2}}\operatorname{cis}\frac{\pi}{4} = \frac{1}{2} + \frac{1}{2}i.$$
+    So the stretches are $1, z, z^2, \dots, z^7$. Their sum is a geometric series:
+    $$1 + z + z^2 + \dots + z^7 = \frac{1 - z^8}{1 - z}.$$
+
+    By de Moivre's theorem, $z^8 = \left(\dfrac{1}{\sqrt{2}}\right)^8\operatorname{cis} 2\pi = \dfrac{1}{16}$. Also $1 - z = \dfrac{1}{2} - \dfrac{1}{2}i$, which has modulus $\dfrac{1}{\sqrt{2}}$. So the distance is
+    $$\left|\frac{1 - z^8}{1 - z}\right| = \frac{15}{16} \times \sqrt{2} = \frac{15\sqrt{2}}{16} \approx 1.33 \text{ m}.$$
+  verify: |
+    def answers():
+        x = y = Integer(0)
+        for k in range(8):
+            length = 1/sqrt(2)**k
+            x += length*cos(k*pi/4)
+            y += length*sin(k*pi/4)
+        return {"a": sqrt(simplify(x)**2 + simplify(y)**2)}
+
+# Rating: only even powers of sin θ survive in the real part, then a contradiction from one well-chosen n; nearest anchor: squares have an odd number of divisors (1760), less.
+- id: spec.complex.de-moivre.the-cosine-of-one-degree
+  title: "Is cos 1° a Fraction?"
+  skills: { primary: spec.complex.de-moivre }
+  subsection: "Identities from de Moivre's theorem"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, clarity: 1680 }
+  stem: |
+    A rational number is one that can be written as a fraction of two integers. Sums and products of rational numbers are rational. You may use that $\sqrt{3}$ is not rational.
+  parts:
+    - id: a
+      prompt: Prove that if $\cos\theta$ is rational, then $\cos n\theta$ is rational for every positive integer $n$.
+      rubric:
+        criteria:
+          - { id: expand, description: "Expresses cos nθ in terms of cos θ and sin θ (e.g. the real part of the binomial expansion of (cos θ + i sin θ)^n)", points: 1, dimension: reasoning }
+          - { id: even, description: "Shows that only even powers of sin θ appear in the real part, because i^r is real only when r is even", points: 1, dimension: reasoning }
+          - { id: rational, description: "Replaces sin²θ by 1 − cos²θ and concludes that cos nθ is rational, for every positive integer n (an induction that is complete also earns these points)", points: 2, dimension: proof }
+    - id: b
+      prompt: Deduce that $\cos 1^\circ$ is not rational.
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: contradiction, description: "Assumes cos 1° is rational and uses part (a) with a suitable n (e.g. n = 30, where cos 30° = √3/2)", points: 1, dimension: proof }
+          - { id: conclude, description: "Reaches a contradiction (e.g. √3 = 2 cos 30° would be rational) and concludes", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    (a) Let $c = \cos\theta$ and $s = \sin\theta$. By de Moivre's theorem and the binomial theorem,
+    $$\cos n\theta + i\sin n\theta = (c + is)^n = \sum_{r=0}^{n}\binom{n}{r}c^{n-r}i^rs^r.$$
+    $i^r$ is real when $r$ is even and imaginary when $r$ is odd. So the real part, $\cos n\theta$, comes only from the terms with $r = 2m$:
+    $$\binom{n}{2m}c^{n-2m}(-1)^m(s^2)^m = \binom{n}{2m}c^{n-2m}(-1)^m(1 - c^2)^m.$$
+    If $c$ is rational, each of these terms is a product of rational numbers, so it is rational. Their sum, $\cos n\theta$, is rational too.
+
+    (b) Suppose $\cos 1^\circ$ is rational. By part (a) with $\theta = 1^\circ$ and $n = 30$, $\cos 30^\circ = \dfrac{\sqrt{3}}{2}$ is rational. Then $\sqrt{3} = 2\cos 30^\circ$ is rational, which is false. So $\cos 1^\circ$ is not rational.

@@ -947,3 +947,153 @@
         f = simplify((Matrix([1, 0]) - p).dot(Matrix([0, 1]) - p))
         vals = [simplify(f.subs(t, c)) for c in solve(diff(f, t), t)]
         return {"a": max(vals, key=lambda v: v.evalf())}
+
+# Rating: moving everything to one side and factoring gives a·(b − c) = 0, and the options tempt with canceling; nearest anchor: sec²x = 2 tan x (1420), less as the options can be tested.
+- id: spec.vectors-2d.scalar-product.can-a-be-canceled
+  title: "Can You Cancel a From Both Sides?"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Perpendicular and parallel vectors"
+  rating: 1390
+  responseSkills: { reasoning: 1380 }
+  stem: |
+    $\mathbf{a}$, $\mathbf{b}$ and $\mathbf{c}$ are non-zero vectors in the plane, and $\mathbf{a}\cdot\mathbf{b} = \mathbf{a}\cdot\mathbf{c}$. Which statement must be true?
+  parts:
+    - id: a
+      options:
+        - { id: same, text: '$\mathbf{b} = \mathbf{c}$' }
+        - { id: length, text: '$|\mathbf{b}| = |\mathbf{c}|$' }
+        - { id: perp, text: 'Either $\mathbf{b} = \mathbf{c}$, or $\mathbf{b} - \mathbf{c}$ is perpendicular to $\mathbf{a}$' }
+        - { id: par, text: 'Either $\mathbf{b} = \mathbf{c}$, or $\mathbf{b} - \mathbf{c}$ is parallel to $\mathbf{a}$' }
+      answer: { type: mcq, key: perp }
+  solution: |
+    Take everything to one side: $\mathbf{a}\cdot\mathbf{b} - \mathbf{a}\cdot\mathbf{c} = 0$, so $\mathbf{a}\cdot(\mathbf{b} - \mathbf{c}) = 0$. A scalar product is 0 when one of the vectors is $\mathbf{0}$ or when they are perpendicular. As $\mathbf{a} \ne \mathbf{0}$, either $\mathbf{b} - \mathbf{c} = \mathbf{0}$ or $\mathbf{b} - \mathbf{c}$ is perpendicular to $\mathbf{a}$.
+
+    So $\mathbf{a}$ can't be canceled. For example, with $\mathbf{a} = \mathbf{i}$, $\mathbf{b} = \mathbf{i} + \mathbf{j}$ and $\mathbf{c} = \mathbf{i} + 5\mathbf{j}$, both scalar products are 1, but $\mathbf{b}$ and $\mathbf{c}$ are different and have different lengths.
+
+# Rating: equal angles become equal cosines, and the unknown a·b has to be carried until it cancels; nearest anchor: a circle through two corners of a square (1550).
+- id: spec.vectors-2d.scalar-product.equal-angles-without-the-angle
+  title: "Equal Angles Without Knowing the Angle"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Angle between vectors"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $\mathbf{a}$ and $\mathbf{b}$ are vectors that are not parallel, with $|\mathbf{a}| = 3$ and $|\mathbf{b}| = 5$. The angle between them isn't given.
+
+    Find the number $t$ for which $\mathbf{a} + t\mathbf{b}$ makes equal angles with $\mathbf{a}$ and $\mathbf{b}$.
+  parts:
+    - id: a
+      prompt: $t =$
+      answer: { type: numeric, key: '\frac{3}{5}' }
+  solution: |
+    Let $\mathbf{v} = \mathbf{a} + t\mathbf{b}$ and $\mathbf{a}\cdot\mathbf{b} = p$. Equal angles have equal cosines, so
+    $$\frac{\mathbf{v}\cdot\mathbf{a}}{|\mathbf{v}| \times 3} = \frac{\mathbf{v}\cdot\mathbf{b}}{|\mathbf{v}| \times 5}, \qquad\text{which gives}\qquad 5(\mathbf{v}\cdot\mathbf{a}) = 3(\mathbf{v}\cdot\mathbf{b}).$$
+
+    Here $\mathbf{v}\cdot\mathbf{a} = 9 + tp$ and $\mathbf{v}\cdot\mathbf{b} = p + 25t$. So
+    $$45 + 5tp = 3p + 75t, \qquad\text{or}\qquad 5t(p - 15) = 3(p - 15).$$
+
+    $\mathbf{a}$ and $\mathbf{b}$ are not parallel, so $p \ne |\mathbf{a}||\mathbf{b}| = 15$. Divide by $p - 15$: $t = \dfrac{3}{5}$.
+
+    This makes sense, because $\tfrac{3}{5}\mathbf{b}$ has length 3. Adding two vectors of equal length gives a diagonal of a rhombus, which cuts the angle between them in half.
+  verify: |
+    def answers():
+        t, c = symbols("t c", real=True)
+        # a = (3, 0), b = 5(cos θ, sin θ), with c = cos θ and c not ±1
+        va, vb = 9 + 15*c*t, 15*c + 25*t
+        sols = solve(va/3 - vb/5, t)
+        assert len(sols) == 1
+        s = simplify(sols[0])
+        assert s.free_symbols == set()
+        return {"a": s}
+
+# Rating: the two diagonals satisfy s² + d² = 130, then a search for whole numbers with the parallel case rejected; nearest anchor: derangements of 5 (1600).
+- id: spec.vectors-2d.scalar-product.sum-and-difference-both-whole
+  title: "Both Diagonals Are Whole Numbers"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Magnitudes and the scalar product"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    $|\mathbf{a}| = 4$, $|\mathbf{b}| = 7$, and $\mathbf{a}$ and $\mathbf{b}$ are not parallel. Both $|\mathbf{a} + \mathbf{b}|$ and $|\mathbf{a} - \mathbf{b}|$ are whole numbers.
+
+    Find every possible value of $\mathbf{a}\cdot\mathbf{b}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['8', '-8'] }
+  solution: |
+    Let $s = |\mathbf{a} + \mathbf{b}|$ and $d = |\mathbf{a} - \mathbf{b}|$. Then
+    $$s^2 = 16 + 2\,\mathbf{a}\cdot\mathbf{b} + 49 \qquad\text{and}\qquad d^2 = 16 - 2\,\mathbf{a}\cdot\mathbf{b} + 49.$$
+    Add these: $s^2 + d^2 = 130$. Subtract them: $s^2 - d^2 = 4\,\mathbf{a}\cdot\mathbf{b}$.
+
+    The ways to write 130 as a sum of two squares are $121 + 9$ and $81 + 49$.
+    - 11 and 3: these are $7 + 4$ and $7 - 4$, which only happen when $\mathbf{a}$ and $\mathbf{b}$ are parallel, so they are rejected.
+    - 9 and 7: $\mathbf{a}\cdot\mathbf{b} = \pm\dfrac{81 - 49}{4} = \pm 8$.
+
+    Both are possible, because $|\pm 8| < 4 \times 7$. So $\mathbf{a}\cdot\mathbf{b} = 8$ or $-8$.
+  verify: |
+    def answers():
+        out = set()
+        for s in range(0, 12):
+            for d in range(0, 12):
+                p = Rational(s**2 - 65, 2)
+                if 65 - 2*p == d**2 and abs(p) < 28:
+                    out.add(p)
+        return {"a": sorted(out)}
+
+# Rating: a scalar product gives a quadratic in k, whose discriminant needs |a·b| < |a||b| and an inequality between squares; nearest anchor: no equal neighbors in 112233 (1650).
+- id: spec.vectors-2d.scalar-product.always-two-values-of-k
+  title: "Always Exactly Two Values of k"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Perpendicular and parallel vectors"
+  rating: 1660
+  responseSkills: { reasoning: 1650, proof: 1650, clarity: 1610 }
+  stem: |
+    $\mathbf{a}$ and $\mathbf{b}$ are non-zero vectors that are neither parallel nor perpendicular. Prove that there are exactly two real numbers $k$ for which $\mathbf{a} + k\mathbf{b}$ is perpendicular to $k\mathbf{a} + \mathbf{b}$, and that their product is 1.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: quadratic, description: "Sets the scalar product to 0 and gets a quadratic in k with leading coefficient a·b, noting that a·b ≠ 0", points: 1, dimension: reasoning }
+          - { id: strict, description: "Uses |a·b| < |a||b|, because the vectors are not parallel", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows that the discriminant is positive (e.g. using 2|a||b| ≤ |a|² + |b|²)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that there are exactly two values and that their product is 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $p = \mathbf{a}\cdot\mathbf{b}$, $a = |\mathbf{a}|$ and $b = |\mathbf{b}|$. The two vectors are perpendicular when
+    $$(\mathbf{a} + k\mathbf{b})\cdot(k\mathbf{a} + \mathbf{b}) = ka^2 + p + k^2p + kb^2 = 0,$$
+    that is, $pk^2 + (a^2 + b^2)k + p = 0$.
+
+    (A zero vector would also make the scalar product 0, but neither vector is zero. $\mathbf{a} + k\mathbf{b} = \mathbf{0}$ or $k\mathbf{a} + \mathbf{b} = \mathbf{0}$ would make $\mathbf{a}$ and $\mathbf{b}$ parallel.)
+
+    $\mathbf{a}$ and $\mathbf{b}$ are not perpendicular, so $p \ne 0$ and this is a quadratic. Its discriminant is $(a^2 + b^2)^2 - 4p^2$.
+
+    Let $\theta$ be the angle between $\mathbf{a}$ and $\mathbf{b}$. They are not parallel, so $|\cos\theta| < 1$ and $|p| = ab|\cos\theta| < ab$. Also $(a - b)^2 \ge 0$ gives $2ab \le a^2 + b^2$. Together, $2|p| < 2ab \le a^2 + b^2$. Squaring, $4p^2 < (a^2 + b^2)^2$, so the discriminant is positive.
+
+    So there are exactly two real values of $k$. The product of the solutions of the quadratic is $\dfrac{p}{p} = 1$.
+
+# Rating: seeing the four directions around a point, with gaps that add to 360°; nearest anchor: points on y = x² are never collinear (1700).
+- id: spec.vectors-2d.scalar-product.four-directions-are-too-many
+  title: "Four Vectors Can't All Point Away From Each Other"
+  skills: { primary: spec.vectors-2d.scalar-product }
+  subsection: "Angle between vectors"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660 }
+  stem: |
+    Prove that among any four non-zero vectors in the plane, there are two whose scalar product is not negative.
+
+    Show also that this can fail for three vectors.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: gaps, description: "Considers the four directions around one point and the four angles between neighboring directions, which add to 360°", points: 1, dimension: reasoning }
+          - { id: small, description: "Deduces that at least one of these angles is at most 90° (also covering vectors in the same direction)", points: 1, dimension: reasoning }
+          - { id: dot, description: "Concludes that the two vectors making this angle have a scalar product of at least 0", points: 1, dimension: proof }
+          - { id: three, description: "Gives three vectors with every pair having a negative scalar product, and checks it (e.g. three unit vectors 120° apart)", points: 1, dimension: reasoning }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Four vectors.** Draw all four from one point $O$. Going once around $O$, there are four angles between one vector and the next (an angle is $0^\circ$ if two vectors have the same direction). They add to $360^\circ$, so they can't all be greater than $90^\circ$. At least one of them, $\theta$, is at most $90^\circ$.
+
+    The two vectors making this angle, $\mathbf{u}$ and $\mathbf{v}$, have $\mathbf{u}\cdot\mathbf{v} = |\mathbf{u}||\mathbf{v}|\cos\theta \ge 0$, because $\cos\theta \ge 0$ for $0^\circ \le \theta \le 90^\circ$.
+
+    **Three vectors.** Take three unit vectors whose directions are $120^\circ$ apart. The angle between any two is $120^\circ$, so each scalar product is $\cos 120^\circ = -\dfrac{1}{2}$, which is negative.
