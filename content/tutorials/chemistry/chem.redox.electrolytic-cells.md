@@ -46,7 +46,7 @@ One container is enough for many electrolytic cells. The reactants don't react b
 - The *cathode* is a thin sheet of pure copper: $\ce{Cu^2+(aq) + 2e- -> Cu(s)}$
 - The *electrolyte* is a solution of copper(II) sulfate and sulfuric acid.
 
-Overall, copper moves from the anode to the cathode. The voltage is low and carefully controlled, so the impurities are left behind:
+Overall, copper moves from the anode to the cathode. The two half-equations are the reverse of each other, so the standard cell potential is 0 V, and a low voltage is enough. It is carefully controlled, so the impurities are left behind:
 
 - *Zinc, iron and nickel* are more easily oxidized than copper. They dissolve from the anode, as $\ce{Zn^2+}$, $\ce{Fe^2+}$ and $\ce{Ni^2+}$. But these ions are weaker oxidizing agents than $\ce{Cu^2+}$, so they aren't reduced at the cathode. They stay in the solution.
 - *Silver, gold and platinum* are less easily oxidized than copper. They don't lose electrons at this voltage. As the copper around them dissolves, they fall to the bottom as a solid, the **anode mud**. They are valuable, and are collected.
@@ -66,7 +66,7 @@ To describe an electrolytic cell:
 1. Find the electrode connected to the positive terminal. It is the anode. The other is the cathode.
 2. At the anode, look for the species that is oxidized most easily (the metal of the anode, or an ion). At the cathode, look for the species that is reduced most easily.
 3. Write both half-equations, and combine them if the overall equation is needed.
-4. For the voltage, find the standard cell potential of the overall reaction. It is negative. The power supply must provide more than its size.
+4. For the voltage, find the standard cell potential of the overall reaction. It is negative, or 0 V if both electrodes are the same metal in a solution of its ions. The power supply must provide more than its size.
 
 ## Worked examples
 
