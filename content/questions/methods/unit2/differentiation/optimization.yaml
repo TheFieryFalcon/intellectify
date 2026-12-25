@@ -1907,3 +1907,262 @@
     $f(t) = t - t^2$ has $f'(t) = 1 - 2t$, which is 0 at $t = \dfrac{1}{2}$. The graph of $f$ is a parabola that opens downward, so $f\left(\dfrac{1}{2}\right) = \dfrac{1}{4}$ is its greatest value. So for every $t$ between 0 and 1, $t(1 - t) \le \dfrac{1}{4}$, and
     $$\text{area} = \frac{pq}{2t(1 - t)} \ge \frac{pq}{2 \times \frac{1}{4}} = 2pq.$$
     The area is exactly $2pq$ only when $t = \dfrac{1}{2}$, so $P$ is then the midpoint of the path $AB$.
+
+# Rating: optimizes the derivative of a given function, and tells it apart from the function itself; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.where-a-little-more-matters-most
+  title: "Where a Little More Matters Most"
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.differentiation.rates-of-change] }
+  subsection: "Finding the optimum"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470, reading: 1450, synthesis: 1470 }
+  variants:
+    - { C: 60, h: 30, M: 90, s: 900, m: 1800 }
+    - { C: 40, h: 20, M: 60, s: 400, m: 800 }
+    - { C: 80, h: 40, M: 120, s: 1600, m: 3200 }
+    - { C: 20, h: 10, M: 30, s: 100, m: 200 }
+  stem: |
+    A medicine lowers a patient's temperature. The size of the effect of a dose of $D$ mg is
+    $$R = {{h}}D^2 - \frac{D^3}{3}, \qquad 0 \le D \le {{M}}.$$
+
+    The *sensitivity* at a dose is $\dfrac{dR}{dD}$. When it is large, a small mistake in the dose changes the effect a lot.
+  parts:
+    - id: a
+      prompt: |
+        Which dose has the greatest effect? Answer in milligrams.
+      rating: 1390
+      answer: { type: numeric, key: '{{C}}' }
+    - id: b
+      prompt: |
+        At which dose is the sensitivity greatest? Answer in milligrams.
+      rating: 1470
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        A doctor wants the effect to change as little as possible if the dose is slightly wrong. Is the dose in part (a) or the dose in part (b) better for this? Explain.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: flat, description: "Chooses part (a), because the sensitivity (the derivative) is 0 there, so a small change in D hardly changes R", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{dR}{dD} = {{C}}D - D^2 = D({{C}} - D)$. This is positive for $0 < D < {{C}}$ and negative for ${{C}} < D < {{M}}$. So the effect rises and then falls, and it is greatest at $D = {{C}}$ mg.
+
+    **(b)** Let $S = {{C}}D - D^2$ be the sensitivity. Now $S$ is the function to optimize:
+    $$\frac{dS}{dD} = {{C}} - 2D = 0, \qquad D = {{h}}.$$
+    $S$ is a parabola with a negative number in front of $D^2$, so this is its greatest value on the whole interval. The dose is {{h}} mg, half of the dose in part (a).
+
+    **(c)** The dose in part (a). The derivative is 0 there, so the graph of $R$ is flat, and a small change in the dose hardly changes the effect. At the dose in part (b) the graph is at its steepest, so a small mistake matters most.
+  verify: |
+    def answers(h, M, **rest):
+        D = symbols("D", real=True)
+        R = h*D**2 - D**3/3
+        def best(f):
+            pts = [0, M] + [s for s in solve(diff(f, D), D) if 0 <= s <= M]
+            return max(pts, key=lambda t: f.subs(D, t))
+        return {"a": best(R), "b": best(diff(R, D))}
+
+# Rating: sets up a cubic that turns into a quadratic, then compares a stationary point with both ends; nearest anchor: the angle between two vectors (1450).
+- id: meth.differentiation.optimization.two-cubes-from-one-wire
+  title: "Two Wire Cubes From One Wire"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1430 }
+  variants:
+    - { W: 120, S: 10, m: 2, t: 8, A: 1000, B: 300, C: 30, E: 60, h: 5, l: 250, g: 520, w: 24, c: 8, d: 512 }
+    - { W: 72, S: 6, m: 1, t: 5, A: 216, B: 108, C: 18, E: 36, h: 3, l: 54, g: 126, w: 12, c: 1, d: 125 }
+    - { W: 96, S: 8, m: 2, t: 6, A: 512, B: 192, C: 24, E: 48, h: 4, l: 128, g: 224, w: 24, c: 8, d: 216 }
+    - { W: 144, S: 12, m: 3, t: 9, A: 1728, B: 432, C: 36, E: 72, h: 6, l: 432, g: 756, w: 36, c: 27, d: 729 }
+  stem: |
+    A wire {{W}} cm long is used to make the frames of two cubes, with one piece of wire along each edge. All of the wire is used. The edges of one cube are $x$ cm long. Every edge of both cubes must be at least {{m}} cm long.
+  parts:
+    - id: a
+      prompt: |
+        Find the total volume of the two cubes in cm³, in terms of $x$. Expand and simplify your answer.
+      rating: 1440
+      answer: { type: expression, key: '{{A}} - {{B}}x + {{C}}x^2', vars: { x: { domain: [0, 10] } }, form: [expanded] }
+    - id: b
+      prompt: |
+        Find the least possible total volume, in cubic centimeters.
+      rating: 1420
+      answer: { type: numeric, key: '{{l}}' }
+    - id: c
+      prompt: |
+        Find the greatest possible total volume, in cubic centimeters.
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** A cube has 12 edges. If the edges of the other cube are $y$ cm long, $12x + 12y = {{W}}$, so $y = {{S}} - x$. The total volume is
+    $$V = x^3 + ({{S}} - x)^3 = x^3 + {{A}} - {{B}}x + {{C}}x^2 - x^3 = {{A}} - {{B}}x + {{C}}x^2.$$
+    The cubes $x^3$ and $-x^3$ cancel, and leave a quadratic.
+
+    **(b)** Both edges are at least {{m}} cm, so ${{m}} \le x \le {{t}}$. Differentiate:
+    $$\frac{dV}{dx} = {{E}}x - {{B}} = 0, \qquad x = {{h}}.$$
+    The parabola opens upward, so this gives the least volume. The cubes are equal, and $V = 2 \times {{h}}^3 = {{l}}$ cm³.
+
+    **(c)** $V$ falls until $x = {{h}}$ and then rises, so the greatest value is at an end. At $x = {{m}}$ and at $x = {{t}}$ the cubes are the same two, with edges of {{m}} cm and {{t}} cm:
+    $$V = {{c}} + {{d}} = {{g}} \text{ cm}^3.$$
+  verify: |
+    def answers(W, m, **rest):
+        x = symbols("x", real=True)
+        other = Rational(W, 12) - x
+        V = expand(x**3 + other**3)
+        ends = [m, Rational(W, 12) - m]
+        pts = ends + [s for s in solve(diff(V, x), x) if ends[0] <= s <= ends[1]]
+        vals = [V.subs(x, p) for p in pts]
+        return {"a": V, "b": min(vals), "c": max(vals)}
+
+# Rating: sets up a quadratic with margins, then proves that the best shape doesn't depend on them; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.largest-print-inside-a-frame
+  title: "The Largest Picture Inside a Frame"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1510
+  responseSkills: { calculation: 1450, reasoning: 1500, proof: 1500 }
+  variants:
+    - { P: 200, H: 100, s: 3, t: 5, S: 6, U: 10, K: 90, T: 84, w: 48, h: 52, a: 42, A: 1764, b: 96, z: 540 }
+    - { P: 240, H: 120, s: 4, t: 6, S: 8, U: 12, K: 108, T: 100, w: 58, h: 62, a: 50, A: 2500, b: 116, z: 864 }
+    - { P: 160, H: 80, s: 2, t: 3, S: 4, U: 6, K: 74, T: 70, w: 39, h: 41, a: 35, A: 1225, b: 78, z: 296 }
+    - { P: 260, H: 130, s: 5, t: 10, S: 10, U: 20, K: 110, T: 100, w: 60, h: 70, a: 50, A: 2500, b: 120, z: 1100 }
+  stem: |
+    A rectangular sheet has a perimeter of {{P}} cm. A rectangular picture is printed on it, with empty margins {{s}} cm wide on the left and right, and {{t}} cm high at the top and bottom. The picture should have the greatest possible area.
+  parts:
+    - id: a
+      prompt: |
+        How wide should the sheet be, in centimeters?
+      rating: 1450
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: |
+        Find the greatest possible area of the picture, in square centimeters.
+      rating: 1430
+      answer: { type: numeric, key: '{{A}}' }
+    - id: c
+      prompt: |
+        Now let the perimeter be any length, the side margins $s$ cm and the top and bottom margins $t$ cm. The sheet is large enough to have a picture. Prove that the largest picture is always a square.
+      marks: 3
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: total, description: "Shows that the width and height of the picture add to a constant, or writes the area in terms of one variable", points: 1, dimension: reasoning }
+          - { id: optimum, description: "Finds where the area is greatest and justifies that it is a maximum", points: 1, dimension: reasoning }
+          - { id: square, description: "Concludes that the width and the height of the picture are equal there", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the sheet be $w$ cm wide. Its width and height add to {{H}} cm, so it is ${{H}} - w$ cm high. The picture is $w - {{S}}$ cm wide and ${{H}} - w - {{U}} = {{K}} - w$ cm high. Its area is
+    $$A = (w - {{S}})({{K}} - w) = -w^2 + {{b}}w - {{z}}.$$
+
+    So $\dfrac{dA}{dw} = -2w + {{b}}$, which is 0 when $w = {{w}}$. The parabola opens downward, so this is the greatest area. The sheet should be {{w}} cm wide (and {{h}} cm high).
+
+    **(b)** The picture is ${{w}} - {{S}} = {{a}}$ cm wide and ${{h}} - {{U}} = {{a}}$ cm high, so its area is ${{a}}^2 = {{A}}$ cm².
+
+    **(c)** Let the width and height of the sheet add to $H$, which is half of its perimeter. The picture is $2s$ less wide and $2t$ less high, so its own width $u$ and height $v$ add to
+    $$u + v = H - 2s - 2t.$$
+    This is a constant. Call it $k$. The area of the picture is $u(k - u) = ku - u^2$, with derivative $k - 2u$. This is positive for $u < \dfrac{k}{2}$ and negative for $u > \dfrac{k}{2}$, so the area is greatest when $u = \dfrac{k}{2}$. Then $v = k - \dfrac{k}{2} = \dfrac{k}{2}$ too, and the picture is a square.
+
+    The margins change the size of the square, but not the fact that it is a square.
+  verify: |
+    def answers(P, s, t, **rest):
+        w = symbols("w", real=True)
+        A = (w - 2*s)*(Rational(P, 2) - w - 2*t)
+        best = solve(diff(A, w), w)[0]
+        assert diff(A, w, 2) < 0 and 2*s < best < Rational(P, 2) - 2*t
+        return {"a": best, "b": A.subs(w, best)}
+
+# Rating: optimizes with one part held fixed, then sees that every pair must balance at once; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.three-generators-share-the-load
+  title: "Three Generators Share the Load"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1670
+  responseSkills: { calculation: 1610, reasoning: 1660, proof: 1650 }
+  variants:
+    - { p: 1, q: 2, r: 3, E: 'x^2', e: 'x', f: '2y', g: '3z', T: 66, k: 36, x: 36, y: 18, z: 12, h: 'k' }
+    - { p: 1, q: 3, r: 6, E: 'x^2', e: 'x', f: '3y', g: '6z', T: 90, k: 60, x: 60, y: 20, z: 10, h: 'k' }
+    - { p: 2, q: 3, r: 6, E: '2x^2', e: '2x', f: '3y', g: '6z', T: 60, k: 60, x: 30, y: 20, z: 10, h: '\frac{k}{2}' }
+    - { p: 1, q: 2, r: 4, E: 'x^2', e: 'x', f: '2y', g: '4z', T: 70, k: 40, x: 40, y: 20, z: 10, h: 'k' }
+  stem: |
+    Three generators supply a town. It costs ${{E}}$ dollars an hour for the first to supply $x$ units of power, ${{q}}y^2$ dollars an hour for the second to supply $y$ units, and ${{r}}z^2$ dollars an hour for the third to supply $z$ units. The amounts can't be negative.
+  parts:
+    - id: a
+      prompt: |
+        For a while, the third generator is off, and the other two must supply a fixed total of $S$ units, where $S > 0$. Prove that the cost is least when ${{e}} = {{f}}$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: one, description: "Writes the cost in terms of one variable, using x + y = S", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Finds where the derivative is 0 and shows that it means the given condition", points: 1, dimension: reasoning }
+          - { id: least, description: "Justifies that this is the least cost, e.g. from the sign of the derivative or a parabola that opens upward", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now all three generators are used, and they must supply {{T}} units altogether. You may assume that there is a cheapest way to do this. Find $x$, $y$ and $z$ for the cheapest way, in that order.
+      rating: 1670
+      answer: { type: list, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    **(a)** With $y = S - x$, the cost is $C = {{E}} + {{q}}(S - x)^2$. By expanding or with the chain rule,
+    $$\frac{dC}{dx} = 2\left({{e}} - {{q}}(S - x)\right) = 2({{e}} - {{f}}).$$
+    This is 0 when ${{e}} = {{f}}$. As a function of $x$, the cost is a parabola that opens upward, so this gives the least cost. (Both amounts are positive there, because $x$ and $y$ have the same sign and add to $S$.)
+
+    **(b)** Look at the cheapest way, and keep the third generator's share as it is. The first two then supply a fixed total between them. If ${{e}}$ weren't equal to ${{f}}$, part (a) says that sharing this total differently would cost less, which is impossible for the cheapest way. So ${{e}} = {{f}}$.
+
+    The same argument works for any two of the generators. It needs only their own costs, so
+    $${{e}} = {{f}} = {{g}}.$$
+
+    Call this common value $k$. Then $x = {{h}}$, $y = \dfrac{k}{ {{q}} }$ and $z = \dfrac{k}{ {{r}} }$, and these add to {{T}}. So $k = {{k}}$, which gives $x = {{x}}$, $y = {{y}}$ and $z = {{z}}$.
+  verify: |
+    def answers(p, q, r, T, **rest):
+        x, y = symbols("x y", real=True)
+        C = lambda a, b: p*a**2 + q*b**2 + r*(T - a - b)**2
+        s = solve([diff(C(x, y), x), diff(C(x, y), y)], [x, y])
+        a, b = s[x], s[y]
+        # no whole-number split is cheaper
+        assert all(C(i, j) >= C(a, b) for i in range(T + 1) for j in range(T + 1 - i))
+        return {"b": [a, b, T - a - b]}
+
+# Rating: finds when a stationary point leaves the interval, then compares the two ends; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.which-end-wins
+  title: "Which Constants Put the Best Value at an End?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1520
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { L: 6, T: 12, Q: 36 }
+    - { L: 5, T: 10, Q: 25 }
+    - { L: 8, T: 16, Q: 64 }
+    - { L: 4, T: 8, Q: 16 }
+  stem: |
+    Let $f(x) = x^2 - ax$ for $0 \le x \le {{L}}$, where $a$ is a constant. (If two places tie for the greatest or least value, both count.)
+  parts:
+    - id: a
+      prompt: |
+        For which values of $a$ is the **least** value of $f(x)$ at the right end, $x = {{L}}$?
+      rating: 1500
+      answer: { type: interval, variable: a, key: '[{{T}}, \infty)' }
+    - id: b
+      prompt: |
+        For which values of $a$ is the **greatest** value of $f(x)$ at the left end, $x = 0$?
+      rating: 1520
+      answer: { type: interval, variable: a, key: '[{{L}}, \infty)' }
+  solution: |
+    $f'(x) = 2x - a$, so the parabola falls until $x = \dfrac{a}{2}$ and then rises.
+
+    **(a)** If $\dfrac{a}{2}$ is less than {{L}}, the graph is rising just before $x = {{L}}$, so there are lower points to its left. If $\dfrac{a}{2} \ge {{L}}$, the graph falls all the way across the interval, and the least value is at $x = {{L}}$. So $a \ge {{T}}$.
+
+    **(b)** A parabola that opens upward has its greatest value on an interval at one of the ends. So compare them:
+    $$f(0) = 0, \qquad f({{L}}) = {{Q}} - {{L}}a.$$
+    The left end is at least as high when $0 \ge {{Q}} - {{L}}a$, which gives $a \ge {{L}}$.
+
+    So for $a$ between {{L}} and {{T}}, the greatest value is at an end, but the least value is at the turning point inside the interval.
+  verify: |
+    def answers(L, **rest):
+        a = symbols("a", real=True)
+        f = lambda x, c: x**2 - c*x
+        least = solveset(a/2 >= L, a, S.Reals)
+        most = solveset(f(0, a) >= f(L, a), a, S.Reals)
+        # test both sets by brute force on a fine grid
+        for k in range(-20, 81):
+            c = Rational(k, 4)
+            vals = [f(Rational(j, 8), c) for j in range(8*L + 1)]
+            assert (min(vals) == vals[-1]) == (c in least) or abs(c - 2*L) < Rational(1, 2)
+            assert (max(vals) == vals[0]) == (c in most)
+        return {"a": least, "b": most}

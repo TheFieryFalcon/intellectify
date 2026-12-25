@@ -972,3 +972,229 @@
         teams = [set(t) for t in combinations(range(N), m)]
         same = lambda k: sum(1 for t in teams if len(t & set(range(k))) in (0, k))
         return {"a": Rational(same(2), len(teams)), "b": Rational(same(3), len(teams))}
+
+# Rating: writes two combinations with the formula and cancels most of the factors; nearest anchor: at least one of a group (1380).
+- id: meth.probability.combinations.threes-against-twos
+  title: "More Groups of Three Than Groups of Two"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1410
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  variants:
+    - { m: 4, w: 'four times', t: 12, n: 14, a: 91, b: 364 }
+    - { m: 2, w: 'twice', t: 6, n: 8, a: 28, b: 56 }
+    - { m: 5, w: 'five times', t: 15, n: 17, a: 136, b: 680 }
+    - { m: 3, w: 'three times', t: 9, n: 11, a: 55, b: 165 }
+  stem: |
+    A chess club has $n$ members, where $n \ge 3$. There are exactly {{w}} as many ways to choose a group of 3 members as there are to choose a group of 2. Find $n$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Write out both combinations:
+    $$\frac{n(n - 1)(n - 2)}{6} = {{m}} \times \frac{n(n - 1)}{2}.$$
+
+    Since $n \ge 3$, $n(n - 1)$ isn't 0, so we can divide both sides by it:
+    $$\frac{n - 2}{6} = \frac{ {{m}} }{2}, \qquad n - 2 = {{t}}, \qquad n = {{n}}.$$
+
+    Check: $\dbinom{ {{n}} }{2} = {{a}}$ and $\dbinom{ {{n}} }{3} = {{b}} = {{m}} \times {{a}}$.
+  verify: |
+    def answers(m, **rest):
+        fits = [n for n in range(3, 200) if binomial(n, 3) == m*binomial(n, 2)]
+        assert len(fits) == 1
+        return {"a": fits[0]}
+
+# Rating: one idea, matching each pair of people to a lock of their own; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.combinations.locks-that-need-three-people
+  title: "Locks That Need Three People"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1720
+  responseSkills: { calculation: 1650, reasoning: 1710, proof: 1710 }
+  stem: |
+    Five people own a treasure chest. They want to put several different locks on it, and give each person the keys to some of the locks. Any number of people can have a copy of the same key. The chest opens only when every lock is open. The rules are:
+
+    - no two of the five people can open the chest by themselves
+    - any three of them together can open it.
+
+    So for every pair of people, there is at least one lock that neither of them can open.
+  parts:
+    - id: a
+      prompt: |
+        A certain lock can't be opened by either person in one pair. Prove that all three of the other people have a key to this lock.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: add, description: "Takes any one of the other three people together with the pair, a group of three that must be able to open the chest", points: 1, dimension: proof }
+          - { id: key, description: "Concludes that this person must have the key, because the pair doesn't", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that at least 10 locks are needed.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: pairs, description: "Counts the pairs of people: there are 10 (5 choose 2)", points: 1, dimension: reasoning }
+          - { id: different, description: "Shows that the same lock can't be the closed lock for two different pairs, because by part (a) only the two people in the pair have no key to it", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that 10 pairs need 10 different locks", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The owners use exactly 10 locks. How many keys does each person have?
+      rating: 1650
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** Let the pair be $A$ and $B$, and let $C$ be any one of the other three people. $A$, $B$ and $C$ are three people, so together they can open every lock, including this one. Neither $A$ nor $B$ has a key to it, so $C$ must have one. This is true for each of the other three people.
+
+    **(b)** For every pair, choose a lock that neither person in the pair can open. By part (a), the other three people all have a key to it. So the only people *without* a key to this lock are the two in the pair.
+
+    This means that the lock tells us which pair it belongs to, and two different pairs can't have the same lock. There are $\dbinom{5}{2} = 10$ pairs, so there are at least 10 different locks.
+
+    **(c)** With exactly 10 locks, there is one lock for each pair, and the keys to it go to the three people who aren't in that pair. So a person has a key to every lock whose pair doesn't include them. Those pairs are chosen from the other 4 people:
+    $$\binom{4}{2} = 6 \text{ keys}.$$
+
+    This plan does work. In any group of three people, at most two are in the pair of any one lock, so at least one of the three has its key.
+  verify: |
+    def answers():
+        from itertools import combinations as combos
+        people = range(5)
+        locks = list(combos(people, 2))   # the two people without a key
+        opens = lambda group: all(any(p not in lock for p in group) for lock in locks)
+        assert not any(opens(g) for g in combos(people, 2)) and all(opens(g) for g in combos(people, 3))
+        keys = {sum(1 for lock in locks if p not in lock) for p in people}
+        assert len(locks) == 10 and len(keys) == 1
+        return {"c": keys.pop()}
+
+# Rating: chooses the two colors first, then takes away the groups that use only one of them; nearest anchor: Specialist questions near 1550.
+- id: meth.probability.combinations.exactly-two-colors
+  title: "Four Cards of Exactly Two Colors"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { c: 'three', C: 3, m: 5, M: 10, P: 3, A: 210, B: 5, D: 10, E: 200, k: 600, N: 15 }
+    - { c: 'three', C: 3, m: 4, M: 8, P: 3, A: 70, B: 1, D: 2, E: 68, k: 204, N: 12 }
+    - { c: 'four', C: 4, m: 5, M: 10, P: 6, A: 210, B: 5, D: 10, E: 200, k: 1200, N: 20 }
+    - { c: 'three', C: 3, m: 6, M: 12, P: 3, A: 495, B: 15, D: 30, E: 465, k: 1395, N: 18 }
+  stem: |
+    A set of {{N}} cards has {{c}} colors. In each color there are {{m}} cards, numbered from 1 to {{m}}. In how many ways can 4 cards be chosen so that *exactly* two colors appear among them?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First choose which two colors appear. There are $\dbinom{ {{C}} }{2} = {{P}}$ ways.
+
+    These two colors have {{M}} cards between them, and there are $\dbinom{ {{M}} }{4} = {{A}}$ ways to choose 4 of these. But some of the choices use only one of the two colors. There are $\dbinom{ {{m}} }{4} = {{B}}$ of these for each color, so take away {{D}}:
+    $${{A}} - {{D}} = {{E}}.$$
+
+    Altogether there are ${{P}} \times {{E}} = {{k}}$ ways.
+
+    Without the subtraction, a group with only one color would be counted as well, once for each pair of colors that includes it.
+  verify: |
+    def answers(C, m, **rest):
+        from itertools import combinations as combos
+        cards = [(c, i) for c in range(C) for i in range(m)]
+        return {"a": sum(1 for g in combos(cards, 4) if len({c for c, _ in g}) == 2)}
+
+# Rating: counts crossing points as pairs and triangles as threes, taking away the groups that parallel lines spoil; nearest anchor: Specialist questions near 1530.
+- id: meth.probability.combinations.lines-with-some-parallel
+  title: "Crossing Points When Some Lines Are Parallel"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  variants:
+    - { n: 10, k: 4, r: 6, A: 45, B: 6, x: 39, C: 120, D: 4, E: 36, t: 80 }
+    - { n: 9, k: 3, r: 6, A: 36, B: 3, x: 33, C: 84, D: 1, E: 18, t: 65 }
+    - { n: 12, k: 5, r: 7, A: 66, B: 10, x: 56, C: 220, D: 10, E: 70, t: 140 }
+    - { n: 8, k: 4, r: 4, A: 28, B: 6, x: 22, C: 56, D: 4, E: 24, t: 28 }
+  stem: |
+    {{n}} straight lines are drawn on a very large sheet of paper. Exactly {{k}} of them are parallel to each other. No other two lines are parallel, and no three lines pass through the same point.
+  parts:
+    - id: a
+      prompt: |
+        At how many points do two of the lines cross?
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        In how many ways can three of the lines be chosen so that they make the sides of a triangle?
+      rating: 1540
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** Two lines cross once, unless they are parallel. No three lines share a point, so different pairs cross at different points. There are $\dbinom{ {{n}} }{2} = {{A}}$ pairs of lines, and $\dbinom{ {{k}} }{2} = {{B}}$ of them are parallel. So there are ${{A}} - {{B}} = {{x}}$ crossing points.
+
+    **(b)** Three lines make a triangle if no two of them are parallel. There are $\dbinom{ {{n}} }{3} = {{C}}$ ways to choose three lines. Take away the choices with
+
+    - all three from the parallel lines: $\dbinom{ {{k}} }{3} = {{D}}$
+    - exactly two from the parallel lines, and one of the other {{r}}: ${{B}} \times {{r}} = {{E}}$.
+
+    This leaves ${{C}} - {{D}} - {{E}} = {{t}}$ triangles.
+  verify: |
+    def answers(n, k, **rest):
+        from itertools import combinations as combos
+        slopes = [0]*k + list(range(1, n - k + 1))
+        cross = sum(1 for g in combos(slopes, 2) if g[0] != g[1])
+        tri = sum(1 for g in combos(slopes, 3) if len(set(g)) == 3)
+        return {"a": cross, "b": tri}
+
+# Rating: a ratio of neighbors that cancels to one fraction, then the size where it passes 1; nearest anchor: Specialist questions near 1570.
+- id: meth.probability.combinations.when-bigger-groups-stop-helping
+  title: "When Larger Groups Stop Giving More Choices"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1570, proof: 1560 }
+  variants:
+    - { n: 20, h: 10, N: 21, a: '10.5', j: 11 }
+    - { n: 30, h: 15, N: 31, a: '15.5', j: 16 }
+    - { n: 24, h: 12, N: 25, a: '12.5', j: 13 }
+    - { n: 16, h: 8, N: 17, a: '8.5', j: 9 }
+  stem: |
+    There are more ways to choose 2 people from a class than to choose 1. But there aren't always more ways to choose a larger group.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ and $r$ be whole numbers with $1 \le r \le n$. Prove that
+        $$\binom{n}{r} = \frac{n - r + 1}{r} \times \binom{n}{r - 1}.$$
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes both combinations with factorials (or as products)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels correctly, using r! = r(r − 1)! and (n − r + 1)! = (n − r + 1)(n − r)!", points: 1, dimension: reasoning }
+          - { id: finish, description: "Reaches the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A class has {{n}} students. Find the largest $r$ for which there are more groups of $r$ students than groups of $r - 1$ students. $r =$
+      rating: 1540
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        A class has $2m$ students, where $m$ is a positive whole number. Prove that there are more groups of $m$ students than groups of any other size.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: compare, description: "Uses the fraction from part (a) with n = 2m and compares it with 1", points: 1, dimension: reasoning }
+          - { id: rise, description: "Shows that the number of groups goes up for every r up to m", points: 1, dimension: proof }
+          - { id: fall, description: "Shows that the number of groups goes down from r = m + 1 on (or uses the symmetry of nCr)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Start from the right side:
+    $$\frac{n - r + 1}{r} \times \frac{n!}{(r - 1)!\,(n - r + 1)!}.$$
+    Since $(n - r + 1)! = (n - r + 1) \times (n - r)!$, the factor $n - r + 1$ cancels. On the bottom, $r \times (r - 1)! = r!$. This leaves
+    $$\frac{n!}{r!\,(n - r)!} = \binom{n}{r}.$$
+
+    **(b)** There are more groups of $r$ than of $r - 1$ when the fraction is more than 1:
+    $$\frac{ {{n}} - r + 1}{r} > 1, \qquad {{N}} - r > r, \qquad r < {{a}}.$$
+    The largest whole number is $r = {{h}}$.
+
+    **(c)** With $n = 2m$, the fraction is $\dfrac{2m + 1 - r}{r}$. It is more than 1 when $2r < 2m + 1$. Since $r$ and $m$ are whole numbers, this means $r \le m$. For $r \ge m + 1$ we have $2r > 2m + 1$, so the fraction is less than 1.
+
+    So the number of groups goes up at every step from $r = 0$ to $r = m$, and down at every step after that. It is greatest at $r = m$, and nowhere else.
+  verify: |
+    def answers(n, **rest):
+        return {"b": max(r for r in range(1, n + 1) if binomial(n, r) > binomial(n, r - 1))}

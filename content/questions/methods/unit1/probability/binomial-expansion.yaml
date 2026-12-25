@@ -955,3 +955,225 @@
         for n in range(1, 9):
             assert sum(binomial(n, r)**2 for r in range(n + 1)) == binomial(2*n, n)
         return {"a": sum(binomial(6, r)**2 for r in range(7))}
+
+# Rating: finds every pair of terms whose powers add to the right number when one bracket goes up in twos; nearest anchor: a projection used for a distance (1500).
+- id: meth.probability.binomial-expansion.brackets-with-different-steps
+  title: "Two Brackets That Go Up in Different Steps"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1490 }
+  variants:
+    - { m: 5, n: 4, t: 5, A: '$x^5 \times 1$: $\binom{5}{5} \times \binom{4}{0} = 1 \times 1 = 1$', B: '$x^3 \times x^2$: $\binom{5}{3} \times \binom{4}{1} = 10 \times 4 = 40$', C: '$x \times x^4$: $\binom{5}{1} \times \binom{4}{2} = 5 \times 6 = 30$', S: '1 + 40 + 30', k: 71 }
+    - { m: 6, n: 3, t: 4, A: '$x^4 \times 1$: $\binom{6}{4} \times \binom{3}{0} = 15 \times 1 = 15$', B: '$x^2 \times x^2$: $\binom{6}{2} \times \binom{3}{1} = 15 \times 3 = 45$', C: '$1 \times x^4$: $\binom{6}{0} \times \binom{3}{2} = 1 \times 3 = 3$', S: '15 + 45 + 3', k: 63 }
+    - { m: 4, n: 5, t: 6, A: '$x^4 \times x^2$: $\binom{4}{4} \times \binom{5}{1} = 1 \times 5 = 5$', B: '$x^2 \times x^4$: $\binom{4}{2} \times \binom{5}{2} = 6 \times 10 = 60$', C: '$1 \times x^6$: $\binom{4}{0} \times \binom{5}{3} = 1 \times 10 = 10$', S: '5 + 60 + 10', k: 75 }
+    - { m: 7, n: 3, t: 5, A: '$x^5 \times 1$: $\binom{7}{5} \times \binom{3}{0} = 21 \times 1 = 21$', B: '$x^3 \times x^2$: $\binom{7}{3} \times \binom{3}{1} = 35 \times 3 = 105$', C: '$x \times x^4$: $\binom{7}{1} \times \binom{3}{2} = 7 \times 3 = 21$', S: '21 + 105 + 21', k: 147 }
+  stem: |
+    Find the coefficient of $x^{ {{t}} }$ in the expansion of $(1 + x)^{ {{m}} }\left(1 + x^2\right)^{ {{n}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A term in $x^{ {{t}} }$ comes from a power of $x$ in the first bracket times an *even* power in the second. The two powers must add to {{t}}, and neither can be higher than its bracket allows. So there are three ways:
+
+    - {{A}}
+    - {{B}}
+    - {{C}}
+
+    The coefficient is ${{S}} = {{k}}$.
+  verify: |
+    def answers(m, n, t, **rest):
+        x = symbols("x")
+        return {"a": Poly(expand((1 + x)**m*(1 + x**2)**n), x).coeff_monomial(x**t)}
+
+# Rating: turns "no x" into a condition on two whole numbers and proves it both ways; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.binomial-expansion.which-indices-give-a-constant
+  title: "Which Indices Leave a Constant Term?"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Finding a single term"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1580, proof: 1580 }
+  stem: |
+    Consider the expansion of
+    $$\left(x^3 + \frac{1}{x^2}\right)^n,$$
+    where $n$ is a positive whole number. For some values of $n$, one of the terms is a constant (it doesn't contain $x$). For others, every term contains $x$.
+  parts:
+    - id: a
+      prompt: |
+        Find the constant term when $n = 10$.
+      rating: 1460
+      answer: { type: numeric, key: '210' }
+    - id: b
+      prompt: |
+        Prove that there is a constant term when $n$ is a multiple of 5, and for no other $n$. You may use this fact: if 5 divides a product of two whole numbers, then it divides at least one of them.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: power, description: "Finds the power of x in a general term, e.g. 3n − 5r", points: 1, dimension: reasoning }
+          - { id: only, description: "Shows that a constant term needs 3n = 5r, so 5 divides 3n and therefore n", points: 1, dimension: proof }
+          - { id: exists, description: "Shows that when n = 5k there is a suitable whole number r, r = 3k", points: 1, dimension: proof }
+          - { id: range, description: "Checks that this r is from 0 to n, so the term is really in the expansion", points: 1, dimension: proof }
+  solution: |
+    A general term is
+    $$\binom{n}{r}\left(x^3\right)^{n - r}\left(\frac{1}{x^2}\right)^r = \binom{n}{r}x^{3n - 3r - 2r} = \binom{n}{r}x^{3n - 5r}, \qquad r = 0, 1, \ldots, n.$$
+
+    **(a)** With $n = 10$, the power is $30 - 5r$. This is 0 when $r = 6$, so the constant term is $\dbinom{10}{6} = 210$.
+
+    **(b)** The powers $3n - 5r$ are different for different $r$, so no terms combine. There is a constant term exactly when $3n = 5r$ for some whole number $r$ from 0 to $n$.
+
+    *If there is a constant term,* $3n = 5r$, so 5 divides $3n$. It doesn't divide 3, so it divides $n$.
+
+    *If $n$ is a multiple of 5,* let $n = 5k$. Then $3n = 15k = 5r$ when $r = 3k$. This is a whole number, and $0 \le 3k \le 5k$, so the term is in the expansion. It is $\dbinom{5k}{3k}$, which isn't 0.
+
+    So there is a constant term exactly when $n$ is a multiple of 5.
+  verify: |
+    def answers():
+        x = symbols("x")
+        # multiply by x^(2n), so that the constant term becomes the coefficient of x^(2n)
+        const = lambda n: Poly(expand((x**5 + 1)**n), x).coeff_monomial(x**(2*n))
+        assert [n for n in range(1, 21) if const(n) != 0] == [5, 10, 15, 20]
+        return {"a": const(10)}
+
+# Rating: recognizes a sum as an expansion at one value, then adds two of them to keep every second term; nearest anchor: the angle between two vectors (1450).
+- id: meth.probability.binomial-expansion.sum-that-is-an-expansion
+  title: "A Long Sum That Is Really an Expansion"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1530 }
+  variants:
+    - { n: 8, a: 16, b: 112, T: 6561, k: 3281, p: 6562, e: 256 }
+    - { n: 6, a: 12, b: 60, T: 729, k: 365, p: 730, e: 64 }
+    - { n: 10, a: 20, b: 180, T: 59049, k: 29525, p: 59050, e: 1024 }
+    - { n: 4, a: 8, b: 24, T: 81, k: 41, p: 82, e: 16 }
+  stem: |
+    Let
+    $$S = 1 + 2\binom{ {{n}} }{1} + 4\binom{ {{n}} }{2} + 8\binom{ {{n}} }{3} + \cdots + 2^{ {{n}} }\binom{ {{n}} }{ {{n}} }.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $S$ without working out the separate terms.
+      rating: 1450
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        The signs are changed so that they alternate: $1 - 2\dbinom{ {{n}} }{1} + 4\dbinom{ {{n}} }{2} - 8\dbinom{ {{n}} }{3} + \cdots + 2^{ {{n}} }\dbinom{ {{n}} }{ {{n}} }$. Find the new sum.
+      rating: 1460
+      answer: { type: numeric, key: '1' }
+    - id: c
+      prompt: |
+        Only every second term of $S$ is kept: $1 + 4\dbinom{ {{n}} }{2} + 16\dbinom{ {{n}} }{4} + \cdots + 2^{ {{n}} }\dbinom{ {{n}} }{ {{n}} }$. Find this sum.
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The expansion of $(1 + x)^{ {{n}} }$ is $1 + \dbinom{ {{n}} }{1}x + \dbinom{ {{n}} }{2}x^2 + \cdots + \dbinom{ {{n}} }{ {{n}} }x^{ {{n}} }$. It is true for every value of $x$.
+
+    **(a)** With $x = 2$, the terms are exactly the terms of $S$. So $S = (1 + 2)^{ {{n}} } = 3^{ {{n}} } = {{T}}$.
+
+    **(b)** With $x = -2$, the odd powers become negative. So the sum is $(1 - 2)^{ {{n}} } = (-1)^{ {{n}} } = 1$, because {{n}} is even.
+
+    **(c)** Add the sums in (a) and (b). The terms with odd powers cancel, and the terms with even powers are counted twice. So the sum is
+    $$\frac{ {{T}} + 1}{2} = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        term = lambda r: 2**r*binomial(n, r)
+        return {
+            "a": sum(term(r) for r in range(n + 1)),
+            "b": sum((-1)**r*term(r) for r in range(n + 1)),
+            "c": sum(term(r) for r in range(0, n + 1, 2)),
+        }
+
+# Rating: sets two neighboring coefficients equal and cancels to a linear equation; nearest anchor: Specialist questions near 1530.
+- id: meth.probability.binomial-expansion.equal-neighbors-in-an-expansion
+  title: "Two Neighboring Coefficients That Are Equal"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1540
+  responseSkills: { calculation: 1510, reasoning: 1530 }
+  variants:
+    - { a: 2, b: 3, B: '3x', r: 5, s: 6, n: 9, d: 4, e: 12, f: '3(n - 5)' }
+    - { a: 5, b: 2, B: '2x', r: 3, s: 4, n: 13, d: 10, e: 20, f: '2(n - 3)' }
+    - { a: 3, b: 4, B: '4x', r: 7, s: 8, n: 13, d: 6, e: 24, f: '4(n - 7)' }
+    - { a: 3, b: 2, B: '2x', r: 5, s: 6, n: 14, d: 9, e: 18, f: '2(n - 5)' }
+  stem: |
+    In the expansion of $({{a}} + {{B}})^n$, where $n$ is a positive whole number greater than {{r}}, the coefficients of $x^{ {{r}} }$ and $x^{ {{s}} }$ are equal. Find $n$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The coefficients are
+    $$\binom{n}{ {{r}} } \times {{a}}^{n - {{r}} } \times {{b}}^{ {{r}} } \qquad \text{and} \qquad \binom{n}{ {{s}} } \times {{a}}^{n - {{s}} } \times {{b}}^{ {{s}} }.$$
+
+    Set them equal and cancel the powers that they share. The first has one more factor of {{a}}, and the second has one more factor of {{b}}:
+    $${{a}}\binom{n}{ {{r}} } = {{b}}\binom{n}{ {{s}} }.$$
+
+    By the formula, $\dbinom{n}{ {{s}} } = \dbinom{n}{ {{r}} } \times \dfrac{n - {{r}} }{ {{s}} }$, because the longer product has one more factor on the top and on the bottom. Divide both sides by $\dbinom{n}{ {{r}} }$:
+    $${{a}} = \frac{ {{f}} }{ {{s}} }, \qquad {{f}} = {{e}}, \qquad n - {{r}} = {{d}}, \qquad n = {{n}}.$$
+  verify: |
+    def answers(a, b, r, **rest):
+        x = symbols("x")
+        fits = []
+        for n in range(r + 1, 60):
+            c = lambda k: binomial(n, k)*a**(n - k)*b**k
+            if c(r) == c(r + 1):
+                fits.append(n)
+        assert len(fits) == 1
+        p = Poly(expand((a + b*x)**fits[0]), x)
+        assert p.coeff_monomial(x**r) == p.coeff_monomial(x**(r + 1))
+        return {"a": fits[0]}
+
+# Rating: one idea, comparing the largest of several numbers with their average; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.binomial-expansion.how-large-is-the-middle
+  title: "How Large Must the Middle Number Be?"
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Pascal's triangle"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1700, proof: 1700 }
+  stem: |
+    Row $2n$ of Pascal's triangle is $\dbinom{2n}{0}, \dbinom{2n}{1}, \ldots, \dbinom{2n}{2n}$, where $n$ is a positive whole number. You may use the fact that the number in the middle, $\dbinom{2n}{n}$, is the largest in the row.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the numbers in row $2n$ add to $4^n$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: expand, description: "Uses the expansion of (x + y)²ⁿ or (1 + x)²ⁿ with every letter equal to 1", points: 1, dimension: reasoning }
+          - { id: power, description: "Gets 2²ⁿ and writes it as 4ⁿ", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that
+        $$\frac{4^n}{2n + 1} \le \binom{2n}{n} < 4^n.$$
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: count, description: "Says that the row has 2n + 1 numbers, each at most the middle one", points: 1, dimension: reasoning }
+          - { id: lower, description: "Concludes that the total 4ⁿ is at most (2n + 1) times the middle number, which gives the left side", points: 1, dimension: proof }
+          - { id: upper, description: "Shows that the middle number is less than the total, because the other numbers are positive", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The number of ways to choose 50 people from 100 is $\dbinom{100}{50}$. You may use the fact that $4^{50} > 1.26 \times 10^{30}$. Prove that $\dbinom{100}{50}$ has at least 29 digits.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: use, description: "Uses part (b) with n = 50, dividing by 101", points: 1, dimension: reasoning }
+          - { id: digits, description: "Shows that the result is more than 10²⁸, the smallest whole number with 29 digits", points: 1, dimension: proof }
+  solution: |
+    **(a)** Put $x = 1$ in the expansion of $(1 + x)^{2n}$:
+    $$\binom{2n}{0} + \binom{2n}{1} + \cdots + \binom{2n}{2n} = (1 + 1)^{2n} = 2^{2n} = 4^n.$$
+
+    **(b)** Row $2n$ has $2n + 1$ numbers, and none of them is larger than the middle one. So their total is at most $2n + 1$ copies of the middle number:
+    $$4^n \le (2n + 1)\binom{2n}{n}, \qquad \text{so} \qquad \frac{4^n}{2n + 1} \le \binom{2n}{n}.$$
+    In other words, the largest number is at least the average.
+
+    For the other side, the row also contains other positive numbers, such as the 1 at each end. So the middle number alone is less than the total, $4^n$.
+
+    **(c)** With $n = 50$,
+    $$\binom{100}{50} \ge \frac{4^{50} }{101} > \frac{1.26 \times 10^{30} }{101} > \frac{1.01 \times 10^{30} }{101} = 10^{28}.$$
+    The number $10^{28}$ is a 1 followed by 28 zeros, so it has 29 digits. A larger whole number has at least 29 digits too.

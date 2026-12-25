@@ -1891,3 +1891,264 @@
 
     - $f(x) = 2x + 1$ has $f(f(x)) = 2(2x + 1) + 1 = 4x + 3$, and its derivative is 2.
     - $f(x) = -2x - 3$ has $f(f(x)) = -2(-2x - 3) - 3 = 4x + 3$, and its derivative is $-2$.
+
+# Rating: compares a wrong derivative with the right one, without losing the zeros of the common factor; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.when-forgetting-does-no-harm
+  title: "When Forgetting the Inside Does No Harm"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  words: { who: person }
+  variants:
+    - { u: 'x^2 - 5x + 4', du: '2x - 5', n: 5, n1: 4, g: '(x - 1)(x - 4)', r1: 1, r2: 4, m: 3, U: 'x**2 - 5*x + (4)', s: '$x = 1$ and $x = 4$' }
+    - { u: 'x^2 - 7x + 6', du: '2x - 7', n: 4, n1: 3, g: '(x - 1)(x - 6)', r1: 1, r2: 6, m: 4, U: 'x**2 - 7*x + (6)', s: '$x = 1$ and $x = 6$' }
+    - { u: 'x^2 - x - 6', du: '2x - 1', n: 6, n1: 5, g: '(x + 2)(x - 3)', r1: -2, r2: 3, m: 1, U: 'x**2 - 1*x + (-6)', s: '$x = -2$ and $x = 3$' }
+    - { u: 'x^2 - 3x - 4', du: '2x - 3', n: 3, n1: 2, g: '(x + 1)(x - 4)', r1: -1, r2: 4, m: 2, U: 'x**2 - 3*x + (-4)', s: '$x = -1$ and $x = 4$' }
+  stem: |
+    {{who}} differentiates $y = \left({{u}}\right)^{ {{n}} }$ and writes
+    $$\frac{dy}{dx} = {{n}}\left({{u}}\right)^{ {{n1}} }.$$
+    This forgets the derivative of the inside function.
+  parts:
+    - id: a
+      prompt: |
+        Write down the correct derivative. $\dfrac{dy}{dx} =$
+      rating: 1290
+      answer: { type: expression, key: '{{n}}({{u}})^{ {{n1}} }({{du}})', vars: { x: { domain: [-2, 5] } } }
+    - id: b
+      prompt: |
+        At a few values of $x$, {{who}}'s answer still gives the correct gradient. Find all of them. $x =$
+      rating: 1470
+      answer: { type: set, key: ['{{r1}}', '{{r2}}', '{{m}}'] }
+  solution: |
+    **(a)** The inside function has the derivative ${{du}}$, so
+    $$\frac{dy}{dx} = {{n}}\left({{u}}\right)^{ {{n1}} }({{du}}).$$
+
+    **(b)** The two expressions are equal when
+    $${{n}}\left({{u}}\right)^{ {{n1}} }({{du}} - 1) = 0.$$
+
+    - The missing factor makes no difference when it is 1: ${{du}} = 1$ gives $x = {{m}}$.
+    - It also makes no difference when everything else is 0. ${{u}} = {{g}}$, so this happens at {{s}}, where both gradients are 0.
+
+    Dividing both sides by $\left({{u}}\right)^{ {{n1}} }$ would lose the last two values.
+  verify: |
+    def answers(U, n, **rest):
+        x = symbols("x", real=True)
+        u = sympify(U, locals={"x": x})
+        right = diff(u**n, x)
+        wrong = n*u**(n - 1)
+        return {"a": right, "b": sorted(solve(factor(right - wrong), x))}
+
+# Rating: a negative inner derivative and a reversed interval, both from a table of signs; nearest anchor: the angle between two vectors (1450).
+- id: meth.further-differentiation.chain-rule.graph-run-backward
+  title: "A Graph Run Backward by Its Input"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1450 }
+  variants:
+    - { p: -1, q: 5, m: 3, n: 2, lo: -1, hi: 2, a: -2, b: 4 }
+    - { p: 1, q: 7, m: 9, n: 2, lo: 1, hi: 4, a: 2, b: 8 }
+    - { p: -2, q: 4, m: 10, n: 3, lo: 2, hi: 4, a: 6, b: 12 }
+    - { p: 0, q: 8, m: 12, n: 4, lo: 1, hi: 3, a: 4, b: 12 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. The table shows the sign of its derivative.
+
+    | | $x < {{p}}$ | $x = {{p}}$ | ${{p}} < x < {{q}}$ | $x = {{q}}$ | $x > {{q}}$ |
+    |---|---|---|---|---|---|
+    | $f'(x)$ | positive | 0 | negative | 0 | positive |
+
+    Let $y = f({{m}} - {{n}}x)$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y$. $x =$
+      rating: 1400
+      answer: { type: set, key: ['{{lo}}', '{{hi}}'] }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\dfrac{dy}{dx} > 0$?
+      rating: 1470
+      answer: { type: interval, variable: x, key: '({{lo}}, {{hi}})' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = -{{n}}f'({{m}} - {{n}}x)$.
+
+    **(a)** This is 0 when the input ${{m}} - {{n}}x$ is ${{p}}$ or ${{q}}$.
+
+    - ${{m}} - {{n}}x = {{p}}$ gives ${{n}}x = {{b}}$, so $x = {{hi}}$.
+    - ${{m}} - {{n}}x = {{q}}$ gives ${{n}}x = {{a}}$, so $x = {{lo}}$.
+
+    **(b)** The factor $-{{n}}$ is negative, so $\dfrac{dy}{dx}$ is positive when $f'({{m}} - {{n}}x)$ is **negative**. The table says that the input is then between ${{p}}$ and ${{q}}$:
+    $${{p}} < {{m}} - {{n}}x < {{q}}, \qquad {{lo}} < x < {{hi}}.$$
+
+    As $x$ increases, the input decreases, so the graph of $f$ is run through backward. Where $f$ falls, $y$ rises.
+  verify: |
+    def answers(p, q, m, n, **rest):
+        x, t = symbols("x t", real=True)
+        f = integrate((t - p)*(t - q), t)
+        d = diff(f.subs(t, m - n*x), x)
+        return {"a": sorted(solve(d, x)), "b": solveset(d > 0, x, S.Reals)}
+
+# Rating: three different positions of an unknown function, where the inside value decides which entry to use; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.which-entry-do-you-need
+  title: "Which Entry of the Table Do You Need?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { u: 2, v: -1, p: 3, q: 5, b: '3e^{2}', c: -3, n: '3' }
+    - { u: -1, v: 4, p: 2, q: -6, b: '2e^{-1}', c: -2, n: '2' }
+    - { u: 3, v: 2, p: -4, q: 7, b: '-4e^{3}', c: 4, n: '(-4)' }
+    - { u: -2, v: 5, p: 5, q: -3, b: '5e^{-2}', c: -5, n: '5' }
+  stem: |
+    The table gives some values of a differentiable function $f$ and its derivative.
+
+    | $x$ | $0$ | $1$ |
+    |---|---|---|
+    | $f(x)$ | ${{u}}$ | ${{v}}$ |
+    | $f'(x)$ | ${{p}}$ | ${{q}}$ |
+
+    Find the exact gradient of each graph at the given point.
+  parts:
+    - id: a
+      prompt: |
+        $y = f\left(e^x\right)$ at $x = 0$
+      rating: 1400
+      answer: { type: numeric, key: '{{q}}' }
+    - id: b
+      prompt: |
+        $y = e^{f(x)}$ at $x = 0$
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: c
+      prompt: |
+        $y = f(\cos x)$ at $x = \dfrac{\pi}{2}$
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The derivative of the outside function is always evaluated at the value of the *inside* function.
+
+    **(a)** $\dfrac{dy}{dx} = f'\left(e^x\right) \times e^x$. At $x = 0$ the inside is $e^0 = 1$, so the gradient is $f'(1) \times 1 = {{q}}$.
+
+    **(b)** $\dfrac{dy}{dx} = e^{f(x)} \times f'(x)$. At $x = 0$ this is $e^{f(0)} \times f'(0) = {{b}}$.
+
+    **(c)** $\dfrac{dy}{dx} = f'(\cos x) \times (-\sin x)$. At $x = \dfrac{\pi}{2}$ the inside is $\cos\dfrac{\pi}{2} = 0$, and $\sin\dfrac{\pi}{2} = 1$. So the gradient is $f'(0) \times (-1) = {{c}}$.
+  verify: |
+    def answers(u, v, p, q, **rest):
+        x, A, B, C, D = symbols("x A B C D")
+        cubic = A*x**3 + B*x**2 + C*x + D
+        s = solve([cubic.subs(x, 0) - u, cubic.subs(x, 1) - v, diff(cubic, x).subs(x, 0) - p, diff(cubic, x).subs(x, 1) - q], [A, B, C, D])
+        f = lambda t: cubic.subs(s).subs(x, t)
+        return {
+            "a": simplify(diff(f(exp(x)), x).subs(x, 0)),
+            "b": N(diff(exp(f(x)), x).subs(x, 0), 15),
+            "c": simplify(diff(f(cos(x)), x).subs(x, pi/2)),
+        }
+
+# Rating: two sources of stationary points and an input the wave can't reach, then the same with a taller wave; nearest anchor: Specialist questions near 1550.
+- id: meth.further-differentiation.chain-rule.wave-inside-an-unknown-function
+  title: "A Wave Inside an Unknown Function"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: '\frac{1}{2}', K: '1/2', a: '\frac{\pi}{6}', b: '\frac{5\pi}{6}', B: '\frac{1}{8}' }
+    - { k: '-\frac{1}{2}', K: '-1/2', a: '\frac{7\pi}{6}', b: '\frac{11\pi}{6}', B: '-\frac{1}{8}' }
+    - { k: '\frac{\sqrt{2}}{2}', K: 'sqrt(2)/2', a: '\frac{\pi}{4}', b: '\frac{3\pi}{4}', B: '\frac{\sqrt{2}}{8}' }
+    - { k: '-\frac{\sqrt{3}}{2}', K: '-sqrt(3)/2', a: '\frac{4\pi}{3}', b: '\frac{5\pi}{3}', B: '-\frac{\sqrt{3}}{8}' }
+  stem: |
+    A function $f$ is differentiable for every real $x$. Its derivative is 0 at only two places:
+    $$f'\left({{k}}\right) = 0 \qquad \text{and} \qquad f'(3) = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y = f(\sin x)$ for $0 \le x \le 2\pi$. Give exact answers. $x =$
+      rating: 1530
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}', '{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        How many stationary points does $y = f(4\sin x)$ have for $0 \le x \le 2\pi$?
+      rating: 1560
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** By the chain rule,
+    $$\frac{dy}{dx} = f'(\sin x) \times \cos x.$$
+    So there are two ways to get 0.
+
+    - $\cos x = 0$ gives $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
+    - $f'(\sin x) = 0$ needs $\sin x = {{k}}$ or $\sin x = 3$. The first gives $x = {{a}}$ and $x = {{b}}$. The second has no solutions.
+
+    So there are four stationary points.
+
+    **(b)** Now $\dfrac{dy}{dx} = f'(4\sin x) \times 4\cos x$.
+
+    - $\cos x = 0$ still gives 2 points.
+    - $4\sin x = {{k}}$ means that $\sin x = {{B}}$, which has 2 solutions.
+    - $4\sin x = 3$ means that $\sin x = \dfrac{3}{4}$. This is now possible, and it has 2 solutions.
+
+    All of these are different, so there are 6 stationary points.
+  verify: |
+    def answers(K, **rest):
+        k = sympify(K)
+        pts = [n*pi/12 for n in range(25) if simplify(cos(n*pi/12)*(sin(n*pi/12) - k)) == 0]
+        # count sign changes of cos x (4 sin x - k)(4 sin x - 3) on a fine grid that misses the zeros
+        k0 = float(k)
+        import math
+        g = lambda t: math.cos(t)*(4*math.sin(t) - k0)*(4*math.sin(t) - 3)
+        n = 9973
+        v = [g(2*math.pi*(j + 0.37)/n) for j in range(n)]
+        return {"a": pts, "b": sum(1 for s, t in zip(v, v[1:]) if s*t < 0)}
+
+# Rating: the chain rule with an unknown function at two linked points, then a check with numbers; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.two-numbers-that-swap
+  title: "Two Numbers That a Function Swaps"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1570, proof: 1570 }
+  variants:
+    - { c: 3, p: 1, q: -2, m: -8, P: 2, Q: '(-4)', Z: 4 }
+    - { c: 7, p: 2, q: -3, m: -24, P: 4, Q: '(-6)', Z: 9 }
+    - { c: 13, p: 3, q: -4, m: -48, P: 6, Q: '(-8)', Z: 16 }
+    - { c: 21, p: 4, q: -5, m: -80, P: 8, Q: '(-10)', Z: 25 }
+  stem: |
+    A differentiable function $f$ *swaps* two different numbers $p$ and $q$ if $f(p) = q$ and $f(q) = p$. Let $F(x) = f(f(x))$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f$ swaps $p$ and $q$. Prove that the graph of $y = F(x)$ has the same gradient at $x = p$ as at $x = q$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: chain, description: "Uses the chain rule to write F′(x) = f′(f(x)) × f′(x)", points: 1, dimension: reasoning }
+          - { id: swap, description: "Uses f(p) = q to get F′(p) = f′(q)f′(p), and f(q) = p for F′(q)", points: 1, dimension: reasoning }
+          - { id: same, description: "Concludes that the two gradients are the same product", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The function $f(x) = x^2 - {{c}}$ swaps ${{p}}$ with another number. Find the gradient of $y = f(f(x))$ at $x = {{p}}$.
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: |
+        For the function in part (b), write down the equation of the tangent to $y = f(f(x))$ at $x = {{p}}$. $y =$
+      rating: 1530
+      answer: { type: expression, key: '{{m}}(x - {{p}}) + {{p}}', vars: { x: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** By the chain rule, $F'(x) = f'(f(x)) \times f'(x)$. Since $f(p) = q$ and $f(q) = p$,
+    $$F'(p) = f'(q) \times f'(p) \qquad \text{and} \qquad F'(q) = f'(p) \times f'(q).$$
+    These are the same two numbers multiplied together, so the gradients are equal.
+
+    **(b)** $f({{p}}) = {{p}}^2 - {{c}} = {{q}}$, and $f({{q}}) = {{Z}} - {{c}} = {{p}}$. So the other number is ${{q}}$. Since $f'(x) = 2x$, the gradient is
+    $$f'({{q}}) \times f'({{p}}) = {{Q}} \times {{P}} = {{m}}.$$
+
+    **(c)** Using $f$ twice takes ${{p}}$ to ${{q}}$ and back to ${{p}}$, so $f(f({{p}})) = {{p}}$. The tangent goes through $({{p}}, {{p}})$ with gradient ${{m}}$:
+    $$y = {{m}}(x - {{p}}) + {{p}}.$$
+  verify: |
+    def answers(c, p, **rest):
+        x = symbols("x", real=True)
+        F = expand((x**2 - c)**2 - c)
+        g = diff(F, x).subs(x, p)
+        return {"b": g, "c": expand(F.subs(x, p) + g*(x - p))}
