@@ -1985,3 +1985,246 @@
         # The quotient of the two tangent lines has the same derivative at p
         assert diff((u + d*(x - p))/(v + k[0]*(x - p)), x).subs(x, p) == 0
         return {"b": k[0]}
+
+# Rating: sees that a fraction inside a fraction collapses to one power before any rule is needed; nearest anchor: radius from a tangent and a secant (1420).
+- id: meth.further-differentiation.product-quotient.a-fraction-that-collapses
+  title: "A Fraction That Collapses"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Choosing a rule"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { a: 3 }
+    - { a: 2 }
+    - { a: 5 }
+    - { a: 7 }
+  stem: |
+    Differentiate, and give your answer in its simplest form. Here $x \ne 0$ and $x \ne {{a}}$.
+    $$y = \frac{\dfrac{1}{x} - \dfrac{1}{ {{a}} } }{x - {{a}} }$$
+  parts:
+    - id: a
+      prompt: |
+        $\dfrac{dy}{dx} =$
+      marks: 3
+      answer: { type: expression, key: '\frac{1}{ {{a}}x^2}', vars: { x: { domain: [0.5, 9] } } }
+  solution: |
+    Simplify before you differentiate. The top is
+    $$\frac{1}{x} - \frac{1}{ {{a}} } = \frac{ {{a}} - x}{ {{a}}x} = -\frac{x - {{a}} }{ {{a}}x}.$$
+
+    Divide by $x - {{a}}$, which cancels:
+    $$y = -\frac{1}{ {{a}}x} = -\frac{1}{ {{a}} }x^{-1}.$$
+
+    Now only the power rule is needed:
+    $$\frac{dy}{dx} = \frac{1}{ {{a}} }x^{-2} = \frac{1}{ {{a}}x^2}.$$
+
+    The quotient rule on the original fraction gives the same result after much longer working.
+  verify: |
+    def answers(a):
+        x = symbols("x")
+        return {"a": simplify(diff((1/x - Rational(1, a))/(x - a), x))}
+
+# Rating: finds an identity that turns a product into squares, with the hint to use a sum and a difference; nearest anchor: Tier 4 proofs near 1580.
+- id: meth.further-differentiation.product-quotient.product-rule-from-squares
+  title: "The Product Rule From Squares"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1580 }
+  stem: |
+    Suppose that you don't know the product rule. You know only these two facts about functions $f$ and $g$ that can be differentiated:
+    - the derivatives of $f + g$ and $f - g$ are $f' + g'$ and $f' - g'$, and constant factors stay in front
+    - the derivative of $f^2$ is $2ff'$.
+  parts:
+    - id: a
+      prompt: Show that $uv = \dfrac{1}{4}\left((u + v)^2 - (u - v)^2\right)$ for any $u$ and $v$.
+      marks: 1
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: identity, description: "Expands both squares and simplifies the right side to uv", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Use part (a) and the two facts to prove that $(uv)' = u'v + uv'$ for any functions $u$ and $v$ that can be differentiated.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: squares, description: "Differentiates (u + v)² and (u − v)² with the second fact", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands the two products correctly", points: 1, dimension: reasoning }
+          - { id: finish, description: "Cancels the uu′ and vv′ terms and reaches u′v + uv′", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the right side:
+    $$\frac{1}{4}\left(u^2 + 2uv + v^2 - u^2 + 2uv - v^2\right) = \frac{1}{4} \times 4uv = uv.$$
+
+    **(b)** Use the second fact with $f = u + v$, and then with $f = u - v$. Their derivatives are $u' + v'$ and $u' - v'$, so
+    $$\left((u + v)^2\right)' = 2(u + v)(u' + v'), \qquad \left((u - v)^2\right)' = 2(u - v)(u' - v').$$
+
+    By part (a),
+    $$(uv)' = \frac{1}{4}\left(2(u + v)(u' + v') - 2(u - v)(u' - v')\right).$$
+
+    Expand the two products:
+    $$(u + v)(u' + v') = uu' + uv' + u'v + vv', \qquad (u - v)(u' - v') = uu' - uv' - u'v + vv'.$$
+
+    Subtract them. The terms $uu'$ and $vv'$ cancel, which leaves $2uv' + 2u'v$. So
+    $$(uv)' = \frac{1}{4} \times 2(2uv' + 2u'v) = u'v + uv'.$$
+
+# Rating: factorizes a derivative with an unknown inner function, then solves three equations; nearest anchor: Tier 4 questions near 1600.
+- id: meth.further-differentiation.product-quotient.five-flat-points
+  title: "A Curve With Five Flat Points"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "Simplifying the result"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1560 }
+  variants:
+    - { u: 'x^2 - 3x + 1', du: '2x - 3', p: 1, q: 1.5, r: 2, s: 0, t: 3, o: 'x^2 - 3x = 0', n: 'x^2 - 3x + 2 = 0', Q: '\frac{3}{2}' }
+    - { u: 'x^2 - 5x + 5', du: '2x - 5', p: 2, q: 2.5, r: 3, s: 1, t: 4, o: 'x^2 - 5x + 4 = 0', n: 'x^2 - 5x + 6 = 0', Q: '\frac{5}{2}' }
+    - { u: 'x^2 - 7x + 11', du: '2x - 7', p: 3, q: 3.5, r: 4, s: 2, t: 5, o: 'x^2 - 7x + 10 = 0', n: 'x^2 - 7x + 12 = 0', Q: '\frac{7}{2}' }
+    - { u: 'x^2 - x - 1', du: '2x - 1', p: 0, q: 0.5, r: 1, s: -1, t: 2, o: 'x^2 - x - 2 = 0', n: 'x^2 - x = 0', Q: '\frac{1}{2}' }
+  stem: |
+    $u$ is a function of $x$ that can be differentiated, and
+    $$y = \frac{u}{1 + u^2}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\dfrac{dy}{dx} = \dfrac{u'(1 - u^2)}{(1 + u^2)^2}$. The derivative of $u^2$ is $2uu'$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: quotient, description: "Applies the quotient rule with the derivative of the bottom equal to 2uu′", points: 1, dimension: reasoning }
+          - { id: factor, description: "Simplifies the top to u′(1 − u²)", points: 1, dimension: proof }
+    - id: b
+      prompt: Now let $u = {{u}}$. Find the $x$-coordinates of all the stationary points of the graph of $y$.
+      marks: 4
+      rating: 1600
+      answer: { type: set, key: ['{{s}}', '{{p}}', '{{Q}}', '{{r}}', '{{t}}'] }
+  solution: |
+    **(a)** By the quotient rule,
+    $$\frac{dy}{dx} = \frac{u'(1 + u^2) - u \times 2uu'}{(1 + u^2)^2} = \frac{u' + u'u^2 - 2u'u^2}{(1 + u^2)^2} = \frac{u'(1 - u^2)}{(1 + u^2)^2}.$$
+
+    **(b)** The bottom is never 0. So the graph is flat where $u' = 0$, or where $u^2 = 1$.
+    - $u' = {{du}} = 0$ gives $x = {{Q}}$.
+    - $u = 1$ gives ${{o}}$, so $x = {{s}}$ or $x = {{t}}$.
+    - $u = -1$ gives ${{n}}$, so $x = {{p}}$ or $x = {{r}}$.
+
+    There are five stationary points, at $x = {{s}},\ {{p}},\ {{Q}},\ {{r}},\ {{t}}$.
+  verify: |
+    def answers(s, t, **rest):
+        x = symbols("x")
+        # u is the monic quadratic that is 1 at s and at t
+        u = expand((x - s)*(x - t) + 1)
+        d = together(diff(u/(1 + u**2), x))
+        return {"b": sorted(set(solve(numer(d), x)))}
+
+# Rating: reads the sign of both terms of the product rule on three intervals; nearest anchor: Tier 4 proofs near 1610.
+- id: meth.further-differentiation.product-quotient.peak-between-two-peaks
+  title: "The Peak Between Two Peaks"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1620
+  responseSkills: { calculation: 1540, reasoning: 1610, proof: 1620 }
+  stem: |
+    $t$ hours after a festival opens, $n(t)$ people are there, and on average they spend money at a rate of $s(t)$ dollars per person per hour. So the festival takes in $R(t) = n(t)s(t)$ dollars per hour.
+
+    Both $n$ and $s$ are positive and can be differentiated for $0 < t < 10$.
+    - $n'(t) > 0$ for $t < 4$, $n'(4) = 0$, and $n'(t) < 0$ for $t > 4$.
+    - $s'(t) > 0$ for $t < 7$, $s'(7) = 0$, and $s'(t) < 0$ for $t > 7$.
+  parts:
+    - id: a
+      prompt: Prove that every stationary point of $R$ is at a time strictly between $t = 4$ and $t = 7$.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: rule, description: "Writes R′ = n′s + ns′ and uses the fact that n and s are positive", points: 1, dimension: reasoning }
+          - { id: before, description: "Shows that R′(t) > 0 for t < 4, because both terms are positive", points: 1, dimension: reasoning }
+          - { id: after, description: "Shows that R′(t) < 0 for t > 7, because both terms are negative", points: 1, dimension: reasoning }
+          - { id: ends, description: "Deals with t = 4 and t = 7 themselves: one term is 0 and the other isn't, so R′ ≠ 0", points: 1, dimension: proof }
+    - id: b
+      prompt: At $t = 5$, the number of people is falling at 2% per hour and the spending rate per person is rising at 5% per hour. Is $R$ rising or falling then? Give the percentage rate at which $R$ changes per hour, negative if it is falling. (Leave out the % sign.)
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '3' }
+  solution: |
+    **(a)** By the product rule, $R'(t) = n'(t)s(t) + n(t)s'(t)$. Since $n(t)$ and $s(t)$ are positive, the first term has the same sign as $n'(t)$, and the second has the same sign as $s'(t)$.
+    - *For $t < 4$*, both $n'(t)$ and $s'(t)$ are positive, so $R'(t) > 0$.
+    - *At $t = 4$*, the first term is 0 and the second is positive, so $R'(4) > 0$.
+    - *At $t = 7$*, the first term is negative and the second is 0, so $R'(7) < 0$.
+    - *For $t > 7$*, both terms are negative, so $R'(t) < 0$.
+
+    So $R'(t)$ can be 0 only for $4 < t < 7$.
+
+    **(b)** The percentages mean that $n' = -0.02n$ and $s' = 0.05s$. So
+    $$R' = -0.02ns + 0.05ns = 0.03ns = 0.03R.$$
+
+    $R$ is rising, at 3% per hour.
+  verify: |
+    def answers():
+        t, n0, s0 = symbols("t n0 s0", positive=True)
+        n = n0*(1 - Rational(2, 100)*(t - 5))
+        s = s0*(1 + Rational(5, 100)*(t - 5))
+        R = n*s
+        return {"b": simplify(100*diff(R, t).subs(t, 5)/R.subs(t, 5))}
+
+# Rating: divides a derivative by the function to get a sum of reciprocals, whose signs settle the question; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.product-quotient.nothing-flat-past-the-last-zero
+  title: "Nothing Is Flat Past the Last Zero"
+  skills: { primary: meth.further-differentiation.product-quotient }
+  subsection: "The product rule"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1720 }
+  stem: |
+    Let $p(x) = (x - a)(x - b)(x - c)$, where $a < b < c$. You may use the product rule for three functions, $(uvw)' = u'vw + uv'w + uvw'$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that, when $x$ isn't $a$, $b$ or $c$,
+        $$\frac{p'(x)}{p(x)} = \frac{1}{x - a} + \frac{1}{x - b} + \frac{1}{x - c}.$$
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds p′(x) as three products of two brackets", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides each product by p(x) and cancels", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that every stationary point of $y = p(x)$ has an $x$-coordinate strictly between $a$ and $c$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: right, description: "Shows that for x > c all three fractions are positive, so p′(x) isn't 0", points: 1, dimension: reasoning }
+          - { id: left, description: "Shows that for x < a all three fractions are negative, so p′(x) isn't 0", points: 1, dimension: reasoning }
+          - { id: zeros, description: "Shows that p′(a) and p′(c) aren't 0 either (e.g. p′(a) = (a − b)(a − c)), because part (a) doesn't cover them", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that a stationary point can only be between a and c", points: 1, dimension: proof }
+    - id: c
+      prompt: The curve $y = (x - 1)(x - 6)(x - k)$ has a stationary point at $x = 3$. Find $k$.
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '9' }
+  solution: |
+    **(a)** By the rule for three functions,
+    $$p'(x) = (x - b)(x - c) + (x - a)(x - c) + (x - a)(x - b).$$
+
+    Divide each term by $p(x) = (x - a)(x - b)(x - c)$. In each one, two brackets cancel and one is left on the bottom:
+    $$\frac{p'(x)}{p(x)} = \frac{1}{x - a} + \frac{1}{x - b} + \frac{1}{x - c}.$$
+
+    **(b)** *If $x > c$*, then $x$ is greater than $a$, $b$ and $c$. All three fractions are positive, so their sum isn't 0, and $p'(x) \ne 0$.
+
+    *If $x < a$*, all three fractions are negative, so their sum isn't 0, and again $p'(x) \ne 0$.
+
+    *If $x = a$ or $x = c$*, part (a) can't be used, because $p(x) = 0$. Go back to $p'(x)$, where two of the three terms are 0:
+    $$p'(a) = (a - b)(a - c) \ne 0, \qquad p'(c) = (c - a)(c - b) \ne 0.$$
+
+    So $p'(x)$ can be 0 only if $a < x < c$. The graph has no stationary points outside its zeros.
+
+    **(c)** Since $x = 3$ isn't a zero unless $k = 3$, use part (a) with $p'(3) = 0$:
+    $$\frac{1}{3 - 1} + \frac{1}{3 - 6} + \frac{1}{3 - k} = 0, \qquad \frac{1}{2} - \frac{1}{3} = \frac{1}{k - 3}.$$
+
+    So $\dfrac{1}{k - 3} = \dfrac{1}{6}$, and $k = 9$.
+
+    If $k$ were 3, then $p'(3) = (3 - 1)(3 - 6) = -6$, which isn't 0. So $k = 9$ is the only answer.
+  verify: |
+    def answers():
+        x, k = symbols("x k")
+        s = solve(diff((x - 1)*(x - 6)*(x - k), x).subs(x, 3), k)
+        assert len(s) == 1
+        return {"c": s[0]}

@@ -1185,3 +1185,257 @@
         assert all(area(lo) > area(lo + d) for d in (-2, -1, Rational(-1, 10), Rational(1, 10), 1, 2))
         k = (lo + L - m)/s
         return {"b": [lo, lo + L], "c": {1: Rational(68, 100), 2: Rational(95, 100)}[k]}
+
+# Rating: reads three probabilities from the 68–95–99.7 rule, one after the mean has moved; nearest anchor: three-set Venn count (1420).
+- id: meth.continuous.normal.lines-on-a-control-chart
+  title: "The Lines on a Control Chart"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1450 }
+  variants:
+    - { n: 200, m: 50, s: 2, lo: 46, hi: 54, L: 44, H: 56, M: 52, a: 10, b: 0.6, c: 5 }
+    - { n: 400, m: 80, s: 3, lo: 74, hi: 86, L: 71, H: 89, M: 83, a: 20, b: 1.2, c: 10 }
+    - { n: 1000, m: 120, s: 5, lo: 110, hi: 130, L: 105, H: 135, M: 125, a: 50, b: 3, c: 25 }
+    - { n: 600, m: 30, s: 1, lo: 28, hi: 32, L: 27, H: 33, M: 31, a: 30, b: 1.8, c: 15 }
+  stem: |
+    A machine cuts {{n}} rods a day. Their lengths are normally distributed with a standard deviation of {{s}} mm. When the machine is working properly, the mean is {{m}} mm.
+
+    Every rod is measured. A rod outside a lower and an upper line on a chart sets off an alarm. Use the 68–95–99.7 rule in this question.
+  parts:
+    - id: a
+      prompt: The lines are at {{lo}} mm and {{hi}} mm. The machine is working properly. About how many alarms are expected each day?
+      marks: 1
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: The lines are moved to {{L}} mm and {{H}} mm. About how many alarms are expected each day now, if the machine is working properly?
+      marks: 1
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        With the lines at {{L}} mm and {{H}} mm, the mean moves up to {{M}} mm. The standard deviation doesn't change. About how many alarms are expected each day? (Leave out the rods below the lower line, because there are almost none.)
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The lines are 2 standard deviations from the mean. About 95% of the rods are between them, so 5% set off an alarm: $0.05 \times {{n}} = {{a}}$.
+
+    **(b)** Now the lines are 3 standard deviations from the mean, so about 0.3% of the rods set off an alarm: $0.003 \times {{n}} = {{b}}$.
+
+    **(c)** The upper line, {{H}}, is now only $\dfrac{ {{H}} - {{M}} }{ {{s}} } = 2$ standard deviations above the mean. By symmetry, half of the 5% outside 2 standard deviations is above it, which is 2.5%: $0.025 \times {{n}} = {{c}}$.
+
+    So the wider lines give few false alarms, but the number of alarms jumps when something goes wrong.
+  verify: |
+    def answers(n, m, s, lo, hi, L, H, M, **rest):
+        inside = {1: Rational(68, 100), 2: Rational(95, 100), 3: Rational(997, 1000)}
+        k1, k2 = Rational(hi - m, s), Rational(H - m, s)
+        assert m - lo == hi - m and m - L == H - m
+        k3 = Rational(H - M, s)
+        return {"a": n*(1 - inside[k1]), "b": n*(1 - inside[k2]), "c": n*(1 - inside[k3])/2}
+
+# Rating: sets two standard scores equal without being told to, then compares them past that value; nearest anchor: distance to a line by a projection (1500).
+- id: meth.continuous.normal.one-label-two-machines
+  title: "One Label, Two Machines"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Standard scores"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  variants:
+    - { m: 503, s: 2, M: 507, S: 6, k: 501, z: -1, u: 500, p: '-1.5', q: '-1.17', D: 3 }
+    - { m: 506, s: 4, M: 512, S: 8, k: 500, z: -1.5, u: 496, p: '-2.5', q: '-2', D: 2 }
+    - { m: 1008, s: 5, M: 1016, S: 9, k: 998, z: -2, u: 994, p: '-2.8', q: '-2.44', D: 1.8 }
+    - { m: 254, s: 3, M: 259, S: 8, k: 251, z: -1, u: 249, p: '-1.67', q: '-1.25', D: 2.6667 }
+  stem: |
+    Two machines fill bags of rice. The masses of the bags are normally distributed, in grams.
+
+    | Machine | Mean | Standard deviation |
+    |---|---|---|
+    | $A$ | {{m}} | {{s}} |
+    | $B$ | {{M}} | {{S}} |
+
+    For one mass $k$ grams, the two machines have exactly the same probability of filling a bag with *less* than $k$ grams.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Which machine has the greater probability of filling a bag with less than {{u}} grams?
+      marks: 1
+      rating: 1440
+      options:
+        - { id: A, text: "Machine $A$" }
+        - { id: B, text: "Machine $B$" }
+        - { id: C, text: "They are the same" }
+      answer: { type: mcq, key: B }
+  solution: |
+    **(a)** The probability that a bag is below $k$ depends only on the standard score of $k$. So $k$ has the same standard score for both machines:
+    $$\frac{k - {{m}} }{ {{s}} } = \frac{k - {{M}} }{ {{S}} }.$$
+
+    So ${{S}}(k - {{m}}) = {{s}}(k - {{M}})$, which gives $k = {{k}}$. Its standard score is {{z}} for both.
+
+    **(b)** The standard score of {{u}} is
+    $$\frac{ {{u}} - {{m}} }{ {{s}} } \approx {{p}} \text{ for } A, \qquad \frac{ {{u}} - {{M}} }{ {{S}} } \approx {{q}} \text{ for } B.$$
+
+    The score for $B$ is closer to the middle, so there is more area to the left of it. Machine $B$ is more likely to fill a bag this light, although its mean is higher.
+  verify: |
+    def answers(m, s, M, S, u, **rest):
+        k = symbols("k")
+        r = solve((k - m)/s - (k - M)/S, k)
+        zA, zB = Rational(u - m, s), Rational(u - M, S)
+        return {"a": r[0], "b": "A" if zA > zB else "B" if zB > zA else "C"}
+
+# Rating: turns a ratio of two areas into one area, then uses symmetry; nearest anchor: Tier 3 questions near 1450.
+- id: meth.continuous.normal.nine-times-as-much-below
+  title: "Several Times as Much Area Below as Above"
+  skills: { primary: meth.continuous.normal }
+  subsection: "The standard normal distribution"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { r: 9, w: nine, t: 10, u: '0.1', p: '0.8', q: '0.98', x: '0.01', y: '0.99', k: 99 }
+    - { r: 4, w: four, t: 5, u: '0.2', p: '0.6', q: '0.95', x: '0.025', y: '0.975', k: 39 }
+    - { r: 19, w: 19, t: 20, u: '0.05', p: '0.9', q: '0.6', x: '0.2', y: '0.8', k: 4 }
+    - { r: 3, w: three, t: 4, u: '0.25', p: '0.5', q: '0.9', x: '0.05', y: '0.95', k: 19 }
+  stem: |
+    $Z$ has the standard normal distribution, and $a > 0$.
+  parts:
+    - id: a
+      prompt: Suppose that $P(Z < a)$ is {{w}} times as large as $P(Z > a)$. Find $P(-a < Z < a)$.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Now suppose instead that $P(-a < Z < a) = {{q}}$. How many times as large as $P(Z > a)$ is $P(Z < a)$?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The two areas add to 1. So $P(Z > a)$ is 1 part out of {{t}}, which is {{u}}. By symmetry, $P(Z < -a)$ is also {{u}}. So
+    $$P(-a < Z < a) = 1 - 2 \times {{u}} = {{p}}.$$
+
+    **(b)** The two tails share $1 - {{q}}$ equally, so $P(Z > a) = {{x}}$ and $P(Z < a) = {{y}}$. The ratio is
+    $$\frac{ {{y}} }{ {{x}} } = {{k}}.$$
+  verify: |
+    def answers(r, q, **rest):
+        t = symbols("t")
+        tail = solve((1 - t) - r*t, t)[0]
+        q = Rational(str(q))
+        v = solve(1 - 2*t - q, t)[0]
+        return {"a": 1 - 2*tail, "b": (1 - v)/v}
+
+# Rating: uses only part of a distribution as the new whole, then explains the shape that is left; nearest anchor: distance to a line by a projection (1500).
+- id: meth.continuous.normal.a-club-for-tall-people
+  title: "A Club for Tall People"
+  skills: { primary: meth.continuous.normal }
+  subsection: "When a normal model fits"
+  rating: 1490
+  responseSkills: { calculation: 1430, reasoning: 1480, clarity: 1440 }
+  variants:
+    - { m: 170, s: 8, a: 178, b: 186 }
+    - { m: 168, s: 9, a: 177, b: 186 }
+    - { m: 172, s: 7, a: 179, b: 186 }
+  stem: |
+    The heights of the adults in a town are normally distributed, with a mean of {{m}} cm and a standard deviation of {{s}} cm. A club accepts only adults who are taller than {{m}} cm. Everybody who is tall enough joins.
+
+    Use the 68–95–99.7 rule.
+  parts:
+    - id: a
+      prompt: Estimate the percentage of the *club members* who are taller than {{a}} cm. (Leave out the % sign.)
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '32' }
+    - id: b
+      prompt: Estimate the percentage of the club members who are taller than {{b}} cm. (Leave out the % sign.)
+      marks: 1
+      rating: 1430
+      answer: { type: numeric, key: '5' }
+    - id: c
+      prompt: Is a normal distribution a suitable model for the heights of the club members? Give a reason that uses the shape of their distribution.
+      marks: 2
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: shape, description: "Describes the shape: only the right half of the bell is left, so it starts at its highest point at the lowest height and falls from there", points: 1, dimension: reasoning }
+          - { id: conclusion, description: "Concludes clearly that a normal model isn't suitable, because a normal curve is symmetrical with its peak in the middle", points: 1, dimension: clarity }
+  solution: |
+    **(a)** In the town, 50% of the adults are taller than {{m}} cm. {{a}} cm is 1 standard deviation above the mean, and $\dfrac{100 - 68}{2} = 16$% of the adults are taller than this. All of them are in the club. So the percentage of the club is
+    $$\frac{16}{50} \times 100 = 32.$$
+
+    **(b)** {{b}} cm is 2 standard deviations above the mean, and $\dfrac{100 - 95}{2} = 2.5$% of the adults are taller. As a percentage of the club this is $\dfrac{2.5}{50} \times 100 = 5$.
+
+    **(c)** No. The club has only the right half of the bell. Its density function is highest at {{m}} cm, the lowest height in the club, and falls from there. A normal curve is symmetrical, with its peak in the middle and a tail on both sides.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        inside = {1: Rational(68), 2: Rational(95), 3: Rational(997, 10)}
+        above = lambda x: (100 - inside[Rational(x - m, s)])/2
+        return {"a": above(a)/50*100, "b": above(b)/50*100}
+
+# Rating: compares a curve with a chord and with a tangent to trap an area, with both facts given; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal.checking-the-sixty-eight
+  title: "Checking the 68% With Two Straight Lines"
+  skills: { primary: meth.continuous.normal }
+  subsection: "Features of the normal curve"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1620, reasoning: 1700, proof: 1720 }
+  stem: |
+    The density function of the standard normal distribution $Z$ is $\phi(z) = \dfrac{1}{\sqrt{2\pi} }\,e^{-\frac{z^2}{2} }$. There is no formula for the area under it. But two straight lines show that the "68%" in the 68–95–99.7 rule must be about right.
+
+    The graph is concave down for $-1 < z < 1$. You may use these two facts about a graph that is concave down between two points:
+    - it is *above* the chord that joins the two points
+    - it is *below* its tangent at any point between them, except where they touch.
+  parts:
+    - id: a
+      prompt: A chord joins the points on the graph where $z = 0$ and $z = 1$. Find the area under this chord, from $z = 0$ to $z = 1$, correct to 4 decimal places.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '0.320456503', rounding: probability }
+    - id: b
+      prompt: By drawing the tangent at $z = \dfrac{1}{2}$, prove that $P(0 < Z < 1) < \phi\left(\dfrac{1}{2}\right)$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: tangent, description: "Compares the area under the graph with the area under the tangent, from z = 0 to z = 1", points: 1, dimension: reasoning }
+          - { id: trapezium, description: "Shows that the area under the tangent is φ(1/2) (e.g. it is a trapezium of width 1 whose height in the middle is φ(1/2), so the two parallel sides have this average)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the probability is less than φ(1/2), because the graph is below the tangent", points: 1, dimension: proof }
+    - id: c
+      prompt: Deduce that a normal random variable is within 1 standard deviation of its mean with a probability between 64% and 71%.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: both, description: "Joins the two parts: the area from 0 to 1 is between 0.3204 and 0.3521", points: 1, dimension: reasoning }
+          - { id: double, description: "Doubles by symmetry to get between 0.640 and 0.705, and says that standard scores make this true for every normal variable", points: 1, dimension: proof }
+  solution: |
+    **(a)** The region under the chord is a trapezium of width 1, with parallel sides $\phi(0) \approx 0.39894$ and $\phi(1) \approx 0.24197$. Its area is
+    $$\frac{\phi(0) + \phi(1)}{2} \approx 0.3205.$$
+
+    **(b)** The graph is below its tangent at $z = \dfrac{1}{2}$, except where they touch. So the area under the graph from 0 to 1 is less than the area under the tangent.
+
+    The region under the tangent is a trapezium of width 1. The tangent is a straight line, so the average of its heights at $z = 0$ and $z = 1$ is its height halfway between them, at $z = \dfrac{1}{2}$. There it touches the graph, so that height is $\phi\left(\dfrac{1}{2}\right)$. The area of the trapezium is
+    $$1 \times \phi\left(\frac{1}{2}\right).$$
+
+    So $P(0 < Z < 1) < \phi\left(\dfrac{1}{2}\right)$. We didn't need the gradient of the tangent.
+
+    **(c)** The graph is above the chord in part (a), so $P(0 < Z < 1) > 0.3204$. By part (b), $P(0 < Z < 1) < \phi\left(\dfrac{1}{2}\right) \approx 0.3521$.
+
+    The curve is symmetrical, so $P(-1 < Z < 1)$ is twice this area:
+    $$0.6408 < P(-1 < Z < 1) < 0.7042.$$
+
+    For any normal variable, being within 1 standard deviation of the mean is the same as having a standard score between $-1$ and 1. So its probability is between 64% and 71% too.
+  verify: |
+    def answers():
+        z = symbols("z")
+        phi = exp(-z**2/2)/sqrt(2*pi)
+        f = lambda v: phi.subs(z, v)
+        chord = f(0) + (f(1) - f(0))*z
+        low = N(integrate(chord, (z, 0, 1)), 15)
+        true = N(integrate(phi, (z, 0, 1)), 15)
+        assert low < true < N(f(Rational(1, 2)), 15)
+        return {"a": low}

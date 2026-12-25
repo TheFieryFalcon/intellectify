@@ -1199,3 +1199,332 @@
         t = symbols("t")
         d = 7 + 2*cos(pi*t/6)
         return {"a": d.subs(t, 12) - d.subs(t, 10)}
+
+# Rating: turns "the two days add to 24 hours" into a second model, then solves one basic equation; nearest anchor: radius from a tangent and a secant (1420).
+- id: meth.trigonometry.modeling.one-winter-one-summer
+  title: "Summer Here, Winter There"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1420 }
+  variants:
+    - { a: 2.5, D: 5, h: 1.25 }
+    - { a: 3, D: 6, h: 1.5 }
+    - { a: 2, D: 4, h: 1 }
+    - { a: 3.5, D: 7, h: 1.75 }
+  stem: |
+    Town $P$ is south of the equator. The number of hours of daylight there, $t$ months after its longest day, is modeled by
+    $$P = 12 + {{a}}\cos\frac{\pi t}{6}.$$
+
+    Town $Q$ is just as far *north* of the equator. On every day of the year, the hours of daylight in the two towns add to 24.
+  parts:
+    - id: a
+      prompt: |
+        Find a formula for the hours of daylight in town $Q$, in terms of $t$.
+
+        $Q =$
+      marks: 1
+      rating: 1390
+      answer: { type: expression, key: '12 - {{a}}\cos\frac{\pi t}{6}', vars: { t: { domain: [0, 12] } } }
+    - id: b
+      prompt: Find the first value of $t$ for which the day in town $Q$ is {{a}} hours *longer* than the day in town $P$.
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** Since $P + Q = 24$,
+    $$Q = 24 - \left(12 + {{a}}\cos\frac{\pi t}{6}\right) = 12 - {{a}}\cos\frac{\pi t}{6}.$$
+
+    When it is summer in $P$, it is winter in $Q$.
+
+    **(b)** The day in $Q$ is longer by
+    $$Q - P = -2 \times {{a}}\cos\frac{\pi t}{6} = -{{D}}\cos\frac{\pi t}{6}.$$
+
+    Set this equal to {{a}}:
+    $$\cos\frac{\pi t}{6} = -\frac{1}{2}.$$
+
+    The first solution is $\dfrac{\pi t}{6} = \dfrac{2\pi}{3}$, so $t = 4$.
+  verify: |
+    def answers(a, **rest):
+        t = symbols("t")
+        a = Rational(str(a))
+        P = 12 + a*cos(pi*t/6)
+        Q = 24 - P
+        hits = [Rational(k, 60) for k in range(0, 721) if simplify((Q - P - a).subs(t, Rational(k, 60))) == 0]
+        return {"a": Q, "b": hits[0]}
+
+# Rating: turns a table of twelfths into running totals and compares them with a cosine model hour by hour; nearest anchor: distance to a line by a projection (1500).
+- id: meth.trigonometry.modeling.rule-of-twelfths
+  title: "The Sailors' Rule of Twelfths"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1520, reading: 1510 }
+  stem: |
+    The tide rises for 6 hours, from low tide to high tide. Sailors estimate the depth with an old rule. It says what fraction of the *whole* rise happens in each hour.
+
+    | Hour | 1st | 2nd | 3rd | 4th | 5th | 6th |
+    |---|---|---|---|---|---|---|
+    | Fraction of the whole rise | $\frac{1}{12}$ | $\frac{2}{12}$ | $\frac{3}{12}$ | $\frac{3}{12}$ | $\frac{2}{12}$ | $\frac{1}{12}$ |
+
+    Compare this with a cosine wave that has a period of 12 hours, with low tide at $t = 0$ hours.
+  parts:
+    - id: a
+      prompt: |
+        The water has risen by a fraction $y$ of the whole rise after $t$ hours. Find a formula for $y$ from the cosine wave, for $0 \le t \le 6$.
+
+        $y =$
+      marks: 2
+      rating: 1460
+      answer: { type: expression, key: '\frac{1}{2} - \frac{1}{2}\cos\frac{\pi t}{6}', vars: { t: { domain: [0, 6] } } }
+    - id: b
+      prompt: After which whole numbers of hours, apart from 0 and 6, do the rule and the wave give *exactly* the same rise so far? Give every value of $t$.
+      marks: 2
+      rating: 1530
+      answer: { type: set, key: ['2', '3', '4'] }
+    - id: c
+      prompt: In one harbor the whole rise is 6 m. How far apart are the two estimates of the depth 1 hour after low tide? Answer in centimeters, correct to 1 decimal place.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '9.807621135', places: 1 }
+  solution: |
+    **(a)** The fraction goes from 0 at $t = 0$ to 1 at $t = 6$. So the middle value is $\dfrac{1}{2}$, the amplitude is $\dfrac{1}{2}$, and the wave starts at its lowest point. The period is 12, so
+    $$y = \frac{1}{2} - \frac{1}{2}\cos\frac{\pi t}{6}.$$
+
+    **(b)** Add up the fractions in the table to find the rise *so far*, and put $t = 1, 2, \ldots, 5$ into the formula.
+
+    | $t$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | Rule | $\frac{1}{12}$ | $\frac{3}{12} = \frac{1}{4}$ | $\frac{6}{12} = \frac{1}{2}$ | $\frac{9}{12} = \frac{3}{4}$ | $\frac{11}{12}$ |
+    | Wave | $\frac{1}{2} - \frac{\sqrt{3} }{4}$ | $\frac{1}{4}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | $\frac{1}{2} + \frac{\sqrt{3} }{4}$ |
+
+    They are equal at $t = 2$, $3$ and $4$. At $t = 1$ and $t = 5$ the wave gives an irrational number, so they aren't equal there.
+
+    **(c)** After 1 hour, the rule gives a rise of $\dfrac{1}{12} \times 600 = 50$ cm. The wave gives
+    $$600\left(\frac{1}{2} - \frac{\sqrt{3} }{4}\right) \approx 40.2 \text{ cm}.$$
+
+    The difference is about 9.8 cm, which is small for a rise of 6 m.
+  verify: |
+    def answers():
+        t = symbols("t")
+        # A wave p + q*cos(pi*t/6) that is 0 at low tide and 1 at high tide
+        p, q = symbols("p q")
+        s = solve([p + q*cos(0), p + q*cos(pi) - 1], [p, q])
+        y = s[p] + s[q]*cos(pi*t/6)
+        rule, total = {}, Integer(0)
+        for hour, part in enumerate([1, 2, 3, 3, 2, 1], start=1):
+            total += Rational(part, 12)
+            rule[hour] = total
+        same = [k for k in range(1, 6) if simplify(y.subs(t, k) - rule[k]) == 0]
+        return {"a": y, "b": same, "c": N(600*Abs(rule[1] - y.subs(t, 1)), 15)}
+
+# Rating: gets a square of a sine from an angle sum identity, then reads a new period and mean from it; nearest anchor: Tier 4 questions near 1590.
+- id: meth.trigonometry.modeling.power-from-a-socket
+  title: "The Power From a Wall Socket"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, proof: 1570 }
+  variants:
+    - { M: 4600, h: 2300 }
+    - { M: 3000, h: 1500 }
+    - { M: 2400, h: 1200 }
+    - { M: 1800, h: 900 }
+  stem: |
+    The voltage at a wall socket is a sine wave. The power that a kettle uses depends on the *square* of the voltage, so after $t$ seconds the power is
+    $$P = {{M}}\sin^2(100\pi t) \text{ watts}.$$
+  parts:
+    - id: a
+      prompt: Use the identity for $\cos(A + B)$ to prove that $\sin^2 A = \dfrac{1}{2} - \dfrac{1}{2}\cos 2A$ for every $A$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: double, description: "Puts B = A into the identity to get cos 2A = cos² A − sin² A", points: 1, dimension: reasoning }
+          - { id: finish, description: "Replaces cos² A using cos² A + sin² A = 1, and rearranges to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write $P$ in the form $d + a\cos bt$.
+
+        $P =$
+      marks: 1
+      rating: 1500
+      answer: { type: expression, key: '{{h}} - {{h}}\cos(200\pi t)', vars: { t: { domain: [0, 0.05] } } }
+    - id: c
+      prompt: How many times in each second does the power reach its greatest value?
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '100' }
+    - id: d
+      prompt: For what fraction of the time is the power greater than its middle value, which is halfway between its least and greatest values? Give an exact answer.
+      marks: 1
+      rating: 1550
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** Put $B = A$ in $\cos(A + B) = \cos A\cos B - \sin A\sin B$:
+    $$\cos 2A = \cos^2 A - \sin^2 A.$$
+
+    Since $\cos^2 A = 1 - \sin^2 A$, this is $\cos 2A = 1 - 2\sin^2 A$. Rearrange:
+    $$\sin^2 A = \frac{1 - \cos 2A}{2} = \frac{1}{2} - \frac{1}{2}\cos 2A.$$
+
+    **(b)** With $A = 100\pi t$,
+    $$P = {{M}}\left(\frac{1}{2} - \frac{1}{2}\cos(200\pi t)\right) = {{h}} - {{h}}\cos(200\pi t).$$
+
+    So the square of a sine wave is a cosine wave too, moved up so that it is never negative.
+
+    **(c)** The period of $P$ is $\dfrac{2\pi}{200\pi} = \dfrac{1}{100}$ of a second. There is one greatest value in each period, so there are 100 each second.
+
+    The voltage has a period of $\dfrac{1}{50}$ of a second. The power has two peaks in that time, because the voltage squared is just as large when the voltage is at its lowest as when it is at its highest.
+
+    **(d)** The middle value is {{h}} watts. A cosine wave is above its middle line for exactly half of each period, so the fraction is $\dfrac{1}{2}$.
+  verify: |
+    def answers(M, **rest):
+        t = symbols("t")
+        P = M*sin(100*pi*t)**2
+        half = Rational(M, 2)
+        w = half - half*cos(200*pi*t)
+        for k in range(1, 9):
+            assert abs(N((P - w).subs(t, Rational(k, 917)))) < 1e-9
+        f = lambda s: float(M)*float(sin(100*pi*s))**2
+        # Peaks in the first second: P = M exactly when 100*pi*t is an odd multiple of pi/2
+        peaks = [Rational(j, 200) for j in range(1, 200, 2) if Rational(j, 200) < 1]
+        assert all(simplify(P.subs(t, p) - M) == 0 for p in peaks[:4])
+        # Above the middle where sin^2 > 1/2: 100*pi*t from pi/4 to 3*pi/4 in each half turn
+        return {"b": w, "c": len(peaks), "d": (3*pi/4 - pi/4)/pi}
+
+# Rating: finds a distance from two right-angled triangles, then an equation whose squares cancel; nearest anchor: Tier 4 questions near 1650.
+- id: meth.trigonometry.modeling.the-crank-that-isnt-a-wave
+  title: "A Piston That Isn't Quite a Wave"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1660
+  requiresCalculator: true
+  responseSkills: { calculation: 1610, reasoning: 1660, reading: 1610 }
+  variants:
+    - { r: 5, l: 13, R: 25, L: 169, g: 18, s: 8, q: 12, D: 144, T: 26, U: 130, x: '\frac{5}{26}', deg: '78.91', k: 43.840283772, K: 43.84 }
+    - { r: 7, l: 25, R: 49, L: 625, g: 32, s: 18, q: 24, D: 576, T: 50, U: 350, x: '\frac{7}{50}', deg: '81.95', k: 45.528974307, K: 45.53 }
+    - { r: 8, l: 17, R: 64, L: 289, g: 25, s: 9, q: 15, D: 225, T: 34, U: 272, x: '\frac{8}{34}', deg: '76.39', k: 42.439466316, K: 42.44 }
+    - { r: 20, l: 29, R: 400, L: 841, g: 49, s: 9, q: 21, D: 441, T: 58, U: 1160, x: '\frac{20}{58}', deg: '69.83', k: 38.793738141, K: 38.79 }
+  stem: |
+    A wheel with center $O$ and a radius of {{r}} cm turns at a steady speed. A straight rod, {{l}} cm long, joins a point $A$ on the edge of the wheel to a piston $B$. The piston can only slide along a straight line through $O$.
+
+    ```diagram
+    view: [-6, 19, -6, 6]
+    width: 380
+    alt: "A wheel with center O. The point A is on its edge, up and to the right of O. A rod goes from A down to the piston B, which is on the horizontal line through O. The angle between OA and OB is theta"
+    points: { O: [0, 0], A: [2.5, 4.33], B: [14.758, 0], E: [18.5, 0] }
+    draw:
+      - { type: circle, center: O, radius: 5 }
+      - { type: segment, from: O, to: E, dashed: true, color: muted }
+      - { type: segment, from: O, to: A }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: angle, at: O, from: B, to: A, label: '\theta' }
+      - { type: point, at: O, label: O, pos: sw }
+      - { type: point, at: A, label: A, pos: n }
+      - { type: point, at: B, label: B, pos: s }
+    ```
+
+    Let $x$ cm be the distance $OB$ when the angle $AOB$ is $\theta$.
+  parts:
+    - id: a
+      prompt: Find the greatest and the least values of $x$, in that order.
+      marks: 1
+      rating: 1420
+      answer: { type: list, key: ['{{g}}', '{{s}}'] }
+    - id: b
+      prompt: Find $x$ when $\theta = 90°$.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: |
+        If $x$ were a cosine wave, it would be greater than its middle value, {{l}}, for exactly 50% of each turn. For what percentage of each turn is $x$ really greater than {{l}}? Give a number, correct to 2 decimal places.
+      marks: 4
+      rating: 1660
+      answer: { type: numeric, key: '{{k}}', places: 2 }
+  solution: |
+    **(a)** The piston is farthest away when $A$ is between $O$ and $B$ on the line, so $x = {{r}} + {{l}} = {{g}}$. It is closest when $A$ is on the opposite side of $O$, so $x = {{l}} - {{r}} = {{s}}$. The middle of these is {{l}}.
+
+    **(b)** Now triangle $AOB$ has a right angle at $O$, and $AB = {{l}}$ is its longest side. So
+    $$x = \sqrt{ {{L}} - {{R}} } = {{q}}.$$
+
+    This is less than the middle value, {{l}}. So the piston passes the middle *before* the quarter turn.
+
+    **(c)** Find $\theta$ when $x = {{l}}$. Use the cosine rule in triangle $AOB$, with $OA = {{r}}$, $OB = {{l}}$ and $AB = {{l}}$:
+    $${{L}} = {{R}} + {{L}} - 2 \times {{r}} \times {{l}}\cos\theta.$$
+
+    The {{L}}s cancel, so
+    $$\cos\theta = \frac{ {{R}} }{2 \times {{r}} \times {{l}} } = {{x}}, \qquad \theta \approx {{deg}}°.$$
+
+    From $\theta = 0°$ to this angle, $x$ is greater than {{l}}, and from there to $180°$ it is less. The second half of the turn is a mirror image of the first. So the percentage is
+    $$\frac{ {{deg}}\ldots}{180} \times 100 \approx {{K}}.$$
+  verify: |
+    def answers(r, l, **rest):
+        A = lambda th: (r*cos(th), r*sin(th))
+        # B is on the x-axis, to the right of A, at distance l from A
+        X = lambda th: A(th)[0] + sqrt(l**2 - A(th)[1]**2)
+        z = symbols("z", positive=True)
+        f = lambda th: N(X(th) - l, 30)
+        lo, hi = N(0, 30), N(pi, 30)
+        for _ in range(80):
+            mid = (lo + hi)/2
+            if f(mid) > 0:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": [X(0), X(pi)], "b": X(pi/2), "c": N(100*lo/pi, 15)}
+
+# Rating: turns even spacing into a condition on one angle and shows it forces the middle; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.modeling.what-the-crossing-times-say
+  title: "What the Crossing Times Tell You"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1700, proof: 1710 }
+  stem: |
+    The depth of water in a harbor is modeled by $D = d + a\cos\theta$, where $a > 0$ and $\theta = \dfrac{2\pi t}{T}$. Here $t$ is the time in hours after a high tide, and $T$ is the time in hours from one high tide to the next.
+
+    A mark on a wall is at a depth of $k$ meters, somewhere between low tide and high tide. A camera records every time at which the water passes the mark, on its way up or on its way down.
+  parts:
+    - id: a
+      prompt: Prove that if the times between one crossing and the next are all equal, then $k = d$. So the mark is exactly at the middle depth.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: crossings, description: "Finds the crossings in terms of one angle α between 0 and π with cos α = (k − d)/a (e.g. θ = α, then 2π − α, then 2π + α)", points: 1, dimension: reasoning }
+          - { id: gaps, description: "Finds the two kinds of gap, 2π − 2α and 2α (or their times), and sets them equal", points: 1, dimension: reasoning }
+          - { id: middle, description: "Deduces that α = π/2, so cos α = 0 and k = d", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        On one day, the water passes a mark at a depth of 7 m at 1:00, 5:00, 13:00 and 17:00, and at no other time from 1:00 to 17:00. High tide is at 3:00, and the depth is then 8 m. Find the depth at low tide, in meters.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** The water is at the mark when $d + a\cos\theta = k$, that is, when $\cos\theta = \dfrac{k - d}{a}$. This number is between $-1$ and 1, so there is one angle $\alpha$ between 0 and $\pi$ with $\cos\alpha = \dfrac{k - d}{a}$.
+
+    After the high tide at $\theta = 0$, the crossings are at
+    $$\theta = \alpha, \qquad 2\pi - \alpha, \qquad 2\pi + \alpha, \qquad \ldots$$
+
+    The gaps between them are $2\pi - 2\alpha$, then $2\alpha$, and these two take turns forever. The angle $\theta$ grows at a steady rate, so equal times mean equal angles:
+    $$2\pi - 2\alpha = 2\alpha, \qquad \alpha = \frac{\pi}{2}.$$
+
+    So $\dfrac{k - d}{a} = \cos\dfrac{\pi}{2} = 0$, and $k = d$.
+
+    **(b)** The pattern repeats after 12 hours (1:00 to 13:00), so $T = 12$. The water is above the mark from 1:00 to 5:00, which is 2 hours on each side of the high tide at 3:00. So the crossing after high tide is at $t = 2$, where
+    $$\theta = \frac{2\pi \times 2}{12} = \frac{\pi}{3}, \qquad \cos\theta = \frac{1}{2}.$$
+
+    This gives two equations:
+    $$d + \frac{1}{2}a = 7, \qquad d + a = 8.$$
+
+    Subtract: $\dfrac{1}{2}a = 1$, so $a = 2$ and $d = 6$. The depth at low tide is $d - a = 4$ m.
+  verify: |
+    def answers():
+        a, d, t = symbols("a d t")
+        D = d + a*cos(2*pi*(t - 3)/12)
+        s = solve([D.subs(t, 3) - 8, D.subs(t, 1) - 7], [a, d])
+        E = D.subs(s)
+        assert all(simplify(E.subs(t, h) - 7) == 0 for h in (1, 5, 13, 17))
+        return {"b": E.subs(t, 9)}
