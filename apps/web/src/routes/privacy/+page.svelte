@@ -15,7 +15,7 @@
   <p class="muted updated">Updated {UPDATED}</p>
 
   <p>
-    Intellectify is a free maths practice site for secondary school students. This page explains what we collect, why, who else
+    Intellectify is a free practice site for secondary school students. This page explains what we collect, why, who else
     handles it, and how to see or delete it. Questions: <a href="mailto:{CONTACT}">{CONTACT}</a>.
   </p>
   <p class="short">No ads. No tracking or analytics. We never sell your data.</p>
@@ -24,7 +24,7 @@
   <dl>
     <dt>Account</dt>
     <dd>
-      Your email address, display name and how you sign in (Google, email and password, or anonymously). Passwords are handled by
+      Your email address, display name, and how you sign in (Google, email and password, or anonymously). Passwords are handled by
       Firebase Authentication; we never see them. With Google sign-in, Google also shares your profile picture with Firebase; we don't
       use it.
     </dd>
@@ -68,10 +68,10 @@
     <dt>Other signed-in students</dt>
     <dd>
       Your display name, level and XP, course and skill ranks, achievements, daily streak, problems done, leaderboard positions,
-      discussion posts, and whether you're banned from monthly problems and leaderboards. Never your email, maths mark or answers. Anonymous accounts don't appear on leaderboards.
+      discussion posts, and whether you're banned from monthly problems and leaderboards. Never your email, maths mark, or answers. Anonymous accounts don't appear on leaderboards.
     </dd>
     <dt>Intellectify</dt>
-    <dd>We can see stored data, and use it only to run the site, fix problems and handle reports.</dd>
+    <dd>We can see stored data, and use it only to run the site, fix problems, and handle reports.</dd>
   </dl>
 
   <h2>Services that handle your data</h2>
@@ -93,7 +93,7 @@
     write your name or other personal details on work you photograph.
   </p>
   <p>
-    If you add your own AI key, your answers go straight from your browser to that provider (Anthropic, OpenAI or Google) under your
+    If you add your own AI key, your answers go straight from your browser to that provider (Anthropic, OpenAI, or Google) under your
     own account with them.
   </p>
   <p>These services may store data outside Australia, mainly in the United States and Europe.</p>
@@ -110,7 +110,7 @@
 
   <h2>Your rights</h2>
   <p>
-    You can ask to see, correct or delete your data. Change your display name on your profile page; for anything else, email
+    You can ask to see, correct, or delete your data. Change your display name on your profile page; for anything else, email
     <a href="mailto:{CONTACT}">{CONTACT}</a>. If you're unhappy with our answer, you can complain to the
     <a href="https://www.oaic.gov.au/privacy/privacy-complaints" rel="noopener">Office of the Australian Information Commissioner</a>.
   </p>

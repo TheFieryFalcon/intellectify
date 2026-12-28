@@ -5,7 +5,7 @@ import { inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv } from "./lib/mark";
 
 const INDEX = "<html><head><title>Intellectify</title></head><body></body></html>";
-const HOME = "<html><head><title>Intellectify: WACE ATAR Study App</title></head><body><h1>Maths is for thinking</h1></body></html>";
+const HOME = "<html><head><title>Intellectify: WACE ATAR Study App</title></head><body><h1>Made for thinking</h1></body></html>";
 const html = (body: string) => new Response(body, { headers: { "content-type": "text/html" } });
 /** Workers static assets in "none" mode: the app shell is /200 (200.html), and a missing file is a 404. */
 function assets(files: Record<string, unknown>): Assets & { seen: string[] } {

@@ -151,7 +151,7 @@
         {#if preview}
           <div class="preview"><PostBody text={draft} /></div>
         {:else}
-          <textarea bind:value={draft} rows={limit < 1000 ? 3 : 6} maxlength={limit} placeholder={limit < 1000 ? "Ask a question, or answer one" : "Share a solution, hint or question"} aria-label="Post"></textarea>
+          <textarea bind:value={draft} rows={limit < 1000 ? 3 : 6} maxlength={limit} placeholder={limit < 1000 ? "Ask a question, or answer one" : "Share a solution, hint, or question"} aria-label="Post"></textarea>
         {/if}
         <div class="row">
           {#if limit < 1000}<span class="muted small">Questions and answers only until the month ends, {draft.length}/{limit}</span>{:else}<span class="muted small">Markdown and LaTeX, spoilers: <code>||hint: hidden text||</code></span>{/if}

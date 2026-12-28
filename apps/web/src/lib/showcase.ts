@@ -1,7 +1,7 @@
 /**
- * The home page's problem gallery (SPEC §16.5b): hand-picked problems from Tier 1 to Tier 5, then the
- * monthly problems (Tier 6). Loaded live from the content files, so a problem that's renamed or removed
- * simply drops out. Numbers and names are filled from a fixed seed, so the gallery never changes between visits.
+ * The home page's problem gallery (SPEC §16.5b): hand-picked problems from every course, Tier 1 to Tier 5, and the
+ * monthly problems (Tier 6). Each visit draws one per tier (drawGallery). Loaded from the content files, so a problem
+ * that's renamed or removed simply drops out. Numbers and names are filled from a fixed seed.
  * Also the home page's thinkers: one mathematician or philosopher from each era of the card collection (SPEC §13.7).
  */
 import { tierOf } from "@intellectify/engine";
@@ -31,10 +31,63 @@ export const SHOWCASE: Record<string, string[]> = {
     "spec.trigonometry.compound-angles.cosine-product-sevenths",
     "spec.combinatorics.combinations.paths-below-diagonal",
   ],
+  methods: [
+    "meth.logarithms.log-models.time-to-double",
+    "meth.differentiation.optimization.best-number-to-make",
+    "meth.probability.conditional.percent-of-which-group",
+    "meth.proportions.confidence-intervals.expected-to-miss",
+    "meth.further-differentiation.trig-derivatives.rider-height",
+    "meth.sequences.arithmetic-series.derive-the-formula",
+    "meth.probability.independence.due-for-a-win",
+    "meth.functions.quadratic-graphs.truck-under-an-arch",
+    "meth.differentiation.derivative-meaning.filling-a-vase",
+    "meth.trigonometry.equations.at-most-one-solution",
+    "meth.logarithms.log-models.two-doses",
+    "meth.trigonometry.angle-sums.always-the-same-total",
+    "meth.further-differentiation.combined-rules.e-to-the-pi",
+    "meth.logarithms.log-equations.wave-against-a-logarithm",
+    "meth.sequences.geometric-series.one-less-than-a-power-of-two",
+  ],
+  chemistry: [
+    "chem.solutions.solubility.gas-and-temperature",
+    "chem.gases.kinetic-theory.cause-of-pressure",
+    "chem.synthesis.enzymes.conditions-for-yeast",
+    "chem.materials.covalent-networks.hardness-of-diamond",
+    "chem.gases.intermolecular-forces.halogens-gas-liquid-solid",
+    "chem.materials.covalent-molecular.sugar-in-the-circuit",
+    "chem.materials.metallic-bonding.bending-and-shattering",
+    "chem.materials.covalent-networks.two-dioxides",
+    "chem.gases.shapes.which-are-flat",
+    "chem.gases.kinetic-theory.balloon-in-a-freezer",
+    "chem.acids.buffers.lake-on-limestone",
+    "chem.organic.addition-polymers.why-the-bag-lasts",
+    "chem.gases.kinetic-theory.why-helium-balloons-shrink",
+    "chem.atoms.spectroscopy.shadow-of-a-flame",
+    "chem.solutions.ph-scale.build-a-universal-indicator",
+  ],
+  physics: [
+    "phys.quantum.photons.color-of-a-hotter-star",
+    "phys.relativity.postulates.headlights-of-a-spacecraft",
+    "phys.gravity.orbits.once-a-day",
+    "phys.motion.impulse.egg-on-a-pillow",
+    "phys.equilibrium-circular.circular-motion.why-airplanes-tilt",
+    "phys.gravity.projectiles.off-a-jetty",
+    "phys.gravity.gravitational-field.no-gravity-in-space",
+    "phys.nuclear.half-life.gone-in-two-half-lives",
+    "phys.quantum.duality.looking-at-the-slits",
+    "phys.relativity.postulates.riding-beside-a-light-wave",
+    "phys.nuclear.nucleus.particles-that-bounce-back",
+    "phys.gravity.gravitational-field.close-to-a-neutron-star",
+    "phys.nuclear.quarks.quarks-changing-in-the-sun",
+    "phys.quantum.spectra.radio-waves-from-huge-atoms",
+    "phys.electricity.potential-difference.drops-that-charge-a-can",
+  ],
 };
 
 export interface ShowcaseItem {
   id: string;
+  /** The course's short name, shown on the card. */
+  course: string;
   title: string;
   stem: string;
   tier: number;
@@ -60,6 +113,7 @@ export async function loadShowcase(fetchFn: typeof fetch, course: CourseBundle):
     const served = serveOne(q, seededRandom(`showcase:${id}`));
     items.push({
       id,
+      course: course.shortName,
       title: served.question.title ?? id,
       stem: served.question.stem,
       tier: tierOf(q.rating),
@@ -68,7 +122,6 @@ export async function loadShowcase(fetchFn: typeof fetch, course: CourseBundle):
       href: sharePath(course.id, q, served.variant, served.words),
     });
   }
-  items.sort((a, b) => a.rating - b.rating);
   // Tier 6: the monthly problems' public part (statement and rating).
   const monthly = [...(course.monthly ?? [])].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 2);
   const problems = await Promise.all(
@@ -76,9 +129,29 @@ export async function loadShowcase(fetchFn: typeof fetch, course: CourseBundle):
   );
   monthly.forEach((m, i) => {
     const p = problems[i];
-    if (p) items.push({ id: `${m.month}-y${m.yearGroup}`, title: m.title, stem: p.stem, tier: 6, rating: m.rating, written: true, href: `/${course.id}/monthly?m=${m.month}` });
+    if (p) items.push({ id: `${m.month}-y${m.yearGroup}`, course: course.shortName, title: m.title, stem: p.stem, tier: 6, rating: m.rating, written: true, href: `/${course.id}/monthly?m=${m.month}` });
   });
   return items;
+}
+
+/** The gallery's order: it opens on Tier 3 and loops round. */
+export const GALLERY_TIERS = [3, 4, 5, 6, 1, 2];
+
+/** One random problem per tier, in the gallery's order, with the courses spread as evenly as the tiers allow. */
+export function drawGallery(pool: ShowcaseItem[], rand: () => number = Math.random): ShowcaseItem[] {
+  const pick = <T>(list: T[]): T => list[Math.floor(rand() * list.length)]!;
+  const used = new Map<string, number>();
+  const uses = (course: string) => used.get(course) ?? 0;
+  return GALLERY_TIERS.flatMap((tier) => {
+    const items = pool.filter((p) => p.tier === tier);
+    if (!items.length) return [];
+    // The course first, so a course with more problems listed isn't drawn more often.
+    const courses = [...new Set(items.map((p) => p.course))];
+    const least = Math.min(...courses.map(uses));
+    const course = pick(courses.filter((c) => uses(c) === least));
+    used.set(course, uses(course) + 1);
+    return [pick(items.filter((p) => p.course === course))];
+  });
 }
 
 /** One thinker per era, Antiquity to the Space Age (card ids in content/cards). */
