@@ -4,7 +4,7 @@
  */
 import { lemmasShort, levelProgress, type RankLevel } from "@intellectify/engine";
 import { dayBefore, monthOf, weekOf } from "./activity";
-import type { CourseProgress, PublicCourse, PublicProfile, PublicSkill, StoredSkillState } from "./backend";
+import type { CourseProgress, PublicCourse, PublicProfile, PublicSkill, PublicStreak, StoredSkillState } from "./backend";
 import type { CourseBundle } from "./content";
 import { computeRollups } from "./practice";
 import { RANK_LABEL, score } from "./ranks";
@@ -56,8 +56,19 @@ export const setAxiomNames = (names: string[]) => (axiomNames = names);
 
 export const achievementPoints = (p: PublicProfile) => Object.values(p.achievements ?? {}).reduce((t, a) => t + (a?.points ?? 0), 0);
 
+export const publicStreak = (d: { streak: number; best: number; lastSolved: string | null }): PublicStreak => ({ streak: d.streak, best: d.best, last: d.lastSolved });
+
+/** A student's daily streak in a course. A profile saved before streaks were per course shows its one streak in each course they've started. */
+export const streakIn = (p: PublicProfile, course: string): PublicStreak | null => (p.daily?.courses ? (p.daily.courses[course] ?? null) : p.courses?.[course] ? p.daily : null);
+
 /** A streak counts while its last solve was today or yesterday. */
-export const liveStreak = (p: PublicProfile, today: string) => (p.daily && (p.daily.last === today || p.daily.last === dayBefore(today)) ? p.daily.streak : 0);
+export function liveStreak(p: PublicProfile, today: string, course: string): number {
+  const d = streakIn(p, course);
+  return d && (d.last === today || d.last === dayBefore(today)) ? d.streak : 0;
+}
+
+/** Boards with one ranking per course. */
+export const perCourse = (b: BoardId) => b === "course" || b === "streak";
 
 /** Sort key and label for one student on one board; null = not on the board. */
 export function boardEntry(p: PublicProfile, board: BoardId, today: string, course: string): { sort: number; label: string } | null {
@@ -86,7 +97,7 @@ export function boardEntry(p: PublicProfile, board: BoardId, today: string, cour
     case "problems-today":
       return n(s && s.day === today ? s.dayProblems : 0);
     case "streak":
-      return n(liveStreak(p, today), " days");
+      return n(liveStreak(p, today, course), " days");
     case "cards":
       return n(Object.keys(p.economy?.cards ?? {}).length);
     case "lemmas": {

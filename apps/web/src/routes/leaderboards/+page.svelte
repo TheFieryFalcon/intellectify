@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import { boardsReadAt, loadPublicProfiles } from "$lib/boards";
   import type { PublicProfile } from "$lib/backend";
-  import { BOARDS, rankBoard, type BoardId } from "$lib/public";
+  import { BOARDS, perCourse, rankBoard, type BoardId } from "$lib/public";
   import { perthDay } from "$lib/profile.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
@@ -54,7 +54,7 @@
   const groups = [...new Set(BOARDS.map((b) => b.group))];
   const group = $derived(BOARDS.find((b) => b.id === board)!.group);
   const inGroup = $derived(BOARDS.filter((b) => b.group === group));
-  const go = (b: BoardId, c = course) => goto(`?b=${b}${b === "course" ? `&course=${c}` : ""}`, { replaceState: true, noScroll: true, keepFocus: true });
+  const go = (b: BoardId, c = course) => goto(`?b=${b}${perCourse(b) ? `&course=${c}` : ""}`, { replaceState: true, noScroll: true, keepFocus: true });
 
   const today = perthDay();
   const rows = $derived(profiles && axiomsReady >= 0 ? rankBoard(profiles, board, today, course) : []);
@@ -101,8 +101,8 @@
       {/each}
     </nav>
   {/if}
-  {#if board === "course" && courses.length > 1}
-    <label class="course">Course <select value={course} onchange={(e) => go("course", e.currentTarget.value)}>{#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{/each}</select></label>
+  {#if perCourse(board) && courses.length > 1}
+    <label class="course">Course <select value={course} onchange={(e) => go(board, e.currentTarget.value)}>{#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{/each}</select></label>
   {/if}
 
   {#if myBan}<p class="muted">{banLabel(myBan, "leaderboards")}</p>{/if}

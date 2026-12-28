@@ -12,7 +12,7 @@
   import type { PublicProfile } from "$lib/backend";
   import { loadCourse, type CourseBundle } from "$lib/content";
   import { computeRollups } from "$lib/practice";
-  import { achievementPoints, BOARDS, liveStreak, progressFromPublic, rankBoard } from "$lib/public";
+  import { achievementPoints, BOARDS, liveStreak, perCourse, progressFromPublic, rankBoard, streakIn } from "$lib/public";
   import { perthDay } from "$lib/profile.svelte";
   import { RANK_LABEL, score } from "$lib/ranks";
   import { session } from "$lib/session.svelte";
@@ -63,12 +63,21 @@
   const positions = $derived(
     p && all
       ? BOARDS.flatMap((b) =>
-          (b.id === "course" ? Object.keys(p.courses ?? {}) : [""]).map((c) => {
+          (perCourse(b.id) ? Object.keys(p.courses ?? {}) : [""]).map((c) => {
             const rows = rankBoard(all!, b.id, today, c);
             const r = rows.find((x) => x.profile.uid === uid);
             return r ? { key: `${b.id}:${c}`, board: b.id, course: c, name: b.group === b.name ? b.name : `${b.group}, ${b.name}`, pos: r.pos, of: rows.length } : null;
           }),
         ).filter((x) => x !== null)
+      : [],
+  );
+  /** Daily streaks (SPEC §8.5), one per course that has had one. */
+  const streaks = $derived(
+    p
+      ? Object.keys({ ...p.courses, ...p.daily?.courses }).flatMap((id) => {
+          const best = streakIn(p, id)?.best ?? 0;
+          return best ? [{ id, name: courses[id]?.shortName ?? id, now: liveStreak(p, today, id), best }] : [];
+        })
       : [],
   );
   const earned = $derived(
@@ -119,7 +128,11 @@
 
     <dl class="facts">
       <div><dt>Problems</dt><dd>{(p.stats?.problems ?? 0).toLocaleString("en-US")}</dd></div>
-      <div><dt>Daily streak</dt><dd>{liveStreak(p, today)}{#if p.daily?.best}<span class="muted"> (best {p.daily.best})</span>{/if}</dd></div>
+      {#each streaks as c (c.id)}
+        <div><dt>{c.name} streak</dt><dd>{c.now}<span class="muted"> (best {c.best})</span></dd></div>
+      {:else}
+        <div><dt>Daily streak</dt><dd>0</dd></div>
+      {/each}
       <div><dt>Achievement points</dt><dd>{achievementPoints(p)}</dd></div>
       {#if p.joined}<div><dt>Joined</dt><dd>{new Date(p.joined).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "Australia/Perth" })}</dd></div>{/if}
     </dl>
@@ -129,7 +142,7 @@
         <h2>Leaderboards</h2>
         <ul class="positions">
           {#each positions as x (x.key)}
-            <li><a href="/leaderboards?b={x.board}{x.course ? `&course=${x.course}` : ''}"><span class="pos">#{x.pos}</span> <span>{x.board === "course" ? (courses[x.course]?.name ?? x.course) : x.name}</span> <span class="muted">of {x.of}</span></a></li>
+            <li><a href="/leaderboards?b={x.board}{x.course ? `&course=${x.course}` : ''}"><span class="pos">#{x.pos}</span> <span>{x.board === "course" ? (courses[x.course]?.name ?? x.course) : x.course ? `${x.name}, ${courses[x.course]?.name ?? x.course}` : x.name}</span> <span class="muted">of {x.of}</span></a></li>
           {/each}
         </ul>
       </section>

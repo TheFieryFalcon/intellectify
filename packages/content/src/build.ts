@@ -12,6 +12,7 @@ import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
 import { loadMonthly, monthlyIndex, type MonthlyIndexEntry } from "./monthly.js";
+import { inOrderSchedule, type CourseSchedule } from "./schedule.js";
 import { loadPastPapers, type PastPaperT, type PastPapersIndex } from "./past-papers.js";
 import { CHALLENGE_RATING, challengeLength, QUIZ_MIX, QUIZ_POOL_FACTOR, slopeOf, type SectionReviews, type UnitReviews } from "./reviews.js";
 import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type MonthlyProblemT, type QuestionT } from "./schema.js";
@@ -58,12 +59,6 @@ export interface CourseBundle {
   calendars?: SchoolYear[];
   /** Monthly problems (SPEC §8.6), oldest first; each is served from monthly/<month>-y<yearGroup>.json. */
   monthly?: MonthlyIndexEntry[];
-}
-/** A course outline: blocks of skills by school week (12-slot order, from parseTermWeek). */
-export interface CourseSchedule {
-  yearGroup: number;
-  year: number;
-  blocks: { from: number; to: number; name: string; skills: string[] }[];
 }
 const day = z.union([z.string(), z.date()]).transform((v, ctx) => {
   const text = v instanceof Date ? v.toISOString().slice(0, 10) : v;
@@ -405,10 +400,15 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       schedules.push({ yearGroup: parsed.data.yearGroup, year: parsed.data.year, blocks });
     }
 
+    const scheduled = allSkills.map((k) => ({ id: k.id, name: k.name, unit: skillUnit.get(k.id)!, dotPoints: k.dotPoints }));
+    if (manifest.taughtInOrder)
+      for (const yearGroup of [11, 12] as const)
+        if (!schedules.some((s) => s.yearGroup === yearGroup)) schedules.push(...calendars.map((c) => inOrderSchedule(scheduled, yearGroup, c.year, calendars)));
+
     // Monthly problems (SPEC §8.6).
     const monthly = loadMonthly(
       contentDir,
-      { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
+      { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, skills: scheduled, schedules, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
       errors,
     );
 

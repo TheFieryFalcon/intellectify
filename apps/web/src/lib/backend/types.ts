@@ -182,7 +182,7 @@ export interface PublicProfile {
   displayName: string;
   xp: number;
   stats: ActivityStats | null;
-  daily: { streak: number; best: number; last: string | null } | null;
+  daily: (PublicStreak & { /** By course; missing until the student's next visit after streaks became per course. */ courses?: Record<string, PublicStreak> }) | null;
   /** Earned achievement ids and their points, per course. */
   achievements: Record<string, { ids: string[]; points: number }>;
   courses: Record<string, PublicCourse>;
@@ -193,6 +193,12 @@ export interface PublicProfile {
   banned?: boolean;
   /** The Lemma economy's public side (SPEC §13.10): what's equipped, the collection, and two board values. */
   economy?: PublicEconomy;
+}
+
+export interface PublicStreak {
+  streak: number;
+  best: number;
+  last: string | null;
 }
 
 export interface PublicEconomy {
@@ -281,11 +287,24 @@ export interface MonthlySubmission {
 
 export type DailyState = "solved" | "tried" | "revealed";
 
-export interface DailyRecord {
-  /** Perth date of the last solved daily problem. */
+/** One course's daily streak (SPEC §8.5). */
+export interface CourseStreak {
+  /** Perth date of the last solve that counted. */
   lastSolved: string | null;
   streak: number;
   best: number;
+  /** The year group whose problem counts, by day: fixed by the first try at the student's own, so a later change of year can't save a streak. */
+  years?: Record<string, 11 | 12>;
+}
+
+export interface DailyRecord {
+  /** Perth date of the last solved daily problem in any course. */
+  lastSolved: string | null;
+  /** The longest streak alive after the last solve, and the best ever, over every course. */
+  streak: number;
+  best: number;
+  /** Streaks by course. Missing on a record from when one streak covered every course (see courseStreak). */
+  courses?: Record<string, CourseStreak>;
   /**
    * Recent daily problems by "<day>:<course>:<year group>": solved; tried without solving; or revealed
    * (the solution was shown before solving, so that day's problem can no longer count as solved).

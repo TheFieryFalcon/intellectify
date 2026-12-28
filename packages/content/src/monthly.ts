@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { monthlyScope, monthlyYearGroups, monthStart, type SchoolYear } from "@intellectify/engine";
+import { taughtSkills, type CourseSchedule, type ScheduledSkill } from "./schedule.js";
 import { readEnvelope } from "./seal.js";
 import { monthEnd } from "./monthly-marking.js";
 export { monthEnd };
@@ -58,6 +59,9 @@ export interface MonthlyContext {
   skillIdPrefix: string;
   /** Skill ID → unit. */
   skillUnit: Map<string, number>;
+  /** Every skill in syllabus order, and the course outlines, for what a year group has been taught so far. */
+  skills: ScheduledSkill[];
+  schedules: CourseSchedule[];
   /** Every dot point the course's skills cover (not review mappings). */
   dotPoints: Set<string>;
   responseSkills: Set<string>;
@@ -83,24 +87,25 @@ export function loadMonthly(contentDir: string, ctx: MonthlyContext, errors: str
     if (file.replace(/\.ya?ml$/, "") !== key) err(`a Year ${p.yearGroup} problem for ${p.month} belongs in ${key}.yaml`);
     if (p.id !== `${ctx.skillIdPrefix}.monthly.${key}`) err(`its ID should be ${ctx.skillIdPrefix}.monthly.${key}`);
     if (/^[a-z]{2,} [a-z]{2,}/.test(p.title)) err("titles are in title case");
-    if (!monthlyYearGroups(p.month, ctx.calendars).includes(p.yearGroup)) err(`Year ${p.yearGroup} has no monthly problem in ${p.month} (its exams are over)`);
+    if (!monthlyYearGroups(p.month, ctx.calendars).includes(p.yearGroup)) err(`Year ${p.yearGroup} has no monthly problem in ${p.month}`);
 
-    // Never unlearned knowledge (SPEC §8.6): every dot point from a unit the year group has finished.
-    const scope = monthlyScope(monthStart(p.month), p.yearGroup, ctx.calendars);
-    // Year 10 content has no dot points here, so those problems name it and are tagged with the Unit 1 skills they lead into.
-    const year10 = scope === "year10";
-    const lastUnit = year10 ? 1 : scope;
-    if (year10 && p.dotPoints.length) err("the month's scope is Year 10, so it can't rely on dot points; list the Year 10 content in `year10`");
-    if (year10 && !p.year10.length) err("list the Year 10 content it relies on in `year10`");
-    if (!year10 && !p.dotPoints.length) err("list the dot points it relies on");
-    if (!year10 && p.year10.length) err("`year10` is only for a month whose scope is Year 10");
+    // Never unlearned knowledge (SPEC §8.6): units the year group has finished, less anything its outline
+    // teaches later. Year 11 before the end of Unit 1 has only the opening topics its outline has covered.
+    const first = monthStart(p.month);
+    const scope = monthlyScope(first, p.yearGroup, ctx.calendars);
+    const taught = taughtSkills(ctx.schedules, p.yearGroup, first, ctx.calendars) ?? (scope === 0 ? new Set<string>() : null);
+    const before = p.yearGroup === 11 ? 0 : 2;
+    const why = (unit: number, isTaught: boolean) =>
+      unit > Math.max(scope, 1) ? `is beyond the month's scope (${scope ? `up to Unit ${scope}` : "the opening topics of Unit 1"})` : unit > before && !isTaught ? `isn't taught by ${p.month}-01` : null;
     for (const d of p.dotPoints) {
+      const bad = why(Number(d.split(".")[0]), !taught || ctx.skills.some((k) => taught.has(k.id) && k.dotPoints.includes(d)));
       if (!ctx.dotPoints.has(d)) err(`unknown dot point ${d}`);
-      else if (!year10 && Number(d.split(".")[0]) > lastUnit) err(`dot point ${d} is beyond the month's scope (up to Unit ${scope})`);
+      else if (bad) err(`dot point ${d} ${bad}`);
     }
     for (const s of [p.skills.primary, ...p.skills.secondary]) {
+      const bad = why(ctx.skillUnit.get(s) ?? 0, !taught || taught.has(s));
       if (!ctx.skillUnit.has(s)) err(`unknown skill ${s}`);
-      else if (ctx.skillUnit.get(s)! > lastUnit) err(`skill ${s} is beyond the month's scope`);
+      else if (bad) err(`skill ${s} ${bad}`);
     }
 
     const band = RATING[ctx.courseId];

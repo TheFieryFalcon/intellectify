@@ -16,7 +16,7 @@ import { GiveUp, markWithOwnKey as markWithKey, RetryLater, type OwnKey } from "
 import { loadCourse, loadQuestions, loadSectionReviews, loadUnitReviews, loadWords, type QuestionT } from "./content";
 import { achievementsFor } from "./achievements.svelte";
 import { onDaily } from "./achievements";
-import { dailySolved } from "./daily";
+import { courseStreak, dailySolved } from "./daily";
 import { answerLemmas } from "./economy.svelte";
 import { perthDay, profileFor } from "./profile.svelte";
 import { recordAppeal, recordMarked } from "./record";
@@ -435,7 +435,7 @@ export class MarkingQueue {
           const solved = daily?.solved ?? false;
           // A written answer is one submission, so a solve is first-try unless an earlier attempt at today's problem came first.
           await achievementsFor(this.backend, this.user, course)?.event(
-            (s) => onDaily(s, { day, solved, firstTry: solved && job.dailyFirst !== false, streak: profile.profile.daily?.streak ?? 0 }),
+            (s) => onDaily(s, { day, solved, firstTry: solved && job.dailyFirst !== false, streak: courseStreak(profile.profile.daily, job.course).streak }),
             store,
             profile,
           );

@@ -276,7 +276,7 @@
   {#if loading}
     <p class="muted">Loading…</p>
   {:else if !problem}
-    <p class="muted">{hasProblem ? `No Year ${year} problem for ${monthLabel(month)} yet` : `No Year ${year} problem in ${monthLabel(month)}: Year ${year} has finished its exams`}</p>
+    <p class="muted">{hasProblem ? `No Year ${year} problem for ${monthLabel(month)} yet` : `No Year ${year} problem in ${monthLabel(month)}: ${year === 11 ? "Year 11 problems start in March" : "Year 12 has finished its exams"}`}</p>
   {:else}
     <!-- The answer card shows the problem itself, so this copy is only for when it isn't there. -->
     {#if !answering}

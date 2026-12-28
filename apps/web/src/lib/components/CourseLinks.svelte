@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Tiles above the map: modes outside the skill tree (daily and monthly problems, revision, questions, boards; past papers for Year 12s). */
-  import { currentStreak, dailyTier } from "$lib/daily";
+  import { courseStreak, currentStreak, dailyTier } from "$lib/daily";
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
   import { listHistory } from "$lib/history";
@@ -15,8 +15,8 @@
   let { course }: { course: string } = $props();
   const profile = $derived(profileFor(session.backend, session.user));
   const day = perthDay();
-  const streak = $derived(currentStreak(profile?.profile.daily, day));
-  const solvedToday = $derived(Object.entries(profile?.profile.daily?.done ?? {}).some(([k, v]) => k.startsWith(`${day}:${course}:`) && v === "solved"));
+  const streak = $derived(currentStreak(courseStreak(profile?.profile.daily, course), day));
+  const solvedToday = $derived(profile?.profile.daily?.done[`${day}:${course}:${yearGroup}`] === "solved");
 
   /** This month's problem for the student's year group (SPEC §8.6), shown by its rating. */
   let monthly = $state<MonthlyIndexEntry[]>([]);
