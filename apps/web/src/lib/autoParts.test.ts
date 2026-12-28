@@ -39,7 +39,9 @@ describe("auto-checked parts of a written question", () => {
   });
 
   it("reach the marker as context, never as rubric items", () => {
-    const [, user] = markingMessages(q, { a: "11", b: "A", c: "Because" });
+    const [system, user] = markingMessages(q, { a: "11", b: "A", c: "Because" });
+    expect(system!.content).toContain("No spoilers");
+    expect(user!.content).toContain("mark the rubric's parts by follow-through");
     expect(user!.content).toContain("Part (a): Calculate the mass.\nStudent's answer: 11");
     expect(user!.content).toContain("Student's answer: Rises");
     const appeal = markingMessages(q, { a: "11", c: "Because" }, { argument: "no", previous: { ...marked(1), criteria: [{ id: "a.answer", awarded: 0, points: 2, dimension: "answer", feedback: "Incorrect" }] } });
