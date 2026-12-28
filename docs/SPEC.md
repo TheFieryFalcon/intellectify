@@ -1445,7 +1445,7 @@ Axioms are **milestones of lifetime Lemmas earned**, starting at 10 kilolemmas. 
 | 9 | Choice | 7 M | 390 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
 | 10 | Inaccessible | 15 M | 448 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
 | 11 | Mahlo | 30 M | 501 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
-| 12 | Weakly Compact | 50 M | 540 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
+| 12 | Weakly Compact | 50 M | 540 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows, the longest chain of prerequisites inside a section | — |
 | 13 | Measurable | 70 M | 567 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
 | 14 | Strong | 150 M | 621 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
 | 15 | Woodin | 500 M | 658 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
@@ -1786,7 +1786,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), and `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks). Previews never equip or save anything.
 
 ---
 

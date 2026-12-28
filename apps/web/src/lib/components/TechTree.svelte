@@ -4,7 +4,7 @@
   import type { CourseBundle } from "$lib/content";
   import type { Rollups } from "$lib/practice";
   import { RANK_LABEL, rankKey, rankVars, score } from "$lib/ranks";
-  import { LABEL_W, layoutTree, TITLE_LINE, NODE_W, REVIEW_SIZE, SHAPE_H, type LaidOutReview } from "$lib/treeLayout";
+  import { LABEL_W, layoutTree, longestBranch, TITLE_LINE, NODE_W, REVIEW_SIZE, SHAPE_H, type LaidOutReview } from "$lib/treeLayout";
   import { styleOf } from "$lib/economy.svelte";
 
   let {
@@ -66,33 +66,8 @@
   const straightEdges = $derived(theme === "hasse" || (tst?.kind === "geo" && tst.pattern === "lattice"));
   /** Supercompact: every node starts folded into the map's center. */
   const center = $derived({ x: layout.width / 2, y: layout.height / 2 });
-  /** Hasse and Lattice: every curve segment becomes a straight line between its ends, so paths keep their routing. */
-  const straight = (d: string) =>
-    // Edges routed across sections (several curves) keep their curves, so no line cuts through other sections.
-    (d.match(/[CSQ]/gi)?.length ?? 0) > 1 ? d : d.replace(/([CSQ])([^MLCSQZ]*)/gi, (_m, cmd: string, args: string) => {
-      const n = args.trim().split(/[\s,]+/).filter(Boolean);
-      const per = /c/i.test(cmd) ? 6 : 4;
-      const out: string[] = [];
-      for (let i = 0; i + per <= n.length; i += per) out.push(`${cmd === cmd.toLowerCase() ? "l" : "L"}${n[i + per - 2]} ${n[i + per - 1]}`);
-      return out.join(" ") + " ";
-    }) ;
-  /** Tree Property: one unbroken branch, the longest chain of prerequisites. */
-  const branch = $derived.by(() => {
-    if (theme !== "tree-property") return new Set<string>();
-    const memo = new Map<string, string[]>();
-    const longest = (id: string): string[] => {
-      if (memo.has(id)) return memo.get(id)!;
-      memo.set(id, [id]);
-      let best: string[] = [];
-      for (const p of prereqs.get(id) ?? []) if (prereqs.has(p)) { const c = longest(p); if (c.length > best.length) best = c; }
-      const out = [...best, id];
-      memo.set(id, out);
-      return out;
-    };
-    let top: string[] = [];
-    for (const s of skills) { const c = longest(s.id); if (c.length > top.length) top = c; }
-    return new Set(top);
-  });
+  /** Tree Property: one unbroken branch, the longest chain of prerequisites in a section. */
+  const branch = $derived(new Set(theme === "tree-property" ? longestBranch(course) : []));
   /** Well-Founded: each section stands on its own strip of ground, with roots under the skills nothing builds on. */
   const ground = $derived(theme === "well-founded" ? layout.regions : []);
   const roots = $derived.by(() => {
@@ -157,7 +132,7 @@
       {/each}
       <!-- Links from Year 11 into the fog aren't drawn, even while a chain is highlighted. -->
       {#each layout.edges.filter((e) => !fogSkills.has(e.to) || fogSkills.has(e.from)) as e (e.from + e.to)}
-        <path d={straightEdges ? straight(e.d) : e.d} class:fogged={fogSkills.has(e.to)} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
+        <path d={straightEdges ? e.straight : e.d} class:fogged={fogSkills.has(e.to)} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
       {/each}
       {#each ground as g (g.id)}
         <rect class="earth" x={g.x + 6} y={g.y + g.h + 2} width={g.w - 12} height="12" rx="3" />
@@ -281,12 +256,12 @@
   .theme-hasse .edges path { stroke: var(--ink); stroke-width: 1.2; opacity: 0.75; }
   .theme-hasse .ring { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink); }
   .theme-hasse .label { background: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
-  /* Tree Property (Weakly Compact): one unbroken branch glows from the root to the top; the rest recede. */
+  /* Tree Property (Weakly Compact): the longest unbroken branch glows; the rest recede. */
   .theme-tree-property .edges path { opacity: 0.45; }
   .theme-tree-property .edges path.branch { opacity: 1; stroke: var(--gold); stroke-width: 3.5; filter: drop-shadow(0 0 5px var(--gold)); }
   .theme-tree-property .node:not(.branch) { opacity: 0.7; }
   .theme-tree-property .node.branch .ring { box-shadow: 0 0 0 3px var(--region), 0 0 14px 5px var(--gold); }
-  .theme-tree-property .node.branch .label { font-weight: 600; }
+  .theme-tree-property .node.branch .label { font-weight: 600; letter-spacing: -0.03em; } /* as wide as the regular weight, so it wraps the same */
   /* Supercompact: the whole tree folds into one point and unfolds when the map opens. */
   .theme-supercompact .region { fill: color-mix(in srgb, var(--accent) 5%, var(--region)); }
   .theme-supercompact .ring { box-shadow: 0 0 0 3px var(--region), 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); }
