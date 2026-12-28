@@ -41,4 +41,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `phys.energy.heat-capacity`, `phys.energy.latent-heat`, `phys.energy.thermal-equilibrium`: questions leave out the values for water, ice and steam, as booklet constants. The keys use 4.18 × 10³ (water), 2.10 × 10³ (ice), 3.34 × 10⁵ and 2.26 × 10⁶. Check these against the current SCSA data booklet.
+None.

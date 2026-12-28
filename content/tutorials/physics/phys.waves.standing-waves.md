@@ -96,9 +96,9 @@ draw:
 
 Each further pattern adds one more loop, which is half a wavelength. So $l$ is $\tfrac{1}{4}\lambda, \tfrac{3}{4}\lambda, \tfrac{5}{4}\lambda, \dots$:
 
-$$\lambda = \frac{4l}{2n - 1}, \qquad n = 1, 2, 3, \dots$$
+$$\lambda = \frac{4l}{n}, \qquad n = 1, 3, 5, \dots$$
 
-The frequencies are $f_1 = \dfrac{v}{4l}$, then $3f_1$, $5f_1$ and so on. Only the odd harmonics are possible: the 1st, 3rd, 5th and so on.
+Here $n$ is the number of the harmonic. The frequencies are $f_1 = \dfrac{v}{4l}$, then $3f_1$, $5f_1$ and so on. Only the odd harmonics are possible: the 1st, 3rd, 5th and so on. The data booklet gives the formula without this limit, so don't put in an even $n$.
 
 **Beats.** Play two notes of slightly different frequency, 440 Hz and 443 Hz. They start in phase, and it is loud. The faster one gets ahead until the two are completely out of phase, and it is quiet. When it has gained one whole oscillation, they are in phase again. In each second it gains 3 oscillations, so you hear 3 loud beats:
 

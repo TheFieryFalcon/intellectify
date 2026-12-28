@@ -33,14 +33,15 @@ Write an organic salt like the organic substance it came from, **with the metal 
 
 ## The data booklets
 
-Values follow the SCSA 2026 booklets, never memory. Students have them, so questions leave these out:
+Values follow the SCSA booklets (Year 11 Physics 2025, the others 2026), never memory. Students have them, so questions leave these out:
 
 - **Chemistry:** atomic masses, $R$, $N_A$, $K_w$, 22.71 L mol⁻¹ at 0°C and 100 kPa, solubility, colors, standard electrode potentials (the table in the tutorial `chem.redox.electrode-potentials` matches), and the names and structures of the 20 α-amino acids.
-- **Physics, Year 12:** $g = 9.80$, $G$, $c$, $h$, $\varepsilon_0$, $\mu_0$, the masses and charge of particles, 1 eV, 1 AU, 1 light-year, 1 Mpc, and the Earth (radius $6.37 \times 10^6$ m, mass $5.97 \times 10^{24}$ kg), the Moon and the Sun.
-- **Not in them, so questions give them:** the ranges of indicators, equilibrium constants, and any potential missing from the table.
+- **Physics, Year 11:** $g = 9.80$, $c$, $e$, 1 eV, 1 u = $1.66 \times 10^{-27}$ kg = 931 MeV, the masses of the electron, proton, neutron and alpha particle, −273°C, specific heat capacities of water ($4.18 \times 10^3$), ice ($2.10 \times 10^3$) and steam ($2.00 \times 10^3$), latent heats of water ($3.34 \times 10^5$ and $2.26 \times 10^6$), and quality factors (gamma and beta 1, slow neutrons 3, fast neutrons 10, alpha 20).
+- The speed of sound is 346 m s⁻¹ in air at 25°C. Give another value when the air isn't at 25°C.
+- **Physics, Year 12:** $g = 9.80$, $G$, $c$, $h$, $\varepsilon_0$, $\mu_0$, the masses of the electron and proton, $e$, 1 eV, 1 AU, 1 light-year, 1 Mpc, and the Earth (radius $6.37 \times 10^6$ m, mass $5.97 \times 10^{24}$ kg), the Moon and the Sun.
+- **Not in them, so questions give them:** the ranges of indicators, equilibrium constants, any potential missing from the table, and in Year 12 Physics the masses of the neutron and the alpha particle.
 - Copper metal is "salmon pink". An answer of "red-brown" counts too.
 - $\ce{PbCl2}$, $\ce{PbBr2}$ and $\ce{Sr(OH)2}$ are slightly soluble, and sulfides are insoluble except with group 1 ions and $\ce{NH4+}$.
-- The Year 11 Physics booklet hasn't been checked: specific and latent heats, quality factors, and 1 u.
 
 ## Equations and formulas
 

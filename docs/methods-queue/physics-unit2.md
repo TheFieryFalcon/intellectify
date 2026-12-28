@@ -42,5 +42,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `phys.nuclear.dose`: quality factors are 1 (gamma, beta), 3 (slow neutrons), 10 (fast neutrons) and 20 (alpha), from memory of the SCSA data booklet. Questions give the neutron values. Check them against the current booklet.
-- `phys.nuclear.binding-energy`, `phys.nuclear.fission`, `phys.nuclear.fusion`: use 1 u = 931 MeV, 1 u = 1.66 × 10⁻²⁷ kg and c = 3.00 × 10⁸ m s⁻¹, from memory of the booklet. The masses in the tables are of nuclei, not atoms. Check the values and confirm the choice.
+None.

@@ -13,7 +13,7 @@ terms:
 
 $$a = \frac{v - u}{t}.$$
 
-Here $u$ is the initial velocity and $v$ is the final velocity. A tram that goes from $4\ \text{m s}^{-1}$ to $10\ \text{m s}^{-1}$ in 3 s has an acceleration of $\frac{10 - 4}{3} = 2\ \text{m s}^{-2}$. Its velocity rises by $2\ \text{m s}^{-1}$ every second.
+Here $u$ is the initial velocity and $v$ is the final velocity. The data booklet writes them as $v_i$ and $v_f$. A tram that goes from $4\ \text{m s}^{-1}$ to $10\ \text{m s}^{-1}$ in 3 s has an acceleration of $\frac{10 - 4}{3} = 2\ \text{m s}^{-2}$. Its velocity rises by $2\ \text{m s}^{-1}$ every second.
 
 The acceleration is **uniform** when it stays the same in size and direction. Everything below needs uniform acceleration.
 
