@@ -15,7 +15,7 @@
   <p class="muted updated">Updated {UPDATED}</p>
 
   <p>
-    Intellectify is a free maths practice site for secondary school students. This page explains what we collect, why, who else
+    Intellectify is a free practice site for secondary school students. This page explains what we collect, why, who else
     handles it, and how to see or delete it. Questions: <a href="mailto:{CONTACT}">{CONTACT}</a>.
   </p>
   <p class="short">No ads. No tracking or analytics. We never sell your data.</p>

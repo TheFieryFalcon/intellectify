@@ -21,6 +21,8 @@
   const index = $derived(data.index);
   const courses = $derived(data.courses);
   const people = $derived(data.people);
+  /** "Mathematics Specialist, Mathematics Methods, Chemistry or Physics": every public course, so the intro follows the content. */
+  const courseNames = $derived(courses.length ? new Intl.ListFormat("en-AU", { type: "disjunction" }).format(courses.map((c) => c.name)) : "courses");
   const cardCount = $derived(data.cardCount);
 
   /** The question count as a sum over the pools: total = practice + section quiz + unit quiz + Challenge. */
@@ -101,8 +103,8 @@
       <ul class="struck" aria-label="Not this">
         {#each STRUCK as w, i (w)}<li style="--i: {i}"><s>{w}</s></li>{/each}
       </ul>
-      <h1>Maths is for thinking</h1>
-      <p class="why">Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist in Western Australia.</p>
+      <h1>Made for thinking</h1>
+      <p class="why">Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR {courseNames} in Western Australia.</p>
       <blockquote class="motivation">
         <p>
           “I built Intellectify out of a love of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to
@@ -175,7 +177,7 @@
       </div>
       <figure class="panel">
         <div class="tree"><TechTree course={example.course} progress={example.progress} rollups={example.rollups} readonly /></div>
-        <figcaption class="muted">Example progress. {example.course.name} is split into {skillsOf(example.course).length} skills covering every SCSA dot point, each linked to the skills it builds on.</figcaption>
+        <figcaption class="muted">Example progress in {example.course.name}. Every course is split into skills covering every SCSA dot point, each linked to the skills it builds on.</figcaption>
       </figure>
     </section>
   {/if}

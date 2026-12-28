@@ -1,8 +1,8 @@
 # Intellectify
 
 A mastery-based practice platform for WACE ATAR courses: a Khan Academy-style skill tree, an AoPS Alcumus-style
-rating engine, and CAS-checked questions from recall up to well beyond the exam. The pilot course is
-Mathematics Specialist.
+rating engine, and CAS-checked questions from recall up to well beyond the exam. The courses are
+Mathematics Specialist, Mathematics Methods, Chemistry and Physics.
 
 The full specification is in [`docs/SPEC.md`](docs/SPEC.md).
 
