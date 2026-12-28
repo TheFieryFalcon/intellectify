@@ -232,9 +232,12 @@ export const MonthlyProblem = z
     month,
     yearGroup: z.union([z.literal(11), z.literal(12)]),
     title: z.string().min(1),
+    /** For a problem on Year 10 content: the Unit 1 skills it leads into. */
     skills: z.object({ primary: z.string(), secondary: z.array(z.string()).default([]) }),
     /** Every dot point the problem relies on; the build checks they're all in the month's scope. */
-    dotPoints: z.array(z.string().regex(/^\d+\.\d+\.\d+$/)).min(1),
+    dotPoints: z.array(z.string().regex(/^\d+\.\d+\.\d+$/)).default([]),
+    /** For a Year 11 problem before Unit 1 is finished: the Year 10 content it relies on, instead of dot points. */
+    year10: z.array(z.string().min(1)).default([]),
     rating: z.number().int().min(1800).max(2400),
     responseSkills: z.record(z.number().int().min(1000).max(2400)),
     stem: z.string().min(1),

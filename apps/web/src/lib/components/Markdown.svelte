@@ -17,6 +17,9 @@
 <style>
   .md :global(p) { margin: 0 0 0.7em; }
   .md :global(p:last-child) { margin-bottom: 0; }
+  /* Low specificity, so a page can set its own. */
+  :global(:where(.md) table) { border-collapse: collapse; margin: 10px 0; }
+  :global(:where(.md) :is(th, td)) { border: 1px solid var(--line); padding: 5px 10px; text-align: left; }
   /* Glossary hovers (SPEC §3.1): the definition shows on hover, tap or keyboard focus. */
   .md :global(dfn.gloss) { position: relative; font-style: inherit; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; cursor: help; outline: none; }
   .md :global(dfn.gloss:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }

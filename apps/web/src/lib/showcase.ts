@@ -7,6 +7,7 @@
 import { tierOf } from "@intellectify/engine";
 import { loadQuestions, loadWords, type CourseBundle, type QuestionT } from "./content";
 import { seededRandom } from "./daily";
+import { openedMonthly } from "./monthly";
 import { serveOne } from "./practice";
 import { sharePath } from "./share";
 
@@ -123,13 +124,13 @@ export async function loadShowcase(fetchFn: typeof fetch, course: CourseBundle):
     });
   }
   // Tier 6: the monthly problems' public part (statement and rating).
-  const monthly = [...(course.monthly ?? [])].sort((a, b) => b.month.localeCompare(a.month)).slice(0, 2);
+  const monthly = openedMonthly(course.monthly).sort((a, b) => b.month.localeCompare(a.month)).slice(0, 2);
   const problems = await Promise.all(
     monthly.map((m) => fetchFn(`/content/${course.id}/monthly/${m.month}-y${m.yearGroup}.json`).then((r) => (r.ok ? (r.json() as Promise<{ stem: string }>) : null)).catch(() => null)),
   );
   monthly.forEach((m, i) => {
     const p = problems[i];
-    if (p) items.push({ id: `${m.month}-y${m.yearGroup}`, course: course.shortName, title: m.title, stem: p.stem, tier: 6, rating: m.rating, written: true, href: `/${course.id}/monthly?m=${m.month}` });
+    if (p) items.push({ id: `${m.month}-y${m.yearGroup}`, course: course.shortName, title: m.title, stem: p.stem, tier: 6, rating: m.rating, written: true, href: `/${course.id}/monthly?m=${m.month}&y=${m.yearGroup}` });
   });
   return items;
 }

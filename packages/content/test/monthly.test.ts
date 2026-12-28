@@ -56,6 +56,26 @@ describe("monthly problems", () => {
     expect(raw).not.toMatch(/^(revealed|secret|criteria|solution):/m);
   });
 
+  it("January 2027 has a sealed problem for both year groups of every course", () => {
+    const result = buildContent(contentDir, DEC_2026);
+    for (const id of ["specialist", "methods", "chemistry", "physics"]) {
+      const { course } = result.bundles.find((b) => b.course.id === id)!;
+      expect(course.monthly!.filter((e) => e.month === "2027-01").map((e) => e.yearGroup), id).toEqual([11, 12]);
+      for (const y of [11, 12]) expect(readFileSync(join(contentDir, `monthly/${id}/2027-01-y${y}.yaml`), "utf8")).not.toMatch(/^(revealed|secret|criteria|solution|estimate):/m);
+    }
+  });
+
+  it("a month whose scope is Year 10 names that content instead of dot points", () => {
+    const jan = (dots: string, more = "", skill = "spec.combinatorics.combinations") =>
+      buildWithMonthly("2027-01-y11.yaml", problem("2027-01", 11, dots).replace("spec.combinatorics.combinations", skill) + more);
+    expect(jan("", "year10: [Parabolas]\n")).toEqual([]);
+    expect(jan("")).toEqual([expect.stringMatching(/list the Year 10 content/)]);
+    expect(jan("1.2.7", "year10: [Parabolas]\n")).toEqual([expect.stringMatching(/can't rely on dot points/)]);
+    expect(jan("", "year10: [Parabolas]\n", "spec.matrices.arithmetic")).toEqual([expect.stringMatching(/beyond the month's scope/)]);
+    expect(buildWithMonthly("2026-12-y11.yaml", problem("2026-12", 11, ""))).toEqual([expect.stringMatching(/list the dot points/)]);
+    expect(buildWithMonthly("2026-12-y11.yaml", `${problem("2026-12", 11, "1.2.7")}year10: [Parabolas]\n`)).toEqual([expect.stringMatching(/only for a month whose scope is Year 10/)]);
+  });
+
   it("accepts Unit 2 for Year 11 in December, but not in August", () => {
     expect(buildWithMonthly("2026-12-y11.yaml", problem("2026-12", 11, "1.2.7, 2.2.1"))).toEqual([]);
     expect(buildWithMonthly("2026-08-y11.yaml", problem("2026-08", 11, "1.2.7, 2.2.1"))).toEqual([expect.stringMatching(/2\.2\.1 is beyond the month's scope \(up to Unit 1\)/)]);
@@ -82,6 +102,7 @@ describe("monthly problems", () => {
     expect(centralHours(secret.estimate)).toBe(7);
     expect(secretErrors("specialist", p, secret)).toEqual([]);
     expect(secretErrors("specialist", p, { ...secret, estimate: [{ step: "all", hours: [10, 16] }] })).toEqual([expect.stringMatching(/13 hours is outside the Year 11 time standard of 5–10 hours/)]);
+    expect(secretErrors("methods", p, secret)).toEqual([expect.stringMatching(/7 hours is outside the Year 11 time standard of 3–6 hours/)]);
     expect(secretErrors("specialist", p, { ...secret, criteria: { a: "x", b: "x", c: "x", d: "x", f: "x" } })).toEqual(["milestone e has no criterion", "criterion f isn't a milestone"]);
   });
 });

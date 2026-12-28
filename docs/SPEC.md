@@ -675,14 +675,15 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 
   - A problem may also use anything from earlier units and years.
   - A Specialist problem may assume Methods content up to the same point, since Specialist students study Methods concurrently.
-- **Never requires unlearned knowledge.** Difficulty comes from insight, not from material the year group hasn't been taught. Every problem lists the dot points it relies on, and the build checks they all come from the allowed scope.
+- **Never requires unlearned knowledge.** Difficulty comes from insight, not from material the year group hasn't been taught. Every problem lists the dot points it relies on, and the build checks they all come from the allowed scope. Year 10 content has no dot points here, so a problem on it lists that content by name (`year10`), states any other fact it needs, and is tagged with the Unit 1 skills it leads into, whose θ it updates.
 - **Difficulty differs by course:**
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
   - **Methods:** **substantially easier**: about 1800–2000 on the Specialist scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
-- **Time standard (Year 11 Specialist):** a gifted Year 11 student scoring 85–90% in Specialist should be able to fully solve the problem in **about 5–10 hours** of work over the month, write-up included. Before a problem is sealed, its author checks this:
+  - **Chemistry and Physics:** rated 2000+, as hard as Specialist. The difficulty is in reasoning from data or a model, not in longer calculations.
+- **Time standard:** a gifted student scoring 85–90% in the course should be able to fully solve the problem in **about 5–10 hours** of work over the month (**3–6 hours** for Methods), write-up included. Before a problem is sealed, its author checks this:
   1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
   2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.
-  3. The central estimate falls in 5–10 hours, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
+  3. The central estimate falls in the standard, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
   4. If it falls outside, add or remove a scaffold in the stem and estimate again.
   5. Where possible, someone (the owner or a teacher) attempts it cold before it goes live.
 
@@ -699,10 +700,11 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 
 #### Monthly problem files (implemented)
 - **One file per course, month and year group:** `content/monthly/<course>/<month>-y<yearGroup>.yaml` (e.g. `specialist/2026-12-y11.yaml`), ID `<prefix>.monthly.<month>-y<yearGroup>`.
-- **Public part**, committed as is: title, skills, the dot points it relies on, rating, response skills, stem, and 5–7 milestones (ID, name, points, rubric dimension).
+- **Public part**, committed as is: title, skills, the dot points (or Year 10 content) it relies on, rating, response skills, stem, and 5–7 milestones (ID, name, points, rubric dimension).
 - **Secret part**, sealed: what earns each milestone (a rubric criterion each), the solution, a SymPy `verify` check, and the time estimate. The repository is public, so it's encrypted to the owner's public key (`content/monthly/public-key.json`; ECDH P-256, HKDF and AES-256-GCM, bound to the problem ID) and committed only as `sealed:`. The Worker opens it with the secret `MONTHLY_PRIVATE_KEY`; the owner keeps a copy of the private key.
 - **`pnpm monthly`:** `seal <source.yaml>` checks a plaintext source (the public fields plus `course:` and `secret:`) against the time standard and its milestones, runs its `verify` check and writes the sealed file. `open <file>` gives the source back to the key's holder. `reveal <file>` puts the secret part in the open (`revealed:`) once the month has ended. `keygen` makes a key pair, once. Plaintext sources and the private key are refused inside the repository.
 - **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
+- **Written ahead:** a problem can be committed before its month. The app doesn't list or show it (monthly page, home gallery, discussions, link previews) until midnight Perth time on the first, though its public part can be read in the public repository.
 
 #### The monthly page (implemented)
 - **Monthly** is a tile above the map (`/<course>/monthly`) showing this month's problem's rating for the student's year group ("Rating 2050, Dec 2026", or "None in Nov 2026"). The page opens on the student's year group, with a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).

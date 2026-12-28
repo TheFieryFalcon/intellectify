@@ -28,7 +28,7 @@
   import { loadByok, loadEffort, PROVIDER_LABEL } from "$lib/byok";
   import type { YearGroup } from "$lib/daily";
   import { ownYearGroup } from "$lib/yearGroup";
-  import { followUpDue, freeLeft, loadMonthlyProblem, monthLabel, monthlyApi, monthlyBoard, withSubmission, type FollowUpResult } from "$lib/monthly";
+  import { followUpDue, freeLeft, loadMonthlyProblem, monthLabel, monthlyApi, monthlyBoard, openedMonthly, withSubmission, type FollowUpResult } from "$lib/monthly";
   import { settleMonthly, type Settled } from "$lib/monthly-settle";
   import { activeBan, banLabel, bannedUids, loadBans } from "$lib/bans";
   import { achievementsFor } from "$lib/achievements.svelte";
@@ -45,7 +45,7 @@
   const month = $derived(/^\d{4}-(0[1-9]|1[0-2])$/.test(page.url.searchParams.get("m") ?? "") ? page.url.searchParams.get("m")! : thisMonth);
   const key = $derived(monthlyKey(data.course.id, month, year));
   const hasProblem = $derived(monthlyYearGroups(month, data.course.calendars ?? []).includes(year));
-  const past = $derived([...new Set((data.course.monthly ?? []).map((e) => e.month))].filter((m) => m !== month).sort().reverse());
+  const past = $derived([...new Set(openedMonthly(data.course.monthly).map((e) => e.month))].filter((m) => m !== month).sort().reverse());
 
   let problem = $state<MonthlyProblemT | null>(null);
   let loading = $state(true);
@@ -318,7 +318,7 @@
             <li>Your answer must be your own work. No AI tools, and no one else's help.</li>
             <li>Write it here, typed or handwritten. Pasting from outside the site is blocked.</li>
             <li>A submission that scores gets one or two short questions about your own solution.</li>
-            <li>A moderator checks every scoring record after the month. A full solve, and the top score, also need a short live chat about your solution.</li>
+            <li>A moderator checks every scoring record after the month.{data.course.id === "specialist" ? " A full solve, and the top score, also need a short live chat about your solution." : ""}</li>
             <li>Using AI disqualifies you for the month. A second time bars you for the rest of the year.</li>
           </ul>
           <label class="tick"><input type="checkbox" bind:checked={pledgeTicked} /> I'll follow these rules</label>

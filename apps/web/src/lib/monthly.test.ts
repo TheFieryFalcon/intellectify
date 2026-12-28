@@ -75,7 +75,23 @@ describe("monthly dates (Perth)", () => {
 });
 
 import { emptyStats, onMonthly, onPost, type MonthlyEvent } from "./achievements";
-import { fullAt, MONTHLY_POST_LIMIT, monthlyThreadKey, parseMonthlyThreadKey, postLimit } from "./monthly";
+import { fullAt, loadMonthlyProblem, MONTHLY_POST_LIMIT, monthlyThreadKey, openedMonthly, parseMonthlyThreadKey, postLimit } from "./monthly";
+
+describe("a problem whose month hasn't started", () => {
+  const lastDay = Date.UTC(2026, 11, 31, 15, 59); // 11:59 pm in Perth
+  const opens = Date.UTC(2026, 11, 31, 16);
+  it("isn't listed or fetched until midnight in Perth", async () => {
+    const entries = [{ month: "2026-12" }, { month: "2027-01" }];
+    expect(openedMonthly(entries, lastDay)).toEqual([{ month: "2026-12" }]);
+    expect(openedMonthly(entries, opens)).toEqual(entries);
+    expect(openedMonthly(undefined, opens)).toEqual([]);
+    let fetched = 0;
+    const fetchFn = (async () => (fetched++, Response.json({ id: "x" }))) as unknown as typeof fetch;
+    expect(await loadMonthlyProblem(fetchFn, "physics", "2027-01", 12, lastDay)).toBeNull();
+    expect(fetched).toBe(0);
+    expect(await loadMonthlyProblem(fetchFn, "physics", "2027-01", 12, opens)).toEqual({ id: "x" });
+  });
+});
 
 describe("monthly threads", () => {
   it("are keyed by month, apart from daily threads", () => {

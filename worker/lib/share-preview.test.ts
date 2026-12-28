@@ -25,6 +25,7 @@ const course = {
   monthly: [
     { month: "2026-12", yearGroup: 12, title: "A Year 12 Problem" },
     { month: "2026-12", yearGroup: 11, title: "Average Path of a Hesitant Robot" },
+    { month: "2027-01", yearGroup: 12, title: "Next Month's Problem" },
   ],
 };
 const files: Record<string, unknown> = {
@@ -86,6 +87,9 @@ describe("link previews (SPEC §16.4c)", () => {
       description: "Year 11: Average Path of a Hesitant Robot\nYear 12: A Year 12 Problem\nTier 6, Mathematics Specialist",
     });
     expect((await at("/specialist/monthly?m=2026-11"))?.title).toBe("Monthly Problem");
+    // A problem written ahead isn't named until its month starts in Perth.
+    expect((await at("/specialist/monthly?m=2027-01"))?.title).toBe("Monthly Problem");
+    expect((await previewFor(new URL("https://x.test/specialist/monthly"), read, Date.UTC(2026, 11, 31, 16)))?.description).toContain("Next Month's Problem");
     // The month is Perth's: 4pm UTC on 30 Nov is already December there.
     expect((await previewFor(new URL("https://x.test/specialist/monthly"), read, Date.UTC(2026, 10, 30, 16)))?.title).toBe("Monthly Problem: December 2026");
   });

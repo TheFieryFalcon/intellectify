@@ -9,7 +9,7 @@
   import Markdown from "$lib/components/Markdown.svelte";
   import type { MonthlyRecord, MonthlyReview, MonthlySubmission } from "$lib/backend";
   import { loadCourse } from "$lib/content";
-  import { loadMonthlyProblem, monthLabel } from "$lib/monthly";
+  import { loadMonthlyProblem, monthLabel, openedMonthly } from "$lib/monthly";
   import { session } from "$lib/session.svelte";
   import { bannedUids, loadBans } from "$lib/bans";
 
@@ -42,7 +42,7 @@
       void loadBans(backend, true).then((b) => (banned = bannedUids(b)));
       const index = (await (await fetch("/content/index.json")).json()) as { id: string; name: string }[];
       const courses = await Promise.all(index.map((c) => loadCourse(fetch, c.id)));
-      entries = courses.flatMap((c: CourseBundle) => (c.monthly ?? []).map((e) => ({ ...e, course: c.id, courseName: c.name }))).sort((a, b) => b.month.localeCompare(a.month) || a.yearGroup - b.yearGroup);
+      entries = courses.flatMap((c: CourseBundle) => openedMonthly(c.monthly).map((e) => ({ ...e, course: c.id, courseName: c.name }))).sort((a, b) => b.month.localeCompare(a.month) || a.yearGroup - b.yearGroup);
       chosen ||= entries[0] ? key(entries[0]) : "";
     });
   });

@@ -24,10 +24,13 @@ export interface MonthlyIndexEntry {
 
 /**
  * Time standard (SPEC §8.6): the central estimate, in hours, for a gifted student (85–90% in the course) to
- * solve it fully, write-up included. Year groups and courses without one aren't checked.
+ * solve it fully, write-up included. Methods is shorter, as its problems are easier.
  */
 export const TIME_STANDARD: Record<string, Partial<Record<11 | 12, readonly [number, number]>>> = {
-  specialist: { 11: [5, 10] },
+  specialist: { 11: [5, 10], 12: [5, 10] },
+  methods: { 11: [3, 6], 12: [3, 6] },
+  chemistry: { 11: [5, 10], 12: [5, 10] },
+  physics: { 11: [5, 10], 12: [5, 10] },
 };
 
 /** The central estimate: the sum of each step's midpoint. */
@@ -47,8 +50,8 @@ export function secretErrors(course: string, p: Pick<MonthlyProblemT, "yearGroup
   return errors;
 }
 
-/** Rating bands by course (SPEC §8.6): Specialist 2000+, Methods about 1800–2000. */
-const RATING: Record<string, [number, number]> = { specialist: [2000, 2400], methods: [1800, 2000] };
+/** Rating bands by course (SPEC §8.6): 2000+, but Methods about 1800–2000. */
+const RATING: Record<string, [number, number]> = { specialist: [2000, 2400], methods: [1800, 2000], chemistry: [2000, 2400], physics: [2000, 2400] };
 
 export interface MonthlyContext {
   courseId: string;
@@ -84,10 +87,16 @@ export function loadMonthly(contentDir: string, ctx: MonthlyContext, errors: str
 
     // Never unlearned knowledge (SPEC §8.6): every dot point from a unit the year group has finished.
     const scope = monthlyScope(monthStart(p.month), p.yearGroup, ctx.calendars);
-    const lastUnit = scope === "year10" ? 0 : scope;
+    // Year 10 content has no dot points here, so those problems name it and are tagged with the Unit 1 skills they lead into.
+    const year10 = scope === "year10";
+    const lastUnit = year10 ? 1 : scope;
+    if (year10 && p.dotPoints.length) err("the month's scope is Year 10, so it can't rely on dot points; list the Year 10 content in `year10`");
+    if (year10 && !p.year10.length) err("list the Year 10 content it relies on in `year10`");
+    if (!year10 && !p.dotPoints.length) err("list the dot points it relies on");
+    if (!year10 && p.year10.length) err("`year10` is only for a month whose scope is Year 10");
     for (const d of p.dotPoints) {
       if (!ctx.dotPoints.has(d)) err(`unknown dot point ${d}`);
-      else if (Number(d.split(".")[0]) > lastUnit) err(`dot point ${d} is beyond the month's scope (${scope === "year10" ? "Year 10" : `up to Unit ${scope}`})`);
+      else if (!year10 && Number(d.split(".")[0]) > lastUnit) err(`dot point ${d} is beyond the month's scope (up to Unit ${scope})`);
     }
     for (const s of [p.skills.primary, ...p.skills.secondary]) {
       if (!ctx.skillUnit.has(s)) err(`unknown skill ${s}`);
