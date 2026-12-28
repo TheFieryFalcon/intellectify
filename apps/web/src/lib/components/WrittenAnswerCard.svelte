@@ -2,13 +2,16 @@
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
-   * A free-response question (SPEC §6.3): one written answer per rubric part. Two submissions in normal mode
+   * A free-response question (SPEC §6.3): one written answer per rubric part, and the answer
+   * boxes of any auto-checked parts, all submitted together. Two submissions in normal mode
    * (one on the daily, which has its own Try again); Iterate Mode resubmits until it passes (SPEC §6.4).
    * Answers are edited as they read, with maths inline (MathTextEditor), and stored with maths between $…$.
    */
   import { tierOf } from "@intellectify/engine";
   import { MAX_ANSWER } from "@intellectify/content/marking";
   import type { QuestionT } from "$lib/content";
+  import { answered, shownAnswer } from "$lib/autoParts";
+  import AutoAnswer from "./AutoAnswer.svelte";
   import Markdown from "./Markdown.svelte";
   import MathKeypad from "./MathKeypad.svelte";
   import MathTextEditor from "./MathTextEditor.svelte";
@@ -44,9 +47,10 @@
   // Glossary terms in this question mean its own section's ones (SPEC §3.1).
   setGlossarySkill(() => question.skills.primary);
 
-  const parts = $derived(question.parts.filter((p) => p.rubric));
+  const parts = $derived(question.parts);
+  const written = $derived(parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
-  const points = $derived(parts.reduce((a, p) => a + p.rubric!.criteria.reduce((b, c) => b + c.points, 0), 0));
+  const points = $derived(parts.reduce((a, p) => a + (p.rubric?.criteria.reduce((b, c) => b + c.points, 0) ?? p.marks), 0));
   /** The written answers so far (SPEC §16.4e), kept over a reload until submitted. Photos are not kept. */
   const key = draftKey(question);
   pruneDrafts();
@@ -54,7 +58,7 @@
   /** The draft is newer than `previous` (an earlier try), so it wins part by part. */
   let answers = $state<Record<string, string>>({
     ...previous,
-    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id && p.rubric))) : {}),
+    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id))) : {}),
   });
   /** Set once the submission went through, so the draft is dropped and not written again. */
   let sent = false;
@@ -107,11 +111,12 @@
 
   /** The keypad types into the answer last used (computers; phones use the maths keyboard). */
   const touch = isTouch();
-  let editors = $state<Record<string, MathTextEditor | undefined>>({});
+  let editors = $state<Record<string, MathTextEditor | AutoAnswer | undefined>>({});
   let activePart = $state<string | null>(null);
-  const target = () => editors[activePart && editors[activePart] ? activePart : (parts[0]?.id ?? "")];
+  const typeable = (p: (typeof parts)[number]) => p.rubric || !["mcq", "multi-select", "structure", "formula", "chemical-equation"].includes(p.answer!.type);
+  const target = () => editors[activePart && editors[activePart] ? activePart : (parts.find(typeable)?.id ?? "")];
   const press = (key: Key) => target()?.insert(key);
-  const over = $derived(parts.some((p) => (answers[p.id] ?? "").length > MAX_ANSWER));
+  const over = $derived(written.some((p) => (answers[p.id] ?? "").length > MAX_ANSWER));
 
   let sending = $state(false);
   /** Handwriting (SPEC §7.2): the pad's maths goes into the part it was opened from. */
@@ -131,7 +136,7 @@
   /** Paste detector signals for this answer (SPEC §7.2), shared with its editors. */
   const signals = newSignals();
   provideSignals(signals);
-  const ready = $derived(parts.every((p) => (answers[p.id] ?? "").trim().length > 0));
+  const ready = $derived(parts.every((p) => answered(p, answers[p.id])));
 
   $effect(() => {
     const d = Object.fromEntries(parts.map((p) => [p.id, answers[p.id] ?? ""]).filter(([, v]) => v.trim()));
@@ -181,8 +186,17 @@
           {#if p.prompt}<Markdown text={p.prompt} />{/if}
           {#if submitted}
             <div class="preview" aria-live="polite">
-              {#if (answers[p.id] ?? "").trim()}<Markdown text={answers[p.id]!} glossary={false} />{:else}<p class="muted">—</p>{/if}
+              {#if (answers[p.id] ?? "").trim()}<Markdown text={shownAnswer(p, answers[p.id]!)} glossary={false} />{:else}<p class="muted">—</p>{/if}
             </div>
+          {:else if p.answer}
+            <AutoAnswer
+              bind:this={editors[p.id]}
+              bind:value={() => answers[p.id] ?? "", (v) => (answers[p.id] = v)}
+              part={p}
+              disabled={sending}
+              label="Answer{parts.length > 1 ? ` to part ${p.id}` : ''}"
+              onfocus={() => (activePart = p.id)}
+            />
           {:else}
             <MathTextEditor
               bind:this={editors[p.id]}
@@ -213,7 +227,7 @@
                   Draw
                 </button>
               {/if}
-              <button type="button" class="photo btn link" disabled={sending} onpointerdown={(e) => e.preventDefault()} onclick={() => editors[p.id]?.addMath()}>
+              <button type="button" class="photo btn link" disabled={sending} onpointerdown={(e) => e.preventDefault()} onclick={() => (editors[p.id] as MathTextEditor | undefined)?.addMath()}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 9 H4.5 L6.8 13.5 L10 2.5 H14" /></svg>
                 Maths
               </button>

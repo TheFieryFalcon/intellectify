@@ -533,6 +533,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 - Written parts are scored the same way: the marker returns each part's score, and appeals revise part by part.
 
 ### 6.3 Free-response
+- **Auto-checked parts beside written ones (implemented).** A question can mix the two ("(a) Calculate … (b) Hence explain …"). All its parts show on one card, in order, and are submitted together. The auto-checked parts are checked when the mark arrives, all or nothing for each part's points, and show as **answer** rows beside the rubric's criteria, with the checker's message ("Check the units"). They count toward the score, θ and the pass line like any other part, and can be revised with the rest. The marker sees them as context, so a written part that builds on a wrong answer still earns follow-through.
 - **Two submissions (implemented)** in practice, shared problems, revision, quizzes and Section Challenges, in case a step was forgotten. A full mark (100%) is kept automatically, since there's nothing to revise. Otherwise, after the first mark the student chooses **Revise and resubmit** (the answer comes back to edit) or **Keep this score**; the second mark is kept automatically. An undecided first mark is kept automatically 24 hours after it arrives. The worked solution stays hidden until a score is kept. The daily keeps its own unlimited **Try again** (§8.5).
 - Outcome: the pass line on the raw rubric score `s`, then the kept submission's credit: `outcome = (s ≥ 0.6 ? s : 0) × credit`. Credit is 1 for the first submission and **the tier's attempt-2 credit** for the second (T1–2 0.3, T3 0.5, T4 0.7, T5 0.9). One submission covers the whole answer, so every part (and every rubric dimension's response skill) takes the same credit; θ, XP, Lemmas and achievements are applied once, when the score is kept. A second submission is never first-try.
 - One **appeal** (§10.3), on the kept submission; the re-mark keeps that submission's credit.
@@ -566,7 +567,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Equation | Equivalence up to rearrangement or scaling |
 | MCQ / multi-select | Exact set match |
 | Feature-entry | Graphical answers expressed as features: one labeled box per feature (asymptote equations, intercepts, turning points, locus equations), each a set of equations, points or values in any order, with **None** for a feature the graph doesn't have. All must be right; after the part ends, each box shows right or wrong |
-| Multi-part | (a)(b)(c) composed of the above, each part auto-marked |
+| Multi-part | (a)(b)(c) composed of the above, or mixed with written parts (§6.3) |
 | Quantity | Science: a decimal or scientific notation with significant figures and any equivalent unit (§9.2) |
 | Chemical formula | Typed as text (`Fe^3+`, `CuSO4·5H2O`) with a typeset preview. The atoms, charge and the order they are written in must match |
 | Chemical equation | Typed as text (`2H2 + O2 -> 2H2O`): the right species, balanced in atoms and charge, in the lowest whole numbers, in any order. State symbols and the kind of arrow count only when the question asks |

@@ -45,6 +45,8 @@
 
   const busy = $derived(queue.busy === job.id);
   const final = $derived<MarkResult | null>(job.appeal?.result ?? job.result);
+  /** Rows name their part when there are several. */
+  const multi = $derived(new Set(final?.criteria.map((c) => c.id.split(".")[0])).size > 1);
   const pct = (s: number) => `${Math.round(s * 100)}%`;
   const label = (id: string) => id.split(".").slice(1).join(".");
   const own = loadByok();
@@ -96,6 +98,7 @@
           <tr>
             <td class="pts" class:full={c.awarded === c.points} class:none={c.awarded === 0}>{c.awarded}/{c.points}</td>
             <td>
+              {#if multi}<span class="muted">({c.id.split(".")[0]})</span>{/if}
               <span class="dim">{c.dimension}</span>
               {#if c.feedback}<Markdown text={c.feedback} inline />{:else}<span class="muted">{label(c.id)}</span>{/if}
             </td>

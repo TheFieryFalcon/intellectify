@@ -156,11 +156,11 @@ export function scoreQuestion(
 }
 
 /**
- * A marked answer's part outcomes: freeResponseOutcome of each rubric part's score (SPEC §6.3), times the
+ * A marked answer's part outcomes: freeResponseOutcome of each part's score (SPEC §6.3), times the
  * kept submission's credit. One submission covers the whole answer, so every part takes the same credit.
  */
 export function markedParts(question: QuestionT, result: MarkResult, credit = 1): PartOutcome[] {
-  const parts = question.parts.filter((p) => p.rubric);
+  const parts = question.parts.filter((p) => p.rubric || result.parts?.[p.id] !== undefined);
   const share = shares(parts);
   return parts.map((p, i) => {
     const s = Math.min(1, Math.max(0, result.parts?.[p.id] ?? result.score));

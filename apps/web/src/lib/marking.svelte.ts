@@ -6,10 +6,11 @@
  */
 import { takeSignals } from "./paste";
 import { CONFIG, tierOf, writtenCredit, writtenOutcome, writtenSubmissions, type AnswerMode } from "@intellectify/engine";
-import { effortLevel, type Appeal, type MarkResult } from "@intellectify/content/marking";
+import { effortLevel, withAutoParts, type Appeal, type MarkResult } from "@intellectify/content/marking";
 import { addHistory, type HistoryMode } from "./history";
 import { fillServed, type WordPicks } from "@intellectify/content/template";
 import type { Backend, MarkingJob, User } from "./backend";
+import { checkAutoParts } from "./autoParts";
 import { loadByok, loadEffort } from "./byok";
 import { GiveUp, markWithOwnKey as markWithKey, RetryLater, type OwnKey } from "@intellectify/content/own-key";
 import { loadCourse, loadQuestions, loadSectionReviews, loadUnitReviews, loadWords, type QuestionT } from "./content";
@@ -362,7 +363,8 @@ export class MarkingQueue {
       if (!question) throw new GiveUp("This question no longer exists.");
       const appeal: Appeal | undefined = isAppeal ? { argument: job.appeal!.argument, previous: job.result! } : undefined;
       const byok = loadByok();
-      const result = byok ? await markWithOwnKey(byok, question, job.answers, appeal) : await markOnServer(this.backend, job, appeal);
+      const marked = byok ? await markWithOwnKey(byok, question, job.answers, appeal) : await markOnServer(this.backend, job, appeal);
+      const result = withAutoParts(question, marked, await checkAutoParts(question, job.answers));
       const updated: MarkingJob = isAppeal
         ? { ...job, appeal: { ...job.appeal!, status: "marked", result, lastError: null, attempts: job.appeal!.attempts + 1 } }
         : {

@@ -292,6 +292,12 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           if (!rsIds.has(c.dimension)) errors.push(`${where}: rubric criterion ${c.id} has unknown dimension ${c.dimension}`);
           else if (!(c.dimension in q.responseSkills)) errors.push(`${where}: rubric dimension ${c.dimension} isn't in responseSkills`);
         }
+        // Beside auto-checked parts, a written part weighs what its rubric is worth (SPEC §6.3).
+        if (q.parts.some((p) => p.answer))
+          for (const p of q.parts) {
+            const pts = p.rubric?.criteria.reduce((n, c) => n + c.points, 0);
+            if (pts !== undefined && pts !== p.marks) errors.push(`${where}: part ${p.id} has marks ${p.marks}, but its rubric adds up to ${pts}`);
+          }
         if (q.skills.secondary.length && !("synthesis" in q.responseSkills)) errors.push(`${where}: cross-skill questions exercise synthesis`);
         if (q.parts.some((p) => p.answer && !["mcq", "multi-select", "formula", "chemical-equation", "structure"].includes(p.answer.type)) && !("calculation" in q.responseSkills))
           errors.push(`${where}: a computed answer exercises calculation`);
