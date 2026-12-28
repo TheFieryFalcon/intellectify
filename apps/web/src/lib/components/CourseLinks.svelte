@@ -14,6 +14,7 @@
 
   let { course }: { course: string } = $props();
   const profile = $derived(profileFor(session.backend, session.user));
+  const yearGroup = $derived(profile?.profile ? ownYearGroup(profile.profile) : 11);
   const day = perthDay();
   const streak = $derived(currentStreak(courseStreak(profile?.profile.daily, course), day));
   const solvedToday = $derived(profile?.profile.daily?.done[`${day}:${course}:${yearGroup}`] === "solved");
@@ -22,7 +23,6 @@
   let monthly = $state<MonthlyIndexEntry[]>([]);
   $effect(() => void loadCourse(fetch, course).then((c) => (monthly = c.monthly ?? []), () => {}));
   const month = perthMonth();
-  const yearGroup = $derived(profile?.profile ? ownYearGroup(profile.profile) : 11);
   const thisMonth = $derived(monthly.find((e) => e.month === month && e.yearGroup === yearGroup));
   const shortMonth = monthLabel(month).replace(/^(\w{3})\w*/, "$1");
   /** Past papers (SPEC §8.7): Year 12s only, once the course has any. */
