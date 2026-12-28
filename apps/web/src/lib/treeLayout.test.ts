@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { CourseBundle } from "./content";
-import { labelLines, layoutTree, MAX_PER_ROW, NODE_W } from "./treeLayout";
+import { labelLines, layoutTree, longestBranch, MAX_PER_ROW, NODE_W } from "./treeLayout";
 
 const file = (c: string) => fileURLToPath(new URL(`../../static/content/${c}/course.json`, import.meta.url));
 
@@ -55,15 +55,29 @@ describe("skill tree layout", () => {
       const hits: string[] = [];
       for (const e of l.edges) {
         if (sectionOf.get(e.from) !== sectionOf.get(e.to)) hits.push(`${e.from} -> ${e.to} leaves its section`);
-        const pts = sample(e.d);
-        if (pts.some((p, i) => i > 0 && p.y < pts[i - 1]!.y - 0.5)) hits.push(`${e.from} -> ${e.to} turns up`);
-        for (const n of l.nodes.values())
-          if (n.id !== e.from && n.id !== e.to && pts.some((p) => Math.abs(p.x - n.cx) < 48 && p.y > n.y && p.y < n.y + n.h)) hits.push(`${e.from} -> ${e.to} through ${n.id}`);
+        // The curved line, and the straight one the Hasse and Lattice themes draw.
+        for (const d of [e.d, e.straight]) {
+          const pts = sample(d);
+          if (pts.some((p, i) => i > 0 && p.y < pts[i - 1]!.y - 0.5)) hits.push(`${e.from} -> ${e.to} turns up`);
+          for (const n of l.nodes.values())
+            if (n.id !== e.from && n.id !== e.to && pts.some((p) => Math.abs(p.x - n.cx) < 48 && p.y > n.y && p.y < n.y + n.h)) hits.push(`${e.from} -> ${e.to} through ${n.id}`);
+        }
+        expect(e.straight).not.toMatch(/[CSQ]/);
         // Neighbors in a column are joined by a straight line, not one a few pixels off.
         const dx = Math.abs(l.nodes.get(e.from)!.cx - l.nodes.get(e.to)!.cx);
         if (dx > 0.5 && dx < 16) hits.push(`${e.from} -> ${e.to} is kinked`);
       }
       expect(hits).toEqual([]);
+    });
+
+  // Tree Property's glowing branch used to jump between sections, where no line is drawn.
+  for (const c of ["specialist", "methods", "chemistry", "physics"])
+    it.skipIf(!existsSync(file(c)))(`${c}: the longest branch is one unbroken line`, () => {
+      const course = JSON.parse(readFileSync(file(c), "utf8")) as CourseBundle;
+      const drawn = new Set(layoutTree(course).edges.map((e) => `${e.from} ${e.to}`));
+      const branch = longestBranch(course);
+      expect(branch.length).toBeGreaterThan(3);
+      for (let i = 1; i < branch.length; i++) expect(drawn, `${branch[i - 1]} -> ${branch[i]}`).toContain(`${branch[i - 1]} ${branch[i]}`);
     });
 
   it("wraps labels as the browser does", () => {

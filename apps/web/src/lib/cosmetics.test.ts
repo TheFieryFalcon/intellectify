@@ -1,9 +1,11 @@
 /** Site colors per mode, and difficulty and tier colors that follow each mode's scheme (SPEC §13.8, §16.1). */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { emptyEquipped, equippedColors, STEP_COLORS } from "@intellectify/engine";
+import type { CourseBundle } from "./content";
 import { themeCss } from "./cosmetics";
+import { sampleProgress } from "./sampleProgress";
 
 const sunflower = { kind: "theme", hue: 45, sat: 0.8 } as const;
 const midnight = { kind: "theme", hue: 225, sat: 0.5, mode: "dark" } as const;
@@ -38,5 +40,14 @@ describe("colors per mode (SPEC §13.8)", () => {
     expect(equippedColors({ ...emptyEquipped(), theme: "rose", themeDark: undefined })).toEqual({ light: "rose", dark: "rose" });
     expect(equippedColors({ ...emptyEquipped(), theme: "rose", themeDark: null })).toEqual({ light: "rose", dark: null });
     expect(equippedColors({ ...emptyEquipped(), theme: null, themeDark: "eclipse" })).toEqual({ light: null, dark: "eclipse" });
+  });
+});
+
+describe("theme preview (/dev/themes)", () => {
+  const file = fileURLToPath(new URL("../../static/content/physics/course.json", import.meta.url));
+  it.skipIf(!existsSync(file))("its sample progress shows every rank", () => {
+    const course = JSON.parse(readFileSync(file, "utf8")) as CourseBundle;
+    const ranks = new Set(Object.values(sampleProgress(course).skills).map((s) => s.rank));
+    expect([...ranks].sort()).toEqual([1, 2, 3, 4, 5]);
   });
 });

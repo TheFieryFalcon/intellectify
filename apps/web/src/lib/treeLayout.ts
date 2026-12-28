@@ -94,6 +94,8 @@ export interface LaidOutEdge {
   from: string;
   to: string;
   d: string;
+  /** The same route in straight lines (Hasse and Lattice themes). */
+  straight: string;
 }
 /** A review on the map (SPEC §8): a section's quiz and Challenge, and each unit's quiz. */
 export interface LaidOutReview {
@@ -202,11 +204,11 @@ export function layoutTree(course: CourseBundle): TreeLayout {
         if (pts.length <= 3 || !mid.length) {
           // Neighboring rows: a simple S-curve, vertical at both ends.
           const bend = (end.y - start.y) / 2;
-          edges.push({ from: e.v, to: e.w, d: `M${start.x},${start.y} C${start.x},${start.y + bend} ${end.x},${end.y - bend} ${end.x},${end.y}` });
+          edges.push({ from: e.v, to: e.w, straight: polyline([start, end]), d: `M${start.x},${start.y} C${start.x},${start.y + bend} ${end.x},${end.y - bend} ${end.x},${end.y}` });
         } else {
           // Longer edges follow dagre's lane between nodes, with short vertical stubs at both ends.
           const route = [start, { x: start.x, y: start.y + 10 }, ...mid, { x: end.x, y: end.y - 10 }, end];
-          edges.push({ from: e.v, to: e.w, d: smoothPath(route) });
+          edges.push({ from: e.v, to: e.w, straight: polyline([start, ...mid, end]), d: smoothPath(route) });
         }
       }
       ox += sw + SECTION_GAP;
@@ -416,6 +418,11 @@ function countCrossings(g: dagre.graphlib.Graph): number {
   return n;
 }
 
+function polyline(pts: { x: number; y: number }[]): string {
+  const at = pts.map((p) => `${Math.round(p.x * 10) / 10},${Math.round(p.y * 10) / 10}`);
+  return `M${at.filter((p, i) => p !== at[i - 1]).join(" L")}`;
+}
+
 /** A smooth curve through the route points (uniform cubic B-spline, as in d3's curveBasis). */
 function smoothPath(pts: { x: number; y: number }[]): string {
   const f = (n: number) => Math.round(n * 10) / 10;
@@ -430,4 +437,22 @@ function smoothPath(pts: { x: number; y: number }[]): string {
   d += bez(p[n - 2]!, p[n - 1]!, p[n - 1]!);
   d += ` L${f(p[n - 1]!.x)},${f(p[n - 1]!.y)}`;
   return d;
+}
+
+/** The longest chain of prerequisites inside one section, so every link along it is drawn (Tree Property theme). */
+export function longestBranch(course: CourseBundle): string[] {
+  let best: string[] = [];
+  for (const s of course.units.flatMap((u) => u.sections)) {
+    const prereqs = new Map(s.skills.map((k) => [k.id, k.prereqs]));
+    const memo = new Map<string, string[]>();
+    const chain = (id: string): string[] => {
+      if (!memo.has(id)) {
+        const below = prereqs.get(id)!.filter((p) => prereqs.has(p)).map(chain);
+        memo.set(id, [...below.reduce((a, b) => (b.length > a.length ? b : a), []), id]);
+      }
+      return memo.get(id)!;
+    };
+    for (const k of s.skills) if (chain(k.id).length > best.length) best = chain(k.id);
+  }
+  return best;
 }
