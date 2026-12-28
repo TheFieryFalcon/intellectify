@@ -401,76 +401,57 @@
         r = simplify((t(5)/t(2)).subs(d, D[0]))
         return {"a": r, "b": solve((t(n) - t(14)*r).subs(d, D[0]), n)[0]}
 
-- id: meth.sequences.geometric.right-triangle-in-geometric-sequence
-  title: "A Right Triangle With Geometric Sides"
-  skills: { primary: meth.sequences.geometric }
-  subsection: "Finding the first term and ratio"
-  rating: 1640
-  responseSkills: { calculation: 1590, reasoning: 1630 }
-  stem: |
-    The three side lengths of a right triangle are three terms in a row of a geometric sequence with $r > 1$. Find the exact value of the sine of the triangle's smallest angle.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '\frac{\sqrt{5} - 1}{2}', form: [exact] }
-  solution: |
-    Let the sides be $a$, $ar$ and $ar^2$. Since $r > 1$, the hypotenuse is $ar^2$ and the shortest side is $a$. The smallest angle is opposite the shortest side, so its sine is
-    $$\frac{a}{ar^2} = \frac{1}{r^2}.$$
-
-    So we only need $r^2$. By Pythagoras, $a^2 + a^2r^2 = a^2r^4$. Dividing by $a^2$, $1 + r^2 = r^4$.
-
-    Let $u = r^2$, so $u^2 - u - 1 = 0$ and $u = \dfrac{1 \pm \sqrt{5}}{2}$. Since $u = r^2$ is positive, $u = \dfrac{1 + \sqrt{5}}{2}$.
-
-    Then
-    $$\frac{1}{r^2} = \frac{2}{1 + \sqrt{5}} = \frac{2(\sqrt{5} - 1)}{(\sqrt{5} + 1)(\sqrt{5} - 1)} = \frac{\sqrt{5} - 1}{2}.$$
-  verify: |
-    def answers():
-        s = symbols("s", positive=True)
-        # sine s = 1/r^2 and the other side over the hypotenuse is 1/r = sqrt(s): squares add to 1.
-        sol = [v for v in solve(s**2 + s - 1, s) if v > 0]
-        assert len(sol) == 1
-        return {"a": sol[0]}
-
 # ─────────────── Tier 5 ───────────────
-- id: meth.sequences.geometric.multiply-then-add
-  title: "Multiply, Then Add"
+- id: meth.sequences.geometric.tanks-that-trade
+  title: "Two Tanks That Trade Water"
   skills: { primary: meth.sequences.geometric }
   subsection: "Long-run behavior"
-  rating: 1700
-  responseSkills: { calculation: 1650, reasoning: 1690 }
+  rating: 1690
+  responseSkills: { calculation: 1620, reasoning: 1690, reading: 1610 }
+  requiresCalculator: true
   stem: |
-    A sequence has $t_1 = 5$ and $t_{n+1} = 0.6t_n + 10$. It is neither arithmetic nor geometric.
+    Two tanks each hold 100 L of salty water. At first, tank $A$ contains 800 g of salt and tank $B$ contains 200 g. Once a minute, 20 L from each tank is pumped into the other at the same time, and both tanks are stirred.
   parts:
     - id: a
-      prompt: The value the terms approach as $n$ increases
-      rating: 1590
-      answer: { type: numeric, key: '25' }
+      prompt: The difference between the masses of salt in the two tanks after $n$ of these exchanges, in grams
+      rating: 1620
+      answer: { type: expression, key: '600 \times 0.6^n', vars: { n: { domain: [0, 8] } } }
     - id: b
-      prompt: A formula for the general term, $t_n =$
-      rating: 1700
-      answer: { type: expression, key: '25 - 20 \times 0.6^{n-1}', vars: { n: { domain: [1, 8] } } }
+      prompt: The mass of salt in tank $A$ after $n$ exchanges, in grams
+      rating: 1690
+      answer: { type: expression, key: '500 + 300 \times 0.6^n', vars: { n: { domain: [0, 8] } } }
+    - id: c
+      prompt: The smallest $n$ for which the two masses differ by less than 1 g
+      rating: 1560
+      answer: { type: numeric, key: '13' }
   solution: |
-    **Find a value that doesn't change.** If a term were exactly $c$ and the next were also $c$, then $c = 0.6c + 10$. So $0.4c = 10$ and $c = 25$.
+    Let the masses be $a$ and $b$ grams. The 20 L taken from a tank is one fifth of its water, so it carries one fifth of its salt.
 
-    **Compare every term with 25.** Let $u_n = t_n - 25$, the distance above 25. Then
-    $$u_{n+1} = t_{n+1} - 25 = 0.6t_n + 10 - 25 = 0.6t_n - 15 = 0.6(t_n - 25) = 0.6u_n.$$
+    **(a)** After an exchange, tank $A$ has kept four fifths of its own salt and gained one fifth of $B$'s:
+    $$\text{new } a = 0.8a + 0.2b, \qquad \text{new } b = 0.8b + 0.2a.$$
 
-    So the sequence $u_n$ is geometric with ratio 0.6. Its first term is $5 - 25 = -20$, so $u_n = -20 \times 0.6^{n-1}$.
+    Subtract:
+    $$\text{new } a - \text{new } b = 0.6a - 0.6b = 0.6(a - b).$$
 
-    **(a)** Since $0.6$ is between $-1$ and 1, $u_n \to 0$. So $t_n$ approaches 25.
+    So the difference is multiplied by 0.6 every time. It is a geometric sequence that starts at $800 - 200 = 600$. After $n$ exchanges it is $600 \times 0.6^n$.
 
-    **(b)** $t_n = 25 + u_n = 25 - 20 \times 0.6^{n-1}$.
+    **(b)** No salt is lost, so the sum is always 1000 g. Now the sum and the difference are both known:
+    $$a + b = 1000, \qquad a - b = 600 \times 0.6^n.$$
+
+    Add them and halve: $a = 500 + 300 \times 0.6^n$. As $n$ increases, this approaches 500, half of the salt.
+
+    **(c)** We need $600 \times 0.6^n < 1$. At $n = 12$ the difference is about 1.31 g, and at $n = 13$ it is about 0.78 g. So the smallest $n$ is 13.
   verify: |
     def answers():
-        # Fit t_n = p + q(0.6)^(n-1) to the first two terms, then test it against the rule for many more.
-        n, p, q = symbols("n p q")
-        r = Rational(3, 5)
-        t = [Rational(5)]
-        for _ in range(12):
-            t.append(r*t[-1] + 10)
-        s = solve([p + q - t[0], p + q*r - t[1]], [p, q])
-        f = s[p] + s[q]*r**(n - 1)
-        assert all(f.subs(n, i + 1) == t[i] for i in range(13))
-        return {"a": s[p], "b": f}
+        n = symbols("n")
+        d, f = 600*Rational(3, 5)**n, 500 + 300*Rational(3, 5)**n
+        a, b, first = Rational(800), Rational(200), None
+        for i in range(25):
+            assert d.subs(n, i) == a - b and f.subs(n, i) == a
+            if first is None and a - b < 1:
+                first = i
+            a, b = a*Rational(4, 5) + b/5, b*Rational(4, 5) + a/5
+        return {"a": d, "b": f, "c": first}
 
 - id: meth.sequences.geometric.longest-below-a-thousand
   title: "The Longest Geometric Sequence Below 1000"

@@ -75,35 +75,48 @@
         assert integrate(f(x), (x, 0, 12)) == 48
         return {"a": Eq(y, expand(f(x)))}
 
-- id: meth.functions.ch.four-numbers-in-a-row
-  title: "Four Brackets, One Step Apart"
+- id: meth.functions.ch.interval-sent-to-itself
+  title: "An Interval Sent to Itself"
   pool: challenge
-  skills: { primary: meth.functions.quadratic-equations, secondary: [meth.functions.polynomials] }
-  subsection: "Solving by factorizing"
+  skills: { primary: meth.functions.functions, secondary: [meth.functions.quadratic-graphs, meth.functions.quadratic-equations] }
+  subsection: "Domain and range"
   rating: 1600
-  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1590 }
+  responseSkills: { reasoning: 1600, calculation: 1560, synthesis: 1590 }
   stem: |
-    Find every real solution of
-    $$x(x + 1)(x + 2)(x + 3) = 120.$$
+    The function $f(x) = x^2 - 2$ is given the domain $a \le x \le b$, where $a < b$. Its range turns out to be exactly the same interval, $a \le y \le b$.
   parts:
     - id: a
-      prompt: $x =$
-      answer: { type: set, key: ['2', '-5'] }
+      prompt: Find the interval.
+      answer: { type: interval, key: '[-2, 2]' }
   solution: |
-    Expanding gives a polynomial of degree 4. Instead, multiply the outside pair and the inside pair:
-    $$x(x + 3) = x^2 + 3x \qquad \text{and} \qquad (x + 1)(x + 2) = x^2 + 3x + 2.$$
+    The graph falls until $x = 0$ and then rises. So look at where 0 is.
 
-    They differ by 2. Let $u = x^2 + 3x$:
-    $$u(u + 2) = 120, \qquad u^2 + 2u - 120 = 0, \qquad (u + 12)(u - 10) = 0.$$
+    **The domain is on the right of 0** ($a \ge 0$). Here $f$ is increasing, so $f(a) = a$ and $f(b) = b$. Both ends satisfy $x^2 - 2 = x$, so $(x - 2)(x + 1) = 0$. The solutions are 2 and $-1$, and only one of them is at least 0. We need two, so this is impossible.
 
-    - $u = 10$: $x^2 + 3x - 10 = (x + 5)(x - 2) = 0$, so $x = 2$ or $x = -5$.
-    - $u = -12$: $x^2 + 3x + 12 = 0$ has the discriminant $9 - 48 < 0$, so there are no real solutions.
+    **The domain is on the left of 0** ($b \le 0$). Here $f$ is decreasing, so the ends swap: $f(a) = b$ and $f(b) = a$.
+    $$a^2 - 2 = b, \qquad b^2 - 2 = a.$$
 
-    So $x = 2$ or $x = -5$. Check: $2 \times 3 \times 4 \times 5 = 120$, and $(-5)(-4)(-3)(-2) = 120$.
+    Subtract: $a^2 - b^2 = b - a$, so $(a - b)(a + b) = -(a - b)$. Since $a \ne b$, $a + b = -1$. Put $b = -1 - a$ into the first equation: $a^2 + a - 1 = 0$. The two solutions are $a$ and $b$, because their sum is $-1$. But their product is $-1$, so one of them is positive. This is impossible too.
+
+    **0 is inside the domain** ($a < 0 < b$). The least value of $f$ is at $x = 0$, so $a = f(0) = -2$. The greatest value is at one of the ends. $f(-2) = 2$, so the range reaches at least 2, and $b \ge 2$.
+
+    - If $b = 2$, then $f(b) = 2$, and the range is $-2 \le y \le 2$. This works.
+    - If $b > 2$, the greatest value is $f(b) = b^2 - 2$, and it must equal $b$. But $b^2 - 2 = b$ only for $b = 2$ or $b = -1$. This is impossible.
+
+    So the interval is $-2 \le x \le 2$.
   verify: |
     def answers():
-        x = symbols("x")
-        return {"a": real_roots(Poly(expand(x * (x + 1) * (x + 2) * (x + 3) - 120), x))}
+        a, b = symbols("a b", real=True)
+        f = lambda x: x**2 - 2
+        found = set()
+        for eqs, ok in [([f(a) - a, f(b) - b], lambda p, q: p >= 0), ([f(a) - b, f(b) - a], lambda p, q: q <= 0),
+                        ([f(0) - a, f(a) - b], lambda p, q: p < 0 < q and f(p) >= f(q)), ([f(0) - a, f(b) - b], lambda p, q: p < 0 < q and f(q) >= f(p))]:
+            for p, q in solve(eqs, [a, b]):
+                if p < q and ok(p, q):
+                    found.add((p, q))
+        assert len(found) == 1
+        p, q = found.pop()
+        return {"a": Interval(p, q)}
 
 - id: meth.functions.ch.two-hundred-values
   title: "Two Hundred Values Added at Once"

@@ -45,12 +45,10 @@ Runs don't stop to ask questions. Take the sensible default, and list anything t
 
 Methods content stays at Methods level (SPEC §3). Harder questions get harder through insight and more steps, not Specialist technique. Don't over-cut either. The owner's rulings:
 
-- In: restricted combinations ("Who must or mustn't be chosen"), proving further identities from the angle sum and difference identities.
-- Out: quadratic trigonometric equations, exponential equations that become quadratics, log equations framed as becoming quadratics.
+- In: restricted combinations ("Who must or mustn't be chosen"), proving further identities from the angle sum and difference identities, loan repayments and regular deposits (as geometric series), f(f(x)).
+- Out: quadratic trigonometric equations, exponential equations that become quadratics, log equations framed as becoming quadratics, a quadratic inside a quadratic, related rates (dA/dt = dA/dr × dr/dt), rules that multiply and add such as tₙ₊₁ = 0.6tₙ + 10.
 
-Related rates (dA/dt = dA/dr × dr/dt) has its own Specialist skill, so leave it out until the owner decides.
-
-Leave out any other borderline topic and list it under Needs the Owner.
+Settle any other borderline topic yourself, keeping to the syllabus.
 
 ## Chemistry and Physics
 
