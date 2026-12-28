@@ -121,6 +121,12 @@
     const down = reach(focused, (x) => dependents.get(x));
     return { up, down, all: new Set([focused, ...up, ...down]) };
   });
+  /** Skills in other sections that the focused one links to directly. No line is drawn between sections, so these get a ring. */
+  const linked = $derived.by(() => {
+    if (!focused) return new Set<string>();
+    const own = new Set(course.units.flatMap((u) => u.sections).find((s) => s.skills.some((k) => k.id === focused))?.skills.map((k) => k.id));
+    return new Set([...(prereqs.get(focused) ?? []), ...(dependents.get(focused) ?? [])].filter((x) => !own.has(x)));
+  });
   const edgeLit = (from: string, to: string) =>
     !!chain && ((chain.up.has(from) && (to === focused || chain.up.has(to))) || (chain.down.has(to) && (from === focused || chain.down.has(from))));
 
@@ -151,7 +157,7 @@
       {/each}
       <!-- Links from Year 11 into the fog aren't drawn, even while a chain is highlighted. -->
       {#each layout.edges.filter((e) => !fogSkills.has(e.to) || fogSkills.has(e.from)) as e (e.from + e.to)}
-        <path d={straightEdges ? straight(e.d) : e.d} class:hidden={e.hidden} class:fogged={fogSkills.has(e.to)} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
+        <path d={straightEdges ? straight(e.d) : e.d} class:fogged={fogSkills.has(e.to)} class:lit={edgeLit(e.from, e.to)} class:branch={branch.has(e.from) && branch.has(e.to)} />
       {/each}
       {#each ground as g (g.id)}
         <rect class="earth" x={g.x + 6} y={g.y + g.h + 2} width={g.w - 12} height="12" rx="3" />
@@ -194,6 +200,7 @@
       <a
         class="node {rankKey(st.rank)} size-{s.size}"
         class:lit={chain?.all.has(s.id)}
+        class:linked={linked.has(s.id)}
         class:branch={branch.has(s.id)}
         href={readonly ? undefined : `/${course.id}/skill/${s.id}`}
         tabindex={readonly ? 0 : undefined}
@@ -225,10 +232,8 @@
   .year { fill: var(--muted); font-family: var(--font-display); font-size: 16px; }
   .unit { fill: var(--muted); font-size: 12px; font-weight: 600; }
   .edges path { fill: none; stroke: var(--edge); stroke-width: 1.3; stroke-linecap: round; transition: opacity 0.15s, stroke 0.15s; }
-  .edges path.hidden { opacity: 0; }
   .edges path.lit { stroke: var(--accent); stroke-width: 1.6; opacity: 1; }
   .map.focus .edges path:not(.lit) { opacity: 0.12; }
-  .map.focus .edges path.hidden:not(.lit) { opacity: 0; }
 
   .node { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; text-decoration: none; color: var(--ink); transition: opacity 0.15s; }
   .map.focus .node:not(.lit) { opacity: 0.3; }
@@ -249,7 +254,7 @@
   .node:hover .ring { transform: scale(1.07); }
   .node.size-large:hover .ring, .node.size-cornerstone:hover .ring { transform: rotate(45deg) scale(1.07); }
   .node:focus-visible { outline: none; }
-  .node:focus-visible .ring { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .node:focus-visible .ring, .node.linked .ring { outline: 2px solid var(--accent); outline-offset: 3px; }
   /* A soft background behind labels so nearby lines never cut through the text. */
   /* Reviews (SPEC §8): a quiz tile, a summit for the Challenge, a star badge for the unit quiz. */
   .review { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); transition: opacity 0.15s; }
@@ -273,12 +278,12 @@
   .theme-well-founded .root { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.2; stroke-linecap: round; }
   /* Hasse (Power Set): straight lattice lines, every node a hollow point. */
   .theme-hasse .region { fill: none; stroke: var(--line); stroke-dasharray: 2 4; }
-  .theme-hasse .edges path:not(.hidden) { stroke: var(--ink); stroke-width: 1.2; opacity: 0.75; }
+  .theme-hasse .edges path { stroke: var(--ink); stroke-width: 1.2; opacity: 0.75; }
   .theme-hasse .ring { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--ink); }
   .theme-hasse .label { background: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
   /* Tree Property (Weakly Compact): one unbroken branch glows from the root to the top; the rest recede. */
-  .theme-tree-property .edges path:not(.hidden) { opacity: 0.45; }
-  .theme-tree-property .edges path.branch:not(.hidden) { opacity: 1; stroke: var(--gold); stroke-width: 3.5; filter: drop-shadow(0 0 5px var(--gold)); }
+  .theme-tree-property .edges path { opacity: 0.45; }
+  .theme-tree-property .edges path.branch { opacity: 1; stroke: var(--gold); stroke-width: 3.5; filter: drop-shadow(0 0 5px var(--gold)); }
   .theme-tree-property .node:not(.branch) { opacity: 0.7; }
   .theme-tree-property .node.branch .ring { box-shadow: 0 0 0 3px var(--region), 0 0 14px 5px var(--gold); }
   .theme-tree-property .node.branch .label { font-weight: 600; }
@@ -286,44 +291,44 @@
   .theme-supercompact .region { fill: color-mix(in srgb, var(--accent) 5%, var(--region)); }
   .theme-supercompact .ring { box-shadow: 0 0 0 3px var(--region), 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); }
   .theme-supercompact .node { animation: unfold 1.4s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
-  .theme-supercompact .edges path:not(.hidden), .theme-supercompact .region, .theme-supercompact text { animation: appear 1.4s ease-out both; }
+  .theme-supercompact .edges path, .theme-supercompact .region, .theme-supercompact text { animation: appear 1.4s ease-out both; }
   @keyframes unfold { from { transform: translate(var(--fx), var(--fy)) scale(0.05) rotate(-180deg); opacity: 0; } 35% { opacity: 1; } }
   @keyframes appear { 0%, 55% { opacity: 0; } }
 
   /* Palettes (Axiom themes): a self-contained panel (the variables above set every color inside it). */
   .theme-palette { background: var(--t0); border-radius: 14px; box-shadow: 0 0 0 8px var(--t0); }
-  .theme-palette .edges path:not(.hidden) { stroke: var(--t2); stroke-width: 1.6; }
+  .theme-palette .edges path { stroke: var(--t2); stroke-width: 1.6; }
   .theme-palette :is(.region-label, .year, .unit) { fill: var(--tink); opacity: 0.75; }
   .theme-palette .node, .theme-palette .review { color: var(--tink); }
   .theme-palette .label { background: var(--t3); box-shadow: 0 0 0 2px var(--t3); }
-  .theme-palette.m-glow .edges path:not(.hidden) { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--t2) 80%, transparent)); }
+  .theme-palette.m-glow .edges path { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--t2) 80%, transparent)); }
   .theme-palette.m-glow .ring { box-shadow: 0 0 0 3px var(--t1), 0 0 10px 1px color-mix(in srgb, var(--t2) 55%, transparent); }
   /* Gilded (Huge): ivory leaves, hairline gold rules, serif lettering. */
   .theme-gilded-map .region { stroke: #c9a24a; stroke-width: 1; }
-  .theme-gilded-map .edges path:not(.hidden) { stroke-width: 1.3; }
+  .theme-gilded-map .edges path { stroke-width: 1.3; }
   .theme-gilded-map .ring { box-shadow: 0 0 0 3px var(--t1), 0 0 0 4px #c9a24a; }
   .theme-gilded-map .label { font-family: var(--font-display); font-size: 12px; color: #3b2f1c; }
   .theme-gilded-map :is(.region-label, .unit) { fill: #8a6a1f; opacity: 1; font-variant: small-caps; letter-spacing: 0.04em; }
   .theme-gilded-map .year { fill: #8a6a1f; opacity: 1; }
   /* Geometric shop themes, in the student's color. */
   .theme-geo-outline .region { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-  .theme-geo-outline .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 1; }
+  .theme-geo-outline .edges path { stroke: var(--accent); stroke-width: 1; }
   .theme-geo-outline .disc { background: var(--bg); color: var(--ink); border: 2px solid var(--r); }
   .theme-geo-outline .label { background: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
-  .theme-geo-bold .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+  .theme-geo-bold .edges path { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
   .theme-geo-bold .ring { box-shadow: 0 0 0 3px var(--region), 0 0 0 5px var(--accent); }
   .theme-geo-dotted { background: radial-gradient(color-mix(in srgb, var(--accent) 35%, transparent) 1px, transparent 1.2px) 0 0 / 14px 14px; }
   .theme-geo-dotted .region { fill: color-mix(in srgb, var(--region) 85%, transparent); }
-  .theme-geo-dotted .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 0.1 6; stroke-linecap: round; }
+  .theme-geo-dotted .edges path { stroke: var(--accent); stroke-width: 2.4; stroke-dasharray: 0.1 6; stroke-linecap: round; }
   .theme-geo-lattice .region { fill: none; stroke: var(--line); }
-  .theme-geo-lattice .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 1.3; }
+  .theme-geo-lattice .edges path { stroke: var(--accent); stroke-width: 1.3; }
   .theme-geo-lattice .ring, .theme-geo-lattice .disc { border-radius: 4px; }
-  .theme-geo-glow .edges path:not(.hidden) { stroke: var(--accent); stroke-width: 1.8; filter: drop-shadow(0 0 4px var(--accent)); }
+  .theme-geo-glow .edges path { stroke: var(--accent); stroke-width: 1.8; filter: drop-shadow(0 0 4px var(--accent)); }
   .theme-geo-glow .ring { box-shadow: 0 0 0 3px var(--region), 0 0 14px 3px color-mix(in srgb, var(--accent) 60%, transparent); }
-  @media (prefers-reduced-motion: reduce) { .theme-supercompact .node, .theme-supercompact .edges path:not(.hidden), .theme-supercompact .region, .theme-supercompact text { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .theme-supercompact .node, .theme-supercompact .edges path, .theme-supercompact .region, .theme-supercompact text { animation: none; } }
   /* The Year 12 fog (SPEC §5.3a): blank outlines, no names, ranks or progress. */
   .region.fogged { fill: color-mix(in srgb, var(--region) 45%, transparent); stroke: var(--line); stroke-dasharray: 4 5; }
-  .edges path.fogged:not(.hidden) { stroke-dasharray: 3 4; opacity: 0.45; }
+  .edges path.fogged { stroke-dasharray: 3 4; opacity: 0.45; }
   .edges path.fogged.lit { opacity: 0; }
   .node.silhouette { pointer-events: none; }
   .node.silhouette .ring { background: none; padding: 0; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--edge) 70%, transparent); }
