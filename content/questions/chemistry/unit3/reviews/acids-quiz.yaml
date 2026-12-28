@@ -467,48 +467,54 @@
   skills: { primary: chem.acids.acid-strength, secondary: [chem.equilibrium.le-chatelier] }
   subsection: "Degree of ionization"
   rating: 1630
-  responseSkills: { calculation: 1610, reasoning: 1630, synthesis: 1620 }
+  responseSkills: { calculation: 1500, reasoning: 1630, synthesis: 1630 }
   requiresCalculator: true
   stem: |
-    Fish release ammonia into their water, where most of it becomes ammonium ions:
+    Fish release ammonia into their water, where some of it becomes ammonium ions:
 
-    $$\ce{NH4+(aq) + H2O(l) <=> NH3(aq) + H3O+(aq)} \qquad K_a = 5.60 \times 10^{-10}\ \text{at 25°C}$$
+    $$\ce{NH4+(aq) + H2O(l) <=> NH3(aq) + H3O+(aq)}$$
 
     Ammonia molecules pass into the blood of a fish and poison it. Ammonium ions are almost harmless.
+
+    | pH at 25°C | 6 | 7 | 8 | 9 | 10 |
+    |---|---|---|---|---|---|
+    | Share that is ammonia molecules (%) | 0.06 | 0.6 | 5 | 36 | 85 |
   parts:
     - id: a
-      prompt: A tank has a pH of 7.00 at 25°C. Calculate $\dfrac{[\ce{NH3}]}{[\ce{NH4+}]}$.
-      rating: 1540
-      answer: { type: numeric, key: '0.00560', sigFigs: 3, tolerance: 0.002 }
+      prompt: |
+        A tank with a pH of 7 contains a total of 0.40 mmol L⁻¹ of the two particles. The owner adds a cleaning powder, and the pH rises to 9. Calculate the concentration of ammonia molecules after the change, in mmol L⁻¹.
+      rating: 1500
+      answer: { type: numeric, key: '0.144', sigFigs: 2, tolerance: 0.01, unit: mmol L^-1, anyUnit: true }
     - id: b
-      prompt: The owner adds a cleaning powder, and the pH rises to 9.00. Calculate the percentage of the total (both particles together) that is now ammonia molecules.
-      rating: 1610
-      answer: { type: numeric, key: '35.8974', sigFigs: 3, tolerance: 0.004, unit: '%', anyUnit: true }
-    - id: c
       marks: 3
-      prompt: The powder contained no ammonia, but the fish died. Explain why, with Le Châtelier's principle. State what the owner could add to help the fish that are still alive.
+      prompt: |
+        The powder contained no ammonia, but the fish died. Explain why, with Le Châtelier's principle.
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: remove, description: "Says that the higher pH means that the powder is basic, and its OH⁻ ions have removed H₃O⁺ ions", points: 1, dimension: reasoning }
+          - { id: shift, description: "Says that the system shifts to the right to replace them", points: 1, dimension: reasoning }
+          - { id: poison, description: "Says that harmless NH₄⁺ ions turn into poisonous NH₃ molecules, about 60 times as many as before", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: |
+        A friend suggests pouring in some lemon juice at once. Explain how this could help the fish that are still alive, and name one risk.
       rating: 1630
       rubric:
         criteria:
-          - { id: shift, description: "Says that the higher pH means that OH⁻ ions have removed H₃O⁺ ions, so the system shifts to the right to replace some of them", points: 1, dimension: reasoning }
-          - { id: more, description: "Says that harmless NH₄⁺ ions turn into poisonous NH₃ molecules, about 60 times as much as before, although the total is the same", points: 1, dimension: reasoning }
-          - { id: help, description: "Suggests a small amount of acid (or a buffer near pH 7), which shifts the system back to the left", points: 1, dimension: reasoning }
+          - { id: acid, description: "Says that the acid supplies H₃O⁺, so the system shifts to the left and NH₃ becomes NH₄⁺", points: 1, dimension: reasoning }
+          - { id: risk, description: "Names a sensible risk, for example that too much acid makes the water too acidic for the fish, or that the pH changes too suddenly", points: 1, dimension: reasoning }
   solution: |
-    **(a)** From $K_a = \dfrac{[\ce{NH3}][\ce{H3O+}]}{[\ce{NH4+}]}$,
+    **(a)** At pH 9, 36% of the particles are ammonia molecules.
 
-    $$\frac{[\ce{NH3}]}{[\ce{NH4+}]} = \frac{K_a}{[\ce{H3O+}]} = \frac{5.60 \times 10^{-10}}{1.00 \times 10^{-7}} = 0.00560.$$
+    $$0.36 \times 0.40 = 0.14\ \text{mmol L}^{-1}$$
 
-    **(b)** Now $[\ce{H3O+}] = 1.00 \times 10^{-9}$ mol L⁻¹, so the ratio is $\dfrac{5.60 \times 10^{-10}}{1.00 \times 10^{-9}} = 0.560$.
+    **(b)** The pH rose, so the powder was basic. Its hydroxide ions reacted with $\ce{H3O+}$ ions and removed them. The system shifted to the right to replace them. This turned ammonium ions into ammonia molecules. The total stayed the same, but the share of the poisonous molecules rose from 0.6% to 36%, about 60 times as much.
 
-    For every 1 mol of $\ce{NH4+}$ there is 0.560 mol of $\ce{NH3}$.
+    **(c)** Lemon juice is acidic. It raises $[\ce{H3O+}]$, so the system shifts to the left, and ammonia molecules turn back into harmless ammonium ions.
 
-    $$\frac{0.560}{1.560} \times 100 = 35.9\%$$
-
-    **(c)** The powder is basic. Its $\ce{OH-}$ ions removed most of the $\ce{H3O+}$ ions. The system shifted to the right to replace some of them, and this turned ammonium ions into ammonia molecules. The percentage of ammonia rose from about 0.56% to 36%, more than 60 times as much. The total amount was the same, but much more of it was now in the poisonous form.
-
-    The owner could carefully add a small amount of a weak acid, or a buffer with a pH near 7. $[\ce{H3O+}]$ rises, and the system shifts back to the left. Replacing part of the water also helps.
+    The risk is that nobody knows how much is needed. Too much acid would make the water too acidic, and a sudden change in pH also harms fish. Replacing part of the water is safer.
   verify: |
     def answers(**rest):
-        Ka = Rational("5.6")/10**10
-        r = Ka*10**9
-        return {"a": Ka*10**7, "b": 100*r/(1 + r)}
+        return {"a": Rational("0.36")*Rational("0.40")}
+

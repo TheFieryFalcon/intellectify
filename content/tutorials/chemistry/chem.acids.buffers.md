@@ -45,11 +45,12 @@ There are plenty of $\ce{CH3COOH}$ molecules, so the pH ends only slightly highe
 
 Diluting a buffer hardly changes its pH, because both concentrations fall by the same factor. But it lowers the capacity.
 
-**The pH of a buffer.** The [acidity constant](/chemistry/learn/chem.acids.acid-strength) links the concentrations:
+**The pH of a buffer.** Two things decide the pH of a buffer.
 
-$$K_a = \frac{[\ce{H3O+}][\ce{A-}]}{[\ce{HA}]} \qquad\text{so}\qquad [\ce{H3O+}] = K_a \times \frac{[\ce{HA}]}{[\ce{A-}]}$$
+- *Which weak acid it contains.* A stronger weak acid, with a larger $K_a$, gives a buffer with a lower pH.
+- *The ratio of the two parts.* More of the weak acid lowers the pH, and more of the conjugate base raises it.
 
-If the weak acid and its conjugate base have equal concentrations, $[\ce{H3O+}] = K_a$. So to get a certain pH, choose a weak acid whose $K_a$ is close to the $[\ce{H3O+}]$ that is needed. Then adjust the ratio of the two parts.
+So first choose a pair whose pH with equal amounts is close to the one that is needed. Then adjust the ratio a little. A buffer works best when the two amounts are nearly equal, because it can then use up both acid and base.
 
 **Making a buffer.** There are two usual ways.
 

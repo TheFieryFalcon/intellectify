@@ -652,7 +652,7 @@
   skills: { primary: chem.acids.ph-calculations }
   subsection: "pH of strong bases"
   rating: 1740
-  responseSkills: { calculation: 1740, clarity: 1690, reasoning: 1730 }
+  responseSkills: { calculation: 1690, clarity: 1690, reasoning: 1740 }
   requiresCalculator: true
   stem: |
     A solution of sodium hydroxide at 25°C has a concentration of only $5.00 \times 10^{-8}$ mol L⁻¹.
@@ -666,32 +666,39 @@
           - { id: basic, description: "Says that adding a base to water can't make it acidic, so the pH must be above 7", points: 1, dimension: reasoning }
           - { id: water, description: "Says clearly that the self-ionization of water supplies OH⁻ too, and here this isn't negligible (about 10⁻⁷ mol L⁻¹)", points: 1, dimension: clarity }
     - id: b
-      prompt: In every solution of sodium hydroxide, $[\ce{OH-}] = [\ce{Na+}] + [\ce{H3O+}]$, because the charges balance. Use this and $K_w$ to calculate the pH.
+      prompt: Suppose that water still supplied $1.00 \times 10^{-7}$ mol L⁻¹ of $\ce{OH-}$ in this solution. Calculate the pH.
+      rating: 1690
+      answer: { type: numeric, key: '7.17609', sigFigs: 3 }
+    - id: c
+      marks: 2
+      prompt: The real pH is 7.11. Explain why it is lower than your answer to part (b).
       rating: 1740
-      answer: { type: numeric, key: '7.10747', sigFigs: 3 }
+      rubric:
+        criteria:
+          - { id: shift, description: "Says that the added OH⁻ shifts the self-ionization of water to the left", points: 1, dimension: reasoning }
+          - { id: less, description: "Concludes that water supplies less than 1.00 × 10⁻⁷ mol L⁻¹ of OH⁻, so the total [OH⁻] is lower than in part (b)", points: 1, dimension: reasoning }
   solution: |
     **(a)** A pH of 6.70 is acidic. Sodium hydroxide is a base, and however little of it is added to neutral water, the solution can't become acidic.
 
     The student counted only the hydroxide ions from sodium hydroxide. The self-ionization of water produces hydroxide ions as well. In a normal solution there are too few of them to matter. Here they are the larger part.
 
-    **(b)** Let $[\ce{H3O+}] = h$. Sodium ions come only from the sodium hydroxide, so $[\ce{Na+}] = 5.00 \times 10^{-8}$ and
+    **(b)**
 
-    $$[\ce{OH-}] = 5.00 \times 10^{-8} + h.$$
+    $$[\ce{OH-}] = 5.00 \times 10^{-8} + 1.00 \times 10^{-7} = 1.50 \times 10^{-7}\ \text{mol L}^{-1}$$
 
-    $$K_w = h(5.00 \times 10^{-8} + h) = 1.00 \times 10^{-14}$$
+    $$[\ce{H3O+}] = \frac{K_w}{[\ce{OH-}]} = \frac{1.00 \times 10^{-14}}{1.50 \times 10^{-7}} = 6.67 \times 10^{-8}\ \text{mol L}^{-1}$$
 
-    $$h^2 + 5.00 \times 10^{-8}h - 1.00 \times 10^{-14} = 0$$
+    $$\text{pH} = -\log_{10}(6.67 \times 10^{-8}) = 7.18$$
 
-    The positive solution is $h = 7.81 \times 10^{-8}$ mol L⁻¹.
+    **(c)** Water ionizes in an equilibrium:
 
-    $$\text{pH} = -\log_{10}(7.81 \times 10^{-8}) = 7.11$$
+    $$\ce{2H2O(l) <=> H3O+(aq) + OH-(aq)}$$
 
-    The solution is very slightly basic, as expected.
+    The hydroxide ions from the sodium hydroxide shift it to the left. So water supplies less than $1.00 \times 10^{-7}$ mol L⁻¹ of $\ce{OH-}$. The total is lower than in part (b), and the real pH is a little lower.
   verify: |
     def answers(**rest):
-        h = symbols("h", positive=True)
-        s = solve(h*(Rational(5, 10**8) + h) - Rational(1, 10**14), h)[0]
-        return {"b": N(-log(s, 10), 15)}
+        return {"b": N(-log(Rational(1, 10**14)/(Rational(5, 10**8) + Rational(1, 10**7)), 10), 12)}
+
 
 - id: chem.acids.ph-calculations.acid-to-spare
   title: "Mixing Two Solutions Known Only by pH"
@@ -783,50 +790,42 @@
   skills: { primary: chem.acids.ph-calculations, secondary: [chem.acids.acid-strength] }
   subsection: "pH of strong acids"
   rating: 1770
-  responseSkills: { calculation: 1770, clarity: 1720, reasoning: 1760, synthesis: 1760 }
+  responseSkills: { calculation: 1740, clarity: 1720, reasoning: 1760, synthesis: 1760 }
   requiresCalculator: true
   stem: |
     Sulfuric acid is strong in its first step. The second step is an equilibrium:
 
-    $$\ce{HSO4-(aq) + H2O(l) <=> SO4^2-(aq) + H3O+(aq)} \qquad K_a = 0.0120\ \text{at 25°C}$$
+    $$\ce{HSO4-(aq) + H2O(l) <=> SO4^2-(aq) + H3O+(aq)}$$
 
     The pH of 0.0100 mol L⁻¹ sulfuric acid would be 2.00 if only the first step happened, and 1.70 if both steps were complete.
   parts:
     - id: a
-      prompt: Calculate the real pH of 0.0100 mol L⁻¹ sulfuric acid at 25°C.
-      rating: 1760
-      answer: { type: numeric, key: '1.83791', sigFigs: 3 }
+      marks: 3
+      prompt: The real pH of 0.0100 mol L⁻¹ sulfuric acid is 1.84. Explain why it must lie between these two values. Then calculate $[\ce{H3O+}]$, and use it to find the percentage of the $\ce{HSO4-}$ ions that have ionized.
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: between, description: "Explains that some, but not all, of the HSO₄⁻ ions donate their proton, because the second step is an equilibrium", points: 1, dimension: reasoning }
+          - { id: conc, description: "Finds [H₃O⁺] = 10^(−1.84) = 0.0145 mol L⁻¹", points: 1, dimension: calculation }
+          - { id: percent, description: "Subtracts the 0.0100 mol L⁻¹ of the first step, which leaves 0.0045 mol L⁻¹, about 45% of the HSO₄⁻ ions", points: 1, dimension: calculation }
     - id: b
       marks: 2
-      prompt: Without calculating, explain whether the real pH of 1.00 mol L⁻¹ sulfuric acid is closer to the value for one step or to the value for two complete steps.
+      prompt: Explain whether the real pH of 1.00 mol L⁻¹ sulfuric acid is closer to the value for one step or to the value for two complete steps.
       rating: 1770
       rubric:
         criteria:
-          - { id: high, description: "Says that the first step gives a high [H₃O⁺] (1.00 mol L⁻¹), which is far above Kₐ and keeps the second equilibrium far to the left", points: 1, dimension: reasoning }
+          - { id: high, description: "Says that the first step gives a high [H₃O⁺] (1.00 mol L⁻¹), which shifts the second equilibrium far to the left", points: 1, dimension: reasoning }
           - { id: one, description: "Concludes clearly that very little HSO₄⁻ ionizes, so the pH is close to the value for one step (about 0)", points: 1, dimension: clarity }
   solution: |
-    **(a)** The first step gives 0.0100 mol L⁻¹ of $\ce{H3O+}$ and 0.0100 mol L⁻¹ of $\ce{HSO4-}$. Let $x$ mol L⁻¹ of $\ce{HSO4-}$ ionize in the second step:
+    **(a)** The second step is an equilibrium, so some of the $\ce{HSO4-}$ ions donate their proton, but not all of them. The real pH is lower than for one step and higher than for two complete steps.
 
-    $$[\ce{HSO4-}] = 0.0100 - x \qquad [\ce{SO4^2-}] = x \qquad [\ce{H3O+}] = 0.0100 + x$$
+    $$[\ce{H3O+}] = 10^{-1.84} = 0.0145\ \text{mol L}^{-1}$$
 
-    $$K_a = \frac{x(0.0100 + x)}{0.0100 - x} = 0.0120$$
+    The first step supplies 0.0100 mol L⁻¹ of this, so the second step supplies 0.0045 mol L⁻¹. There were 0.0100 mol L⁻¹ of $\ce{HSO4-}$ ions, so
 
-    $$x^2 + 0.0220x - 0.000120 = 0$$
+    $$\frac{0.0045}{0.0100} \times 100\% = 45\%$$
 
-    The positive solution is $x = 0.00452$, so $[\ce{H3O+}] = 0.0145$ mol L⁻¹.
+    of them have ionized.
 
-    $$\text{pH} = -\log_{10} 0.0145 = 1.84$$
+    **(b)** In 1.00 mol L⁻¹ acid, the first step alone gives $[\ce{H3O+}] = 1.00$ mol L⁻¹, 100 times as much as before. Such a high concentration of a product shifts the second equilibrium far to the left. Only about 1 in 100 of the $\ce{HSO4-}$ ions donates its proton, so the pH is very close to 0, the value for one step.
 
-    This lies between 1.70 and 2.00. Nearly half of the $\ce{HSO4-}$ ions have donated their proton.
-
-    **(b)** In 1.00 mol L⁻¹ acid, the first step alone gives $[\ce{H3O+}] = 1.00$ mol L⁻¹. Such a high concentration shifts the second equilibrium far to the left. From $K_a$,
-
-    $$\frac{[\ce{SO4^2-}]}{[\ce{HSO4-}]} = \frac{K_a}{[\ce{H3O+}]},$$
-
-    which is only about 0.01. So about 1 in 100 of the $\ce{HSO4-}$ ions donates a proton, and the pH is very close to 0, the value for one step.
-  verify: |
-    def answers(**rest):
-        x = symbols("x", positive=True)
-        c, k = Rational("0.0100"), Rational("0.0120")
-        r = solve(x*(c + x) - k*(c - x), x)[0]
-        return {"a": N(-log(c + r, 10), 15)}

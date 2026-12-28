@@ -259,43 +259,42 @@
   skills: { primary: chem.acids.buffers }
   subsection: "What makes a buffer"
   rating: 1380
-  responseSkills: { calculation: 1370, reasoning: 1380 }
-  requiresCalculator: true
+  responseSkills: { reasoning: 1380 }
   variants:
-    - { va: '100', ca: '0.200', a: 'ethanoic acid', fa: 'CH3COOH', vb: '60.0', cb: '0.150', b: 'sodium hydroxide', fb: 'NaOH', c: 'CH3COO-', na: '20.0', nb: '9.00', key: '0.01100', kc: '0.00900', kr: '11.0' }
-    - { va: '50.0', ca: '0.300', a: 'methanoic acid', fa: 'HCOOH', vb: '40.0', cb: '0.200', b: 'potassium hydroxide', fb: 'KOH', c: 'HCOO-', na: '15.0', nb: '8.00', key: '0.00700', kc: '0.00800', kr: '7.0' }
-    - { va: '80.0', ca: '0.250', a: 'ammonia', fa: 'NH3', vb: '50.0', cb: '0.160', b: 'hydrochloric acid', fb: 'HCl', c: 'NH4+', na: '20.0', nb: '8.00', key: '0.01200', kc: '0.00800', kr: '12.0' }
+    - { a: 'ethanoic acid', b: 'sodium hydroxide solution', fa: 'CH3COOH', c: 'CH3COO-', s: 'Na+', x: 'OH-', eq: 'CH3COOH(aq) + OH-(aq) -> CH3COO-(aq) + H2O(l)' }
+    - { a: 'methanoic acid', b: 'potassium hydroxide solution', fa: 'HCOOH', c: 'HCOO-', s: 'K+', x: 'OH-', eq: 'HCOOH(aq) + OH-(aq) -> HCOO-(aq) + H2O(l)' }
+    - { a: 'ammonia solution', b: 'hydrochloric acid', fa: 'NH3', c: 'NH4+', s: 'Cl-', x: 'H3O+', eq: 'NH3(aq) + H3O+(aq) -> NH4+(aq) + H2O(l)' }
   stem: |
-    A buffer is made by mixing {{va}} mL of {{ca}} mol L⁻¹ {{a}} with {{vb}} mL of {{cb}} mol L⁻¹ {{b}}. Calculate the amount, in moles, in the mixture of
+    100 mL of 0.2 mol L⁻¹ {{a}} is mixed with 50 mL of 0.2 mol L⁻¹ {{b}}.
   parts:
     - id: a
-      prompt: '$\ce{ {{c}} }$'
-      rating: 1320
-      answer: { type: numeric, key: '{{kc}}', sigFigs: 3, unit: mol, anyUnit: true }
-    - id: b
-      prompt: '$\ce{ {{fa}} }$'
+      prompt: |
+        Select every particle that is present in a large amount in the mixture. Leave out water.
       rating: 1380
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: mol, anyUnit: true }
+      options:
+        - { id: a, text: '$\ce{ {{fa}} }$' }
+        - { id: b, text: '$\ce{ {{c}} }$' }
+        - { id: c, text: '$\ce{ {{s}} }$' }
+        - { id: d, text: '$\ce{ {{x}} }$' }
+      answer: { type: multi-select, key: [a, b, c] }
+    - id: b
+      prompt: |
+        Is the mixture a buffer?
+      rating: 1330
+      options:
+        - { id: a, text: 'Yes, it contains a weak acid and its conjugate base' }
+        - { id: b, text: 'No, no salt was added' }
+        - { id: c, text: 'No, the acid and the base have neutralized each other' }
+        - { id: d, text: 'Only if more {{b}} is added' }
+      answer: { type: mcq, key: a }
   solution: |
-    $$n(\ce{ {{fa}} }) = {{ca}} \times \frac{ {{va}} }{1000} = {{na}} \times 10^{-3}\ \text{mol}$$
+    There is twice as much {{a}} as {{b}}, so only half of it reacts:
 
-    $$n(\ce{ {{fb}} }) = {{cb}} \times \frac{ {{vb}} }{1000} = {{nb}} \times 10^{-3}\ \text{mol}$$
+    $$\ce{ {{eq}} }$$
 
-    There is less $\ce{ {{fb}} }$, so all of it reacts. The mole ratio is 1 : 1.
+    The mixture contains the $\ce{ {{fa}} }$ that is left, the $\ce{ {{c}} }$ that has formed and the spectator ion $\ce{ {{s}} }$. All of the $\ce{ {{x}} }$ has reacted, except for a very small amount.
 
-    **(a)** Every mole of $\ce{ {{fb}} }$ forms one mole of $\ce{ {{c}} }$, so $n(\ce{ {{c}} }) = {{nb}} \times 10^{-3}$ mol.
-
-    **(b)** The rest of the $\ce{ {{fa}} }$ is left:
-
-    $$n(\ce{ {{fa}} }) = ({{na}} - {{nb}}) \times 10^{-3} = {{kr}} \times 10^{-3}\ \text{mol}$$
-
-    The mixture contains a conjugate acid-base pair in similar amounts, so it is a buffer. (The ionization of the weak acid or base itself is negligible.)
-  verify: |
-    def answers(va, ca, vb, cb, **rest):
-        a = Rational(va)*Rational(ca)/1000
-        b = Rational(vb)*Rational(cb)/1000
-        assert b < a
-        return {"a": b, "b": a - b}
+    $\ce{ {{fa}} }$ and $\ce{ {{c}} }$ are a weak acid-base pair, both present in large amounts. So the mixture is a buffer. The salt doesn't have to be added. It can form in the mixture.
 
 # ─────────────── Tier 3 ───────────────
 - id: chem.acids.buffers.keeping-blood-steady
@@ -389,45 +388,42 @@
 
     The conclusion is wrong. 100 mL of the diluted buffer contains only one tenth of the ethanoic acid and ethanoate ions that 100 mL of the original does. It can take up only about one tenth of the acid or base before the pH changes sharply. The pH is the same, but the buffering capacity is much lower.
 
-- id: chem.acids.buffers.choose-by-ka
-  title: "Choosing the Pair for the Job"
+- id: chem.acids.buffers.buffer-for-the-eye
+  title: "A Buffer for Contact Lenses"
   skills: { primary: chem.acids.buffers }
   subsection: "Choosing a buffer"
   rating: 1470
-  responseSkills: { reasoning: 1470, reading: 1450 }
-  variants:
-    - { x: 'the growth of cells', h: '6.0 \times 10^{-8}', key: p, n: '$\ce{H2PO4-}$ and $\ce{HPO4^2-}$', k: '6.2 \times 10^{-8}' }
-    - { x: 'an enzyme from yeast', h: '2.0 \times 10^{-5}', key: e, n: '$\ce{CH3COOH}$ and $\ce{CH3COO-}$', k: '1.8 \times 10^{-5}' }
-    - { x: 'a test for metal ions', h: '5.0 \times 10^{-10}', key: a, n: '$\ce{NH4+}$ and $\ce{NH3}$', k: '5.6 \times 10^{-10}' }
-    - { x: 'preserving fruit juice', h: '2.0 \times 10^{-4}', key: m, n: '$\ce{HCOOH}$ and $\ce{HCOO-}$', k: '1.8 \times 10^{-4}' }
+  responseSkills: { reasoning: 1470 }
   stem: |
-    | Weak acid | $K_a$ at 25°C |
-    |---|---|
-    | $\ce{HCOOH}$ | $1.8 \times 10^{-4}$ |
-    | $\ce{CH3COOH}$ | $1.8 \times 10^{-5}$ |
-    | $\ce{H2PO4-}$ | $6.2 \times 10^{-8}$ |
-    | $\ce{NH4+}$ | $5.6 \times 10^{-10}$ |
+    A solution for storing contact lenses should have a pH close to that of tears, 7.4, and it must resist small amounts of acid and base.
 
-    A buffer for {{x}} must keep $[\ce{H3O+}]$ close to ${{h}}$ mol L⁻¹. Which pair is most suitable?
+    | Pair, in equal amounts | pH | Note |
+    |---|---|---|
+    | $\ce{CH3COOH}$ and $\ce{CH3COO-}$ | 4.7 | harmless, smells of vinegar |
+    | $\ce{H2PO4-}$ and $\ce{HPO4^2-}$ | 7.2 | harmless |
+    | $\ce{HOCl}$ and $\ce{OCl-}$ | 7.5 | bleaches and kills cells |
+    | $\ce{NH4+}$ and $\ce{NH3}$ | 9.3 | irritates the eyes |
   parts:
     - id: a
-      options:
-        - { id: m, text: '$\ce{HCOOH}$ and $\ce{HCOO-}$' }
-        - { id: e, text: '$\ce{CH3COOH}$ and $\ce{CH3COO-}$' }
-        - { id: p, text: '$\ce{H2PO4-}$ and $\ce{HPO4^2-}$' }
-        - { id: a, text: '$\ce{NH4+}$ and $\ce{NH3}$' }
-      answer: { type: mcq, key: '{{key}}' }
+      marks: 3
+      prompt: |
+        Choose the most suitable pair, and give two reasons. Then explain which of its two parts should be present in the larger amount to reach a pH of 7.4.
+      rubric:
+        criteria:
+          - { id: pair, description: "Chooses H₂PO₄⁻ and HPO₄²⁻", points: 1, dimension: reasoning }
+          - { id: reasons, description: "Gives both reasons: the pH with equal amounts is already close to 7.4, and the ions are harmless", points: 1, dimension: reasoning }
+          - { id: part, description: "Says that slightly more of the conjugate base, HPO₄²⁻, is needed, because the pH must be a little higher than 7.2", points: 1, dimension: reasoning }
   solution: |
-    $$[\ce{H3O+}] = K_a \times \frac{[\ce{HA}]}{[\ce{A-}]}$$
+    $\ce{H2PO4-}$ and $\ce{HPO4^2-}$ are the best choice. With equal amounts, the pH is 7.2, already close to 7.4, so the buffer can contain a lot of both parts and resists acid as well as base. The ions are also harmless to the eye. The pair of hypochlorous acid would have a suitable pH too, but it destroys cells.
 
-    A buffer works best when the weak acid and its conjugate base have similar concentrations. Then $[\ce{H3O+}]$ is close to $K_a$. The closest value is ${{k}}$, so the best pair is {{n}}.
+    The pH must be a little higher than 7.2, so the solution needs slightly more of the base of the pair, $\ce{HPO4^2-}$.
 
 - id: chem.acids.buffers.where-the-curve-falls
   title: "Where the Buffer Gives Up"
   skills: { primary: chem.acids.buffers }
   subsection: "Buffering capacity"
   rating: 1490
-  responseSkills: { calculation: 1470, reading: 1490, reasoning: 1480 }
+  responseSkills: { calculation: 1410, reading: 1410, reasoning: 1490 }
   requiresCalculator: true
   stem: |
     Hydrochloric acid with a concentration of 1.00 mol L⁻¹ is added to 100 mL of a buffer of ethanoic acid and sodium ethanoate.
@@ -449,24 +445,29 @@
       rating: 1410
       answer: { type: numeric, key: '8', unit: mL, anyUnit: true, tolerance: 0.01 }
     - id: b
-      prompt: Use this volume to calculate the concentration of ethanoate ions in the buffer before any acid was added.
+      marks: 2
+      prompt: Explain, in terms of the particles in the buffer, why the pH falls slowly before this volume and steeply at it.
       rating: 1490
-      answer: { type: numeric, key: '0.0800', sigFigs: 3, unit: mol L^-1, anyUnit: true }
+      rubric:
+        criteria:
+          - { id: slow, description: "Says that at first ethanoate ions use up nearly all of the added H₃O⁺", points: 1, dimension: reasoning }
+          - { id: steep, description: "Says that at about 8 mL the ethanoate ions have been used up, so further H₃O⁺ stays in the solution", points: 1, dimension: reasoning }
   solution: |
     **(a)** The pH falls slowly at first and then steeply near 8 mL. At this volume the buffer can't take up any more acid.
 
-    **(b)** At this point, all of the ethanoate ions have reacted:
+    **(b)** At first, ethanoate ions use up nearly all of the added $\ce{H3O+}$:
 
     $$\ce{CH3COO-(aq) + H3O+(aq) -> CH3COOH(aq) + H2O(l)}$$
 
-    $$n(\ce{CH3COO-}) = n(\ce{HCl}) = 1.00 \times 0.0080 = 0.0080\ \text{mol}$$
+    At about 8 mL, practically all of the ethanoate ions have reacted. From then on, nothing uses up the acid, so $[\ce{H3O+}]$ rises quickly and the pH falls steeply.
 
-    $$c(\ce{CH3COO-}) = \frac{n}{V} = \frac{0.0080}{0.100} = 0.0800\ \text{mol L}^{-1}$$
   verify: |
     def answers(**rest):
         x = symbols("x")
         v = solve(8 - x, x)[0]
-        return {"a": v, "b": v/1000/Rational("0.100")}
+        return {"a": v}
+
+
 
 - id: chem.acids.buffers.phosphate-in-cells
   title: "The Phosphate Buffer in a Cell"
@@ -505,60 +506,60 @@
 # ─────────────── Tier 4 ───────────────
 - id: chem.acids.buffers.how-slight-is-slight
   title: "How Slight Is a Slight Change?"
-  skills: { primary: chem.acids.buffers }
+  skills: { primary: chem.acids.buffers, secondary: [chem.acids.ph-calculations] }
   subsection: "Adding acid"
   rating: 1600
-  responseSkills: { calculation: 1590, reasoning: 1600 }
+  responseSkills: { calculation: 1600, precision: 1600, reasoning: 1600, synthesis: 1600 }
   requiresCalculator: true
-  variants:
-    - { k: '1.80 \times 10^{-5}', kn: '0.0000180', a: 'ethanoic acid', fa: 'CH3COOH', fb: 'CH3COO-', s: 'CH3COONa', ha: '0.150', b: '0.200', x: '0.0300', ha2: '0.180', b2: '0.170', k1: '0.0000135', r1: '1.35 \times 10^{-5}', k2: '0.0000190588', r2: '1.91 \times 10^{-5}' }
-    - { k: '6.30 \times 10^{-5}', kn: '0.0000630', a: 'benzoic acid', fa: 'C6H5COOH', fb: 'C6H5COO-', s: 'C6H5COONa', ha: '0.100', b: '0.100', x: '0.0200', ha2: '0.120', b2: '0.080', k1: '0.0000630', r1: '6.30 \times 10^{-5}', k2: '0.0000945', r2: '9.45 \times 10^{-5}' }
-    - { k: '1.80 \times 10^{-4}', kn: '0.000180', a: 'methanoic acid', fa: 'HCOOH', fb: 'HCOO-', s: 'HCOONa', ha: '0.250', b: '0.200', x: '0.0500', ha2: '0.300', b2: '0.150', k1: '0.000225', r1: '2.25 \times 10^{-4}', k2: '0.000360', r2: '3.60 \times 10^{-4}' }
   stem: |
-    For {{a}}, $\ce{ {{fa}} }$, $K_a = {{k}}$ at 25°C. A buffer contains {{ha}} mol of {{a}} and {{b}} mol of $\ce{ {{s}} }$ in 1.00 L of solution.
+    0.0300 mol of hydrogen chloride is dissolved in 1.00 L of pure water, and the same amount in 1.00 L of a buffer that contains ethanoic acid and sodium ethanoate. The pH of the buffer falls from 4.87 to 4.72.
   parts:
     - id: a
-      prompt: Calculate $[\ce{H3O+}]$ in the buffer.
-      rating: 1510
-      answer: { type: numeric, key: '{{k1}}', sigFigs: 3, unit: mol L^-1, anyUnit: true }
+      prompt: |
+        Calculate the pH of the solution made with pure water.
+      rating: 1450
+      answer: { type: numeric, key: '1.52288', sigFigs: 3 }
     - id: b
-      prompt: Calculate $[\ce{H3O+}]$ after {{x}} mol of hydrogen chloride gas has been dissolved in the buffer without a change in volume.
+      marks: 4
+      prompt: |
+        Use the two pH values of the buffer to calculate how much $[\ce{H3O+}]$ increased in it. Compare this with the hydrogen chloride that was added, and say what happened to nearly all of the ions it formed. Include an equation.
       rating: 1600
-      answer: { type: numeric, key: '{{k2}}', sigFigs: 3, tolerance: 0.004, unit: mol L^-1, anyUnit: true }
+      rubric:
+        criteria:
+          - { id: rise, description: "Finds the increase, 10^(−4.72) − 10^(−4.87) ≈ 5.6 × 10⁻⁶ mol L⁻¹", points: 1, dimension: calculation }
+          - { id: compare, description: "Compares it with 0.0300 mol L⁻¹: only about 0.02% of the added ions are left as H₃O⁺", points: 1, dimension: reasoning }
+          - { id: used, description: "Says that ethanoate ions have accepted nearly all of the protons", points: 1, dimension: reasoning }
+          - { id: eq, description: "Writes CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O (or ⇌)", points: 1, dimension: precision }
   solution: |
-    **(a)**
+    **(a)** Hydrochloric acid is strong, so $[\ce{H3O+}] = 0.0300$ mol L⁻¹.
 
-    $$[\ce{H3O+}] = K_a \times \frac{[\ce{ {{fa}} }]}{[\ce{ {{fb}} }]} = {{k}} \times \frac{ {{ha}} }{ {{b}} } = {{r1}}\ \text{mol L}^{-1}$$
+    $$\text{pH} = -\log_{10} 0.0300 = 1.52$$
 
-    **(b)** The acid turns {{x}} mol of the conjugate base into the weak acid:
+    **(b)**
 
-    $$n(\ce{ {{fa}} }) = {{ha}} + {{x}} = {{ha2}}\ \text{mol} \qquad n(\ce{ {{fb}} }) = {{b}} - {{x}} = {{b2}}\ \text{mol}$$
+    $$10^{-4.72} - 10^{-4.87} = 1.91 \times 10^{-5} - 1.35 \times 10^{-5} = 5.6 \times 10^{-6}\ \text{mol L}^{-1}$$
 
-    $$[\ce{H3O+}] = {{k}} \times \frac{ {{ha2}} }{ {{b2}} } = {{r2}}\ \text{mol L}^{-1}$$
+    The hydrogen chloride supplied 0.0300 mol L⁻¹ of $\ce{H3O+}$, more than 5000 times as much. So only about 0.02% of the added ions are still there. Ethanoate ions have accepted nearly all of the protons:
 
-    In 1.00 L of water, the same amount of acid would give {{x}} mol L⁻¹, which is more than 100 times as high.
+    $$\ce{CH3COO-(aq) + H3O+(aq) -> CH3COOH(aq) + H2O(l)}$$
+
+    In pure water, nothing can accept them, so all of the ions stay in the solution and the pH falls to 1.52.
   verify: |
-    def answers(kn, ha, b, x, **rest):
-        k, ha, b, x = map(Rational, (kn, ha, b, x))
-        return {"a": k*ha/b, "b": k*(ha + x)/(b - x)}
+    def answers(**rest):
+        return {"a": N(-log(Rational("0.03"), 10), 12)}
 
 - id: chem.acids.buffers.lopsided-buffer
   title: "Good Against Acid, Poor Against Base"
   skills: { primary: chem.acids.buffers }
   subsection: "Buffering capacity"
   rating: 1580
-  responseSkills: { calculation: 1540, clarity: 1560, reasoning: 1580 }
-  requiresCalculator: true
+  responseSkills: { clarity: 1560, reasoning: 1580 }
   stem: |
     250 mL of a buffer contains 0.0400 mol of ammonium chloride and 0.200 mol of ammonia.
   parts:
     - id: a
-      prompt: Calculate the volume of 2.00 mol L⁻¹ sodium hydroxide solution that uses up all of the weak acid in the buffer.
-      rating: 1500
-      answer: { type: numeric, key: '20.00', sigFigs: 3, unit: mL, anyUnit: true }
-    - id: b
       marks: 3
-      prompt: Compare how well the buffer resists 15 mL of 2.00 mol L⁻¹ hydrochloric acid and 15 mL of 2.00 mol L⁻¹ sodium hydroxide solution. Explain your answer.
+      prompt: Compare how well the buffer resists 0.030 mol of hydrochloric acid and 0.030 mol of sodium hydroxide. Explain your answer.
       rating: 1580
       rubric:
         criteria:
@@ -566,20 +567,12 @@
           - { id: base, description: "Says that 0.030 mol of base uses up most (75%) of the 0.0400 mol of NH₄⁺, so the pH rises considerably", points: 1, dimension: reasoning }
           - { id: conclude, description: "Concludes clearly that its capacity is five times as large for acid as for base, because the two parts have unequal amounts", points: 1, dimension: clarity }
   solution: |
-    **(a)** The weak acid is $\ce{NH4+}$: $\ce{NH4+(aq) + OH-(aq) -> NH3(aq) + H2O(l)}$
-
-    $$n(\ce{NaOH}) = n(\ce{NH4+}) = 0.0400\ \text{mol} \qquad V(\ce{NaOH}) = \frac{n}{c} = \frac{0.0400}{2.00} = 0.0200\ \text{L} = 20.0\ \text{mL}$$
-
-    **(b)** 15 mL of either solution contains $2.00 \times 0.015 = 0.030$ mol.
-
     *Acid:* $\ce{NH3}$ takes it up. This uses 0.030 mol out of 0.200 mol, which is 15%. The ratio of $\ce{NH4+}$ to $\ce{NH3}$ stays well below 1, and the pH falls only slightly.
 
-    *Base:* $\ce{NH4+}$ takes it up. This uses 0.030 mol out of 0.0400 mol, which is 75%. Only 0.010 mol of $\ce{NH4+}$ is left. $[\ce{H3O+}]$ falls to about a quarter of its value, so the pH rises considerably. Another 5 mL would use up the rest.
+    *Base:* $\ce{NH4+}$ takes it up. This uses 0.030 mol out of 0.0400 mol, which is 75%. Only 0.010 mol of $\ce{NH4+}$ is left. $[\ce{H3O+}]$ falls to about a quarter of its value, so the pH rises considerably. Another 0.010 mol would use up the rest.
 
     The buffer contains five times as much $\ce{NH3}$ as $\ce{NH4+}$, so its capacity for acid is five times its capacity for base.
-  verify: |
-    def answers(**rest):
-        return {"a": Rational("0.0400")/2*1000}
+
 
 - id: chem.acids.buffers.three-recipes
   title: "Three Recipes, One Buffer"
@@ -678,171 +671,182 @@
   skills: { primary: chem.acids.buffers }
   subsection: "Buffering capacity"
   rating: 1710
-  responseSkills: { calculation: 1690, clarity: 1660, reasoning: 1710 }
+  responseSkills: { calculation: 1690, clarity: 1710, reasoning: 1710 }
   requiresCalculator: true
   stem: |
-    For ethanoic acid, $K_a = 1.80 \times 10^{-5}$ at 25°C. Buffer 1 contains $\ce{CH3COOH}$ and $\ce{CH3COO-}$ at 0.500 mol L⁻¹ each, and buffer 2 at 0.0500 mol L⁻¹ each. In both, $[\ce{H3O+}] = 1.80 \times 10^{-5}$ mol L⁻¹. Then 0.0200 mol of hydrogen chloride is dissolved in 1.00 L of each.
+    Buffer 1 contains $\ce{CH3COOH}$ and $\ce{CH3COO-}$ at 0.500 mol L⁻¹ each, and buffer 2 at 0.0500 mol L⁻¹ each. Hydrogen chloride is dissolved in 1.00 L of each.
+
+    | Hydrogen chloride added (mol) | 0 | 0.0200 |
+    |---|---|---|
+    | pH of buffer 1 | 4.74 | 4.71 |
+    | pH of buffer 2 | 4.74 | 4.38 |
   parts:
     - id: a
-      prompt: Calculate $[\ce{H3O+}]$ in buffer 1.
-      rating: 1590
-      answer: { type: numeric, key: '0.0000195', sigFigs: 3, unit: mol L^-1, anyUnit: true }
+      marks: 2
+      prompt: |
+        Both buffers take up practically all of the acid. Explain why the pH of buffer 2 still changes much more. Compare the fractions of the ethanoate ions that are used up.
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: one, description: "Buffer 1: says that 0.0200 mol out of 0.500 mol is used up, only 4%, so the ratio of the two parts hardly changes", points: 1, dimension: reasoning }
+          - { id: two, description: "Buffer 2: says that 0.0200 mol out of 0.0500 mol is used up, 40%, so the ratio changes a lot", points: 1, dimension: reasoning }
     - id: b
-      prompt: Calculate $[\ce{H3O+}]$ in buffer 2.
-      rating: 1600
-      answer: { type: numeric, key: '0.0000420', sigFigs: 3, unit: mol L^-1, anyUnit: true }
+      prompt: |
+        In another experiment, 0.0600 mol of hydrogen chloride is dissolved in 1.00 L of buffer 2. Calculate the pH. Only the $\ce{H3O+}$ that is left over from the hydrochloric acid matters here.
+      rating: 1690
+      answer: { type: numeric, key: '2.00', sigFigs: 3 }
     - id: c
-      marks: 3
-      prompt: A student expects that 0.0600 mol of hydrogen chloride would triple the change in each buffer. Explain what would really happen in each.
+      marks: 2
+      prompt: |
+        A student expected that 0.0600 mol would change the pH of buffer 2 by about 3 times as much as 0.0200 mol. Explain why this is wrong.
       rating: 1710
       rubric:
         criteria:
-          - { id: two, description: "Buffer 2: says that 0.0600 mol is more than the 0.0500 mol of CH₃COO⁻, so the capacity is exceeded and about 0.010 mol L⁻¹ of H₃O⁺ is left over", points: 1, dimension: reasoning }
-          - { id: size, description: "Says clearly that [H₃O⁺] in buffer 2 therefore becomes hundreds of times as high, not a few times", points: 1, dimension: clarity }
-          - { id: one, description: "Buffer 1: finds about 2.29 × 10⁻⁵ mol L⁻¹ (0.560/0.440), so the change is still slight, about 3.3 times the first change", points: 1, dimension: calculation }
+          - { id: over, description: "Says that 0.0600 mol is more than the 0.0500 mol of ethanoate ions, so the buffering capacity is exceeded", points: 1, dimension: reasoning }
+          - { id: then, description: "Explains clearly that once the ethanoate ions are used up, nothing accepts the protons, and the pH falls suddenly, not in proportion", points: 1, dimension: clarity }
   solution: |
-    The added $\ce{H3O+}$ turns 0.0200 mol of $\ce{CH3COO-}$ into $\ce{CH3COOH}$.
+    **(a)** Each mole of acid turns one mole of $\ce{CH3COO-}$ into $\ce{CH3COOH}$.
 
-    **(a)** $[\ce{H3O+}] = 1.80 \times 10^{-5} \times \dfrac{0.520}{0.480} = 1.95 \times 10^{-5}$ mol L⁻¹
+    - *Buffer 1:* $\dfrac{0.0200}{0.500} = 4\%$ of the ethanoate ions are used up. The two parts are still nearly equal.
+    - *Buffer 2:* $\dfrac{0.0200}{0.0500} = 40\%$ of them are used up. The ratio of the parts changes from $1 : 1$ to $7 : 3$.
 
-    **(b)** $[\ce{H3O+}] = 1.80 \times 10^{-5} \times \dfrac{0.0700}{0.0300} = 4.20 \times 10^{-5}$ mol L⁻¹
+    The pH of a buffer depends on this ratio, so it changes more in buffer 2.
 
-    **(c)** *Buffer 1:* with 0.0600 mol,
+    **(b)** The 0.0500 mol of ethanoate ions uses up 0.0500 mol of $\ce{H3O+}$, and 0.0100 mol is left in 1.00 L.
 
-    $$[\ce{H3O+}] = 1.80 \times 10^{-5} \times \frac{0.560}{0.440} = 2.29 \times 10^{-5}\ \text{mol L}^{-1}$$
+    $$\text{pH} = -\log_{10} 0.0100 = 2.00$$
 
-    The change is a little more than three times the first one, but it is still slight.
-
-    *Buffer 2:* it contains only 0.0500 mol of $\ce{CH3COO-}$. All of it reacts, and $0.0600 - 0.0500 = 0.0100$ mol of $\ce{H3O+}$ is left over. So $[\ce{H3O+}]$ is about 0.0100 mol L⁻¹, more than 500 times its value at the start. The buffering capacity has been exceeded, and the pH falls sharply. The effect of added acid isn't proportional to its amount: it gets larger as the conjugate base runs out.
+    **(c)** 0.0600 mol of acid is more than the ethanoate ions can take up. The buffering capacity is exceeded. Up to 0.0500 mol, the ions accept nearly every proton, and the pH falls slowly. After that nothing accepts them, and every further $\ce{H3O+}$ stays in the solution. The pH falls by 2.74 units, not by 3 times 0.36.
   verify: |
     def answers(**rest):
-        k, x = Rational("1.80")/10**5, Rational("0.0200")
-        f = lambda c: k*(c + x)/(c - x)
-        return {"a": f(Rational("0.500")), "b": f(Rational("0.0500"))}
+        return {"b": N(-log(Rational("0.06") - Rational("0.05"), 10), 12)}
+
 
 - id: chem.acids.buffers.equal-is-best
   title: "Why Equal Parts Are Best"
   skills: { primary: chem.acids.buffers }
   subsection: "Choosing a buffer"
   rating: 1740
-  responseSkills: { calculation: 1700, clarity: 1690, reasoning: 1740 }
-  requiresCalculator: true
+  responseSkills: { clarity: 1700, reasoning: 1740 }
   stem: |
-    Two buffers are made from the same weak acid HA and its conjugate base $\ce{A-}$. Each contains 0.200 mol in total in 1.00 L.
+    Three buffers are made from the same weak acid HA and its conjugate base $\ce{A-}$. Each contains 0.200 mol in total in 1.00 L.
 
-    | Buffer | $n(\ce{HA})$ (mol) | $n(\ce{A-})$ (mol) |
-    |---|---|---|
-    | 1 | 0.100 | 0.100 |
-    | 2 | 0.180 | 0.0200 |
+    | Buffer | $n(\ce{HA})$ (mol) | $n(\ce{A-})$ (mol) | Change in pH with 0.0100 mol of $\ce{HCl}$ | Change in pH with 0.0100 mol of $\ce{NaOH}$ |
+    |---|---|---|---|---|
+    | 1 | 0.100 | 0.100 | −0.09 | +0.09 |
+    | 2 | 0.180 | 0.0200 | −0.32 | +0.20 |
+    | 3 | 0.0200 | 0.180 | | |
   parts:
     - id: a
-      prompt: By what factor does $[\ce{H3O+}]$ increase in buffer 1 when 0.0100 mol of hydrogen chloride is dissolved in it?
+      marks: 2
+      prompt: |
+        Explain why buffer 2 is much worse than buffer 1 at resisting the acid.
       rating: 1640
-      answer: { type: numeric, key: '1.22222', sigFigs: 3, tolerance: 0.003 }
+      rubric:
+        criteria:
+          - { id: half, description: "Says that the acid uses up A⁻, and 0.0100 mol is half of the A⁻ in buffer 2 but only a tenth of it in buffer 1", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Says that the ratio of HA to A⁻, on which the pH depends, therefore changes much more in buffer 2", points: 1, dimension: reasoning }
     - id: b
-      prompt: By what factor does it increase in buffer 2 when the same amount is dissolved?
-      rating: 1660
-      answer: { type: numeric, key: '2.11111', sigFigs: 3, tolerance: 0.003 }
-    - id: c
       marks: 3
-      prompt: Show that buffer 2 is also worse at resisting 0.0100 mol of sodium hydroxide, although it contains more of the weak acid. Explain why a buffer with equal amounts is the best choice when acid *or* base might be added.
+      prompt: |
+        A student expected buffer 2 to be *better* than buffer 1 at resisting the base, because it contains more HA. Use the ratio of the two parts to explain why it is worse here too.
       rating: 1740
       rubric:
         criteria:
-          - { id: values, description: "Finds that with base [H₃O⁺] is multiplied by about 0.818 in buffer 1 (0.090/0.110) and by about 0.630 in buffer 2 ((0.170/0.0300) ÷ 9)", points: 1, dimension: calculation }
-          - { id: small, description: "Explains that the ratio [HA]/[A⁻] changes most when the smaller of the two amounts is small, because 0.0100 mol is then a large fraction of it, whether A⁻ is used up or formed", points: 1, dimension: reasoning }
-          - { id: equal, description: "Concludes clearly that for a fixed total, the smaller amount is as large as possible when the two are equal", points: 1, dimension: clarity }
+          - { id: plenty, description: "Says that there is plenty of HA in both buffers to use up the hydroxide ions, so its amount isn't the problem", points: 1, dimension: reasoning }
+          - { id: grow, description: "Explains that the reaction forms 0.0100 mol of A⁻, which raises the small amount in buffer 2 by half, but the amount in buffer 1 by only a tenth", points: 1, dimension: reasoning }
+          - { id: change, description: "Concludes that the ratio of the parts again changes more in buffer 2", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: |
+        Predict the two missing values, and state the best choice when acid or base might be added.
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: mirror, description: "Predicts −0.20 with the acid and +0.32 with the base, because the roles of the two parts are exchanged", points: 1, dimension: reasoning }
+          - { id: equal, description: "States clearly that equal amounts are best: for a fixed total, the smaller of the two amounts is then as large as possible", points: 1, dimension: clarity }
   solution: |
-    $[\ce{H3O+}] = K_a \times \dfrac{[\ce{HA}]}{[\ce{A-}]}$, so $[\ce{H3O+}]$ changes by the same factor as the ratio of the amounts.
+    **(a)** The acid reacts with $\ce{A-}$. In buffer 1, it uses up 0.0100 mol out of 0.100 mol, a tenth. In buffer 2, it uses up 0.0100 mol out of 0.0200 mol, half of it. The pH depends on the ratio of HA to $\ce{A-}$, and this ratio changes much more in buffer 2.
 
-    **(a)** The ratio goes from 1.00 to $\dfrac{0.110}{0.0900} = 1.22$, so the factor is 1.22.
+    **(b)** Both buffers contain far more HA than the 0.0100 mol that is needed, so the hydroxide ions are used up in both. But each of them also forms an $\ce{A-}$ ion. In buffer 1, the amount of $\ce{A-}$ rises from 0.100 to 0.110 mol, by a tenth. In buffer 2 it rises from 0.0200 to 0.0300 mol, by half. So the ratio, and with it the pH, changes more in buffer 2 again.
 
-    **(b)** The ratio goes from $\dfrac{0.180}{0.0200} = 9.00$ to $\dfrac{0.190}{0.0100} = 19.0$, so the factor is $\dfrac{19.0}{9.00} = 2.11$.
+    **(c)** Buffer 3 is the mirror image of buffer 2, with the roles of HA and $\ce{A-}$ exchanged. So the changes are −0.20 with acid and +0.32 with base.
 
-    **(c)** Sodium hydroxide turns 0.0100 mol of $\ce{HA}$ into $\ce{A-}$.
-
-    - Buffer 1: the ratio goes from 1.00 to $\dfrac{0.0900}{0.110} = 0.818$. The factor is 0.818.
-    - Buffer 2: the ratio goes from 9.00 to $\dfrac{0.170}{0.0300} = 5.67$. The factor is $\dfrac{5.67}{9.00} = 0.630$.
-
-    A factor of 0.630 is a larger change than 0.818, so buffer 2 is worse here too.
-
-    It has plenty of $\ce{HA}$ to take up the base, but the reaction forms 0.0100 mol of $\ce{A-}$. That is half of the small amount that was there, so the ratio changes a lot. In general, the ratio is most sensitive when *either* amount is small. For a fixed total, the smaller of the two amounts is as large as possible when they are equal. So equal amounts give the best protection against both acid and base.
-  verify: |
-    def answers(**rest):
-        x = Rational("0.0100")
-        f = lambda ha, a: ((ha + x)/(a - x))/(ha/a)
-        return {"a": f(Rational("0.100"), Rational("0.100")), "b": f(Rational("0.180"), Rational("0.0200"))}
+    The pH is most sensitive when one of the parts is present in a small amount. For a fixed total, the smaller amount is as large as possible when both are equal. So equal amounts are the best choice.
 
 - id: chem.acids.buffers.lungs-help-the-blood
   title: "A Buffer That Breathes"
-  skills: { primary: chem.acids.buffers }
+  skills: { primary: chem.acids.buffers, secondary: [chem.equilibrium.le-chatelier] }
   subsection: "Adding acid"
   rating: 1770
-  responseSkills: { calculation: 1720, clarity: 1730, reasoning: 1770 }
-  requiresCalculator: true
+  responseSkills: { clarity: 1770, reasoning: 1770, synthesis: 1770 }
   stem: |
-    Dissolved carbon dioxide in the blood acts as the weak acid of a buffer:
+    Dissolved carbon dioxide acts as the weak acid of a buffer in the blood:
 
-    $$\ce{CO2(aq) + 2H2O(l) <=> HCO3-(aq) + H3O+(aq)} \qquad K = \frac{[\ce{HCO3-}][\ce{H3O+}]}{[\ce{CO2}]} = 7.90 \times 10^{-7}\ \text{at 37°C}$$
+    $$\ce{CO2(aq) + 2H2O(l) <=> HCO3-(aq) + H3O+(aq)}$$
 
-    Normally, $[\ce{HCO3-}] = 24.0 \times 10^{-3}$ mol L⁻¹ and $[\ce{CO2}] = 1.20 \times 10^{-3}$ mol L⁻¹. Suppose that $4.00 \times 10^{-3}$ mol of a strong acid is added to each liter of blood.
+    Blood contains 20 times as much $\ce{HCO3-}$ as $\ce{CO2}$. The table shows what happens when the same amount of a strong acid is added to a liter of blood in two ways.
+
+    | | $[\ce{H3O+}]$ (mol L⁻¹) |
+    |---|---|
+    | Normal blood | $4.0 \times 10^{-8}$ |
+    | In a sealed container | $2.1 \times 10^{-7}$ |
+    | In the body | $4.7 \times 10^{-8}$ |
+
+    A value above $1.6 \times 10^{-7}$ mol L⁻¹ is deadly.
   parts:
     - id: a
-      prompt: Calculate $[\ce{H3O+}]$ if the carbon dioxide that forms stays in the blood.
-      rating: 1670
-      answer: { type: numeric, key: '2.054\times10^{-7}', sigFigs: 3, tolerance: 0.004, unit: mol L^-1, anyUnit: true }
+      marks: 2
+      prompt: |
+        Explain, with the equilibrium, how the blood in the sealed container uses up most of the added acid, and what else forms.
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: left, description: "Says that the added H₃O⁺ shifts the system to the left, so HCO₃⁻ uses it up", points: 1, dimension: reasoning }
+          - { id: co2, description: "Says that more dissolved carbon dioxide forms and stays in the container", points: 1, dimension: reasoning }
     - id: b
-      prompt: Calculate $[\ce{H3O+}]$ if the lungs remove all of the extra carbon dioxide, so that $[\ce{CO2}]$ returns to $1.20 \times 10^{-3}$ mol L⁻¹.
-      rating: 1690
-      answer: { type: numeric, key: '4.74\times10^{-8}', sigFigs: 3, tolerance: 0.004, unit: mol L^-1, anyUnit: true }
-    - id: c
-      marks: 3
-      prompt: 'The normal value of $[\ce{H3O+}]$ in blood is $3.95 \times 10^{-8}$ mol L⁻¹, and a value above $1.6 \times 10^{-7}$ mol L⁻¹ is deadly. A chemist remarks that a buffer whose parts are in the ratio 20 : 1 should be poor. Use your answers to explain why it works well in the body.'
+      marks: 4
+      prompt: |
+        A chemist remarks that a buffer whose parts are in the ratio 20 : 1 should be poor. Explain why this is true in the sealed container, but not in the body.
       rating: 1770
       rubric:
         criteria:
-          - { id: closed, description: "Says that in a closed container the chemist would be right: [H₃O⁺] would be about 5 times normal, which is deadly", points: 1, dimension: reasoning }
-          - { id: open, description: "Says that the lungs remove the weak acid that forms, so its concentration doesn't rise, and [H₃O⁺] is only about 1.2 times normal", points: 1, dimension: reasoning }
-          - { id: why, description: "Explains clearly that the body is an open system, so only the amount of HCO₃⁻ limits the capacity, and there is a lot of it", points: 1, dimension: clarity }
+          - { id: ratio, description: "Says that in the container the small amount of CO₂ rises several times over, so the ratio of the parts, and the pH, change a lot", points: 1, dimension: reasoning }
+          - { id: lungs, description: "Says that in the body the lungs breathe out the extra CO₂, so its concentration stays nearly normal", points: 1, dimension: reasoning }
+          - { id: again, description: "Says that the lower concentration of CO₂ keeps the system shifted to the left, so more H₃O⁺ is used up", points: 1, dimension: reasoning }
+          - { id: clear, description: "Concludes clearly that the body is an open system, so only the large amount of HCO₃⁻ limits how much acid it can take up", points: 1, dimension: clarity }
+    - id: c
+      marks: 2
+      prompt: |
+        A patient with a lung disease can't breathe out carbon dioxide fast enough. Predict the effect on the pH of the blood, and explain it.
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: lower, description: "Predicts a lower pH", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that carbon dioxide collects in the blood and shifts the system to the right, so more H₃O⁺ forms", points: 1, dimension: reasoning }
   solution: |
-    The strong acid turns $4.00 \times 10^{-3}$ mol of $\ce{HCO3-}$ into $\ce{CO2}$ in each liter, so $[\ce{HCO3-}] = 20.0 \times 10^{-3}$ mol L⁻¹.
+    **(a)** The added $\ce{H3O+}$ shifts the system to the left:
 
-    **(a)** $[\ce{CO2}] = (1.20 + 4.00) \times 10^{-3} = 5.20 \times 10^{-3}$ mol L⁻¹
+    $$\ce{HCO3-(aq) + H3O+(aq) -> CO2(aq) + 2H2O(l)}$$
 
-    $$[\ce{H3O+}] = K \times \frac{[\ce{CO2}]}{[\ce{HCO3-}]} = 7.90 \times 10^{-7} \times \frac{5.20}{20.0} = 2.05 \times 10^{-7}\ \text{mol L}^{-1}$$
+    Hydrogencarbonate ions use up most of the acid. More dissolved carbon dioxide forms, and it can't leave the container.
 
-    **(b)** $[\ce{CO2}]$ is back at $1.20 \times 10^{-3}$ mol L⁻¹:
+    **(b)** *In the container* the chemist is right. There is little $\ce{CO2}$ at the start, so the amount that forms makes its concentration several times as high. The ratio of the two parts changes a lot, and $[\ce{H3O+}]$ rises to about 5 times its normal value, which is deadly.
 
-    $$[\ce{H3O+}] = 7.90 \times 10^{-7} \times \frac{1.20}{20.0} = 4.74 \times 10^{-8}\ \text{mol L}^{-1}$$
+    *In the body* the lungs breathe out the extra carbon dioxide. Its concentration stays close to normal, and the system stays shifted to the left. $[\ce{H3O+}]$ is only a little above normal. The weak acid that forms is simply thrown away. So the capacity depends only on $\ce{HCO3-}$, and there is a lot of it.
 
-    **(c)** In a sealed flask, the chemist would be right. There is so little $\ce{CO2}$ at the start that the $\ce{CO2}$ formed by the acid makes it more than four times as concentrated. $[\ce{H3O+}]$ would be $2.05 \times 10^{-7}$ mol L⁻¹, about 5 times the normal value, which is deadly.
-
-    But the blood is an open system. We breathe out the extra $\ce{CO2}$, so the weak acid doesn't build up. $[\ce{H3O+}]$ rises only from $3.95 \times 10^{-8}$ to $4.74 \times 10^{-8}$ mol L⁻¹, a factor of 1.2. Only the amount of $\ce{HCO3-}$ limits how much acid the blood can take up, and there is a large amount of it.
-  verify: |
-    def answers(**rest):
-        K = Rational("7.90")/10**7
-        b, c, x = Rational("24.0"), Rational("1.20"), Rational("4.00")
-        return {"a": K*(c + x)/(b - x), "b": K*c/(b - x)}
+    **(c)** The pH falls. Carbon dioxide collects in the blood. It is on the left side of the equation, so the system shifts to the right, and more $\ce{H3O+}$ forms.
 
 - id: chem.acids.buffers.strong-acid-in-disguise
   title: "Is Strong Acid a Buffer in Disguise?"
   skills: { primary: chem.acids.buffers }
   subsection: "What makes a buffer"
   rating: 1780
-  responseSkills: { calculation: 1720, clarity: 1740, reasoning: 1780 }
-  requiresCalculator: true
+  responseSkills: { clarity: 1740, reasoning: 1780 }
   stem: |
-    Solution 1 is 0.100 mol L⁻¹ hydrochloric acid. Solution 2 is a buffer that contains a weak acid HA and its conjugate base $\ce{A-}$, each at 0.100 mol L⁻¹. A student dissolves 0.00100 mol of hydrogen chloride in 1.00 L of each and finds that $[\ce{H3O+}]$ changes by a *smaller* factor in the hydrochloric acid. "So hydrochloric acid is the better buffer," says the student.
+    Solution 1 is 0.100 mol L⁻¹ hydrochloric acid. Solution 2 is a buffer that contains a weak acid HA and its conjugate base $\ce{A-}$, each at 0.100 mol L⁻¹. A student dissolves 0.00100 mol of hydrogen chloride in 1.00 L of each and finds that $[\ce{H3O+}]$ rises by 1% in the hydrochloric acid and by 2% in the buffer. "So hydrochloric acid is the better buffer," says the student.
   parts:
     - id: a
-      marks: 2
-      prompt: Show by calculation that the student's observation is correct.
-      rating: 1690
-      rubric:
-        criteria:
-          - { id: strong, description: "Finds the factor 0.101/0.100 = 1.01 for the hydrochloric acid", points: 1, dimension: calculation }
-          - { id: buffer, description: "Finds the factor 0.101/0.099 ≈ 1.02 for the buffer", points: 1, dimension: calculation }
-    - id: b
       marks: 2
       prompt: Explain, in terms of what happens to the added $\ce{H3O+}$ ions in each solution, why hydrochloric acid still isn't a buffer.
       rating: 1740
@@ -850,7 +854,7 @@
         criteria:
           - { id: stay, description: "Says that in hydrochloric acid all of the added H₃O⁺ stays in the solution; it seems little only because so much was already there", points: 1, dimension: reasoning }
           - { id: used, description: "Says that in the buffer A⁻ uses up nearly all of the added H₃O⁺, because it is the conjugate base of a weak acid; HCl has no such partner", points: 1, dimension: reasoning }
-    - id: c
+    - id: b
       marks: 3
       prompt: Suggest one simple experiment, without adding any acid or base, in which the pH of one solution changes clearly but that of the other hardly does. Predict and explain both results.
       rating: 1780
@@ -860,21 +864,14 @@
           - { id: hcl, description: "Predicts that [H₃O⁺] in the hydrochloric acid falls by the same factor (to a tenth), so its pH rises by 1", points: 1, dimension: reasoning }
           - { id: ratio, description: "Predicts, with a clear reason, that the pH of the buffer hardly changes, because [HA] and [A⁻] fall by the same factor and [H₃O⁺] depends on their ratio", points: 1, dimension: clarity }
   solution: |
-    **(a)** *Hydrochloric acid:* $[\ce{H3O+}]$ goes from 0.100 to 0.101 mol L⁻¹, a factor of $\dfrac{0.101}{0.100} = 1.01$.
-
-    *Buffer:* 0.00100 mol of $\ce{A-}$ turns into $\ce{HA}$. $[\ce{H3O+}] = K_a \times \dfrac{[\ce{HA}]}{[\ce{A-}]}$, so it changes by a factor of
-
-    $$\frac{0.101}{0.0990} = 1.02.$$
-
-    The student's observation is correct.
-
-    **(b)** In hydrochloric acid, *all* of the added $\ce{H3O+}$ ions stay in the solution. Nothing takes them up, because $\ce{Cl-}$ is the conjugate base of a strong acid. The change looks small only because there was already a very large amount of $\ce{H3O+}$.
+    **(a)** In hydrochloric acid, *all* of the added $\ce{H3O+}$ ions stay in the solution. Nothing takes them up, because $\ce{Cl-}$ is the conjugate base of a strong acid. The change looks small only because there was already a very large amount of $\ce{H3O+}$.
 
     In the buffer, $\ce{A-}$ uses up nearly all of the added ions. A buffer needs a weak acid and its conjugate base, and the hydrochloric acid has neither.
 
-    **(c)** Add water, for example until each solution has ten times its volume, and measure the pH before and after.
+    **(b)** Add water, for example until each solution has ten times its volume, and measure the pH before and after.
 
     - *Hydrochloric acid:* the same $\ce{H3O+}$ ions are in ten times the volume. $[\ce{H3O+}]$ falls from 0.100 to 0.0100 mol L⁻¹, and the pH rises from 1.0 to 2.0.
     - *Buffer:* $[\ce{HA}]$ and $[\ce{A-}]$ both fall to a tenth. Their ratio stays the same, so $[\ce{H3O+}]$ and the pH hardly change.
 
     The hydrochloric acid has a low pH but no mechanism that protects it. The buffer has one.
+
