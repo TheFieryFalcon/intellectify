@@ -21,8 +21,8 @@
   const index = $derived(data.index);
   const courses = $derived(data.courses);
   const people = $derived(data.people);
-  /** "Mathematics Specialist, Mathematics Methods, Chemistry or Physics": every public course, so the intro follows the content. */
-  const courseNames = $derived(courses.length ? new Intl.ListFormat("en-AU", { type: "disjunction" }).format(courses.map((c) => c.name)) : "courses");
+  /** "Mathematics Specialist, Mathematics Methods, Chemistry, or Physics": every public course, so the intro follows the content. en-US for the Oxford comma (SPEC §16.1). */
+  const courseNames = $derived(courses.length ? new Intl.ListFormat("en-US", { type: "disjunction" }).format(courses.map((c) => c.name)) : "courses");
   const cardCount = $derived(data.cardCount);
 
   /** The question count as a sum over the pools: total = practice + section quiz + unit quiz + Challenge. */
@@ -52,7 +52,7 @@
   });
 
   const TIERS = [
-    { tier: 1, name: "Recall", text: "Definitions, notation and one-step procedures" },
+    { tier: 1, name: "Recall", text: "Definitions, notation, and one-step procedures" },
     { tier: 2, name: "Application", text: "Routine problems with several steps" },
     { tier: 3, name: "Exam standard", text: "Typical WACE exam questions" },
     { tier: 4, name: "Top of the exam", text: "The hardest questions on a WACE paper" },
@@ -107,7 +107,7 @@
       <p class="why">Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR {courseNames} in Western Australia.</p>
       <blockquote class="motivation">
         <p>
-          “I built Intellectify out of a love of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to
+          “I built Intellectify out of a love of mathematics, philosophy, and problem solving, and out of frustration with teaching that asks students to
           memorize and drill rather than understand.”
         </p>
         <cite>Founder</cite>
@@ -185,7 +185,7 @@
   {#if people.length}
     <section class="wrap">
       <h2>Great thinkers to collect</h2>
-      <p class="lead">{cardCount} cards of mathematicians, scientists and philosophers, from Antiquity to today, collected as you practice.</p>
+      <p class="lead">{cardCount} cards of mathematicians, scientists, and philosophers, from Antiquity to today, collected as you practice.</p>
       <ol class="people">
         {#each people as m (m.id)}
           <li>

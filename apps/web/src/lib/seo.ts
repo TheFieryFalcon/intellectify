@@ -6,10 +6,10 @@
 export const SITE = "https://intellectify.net";
 
 /** The home page's title in search results. */
-export const SITE_TITLE = "Intellectify: WACE Maths, Chemistry and Physics Practice Questions";
+export const SITE_TITLE = "Intellectify: WACE Maths, Chemistry, and Physics Practice Questions";
 
 export const SITE_DESCRIPTION =
-  "Free WACE ATAR practice questions, worksheets and tutorials for Maths Specialist, Maths Methods, Chemistry and Physics, Years 11 and 12, with instant checking and marked written answers.";
+  "Free WACE ATAR practice questions, worksheets, and tutorials for Maths Specialist, Maths Methods, Chemistry, and Physics, Years 11 and 12, with instant checking and marked written answers.";
 
 /** schema.org data for search results: the site's name, and what the app is and who it's for. */
 export function siteJsonLd(): string {
