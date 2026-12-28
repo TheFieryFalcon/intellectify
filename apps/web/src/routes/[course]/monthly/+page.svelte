@@ -45,7 +45,7 @@
   const month = $derived(/^\d{4}-(0[1-9]|1[0-2])$/.test(page.url.searchParams.get("m") ?? "") ? page.url.searchParams.get("m")! : thisMonth);
   const key = $derived(monthlyKey(data.course.id, month, year));
   const hasProblem = $derived(monthlyYearGroups(month, data.course.calendars ?? []).includes(year));
-  const past = $derived([...new Set(openedMonthly(data.course.monthly).map((e) => e.month))].filter((m) => m !== month).sort().reverse());
+  const past = $derived([...new Set(openedMonthly(data.course.monthly).filter((e) => e.yearGroup === year).map((e) => e.month))].filter((m) => m !== month).sort().reverse());
 
   let problem = $state<MonthlyProblemT | null>(null);
   let loading = $state(true);
