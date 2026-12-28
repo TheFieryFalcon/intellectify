@@ -97,8 +97,8 @@ export function verifyQuestions(
   // Every auto-marked part of every question with verify code must be covered, for every variant.
   for (const q of byId.values()) {
     if (only && !only.has(q.id)) continue;
-    // Formulas and equations are checked by the build itself (balance, charge, states).
-    const byBuild = (p: { answer?: { type: string } }) => p.answer?.type === "formula" || p.answer?.type === "chemical-equation";
+    // Formulas, equations and structures are checked by the build itself (balance, charge, states, valence).
+    const byBuild = (p: { answer?: { type: string } }) => ["formula", "chemical-equation", "structure"].includes(p.answer?.type ?? "");
     const autoParts = q.parts.filter((p) => p.answer && !byBuild(p)).map((p) => p.id);
     if (!q.verify) {
       // Every computed answer must be machine-checked (SPEC §11.2).

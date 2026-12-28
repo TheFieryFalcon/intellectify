@@ -14,6 +14,7 @@
   import MathTextEditor from "./MathTextEditor.svelte";
   import { handOffSignals, newSignals, provideSignals } from "$lib/paste";
   import InkPad from "./InkPad.svelte";
+  import SketchPad from "./SketchPad.svelte";
   import { stylusOn } from "$lib/ink";
   import type { Key } from "$lib/keypad";
   import { isTouch } from "$lib/mathlive";
@@ -64,7 +65,8 @@
   let photos = $state<Record<string, string[]>>({});
   let reading = $state<Record<string, boolean>>({});
   let photoError = $state<Record<string, string>>({});
-  let fromPhoto = $state<Record<string, boolean>>({});
+  /** What the text in the answer was last read from. */
+  let readFrom = $state<Record<string, "photo" | "drawing">>({});
 
   async function addPhotos(partId: string, e: Event & { currentTarget: HTMLInputElement }) {
     const files = [...(e.currentTarget.files ?? [])];
@@ -81,6 +83,12 @@
   }
   const removePhoto = (partId: string, i: number) => (photos[partId] = (photos[partId] ?? []).filter((_, j) => j !== i));
 
+  function addText(partId: string, text: string, from: "photo" | "drawing") {
+    const before = (answers[partId] ?? "").trim();
+    answers[partId] = before ? `${before}\n\n${text}` : text;
+    readFrom[partId] = from;
+  }
+
   async function readPhotos(partId: string) {
     const pages = photos[partId] ?? [];
     if (!pages.length || !session.backend) return;
@@ -88,9 +96,7 @@
     photoError[partId] = "";
     try {
       const text = await transcribePhotos(session.backend, pages);
-      const before = (answers[partId] ?? "").trim();
-      answers[partId] = before ? `${before}\n\n${text}` : text;
-      fromPhoto[partId] = true;
+      addText(partId, text, "photo");
       photos[partId] = [];
     } catch (err) {
       photoError[partId] = (err as Error).message;
@@ -114,6 +120,13 @@
   const writeIn = (partId: string) => {
     inkPart = partId;
     pad?.open();
+  };
+  /** Drawings (SPEC §7.2): offered where the question asks for one. */
+  let sketch = $state<SketchPad>();
+  let sketchPart = $state<string | null>(null);
+  const drawIn = (p: (typeof parts)[number]) => {
+    sketchPart = p.id;
+    sketch?.open(p.id, p.drawing === true || !p.drawing ? null : p.drawing);
   };
   /** Paste detector signals for this answer (SPEC §7.2), shared with its editors. */
   const signals = newSignals();
@@ -176,7 +189,7 @@
               bind:value={answers[p.id]}
               disabled={sending}
               label="Answer{parts.length > 1 ? ` to part ${p.id}` : ''}"
-              placeholder="Your working. Use the keypad or type $ for maths"
+              placeholder={p.drawing ? "Draw it here or on paper, or describe it" : "Your working. Use the keypad or type $ for maths"}
               onfocus={() => (activePart = p.id)}
             />
             {#if photos[p.id]?.length}
@@ -194,6 +207,12 @@
               </div>
             {/if}
             <div class="under">
+              {#if p.drawing}
+                <button type="button" class="photo btn link" disabled={sending} onclick={() => drawIn(p)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2 V13.5 H14 M4.5 11 C7 11 6.5 4.5 9 4.5 S11.5 8.5 13.5 8.5" /></svg>
+                  Draw
+                </button>
+              {/if}
               <button type="button" class="photo btn link" disabled={sending} onpointerdown={(e) => e.preventDefault()} onclick={() => editors[p.id]?.addMath()}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 9 H4.5 L6.8 13.5 L10 2.5 H14" /></svg>
                 Maths
@@ -214,7 +233,7 @@
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 V3 M4.8 6.2 L8 3 L11.2 6.2 M2.5 10.5 V13 H13.5 V10.5" /></svg>
                 Upload
               </label>
-              {#if fromPhoto[p.id] && !reading[p.id]}<span class="from-photo">From photo: check it</span>{/if}
+              {#if readFrom[p.id] && !reading[p.id]}<span class="from-photo">From {readFrom[p.id]}: check it</span>{/if}
               {#if photoError[p.id]}<span class="photo-error" role="status">{photoError[p.id]}</span>{/if}
               <span class="count muted" class:bad={(answers[p.id] ?? "").length > MAX_ANSWER}>{(answers[p.id] ?? "").length} / {MAX_ANSWER}</span>
             </div>
@@ -225,6 +244,8 @@
 
     {#if !submitted && !touch}<MathKeypad oninsert={press} />{/if}
     {#if !submitted && stylusOn()}<InkPad bind:this={pad} oninsert={(latex) => inkPart && editors[inkPart]?.insert({ insert: latex } as Key)} />{/if}
+
+    {#if !submitted && parts.some((p) => p.drawing)}<SketchPad bind:this={sketch} ondone={(text) => sketchPart && addText(sketchPart, text, "drawing")} />{/if}
 
     {#if !submitted}
       <div class="actions">

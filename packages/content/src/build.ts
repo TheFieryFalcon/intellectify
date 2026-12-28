@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { atSigFigs, checkAnswer, evaluate, imbalance, organicSaltMetalFirst, parseChemEquation, parseChemFormula, parseLatex, readUnit } from "@intellectify/checker";
+import { atSigFigs, checkAnswer, evaluate, imbalance, organicSaltMetalFirst, parseChemEquation, parseChemFormula, parseLatex, readUnit, parseSmiles, withLonePairs, writeStructure, type StructureSpec } from "@intellectify/checker";
 import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type SchoolYear, type SkillSize } from "@intellectify/engine";
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
 import { diagramErrors } from "./diagram-check.js";
+import { layoutStructure } from "./molecule.js";
 import { mathTextErrors, spellingErrors } from "./text-check.js";
 import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
@@ -292,7 +293,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           else if (!(c.dimension in q.responseSkills)) errors.push(`${where}: rubric dimension ${c.dimension} isn't in responseSkills`);
         }
         if (q.skills.secondary.length && !("synthesis" in q.responseSkills)) errors.push(`${where}: cross-skill questions exercise synthesis`);
-        if (q.parts.some((p) => p.answer && !["mcq", "multi-select", "formula", "chemical-equation"].includes(p.answer.type)) && !("calculation" in q.responseSkills))
+        if (q.parts.some((p) => p.answer && !["mcq", "multi-select", "formula", "chemical-equation", "structure"].includes(p.answer.type)) && !("calculation" in q.responseSkills))
           errors.push(`${where}: a computed answer exercises calculation`);
         // Every question has a readable title, in title case, that says what it's about (SPEC §16.3a).
         if (!q.title) errors.push(`${where}: needs a title`);
@@ -332,7 +333,10 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
               errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
             if (p.answer.type === "numeric" && p.answer.places !== undefined && (p.answer.rounding === "money" || p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
               errors.push(`${where} part ${p.id}: places can't go with money, sigFigs or the exact form`);
-            errors.push(...scienceErrors(p.answer, `${filled.stem} ${p.prompt ?? ""}`).map((e) => `${where} part ${p.id}: ${e}`));
+            const bad = scienceErrors(p.answer, `${filled.stem} ${p.prompt ?? ""}`);
+            errors.push(...bad.map((e) => `${where} part ${p.id}: ${e}`));
+            // A structure that can't be drawn can't be checked either.
+            if (bad.length && p.answer.type === "structure") continue;
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);
@@ -529,6 +533,15 @@ function scienceErrors(spec: Exclude<QuestionT["parts"][number]["answer"], undef
       out.push(`can't read the key: ${(err as Error).message}`);
     }
   }
+  if (spec.type === "structure") {
+    for (const key of [spec.key, ...(spec.accept ?? [])]) {
+      try {
+        keyStructure({ ...spec, key });
+      } catch (err) {
+        out.push(`can't draw the key ${key}: ${(err as Error).message}`);
+      }
+    }
+  }
   if (spec.type === "chemical-equation") {
     try {
       const eq = parseChemEquation(spec.key);
@@ -545,6 +558,12 @@ function scienceErrors(spec: Exclude<QuestionT["parts"][number]["answer"], undef
   return out;
 }
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** A structure key as a drawing, laid out, with its lone pairs if they count. */
+function keyStructure(spec: StructureSpec) {
+  const s = parseSmiles(spec.key);
+  return layoutStructure(spec.lonePairs ? withLonePairs(s) : s, spec.geometry);
+}
 
 /** LaTeX that should satisfy a spec: its own key, rendered as a student would type it. */
 function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>): string {
@@ -570,6 +589,8 @@ function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefine
     case "formula":
     case "chemical-equation":
       return spec.key;
+    case "structure":
+      return writeStructure(keyStructure(spec));
     case "features":
       return spec.features.map((f) => (f.key.length ? f.key.join(",") : "none")).join("\n");
     default:

@@ -38,7 +38,6 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `chem.organic.functional-groups`: students can't draw in the app, so "Drawing structural formulas" asks for condensed structural formulas. Confirm that this is enough.
 - `chem.organic.functional-groups` (`classes-that-fit-a-formula`, `two-groups-from-one-formula`, `the-extra-hydrogen-of-nitrogen`): the number of double bonds is worked out from the number of hydrogen atoms, starting from the alkane formula. The syllabus doesn't name this. Decide whether to keep them.
 - `chem.organic.naming-organic`: amines are named propan-1-amine and butan-2-amine, and only primary amines are named. Confirm that the exam uses these names.
 - `chem.organic.isomers` (`two-double-bonds`, `two-chlorine-atoms`): a molecule with two double bonds, and an alkane with two chlorine atoms, neither of which has to be named. Decide whether to keep them.
@@ -48,7 +47,6 @@ Then, once every skill above is written or skipped:
 - `chem.organic.organic-properties`: boiling points and solubilities are from memory of standard tables. Check them if exact values matter. No key depends on them.
 - `chem.organic.organic-properties` (`aspirin-through-the-wall`, `four-butanols-boil`): how a weak acid passes through a membrane, and access to the –OH group as a second reason for a boiling point. Decide whether to keep them.
 - `chem.organic.empirical-formulas` (`one-tube-for-everything`, `formula-without-a-balance`, `silver-left-behind`, `nitrogen-as-ammonia`): two unknowns from a total mass, a formula from gas volumes, a silver salt, and nitrogen found by a back titration, with the data given. Decide whether to keep them.
-- `chem.organic.addition-polymers` and `chem.organic.condensation-polymers`: students can't draw in the app, so a repeating unit is typed as a condensed formula without the bonds at its ends, or described in a written answer. Confirm that this is enough.
 - `chem.organic.addition-polymers` (`rubber-tree`, `monomer-that-does-not-exist`, `counting-the-ends`): a polymer of butadiene, a polymer whose monomer isn't stable, and molar mass from the ends of a chain, each explained in the question. Decide whether to keep them.
 - `chem.organic.condensation-polymers` (`chain-stopper`, `slightly-too-much-acid`): what an impurity or an unequal ratio does to the length of a chain. Cross-linking comes close to `chem.synthesis.plastics`. Decide whether to keep them.
 - `chem.organic.amino-acids`: side chains are given in the questions, although the SCSA data booklet probably lists them. Decide whether to leave them out.

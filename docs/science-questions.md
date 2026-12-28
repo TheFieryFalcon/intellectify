@@ -32,6 +32,12 @@ Write an organic salt like the organic substance it came from, **with the metal 
 - `arrow: true` only when the question turns on whether the reaction is reversible.
 - In Markdown, write chemistry as `$\ce{…}$`.
 
+## Drawings
+
+- **Structures:** `type: structure`, keyed in SMILES (SPEC §9.2), for Lewis structures (`lonePairs: true`), structural formulas and repeating units (`*` for each open bond). It is checked exactly and costs no marking, so prefer it to describing a structure in words. Quote the SMILES. Show the structure in the solution with a ` ```molecule ` block.
+- **Graphs, energy profiles, cells and shapes in three dimensions:** a written part with `drawing: true`, or `drawing: { x: Time, y: Rate }` to start with axes. Ask for the drawing ("Draw a rate-time graph …"), say what to label, and write criteria for what the drawing shows. A machine describes the drawing to the marker, so a criterion can't depend on exact heights or neatness; ask for labels where a size matters.
+- Ask the student to draw, never to "describe a drawing".
+
 ## Written answers
 
 - **Chemistry: at least 45% of a skill's questions are written** (rubric-marked), and at least 60% in skills that are mostly explanation (bonding, trends, equilibrium shifts, collision theory, acid strength, properties of materials). The exam is mostly explanation, so this is well above the maths courses.

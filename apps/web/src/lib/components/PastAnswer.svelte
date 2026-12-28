@@ -5,7 +5,8 @@
   import { loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionT } from "$lib/content";
   import type { HistoryEntry } from "$lib/history";
   import { reserve } from "$lib/practice";
-  import { chemLatex } from "@intellectify/checker";
+  import { chemLatex, readStructure } from "@intellectify/checker";
+  import { renderStructure } from "@intellectify/content/molecule";
   import { markingFor } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
 
@@ -28,6 +29,15 @@
       });
   });
 
+  /** A drawn structure, drawn again. Null for a formula typed before the question asked for a drawing. */
+  function structure(given: string): string | null {
+    try {
+      return renderStructure(readStructure(given), "Your structure");
+    } catch {
+      return null;
+    }
+  }
+
   /** An answer as the student gave it: option text for choices, typeset math otherwise. */
   function shown(part: QuestionT["parts"][number], given: string): string {
     if (!given) return "";
@@ -40,7 +50,7 @@
       const lines = given.split("\n");
       return part.answer.features.map((f, j) => `${f.label}: ${lines[j] === "none" || !lines[j] ? "None" : "$" + lines[j] + "$"}`).join("  \n");
     }
-    if (part.answer?.type === "formula" || part.answer?.type === "chemical-equation") {
+    if (part.answer?.type === "formula" || part.answer?.type === "chemical-equation" || part.answer?.type === "structure") {
       const tex = chemLatex(given);
       return tex ? "$" + tex + "$" : given;
     }
@@ -64,7 +74,7 @@
           {#if p.prompt}<Markdown text={p.prompt} />{/if}
           <div class="given" class:good={entry.solvedOn && solved !== null} class:bad={entry.solvedOn && solved === null}>
             <span class="k">Your answer</span>
-            {#if given}<Markdown text={entry.jobId ? given : shown(p, given)} glossary={false} />{:else}<span class="muted">—</span>{/if}
+            {#if given && p.answer?.type === "structure" && structure(given)}{@html structure(given)}{:else if given}<Markdown text={entry.jobId ? given : shown(p, given)} glossary={false} />{:else}<span class="muted">—</span>{/if}
             {#if entry.solvedOn}<span class="verdict">{solved !== null ? (solved > 1 ? `Correct on attempt ${solved}` : "Correct") : "Not solved"}</span>{/if}
           </div>
         </div>

@@ -5,6 +5,7 @@ import { IntervalError, parseSet, sameSet, type Notation } from "./interval.js";
 import { args, head, listElements, matrixRows, parseLatex, ParseError, unwrap, type MathJson } from "./parse.js";
 import { ChemError, compareEquations, compareFormulas, parseChemEquation, parseChemFormula, type ChemVerdict } from "./chem.js";
 import { readNumber, readUnit, sameDim } from "./quantity.js";
+import { compareStructure, readStructure, StructureError, type StructureSpec, type StructureVerdict } from "./structure.js";
 import { splitUnit, unitName } from "./units.js";
 
 /** How each variable is sampled for numeric equivalence. */
@@ -46,6 +47,8 @@ export type AnswerSpec =
   | { type: "formula"; key: string; accept?: string[] }
   /** A balanced chemical equation, typed as text. `states` and `arrow`: also check state symbols, and → against ⇌. */
   | { type: "chemical-equation"; key: string; states?: boolean; arrow?: boolean }
+  /** A drawn structure: a Lewis structure, a structural formula or a polymer's repeating unit. */
+  | StructureSpec
   | (Common & { type: "expression"; key: string; vars?: Vars; samples?: number; upToConstant?: boolean })
   | (Common & { type: "equation"; key: string; vars?: Vars; samples?: number })
   | (Common & { type: "vector"; key: string[]; vars?: Vars })
@@ -331,6 +334,25 @@ function checkChemistry(spec: Extract<AnswerSpec, { type: "formula" | "chemical-
   }
 }
 
+export const STRUCTURE_MESSAGES: Record<Exclude<StructureVerdict, "ok" | "wrong">, string> = {
+  "lone-pairs": "Right bonds, but check the lone pairs",
+  charge: "Check the charge",
+  hydrogens: "Show every hydrogen atom",
+  isomer: "Right atoms and bonds, but the wrong isomer",
+  sides: "Draw the groups above or below the double bond",
+  "open-ends": "Show one open bond at each end",
+  separate: "Bond every atom to the rest",
+};
+function checkStructure(spec: StructureSpec, answer: string): Verdict {
+  try {
+    const v = compareStructure(spec, readStructure(answer));
+    return v === "ok" ? { correct: true } : v === "wrong" ? WRONG : { correct: false, reason: "form", message: STRUCTURE_MESSAGES[v] };
+  } catch (err) {
+    if (err instanceof StructureError) return { correct: false, reason: "unreadable", message: err.message };
+    throw err;
+  }
+}
+
 /** Check a student's answer (LaTeX, or option IDs for MCQ) against a spec. */
 export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdict {
   if (spec.type === "mcq") return answer === spec.key ? { correct: true } : WRONG;
@@ -342,6 +364,7 @@ export function checkAnswer(spec: AnswerSpec, answer: string | string[]): Verdic
   if (typeof answer !== "string") return WRONG;
   if (spec.type === "interval") return checkInterval(spec, answer);
   if (spec.type === "formula" || spec.type === "chemical-equation") return checkChemistry(spec, answer);
+  if (spec.type === "structure") return checkStructure(spec, answer);
   if (spec.type === "numeric" && (spec.anyUnit || (spec.sigFigs !== undefined && !spec.unit))) return checkQuantity(spec, answer);
   if (spec.type === "numeric" && spec.rounding === "money") answer = answer.replace(/^\s*\\?\$\s*/, "");
   if (spec.type === "numeric" && spec.unit) return checkWithUnit(spec as NumericSpec & { unit: string }, answer);

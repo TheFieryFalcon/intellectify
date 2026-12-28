@@ -117,6 +117,14 @@ export const AnswerSpec = z.discriminatedUnion("type", [
   /** Chemistry, typed as text (SPEC §7.1): a formula (Fe^3+, CuSO4·5H2O) or a balanced equation. */
   z.object({ type: z.literal("formula"), key: z.string(), accept: z.array(z.string()).optional() }),
   z.object({ type: z.literal("chemical-equation"), key: z.string(), states: z.boolean().optional(), arrow: z.boolean().optional() }),
+  /** A structure the student draws (SPEC §7.1), keyed in SMILES: a Lewis structure (`lonePairs`), a structural formula, or a repeating unit (`*` for each open bond). */
+  z.object({
+    type: z.literal("structure"),
+    key: z.string().min(1),
+    accept: z.array(z.string().min(1)).optional(),
+    lonePairs: z.boolean().optional(),
+    geometry: z.enum(["cis", "trans"]).optional(),
+  }),
   z.object({ type: z.literal("mcq"), key: z.string() }),
   z.object({ type: z.literal("multi-select"), key: z.array(z.string()).min(1) }),
 ]);
@@ -137,8 +145,11 @@ export const Part = z
     answer: AnswerSpec.optional(),
     /** Free-response parts are LLM-marked against a rubric (Phase 1). */
     rubric: Rubric.optional(),
+    /** The answer is a drawing (SPEC §7.2): the pad opens with these axes, or blank for `true`. */
+    drawing: z.union([z.literal(true), z.object({ x: z.string().min(1), y: z.string().min(1) }).strict()]).optional(),
   })
   .refine((p) => Boolean(p.answer) !== Boolean(p.rubric), "a part needs exactly one of `answer` or `rubric`")
+  .refine((p) => !p.drawing || Boolean(p.rubric), "only a written part (with a `rubric`) can be a `drawing`")
   .refine((p) => !(p.answer && (p.answer.type === "mcq" || p.answer.type === "multi-select")) || (p.options?.length ?? 0) >= 2, "MCQ parts need options");
 
 export const Question = z.object({

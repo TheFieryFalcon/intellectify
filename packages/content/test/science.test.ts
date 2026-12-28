@@ -75,3 +75,24 @@ describe("the science marker", () => {
     expect(system("spec.proof.logic")).not.toMatch(/Terminology is marked/);
   });
 });
+
+describe("drawings", () => {
+  const errorsOf = (...qs: string[]) => buildWith((d) => writeFileSync(join(d, "questions/chemistry/unit1/zz-fixture.yaml"), qs.join("\n"))).errors.join("\n");
+  it("rejects a structure key that can't be drawn", () => {
+    const e = errorsOf(
+      question("good", "{ type: structure, key: 'CC(=O)O' }"),
+      question("open", "{ type: structure, key: 'CC(' }"),
+      question("odd", "{ type: structure, key: '[N]=O', lonePairs: true }"),
+      question("sides", "{ type: structure, key: 'CC=C', geometry: cis }"),
+    );
+    expect(e).not.toContain("fixture.good");
+    for (const id of ["open", "odd", "sides"]) expect(e).toContain(`fixture.${id}`);
+  });
+  it("allows a sketch only on a written part", () => {
+    expect(errorsOf(question("sketch", "{ type: numeric, key: 1 }\n      drawing: true"))).toContain("can be a `drawing`");
+  });
+  it("tells the marker what a described drawing is", () => {
+    const q = { id: "x", skills: { primary: "chem.redox.galvanic-cells", secondary: [] }, stem: "Draw a cell.", solution: "", parts: [{ id: "a", rubric: { criteria: [{ id: "c", description: "Draws it", points: 1, dimension: "clarity" }] } }] } as unknown as QuestionT;
+    expect(markingMessages(q, { a: "[Drawing: a cell]" })[0]!.content).toContain("[Drawing: …]");
+  });
+});

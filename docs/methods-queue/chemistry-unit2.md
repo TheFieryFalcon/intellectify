@@ -41,7 +41,6 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `chem.gases.shapes`: students can't draw in the app, so "Drawing a shape" asks them to correct or describe a drawing, and Lewis structures are picked, counted or described. Confirm that this is enough.
 - `chem.gases.shapes`: shapes stop at four electron groups, with the names linear, bent, trigonal planar, pyramidal and tetrahedral. Bond angles smaller than 109.5° are explained by lone pairs, and 107° and 104.5° are given in the tutorial. Confirm the names and the angles.
 - `chem.gases.shapes` (`one-electron-between`, `rings-under-strain`, `evidence-from-counting-compounds`) and `chem.gases.polarity` (`polar-element`, `three-pull-as-hard-as-one`): Tier 5 questions on an unpaired electron, strain in rings, van 't Hoff's argument, ozone and adding dipoles. The syllabus names none of them. Decide whether to keep them.
 - `chem.gases.intermolecular-forces` (`two-liquids-that-warm-up`, `a-bond-with-itself`, `molecules-that-travel-in-pairs`): an attraction like a hydrogen bond to a hydrogen atom on carbon, a hydrogen bond inside a molecule, and pairs of acid molecules, with the data given. Decide whether to keep them.
@@ -60,7 +59,6 @@ Then, once every skill above is written or skipped:
 - `chem.rates.collision-theory`: it comes before activation energy, so its tutorial says "enough energy to react", and the term *activation energy* is defined in the next skill. Confirm.
 - `chem.rates.collision-theory` (`best-mixture`, `reactant-that-doesnt-matter`): the rate as a product of concentrations, and a reaction whose slow step doesn't involve one reactant, with the data given. The syllabus names neither. Decide whether to keep them.
 - `chem.rates.activation-energy` (`two-humps`, `ten-times-for-each-step`, `early-or-late`, `two-products-compete`): a profile with two peaks, a formula for the fraction of collisions, transition states compared by bond length, and two products that compete, with the data given. Decide whether to keep them.
-- `chem.rates.activation-energy`: students can't draw in the app, so "Drawing an energy profile" asks them to place levels, correct a sketch or describe a profile. Confirm that this is enough.
 - `chem.rates.catalysts` (`more-substrate-no-faster`, `starts-slowly-then-races`, `not-too-strong-not-too-weak`): enzymes whose active sites are all occupied, a product that is a catalyst, and how strongly a metal should hold a reactant, with the data given. Decide whether to keep them.
 - Intermolecular forces and gases Section Challenge (`proof-by-turning`, `angle-from-a-dipole`, `atmosphere-that-sorts-itself`): use symmetry, cosines and repeated halving. All of it is explained or within Year 11 maths, but Chemistry has no maths prerequisite. Decide whether to keep them.
 - Aqueous solutions and acidity Section Challenge (`last-milliliter`, `how-old-is-the-stalactite`): the pH near the end of a neutralization, and a reaction that goes both ways, which come close to Unit 3. Decide whether to keep them.

@@ -10,7 +10,7 @@
   import { maxAttempts, tierOf, type AnswerMode } from "@intellectify/engine";
   import { ITERATE_FACTS, STUCK_COPY, stuck, stuckPromptFor } from "$lib/iterate.svelte";
   import { onDestroy } from "svelte";
-  import type { AnswerSpec } from "@intellectify/checker";
+  import { structureKey, type AnswerSpec, type StructureSpec } from "@intellectify/checker";
   import type { QuestionT } from "$lib/content";
   import { partRating } from "@intellectify/content/schema";
   import { answerHint, type PartResult } from "$lib/practice";
@@ -18,6 +18,7 @@
   import ChemField from "./ChemField.svelte";
   import MathField from "./MathField.svelte";
   import MathKeypad from "./MathKeypad.svelte";
+  import StructurePad from "./StructurePad.svelte";
   import type { Key } from "$lib/keypad";
   import PaperFirst from "./PaperFirst.svelte";
   import PaperTip from "./PaperTip.svelte";
@@ -54,6 +55,7 @@
   type PartState = { answer: string; choice: string[]; features: string[]; none: boolean[]; attempts: number; solvedOn: number | null; done: boolean; message: string | null; marks: boolean[] | null; tried: string[] };
   const isChoice = (spec: AnswerSpec | undefined) => spec?.type === "mcq" || spec?.type === "multi-select";
   const isChem = (spec: AnswerSpec | undefined) => spec?.type === "formula" || spec?.type === "chemical-equation";
+  const isStructure = (spec: AnswerSpec | undefined) => spec?.type === "structure";
   const featuresOf = (spec: AnswerSpec | undefined) => (spec?.type === "features" ? spec.features : null);
   const fresh = (q: QuestionT, before?: string[]): PartState[] =>
     q.parts.map((p, i) => {
@@ -161,6 +163,7 @@
     const spec = question.parts[i]?.answer as AnswerSpec | undefined;
     if (isChoice(spec)) return [...st.choice].sort().join(",");
     if (featuresOf(spec)) return featureAnswers(st).map((a) => a.replace(/\s+/g, "")).join("\n");
+    if (isStructure(spec)) return structureKey(st.answer);
     return st.answer.replace(/\s+/g, "");
   };
   const resolved = $derived(parts.length > 0 && parts.every((p) => p.done));
@@ -178,9 +181,9 @@
   /** Answer boxes by "part" or "part.feature". */
   let fields = $state<Record<string, MathField | undefined>>({});
   let active = $state("0");
-  const typed = $derived(question.parts.some((p) => !isChoice(p.answer) && !isChem(p.answer)));
+  const typed = $derived(question.parts.some((p) => !isChoice(p.answer) && !isChem(p.answer) && !isStructure(p.answer)));
   const boxes = $derived(
-    question.parts.flatMap((p, i) => (isChoice(p.answer) ? [] : (featuresOf(p.answer as AnswerSpec | undefined)?.map((_, j) => `${i}.${j}`) ?? [`${i}`]))),
+    question.parts.flatMap((p, i) => (isChoice(p.answer) || isStructure(p.answer) ? [] : (featuresOf(p.answer as AnswerSpec | undefined)?.map((_, j) => `${i}.${j}`) ?? [`${i}`]))),
   );
   function press(key: Key) {
     const open = (k: string) => {
@@ -313,6 +316,8 @@
                 </div>
               {/each}
             </div>
+          {:else if isStructure(p.answer)}
+            <StructurePad bind:value={st.answer} spec={p.answer as StructureSpec} disabled={st.done} label="Answer{question.parts.length > 1 ? ` to part ${p.id}` : ''}" />
           {:else if isChem(p.answer)}
             <ChemField bind:value={st.answer} equation={p.answer?.type === "chemical-equation"} disabled={st.done} label="Answer{question.parts.length > 1 ? ` to part ${p.id}` : ''}" onsubmit={check} onfocus={() => (active = `${i}`)} />
             {#if answerHint(p.answer) && !st.done}<p class="field-hint">{answerHint(p.answer)}</p>{/if}
