@@ -46,7 +46,7 @@ $$\text{mass of known} \;\longrightarrow\; \text{moles of known} \;\longrightarr
 
 Each clear line shows the subject, the formula or mole ratio, the values, and the result with its unit. Points are given for this setting out, not only for the final number.
 
-**Rounding.** Give final answers to 3 significant figures, even when the question doesn't say so. Keep extra figures in your calculator until the end, because rounding early can change the last figure. If a question asks for the *appropriate* number of significant figures, use as many as the least precise value in the calculation. Coefficients are exact, so they don't limit the answer.
+**Rounding.** Give final answers to 3 significant figures, even when the question doesn't say so. Keep extra figures in your calculator until the end, because rounding early can change the last figure. If a question asks for the *appropriate* number of significant figures, use as many as the least precise value in the calculation. Coefficients are exact, so they don't limit the answer. When you subtract two readings, keep their number of decimal places: $25.80 - 25.46 = 0.34$ g, which has only 2 significant figures.
 
 **Organic salts.** In the formula of an [organic salt](/chemistry/learn/chem.materials.ionic-formulas), the metal is last, because it takes the place of the last hydrogen of the acid: $\ce{CH3COOH}$ gives $\ce{CH3COONa}$ and $\ce{(CH3COO)2Ca}$. Write the formula first, because the molar mass and the mole ratio both depend on it.
 

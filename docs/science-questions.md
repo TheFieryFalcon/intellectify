@@ -17,10 +17,16 @@ The owner's rules for the two science courses, on top of the ones for every cour
 
 Write an organic salt like the organic substance it came from, **with the metal last**: `CH3COONa`, `(CH3COO)2Ca`, `C17H35COOK`. Never `NaCH3COO` or `Ca(CH3COO)2`. The checker and the build enforce it. Many students lose points here, so every skill where these salts appear has questions that need one written, at more than one tier, and the tutorial says why.
 
+## Calculations that are out of scope in Chemistry
+
+- Nothing that needs a quadratic equation.
+- No calculations with $K$, $K_a$ or buffers. Expressions for them, and what a large or small value means, are in.
+- $K_w$ and pH calculations for strong acids and bases are in.
+
 ## Significant figures and units
 
 - Every calculated answer is to 3 significant figures: `sigFigs: 3`. The question doesn't say so.
-- **Appropriate figures.** Some Chemistry questions (about 1 in 10 of the calculated ones, never in Physics) say "Give the answer to the appropriate number of significant figures". Add `workOutSigFigs: true` and set `sigFigs` to what the data give. Vary the data: leading zeros, trailing zeros, one value less precise than the rest, exact coefficients. All variants of a question need the same number. A pH has as many decimal places as the concentration has significant figures, so count its figures that way.
+- **Appropriate figures.** Some Chemistry questions (at least 1 in 8 of the calculated ones, spread over the skills, never in Physics) say "Give the answer to the appropriate number of significant figures". Add `workOutSigFigs: true` and set `sigFigs` to what the data give. Vary the data: leading zeros, trailing zeros, one value less precise than the rest, exact coefficients, and a difference of two readings, which keeps their decimal places and so loses figures. All variants of a question need the same number. A pH has as many decimal places as the concentration has significant figures, so count its figures that way.
 - `unit` and `anyUnit: true` on every quantity: any equivalent unit counts (0.500 kJ for 500 J). Leave `anyUnit` off only when the question asks for a particular unit.
 - Give the key to at least one more figure than the answer needs, from exact values. `verify` checks this.
 - `tolerance` allows for rounding part of the way and for booklets that differ in the last figure: 0.005 for a calculation of several steps. None for one step.

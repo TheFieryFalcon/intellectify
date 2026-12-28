@@ -876,3 +876,33 @@
         assert len(fits) == 1
         assert f"C{fits[0]}H{2*fits[0] - 2*bonds}O2" == rest["a2"]
         return {"a": M}
+
+- id: chem.synthesis.industrial-processes.ammonia-from-one-pass
+  title: "Ammonia From One Pass"
+  skills: { primary: chem.synthesis.industrial-processes }
+  subsection: "The Haber process"
+  rating: 1480
+  responseSkills: { calculation: 1480, precision: 1480 }
+  requiresCalculator: true
+  variants:
+    - { m: '250.0', y: '15', n: '1338.3', h: '2676.7', key: '45.5942', ans: '46' }
+    - { m: '400.0', y: '18', n: '2569.6', h: '5139.2', key: '87.5409', ans: '88' }
+    - { m: '120.0', y: '22', n: '942.18', h: '1884.4', key: '32.0983', ans: '32' }
+  stem: |
+    In a Haber plant, {{m}} kg of nitrogen enters the converter with excess hydrogen. In one pass, {{y}}% of the nitrogen turns into ammonia. Calculate the mass of ammonia produced in this pass. Give the answer to the appropriate number of significant figures.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 2, workOutSigFigs: true, tolerance: 0.003, unit: kg, anyUnit: true }
+  solution: |
+    $$\ce{N2(g) + 3H2(g) <=> 2NH3(g)}$$
+
+    $$n(\ce{N2}\text{ reacted}) = \frac{ {{y}} }{100} \times \frac{ {{m}} \times 1000}{28.02} = {{n}}\ \text{mol}$$
+
+    $$n(\ce{NH3}) = \frac{2}{1} \times n(\ce{N2}) = {{h}}\ \text{mol}$$
+
+    $$m(\ce{NH3}) = nM = {{h}} \times 17.034\ \text{g} = {{ans}}\ \text{kg}$$
+
+    The percentage, {{y}}%, has 2 significant figures and the mass has 4. So the answer has 2.
+  verify: |
+    def answers(m, y, **rest):
+        return {"a": Rational(m)/Rational("28.02")*Rational(y)/100*2*Rational("17.034")}
