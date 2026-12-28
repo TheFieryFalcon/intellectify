@@ -16,7 +16,7 @@ export async function loadHome(fetch: typeof globalThis.fetch) {
   // Only some courses have past papers yet (SPEC §8.7).
   const [papers, gallery, thinkers] = await Promise.all([
     Promise.all(courses.map((c) => loadPastPapersIndex(fetch, c.id).then((p) => p.papers.length > 0).catch(() => false))),
-    courses[0] ? loadShowcase(fetch, courses[0]).catch(() => [] as ShowcaseItem[]) : ([] as ShowcaseItem[]),
+    Promise.all(courses.map((c) => loadShowcase(fetch, c).catch(() => [] as ShowcaseItem[]))).then((g) => g.flat()),
     loadThinkers(fetch).catch(() => ({ people: [] as Thinker[], cards: 0 })),
   ]);
   return { index, courses, withPapers: courses.filter((_, i) => papers[i]).map((c) => c.id), gallery, people: thinkers.people, cardCount: thinkers.cards };

@@ -4,12 +4,15 @@
    * tiers, the rules it's built on (SPEC §1), the real skill tree, thinkers from the card collection and the
    * course, with live counts from the content files. Shown at / to visitors, and at /dev/home to anyone.
    */
+  import { onMount } from "svelte";
   import type { HomeData } from "$lib/home";
   import Markdown from "./Markdown.svelte";
   import RankDot from "./RankDot.svelte";
   import TechTree from "./TechTree.svelte";
   import { computeRollups } from "$lib/practice";
   import { progressFromPublic } from "$lib/public";
+  import { seededRandom } from "$lib/daily";
+  import { drawGallery, type ShowcaseItem } from "$lib/showcase";
   import { hasTopic, topicPath } from "$lib/topics";
   import type { QuestionCounts } from "@intellectify/content/question-index";
   import { RANKS as RANK_NAMES, type RankLevel } from "@intellectify/engine";
@@ -17,7 +20,6 @@
   let { data }: { data: HomeData } = $props();
   const index = $derived(data.index);
   const courses = $derived(data.courses);
-  const gallery = $derived(data.gallery);
   const people = $derived(data.people);
   const cardCount = $derived(data.cardCount);
 
@@ -69,14 +71,27 @@
   // What the site was built against: the drift to recall and rote learning, worksheet tutoring, and studying to pass.
   const STRUCK = ["Memorizing definitions", "Rote learning", "Worksheet drills", "Studying just to pass"];
 
-  // The gallery opens on Tier 4 (the hardest exam questions) and loops round through Tiers 5 and 6, then 1 to 3.
-  // It scrolls on its own; a second copy of the cards follows the first so the loop is seamless.
-  const ordered = $derived.by(() => {
-    const at = gallery.findIndex((g) => g.tier >= 4);
-    return at > 0 ? [...gallery.slice(at), ...gallery.slice(0, at)] : gallery;
+  // The gallery: one problem per tier, drawn anew on each visit. The page is prerendered, so the built HTML carries a
+  // fixed draw for search engines, and the visit's own draw replaces it before the gallery fades in.
+  let drawn = $state<ShowcaseItem[] | null>(null);
+  const gallery = $derived(drawn ?? drawGallery(data.gallery, seededRandom("home")));
+  // Enough copies in a row that a very wide screen never sees the end; the loop shifts by exactly one of them.
+  const COPIES = 4;
+  const loop = $derived(Array.from({ length: COPIES }, () => gallery).flat());
+  // It starts moving when first scrolled into view, so the Tier 3 card it opens on hasn't already gone.
+  let galleryEl = $state<HTMLElement>();
+  let running = $state(false);
+  onMount(() => {
+    drawn = drawGallery(data.gallery);
+    if (!galleryEl) return;
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      running = true;
+      seen.disconnect();
+    });
+    seen.observe(galleryEl);
+    return () => seen.disconnect();
   });
-  const loop = $derived(ordered.length ? [...ordered, ...ordered] : []);
-  const seconds = $derived(gallery.length * 9);
 </script>
 
 <div class="home">
@@ -116,12 +131,12 @@
   <section class="gallery-section">
     <h2 class="wrap">Something for everybody</h2>
     {#if gallery.length}
-      <div class="gallery" style="--duration: {seconds}s">
+      <div class="gallery" class:ready={!!drawn} class:running bind:this={galleryEl} style="--duration: {gallery.length * 9}s; --copies: {COPIES}">
         <ul class="track">
           {#each loop as g, i (`${g.id}:${i}`)}
             <li aria-hidden={i >= gallery.length ? "true" : undefined}>
               <a class="problem" href={g.href} tabindex={i >= gallery.length ? -1 : undefined}>
-                <span class="meta muted">Tier {g.tier}{g.tier === 6 ? ", monthly" : ""}{g.written ? ", written answer" : ""}</span>
+                <span class="meta muted">{g.course}, Tier {g.tier}{g.tier === 6 ? ", monthly" : g.written ? ", written answer" : ""}</span>
                 <strong class="title">{g.title}</strong>
                 <div class="stem"><Markdown text={g.stem} /></div>
               </a>
@@ -262,14 +277,19 @@
 
   /* Problems */
   .gallery-section h2 { display: block; margin: 0 auto 14px; }
-  /* The first card lines up with the page content (--pad); the loop shifts by one set of cards exactly. */
-  .gallery { --pad: max(16px, calc((100vw - 1040px) / 2 + 16px)); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 94%, transparent); }
-  .track { display: flex; gap: 12px; width: max-content; margin: 0; padding: 2px 0 2px var(--pad); list-style: none; animation: scroll var(--duration) linear infinite; }
+  /* Edge to edge. The negative delay opens it with the first card already partly past the left edge, its tier still in view. */
+  .gallery { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); transition: opacity 0.3s; }
+  .track { display: flex; width: max-content; margin: 0; padding: 2px 0; list-style: none; animation: scroll var(--duration) linear -1s infinite; }
+  .track li { margin-right: 12px; }
   .gallery:hover .track, .gallery:focus-within .track { animation-play-state: paused; }
-  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% + var(--pad) / 2 - 6px)); } }
+  @media (scripting: enabled) {
+    .gallery:not(.ready) { opacity: 0; }
+    .gallery:not(.running) .track { animation-play-state: paused; }
+  }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(calc(-100% / var(--copies))); } }
   @media (prefers-reduced-motion: reduce) {
     .gallery { overflow-x: auto; mask-image: none; }
-    .track { animation: none; padding: 2px 16px 2px var(--pad); }
+    .track { animation: none; padding: 2px 4px 2px max(16px, calc((100vw - 1040px) / 2 + 16px)); }
     .track li[aria-hidden="true"] { display: none; }
   }
   .problem {
