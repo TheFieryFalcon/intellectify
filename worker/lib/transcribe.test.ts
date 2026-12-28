@@ -46,6 +46,13 @@ describe("/api/transcribe", () => {
     expect(parts.filter((p) => p.type === "image_url").map((p) => p.image_url!.url)).toEqual([png, two]);
     expect((await handleTranscribe(post({ images: Array(7).fill(png) }), d)).status).toBe(400);
   });
+  it("reads a drawn structure into atoms and bonds when asked", async () => {
+    const d = deps(ok('{"atoms":[],"bonds":[],"charge":0}'));
+    expect((await handleTranscribe(post({ images: [png], as: "structure" }), d)).status).toBe(200);
+    expect((d.calls[0] as { messages: { content: string }[] }).messages[0]!.content).toMatch(/"bonds"/);
+    expect((await handleTranscribe(post({ images: [png], as: "poem" }), d)).status).toBe(400);
+    expect(d.calls).toHaveLength(1);
+  });
   it("passes quota errors on as 429", async () => {
     const logged = expectErrorLog();
     expect((await handleTranscribe(post({ image: png }), deps(() => new Response("q", { status: 429 })))).status).toBe(429);

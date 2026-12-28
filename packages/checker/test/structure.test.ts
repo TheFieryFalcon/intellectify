@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAnswer, geometryOf, parseSmiles, readStructure, structureKey, withLonePairs, writeStructure, type Structure, type StructureSpec } from "../src/index.js";
+import { checkAnswer, geometryOf, parseSmiles, readStructure, structureFromReading, structureKey, withLonePairs, writeStructure, type Structure, type StructureSpec } from "../src/index.js";
 
 type A = [string, number?, number?, number?, number?];
 /** A drawing: atoms as [label, lone pairs, charge, x, y], bonds as [a, b, order]. */
@@ -122,5 +122,28 @@ describe("drawn structures", () => {
     const t = Date.now();
     expect(check({ key: k }, fromKey(k))).toBe("ok");
     expect(Date.now() - t).toBeLessThan(500);
+  });
+
+  it("puts a photographed drawing on the pad", () => {
+    const at = (el: string, x: number, y: number, more = {}) => ({ el, x, y, ...more });
+    const read = (o: object, lonePairs = false) => writeStructure(structureFromReading("```json\n" + JSON.stringify(o) + "\n```", { lonePairs }));
+    // Ethanoic acid with its groups written as on paper, H₃C first.
+    const acid = { atoms: [at("H₃C", 100, 500), at("C", 300, 500), at("O", 400, 330), at("HO", 400, 670)], bonds: [{ a: 0, b: 1, order: 1 }, { a: 1, b: 2, order: 2 }, { a: 1, b: 3, order: 1 }], charge: 0 };
+    expect(check({ key: "CC(=O)O" }, read(acid))).toBe("ok");
+    const placed = structureFromReading(JSON.stringify(acid)).atoms;
+    expect(Math.min(...placed.flatMap((a) => [a.x, a.y]))).toBeCloseTo(0.9);
+    // A slip on paper stays a slip.
+    expect(check({ key: "CC(=O)O" }, read({ ...acid, bonds: [{ a: 0, b: 1, order: 1 }, { a: 1, b: 2, order: 1 }, { a: 1, b: 3, order: 1 }] }))).not.toBe("ok");
+    // A Lewis structure: lone pairs stay, and a charge beside an atom counts as the ion's charge.
+    const oh = { atoms: [at("O", 400, 500, { lone: 3, charge: -1 }), at("H", 600, 500)], bonds: [{ a: 0, b: 1, order: 1 }], charge: 0 };
+    expect(check({ key: "[OH-]", lonePairs: true }, read(oh, true))).toBe("ok");
+    // cis and trans survive the change of scale.
+    const but = (y: number) => ({ atoms: [at("CH3", 100, 300), at("CH", 300, 500), at("CH", 520, 500), at("CH3", 720, y)], bonds: [{ a: 0, b: 1, order: 1 }, { a: 1, b: 2, order: 2 }, { a: 2, b: 3, order: 1 }], charge: 0 });
+    expect(check({ key: "CC=CC", geometry: "cis" }, read(but(300)))).toBe("ok");
+    expect(check({ key: "CC=CC", geometry: "trans" }, read(but(700)))).toBe("ok");
+    expect(check({ key: "CC=CC", geometry: "trans" }, read(but(300)))).not.toBe("ok");
+    expect(() => structureFromReading('{"atoms":[],"bonds":[],"charge":0}')).toThrow("No structure found");
+    expect(() => structureFromReading("I can't see a structure")).toThrow("Couldn't read");
+    expect(() => structureFromReading('{"atoms":[{"el":"Qq","x":1,"y":1}],"bonds":[]}')).toThrow("Couldn't read every atom");
   });
 });

@@ -91,6 +91,52 @@ export function readStructure(text: string): Structure {
   return { atoms, bonds, charge: int(raw.q) };
 }
 
+/* ───────────────────────── Photos ───────────────────────── */
+
+/** Groups as written the other way round, on the left of a chain. */
+const TURNED: Record<string, string> = { H3C: "CH3", H2C: "CH2", HC: "CH", HO: "OH", H2N: "NH2", HN: "NH", H3N: "NH3", HOOC: "COOH", HO2C: "COOH", CO2H: "COOH" };
+/** Usual length of a bond on the pad, in squares. */
+const BOND = 1.3;
+
+/**
+ * A photographed drawing, as the photo reader copied it (atoms with positions from 0 to 1000, and bonds), placed on
+ * the pad for the student to check (SPEC §7.2). A Lewis structure keeps its lone pairs and only a total charge.
+ */
+export function structureFromReading(text: string, { lonePairs = false }: { lonePairs?: boolean } = {}): Structure {
+  let raw: { atoms?: unknown; bonds?: unknown; charge?: unknown };
+  try {
+    raw = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as typeof raw;
+  } catch {
+    throw new StructureError("Couldn't read a structure in that photo");
+  }
+  const rows = (Array.isArray(raw.atoms) ? raw.atoms : []) as Record<string, unknown>[];
+  if (!rows.length) throw new StructureError("No structure found in that photo");
+  const int = (n: unknown, most: number) => (Number.isInteger(n) ? Math.max(-most, Math.min(most, n as number)) : 0);
+  const named = rows.map((r) => {
+    const el = String(r?.el ?? "").replace(/[₀-₉]/g, (d) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(d)));
+    return [TURNED[el] ?? el, r?.x, r?.y, int(r?.charge, 3), int(r?.lone, 4)];
+  });
+  const bonds = ((Array.isArray(raw.bonds) ? raw.bonds : []) as Record<string, unknown>[]).map((b) => [b?.a, b?.b, b?.order]);
+  let s: Structure;
+  try {
+    s = readStructure(JSON.stringify({ a: named, b: bonds, q: int(raw.charge, 4) }));
+  } catch {
+    throw new StructureError("Couldn't read every atom in that photo");
+  }
+  const lengths = s.bonds.map((b) => Math.hypot(s.atoms[b.a]!.x - s.atoms[b.b]!.x, s.atoms[b.a]!.y - s.atoms[b.b]!.y)).sort((a, b) => a - b);
+  const scale = BOND / (lengths[Math.floor(lengths.length / 2)] || 100);
+  const [left, top] = [Math.min(...s.atoms.map((a) => a.x)), Math.min(...s.atoms.map((a) => a.y))];
+  const atoms: StructureAtom[] = [];
+  for (const a of s.atoms) {
+    let [x, y] = [(a.x - left) * scale + 0.9, (a.y - top) * scale + 0.9];
+    // Two atoms on top of each other couldn't be told apart or moved.
+    while (atoms.some((o) => Math.hypot(o.x - x, o.y - y) < 0.4)) [x, y] = [x + 0.35, y + 0.35];
+    atoms.push({ ...a, x, y, charge: lonePairs ? 0 : a.charge, lone: lonePairs && a.el !== OPEN ? a.lone : 0 });
+  }
+  const total = s.charge || s.atoms.reduce((n, a) => n + a.charge, 0);
+  return { atoms, bonds: s.bonds, charge: lonePairs ? total : 0 };
+}
+
 /* ───────────────────────── SMILES keys ───────────────────────── */
 
 const NORMAL: Record<string, number[]> = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };

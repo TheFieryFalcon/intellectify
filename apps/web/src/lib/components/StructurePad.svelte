@@ -2,9 +2,11 @@
   /**
    * Draw a structure (SPEC §7.1): tap to place an atom, drag from it to bond a new one, tap a bond to make it
    * double or triple. The drawing is kept as text (writeStructure) and checked like any typed answer.
+   * A photo of a drawing on paper is read onto the pad, for the student to check (SPEC §10.5).
    * Keyboard: arrows move, Enter uses the tool, Shift+arrow bonds that way, Delete erases.
    */
-  import { emptyStructure, GROUPS, OPEN, readStructure, writeStructure, type Structure, type StructureSpec } from "@intellectify/checker";
+  import { emptyStructure, GROUPS, OPEN, readStructure, structureFromReading, writeStructure, type Structure, type StructureSpec } from "@intellectify/checker";
+  import { session } from "$lib/session.svelte";
   import { atomLabel, charge as chargeText, structureShapes, UNIT } from "@intellectify/content/molecule";
 
   let { value = $bindable(""), spec, disabled = false, label }: { value?: string; spec: StructureSpec; disabled?: boolean; label: string } = $props();
@@ -169,6 +171,29 @@
     } else tap(c);
   }
 
+  /** A photo (SPEC §10.5): read onto the pad, where Undo brings back what was there. It isn't kept. */
+  let reading = $state(false);
+  let fromPhoto = $state<string | null>(null);
+  let photoError = $state("");
+  async function photo(e: Event & { currentTarget: HTMLInputElement }) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = "";
+    if (!file || !session.backend) return;
+    reading = true;
+    photoError = "";
+    try {
+      const { shrinkPhoto, transcribePhotos } = await import("$lib/photo");
+      const got = structureFromReading(await transcribePhotos(session.backend, [await shrinkPhoto(file)], "structure"), { lonePairs: lewis });
+      if (disabled) return;
+      save(got);
+      fromPhoto = value;
+    } catch (err) {
+      photoError = (err as Error).message;
+    } finally {
+      reading = false;
+    }
+  }
+
   const shapes = $derived(structureShapes({ ...s, charge: 0 }).body);
   const setCharge = (by: number) => {
     const next = copy();
@@ -229,6 +254,17 @@
         </span>
       {/if}
       {#if !disabled}
+        <label class="photo btn quiet" class:busy={reading}>
+          <input type="file" accept="image/*" capture="environment" disabled={reading} onchange={photo} />
+          Take photo
+        </label>
+        <label class="photo btn quiet" class:busy={reading}>
+          <input type="file" accept="image/*" disabled={reading} onchange={photo} />
+          Upload
+        </label>
+        {#if reading}<span class="note" role="status">Reading</span>
+        {:else if photoError}<span class="note bad" role="status">{photoError}</span>
+        {:else if fromPhoto && fromPhoto === value}<span class="note" role="status">From photo: check it</span>{/if}
         <span class="right">
           <button type="button" class="btn quiet" disabled={!past.length} onclick={undo}>Undo</button>
           <button type="button" class="btn quiet" disabled={!s.atoms.length} onclick={() => save(emptyStructure())}>Clear</button>
@@ -253,10 +289,17 @@
   .ghost { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; }
   .cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
   .hint { fill: var(--muted); font-size: 15px; }
-  .foot { display: flex; align-items: center; gap: 12px; padding: 6px 8px; border-top: 1px solid var(--line); font-size: 13px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 8px; border-top: 1px solid var(--line); font-size: 13px; }
   .charge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
   .charge button { width: 30px; height: 30px; font: inherit; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
   .charge output { min-width: 22px; text-align: center; color: var(--ink); font-weight: 600; }
+  .foot .btn { padding: 6px 8px; }
+  .photo { position: relative; }
+  .photo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  .photo:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .photo.busy { opacity: 0.5; }
+  .note { font-size: 12px; color: var(--accent); font-weight: 500; }
+  .note.bad { color: var(--bad); font-weight: 400; }
   .right { margin-left: auto; display: flex; gap: 4px; }
   @media (pointer: coarse) {
     .bar button { min-width: 40px; height: 40px; }
