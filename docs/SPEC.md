@@ -682,6 +682,7 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
   - **Methods:** **substantially easier**: about 1800–2000 on the Specialist scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
   - **Chemistry and Physics:** rated 2000+, as hard as Specialist. The difficulty is in reasoning from data or a model, not in longer calculations.
+  - **Specialist and Methods problems lead the student in:** numbered parts that build on each other, starting with a case or step a strong student can finish early. The results that later parts depend on are given to be shown, so one missed idea doesn't block the rest. Methods problems start from actual numbers before any letters.
 - **Time standard:** a gifted student scoring 85–90% in the course should be able to fully solve the problem in **about 5–10 hours** of work over the month (**3–6 hours** for Methods), write-up included. Before a problem is sealed, its author checks this:
   1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
   2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.
