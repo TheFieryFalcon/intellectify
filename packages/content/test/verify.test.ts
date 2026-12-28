@@ -18,4 +18,12 @@ describe("verifyQuestions", () => {
     const r = verifyQuestions(new Map([["t.one", q]]), file, { only });
     expect(r).toMatchObject({ errors: [], answers: 1 });
   });
+
+  it.skipIf(!sympy)("checks a select-all answer with several right options", () => {
+    const file = join(mkdtempSync(join(tmpdir(), "verify-")), "q.yaml");
+    writeFileSync(file, `- id: t.pick\n  verify: |\n    def answers(**rest):\n        return {"a": ["a", "c"]}\n`);
+    const pick = (key: string[]) => ({ id: "t.pick", verify: "x", parts: [{ id: "a", answer: { type: "multi-select", key } }] }) as unknown as QuestionT;
+    expect(verifyQuestions(new Map([["t.pick", pick(["c", "a"])]]), file).errors).toEqual([]);
+    expect(verifyQuestions(new Map([["t.pick", pick(["a", "b"])]]), file).errors).toHaveLength(1);
+  });
 });

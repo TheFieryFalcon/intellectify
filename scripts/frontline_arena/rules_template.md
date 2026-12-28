@@ -43,6 +43,7 @@ Every region's troops and every player's reserve. Each of your cities lists its 
 If your home city is taken, you lose half your unspent Insight. A player with no regions is out.
 
 ## Winning (first one wins)
+On the same Fall, science counts before a fallen science city, and that before an outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers.
 - **Outright**: after a Fall, hold more than half of all cities AND at least two other players' home cities (with 3 players: both rival homes).
 - **Science**: the Scientific Revolution, then hold your home city{SR_EXTRA} through the next Fall.
 - **Fallen science city**: hold a fallen science city at the end of two Falls in a row{SEAT_EXTRA}.

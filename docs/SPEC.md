@@ -1974,7 +1974,7 @@ Frontline's main mode, played at its own pace like an online game of Civilizatio
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Frontline. Campaign games update Frontline Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Frontline. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Frontline Elo (§15.7).
 
 ### 15.4b Frontline: fair play
 **Strategies that would ruin a game, and the rule that stops each:**

@@ -851,21 +851,25 @@ def resolve(g: dict) -> list[str]:
                 rep.append(f"The other city-states arm up (+{CITY_STATE_ARM})")
     # science, then Fall income and the outright win
     fall = turn % 2 == 1
+    science = []  # who meets the science win this Fall
     for i, p in enumerate(P):
         if p["sr_turn"] == turn:
-            rep.append(f"{p['name']} has the SCIENTIFIC REVOLUTION: they win at the end of the next Fall if they "
-                       f"still hold {p['home']}" + (" and another city" if SR_CITIES.get(len(P), 1) > 1 else ""))
+            rep.append(f"{p['name']} has the SCIENTIFIC REVOLUTION: they win at the end of "
+                       f"{season(turn + 2 - (turn + 1) % 2)} if they still hold {p['home']}" + (" and another city" if SR_CITIES.get(len(P), 1) > 1 else ""))
         if fall and p["sr_turn"] is not None and turn > p["sr_turn"]:
             need = SR_CITIES.get(len(P), 1)
             if owner[p["home"]] == i and sum(owner[c] == i for c in cities(g)) < need:
                 rep.append(f"{p['name']} needs {need} cities for the science victory: waiting for a later Fall")
             elif owner[p["home"]] == i:
-                g["over"], g["result"] = True, f"{p['name']} wins by science"
+                science.append(i)
             else:
                 p["sr_turn"] = None
                 g.setdefault("seats", {})[p["home"]] = [owner[p["home"]], -1]  # counting starts at the next Fall
                 rep.append(f"{p['name']} didn't hold {p['home']} at the Fall: whoever holds it at the next "
                            f"{SEAT_FALLS} Falls in a row wins")
+    if science:  # a tie: most cities, then most correct answers (§15.4a)
+        w = max(science, key=lambda i: (sum(owner[c] == i for c in cities(g)), P[i]["correct"], random.Random(f"{g['seed']}-{i}").random()))
+        g["over"], g["result"] = True, f"{P[w]['name']} wins by science"
     if fall and not g["over"]:
         for c, st in g.get("seats", {}).items():
             o = owner[c]

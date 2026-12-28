@@ -30,6 +30,14 @@ describe("quantities in any equivalent unit", () => {
     ["45", "°", "45.0\\degree rees"],
     ["25", "°C", "25.0\\degree C"],
     ["12", "Ω", "12.0\\,\\Omega"],
+    ["691200", "s", "8.00 days"],
+    ["5730", "yr", "5.73\\times10^{3}\\text{ years}"],
+    ["8.02", "d", "8.02d"],
+    ["2500", "kg", "2.50t"],
+    ["2500", "kg", "2.50 tonnes"],
+    ["4.0015", "u", "4.00u"],
+    ["181", "kJ", "+181kJ"],
+    ["25", "°C", "+25.0°C"],
   ])("%s %s is %s", (key, unit, answer) => expect(says(quantity(key, unit), answer)).toBe(true));
 
   it("says what is wrong with a right value", () => {

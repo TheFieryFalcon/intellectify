@@ -74,4 +74,4 @@ One row per question changed. No row, no change.
 
 ## Needs the Owner
 
-- `meth.discrete.expectation` (`roll-again-or-stop`): in the variant with 12 sides, a first roll of 8 is worth exactly the $8 expected from rolling again, so in part (c) both 8 and 9 are right, but the key accepts only 9. It isn't a matter of ease, so it was left alone. Suggested fix: replace that variant with a die of 14 or 16 sides, where part (b) isn't a whole number, or drop it.
+None.

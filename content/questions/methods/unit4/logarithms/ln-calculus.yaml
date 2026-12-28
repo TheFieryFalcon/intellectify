@@ -769,36 +769,6 @@
         assert simplify(diff(F, x) - 1/(1 + exp(x))) == 0
         return {"a": F.replace(log, ln)}
 
-- id: meth.logarithms.ln-calculus.derivative-proportional-to-both
-  title: "A Function Hidden in Its Own Derivative"
-  skills: { primary: meth.logarithms.ln-calculus }
-  subsection: "Integrals of f′(x)/f(x)"
-  rating: 1590
-  responseSkills: { calculation: 1540, reasoning: 1580 }
-  variants:
-    - { g: '2x', G: 'x^2', A: 3, f: '2*x' }
-    - { g: '\cos x', G: '\sin x', A: 5, f: 'cos(x)' }
-    - { g: '(1 - 4x)', G: 'x - 2x^2', A: 2, f: '1 - 4*x' }
-  stem: |
-    A function $f$ is always positive. It satisfies $f'(x) = {{g}}f(x)$ for every $x$, and $f(0) = {{A}}$. Find $f(x)$.
-  parts:
-    - id: a
-      prompt: $f(x) =$
-      answer: { type: expression, key: '{{A}}e^{ {{G}} }', vars: { x: { domain: [-1.5, 1.5] } } }
-  solution: |
-    Divide both sides by $f(x)$, which is never 0. The left side is then a derivative that we know:
-    $$\frac{f'(x)}{f(x)} = {{g}}, \qquad \ln f(x) = \int {{g}}\,dx = {{G}} + c.$$
-
-    At $x = 0$, ${{G}} = 0$, so $c = \ln f(0) = \ln {{A}}$. In index form,
-    $$f(x) = e^{ {{G}} + \ln {{A}} } = e^{\ln {{A}} } \times e^{ {{G}} } = {{A}}e^{ {{G}} }.$$
-  verify: |
-    def answers(A, f, **rest):
-        x, t = symbols("x t", real=True)
-        g = sympify(f, locals={"x": t})
-        F = A*exp(integrate(g, (t, 0, x)))
-        assert simplify(diff(F, x) - g.subs(t, x)*F) == 0 and F.subs(x, 0) == A
-        return {"a": F}
-
 - id: meth.logarithms.ln-calculus.same-area-further-along
   title: "The Same Area, Further Along"
   skills: { primary: meth.logarithms.ln-calculus }
@@ -1469,60 +1439,6 @@
         return {"a": out[0], "b": [out[1], out[2]]}
 
 # Rating: combines logarithms, then finds a limit that isn't clear from the integrand; nearest anchor: a circle through two corners of a square (1550).
-- id: meth.logarithms.ln-calculus.area-that-stops-at-ln-two
-  title: "An Area That Can't Pass ln 2"
-  skills: { primary: meth.logarithms.ln-calculus }
-  subsection: "Integrating 1/x"
-  rating: 1550
-  responseSkills: { calculation: 1510, reasoning: 1540 }
-  stem: |
-    For $x > 0$, you may use the fact that
-    $$\frac{1}{x(x + 1)} = \frac{1}{x} - \frac{1}{x + 1}.$$
-    For $k > 1$, let $A(k) = \displaystyle\int_1^k \frac{1}{x(x + 1)}\,dx$.
-  parts:
-    - id: a
-      prompt: Find $A(k)$ as a single logarithm.
-      marks: 3
-      rating: 1490
-      answer: { type: expression, key: '\ln\left(\frac{2k}{k + 1}\right)', vars: { k: { domain: [1.1, 30] } } }
-    - id: b
-      prompt: Prove that $A(k) < \ln 2$ for every $k > 1$.
-      marks: 2
-      rating: 1540
-      rubric:
-        criteria:
-          - { id: compare, description: "Shows that the number inside the logarithm is less than 2 (e.g. 2k/(k + 1) = 2 − 2/(k + 1), or k/(k + 1) < 1)", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes, using the fact that ln x is an increasing function", points: 1, dimension: reasoning }
-    - id: c
-      prompt: Find the exact value of $k$ for which $A(k)$ is exactly half of $\ln 2$.
-      marks: 2
-      rating: 1550
-      answer: { type: numeric, key: '\sqrt{2} + 1', form: [exact] }
-  solution: |
-    **(a)** Integrate each part:
-    $$A(k) = \Big[\ln x - \ln(x + 1)\Big]_1^k = \left(\ln k - \ln(k + 1)\right) - (\ln 1 - \ln 2) = \ln\frac{2k}{k + 1}.$$
-
-    **(b)** Since $k < k + 1$, $\dfrac{k}{k + 1} < 1$, and so $\dfrac{2k}{k + 1} < 2$. The function $\ln x$ is increasing, so $A(k) = \ln\dfrac{2k}{k + 1} < \ln 2$.
-
-    (When $k$ is large, $\dfrac{k}{k + 1}$ is very close to 1. So the area gets as close to $\ln 2$ as we like, but it never reaches it.)
-
-    **(c)** Half of $\ln 2$ is $\ln\sqrt{2}$. So $\dfrac{2k}{k + 1} = \sqrt{2}$. Then $2k = \sqrt{2}k + \sqrt{2}$, and
-    $$k = \frac{\sqrt{2}}{2 - \sqrt{2}} = \frac{\sqrt{2}(2 + \sqrt{2})}{4 - 2} = \sqrt{2} + 1.$$
-
-    Half of all the area there will ever be is already between $x = 1$ and $x \approx 2.41$.
-  verify: |
-    def answers():
-        class ln(Function):
-            def _latex(self, p, exp=None):
-                return r"\ln\left(%s\right)" % p._print(self.args[0])
-        x, k = symbols("x k", positive=True)
-        A = integrate(1/x - 1/(x + 1), (x, 1, k))
-        assert abs(N(A.subs(k, 7)) - Integral(1/(x*(x + 1)), (x, 1, 7)).evalf()) < 1e-12
-        s = nsolve(A - log(2)/2, k, 2, prec=30)
-        e = radsimp(sqrt(2)/(2 - sqrt(2)))
-        assert abs(N(e, 30) - s) < 1e-20
-        return {"a": A.replace(log, ln), "c": e}
-
 # Rating: splits a logarithm before differentiating, then simplifies with an identity; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
 - id: meth.logarithms.ln-calculus.antiderivative-of-one-over-cosine
   title: "Integrating One Over Cosine"
@@ -2802,55 +2718,6 @@
         return {"a": sorted(solve(numer(together(diff(log(f), x) - diff(f, x))), x))}
 
 # Rating: turns a rate that depends on height into a time by adding thin layers; nearest anchor: when a separable solution blows up (1580).
-- id: meth.logarithms.ln-calculus.balloon-near-its-ceiling
-  title: "How Long Does the Balloon Take to Rise?"
-  skills: { primary: meth.logarithms.ln-calculus }
-  subsection: "Integrating 1/x"
-  rating: 1590
-  responseSkills: { calculation: 1560, reasoning: 1590, reading: 1550 }
-  requiresCalculator: true
-  variants:
-    - { u: 8, k: 500, H: 3000, c: 4000, r: 4, a: '693.14718056', A: '693.15' }
-    - { u: 6, k: 500, H: 2000, c: 3000, r: 3, a: '549.30614433', A: '549.31' }
-    - { u: 10, k: 500, H: 4000, c: 5000, r: 5, a: '804.71895622', A: '804.72' }
-    - { u: 5, k: 1200, H: 4500, c: 6000, r: 4, a: '1663.55323334', A: '1663.55' }
-  stem: |
-    A balloon rises from the ground. The higher it gets, the more slowly it rises. At a height of $h$ meters, it rises at
-    $${{u}} - \frac{h}{ {{k}} } \text{ meters per second}, \qquad 0 \le h < {{c}}.$$
-    To rise through a very thin layer of air, $\delta h$ meters thick, it takes about $\delta h$ divided by this speed.
-  parts:
-    - id: a
-      prompt: |
-        How many seconds does the balloon take to reach a height of {{H}} m?
-      marks: 4
-      rating: 1570
-      answer: { type: numeric, key: '{{a}}' }
-    - id: b
-      prompt: |
-        Prove that the balloon never reaches a height of {{c}} m, although it gets as close as you like.
-      marks: 3
-      rating: 1590
-      rubric:
-        criteria:
-          - { id: time, description: "Finds the time to reach a general height below the ceiling, or solves for the height at a general time", points: 1, dimension: reasoning }
-          - { id: finite, description: "Says that every height below the ceiling is reached, because its time is a finite number", points: 1, dimension: reasoning }
-          - { id: limit, description: "Shows that the time grows without limit as the height approaches the ceiling (e.g. ln of a number that approaches 0), so the ceiling is never reached", points: 1, dimension: reasoning }
-  solution: |
-    **(a)** Write the speed as one fraction: ${{u}} - \dfrac{h}{ {{k}} } = \dfrac{ {{c}} - h}{ {{k}} }$. So a layer of thickness $\delta h$ takes about $\dfrac{ {{k}} }{ {{c}} - h}\,\delta h$ seconds. Add up all the layers from 0 to {{H}} m. As they get thinner, the sum becomes an integral:
-    $$T = \int_0^{ {{H}} } \frac{ {{k}} }{ {{c}} - h}\,dh = \Big[-{{k}}\ln({{c}} - h)\Big]_0^{ {{H}} } = {{k}}\ln\frac{ {{c}} }{ {{c}} - {{H}} } = {{k}}\ln {{r}} \approx {{A}} \text{ seconds}.$$
-    (The minus sign comes from the derivative of ${{c}} - h$, which is $-1$.)
-
-    **(b)** In the same way, the time to reach a height of $y$ meters, where $0 \le y < {{c}}$, is
-    $$T(y) = {{k}}\ln\frac{ {{c}} }{ {{c}} - y}.$$
-    This is a finite number for every $y$ below {{c}}. So the balloon does reach every height below {{c}} m, however close.
-
-    As $y$ approaches {{c}}, the bottom of the fraction approaches 0. So the fraction grows without limit, and so does its logarithm. However long you wait, the balloon is still below {{c}} m. It never gets there.
-  verify: |
-    def answers(u, k, H, **rest):
-        h = symbols("h")
-        total = Integral(1/(u - h/Integer(k)), (h, 0, H))
-        return {"a": total.evalf(20)}
-
 # Rating: one idea, comparing a sum of logarithms with an area; nearest: Specialist questions near 1660.
 - id: meth.logarithms.ln-calculus.how-large-is-a-factorial
   title: "How Large Is 100 Factorial?"

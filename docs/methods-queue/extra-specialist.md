@@ -33,4 +33,4 @@ None yet.
 
 ## Needs the Owner
 
-- All skills: a multi-select part with two or more right options can't sit in the same question as a computed part, because the SymPy check joins the options into one string and marks it wrong. Decide whether to fix `packages/content/src/verify-core.ts`. `spec.vectors-3d.lines-curves.which-coordinate-planes-are-crossed` uses multiple choice instead.
+None.

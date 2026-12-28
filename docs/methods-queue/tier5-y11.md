@@ -85,4 +85,4 @@ One row per question changed. No row, no change.
 
 ## Needs the Owner
 
-- `meth.probability.binomial-expansion` (`even-number-of-as`): rated 1740, but adding the cases for 0, 2, 4, … A's with a calculator also works, which is nearer Tier 3 or 4. The skill has only 3 Tier 5 questions, so lowering it needs a replacement. Decide whether to keep the rating.
+None.

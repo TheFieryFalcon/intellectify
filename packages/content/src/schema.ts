@@ -141,7 +141,7 @@ export const Part = z
     /** The part's own rating (SPEC §5.1); defaults to the question's. The question's rating is its hardest part's. */
     rating: z.number().int().min(1000).max(2400).optional(),
     /** Options for MCQ / multi-select parts. */
-    options: z.array(z.object({ id: z.string(), text: z.string() })).optional(),
+    options: z.array(z.object({ id: z.string(), text: z.string() }).strict()).optional(),
     answer: AnswerSpec.optional(),
     /** Free-response parts are LLM-marked against a rubric (Phase 1). */
     rubric: Rubric.optional(),

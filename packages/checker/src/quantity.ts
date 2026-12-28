@@ -39,6 +39,11 @@ const PREFIXED: Record<string, Unit> = {
 const PLAIN: Record<string, Unit> = {
   min: { factor: 60, dim: D(0, 0, 1) },
   h: { factor: 3600, dim: D(0, 0, 1) },
+  d: { factor: 86400, dim: D(0, 0, 1) },
+  yr: { factor: 365.25 * 86400, dim: D(0, 0, 1) },
+  y: { factor: 365.25 * 86400, dim: D(0, 0, 1) },
+  t: { factor: 1000, dim: D(0, 1) },
+  u: { factor: 1.66053907e-27, dim: D(0, 1) },
   kph: { factor: 1 / 3.6, dim: D(1, 0, -1) },
   "°C": { factor: 1, dim: D(0, 0, 0, 0, 0, 0, 1) },
   "°": { factor: Math.PI / 180, dim: D(0, 0, 0, 0, 0, 0, 0, 1) },
@@ -62,7 +67,7 @@ const WORDS: [RegExp, string][] = (
   ).map(([w, u]) => [new RegExp(`(?<![A-Za-z])${p}(?:${w})(?![A-Za-z])`, "gi"), ` ${ps}${u} `] as [RegExp, string]),
 );
 WORDS.unshift([/(?<![A-Za-z])(?:degrees?\s+)?celsius(?![A-Za-z])/gi, " °C "]);
-WORDS.push([/(?<![A-Za-z])kelvins?(?![A-Za-z])/gi, " K "], [/(?<![A-Za-z])(?:minutes?|mins)(?![A-Za-z])/gi, " min "], [/(?<![A-Za-z])(?:hours?|hrs?)(?![A-Za-z])/gi, " h "], [/(?<![A-Za-z])(?:degrees?|deg)(?![A-Za-z])/gi, " ° "], [/(?<![A-Za-z])per(?![A-Za-z])/gi, " / "]);
+WORDS.push([/(?<![A-Za-z])kelvins?(?![A-Za-z])/gi, " K "], [/(?<![A-Za-z])(?:minutes?|mins)(?![A-Za-z])/gi, " min "], [/(?<![A-Za-z])(?:hours?|hrs?)(?![A-Za-z])/gi, " h "], [/(?<![A-Za-z])days?(?![A-Za-z])/gi, " d "], [/(?<![A-Za-z])(?:years?|yrs?)(?![A-Za-z])/gi, " yr "], [/(?<![A-Za-z])(?:metric tons?|tonnes?)(?![A-Za-z])/gi, " t "], [/(?<![A-Za-z])amu(?![A-Za-z])/gi, " u "], [/(?<![A-Za-z])(?:degrees?|deg)(?![A-Za-z])/gi, " ° "], [/(?<![A-Za-z])per(?![A-Za-z])/gi, " / "]);
 
 const symbolCache = new Map<string, Unit>();
 for (const [sym, u] of Object.entries(PREFIXED)) {
@@ -119,7 +124,7 @@ export function readUnit(text: string): Unit[] {
   return all.some((u) => u !== ONE) ? all : [];
 }
 
-const NUMBER = /^\s*([-−]?)\s*(\d+(?:\\?[ ,]\d{3})*(?:\.\d*)?|\.\d+)\s*(?:(?:\\times|\\cdot|×|x|\*|⋅|·)\s*10\s*(?:\^\s*(?:\{\s*([-−]?\s*\d+)\s*\}|([-−]?\d+)))?)?/;
+const NUMBER = /^\s*([-−+]?)\s*(\d+(?:\\?[ ,]\d{3})*(?:\.\d*)?|\.\d+)\s*(?:(?:\\times|\\cdot|×|x|\*|⋅|·)\s*10\s*(?:\^\s*(?:\{\s*([-−]?\s*\d+)\s*\}|([-−]?\d+)))?)?/;
 
 export interface Written {
   value: number;
@@ -158,7 +163,7 @@ export function readNumber(latex: string): Written | null {
   const mantissa = m[2]!.replace(/\\?[ ,]/g, "");
   const ten = /10\s*(?:\^.*)?$/.test(m[0]) && /\\times|\\cdot|[×x*⋅·]/.test(m[0]);
   const power = Number((m[3] ?? m[4] ?? (ten ? "1" : "0")).replace("−", "-").replace(/\s/g, ""));
-  const value = Number(`${m[1] ? "-" : ""}${mantissa}e${power}`);
+  const value = Number(`${m[1] && m[1] !== "+" ? "-" : ""}${mantissa}e${power}`);
   if (!Number.isFinite(value)) return null;
   const digits = mantissa.replace(".", "").replace(/^0+/, "");
   const most = digits.length || 1;

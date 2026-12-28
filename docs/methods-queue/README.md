@@ -16,6 +16,17 @@ Scheduled runs write and review the Methods tutorials and questions, then the Ch
 
 A writing run takes the first writing lane that is open, free and has work left; a review run does the same with the review lanes. So several runs can work at once, each in its own lane. A lane edits only its lane file and the content of the item it is working on.
 
+
+## Decided on 2026-12-28
+
+- A Tier 4, Tier 5 or Challenge question may use an idea outside the syllabus if the question explains it. This doesn't cover the topics ruled out below.
+- Methods leaves out techniques that Specialist names: related rates, separable differential equations, products to sums, partial fractions, inverse functions, combining reflections. It also leaves out rules like tₙ₊₁ = 0.6tₙ + 10 and equations that turn into quadratics. Loan repayments, regular deposits and f(f(x)) are in.
+- Chemistry's limits are in `docs/science-questions.md`.
+- Two questions may share a method if the story and the thing to find differ. Ratings stay where the review left them.
+- Working each answer out from the stem before opening the solution, with key points for written parts, is enough for a review.
+- Frontline: the tie rules, the exact winning turn and the warning about orders that can't work are in SPEC §15.4a. Changes to alerts and empty cities need test games first.
+- Items left under "Needs the Owner" wait for the SCSA data booklets, or for a second solver when reviews start again. Chemistry and Physics reviews are paused until the booklets are uploaded.
+
 ## Every run
 
 1. If the time is 2026-12-28 00:00 UTC or later, end without changing anything.

@@ -67,9 +67,4 @@ Changes 1, 2 and 6 only make the rules and orders clearer. Changes 3, 4 and 5 af
 
 ## Needs the Owner
 
-- Game 1: should the Scientific Revolution announcement give the exact turn it wins? "At the end of the next Fall" was misread by the player trying to stop it.
-- Game 2: Cal took many empty cities with 1 troop each, and half a rival's cities changed hands in a turn or two. Is an undefended city meant to be that cheap to take?
-- Games 12 and 18: a player reached the outright win on the same Fall that Ada won by science. The rules say "first one wins" but not which counts first on the same Fall, and the script checks science first. Decide the order and say it in the rules.
-- Game 17: the science alerts skip a player who hasn't researched the Printing Press, so Fin saved for both techs in secret and won. Should the alerts count Insight whether or not they have it?
-- Game 20: two players can meet the science win on the same Fall (Ada would have, if Gus hadn't taken their home). The script gives it to the one in the later seat. Decide the tie-break and say it in the rules.
-- All games: which of the six changes under Findings to make.
+None.

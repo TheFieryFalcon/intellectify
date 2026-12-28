@@ -41,8 +41,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `meth.exponentials.exponential-equations`: equations whose indices give a quadratic, such as 2^(x²) = 16 × 8^x, are left out as borderline. Decide whether they are in scope.
-- `meth.sequences.geometric-series`: the sum of an infinite geometric series is left out, because 2.2.8 names only the sum of the first n terms. Decide whether to add it.
-- `meth.sequences.growth` (`a-deposit-every-year`, `equal-loan-repayments`, `deposits-that-grow-too`, `halfway-through-a-loan`): regular deposits and loan repayments are done with geometric series. Decide whether these are in scope for Methods.
-- `meth.differentiation.curve-sketching`: horizontal points of inflection are defined here as the third kind of stationary point, although concavity and points of inflection are Unit 3. Decide whether to keep them in Unit 2.
-- Checks: when the content build fails, the SymPy step stops before checking any answers, and the next push checks only the files changed in that push. So a question file from a failed run is never checked if a later push fixes a different file, and CI still turns green. This happened to `polynomial-derivatives` and `motion`, which were edited again to make CI check them. Other lanes may have the same gap. Should CI check every file changed since the last green run?
+None.
