@@ -38,4 +38,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `chem.organic.amino-acids`: side chains are given in the questions, although the SCSA data booklet probably lists them. Decide whether to leave them out.
+None.

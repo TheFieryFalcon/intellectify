@@ -7,7 +7,7 @@ terms:
 ---
 ## Key ideas
 
-**One element takes the place of another.** A strip of zinc is placed in blue copper(II) sulfate solution. A red-brown solid forms on the zinc, and the blue color slowly fades:
+**One element takes the place of another.** A strip of zinc is placed in blue copper(II) sulfate solution. A salmon pink solid forms on the zinc, and the blue color slowly fades:
 
 $$\ce{Zn(s) + Cu^2+(aq) -> Zn^2+(aq) + Cu(s)}$$
 
@@ -36,7 +36,7 @@ But iodine doesn't displace bromine.
 
 The order comes from the size of the atoms. Going down group 17, atoms have more electron shells. The electron that is gained enters a shell farther from the nucleus, with more shielding. It is attracted less strongly, so it is gained less easily.
 
-**What you see.** An observation is something you see, hear, smell or feel. "Copper forms" is a conclusion. "A red-brown solid forms" is an observation. Describe the start and the end: "the blue solution becomes colorless".
+**What you see.** An observation is something you see, hear, smell or feel. "Copper forms" is a conclusion. "A salmon pink solid forms" is an observation. Describe the start and the end: "the blue solution becomes colorless".
 
 | Substance | Color |
 |---|---|
@@ -45,13 +45,14 @@ The order comes from the size of the atoms. Going down group 17, atoms have more
 | $\ce{Fe^2+}$ in solution | pale green |
 | $\ce{Fe^3+}$ in solution | pale brown |
 | $\ce{Zn^2+}$, $\ce{Mg^2+}$, $\ce{Al^3+}$, $\ce{Ag+}$ in solution | colorless |
-| copper metal | red-brown |
-| chlorine | pale yellow-green |
+| copper metal | salmon pink |
+| chlorine gas | greenish-yellow |
+| chlorine in water | pale yellow |
 | bromine in water | orange |
 | iodine in water | brown |
 | $\ce{Cl-}$, $\ce{Br-}$, $\ce{I-}$ in solution | colorless |
 
-Bromine and iodine can look alike in water. Shake the mixture with a little of a non-polar solvent, such as cyclohexane. The halogen is non-polar, so it dissolves better in this layer. Bromine is orange there, but iodine is *purple*.
+Bromine and iodine can look alike in water. Shake the mixture with a little of a non-polar solvent, such as cyclohexane. The halogen is non-polar, so it dissolves better in this layer. Bromine is red there, but iodine is *purple*.
 
 **Combustion is redox too.** When methane burns in excess oxygen, the oxidation number of carbon increases from $-4$ to $+4$, and that of oxygen decreases from $0$ to $-2$:
 

@@ -41,10 +41,10 @@ This table shows which pairs are insoluble.
 | Anion | Solubility of its compounds |
 |---|---|
 | $\ce{NO3-}$, $\ce{CH3COO-}$ | all soluble |
-| $\ce{Cl-}$, $\ce{Br-}$, $\ce{I-}$ | soluble, except with $\ce{Ag+}$ and $\ce{Pb^2+}$ |
+| $\ce{Cl-}$, $\ce{Br-}$, $\ce{I-}$ | soluble, except with $\ce{Ag+}$ and $\ce{Pb^2+}$ ($\ce{PbCl2}$ and $\ce{PbBr2}$ are slightly soluble) |
 | $\ce{SO4^2-}$ | soluble, except with $\ce{Ba^2+}$, $\ce{Sr^2+}$ and $\ce{Pb^2+}$ (slightly soluble with $\ce{Ca^2+}$ and $\ce{Ag+}$) |
-| $\ce{OH-}$ | insoluble, except with group 1 ions, $\ce{NH4+}$, $\ce{Ba^2+}$ and $\ce{Sr^2+}$ (slightly soluble with $\ce{Ca^2+}$) |
-| $\ce{CO3^2-}$, $\ce{PO4^3-}$ | insoluble, except with group 1 ions and $\ce{NH4+}$ |
+| $\ce{OH-}$ | insoluble, except with group 1 ions, $\ce{NH4+}$ and $\ce{Ba^2+}$ (slightly soluble with $\ce{Ca^2+}$ and $\ce{Sr^2+}$) |
+| $\ce{CO3^2-}$, $\ce{PO4^3-}$, $\ce{S^2-}$ | insoluble, except with group 1 ions and $\ce{NH4+}$ |
 
 All common compounds of sodium, potassium and ammonium are soluble.
 

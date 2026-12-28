@@ -31,6 +31,17 @@ Write an organic salt like the organic substance it came from, **with the metal 
 - Give the key to at least one more figure than the answer needs, from exact values. `verify` checks this.
 - `tolerance` allows for rounding part of the way and for booklets that differ in the last figure: 0.005 for a calculation of several steps. None for one step.
 
+## The data booklets
+
+Values follow the SCSA 2026 booklets, never memory. Students have them, so questions leave these out:
+
+- **Chemistry:** atomic masses, $R$, $N_A$, $K_w$, 22.71 L mol⁻¹ at 0°C and 100 kPa, solubility, colors, standard electrode potentials (the table in the tutorial `chem.redox.electrode-potentials` matches), and the names and structures of the 20 α-amino acids.
+- **Physics, Year 12:** $g = 9.80$, $G$, $c$, $h$, $\varepsilon_0$, $\mu_0$, the masses and charge of particles, 1 eV, 1 AU, 1 light-year, 1 Mpc, and the Earth (radius $6.37 \times 10^6$ m, mass $5.97 \times 10^{24}$ kg), the Moon and the Sun.
+- **Not in them, so questions give them:** the ranges of indicators, equilibrium constants, and any potential missing from the table.
+- Copper metal is "salmon pink". An answer of "red-brown" counts too.
+- $\ce{PbCl2}$, $\ce{PbBr2}$ and $\ce{Sr(OH)2}$ are slightly soluble, and sulfides are insoluble except with group 1 ions and $\ce{NH4+}$.
+- The Year 11 Physics booklet hasn't been checked: specific and latent heats, quality factors, and 1 u.
+
 ## Equations and formulas
 
 - `type: formula` and `type: chemical-equation`, typed as `Fe^3+`, `(NH4)2SO4`, `CuSO4·5H2O`, `2H2 + O2 -> 2H2O`, `N2 + 3H2 <=> 2NH3`, `e^-`. The build checks that a key balances, so they need no `verify`.

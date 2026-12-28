@@ -36,4 +36,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `phys.gravity.gravitation` and later skills use G = 6.67 × 10⁻¹¹, and 5.97 × 10²⁴ kg and 6.38 × 10⁶ m for the Earth, 7.35 × 10²² kg for the Moon and 1.99 × 10³⁰ kg for the Sun, from memory of the SCSA data booklet. Answers allow for 6.37 × 10⁶ m. Check the values against the current booklet.
+None.

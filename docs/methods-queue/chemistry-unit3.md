@@ -41,8 +41,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `chem.acids.indicators`: the ranges of indicators are given in the questions and the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
-- `chem.redox.redox-reactions`: the order of reactivity of the metals and the colors of ions and halogens are given in the tutorial, from memory of the SCSA data booklet. Check them against the current booklet.
-- `chem.redox.electrode-potentials` and later skills use standard electrode potentials from memory of the SCSA data booklet, such as +0.34 V for copper, −0.76 V for zinc, −0.24 V for nickel, −1.68 V for aluminum and +1.76 V for hydrogen peroxide. Check them against the current booklet: a different value changes the keys.
-- `chem.redox.electrode-potentials`: potentials are keyed without a set number of significant figures (0.46 V or 0.460 V), because the booklet gives 2 decimal places. Confirm.
-- `chem.redox.electrode-potentials` (`chlorine-against-the-table`, `another-zero`, `four-colors-of-vanadium`, `dissolving-gold`): the effect of concentration on each half-cell, a different reference, vanadium ions and gold in mixed acids, with any potential not in the booklet given. Decide whether to keep them.
+None.

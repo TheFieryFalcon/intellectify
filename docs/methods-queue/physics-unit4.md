@@ -42,7 +42,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `phys.electromagnetism.coulombs-law` and later skills use ε₀ = 8.85 × 10⁻¹² F m⁻¹, so 1/(4πε₀) = 8.99 × 10⁹, from memory of the SCSA data booklet. Answers allow for 9.00 × 10⁹. Check the value against the current booklet.
-- `phys.electromagnetism.magnetic-fields` uses μ₀ = 4π × 10⁻⁷ T m A⁻¹, so μ₀/2π = 2.00 × 10⁻⁷. Answers allow for 1.26 × 10⁻⁶. Check the value against the current SCSA data booklet.
-- `phys.electromagnetism.motors`: the torque on a coil is taught as τ = 2rF and as τ = NBIA cos θ, with θ from the field to the plane of the coil. The booklet may give only τ = 2rF. Confirm that both are fine.
-- `phys.quantum.cosmology` uses 1 ly = 9.46 × 10¹⁵ m, 1 pc = 3.09 × 10¹⁶ m = 3.26 ly and 1 AU = 1.50 × 10¹¹ m, and gives the Hubble constant in each question. Check them against the current SCSA data booklet.
+None.

@@ -41,5 +41,4 @@ Then, once every skill above is written or skipped:
 
 ## Needs the Owner
 
-- `chem.gases.gas-volumes`: uses 0°C, 100 kPa and 22.71 L mol⁻¹ for STP, from memory of the SCSA data booklet. Check against the current booklet.
-- `chem.solutions.identifying-ions`: the colors of ions, the solubility table and the colors of precipitates are from memory of the SCSA data booklet. Check them against the current booklet.
+None.

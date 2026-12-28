@@ -16,6 +16,8 @@ Scheduled runs write and review the Methods tutorials and questions, then the Ch
 
 A writing run takes the first writing lane that is open, free and has work left; a review run does the same with the review lanes. So several runs can work at once, each in its own lane. A lane edits only its lane file and the content of the item it is working on.
 
+The two extra lanes never run out of work, so between them the order of the table doesn't count: take the free one with fewer batches logged, not Methods first.
+
 
 ## Decided on 2026-12-28
 
@@ -25,11 +27,12 @@ A writing run takes the first writing lane that is open, free and has work left;
 - Two questions may share a method if the story and the thing to find differ. Ratings stay where the review left them.
 - Working each answer out from the stem before opening the solution, with key points for written parts, is enough for a review.
 - Frontline: the tie rules, the exact winning turn and the warning about orders that can't work are in SPEC §15.4a. Changes to alerts and empty cities need test games first.
-- Items left under "Needs the Owner" wait for the SCSA data booklets, or for a second solver when reviews start again. Chemistry and Physics reviews are paused until the booklets are uploaded.
+- Values from the SCSA data booklets are in `docs/science-questions.md`. The Chemistry booklet and the Year 12 Physics one have been checked. The items left in `physics-unit1.md` and `physics-unit2.md` wait for the Year 11 Physics booklet.
+- Items left under "Needs the Owner" in a review lane wait for a second solver. A review run does the ones in its lane first, as part of its 4 reviews: solve the question from its stem, fix what is wrong, and take the line out.
 
 ## Every run
 
-1. If the time is 2026-12-28 00:00 UTC or later, end without changing anything.
+1. If the time is 2027-01-05 00:00 UTC or later, end without changing anything.
 2. Work on branch `claude/sleepy-ramanujan-if91op`: fetch it by name and check it out. Never push to any other branch. If it is gone or already merged into `main`, end without changing anything.
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 45 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.

@@ -27,7 +27,7 @@ The small mass has canceled. So $g$ depends only on the mass of the planet and o
 
 For the surface of the Earth, $r$ is its radius:
 
-$$g = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} }{(6.38 \times 10^6)^2} = 9.78\ \text{N kg}^{-1}$$
+$$g = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} }{(6.37 \times 10^6)^2} = 9.81\ \text{N kg}^{-1}$$
 
 This is close to the measured average of 9.80. The Earth isn't a perfect ball, and it spins, so the value changes a little from place to place.
 
@@ -96,8 +96,8 @@ Mars has a mass of $6.42 \times 10^{23}$ kg and a radius of $3.39 \times 10^6$ m
 ### Example 2
 A weather satellite is 850 km above the surface of the Earth. Find the gravitational field strength there.
 
-1. $r = 6.38 \times 10^6 + 0.850 \times 10^6 = 7.23 \times 10^6$ m
-2. $g = \dfrac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} }{(7.23 \times 10^6)^2} = 7.62\ \text{N kg}^{-1}$
+1. $r = 6.37 \times 10^6 + 0.850 \times 10^6 = 7.22 \times 10^6$ m
+2. $g = \dfrac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} }{(7.22 \times 10^6)^2} = 7.64\ \text{N kg}^{-1}$
 
 ### Example 3
 A planet has 3.00 times the mass of the Earth and 1.50 times its radius. Find $g$ at its surface.
