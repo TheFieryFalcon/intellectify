@@ -46,8 +46,9 @@ export function verifyQuestions(
   paths: string | string[],
   { only }: { only?: Set<string> } = {},
 ): { errors: string[]; answers: number; covered: number } {
-  const args = [join(repoRoot, "scripts/verify_questions.py"), ...(only ? ["--only", [...only].join(",")] : []), ...[paths].flat()];
-  const run = spawnSync("python3", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  // The IDs go through standard input: a large change has more of them than one argument can hold.
+  const args = [join(repoRoot, "scripts/verify_questions.py"), ...(only ? ["--only", "-"] : []), ...[paths].flat()];
+  const run = spawnSync("python3", args, { input: only ? [...only].join("\n") : "", encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (run.error) throw new Error(`couldn't run python3: ${run.error.message}`);
   if (run.status !== 0 && !run.stdout.trim()) throw new Error(`verify_questions.py failed: ${run.stderr.trim() || `exit ${run.status}`}`);
 
