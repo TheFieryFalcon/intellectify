@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-30 22:55
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -26,7 +26,11 @@ Claim: 2026-12-30 22:55
 | `phys.motion.momentum` (second solver) | 2026-12-30 21:54 | 1: `two-stones-one-at-a-time` | 0 |
 | `phys.energy.kinetic-theory` | 2026-12-30 21:54 | 14 and the tutorial | 8: one variant of `helium-and-argon` said "a argon atom"; the tutorial's definition of translational kinetic energy left out particles that vibrate, so it didn't fit a solid; 6 ratings, `double-the-average-energy` (1430 to 1380, Example 2), `hot-tea-or-cold-lake` (1450 to 1390, the tutorial's table and Example 3), `helium-and-argon` (1520 to 1460), `pressure-to-absolute-zero` (1560 to 1510), `gas-on-a-fast-train` (1600 to 1540) and `mixing-two-gases` (1620 to 1570) |
 | `phys.energy.heat-capacity` | 2026-12-30 21:54 | 16 and the tutorial | 6 ratings follow the tutorial's formulas, text or examples: `kettle-time` (1410 to 1370), `towns-on-the-coast` (1430 to 1390), `shower-heater` (1470 to 1420), `stove-and-soup` (1460 to 1390, close to Example 3), `aluminum-block-experiment` (1520 to 1450) and `pot-and-water-together` (1550 to 1480) |
+| `phys.energy.latent-heat` | 2026-12-30 23:02 | 12 of 16 and the tutorial | 8: the tutorial said that the particles come closer together when a liquid freezes, which is false for water, so it now says that the attractive forces hold them together again; 7 ratings, `where-the-energy-goes` (1430 to 1370, the tutorial gives the argument), `heating-curve-of-a-wax` (1440 to 1410), `freezer-to-warm-water` (1440 to 1370, the tutorial's stages), `steam-burns` (1470 to 1430), `making-ice` (1470 to 1390, close to Example 3), `runner-sweats` (1480 to 1430) and `not-enough-to-boil-it-all` (1600 to 1540). `melting-ice`, `temperature-while-melting`, `latent-heat-of-a-metal` and `steam-from-a-kettle` aren't counted: their keys were seen before they were solved, though no error was found in them |
+| `phys.energy.thermal-equilibrium` | 2026-12-30 23:02 | 25 and the tutorial | 14: `cooling-correction` asked why energy was lost but didn't give the temperature of the room, so it now says 20.0°C; 13 ratings, `horseshoe-in-a-bucket` (1410 to 1380), `closer-to-the-water` (1430 to 1380, the tutorial gives the argument), `furnace-temperature` (1450 to 1410), `the-cup-counts-too` (1480 to 1430), `cooling-the-tea` (1430 to 1380), `two-temperatures-on-a-graph` (1470 to 1430), `lost-while-mixing` (1480 to 1400, the tutorial's formula), `ice-in-a-drink` (1490 to 1390, Example 3), `steam-into-milk` (1540 to 1480), `quenched-blade` (1550 to 1500), `ice-from-the-freezer` (1560 to 1480, Example 3 with one more term), `some-ice-is-left` (1610 to 1530, the tutorial gives the test) and `just-enough-to-melt` (1570 to 1480) |
+| Motion and forces: section quiz | 2026-12-30 23:02 | 16 | 0 |
+| Motion and forces: Section Challenge | 2026-12-30 23:02 | 15 | 3: `runaway-truck` gave the resistance on a moving truck as "up to" 0.250 times the normal force, which doesn't settle part (a), so it now gives the moving and the resting case; the solution of `catching-a-ruler` (b) said "The time isn't squared to get the time"; the wind's force in `sailing-toward-the-wind` could be misread |
 
 ## Needs the Owner
 
-- `phys.energy.kinetic-theory` and `phys.energy.heat-capacity`: reviewed and pushed in 526912e1, but CI on that commit is still queued (GitHub Actions incident on 2026-12-30). Check that it passed, then take this line out.
+- CI is still queued (GitHub Actions incident on 2026-12-30) on 526912e1 (`phys.energy.kinetic-theory`, `phys.energy.heat-capacity`) and d62d1913 (`phys.energy.latent-heat`, `phys.energy.thermal-equilibrium`, the Motion and forces quiz and Section Challenge). The hosting build passed on both. Check that CI passed, then take this line out.
