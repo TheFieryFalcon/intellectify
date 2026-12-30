@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-30 23:24
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -67,6 +67,8 @@ Claim: 2026-12-30 23:24
 | Discrete random variables section quiz (second solver) | 2026-12-30 22:35 | 1: `second-box-of-peaches`, all 4 variants | 0 |
 | Continuous section quiz (second solver) | 2026-12-30 22:35 | 4: `bed-for-tall-guests`, `rejected-on-either-side`, `spread-as-a-percentage-of-the-mean` and `longer-piece-of-a-stick`, all 4 variants of each | 0. `one-corn-plant-of-each-kind` and `fish-that-slip-through-the-net` aren't counted: middle results were seen before they were solved, though no error was found in them |
 | Interval estimates section quiz (second solver) | 2026-12-30 22:35 | 2: `higher-the-second-time` and `one-miss-in-two-classes`, all 4 variants of each | 0 |
+| Logarithms section quiz (second solver) | 2026-12-30 23:24 | 1: `multiplier-that-hides`, all 4 variants | 0 |
+| Continuous section quiz (second solver) | 2026-12-30 23:24 | 2: `one-corn-plant-of-each-kind` and `fish-that-slip-through-the-net`, all 4 variants of each | 0 |
 
 ## Review Again
 
@@ -76,5 +78,4 @@ Done: the Unit 4 quiz.
 
 ## Needs the Owner
 
-- Logarithms section quiz (`multiplier-that-hides`, 1420) and continuous section quiz (`one-corn-plant-of-each-kind`, 1460, and `fish-that-slip-through-the-net`, 1580): written during a review and still waiting for a second solver, because the last one saw keys or middle results first. When printing stems, leave out the variant values `k`, `n`, `a` and `b` unless they are in double braces.
-- Discrete random variables Section Challenge (`only-one-kind-left`): CI on the change of 2026-12-30 was still queued when the run ended, like every CI run since 21:24 that day. Check that it passed, then take this line out.
+- Discrete random variables Section Challenge (`only-one-kind-left`): CI on the change of 2026-12-30 was still queued at 23:30 UTC, like every CI run since 21:24 that day. Check that it passed, then take this line out.
