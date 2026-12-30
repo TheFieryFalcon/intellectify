@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-30 23:27
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -88,13 +88,11 @@ Claim: 2026-12-30 23:27
 | `chem.organic.naming-organic` | 2026-12-25 19:44 | 24 of 25 and the tutorial | 7: 4 ratings (`alcohol-with-a-branch` 1420 to 1390, `ester-from-its-name` 1430 to 1370, `acid-with-a-branch` 1440 to 1360 and `name-from-the-full-structure` 1440 to 1390 follow the tutorial's method, diagram or Examples 2 and 3). One variant of `alcohol-with-a-branch` was the molecule in the tutorial's diagram, so 3-methylpentan-2-ol replaces it. `ending-for-a-class` had the same loose description of an ester. Groups with an open bond were typeset as ions, as above. `when-a-number-is-needed` isn't counted: no answer was noted before its solution was opened, though no error was found in it |
 | `chem.organic.isomers` | 2026-12-25 19:44 | 13 of 15 and the tutorial | 1 rating: `one-has-two-forms` (1440 to 1390), because the tutorial gives both halves of the answer. `one-has-two-forms` and `butane-can-twist` aren't counted: no answer was noted before their solutions were opened, though no other error was found in them |
 | `chem.organic.organic-reactions` | 2026-12-25 19:44 | 39 of 40 and the tutorial | 9: 5 ratings (`half-of-the-oxidation` 1430 to 1360, `why-tertiary-resists` 1460 to 1390, `overall-oxidation-equation` 1520 to 1460, `three-unlabeled-bottles` 1470 to 1420 and `one-alcohol-from-an-alkene` 1440 to 1420 follow the tutorial's equations, table or Examples 2 and 3). `two-products-from-one-alkene` gave the formula of hydrogen bromide. `states-in-the-kettle` said that all ethanoates are soluble. `alcohol-in-a-blood-sample` said that a driver may have 0.050 g in 100 mL, which is already over the limit in WA. `acid-with-more-than-one-group` now accepts two more ways to write the acid. `seen-or-concluded` isn't counted: no answer was noted before its solution was opened, though no error was found in it |
+| Questions written during a review (second solver) | 2026-12-30 23:37 | 14: `block-that-stopped-conducting`, `every-hydrogen-replaced`, `chlorine-from-the-salt`, `fertilizer-and-mothballs`, `improve-the-answer`, `how-pure-is-the-acid`, `piston-pulled-out`, `not-enough-base`, `titrating-a-salt`, `copper-before-the-current`, `fewer-moles-of-gas`, `hotter-means-more-hydrogen`, `rod-in-the-water-heater` and `alcohol-with-a-branch` | 1: the solution of `titrating-a-salt` said that phenolphthalein would be colorless long before the equivalence point, but the pH is still 8.9 at 18 mL of 20. No keys were wrong |
+| `chem.organic.esters` | 2026-12-30 23:37 | 14 and the tutorial | 4: the rubric of `which-oxygen-stays` gave a point for the bond that breaks, but the prompt didn't ask for it; `smell-of-pears` said that one ester gives pears their smell, and now says only that it smells of pears; the title of `why-heat-under-reflux` said four choices for five, and it rated 1450 for what the tutorial says, now 1390 (Tier 2). No answers were wrong |
+| `chem.organic.organic-properties` | 2026-12-30 23:37 | 16 and the tutorial | 6: the solubility of cholesterol in `how-many-carbons-per-group` was about 50 times too low; two solutions described the wrong options loosely (`which-dissolves-in-water` has two hydrocarbons in one variant, and ethanamide in `best-in-hexane` has one group, not several); 3 ratings (`alcohol-against-amine` 1450 to 1390, `solid-amide` 1490 to 1390 and `boiling-point-order` 1430 to 1380 follow the tutorial). No answers were wrong |
 
 ## Needs the Owner
 
-- Materials section quiz (`block-that-stopped-conducting`, 1460, and `every-hydrogen-replaced`, 1360) and Section Challenge (`chlorine-from-the-salt`, 1730): written during a review, so nobody else has solved them. Check the questions and their ratings.
-- Solutions section quiz (`fertilizer-and-mothballs`, 1380): written during a review, so nobody else has solved it. Check the question and its rating.
-- `chem.equilibrium.rates-at-equilibrium` (`improve-the-answer`, 1390): changed to a different reaction during a review, so nobody else has checked the new version. Check the question and its rating.
-- `chem.acids.titrations` (`how-pure-is-the-acid`): its mandelic acid variant was written during a review, so nobody else has solved it. SymPy agrees with its key. Check it.
-- Equilibrium section quiz (`piston-pulled-out`, part (b)) and acids section quiz (`not-enough-base`, part (b)): written during a review, so nobody else has solved them. Check the parts and their ratings.
-- Written or largely rewritten during a review, so nobody else has solved them: `titrating-a-salt` (acids Section Challenge), `copper-before-the-current` (redox section quiz), and `fewer-moles-of-gas`, `hotter-means-more-hydrogen` (b) and `rod-in-the-water-heater` (Unit 3 quiz). Check the questions and their ratings.
-- `chem.organic.naming-organic` (`alcohol-with-a-branch`): its 3-methylpentan-2-ol variant was written during a review, so nobody else has solved it. Check it.
+- CI is still queued (no run has started since 21:24 UTC on 2026-12-30) on 151d1b10 (`chem.organic.esters`, `chem.organic.organic-properties`, `titrating-a-salt`). The hosting build passed. Check that CI passed, then take this line out.
+- `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
