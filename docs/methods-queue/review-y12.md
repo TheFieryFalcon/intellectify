@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-30 21:24
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -61,6 +61,7 @@ Claim: 2026-12-30 21:24
 | Interval estimates for proportions: Section Challenge | 2026-12-23 21:46 | 10 | 0 |
 | Unit 4 quiz | 2026-12-24 01:44 | 3 of 30 | 2: `one-logarithm-minus-another` was the practice question `two-into-one` in `meth.logarithms.log-laws`, with one variant the same (its answers weren't wrong), so `whole-number-just-below` replaces it (1170, written in this review, so nobody has checked it); one variant of `two-readings-of-a-colony` said "after 1 days" and showed e^(1k), and now has other numbers. The other 27 aren't counted: the printout used to solve them also showed values that were their keys. Their answers were worked out again without the keys' help, most with a script, and no other error was found |
 | Unit 4 quiz (again) | 2026-12-24 08:38 | 30 | 0 |
+| Integrals section quiz (second solver) | 2026-12-30 21:24 | 1: `acceleration-that-grows`, all 4 variants | 0 |
 
 ## Review Again
 
@@ -70,7 +71,6 @@ Done: the Unit 4 quiz.
 
 ## Needs the Owner
 
-- Integrals section quiz (`acceleration-that-grows`, 1350): written during a review, so nobody else has solved it. Check the question and its rating.
 - Discrete random variables Section Challenge (`only-one-kind-left`, 1720) and Unit 3 quiz (`bee-between-flowers`, 1470): written during a review, so nobody else has solved them. Check both questions and their ratings.
 - Discrete random variables section quiz (`second-box-of-peaches`, 1470) and logarithms section quiz (`multiplier-that-hides`, 1420): written during a review, so nobody else has solved them. Check both questions and their ratings.
 - Continuous section quiz (`bed-for-tall-guests`, 1320, `one-corn-plant-of-each-kind`, 1460, `rejected-on-either-side`, 1450, `spread-as-a-percentage-of-the-mean`, 1470, `fish-that-slip-through-the-net`, 1580, and part (b) of `longer-piece-of-a-stick`, 1550) and interval estimates section quiz (`higher-the-second-time`, 1130, and `one-miss-in-two-classes`, 1470): written during a review, so nobody else has solved them. Check the questions and their ratings.
