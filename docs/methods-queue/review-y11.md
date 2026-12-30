@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-30 21:24
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -67,6 +67,9 @@ Claim: 2026-12-30 21:24
 | `meth.exponentials.exponential-equations` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
 | `meth.probability.probability-rules` (again) | 2026-12-22 21:42 | 17 and the tutorial | 0 |
 | `meth.exponentials.exponential-models` (again) | 2026-12-23 00:43 | 16 of 18 and the tutorial | 1: `whole-half-lives` said "a 80 mg sample" in one variant. The first 2 questions in the file aren't counted: their solutions were seen before they were solved, though no error was found in them |
+| Functions Section Challenge (second solver) | 2026-12-30 21:24 | 1: `tied-to-its-own-shift` | 0 |
+| Differential calculus Section Challenge (second solver) | 2026-12-30 21:24 | 1: `zeros-and-turning-points` | 0 |
+| `meth.exponentials.index-laws` (second solver) | 2026-12-30 21:24 | 1: `back-to-half-indices` | 0 |
 
 ## Review Again
 
@@ -76,6 +79,4 @@ Done: all 8.
 
 ## Needs the Owner
 
-- Functions Section Challenge (`tied-to-its-own-shift`, 1850): written during a review, so nobody else has solved it. It uses that a polynomial of any degree has at most as many zeros as its degree, which the solution explains in a line. Check the question and its rating.
-- Differential calculus Section Challenge (`zeros-and-turning-points`, 1740): written during a review, so nobody else has solved it. Check the question and its rating.
-- `meth.exponentials.index-laws` (`back-to-half-indices`, 1560): written during a review, so nobody else has solved it. Check the question and its rating.
+None.
