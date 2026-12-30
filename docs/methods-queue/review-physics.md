@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-30 21:54
+Claim: 2026-12-30 22:04
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -22,8 +22,11 @@ Claim: 2026-12-30 21:54
 | `phys.energy.work` | 2026-12-25 19:58 | 16 and the tutorial | 2 ratings: `box-against-friction` (1430 to 1370, a simpler Example 3) and `crate-up-a-ramp` (1460 to 1390, the tutorial's formula) |
 | `phys.energy.collisions` | 2026-12-25 19:58 | 16 and the tutorial | 4: the solution of `ball-meets-a-truck` said that the truck "keeps no kinetic energy", and now says that it gains none; 3 ratings, `percentage-lost` (1420 to 1390, close to Example 2), `crumpled-cars` (1430 to 1370, the tutorial gives the argument) and `pellet-into-a-block` (1540 to 1470, Example 3 in reverse) |
 | `phys.energy.power` | 2026-12-25 19:58 | 16 and the tutorial | 6: the title of `energy-time-graph` gave the method away; 5 ratings, `energy-time-graph` (1430 to 1390), `pumping-from-a-bore` (1450 to 1390), `truck-up-a-hill` (1480 to 1380, Example 3), `fire-pump` (1580 to 1520, the tutorial gives both steps) and `full-power-from-rest` (1620 to 1490, the tutorial gives most of the answer) |
+| `phys.motion.uniform-acceleration` (second solver) | 2026-12-30 21:54 | 1: `uneven-pedal` | 0 |
+| `phys.motion.momentum` (second solver) | 2026-12-30 21:54 | 1: `two-stones-one-at-a-time` | 0 |
+| `phys.energy.kinetic-theory` | 2026-12-30 21:54 | 14 and the tutorial | 8: one variant of `helium-and-argon` said "a argon atom"; the tutorial's definition of translational kinetic energy left out particles that vibrate, so it didn't fit a solid; 6 ratings, `double-the-average-energy` (1430 to 1380, Example 2), `hot-tea-or-cold-lake` (1450 to 1390, the tutorial's table and Example 3), `helium-and-argon` (1520 to 1460), `pressure-to-absolute-zero` (1560 to 1510), `gas-on-a-fast-train` (1600 to 1540) and `mixing-two-gases` (1620 to 1570) |
+| `phys.energy.heat-capacity` | 2026-12-30 21:54 | 16 and the tutorial | 6 ratings follow the tutorial's formulas, text or examples: `kettle-time` (1410 to 1370), `towns-on-the-coast` (1430 to 1390), `shower-heater` (1470 to 1420), `stove-and-soup` (1460 to 1390, close to Example 3), `aluminum-block-experiment` (1520 to 1450) and `pot-and-water-together` (1550 to 1480) |
 
 ## Needs the Owner
 
-- `phys.motion.uniform-acceleration` (`uneven-pedal`, 1510): its data were changed during a review, so nobody else has checked the new version. Check the question and its rating.
-- `phys.motion.momentum` (`two-stones-one-at-a-time`): the solution and rubric of (c) were rewritten during a review, so nobody else has checked the new version. Check them.
+- `phys.energy.kinetic-theory` and `phys.energy.heat-capacity`: reviewed and pushed in 526912e1, but CI on that commit is still queued (GitHub Actions incident on 2026-12-30). Check that it passed, then take this line out.
