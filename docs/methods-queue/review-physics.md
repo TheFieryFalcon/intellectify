@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-30 23:56
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -30,6 +30,10 @@ Claim: 2026-12-30 23:56
 | `phys.energy.thermal-equilibrium` | 2026-12-30 23:02 | 25 and the tutorial | 14: `cooling-correction` asked why energy was lost but didn't give the temperature of the room, so it now says 20.0°C; 13 ratings, `horseshoe-in-a-bucket` (1410 to 1380), `closer-to-the-water` (1430 to 1380, the tutorial gives the argument), `furnace-temperature` (1450 to 1410), `the-cup-counts-too` (1480 to 1430), `cooling-the-tea` (1430 to 1380), `two-temperatures-on-a-graph` (1470 to 1430), `lost-while-mixing` (1480 to 1400, the tutorial's formula), `ice-in-a-drink` (1490 to 1390, Example 3), `steam-into-milk` (1540 to 1480), `quenched-blade` (1550 to 1500), `ice-from-the-freezer` (1560 to 1480, Example 3 with one more term), `some-ice-is-left` (1610 to 1530, the tutorial gives the test) and `just-enough-to-melt` (1570 to 1480) |
 | Motion and forces: section quiz | 2026-12-30 23:02 | 16 | 0 |
 | Motion and forces: Section Challenge | 2026-12-30 23:02 | 15 | 3: `runaway-truck` gave the resistance on a moving truck as "up to" 0.250 times the normal force, which doesn't settle part (a), so it now gives the moving and the resting case; the solution of `catching-a-ruler` (b) said "The time isn't squared to get the time"; the wind's force in `sailing-toward-the-wind` could be misread |
+| Mechanical and thermal energy: section quiz | 2026-12-30 23:59 | 16 | 4: `mountain-roads` gave a point for why a zigzag road helps the truck, which its prompt didn't ask for, so it now does; `cyclist-against-the-wind` named the method ("Use energy to"); `casting-a-lead-weight` and `topping-up-a-foot-bath` were rated 1450 and 1440 but were Tier 2 work, and the pool has no spare Tier 3, so they are now harder (find the final temperature from the energy lost; the tub warms too), at 1450 and 1430 |
+| Mechanical and thermal energy: Section Challenge | 2026-12-30 23:59 | 11 | 2: the title of `race-over-a-dip` said "Ball", but it is about blocks; the solution of `ball-in-the-middle` said that the mass goes up "in two equal steps" (1, 3, 9 kg), and now says by the same factor |
+| Unit 1 quiz | 2026-12-30 23:59 | 30 | 8: the prompt of `three-carts-in-a-row` (b) asked whether "more or less" energy is lost, but the answer is the same, so it now offers all three; `two-tugs-one-barge` named the method; `soup-that-thaws` (Example 3 again), `unknown-liquid` (Example 2 again) and `rope-that-stretches` (the tutorial's airbag argument) were Tier 2 work in a pool with no spare Tier 3, so they are now harder, at 1480, 1440 and 1500; 3 ratings, `ink-in-hot-and-cold-water` (1440 to 1410), `table-with-two-hanging-masses` (1610 to 1570) and `solar-cooker` (1590 to 1560) |
+| `phys.waves.wave-types` | 2026-12-30 23:59 | 12 and the tutorial | 4: 3 ratings follow the tutorial's text or examples, `phone-in-a-jar` (1430 to 1380), `beads-on-a-string` (1460 to 1400, Example 2) and `particles-that-cannot-pull-sideways` (1710 to 1550, the tutorial gives the argument); this left 2 at Tier 5, so a new one was written, `squeezed-part-of-a-spring` (1730) |
 
 ## Needs the Owner
 
