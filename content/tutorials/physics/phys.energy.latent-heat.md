@@ -32,7 +32,7 @@ Here $L$ is the energy for each kilogram, in $\text{J kg}^{-1}$. Every substance
 
 For water, $L_f = 3.34 \times 10^5$ and $L_v = 2.26 \times 10^6\ \text{J kg}^{-1}$. The second is much larger. Melting only loosens the particles, but boiling separates them completely.
 
-**The other way around.** When a gas condenses or a liquid freezes, the particles come closer together again. Their potential energy falls, and the same amount of energy is *released*:
+**The other way around.** When a gas condenses or a liquid freezes, the attractive forces hold the particles together again. Their potential energy falls, and the same amount of energy is *released*:
 
 | Absorbs energy | Releases energy | Formula |
 |---|---|---|
