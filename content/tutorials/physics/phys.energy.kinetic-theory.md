@@ -7,7 +7,7 @@ terms:
   - term: internal energy
     definition: The total energy of the particles of a substance, their random kinetic energy plus the potential energy from the forces between them.
   - term: translational kinetic energy
-    definition: The kinetic energy of a particle because it moves from place to place, not because it spins or vibrates.
+    definition: The kinetic energy of a particle because it moves as a whole, not because it spins or because the atoms inside it vibrate.
   - term: temperature
     definition: A measure of the average translational kinetic energy of the particles of a substance.
   - term: heat
@@ -29,7 +29,7 @@ The **kinetic theory** is the model that explains this. All matter is made of ti
 
 **Particles have two kinds of energy.**
 
-- **Kinetic energy**, because they move. Part of this is the energy of moving from place to place, called **translational kinetic energy**. Particles made of several atoms can also spin and vibrate.
+- **Kinetic energy**, because they move. The energy of a particle moving as a whole is called **translational kinetic energy**. This includes a particle of a solid moving to and fro around its position. Particles made of several atoms can also spin, and the atoms inside them can vibrate.
 - **Potential energy**, because of the forces between them. To pull particles apart, you have to give them energy, just as you do when you lift a book away from the Earth. So particles that are further apart have more potential energy.
 
 **Internal energy.** The **internal energy** of a substance is the *total* of the kinetic and potential energies of all of its particles.
