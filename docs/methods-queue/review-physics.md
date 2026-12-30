@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-30 23:52
+Claim: 2026-12-30 23:56
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -33,4 +33,4 @@ Claim: 2026-12-30 23:52
 
 ## Needs the Owner
 
-- CI is still queued (GitHub Actions incident on 2026-12-30) on 526912e1 (`phys.energy.kinetic-theory`, `phys.energy.heat-capacity`) and d62d1913 (`phys.energy.latent-heat`, `phys.energy.thermal-equilibrium`, the Motion and forces quiz and Section Challenge). The hosting build passed on both. Check that CI passed, then take this line out.
+None.
