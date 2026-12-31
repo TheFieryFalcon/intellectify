@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-31 23:23
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -14,6 +14,10 @@ Claim: 2026-12-31 23:23
 | `meth.further-differentiation.product-quotient`, 2026-12-24 06:27 | 2026-12-31 22:28 | 5 | 0 |
 | `meth.integrals.antidifferentiation`, 2026-12-24 06:27 | 2026-12-31 22:28 | 5 | 1: the solution of `closing-the-gap-at-minus-one` called the number 0.693 an antiderivative of 1/x, but it is the value of one at x = 2 |
 | `meth.continuous.normal-probabilities`, 2026-12-24 07:10 | 2026-12-31 22:28 | 5 | 1: the rubric of `old-pump-or-new` (c) gave a point for what the answers mean for the pumps, which the prompt doesn't ask for |
+| `meth.discrete.binomial`, 2026-12-24 07:10 | 2026-12-31 23:24 | 5 | 0 |
+| `meth.further-differentiation.optimization`, 2026-12-24 07:10 | 2026-12-31 23:24 | 5 | 0 |
+| `meth.integrals.areas`, 2026-12-24 07:10 | 2026-12-31 23:24 | 5 | 0 |
+| `meth.integrals.exp-trig-integrals`, 2026-12-24 07:10 | 2026-12-31 23:24 | 4 of 4 left | 0. The fifth, `product-of-two-waves`, was already taken out of Methods, because products to sums is out of scope |
 
 ## Needs the Owner
 
