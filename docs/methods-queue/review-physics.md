@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 08:27
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -78,8 +78,12 @@ Claim: 2026-12-31 08:27
 | `phys.relativity.time-length-velocity` | 2026-12-31 07:58 | 26 and the tutorial | 13: the rubric of `add-anything-to-light` wanted the second postulate, which the prompt didn't ask for; the right option came first in both multiple-choice questions, now in a new order (1 fix); 11 ratings, `head-on-spacecraft` (1420 to 1370, Example 3), `length-on-the-launch-pad` (1410 to 1370), `probe-forward-probe-back` (1460 to 1410), `overtaking-near-light-speed` (1450 to 1390), `speed-from-a-longer-half-life` (1450 to 1420), `two-ways-to-see-a-muon` (1490 to 1430, the tutorial gives both reasons), `years-on-the-way-to-a-star` (1470 to 1380, Example 2), `accelerator-in-the-electrons-frame` (1500 to 1440), `muons-that-arrive` (1530 to 1500), `clock-on-an-airplane` (1580 to 1540, the approximation is given) and `length-from-the-other-spacecraft` (1600 to 1570). No keys were wrong |
 | Static equilibrium and circular motion: section quiz | 2026-12-31 07:58 | 16 | 4: the title of `tilted-railway` asked why the outer rail is higher, but the question is about a speed; 3 ratings, `chain-of-a-drawbridge` (1470 to 1430, close to Example 2), `tilted-railway` (1480 to 1430, close to Example 2) and `upside-down-in-a-coaster` (1500 to 1470). No keys were wrong |
 | Static equilibrium and circular motion: Section Challenge | 2026-12-31 07:58 | 10 | 0 |
+| `phys.relativity.simultaneity` (second solver) | 2026-12-31 08:30 | 1: `train-that-makes-them-simultaneous` | 0 |
+| Gravity and motion: section quiz | 2026-12-31 08:30 | 16 | 6: three questions were practice questions again (their answers weren't wrong), `air-that-speeds-a-satellite-up` (`slowed-but-faster`), `wrench-from-the-mast` (`box-under-the-airplane`) and `acceleration-at-the-top` (`at-the-top-of-the-path`), so `catching-up-in-orbit`, `twice-as-fast-an-arrow` and `other-angle-same-spot` replace them (written in this review, so not counted as checked); `ball-from-a-balcony` was the practice question `thrown-from-a-roof` rated 110 higher, so it now asks only for the distance (1500 to 1420), and one variant's solution showed 13.24 × 2.56 = 33.8; `hammer-on-another-world` named its method; 1 more rating, `weighing-the-invisible` (1480 to 1430). No keys were wrong |
+| Gravity and motion: Section Challenge | 2026-12-31 08:30 | 10 | 5: the prompt of `up-is-easy` (c) didn't say what to compare the kinetic energy with; the prompts of `slow-road-to-mars` (d) and `satellites-on-a-rope` (a) left out what their rubrics want; the title of `two-stopwatch-times` said "Field", but the question is about a distance; 1 rating, `how-fast-a-star-can-spin` (1800 to 1780, close to the practice question `skimming-the-surface`). No keys were wrong |
+| Special relativity: section quiz | 2026-12-31 08:30 | 16 | 9: the right option came first in all 4 multiple-choice questions, and the 3 right ones came first in the multi-select, now in a new order (1 fix); the rubric of `electrons-in-a-table` wanted special relativity, which the prompt didn't ask for; 7 ratings, `electrons-in-a-table` (1460 to 1420), `only-a-delay` (1480 to 1430, the tutorial gives the argument), `speed-from-a-shorter-ship` (1450 to 1420), `launch-speed-of-a-probe` (1470 to 1400), `lamp-at-the-back` (1450 to 1410, half of Example 3), `beacons-from-the-crews-clock` (1500 to 1440) and `fast-crew-waits` (1640 to 1590, Example 2 twice). No keys were wrong |
 
 ## Needs the Owner
 
 - Multiple choice in Physics: the app shows options in the order of the file, and the right one is nearly always the first (85 of 95 in Unit 2, 120 of 120 in Unit 4, and 30 of 61 in Unit 3, after the five skills reordered on 2026-12-31). Decide whether the app should shuffle options, which fixes all of them at once, or whether reviews should reorder them file by file. Until then, a review reorders the options of the files that it checks.
-- `phys.relativity.simultaneity`, `train-that-makes-them-simultaneous`: written in the review of 2026-12-31, so it waits for a second solver.
+- Gravity and motion section quiz, `catching-up-in-orbit`, `twice-as-fast-an-arrow` and `other-angle-same-spot`: written in the review of 2026-12-31, so they wait for a second solver.
