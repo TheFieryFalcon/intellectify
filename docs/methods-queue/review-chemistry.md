@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 01:27
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -95,9 +95,12 @@ Claim: 2026-12-31 01:27
 | `chem.organic.addition-polymers` | 2026-12-31 00:32 | 13 and the tutorial | 6: the rubric of `monomer-that-does-not-exist` gave a point for an explanation that the prompt didn't ask for; `rubber-tree` accepted only cis and trans forms as the difference in shape, and now also that the chain can't rotate at a double bond; the tutorial said that every alkene gives 2 carbon atoms of the main chain, which `rubber-tree` shows is false for a diene; 3 ratings (`units-in-a-chain` 1410 to 1330 is one division, `frying-pan-coating` 1470 to 1390 is mostly in the tutorial, `two-monomers-in-one-chain` 1560 to 1500). No answers were wrong. Only `why-the-bag-lasts` is now in Tier 4 |
 | `chem.organic.condensation-polymers` | 2026-12-31 00:32 | 17 and the tutorial | 8: the data of `unknown-polyester` also fitted a branched acid, as its solution said, so the stem now says that the chain is unbranched; `stitches-that-disappear` asked for a name that its solution didn't give; a loose description of the acid of PET in the tutorial; 5 ratings (`toothbrush-nylon` 1440 to 1380, `two-kinds-of-polymerization` 1430 to 1380, `bottle-plastic` 1470 to 1390, `three-monomers` 1600 to 1520 and `draw-the-repeating-unit` 1450 to 1390 follow the tutorial's method, tables or Examples 2 and 3). No keys were wrong |
 | `chem.organic.amino-acids` | 2026-12-31 00:32 | 17 and the tutorial | 8: part (b) of `which-way-does-it-move` asked the same as `race-between-plates` (aspartic acid and lysine at pH 6), so it is now at pH 2.8 (written in this review, so nobody else has solved it); the tutorial said that all amino acids melt above 200°C, but glutamine doesn't; 6 ratings (`charge-at-each-ph` 1410 to 1340, `two-orders` 1430 to 1390, `solution-that-resists` 1480 to 1390, `middle-of-a-tripeptide` 1450 to 1390, `draw-the-zwitterion` 1400 to 1350 follow the tutorial's tables or Examples 2 and 3, and `counting-tripeptides` 1550 to 1450 is simple counting). No answers were wrong |
+| `chem.organic.amino-acids` (second solver) | 2026-12-31 01:29 | 1: part (b) of `which-way-does-it-move`, with its other two parts | 0 |
+| `chem.organic.proteins` | 2026-12-31 01:29 | 16 and the tutorial | 2: the rubric of `permanent-wave` gave a point for what the chains do in step 2, but the prompt asked only about steps 1 and 3; 1 rating (`four-contacts` 1450 to 1390 follows the tutorial's method and table). No answers were wrong |
+| `chem.synthesis.reaction-sequences` | 2026-12-31 01:29 | 15 and the tutorial | 3: the rubric of `right-ester-of-two` gave a point for structures that the prompt didn't ask for; `esters-from-two-alkenes` said that methyl butanoate has the formula of one ester on the list, but it is three, and its rubric gave a point for naming them without being asked, so the prompt now asks; 1 rating (`all-carbon-from-ethene` 1470 to 1390 is the sequence in the tutorial). No answers were wrong |
+| `chem.synthesis.yield` | 2026-12-31 01:29 | 42 and the tutorial | 9: `nothing-went-wrong` asked which reactant is limiting, but neither is, and told students to show their working; the rubric of `where-does-it-go` accepted only certain kinds of reason, though the prompt asks for any three; the rubric of `how-much-to-oxidize` wanted a check that the prompt didn't ask for; the title of `smaller-mass-chosen` said two shortcuts for one; `banana-oil` gave a formula that students can work out from the name; 4 ratings (`iron-from-two-powders` 1450 to 1390 follows Example 3, `most-ethyl-ethanoate` 1420 to 1370 matches `most-ester-possible`, `three-steps-with-different-precision` 1430 to 1340 is one multiplication, `nothing-went-wrong` 1640 to 1560, with its parts). No keys were wrong |
 
 ## Needs the Owner
 
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
-- `chem.organic.amino-acids`: part (b) of `which-way-does-it-move` is new and waits for a second solver.
 - `chem.organic.addition-polymers`: after the new ratings, only 1 of its 13 questions is in Tier 4. Decide whether to add one or leave it.
