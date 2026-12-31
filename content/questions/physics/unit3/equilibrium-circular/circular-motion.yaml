@@ -263,6 +263,100 @@
 
     The weight always acts straight down, so it has no component to the side. The engines push along the airplane. No outward force acts on the airplane.
 
+- id: phys.equilibrium-circular.circular-motion.angle-for-a-velodrome
+  title: "How Steep Should the Track Be?"
+  skills: { primary: phys.equilibrium-circular.circular-motion }
+  subsection: "Banked tracks"
+  rating: 1390
+  responseSkills: { calculation: 1380, reasoning: 1380 }
+  requiresCalculator: true
+  variants:
+    - { v: '54.0', r: '25.0', u: '15.0', q: '0.9184', key: '42.56335', k3: '42.6' }
+    - { v: '61.2', r: '28.0', u: '17.0', q: '1.053', key: '46.48444', k3: '46.5' }
+    - { v: '46.8', r: '22.0', u: '13.0', q: '0.7839', key: '38.09144', k3: '38.1' }
+  stem: |
+    The curves of an indoor cycling track have a radius of {{r}} m. Calculate the angle at which they should be banked so that a cyclist at ${{v}}\ \text{km h}^{-1}$ doesn't need any friction across the track.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The speed is $\dfrac{ {{v}} }{3.6} = {{u}}\ \text{m s}^{-1}$. Without friction, only the weight and the normal force act.
+
+    - Vertically: $N\cos\theta = mg$
+    - Horizontally: $N\sin\theta = \dfrac{mv^2}{r}$
+
+    Divide the second by the first:
+
+    $$\tan\theta = \frac{v^2}{rg} = \frac{ {{u}}^2}{ {{r}} \times 9.80} = {{q}}, \qquad \theta = {{k3}}°$$
+  verify: |
+    def answers(v, r, **k):
+        u = Rational(v) * Rational(5, 18)
+        a = u**2 / Rational(r)
+        # Angle of the vector (a, g) from the vertical.
+        return {"a": N(acos(Rational("9.8") / sqrt(a**2 + Rational("9.8")**2)) * 180 / pi, 12)}
+
+- id: phys.equilibrium-circular.circular-motion.radius-of-a-turn
+  title: "How Wide Is the Airplane's Turn?"
+  skills: { primary: phys.equilibrium-circular.circular-motion }
+  subsection: "Turning in flight"
+  rating: 1390
+  responseSkills: { calculation: 1380, reasoning: 1370 }
+  requiresCalculator: true
+  variants:
+    - { v: '230', t: '25.0', key: '11.57596', k3: '11.6' }
+    - { v: '185', t: '18.0', key: '10.74834', k3: '10.7' }
+    - { v: '95.0', t: '32.0', key: '1.473777', k3: '1.47' }
+  stem: |
+    An airplane flies at a constant height and a constant ${{v}}\ \text{m s}^{-1}$. To turn, the pilot tilts the wings at {{t}}° to the horizontal. Calculate the radius of the turn, in kilometers.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The lift $L$ is at right angles to the wings, so it is {{t}}° from the vertical.
+
+    - Vertically: $L\cos\theta = mg$
+    - Horizontally: $L\sin\theta = \dfrac{mv^2}{r}$
+
+    Divide the second by the first, and solve for $r$:
+
+    $$\tan\theta = \frac{v^2}{rg}$$
+
+    $$r = \frac{v^2}{g\tan\theta} = \frac{ {{v}}^2}{9.80 \times \tan {{t}}°}\ \text{m} = {{k3}}\ \text{km}$$
+  verify: |
+    def answers(v, t, **k):
+        L, c = symbols("L c")  # c is 1/r
+        a = N(Rational(t) * pi / 180, 30)
+        s = solve([L * cos(a) - Rational("9.8"), L * sin(a) - Rational(v)**2 * c], [L, c])
+        return {"a": N(1 / s[c] / 1000, 12)}
+
+- id: phys.equilibrium-circular.circular-motion.stone-at-the-top
+  title: "The String at the Top of the Circle"
+  skills: { primary: phys.equilibrium-circular.circular-motion }
+  subsection: "Vertical circles"
+  rating: 1390
+  responseSkills: { calculation: 1380, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { m: '0.250', r: '0.800', v: '4.50', a: '6.328', b: '2.450', key: '3.878125', k3: '3.88' }
+    - { m: '0.180', r: '0.650', v: '3.80', a: '3.999', b: '1.764', key: '2.234769', k3: '2.23' }
+    - { m: '0.320', r: '0.900', v: '5.20', a: '9.614', b: '3.136', key: '6.478222', k3: '6.48' }
+  stem: |
+    A stone with a mass of {{m}} kg is swung on a light string in a vertical circle with a radius of {{r}} m. At the highest point, its speed is ${{v}}\ \text{m s}^{-1}$. Calculate the tension in the string at this point.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.006 }
+  solution: |
+    At the highest point, the center of the circle is below the stone. The tension and the weight **both** act down, toward the center:
+
+    $$T + mg = \frac{mv^2}{r}$$
+
+    $$T = \frac{ {{m}} \times {{v}}^2}{ {{r}} } - {{m}} \times 9.80 = {{a}} - {{b}} = {{k3}}\ \text{N}$$
+  verify: |
+    def answers(m, r, v, **k):
+        T = symbols("T")
+        m, r, v = map(Rational, (m, r, v))
+        return {"a": solve((-T - m * Rational("9.8")) / m + v**2 / r, T)[0]}
+
 # ─────────────── Tier 3 ───────────────
 - id: phys.equilibrium-circular.circular-motion.wet-road
   title: "The Greatest Speed Around a Flat Curve"
@@ -352,38 +446,6 @@
         s = solve([T * cos(a) - Rational("9.8"), T * sin(a) - w / r], [T, w])
         return {"a": N(sqrt(s[w]), 12)}
 
-- id: phys.equilibrium-circular.circular-motion.angle-for-a-velodrome
-  title: "How Steep Should the Track Be?"
-  skills: { primary: phys.equilibrium-circular.circular-motion }
-  subsection: "Banked tracks"
-  rating: 1430
-  responseSkills: { calculation: 1420, reasoning: 1420 }
-  requiresCalculator: true
-  variants:
-    - { v: '54.0', r: '25.0', u: '15.0', q: '0.9184', key: '42.56335', k3: '42.6' }
-    - { v: '61.2', r: '28.0', u: '17.0', q: '1.053', key: '46.48444', k3: '46.5' }
-    - { v: '46.8', r: '22.0', u: '13.0', q: '0.7839', key: '38.09144', k3: '38.1' }
-  stem: |
-    The curves of an indoor cycling track have a radius of {{r}} m. Calculate the angle at which they should be banked so that a cyclist at ${{v}}\ \text{km h}^{-1}$ doesn't need any friction across the track.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.004 }
-  solution: |
-    The speed is $\dfrac{ {{v}} }{3.6} = {{u}}\ \text{m s}^{-1}$. Without friction, only the weight and the normal force act.
-
-    - Vertically: $N\cos\theta = mg$
-    - Horizontally: $N\sin\theta = \dfrac{mv^2}{r}$
-
-    Divide the second by the first:
-
-    $$\tan\theta = \frac{v^2}{rg} = \frac{ {{u}}^2}{ {{r}} \times 9.80} = {{q}}, \qquad \theta = {{k3}}°$$
-  verify: |
-    def answers(v, r, **k):
-        u = Rational(v) * Rational(5, 18)
-        a = u**2 / Rational(r)
-        # Angle of the vector (a, g) from the vertical.
-        return {"a": N(acos(Rational("9.8") / sqrt(a**2 + Rational("9.8")**2)) * 180 / pi, 12)}
-
 - id: phys.equilibrium-circular.circular-motion.too-slow-on-a-bank
   title: "Too Slow and Too Fast on a Bank"
   skills: { primary: phys.equilibrium-circular.circular-motion }
@@ -409,40 +471,6 @@
     - **At 80 km h⁻¹**, the car needs a larger centripetal force than the normal force supplies. Its path isn't curved enough, so it slides **up** the slope, away from the center.
 
     On a dry road, friction acts along the slope and prevents this. It acts **up the slope** on the slow car, which reduces the net force toward the center. It acts **down the slope** on the fast car, which adds to the net force toward the center.
-
-- id: phys.equilibrium-circular.circular-motion.radius-of-a-turn
-  title: "How Wide Is the Airplane's Turn?"
-  skills: { primary: phys.equilibrium-circular.circular-motion }
-  subsection: "Turning in flight"
-  rating: 1430
-  responseSkills: { calculation: 1420, reasoning: 1410 }
-  requiresCalculator: true
-  variants:
-    - { v: '230', t: '25.0', key: '11.57596', k3: '11.6' }
-    - { v: '185', t: '18.0', key: '10.74834', k3: '10.7' }
-    - { v: '95.0', t: '32.0', key: '1.473777', k3: '1.47' }
-  stem: |
-    An airplane flies at a constant height and a constant ${{v}}\ \text{m s}^{-1}$. To turn, the pilot tilts the wings at {{t}}° to the horizontal. Calculate the radius of the turn, in kilometers.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.004 }
-  solution: |
-    The lift $L$ is at right angles to the wings, so it is {{t}}° from the vertical.
-
-    - Vertically: $L\cos\theta = mg$
-    - Horizontally: $L\sin\theta = \dfrac{mv^2}{r}$
-
-    Divide the second by the first, and solve for $r$:
-
-    $$\tan\theta = \frac{v^2}{rg}$$
-
-    $$r = \frac{v^2}{g\tan\theta} = \frac{ {{v}}^2}{9.80 \times \tan {{t}}°}\ \text{m} = {{k3}}\ \text{km}$$
-  verify: |
-    def answers(v, t, **k):
-        L, c = symbols("L c")  # c is 1/r
-        a = N(Rational(t) * pi / 180, 30)
-        s = solve([L * cos(a) - Rational("9.8"), L * sin(a) - Rational(v)**2 * c], [L, c])
-        return {"a": N(1 / s[c] / 1000, 12)}
 
 - id: phys.equilibrium-circular.circular-motion.heavy-in-a-turn
   title: "Feeling Heavy in a Tight Turn"
@@ -485,40 +513,12 @@
         side = sqrt(n**2 - W**2)
         return {"a": n, "b": N(atan(side / W) * 180 / pi, 12)}
 
-- id: phys.equilibrium-circular.circular-motion.stone-at-the-top
-  title: "The String at the Top of the Circle"
-  skills: { primary: phys.equilibrium-circular.circular-motion }
-  subsection: "Vertical circles"
-  rating: 1440
-  responseSkills: { calculation: 1430, reasoning: 1440 }
-  requiresCalculator: true
-  variants:
-    - { m: '0.250', r: '0.800', v: '4.50', a: '6.328', b: '2.450', key: '3.878125', k3: '3.88' }
-    - { m: '0.180', r: '0.650', v: '3.80', a: '3.999', b: '1.764', key: '2.234769', k3: '2.23' }
-    - { m: '0.320', r: '0.900', v: '5.20', a: '9.614', b: '3.136', key: '6.478222', k3: '6.48' }
-  stem: |
-    A stone with a mass of {{m}} kg is swung on a light string in a vertical circle with a radius of {{r}} m. At the highest point, its speed is ${{v}}\ \text{m s}^{-1}$. Calculate the tension in the string at this point.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.006 }
-  solution: |
-    At the highest point, the center of the circle is below the stone. The tension and the weight **both** act down, toward the center:
-
-    $$T + mg = \frac{mv^2}{r}$$
-
-    $$T = \frac{ {{m}} \times {{v}}^2}{ {{r}} } - {{m}} \times 9.80 = {{a}} - {{b}} = {{k3}}\ \text{N}$$
-  verify: |
-    def answers(m, r, v, **k):
-        T = symbols("T")
-        m, r, v = map(Rational, (m, r, v))
-        return {"a": solve((-T - m * Rational("9.8")) / m + v**2 / r, T)[0]}
-
 - id: phys.equilibrium-circular.circular-motion.slowest-bucket
   title: "How Slowly Can the Bucket Be Swung?"
   skills: { primary: phys.equilibrium-circular.circular-motion }
   subsection: "Vertical circles"
-  rating: 1470
-  responseSkills: { calculation: 1450, reasoning: 1470 }
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1410 }
   requiresCalculator: true
   variants:
     - { r: '0.950', v: '3.051229', v3: '3.05', v4: '3.051', key: '1.956269', k3: '1.96' }
@@ -529,11 +529,11 @@
   parts:
     - id: a
       prompt: Calculate the smallest speed for which no water falls out at the top.
-      rating: 1420
+      rating: 1370
       answer: { type: numeric, key: '{{v}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.004 }
     - id: b
       prompt: Calculate the longest time that one full circle may take.
-      rating: 1470
+      rating: 1410
       answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.005 }
   solution: |
     **(a)** At the top, the weight of the water and the push of the bucket both act down, toward the center:
@@ -565,13 +565,13 @@
   parts:
     - id: a
       marks: 4
-      prompt: Explain what is wrong with the student's explanation, and give a correct one.
+      prompt: Explain what is wrong with the student's explanation, and give a correct one. Then explain why the water falls out if the bucket is swung too slowly.
       rubric:
         criteria:
           - { id: noforce, description: "Says that no outward force acts on the water: the only forces are its weight and the push of the bucket, both down at the top", points: 1, dimension: precision }
           - { id: notzero, description: "Says that the net force can't be zero, because the water moves in a circle and so accelerates toward the center (with zero net force it would move in a straight line)", points: 1, dimension: reasoning }
           - { id: fall, description: "Explains that the water does accelerate down, but it also moves sideways, and the bucket moves down along the circle at least as fast as the water would fall by itself", points: 1, dimension: reasoning }
-          - { id: condition, description: "Says that this works when the centripetal acceleration v²/r is at least g, and that the bucket then pushes the water down to supply the rest of the force", points: 1, dimension: reasoning }
+          - { id: condition, description: "Explains that at too small a speed the water falls out, because v²/r is then less than g: the weight is more than the centripetal force that the circle needs", points: 1, dimension: reasoning }
   solution: |
     **What is wrong.** Nothing pushes the water outward. Only two forces act on it at the top: its weight and the push of the bottom of the bucket. **Both act down.** So the net force isn't zero. It can't be, because an object with no net force moves in a straight line, and the water moves in a circle.
 
@@ -1221,6 +1221,89 @@
         s = solve([n - g * cos(a) - v2 / r * sin(a), u * n + g * sin(a) - v2 / r * cos(a)], [n, v2])
         return {"a": N(sqrt(s[v2]), 12)}
 
+- id: phys.equilibrium-circular.circular-motion.is-the-top-the-worst
+  title: "Is the Top Really the Worst Place?"
+  skills: { primary: phys.equilibrium-circular.circular-motion }
+  subsection: "Vertical circles"
+  rating: 1670
+  responseSkills: { proof: 1670, reasoning: 1660, clarity: 1630 }
+  stem: |
+    A bucket of water is swung in a vertical circle of radius $r$ at a constant speed $v$. The bottom of the bucket always points away from the center. Textbooks check only that the water doesn't leave the bottom of the bucket at the highest point, and conclude that it doesn't leave it anywhere else either.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that this conclusion is right. Consider the bucket when the line from the center to it is at an angle $\varphi$ to the upward vertical, for any $\varphi$.
+      rubric:
+        criteria:
+          - { id: general, description: "Sets up the forces at a general angle φ: the push N of the bottom of the bucket along the radius toward the center, and the weight", points: 1, dimension: proof }
+          - { id: component, description: "Finds that the component of the weight toward the center is mg cos φ (negative in the lower half)", points: 1, dimension: reasoning }
+          - { id: newton, description: "Writes N + mg cos φ = mv²/r, so N = mv²/r − mg cos φ", points: 1, dimension: reasoning }
+          - { id: compare, description: "Uses cos φ ≤ 1 to show that N is at least mv²/r − mg, its value at the top", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that if N isn't negative at the top, it isn't negative anywhere, so the water presses on the bottom of the bucket all the way around", points: 1, dimension: clarity }
+  solution: |
+    Let the bucket be at an angle $\varphi$ from the highest point, measured at the center of the circle. The speed is constant, so the net force along the radius, toward the center, is $\dfrac{mv^2}{r}$ at every point.
+
+    Two forces have components along the radius:
+
+    - the push $N$ of the bottom of the bucket, directly toward the center
+    - the weight. The direction toward the center is at an angle $\varphi$ to the downward vertical, so the component of the weight toward the center is $mg\cos\varphi$. In the lower half of the circle, $\cos\varphi$ is negative, because the weight acts partly away from the center.
+
+    So
+
+    $$N + mg\cos\varphi = \frac{mv^2}{r}, \qquad N = \frac{mv^2}{r} - mg\cos\varphi.$$
+
+    For every angle, $\cos\varphi \le 1$, so
+
+    $$N \ge \frac{mv^2}{r} - mg.$$
+
+    The right-hand side is the value of $N$ at the highest point, where $\varphi = 0$. So $N$ is smallest there. If the water still presses on the bottom of the bucket at the top, then $\dfrac{mv^2}{r} - mg \ge 0$, and $N \ge 0$ at every other point too. The water doesn't leave the bottom of the bucket anywhere.
+
+- id: phys.equilibrium-circular.circular-motion.turning-back-together
+  title: "Two Airplanes Turn Back Together"
+  skills: { primary: phys.equilibrium-circular.circular-motion }
+  subsection: "Turning in flight"
+  rating: 1660
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1640 }
+  requiresCalculator: true
+  variants:
+    - { u: '80.0', v: '140', t: '20.0', T: '70.46086', T3: '70.5', w: '0.6369', key: '32.49501', k3: '32.5' }
+    - { u: '95.0', v: '210', t: '15.0', T: '113.6567', T3: '114', w: '0.5923', key: '30.63863', k3: '30.6' }
+    - { u: '70.0', v: '120', t: '25.0', T: '48.12262', T3: '48.1', w: '0.7994', key: '38.6383', k3: '38.6' }
+  stem: |
+    A small airplane and a jet fly side by side in the same direction, at constant heights. The small airplane flies at ${{u}}\ \text{m s}^{-1}$ and the jet at ${{v}}\ \text{m s}^{-1}$. At the same moment, each starts to turn along half a circle, so that it ends up flying back the way it came. The speeds don't change.
+  parts:
+    - id: a
+      prompt: The small airplane tilts its wings at {{t}}° to the horizontal. Calculate the time that it takes to turn back.
+      rating: 1560
+      answer: { type: numeric, key: '{{T}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the angle at which the jet must tilt its wings to finish its half circle at the same moment.
+      rating: 1660
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    For a turn at a constant height, $L\cos\theta = mg$ and $L\sin\theta = \dfrac{mv^2}{r}$, so $\tan\theta = \dfrac{v^2}{rg}$ and
+
+    $$r = \frac{v^2}{g\tan\theta}.$$
+
+    Half a circle has a length of $\pi r$, so it takes a time
+
+    $$t = \frac{\pi r}{v} = \frac{\pi v}{g\tan\theta}.$$
+
+    **(a)** $t = \dfrac{\pi \times {{u}} }{9.80 \times \tan {{t}}°} = {{T3}}$ s
+
+    **(b)** The times are equal if $\dfrac{v}{\tan\theta}$ is the same for both airplanes. So $\tan\theta$ must be proportional to the speed:
+
+    $$\tan\theta = \frac{ {{v}} }{ {{u}} } \times \tan {{t}}° = {{w}}, \qquad \theta = {{k3}}°$$
+
+    A faster airplane turns back more slowly at the same tilt, although it travels faster, because its circle is much larger.
+  verify: |
+    def answers(u, v, t, **k):
+        g, a = Rational("9.8"), N(Rational(t) * pi / 180, 30)
+        r1 = Rational(u)**2 / (g * tan(a))
+        T = pi * r1 / Rational(u)
+        r2 = Rational(v) * T / pi
+        return {"a": N(T, 12), "b": N(atan(Rational(v)**2 / r2 / g) * 180 / pi, 12)}
+
 # ─────────────── Tier 5 ───────────────
 - id: phys.equilibrium-circular.circular-motion.ball-in-a-funnel
   title: "A Ball Circling Inside a Funnel"
@@ -1289,89 +1372,6 @@
         time = lambda H: H * tan(a) / speed(H)
         h = Rational(h) / 100
         return {"a": N(speed(h), 12), "b": N(time(h * Rational(n)) / time(h), 12)}
-
-- id: phys.equilibrium-circular.circular-motion.is-the-top-the-worst
-  title: "Is the Top Really the Worst Place?"
-  skills: { primary: phys.equilibrium-circular.circular-motion }
-  subsection: "Vertical circles"
-  rating: 1710
-  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1670 }
-  stem: |
-    A bucket of water is swung in a vertical circle of radius $r$ at a constant speed $v$. The bottom of the bucket always points away from the center. Textbooks check only that the water doesn't leave the bottom of the bucket at the highest point, and conclude that it doesn't leave it anywhere else either.
-  parts:
-    - id: a
-      marks: 5
-      prompt: Prove that this conclusion is right. Consider the bucket when the line from the center to it is at an angle $\varphi$ to the upward vertical, for any $\varphi$.
-      rubric:
-        criteria:
-          - { id: general, description: "Sets up the forces at a general angle φ: the push N of the bottom of the bucket along the radius toward the center, and the weight", points: 1, dimension: proof }
-          - { id: component, description: "Finds that the component of the weight toward the center is mg cos φ (negative in the lower half)", points: 1, dimension: reasoning }
-          - { id: newton, description: "Writes N + mg cos φ = mv²/r, so N = mv²/r − mg cos φ", points: 1, dimension: reasoning }
-          - { id: compare, description: "Uses cos φ ≤ 1 to show that N is at least mv²/r − mg, its value at the top", points: 1, dimension: proof }
-          - { id: conclude, description: "Concludes that if N isn't negative at the top, it isn't negative anywhere, so the water presses on the bottom of the bucket all the way around", points: 1, dimension: clarity }
-  solution: |
-    Let the bucket be at an angle $\varphi$ from the highest point, measured at the center of the circle. The speed is constant, so the net force along the radius, toward the center, is $\dfrac{mv^2}{r}$ at every point.
-
-    Two forces have components along the radius:
-
-    - the push $N$ of the bottom of the bucket, directly toward the center
-    - the weight. The direction toward the center is at an angle $\varphi$ to the downward vertical, so the component of the weight toward the center is $mg\cos\varphi$. In the lower half of the circle, $\cos\varphi$ is negative, because the weight acts partly away from the center.
-
-    So
-
-    $$N + mg\cos\varphi = \frac{mv^2}{r}, \qquad N = \frac{mv^2}{r} - mg\cos\varphi.$$
-
-    For every angle, $\cos\varphi \le 1$, so
-
-    $$N \ge \frac{mv^2}{r} - mg.$$
-
-    The right-hand side is the value of $N$ at the highest point, where $\varphi = 0$. So $N$ is smallest there. If the water still presses on the bottom of the bucket at the top, then $\dfrac{mv^2}{r} - mg \ge 0$, and $N \ge 0$ at every other point too. The water doesn't leave the bottom of the bucket anywhere.
-
-- id: phys.equilibrium-circular.circular-motion.turning-back-together
-  title: "Two Airplanes Turn Back Together"
-  skills: { primary: phys.equilibrium-circular.circular-motion }
-  subsection: "Turning in flight"
-  rating: 1710
-  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1690 }
-  requiresCalculator: true
-  variants:
-    - { u: '80.0', v: '140', t: '20.0', T: '70.46086', T3: '70.5', w: '0.6369', key: '32.49501', k3: '32.5' }
-    - { u: '95.0', v: '210', t: '15.0', T: '113.6567', T3: '114', w: '0.5923', key: '30.63863', k3: '30.6' }
-    - { u: '70.0', v: '120', t: '25.0', T: '48.12262', T3: '48.1', w: '0.7994', key: '38.6383', k3: '38.6' }
-  stem: |
-    A small airplane and a jet fly side by side in the same direction, at constant heights. The small airplane flies at ${{u}}\ \text{m s}^{-1}$ and the jet at ${{v}}\ \text{m s}^{-1}$. At the same moment, each starts to turn along half a circle, so that it ends up flying back the way it came. The speeds don't change.
-  parts:
-    - id: a
-      prompt: The small airplane tilts its wings at {{t}}° to the horizontal. Calculate the time that it takes to turn back.
-      rating: 1600
-      answer: { type: numeric, key: '{{T}}', sigFigs: 3, unit: s, anyUnit: true, tolerance: 0.005 }
-    - id: b
-      prompt: Calculate the angle at which the jet must tilt its wings to finish its half circle at the same moment.
-      rating: 1710
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.005 }
-  solution: |
-    For a turn at a constant height, $L\cos\theta = mg$ and $L\sin\theta = \dfrac{mv^2}{r}$, so $\tan\theta = \dfrac{v^2}{rg}$ and
-
-    $$r = \frac{v^2}{g\tan\theta}.$$
-
-    Half a circle has a length of $\pi r$, so it takes a time
-
-    $$t = \frac{\pi r}{v} = \frac{\pi v}{g\tan\theta}.$$
-
-    **(a)** $t = \dfrac{\pi \times {{u}} }{9.80 \times \tan {{t}}°} = {{T3}}$ s
-
-    **(b)** The times are equal if $\dfrac{v}{\tan\theta}$ is the same for both airplanes. So $\tan\theta$ must be proportional to the speed:
-
-    $$\tan\theta = \frac{ {{v}} }{ {{u}} } \times \tan {{t}}° = {{w}}, \qquad \theta = {{k3}}°$$
-
-    A faster airplane turns back more slowly at the same tilt, although it travels faster, because its circle is much larger.
-  verify: |
-    def answers(u, v, t, **k):
-        g, a = Rational("9.8"), N(Rational(t) * pi / 180, 30)
-        r1 = Rational(u)**2 / (g * tan(a))
-        T = pi * r1 / Rational(u)
-        r2 = Rational(v) * T / pi
-        return {"a": N(T, 12), "b": N(atan(Rational(v)**2 / r2 / g) * 180 / pi, 12)}
 
 - id: phys.equilibrium-circular.circular-motion.brake-or-turn
   title: "Brake or Turn?"
