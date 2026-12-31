@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2026-12-31 22:24
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -10,7 +10,11 @@ Claim: 2026-12-31 22:24
 | `meth.differentiation.first-principles`, 2026-12-24 06:27 | 2026-12-31 21:25 | 4 of 5 | 0. `exact-from-two-estimates` isn't counted: some of its answers were printed with its stem before it was solved, though no error was found in it |
 | `meth.discrete.binomial-problems`, 2026-12-24 06:27 | 2026-12-31 21:25 | 4 of 5 | 0. `a-class-of-coin-tossers` isn't counted: some of its answers were printed with its stem before it was solved, though no error was found in it |
 | `meth.discrete.expectation`, 2026-12-24 06:27 | 2026-12-31 21:25 | 5 | 0 |
+| Expectation, first principles and binomial problems, 2026-12-24 06:27 (second solver) | 2026-12-31 22:28 | 3, all variants: `scaled-to-two-targets`, `exact-from-two-estimates` and `a-class-of-coin-tossers` | 0 |
+| `meth.further-differentiation.product-quotient`, 2026-12-24 06:27 | 2026-12-31 22:28 | 5 | 0 |
+| `meth.integrals.antidifferentiation`, 2026-12-24 06:27 | 2026-12-31 22:28 | 5 | 1: the solution of `closing-the-gap-at-minus-one` called the number 0.693 an antiderivative of 1/x, but it is the value of one at x = 2 |
+| `meth.continuous.normal-probabilities`, 2026-12-24 07:10 | 2026-12-31 22:28 | 5 | 1: the rubric of `old-pump-or-new` (c) gave a point for what the answers mean for the pumps, which the prompt doesn't ask for |
 
 ## Needs the Owner
 
-- `meth.continuous.expectation.scaled-to-two-targets`, `meth.differentiation.first-principles.exact-from-two-estimates` and `meth.discrete.binomial-problems.a-class-of-coin-tossers` wait for a second solver: some of their answers were seen before they were solved. No error was found in them.
+None.
