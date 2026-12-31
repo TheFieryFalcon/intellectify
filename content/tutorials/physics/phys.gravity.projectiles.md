@@ -104,6 +104,6 @@ A stone is thrown at $15.0\ \text{m s}^{-1}$, at 30.0° above the horizontal, fr
 3. Energy gives the speed: $v^2 = 15.0^2 + 2 \times 9.80 \times 25.0 = 715$, so $v = 26.7\ \text{m s}^{-1}$.
 
 ## Watch out
-- Never put a horizontal and a vertical value into the same equation.
+- Never mix horizontal and vertical values in one equation of motion. Only the time belongs in both.
 - The speed at the highest point is $u\cos\theta$, not zero.
 - Check the sign of $s_y$ when the landing point is lower than the launch.
