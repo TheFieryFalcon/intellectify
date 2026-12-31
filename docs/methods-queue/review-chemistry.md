@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: free
+Claim: 2026-12-31 00:24 UTC
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -94,5 +94,4 @@ Claim: free
 
 ## Needs the Owner
 
-- CI is still queued (no run has started since 21:24 UTC on 2026-12-30) on 151d1b10 (`chem.organic.esters`, `chem.organic.organic-properties`, `titrating-a-salt`). The hosting build passed. Check that CI passed, then take this line out.
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.

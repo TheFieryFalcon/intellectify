@@ -78,4 +78,4 @@ Done: the Unit 4 quiz.
 
 ## Needs the Owner
 
-- Discrete random variables Section Challenge (`only-one-kind-left`): CI on the change of 2026-12-30 was still queued at 23:30 UTC, like every CI run since 21:24 that day. Check that it passed, then take this line out.
+None.
