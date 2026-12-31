@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 05:29
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -55,7 +55,10 @@ Claim: 2026-12-31 05:29
 | Waves: section quiz | 2026-12-31 04:59 | 16 | 1 rating: `soldiers-on-a-bridge` (1280 to 1250, the tutorial gives the answer) |
 | Waves: Section Challenge | 2026-12-31 04:59 | 10 | 2: `wave-around-a-stadium` was two single divisions rated 1570, so the delay is no longer given and (b) now asks how many waves fit around the stadium, at 1590; the prompt of `voice-and-floor` (b) could be misread |
 | Ionizing radiation and nuclear reactions: section quiz | 2026-12-31 04:59 | 16 | 1: `gamma-ray-takes-mass` was one division rated 1420 in a pool with no spare Tier 3, so it now asks for the mass that a source loses in a year, at 1440 |
+| Ionizing radiation and nuclear reactions: Section Challenge | 2026-12-31 05:31 | 15 | 3: the stem of `potassium-inside-you` gave away part (b), and the rest was the calculation of the practice question `radon-for-a-day`, so (b) now asks for the dose 4 billion years ago (1610 to 1590); `last-nucleus` was one routine half-life and a fact from the tutorial, rated 1710, so it has a new part (c) on the chance that four nuclei all decay, at 1660; `heavy-stars-die-young` rated 1730 for one proportionality, now 1650, and the order follows the new ratings. No keys were wrong |
+| Electrical forces and energy: section quiz | 2026-12-31 05:31 | 16 | 3: `closing-a-switch` was the practice question `take-out-a-lamp` in reverse (its answers weren't wrong), so `meters-in-the-wrong-places` replaces it; the title of `two-ratings-in-series` gave the answer to (b); `volts-for-a-current` said "a 80.0 Ω resistor" in one variant. No keys were wrong |
+| Electrical forces and energy: Section Challenge | 2026-12-31 05:31 | 10 | 0 |
 
 ## Needs the Owner
 
-None.
+- Nuclear Section Challenge, `potassium-inside-you` (b) and `last-nucleus` (c), and electricity section quiz, `meters-in-the-wrong-places`: written in the review of 2026-12-31, so they wait for a second solver.
