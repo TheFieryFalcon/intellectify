@@ -88,11 +88,11 @@ A uniform flagpole 6.00 m long has a mass of 18.0 kg. It leans at 70.0° to the 
 4. $\tau = 176.4 \times 1.026 = 181$ N m, in the direction in which the pole leans.
 
 ### Example 3
-A horizontal rod can turn about a pivot at its left-hand end. A force of 40.0 N acts vertically down on it, 0.500 m from the pivot. A second force of 30.0 N acts upward, 0.900 m from the pivot, at 50.0° to the rod. Ignore the weight of the rod. Find the net torque about the pivot.
+A horizontal rod can turn about a pivot at its left-hand end. A force of 40.0 N acts vertically down on it, 0.500 m from the pivot. A second force of 35.0 N acts upward, 0.900 m from the pivot, at 50.0° to the rod. Ignore the weight of the rod. Find the net torque about the pivot.
 
 1. The first force turns the rod clockwise: $\tau_1 = 0.500 \times 40.0 = 20.0$ N m.
-2. The second force turns it anticlockwise: $\tau_2 = 0.900 \times 30.0 \times \sin 50.0° = 20.7$ N m.
-3. The net torque is $20.7 - 20.0 = 0.7$ N m anticlockwise. The two almost cancel.
+2. The second force turns it anticlockwise: $\tau_2 = 0.900 \times 35.0 \times \sin 50.0° = 24.13$ N m.
+3. The net torque is $24.13 - 20.0 = 4.13$ N m anticlockwise, so the rod starts to turn anticlockwise.
 
 ## Watch out
 - $\theta$ is the angle to the line *from the pivot*. If the angle is given from the vertical or from another line, find the right one first.
