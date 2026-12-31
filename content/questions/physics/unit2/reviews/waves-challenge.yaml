@@ -5,20 +5,20 @@
   pool: challenge
   skills: { primary: phys.waves.wave-types, secondary: [phys.waves.wave-properties] }
   subsection: "Transverse waves"
-  rating: 1570
-  responseSkills: { calculation: 1550, reasoning: 1570, synthesis: 1560 }
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590, synthesis: 1580 }
   requiresCalculator: true
   stem: |
-    The people in a stadium make a wave: each person stands up and sits down again when the wave arrives. In each row, the seats are 0.600 m apart. Each person starts to stand 0.0500 s after the neighbor on the left starts, and takes 1.50 s to stand up and sit down.
+    The people in a stadium make a wave. Each person starts to stand a fixed short time after the neighbor on the left starts, and takes 1.50 s to stand up and sit down again. The seats in a row are 0.600 m apart. A photograph shows 30 people in one row who are out of their seats, next to each other.
   parts:
     - id: a
       prompt: Calculate the speed of the wave.
-      rating: 1550
+      rating: 1560
       answer: { type: numeric, key: '12.0', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.003 }
     - id: b
-      prompt: Find the number of people in one row who are out of their seats at any moment.
-      rating: 1570
-      answer: { type: numeric, key: '30' }
+      prompt: The row goes all the way around the stadium and has 1200 seats. Find the largest number of waves that can travel around it together if each person needs to sit for at least 5.00 s between one wave and the next.
+      rating: 1590
+      answer: { type: numeric, key: '9' }
     - id: c
       prompt: The crowd wants a faster wave. Which change makes it faster?
       rating: 1560
@@ -29,24 +29,33 @@
         - { id: more, text: 'More people take part, in more rows' }
       answer: { type: mcq, key: two }
   solution: |
-    **(a)** The wave moves one seat, 0.600 m, in every 0.0500 s:
+    **(a)** Each person is out of the seat for 1.50 s. In this time, the front of the wave passes over 30 seats, because the first of these 30 people sits down just as the next person after them starts to stand. The wave moves $30 \times 0.600 = 18.0$ m in 1.50 s:
 
-    $$v = \frac{0.600}{0.0500} = 12.0\ \text{m s}^{-1}$$
+    $$v = \frac{18.0}{1.50} = 12.0\ \text{m s}^{-1}$$
 
     No person moves at this speed, or even in this direction. It is a transverse wave.
 
-    **(b)** The front of the wave passes over $\dfrac{1.50}{0.0500} = 30$ seats before the first of these people sits down again. So **30** people are out of their seats, along $30 \times 0.600 = 18.0$ m.
+    **(b)** The row is $1200 \times 0.600 = 720$ m long, so a wave goes around it in $\dfrac{720}{12.0} = 60.0$ s.
 
-    **(c)** The speed depends only on the distance between the seats and on the delay from one person to the next. If each person reacts to someone **two seats away** with the same delay, the wave moves 1.20 m in 0.0500 s, which is twice as fast.
+    Each person needs 1.50 s for a wave and then at least 5.00 s in the seat, so the waves have to arrive at least 6.50 s apart. All the waves pass each person once in every 60.0 s:
+
+    $$\frac{60.0}{6.50} = 9.23$$
+
+    So at most **9** waves can travel around together.
+
+    **(c)** The speed depends only on the distance between the seats and on the delay from one person to the next, which is $\dfrac{1.50}{30} = 0.0500$ s. If each person reacts to someone **two seats away** with the same delay, the wave moves 1.20 m in 0.0500 s, which is twice as fast.
 
     Jumping makes the amplitude larger. A shorter time out of the seat makes the moving part of the wave shorter. Neither changes how soon the next person starts.
   verify: |
     def answers(**k):
-        delay, gap = Rational("0.05"), Rational("0.6")
-        start = lambda n: n*delay
-        now = Integer(10)
-        up = [n for n in range(1000) if start(n) < now <= start(n) + Rational(3, 2)]
-        return {"a": gap/delay, "b": len(up), "c": "two"}
+        gap, up = Rational("0.6"), Rational(3, 2)
+        # The delay for which exactly 30 people are up at once.
+        delay = next(d for d in (Rational(i, 1000) for i in range(1, 200))
+                     if sum(1 for n in range(2000) if n*d < 100 <= n*d + up) == 30 and up/d == 30)
+        lap = 1200*delay
+        # n evenly spaced waves pass a person every lap/n seconds.
+        most = max(n for n in range(1, 60) if lap/n - up >= 5)
+        return {"a": gap/delay, "b": most, "c": "two"}
 
 - id: phys.waves.ch.bars-on-a-guitar
   title: "Where Do the Bars on a Guitar Go?"
@@ -172,7 +181,7 @@
       rating: 1700
       answer: { type: numeric, key: '170', sigFigs: 3, unit: Hz, anyUnit: true, tolerance: 0.006 }
     - id: b
-      prompt: The speaker plays all frequencies from 100 Hz to 2000 Hz, one after the other. Find how many of them arrive completely out of phase.
+      prompt: The speaker plays all frequencies from 100 Hz to 2000 Hz, one after the other. Find the number of these frequencies for which the two sounds arrive completely out of phase.
       rating: 1720
       answer: { type: numeric, key: '6' }
   solution: |
