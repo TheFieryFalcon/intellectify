@@ -52,7 +52,7 @@ width: 400
 axes: { x: 'A\ (\times 10)', y: '\text{MeV per nucleon}', ticks: [4, 2] }
 alt: Binding energy per nucleon against mass number. It rises steeply for small nuclei to about 8.8 MeV near a mass number of 60, and then falls slowly to 7.6 MeV at 238.
 draw:
-  - { type: function, fn: '15.8 - 18.3*(10x)^(-1/3) - 0.146*(10x)^(2/3)', domain: [0.35, 24] }
+  - { type: function, fn: '13.16 - 11.17*(10x)^(-1/3) - 0.0985*(10x)^(2/3) - 3.7*e^(-1.724*x)', domain: [0.2, 24] }
   - { type: point, at: [5.6, 8.8], label: '\text{Fe}', pos: n }
   - { type: point, at: [23.5, 7.6], label: '\text{U}', pos: n }
 ```
