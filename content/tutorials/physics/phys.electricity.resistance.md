@@ -27,7 +27,7 @@ Rearranged, this gives $V = IR$ and $I = \dfrac{V}{R}$. For a given potential di
 
 **What does resistance depend on?**
 
-- *The material.* Copper has more free electrons than most metals, so its resistance is low.
+- *The material.* Two wires of the same size can have very different resistances. In copper, the electrons collide with the ions less often than in most metals, so its resistance is low.
 - *The length.* In a longer wire, the electrons have more collisions on the way.
 - *The thickness.* A thicker wire has more electrons side by side to carry the current, so its resistance is lower.
 - *The temperature.* In a hot metal, the ions vibrate more, so the electrons collide with them more often. The resistance goes up.
