@@ -12,9 +12,9 @@
   parts:
     - id: a
       options:
-        - { id: s, text: 'more turns on its secondary coil than on its primary coil' }
         - { id: p, text: 'more turns on its primary coil than on its secondary coil' }
         - { id: e, text: 'equal numbers of turns, but a thicker wire in its secondary coil' }
+        - { id: s, text: 'more turns on its secondary coil than on its primary coil' }
         - { id: o, text: 'only one coil' }
       answer: { type: mcq, key: s }
   solution: |
@@ -78,8 +78,8 @@
   parts:
     - id: a
       options:
-        - { id: z, text: 'Zero, because the flux in the core is constant' }
         - { id: h, text: '240 V DC' }
+        - { id: z, text: 'Zero, because the flux in the core is constant' }
         - { id: a, text: '240 V AC' }
         - { id: t, text: '12 V DC, because a transformer changes only AC' }
       answer: { type: mcq, key: z }
@@ -171,21 +171,20 @@
   parts:
     - id: a
       options:
-        - { id: eddy, text: 'It keeps the eddy currents in the iron small, so less energy is lost as heat' }
         - { id: flux, text: 'It keeps the magnetic flux out of the iron' }
         - { id: volt, text: 'It makes the output voltage larger than the ratio of the turns allows' }
         - { id: coil, text: 'It stops the current in the primary coil from flowing into the secondary coil' }
+        - { id: eddy, text: 'It keeps the eddy currents in the iron small, so less energy is lost as heat' }
       answer: { type: mcq, key: eddy }
   solution: |
     The flux in the core changes all the time, so currents are induced in the iron itself. In a solid block, these **eddy currents** would be large and heat the core. The insulation between the sheets breaks up their paths. Only small currents are left, so **less energy is lost as heat**.
 
-# ─────────────── Tier 3 ───────────────
 - id: phys.electromagnetism.transformers.ten-times-the-voltage
   title: "The Same Power at Ten Times the Voltage"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Why power is sent at high voltage"
-  rating: 1400
-  responseSkills: { reasoning: 1400 }
+  rating: 1310
+  responseSkills: { reasoning: 1310 }
   stem: |
     The same power is sent through the same line at 10 times the voltage. The power lost in the line is now
   parts:
@@ -211,8 +210,8 @@
   title: "Turns From a Straight Line"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "The turns ratio"
-  rating: 1410
-  responseSkills: { calculation: 1400, reading: 1410 }
+  rating: 1370
+  responseSkills: { calculation: 1360, reading: 1370 }
   requiresCalculator: true
   stem: |
     Students measure the output voltage of a transformer for different input voltages. The primary coil has 600 turns. The graph shows their line of best fit.
@@ -243,6 +242,79 @@
         x = symbols("x")
         return {"a": solve(x/600 - Rational(3, 5), x)[0]}
 
+- id: phys.electromagnetism.transformers.loss-as-a-percentage
+  title: "What Share of the Power Is Lost?"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1390
+  responseSkills: { calculation: 1390 }
+  requiresCalculator: true
+  variants:
+    - { P: '2.40', U: '22.0', R: '6.50', I: '109.1', W: '2.400 \times 10^{6}', ka: '77355.37', aa: '7.74 \times 10^{4}', L: '7.736 \times 10^{4}', kb: '3.223140', ab: '3.22' }
+    - { P: '0.850', U: '11.0', R: '9.20', I: '77.27', W: '8.500 \times 10^{5}', ka: '54933.88', aa: '5.49 \times 10^{4}', L: '5.493 \times 10^{4}', kb: '6.462810', ab: '6.46' }
+    - { P: '18.0', U: '66.0', R: '4.10', I: '272.7', W: '1.800 \times 10^{7}', ka: '304958.7', aa: '3.05 \times 10^{5}', L: '3.050 \times 10^{5}', kb: '1.694215', ab: '1.69' }
+  stem: |
+    A power station sends {{P}} MW into a line at {{U}} kV. The line has a total resistance of {{R}} Ω. Calculate:
+  parts:
+    - id: a
+      prompt: the power lost in the line
+      rating: 1370
+      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: the percentage of the power that is lost
+      rating: 1390
+      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.008 }
+  solution: |
+    **(a)** First find the current:
+
+    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^6}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
+
+    $$P_\text{loss} = I^2R = {{I}}^2 \times {{R}} = {{aa}}\ \text{W}$$
+
+    **(b)**
+
+    $$\frac{ {{L}} }{ {{P}} \times 10^6} \times 100\% = {{ab}}\%$$
+  verify: |
+    def answers(P, U, R, **k):
+        P, U = Rational(P)*10**6, Rational(U)*1000
+        far = U - P/U*Rational(R)  # voltage at the far end
+        lost = P - far*P/U
+        return {"a": lost, "b": 100*lost/P}
+
+- id: phys.electromagnetism.transformers.voltage-at-the-far-end
+  title: "The Voltage at the Far End of a Line"
+  skills: { primary: phys.electromagnetism.transformers }
+  subsection: "Power lost in lines"
+  rating: 1390
+  responseSkills: { calculation: 1380, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { P: '480', U: '6.60', R: '5.20', I: '72.73', d: '378.2', key: '6221.818', ans: '6.22 \times 10^{3}' }
+    - { P: '1200', U: '11.0', R: '3.80', I: '109.1', d: '414.5', key: '10585.45', ans: '1.06 \times 10^{4}' }
+    - { P: '95.0', U: '2.20', R: '7.50', I: '43.18', d: '323.9', key: '1876.136', ans: '1.88 \times 10^{3}' }
+  stem: |
+    A substation sends {{P}} kW into a line at {{U}} kV. The total resistance of the line is {{R}} Ω. Calculate the voltage at the far end of the line.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The power and the voltage are both given at the *start* of the line, so they give its current:
+
+    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^3}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
+
+    The voltage drop along the line is
+
+    $$\Delta V = IR = {{I}} \times {{R}} = {{d}}\ \text{V}.$$
+
+    So the voltage at the far end is ${{U}} \times 10^3 - {{d}} = {{ans}}$ V.
+  verify: |
+    def answers(P, U, R, **k):
+        P, U = Rational(P)*1000, Rational(U)*1000
+        I = P/U
+        # Power that arrives, divided by the current.
+        return {"a": (P - I**2*Rational(R))/I}
+
+# ─────────────── Tier 3 ───────────────
 - id: phys.electromagnetism.transformers.lamps-on-one-transformer
   title: "How Many Garden Lamps?"
   skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electricity.electrical-power] }
@@ -273,51 +345,12 @@
             n += 1
         return {"a": Integer(n)}
 
-- id: phys.electromagnetism.transformers.loss-as-a-percentage
-  title: "What Share of the Power Is Lost?"
-  skills: { primary: phys.electromagnetism.transformers }
-  subsection: "Power lost in lines"
-  rating: 1440
-  responseSkills: { calculation: 1440 }
-  requiresCalculator: true
-  variants:
-    - { P: '2.40', U: '22.0', R: '6.50', I: '109.1', W: '2.400 \times 10^{6}', ka: '77355.37', aa: '7.74 \times 10^{4}', L: '7.736 \times 10^{4}', kb: '3.223140', ab: '3.22' }
-    - { P: '0.850', U: '11.0', R: '9.20', I: '77.27', W: '8.500 \times 10^{5}', ka: '54933.88', aa: '5.49 \times 10^{4}', L: '5.493 \times 10^{4}', kb: '6.462810', ab: '6.46' }
-    - { P: '18.0', U: '66.0', R: '4.10', I: '272.7', W: '1.800 \times 10^{7}', ka: '304958.7', aa: '3.05 \times 10^{5}', L: '3.050 \times 10^{5}', kb: '1.694215', ab: '1.69' }
-  stem: |
-    A power station sends {{P}} MW into a line at {{U}} kV. The line has a total resistance of {{R}} Ω. Calculate:
-  parts:
-    - id: a
-      prompt: the power lost in the line
-      rating: 1420
-      answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.006 }
-    - id: b
-      prompt: the percentage of the power that is lost
-      rating: 1440
-      answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.008 }
-  solution: |
-    **(a)** First find the current:
-
-    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^6}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
-
-    $$P_\text{loss} = I^2R = {{I}}^2 \times {{R}} = {{aa}}\ \text{W}$$
-
-    **(b)**
-
-    $$\frac{ {{L}} }{ {{P}} \times 10^6} \times 100\% = {{ab}}\%$$
-  verify: |
-    def answers(P, U, R, **k):
-        P, U = Rational(P)*10**6, Rational(U)*1000
-        far = U - P/U*Rational(R)  # voltage at the far end
-        lost = P - far*P/U
-        return {"a": lost, "b": 100*lost/P}
-
 - id: phys.electromagnetism.transformers.how-a-transformer-works
   title: "Voltage Without a Connection"
   skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electromagnetism.induction] }
   subsection: "The turns ratio"
-  rating: 1460
-  responseSkills: { precision: 1450, reasoning: 1460, synthesis: 1450 }
+  rating: 1410
+  responseSkills: { precision: 1400, reasoning: 1410, synthesis: 1400 }
   stem: |
     The two coils of a step-down transformer aren't connected to each other, but a lamp on the secondary coil shines when the primary coil is connected to an AC supply.
   parts:
@@ -341,8 +374,8 @@
   title: "One Transformer, Two Outputs"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Ideal transformers"
-  rating: 1470
-  responseSkills: { calculation: 1450, reasoning: 1470 }
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1430 }
   requiresCalculator: true
   variants:
     - { P: '230', a: '12.0', i: '5.00', b: '5.00', j: '2.60', x: '60.00', y: '13.00', t: '73.00', key: '0.3173913', ans: '0.317' }
@@ -366,45 +399,12 @@
         x = symbols("x")
         return {"a": solve(Rational(P)*x - Rational(a)*Rational(i) - Rational(b)*Rational(j), x)[0]}
 
-- id: phys.electromagnetism.transformers.voltage-at-the-far-end
-  title: "The Voltage at the Farm"
-  skills: { primary: phys.electromagnetism.transformers }
-  subsection: "Power lost in lines"
-  rating: 1470
-  responseSkills: { calculation: 1460, reasoning: 1470 }
-  requiresCalculator: true
-  variants:
-    - { P: '480', U: '6.60', R: '5.20', I: '72.73', d: '378.2', key: '6221.818', ans: '6.22 \times 10^{3}' }
-    - { P: '1200', U: '11.0', R: '3.80', I: '109.1', d: '414.5', key: '10585.45', ans: '1.06 \times 10^{4}' }
-    - { P: '95.0', U: '2.20', R: '7.50', I: '43.18', d: '323.9', key: '1876.136', ans: '1.88 \times 10^{3}' }
-  stem: |
-    A substation sends {{P}} kW into a line at {{U}} kV. The total resistance of the line is {{R}} Ω. Calculate the voltage at the far end of the line.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
-  solution: |
-    The power and the voltage are both given at the *start* of the line, so they give its current:
-
-    $$I = \frac{P}{V} = \frac{ {{P}} \times 10^3}{ {{U}} \times 10^3} = {{I}}\ \text{A}$$
-
-    The voltage drop along the line is
-
-    $$\Delta V = IR = {{I}} \times {{R}} = {{d}}\ \text{V}.$$
-
-    So the voltage at the far end is ${{U}} \times 10^3 - {{d}} = {{ans}}$ V.
-  verify: |
-    def answers(P, U, R, **k):
-        P, U = Rational(P)*1000, Rational(U)*1000
-        I = P/U
-        # Power that arrives, divided by the current.
-        return {"a": (P - I**2*Rational(R))/I}
-
 - id: phys.electromagnetism.transformers.why-the-lines-are-high-voltage
   title: "Why Pylons Carry 330 000 Volts"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Why power is sent at high voltage"
-  rating: 1480
-  responseSkills: { clarity: 1450, precision: 1450, reasoning: 1480 }
+  rating: 1430
+  responseSkills: { clarity: 1400, precision: 1400, reasoning: 1430 }
   stem: |
     A power station produces electricity at 22 kV. It is sent to a city over a distance of 200 km at 330 kV, and used in homes at 230 V.
   parts:
@@ -459,13 +459,12 @@
         P, U = Rational(P)*10**6, Rational(U)*1000
         return {"a": solve((P/U)**2*Rational(r)*d - P*Rational(x)/100, d)[0]*1}
 
-# ─────────────── Tier 4 ───────────────
 - id: phys.electromagnetism.transformers.transformer-turned-around
   title: "A Transformer Connected Backward"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Ideal transformers"
-  rating: 1560
-  responseSkills: { calculation: 1530, reasoning: 1560 }
+  rating: 1520
+  responseSkills: { calculation: 1490, reasoning: 1520 }
   requiresCalculator: true
   variants:
     - { a: '230', b: '12.0', i: '0.250', o: '4408', key: '4408.333', ans: '4.41 \times 10^{3}', kb: '4.791667', ab: '4.79' }
@@ -476,11 +475,11 @@
   parts:
     - id: a
       prompt: Calculate the voltage at the other side.
-      rating: 1550
+      rating: 1510
       answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.004 }
     - id: b
       prompt: Something connected to the other side takes a current of {{i}} A. Calculate the current from the supply.
-      rating: 1560
+      rating: 1520
       answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: A, anyUnit: true, tolerance: 0.004 }
   solution: |
     The numbers of turns are in the ratio {{a}} : {{b}}. The low-voltage side has fewer turns, and it is now the primary coil. So the transformer steps the voltage *up*.
@@ -501,6 +500,7 @@
         out = a/few*many
         return {"a": out, "b": out*i/a}
 
+# ─────────────── Tier 4 ───────────────
 - id: phys.electromagnetism.transformers.burnt-by-a-battery
   title: "The Transformer That Burned on DC"
   skills: { primary: phys.electromagnetism.transformers, secondary: [phys.electromagnetism.lenzs-law] }
@@ -532,8 +532,8 @@
   title: "From a Small Dam to a Village"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Why power is sent at high voltage"
-  rating: 1600
-  responseSkills: { calculation: 1590, reasoning: 1600 }
+  rating: 1570
+  responseSkills: { calculation: 1560, reasoning: 1570 }
   requiresCalculator: true
   variants:
     - { P: '60.0', V: '400', a: '100', b: '1500', R: '9.50', c: '2400', d: '96', U: '6000', I: '10.00', dr: '95.00', E: '5905', ka: '950.0000', aa: '950', kb: '236.2000', ab: '236' }
@@ -544,11 +544,11 @@
   parts:
     - id: a
       prompt: the power lost in the line
-      rating: 1560
+      rating: 1530
       answer: { type: numeric, key: '{{ka}}', sigFigs: 3, unit: W, anyUnit: true, tolerance: 0.008 }
     - id: b
       prompt: the output voltage of the second transformer
-      rating: 1600
+      rating: 1570
       answer: { type: numeric, key: '{{kb}}', sigFigs: 3, unit: V, anyUnit: true, tolerance: 0.006 }
   solution: |
     **(a)** The voltage at the start of the line is
@@ -576,8 +576,8 @@
   title: "The Lowest Voltage for the Line"
   skills: { primary: phys.electromagnetism.transformers }
   subsection: "Why power is sent at high voltage"
-  rating: 1610
-  responseSkills: { calculation: 1590, reasoning: 1610 }
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1570 }
   requiresCalculator: true
   variants:
     - { P: '5.00', R: '7.20', x: '2.00', L: '1.000 \times 10^{5}', I: '117.9', key: '42426.41', ans: '4.24 \times 10^{4}' }
