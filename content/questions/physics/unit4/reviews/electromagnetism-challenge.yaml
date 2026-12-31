@@ -6,34 +6,35 @@
   skills: { primary: phys.electromagnetism.coulombs-law, secondary: [phys.gravity.gravitation] }
   subsection: "Force between two charges"
   rating: 1600
-  responseSkills: { calculation: 1590, reasoning: 1590, synthesis: 1590 }
+  responseSkills: { calculation: 1590, reasoning: 1600, synthesis: 1590 }
   requiresCalculator: true
   stem: |
     A hydrogen atom consists of one proton and one electron. As far as anyone can measure, their charges are exactly equal in size.
+
+    Suppose that the charge of the proton were larger than that of the electron, by a tiny fraction $x$ of the charge $e$. Every hydrogen atom would then have the charge $xe$.
   parts:
     - id: a
-      prompt: Calculate how many times as large the electrostatic force between the proton and the electron is as the gravitational force between them.
-      rating: 1500
-      answer: { type: numeric, key: '2.268\times 10^{39}', sigFigs: 3, tolerance: 0.008 }
-    - id: b
-      prompt: Suppose that the charge of the proton were larger than that of the electron, by a tiny fraction $x$ of the charge $e$. Every hydrogen atom would then have the charge $xe$. Calculate the value of $x$ for which two distant clouds of hydrogen would neither attract nor repel each other.
+      prompt: Calculate the value of $x$ for which two distant clouds of hydrogen would neither attract nor repel each other.
       rating: 1600
       answer: { type: numeric, key: '8.989509\times 10^{-19}', sigFigs: 3, tolerance: 0.01 }
-    - id: c
-      marks: 3
-      prompt: The electrostatic force is so much stronger than gravity, and both follow an inverse square law. Explain why gravity still decides how stars and planets move, and what this shows about the two charges.
-      rating: 1590
+    - id: b
+      marks: 2
+      prompt: A student says, "With a larger value of $x$, the clouds would repel each other when they are close together, but they would still attract each other when they are far enough apart, or when they contain enough atoms." Explain why the student is wrong about both.
+      rating: 1600
       rubric:
         criteria:
-          - { id: cancel, description: "Says that charges have two signs, and that stars and planets contain equal numbers of positive and negative charges, so the electrostatic forces cancel almost completely", points: 1, dimension: reasoning }
-          - { id: add, description: "Says that mass has only one sign, so the gravitational forces of all particles add up", points: 1, dimension: reasoning }
-          - { id: equal, description: "Concludes that the two charges must agree at least as closely as the fraction in part (b), because otherwise the matter in space would repel itself", points: 1, dimension: reasoning }
+          - { id: distance, description: "Says that both forces are proportional to 1/r², so their ratio is the same at every distance", points: 1, dimension: reasoning }
+          - { id: atoms, description: "Says that both forces are proportional to the number of atoms in each cloud, so their ratio doesn't depend on how many atoms there are", points: 1, dimension: reasoning }
+    - id: c
+      marks: 2
+      prompt: Large clouds of hydrogen in space collapse under their own gravity and become stars. Explain what this shows about the charges of the proton and the electron.
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: attract, description: "Says that the hydrogen atoms in the cloud attract each other, so any electrostatic repulsion between them must be weaker than gravity", points: 1, dimension: reasoning }
+          - { id: equal, description: "Concludes that any difference between the two charges is a smaller fraction of e than the value in part (a), about 9 × 10⁻¹⁹", points: 1, dimension: reasoning }
   solution: |
-    **(a)** Both forces are proportional to $\dfrac{1}{r^2}$, so the distance cancels:
-
-    $$\frac{F_e}{F_g} = \frac{1}{4\pi\varepsilon_0}\frac{e^2}{Gm_pm_e} = \frac{8.99 \times 10^9 \times (1.60 \times 10^{-19})^2}{6.67 \times 10^{-11} \times 1.67 \times 10^{-27} \times 9.11 \times 10^{-31} } = 2.27 \times 10^{39}$$
-
-    **(b)** Let the clouds contain $N$ and $N'$ atoms. Each atom has the charge $xe$ and a mass of about $m_p$. The two forces must be equal:
+    **(a)** Let the clouds contain $N$ and $N'$ atoms. Each atom has the charge $xe$ and a mass of about $m_p$. The two forces must be equal:
 
     $$\frac{1}{4\pi\varepsilon_0}\frac{(Nxe)(N'xe)}{r^2} = \frac{G(Nm_p)(N'm_p)}{r^2}$$
 
@@ -41,17 +42,19 @@
 
     $$x = \frac{m_p}{e}\sqrt{\frac{G}{8.99 \times 10^9} } = \frac{1.67 \times 10^{-27} }{1.60 \times 10^{-19} } \times \sqrt{\frac{6.67 \times 10^{-11} }{8.99 \times 10^9} } = 8.99 \times 10^{-19}$$
 
-    **(c)** Charge has two signs. A star or a planet contains as many electrons as protons, so the attractions and repulsions between two such objects cancel. Mass has only one sign. The gravitational forces between all the particles point the same way and add up, so gravity is left as the only large force between distant objects.
+    **(b)** *Distance.* Both forces are proportional to $\dfrac{1}{r^2}$. If the clouds are moved apart, both become weaker by the same factor, and the stronger one stays the stronger one.
 
-    This works only if the two charges are equal to an extraordinary degree. A difference of about one part in $10^{18}$ would already cancel gravity, and a larger one would drive the matter in space apart. Since gas does collect into stars, the charges must be at least this close to equal.
+    *Number of atoms.* Both forces are proportional to $NN'$. More atoms make both forces larger by the same factor.
+
+    So the ratio of the two forces depends only on $x$. If the clouds repel each other at one distance, they do so at every distance, however large they are.
+
+    **(c)** The cloud collapses, so its atoms attract each other. If there is any electrostatic repulsion between them, it must be weaker than gravity. By part (a), this means that $x$ is less than $8.99 \times 10^{-19}$. So the two charges are equal to better than one part in $10^{18}$.
   verify: |
     def answers(**k):
-        G, e, eps = Rational("6.67e-11"), Rational("1.6e-19"), Rational("8.85e-12")
-        mp, me = Rational("1.67e-27"), Rational("9.11e-31")
+        G, e, eps, mp = Rational("6.67e-11"), Rational("1.6e-19"), Rational("8.85e-12"), Rational("1.67e-27")
         x = symbols("x", positive=True)
-        ratio = e**2/(4*pi*eps*G*mp*me)
         s = solve((x*e)**2/(4*pi*eps) - G*mp**2, x)[0]
-        return {"a": N(ratio, 12), "b": N(s, 12)}
+        return {"a": N(s, 12)}
 
 - id: phys.electromagnetism.ch.pump-without-moving-parts
   title: "A Pump Without Moving Parts"
@@ -194,8 +197,8 @@
       prompt: In which position does the coil give the largest voltage?
       rating: 1590
       options:
-        - { id: along, text: 'Vertical, with its plane parallel to the cable' }
         - { id: across, text: 'Vertical, with its plane at right angles to the cable' }
+        - { id: along, text: 'Vertical, with its plane parallel to the cable' }
         - { id: flat, text: 'Horizontal' }
         - { id: any, text: 'Its position makes no difference' }
       answer: { type: mcq, key: 'along' }
@@ -314,7 +317,7 @@
         return {"b": N(solve(diff(metal + energy, A), A)[0], 12)}
 
 - id: phys.electromagnetism.ch.held-on-the-line
-  title: "Held on the Line, Lost to the Side"
+  title: "Balanced Between Equal Charges"
   pool: challenge
   skills: { primary: phys.electromagnetism.coulombs-law }
   subsection: "Several charges"
@@ -460,9 +463,9 @@
       rating: 1785
       rubric:
         criteria:
-          - { id: load, description: "Relates the force on the string to the torque: F = τ/r, where r is the radius of the axle", points: 1, dimension: proof }
-          - { id: speed, description: "Finds the speed of the string as 2πrf", points: 1, dimension: proof }
-          - { id: power, description: "Writes the mechanical power as force times speed, and finds 2πfτ = 2πfNBIA", points: 1, dimension: proof }
+          - { id: load, description: "Relates the force on the string to the torque: F = τ/r, where r is the radius of the axle (or uses that the work of a torque in one turn is 2πτ)", points: 1, dimension: proof }
+          - { id: speed, description: "Finds the speed of the string as 2πrf (or uses that there are f turns, or an angle of 2πf, in every second)", points: 1, dimension: proof }
+          - { id: power, description: "Finds the mechanical power, 2πfτ = 2πfNBIA, as force times speed or as the work in each second", points: 1, dimension: proof }
           - { id: equal, description: "Sets this equal to εI and cancels I", points: 1, dimension: proof }
     - id: b
       prompt: Calculate the frequency at which the coil turns while the motor lifts the load.
@@ -757,7 +760,7 @@
         return {"c": simplify(loss)}
 
 - id: phys.electromagnetism.ch.second-rod-follows
-  title: "The Second Rod Follows the First"
+  title: "Two Rods on the Same Rails"
   pool: challenge
   skills: { primary: phys.electromagnetism.lenzs-law, secondary: [phys.electromagnetism.moving-conductor, phys.motion.momentum] }
   subsection: "Lenz's law and energy"
@@ -971,7 +974,7 @@
         return {"b": solve(Rational("0.03")*A - Rational("8e-8")*I0, I0)[0]}
 
 - id: phys.electromagnetism.ch.one-force-two-names
-  title: "One Force With Two Names"
+  title: "Moving Along With the Current"
   pool: challenge
   skills: { primary: phys.electromagnetism.magnetic-force, secondary: [phys.electromagnetism.electric-fields, phys.relativity.time-length-velocity] }
   subsection: "Force on a moving charge"
