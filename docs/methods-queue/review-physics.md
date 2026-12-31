@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 05:56
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -58,7 +58,12 @@ Claim: 2026-12-31 05:56
 | Ionizing radiation and nuclear reactions: Section Challenge | 2026-12-31 05:31 | 15 | 3: the stem of `potassium-inside-you` gave away part (b), and the rest was the calculation of the practice question `radon-for-a-day`, so (b) now asks for the dose 4 billion years ago (1610 to 1590); `last-nucleus` was one routine half-life and a fact from the tutorial, rated 1710, so it has a new part (c) on the chance that four nuclei all decay, at 1660; `heavy-stars-die-young` rated 1730 for one proportionality, now 1650, and the order follows the new ratings. No keys were wrong |
 | Electrical forces and energy: section quiz | 2026-12-31 05:31 | 16 | 3: `closing-a-switch` was the practice question `take-out-a-lamp` in reverse (its answers weren't wrong), so `meters-in-the-wrong-places` replaces it; the title of `two-ratings-in-series` gave the answer to (b); `volts-for-a-current` said "a 80.0 Ω resistor" in one variant. No keys were wrong |
 | Electrical forces and energy: Section Challenge | 2026-12-31 05:31 | 10 | 0 |
+| Nuclear Section Challenge and electricity section quiz (second solver) | 2026-12-31 05:59 | 3 | 0: `potassium-inside-you` (b), `last-nucleus` (c) and `meters-in-the-wrong-places` agree with their keys and rubric |
+| Unit 2 quiz | 2026-12-31 05:59 | 24 of 30 | 3: the prompt of `lamps-along-a-path` left out the reason that its rubric wants; `current-of-a-defibrillator` said that a defibrillator restarts a heart, but it corrects a dangerous rhythm; the title of `leak-under-a-road` had a road that isn't in the question. No keys were wrong. `blowing-across-a-bottle`, `mirror-on-a-bus`, `two-alpha-energies`, `wire-and-lamp-cross`, `strawberries-and-gamma-rays` and `lamps-along-a-path` aren't counted: their rubrics were seen before they were solved |
+| `phys.equilibrium-circular.center-of-mass` | 2026-12-31 05:59 | 9 of 12 and the tutorial | 2 ratings: `balance-point-of-a-map` (1430 to 1390, the tutorial gives the method and the reason) and `loading-a-truck` (1410 to 1370, close to Example 2). This left 1 at Tier 3, so a new one was written, `tilted-both-ways` (1510). No keys were wrong. `middle-of-a-ring`, `when-a-cabinet-topples` and `tilting-a-block` aren't counted: their solutions were seen first |
+| `phys.equilibrium-circular.torque` | 2026-12-31 05:59 | 17 and the tutorial | 8: the net torque in Example 3 of the tutorial was a difference of two close values with 1 figure left, so it has a larger second force; the title of `runaway-spool` gave the answer to (a); the prompt of `bag-at-arms-length` didn't say that its last question is about the torque; 5 ratings, `pipe-over-the-handle` (1410 to 1390, the tutorial gives half), `fishing-rod` (1430 to 1390, close to Example 2), `three-forces-on-a-bar` (1480 to 1430, close to Example 3), `one-force-for-two` (1710 to 1650) and `wheel-up-a-curb` (1730 to 1680, the idea of `least-force-at-a-corner`); this left 1 at Tier 5, so two new ones were written, `one-force-three-points` (1720) and `riders-on-a-tilted-seesaw` (1740). No keys were wrong |
 
 ## Needs the Owner
 
-- Nuclear Section Challenge, `potassium-inside-you` (b) and `last-nucleus` (c), and electricity section quiz, `meters-in-the-wrong-places`: written in the review of 2026-12-31, so they wait for a second solver.
+- Unit 2 quiz, `blowing-across-a-bottle`, `mirror-on-a-bus` (b), `two-alpha-energies`, `wire-and-lamp-cross`, `strawberries-and-gamma-rays` and `lamps-along-a-path`: their rubrics were seen before they were solved, so they wait for a second solver.
+- `phys.equilibrium-circular.center-of-mass`, `tilted-both-ways`, and `phys.equilibrium-circular.torque`, `one-force-three-points` and `riders-on-a-tilted-seesaw`: written in the review of 2026-12-31, so they wait for a second solver.
