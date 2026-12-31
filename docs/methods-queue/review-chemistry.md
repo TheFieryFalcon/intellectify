@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 02:27
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -99,8 +99,13 @@ Claim: 2026-12-31 02:27
 | `chem.organic.proteins` | 2026-12-31 01:29 | 16 and the tutorial | 2: the rubric of `permanent-wave` gave a point for what the chains do in step 2, but the prompt asked only about steps 1 and 3; 1 rating (`four-contacts` 1450 to 1390 follows the tutorial's method and table). No answers were wrong |
 | `chem.synthesis.reaction-sequences` | 2026-12-31 01:29 | 15 and the tutorial | 3: the rubric of `right-ester-of-two` gave a point for structures that the prompt didn't ask for; `esters-from-two-alkenes` said that methyl butanoate has the formula of one ester on the list, but it is three, and its rubric gave a point for naming them without being asked, so the prompt now asks; 1 rating (`all-carbon-from-ethene` 1470 to 1390 is the sequence in the tutorial). No answers were wrong |
 | `chem.synthesis.yield` | 2026-12-31 01:29 | 42 and the tutorial | 9: `nothing-went-wrong` asked which reactant is limiting, but neither is, and told students to show their working; the rubric of `where-does-it-go` accepted only certain kinds of reason, though the prompt asks for any three; the rubric of `how-much-to-oxidize` wanted a check that the prompt didn't ask for; the title of `smaller-mass-chosen` said two shortcuts for one; `banana-oil` gave a formula that students can work out from the name; 4 ratings (`iron-from-two-powders` 1450 to 1390 follows Example 3, `most-ethyl-ethanoate` 1420 to 1370 matches `most-ester-possible`, `three-steps-with-different-precision` 1430 to 1340 is one multiplication, `nothing-went-wrong` 1640 to 1560, with its parts). No keys were wrong |
+| `chem.synthesis.industrial-processes` | 2026-12-31 02:31 | 26 and the tutorial | 9: `ammonia-from-hydrogen` and `ammonia-from-one-pass` both asked for a mass of ammonia from a mass and a percentage, so the first now asks for the hydrogen needed (written in this review, so nobody else has solved it); `two-tonnes-of-oil` gave a molar mass that students can work out; the solution of `unknown-oil` rounded 282.7 to 282; `ammonia-from-one-pass` said converter for reactor; 5 ratings (`acid-from-a-shipload` 1460 to 1390 follows Example 3, `biodiesel-conditions` 1480 to 1390 is in the tutorial, `ammonia-from-one-pass` 1480 to 1440 matches `ammonia-from-hydrogen`, part (a) of `old-oil-turns-to-gel` 1430 to 1350 and of `last-two-percent` 1500 to 1400). No keys were wrong |
+| `chem.synthesis.enzymes` | 2026-12-31 02:31 | 14 and the tutorial | 3: the rubric of `where-the-atoms-go` wanted a limitation of the data that the prompt didn't ask for; 2 ratings (`two-companies-two-routes` 1490 to 1390 is the comparison in the tutorial, `lipase-or-hydroxide` 1500 to 1440 is partly in its table). No keys were wrong |
+| `chem.synthesis.soaps` | 2026-12-31 02:31 | 17 and the tutorial | 5: `soap-from-250-grams` and `gentle-bar` gave a molar mass that students can work out; 3 ratings (`butter-on-a-shirt` 1470 to 1390 and `camping-by-the-limestone` 1460 to 1390 are explained in the tutorial, `gentle-bar` 1560 to 1460 is Example 2 with two more steps). No keys were wrong |
+| `chem.synthesis.plastics` | 2026-12-31 02:31 | 17 and the tutorial | 7: `rank-the-softening` said that any polyester softens above polyethene, which is false for some, so it now names PET; `links-that-open` called two groups G and H, which reads as hydrogen, now X and Y; `one-single-molecule` gave a molar mass that students can work out; the tutorial said that addition polymers have only C–C bonds in their chains, but rubber has C=C bonds; 3 ratings (`bottle-and-bag` 1450 to 1390 and `which-can-be-recycled` 1440 to 1390 are explained in the tutorial, `counting-sulfur-bridges` 1600 to 1530 is a mole calculation with the structure given). No keys were wrong |
 
 ## Needs the Owner
 
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
 - `chem.organic.addition-polymers`: after the new ratings, only 1 of its 13 questions is in Tier 4. Decide whether to add one or leave it.
+- `chem.synthesis.industrial-processes`, `ammonia-from-hydrogen`: rewritten in the review of 2026-12-31, so it waits for a second solver.
