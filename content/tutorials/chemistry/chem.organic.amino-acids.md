@@ -50,7 +50,7 @@ $$\ce{H2NCH(R)COOH -> ^+H3NCH(R)COO-}$$
 
 The result is a **zwitterion**. It has a positive charge on the nitrogen atom and a negative charge on the $\ce{-COO-}$ group, but *no charge overall*. Solid amino acids consist of zwitterions, and so does an amino acid in a neutral solution.
 
-This explains their properties. Zwitterions attract each other strongly, like the ions in a salt. So amino acids are solids with high melting points, above 200°C, although their molecules are small. They dissolve well in water, because of [ion-dipole interactions](/chemistry/learn/chem.solutions.solubility), but hardly at all in hexane.
+This explains their properties. Zwitterions attract each other strongly, like the ions in a salt. So amino acids are solids with high melting points, mostly above 200°C, although their molecules are small. They dissolve well in water, because of [ion-dipole interactions](/chemistry/learn/chem.solutions.solubility), but hardly at all in hexane.
 
 **The effect of pH.** A zwitterion can still react as an acid or as a base.
 

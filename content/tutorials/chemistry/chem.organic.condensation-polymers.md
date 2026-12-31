@@ -23,7 +23,7 @@ The product has an $\ce{-OH}$ group at one end and a $\ce{-COOH}$ group at the o
 
 $$[\,\text{–}\ce{OCH2CH2OOCCH2CH2CO}\text{–}\,]_n$$
 
-The polyester of drink bottles and clothes is called PET. Its diol is also ethane-1,2-diol. Its acid is $\ce{HOOCC6H4COOH}$, in which $\ce{C6H4}$ is a benzene ring with a $\ce{-COOH}$ group on opposite sides:
+The polyester of drink bottles and clothes is called PET. Its diol is also ethane-1,2-diol. Its acid is $\ce{HOOCC6H4COOH}$, in which $\ce{C6H4}$ is a benzene ring, with the two $\ce{-COOH}$ groups on opposite sides:
 
 $$[\,\text{–}\ce{OCH2CH2OOCC6H4CO}\text{–}\,]_n$$
 

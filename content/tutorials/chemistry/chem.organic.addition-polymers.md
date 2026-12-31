@@ -124,4 +124,4 @@ Part of a polymer chain is $\text{–}\ce{CH2-CHF-CH2-CHF-CH2-CHF}\text{–}$. F
 ## Watch out
 - There is no $\ce{C=C}$ bond in the chain of polyethene, whatever its name suggests.
 - Side groups such as $\ce{CH3}$ never go into the main chain.
-- Every repeating unit from one kind of alkene has exactly 2 carbon atoms in the main chain.
+- The repeating unit from an alkene with one double bond has exactly 2 carbon atoms in the main chain.
