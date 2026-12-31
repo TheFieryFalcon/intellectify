@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 03:29
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -103,9 +103,14 @@ Claim: 2026-12-31 03:29
 | `chem.synthesis.enzymes` | 2026-12-31 02:31 | 14 and the tutorial | 3: the rubric of `where-the-atoms-go` wanted a limitation of the data that the prompt didn't ask for; 2 ratings (`two-companies-two-routes` 1490 to 1390 is the comparison in the tutorial, `lipase-or-hydroxide` 1500 to 1440 is partly in its table). No keys were wrong |
 | `chem.synthesis.soaps` | 2026-12-31 02:31 | 17 and the tutorial | 5: `soap-from-250-grams` and `gentle-bar` gave a molar mass that students can work out; 3 ratings (`butter-on-a-shirt` 1470 to 1390 and `camping-by-the-limestone` 1460 to 1390 are explained in the tutorial, `gentle-bar` 1560 to 1460 is Example 2 with two more steps). No keys were wrong |
 | `chem.synthesis.plastics` | 2026-12-31 02:31 | 17 and the tutorial | 7: `rank-the-softening` said that any polyester softens above polyethene, which is false for some, so it now names PET; `links-that-open` called two groups G and H, which reads as hydrogen, now X and Y; `one-single-molecule` gave a molar mass that students can work out; the tutorial said that addition polymers have only C–C bonds in their chains, but rubber has C=C bonds; 3 ratings (`bottle-and-bag` 1450 to 1390 and `which-can-be-recycled` 1440 to 1390 are explained in the tutorial, `counting-sulfur-bridges` 1600 to 1530 is a mole calculation with the structure given). No keys were wrong |
+| `chem.synthesis.industrial-processes` (second solver) | 2026-12-31 03:31 | 1: `ammonia-from-hydrogen` | 0 |
+| Properties and structure of organic materials: section quiz | 2026-12-31 03:31 | 16 | 4: `same-gas-different-speed` was the Unit 2 practice question `same-gas-in-the-end` with another acid, so `smell-that-came-back` replaces it; `acid-from-amber` had the acid, the source and the titration of the practice question `acid-with-more-than-one-group`, so `acid-from-cork` replaces it; the rubric of `is-the-oil-unsaturated` wanted more than the type of reaction that the prompt asks for; `alcohol-with-two-hands` gave formulas that students can work out. No keys were wrong |
+| Properties and structure of organic materials: Section Challenge | 2026-12-31 03:31 | 15 | 4: `three-layers-of-the-funnel` called a mixture of three liquids solid, and half of its procedure is the practice question `dissolve-one-of-two`, so it is now 1760 (was 1865) and comes before `scissors-for-double-bonds`; the rubrics of `only-one-alcohol` (a), `chain-without-ends` (b) and `scissors-for-double-bonds` (c, now 3 points) wanted a proof, a reason and a check that the prompts didn't ask for. No keys were wrong |
+| Chemical synthesis: section quiz | 2026-12-31 03:31 | 16 | 7: `ester-for-a-candy` was the synthesis in the practice questions `plan-with-four-mistakes` and `how-much-to-oxidize`, so `salt-against-mold` replaces it; `two-steps-from-an-alkene` was part (b) of the practice question `one-alcohol-from-an-alkene`, with the same alkenes, so `alkenes-that-lead-to-an-acid` replaces it; `soap-from-old-ashes` and `acid-from-fools-gold` gave molar masses that students can work out; the rubric of `two-kinds-of-rope` wanted two reasons for the boat, but the prompt asks for one; the solution of `fertilizer-from-two-gases` didn't show the molar mass of urea; `three-steps-one-batch` rated 1450, now 1420, next to `three-steps-with-different-precision` (1340). No keys were wrong |
 
 ## Needs the Owner
 
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
 - `chem.organic.addition-polymers`: after the new ratings, only 1 of its 13 questions is in Tier 4. Decide whether to add one or leave it.
-- `chem.synthesis.industrial-processes`, `ammonia-from-hydrogen`: rewritten in the review of 2026-12-31, so it waits for a second solver.
+- Organic section quiz, `smell-that-came-back` and `acid-from-cork`: written in the review of 2026-12-31, so they wait for a second solver.
+- Synthesis section quiz, `salt-against-mold` and `alkenes-that-lead-to-an-acid`: written in the review of 2026-12-31, so they wait for a second solver.
