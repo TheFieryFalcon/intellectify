@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 05:26
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -110,9 +110,9 @@ Claim: 2026-12-31 05:26
 | Organic and synthesis section quizzes (second solver) | 2026-12-31 04:32 | 4: `smell-that-came-back`, `acid-from-cork`, `salt-against-mold` and `alkenes-that-lead-to-an-acid` | 0 |
 | Chemical synthesis: Section Challenge | 2026-12-31 04:32 | 10 of 11 | 4: the solution of `beads-that-get-tired` compared the time of 7 warm batches with 7 cold ones, but the beads for 14, so the saving of time looked like 8% and is about a quarter; `washing-a-penguin` asked why the water is fresh, but its solution and rubric don't say; the rubrics of `which-step-to-improve` (a) and `ammonia-from-wind` (c) gave points for something that the prompts didn't ask for, so the prompts now ask. No keys were wrong. `washing-a-penguin` isn't counted: its rubric was seen before it was solved |
 | Unit 4 quiz | 2026-12-31 04:32 | 20 of 30 | 9: three questions repeated practice questions: `solvent-from-its-flame` (`solvent-against-nitrogen`, the same compound), `stitches-or-fishing-line` (`stitches-that-disappear`, the same two polymers) and `route-to-a-ketone-or-acid` (`two-alcohols-to-separate`, the same alkene and products), so `liquid-for-a-weedkiller`, `one-molecule-two-polymers` and `sample-after-every-step` replace them; `which-evaporates-first` followed the tutorial's table, so it has a fourth liquid; the title of `water-in-a-polypeptide` gave the method, it gave molar masses and its solution had rounded values that didn't add up; `water-tells-the-yield` and `soap-from-biodiesel-waste` gave molar masses that students can work out; the title of `alcohol-in-the-raspberry` fitted only one variant; the rubric of `what-holds-the-sheet` wanted more than the two groups. No keys were wrong. The other 10 (`atoms-on-the-chain`, `side-chain-of-an-amino-acid`, `sandwiches-and-limits`, `alcohol-in-the-raspberry`, `moles-from-a-flame`, `scum-on-the-tap`, `repair-the-names`, `water-in-a-polypeptide`, `painkiller-batch` and `water-tells-the-yield`) were worked out too, but aren't counted: their keys were seen first |
+| Unit 4 quiz (second solver) | 2026-12-31 05:26 | 4: `which-evaporates-first`, `liquid-for-a-weedkiller`, `one-molecule-two-polymers` and `sample-after-every-step` | 0 |
 
 ## Needs the Owner
 
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
 - `chem.organic.addition-polymers`: after the new ratings, only 1 of its 13 questions is in Tier 4. Decide whether to add one or leave it.
-- Unit 4 quiz, `liquid-for-a-weedkiller`, `one-molecule-two-polymers`, `sample-after-every-step` and `which-evaporates-first`: written in the review of 2026-12-31, so they wait for a second solver.
