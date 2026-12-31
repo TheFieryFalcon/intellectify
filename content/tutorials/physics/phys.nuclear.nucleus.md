@@ -75,7 +75,7 @@ axes: { x: 'Z\ (\times 10)', y: 'N\ (\times 10)', ticks: [1, 2] }
 alt: Number of neutrons against number of protons, in tens. A dashed line shows N equal to Z. The curve of stable nuclei follows it up to about 20 protons and then rises above it, to 126 neutrons at 83 protons.
 draw:
   - { type: function, fn: 'x', domain: [0, 9], dashed: true, color: muted, label: 'N = Z', labelAt: 8.4 }
-  - { type: function, fn: 'x + 0.0757*x^2 - 0.0022*x', domain: [0, 8.3], label: '\text{stable}', labelAt: 6 }
+  - { type: function, fn: 'x + 0.0757*x^2 - 0.0016*x^3', domain: [0, 8.3], label: '\text{stable}', labelAt: 6 }
 ```
 
 - Light stable nuclei have about as many neutrons as protons.
