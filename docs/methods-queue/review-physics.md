@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md` and `docs/science-questions.md`.
 
-Claim: 2026-12-31 04:32
+Claim: free
 
 | Skill, quiz or Challenge | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -50,6 +50,7 @@ Claim: 2026-12-31 04:32
 | `phys.electricity.charge-current` | 2026-12-31 03:59 | 12 and the tutorial | 8: 7 ratings, `what-the-battery-can-give` (1410 to 1360), `is-current-used-up` (1430 to 1390, the tutorial gives most of the argument), `ions-both-ways` (1460 to 1410, the tutorial says that both add), `three-metal-balls` (1570 to 1500, Example 3 three times), `protons-in-a-beam` (1580 to 1560), `one-electron-current` (1700 to 1630) and `slower-than-a-snail` (1720 to 1710); this left 2 at Tier 5, so a new one was written, `equal-thirds` (1750) |
 | `phys.electricity.potential-difference` | 2026-12-31 03:59 | 17 and the tutorial | 9: the title of `electron-slowed-down` gave the sign of the change; 8 ratings, `electron-gun` (1440 to 1370, Example 3), `cell-on-a-shelf` (1450 to 1390, the tutorial gives the argument), `joulemeter-readings` (1430 to 1410), `missing-fraction-of-a-volt` (1460 to 1430), `battery-lifts-a-load` (1470 to 1430), `charging-a-battery` (1560 to 1500), `power-bank-label` (1590 to 1560) and `electron-slowed-down` (1600 to 1570) |
 | `phys.electricity.resistance` | 2026-12-31 03:59 | 16 and the tutorial | 11: the tutorial said that copper's resistance is low because it has more free electrons than most metals, but aluminum, iron and zinc have more, so it now says that the electrons collide less often; the titles of `one-reading` and `not-the-gradient` gave the answer; the third key of `temperature-of-a-filament` was 0.02 °C out, inside its tolerance; 7 ratings, `hot-filament` (1430 to 1380) and `one-reading` (1450 to 1390), whose arguments the tutorial gives, `protecting-an-led` (1480 to 1390, Example 3), `not-the-gradient` (1450 to 1420), `lead-to-the-shed` (1450 to 1430), `temperature-of-a-filament` (1570 to 1520) and `electric-thermometer` (1580 to 1520) |
+| `phys.electricity.electrical-power` | 2026-12-31 04:34 | 10 of 17 and the tutorial | 5: the heater of `heater-that-controls-itself` was in a fish tank but reached 120 °C and 257 °C, so it now warms the air in a room; the title of `kettle-label` fitted only one variant; the rubric of `two-formulas-disagree` wanted the other student's mistake, which the prompt didn't ask for; 2 ratings, `half-the-voltage` (1430 to 1390, the tutorial's method) and `year-on-standby` (1410 to 1370). No keys were wrong. `volts-times-amps`, `kettle-label`, `half-the-voltage`, `year-on-standby`, `immersion-heater`, `slow-kettle` and `electric-car-on-a-hill` were worked out too, but aren't counted: results of one variant were seen first |
 
 ## Needs the Owner
 
