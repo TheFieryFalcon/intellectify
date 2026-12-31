@@ -75,7 +75,7 @@ draw:
 
 The photons can't be interfering with *each other*, because only one is there at a time. The wave decides how *likely* a photon is to arrive at each place. A single dot can't be predicted, but the pattern of many can.
 
-If one slit is closed, the bands disappear. The bands also disappear if a detector finds out through which slit each particle goes.
+If one slit is closed, these bands disappear. The bands also disappear if a detector finds out through which slit each particle goes.
 
 Electrons do exactly the same. They arrive as single dots, and build up bands.
 
