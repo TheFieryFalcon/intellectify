@@ -138,8 +138,8 @@
   title: "Crossing a Swaying Footbridge"
   skills: { primary: phys.waves.resonance }
   subsection: "Examples of resonance"
-  rating: 1430
-  responseSkills: { calculation: 1410, reasoning: 1430 }
+  rating: 1400
+  responseSkills: { calculation: 1380, reasoning: 1400 }
   requiresCalculator: true
   variants:
     - { f: '1.90', s: '0.720', key: '1.368', r: '1.37' }
@@ -165,8 +165,8 @@
   title: "Breaking a Glass With a Song"
   skills: { primary: phys.waves.resonance }
   subsection: "Examples of resonance"
-  rating: 1450
-  responseSkills: { reasoning: 1450, precision: 1430 }
+  rating: 1420
+  responseSkills: { reasoning: 1420, precision: 1400 }
   stem: |
     A wine glass rings at 620 Hz when it is tapped. A singer holds a loud, steady note of 620 Hz next to it, and after a few seconds the glass breaks. An equally loud note of 560 Hz does nothing to it.
   parts:
@@ -190,8 +190,8 @@
   title: "The Box Under a Tuning Fork"
   skills: { primary: phys.waves.resonance, secondary: [phys.waves.standing-waves] }
   subsection: "Natural frequency"
-  rating: 1470
-  responseSkills: { calculation: 1440, reasoning: 1460, synthesis: 1460 }
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420, synthesis: 1420 }
   requiresCalculator: true
   variants:
     - { f: '440', v: '341', key: '19.375', r: '19.4', L: '0.7750' }
@@ -274,8 +274,8 @@
   title: "When a Swing Stops Going Higher"
   skills: { primary: phys.waves.resonance }
   subsection: "Driving a system"
-  rating: 1710
-  responseSkills: { calculation: 1670, reasoning: 1710 }
+  rating: 1590
+  responseSkills: { calculation: 1550, reasoning: 1590 }
   requiresCalculator: true
   variants:
     - { E: '6.00', p: '4.00', key: '150', r: '150', q: '0.960', n: 17, x: '16.98' }
@@ -286,11 +286,11 @@
   parts:
     - id: a
       prompt: Calculate the energy that the swing then has just after each push.
-      rating: 1690
+      rating: 1570
       answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: J, anyUnit: true }
     - id: b
       prompt: The pushing stops. Find the number of complete swings after which the swing first has less than half of this energy.
-      rating: 1710
+      rating: 1590
       answer: { type: numeric, key: '{{n}}' }
   solution: |
     **(a)** The amplitude stays steady when the energy lost in each swing equals the energy added by each push:
@@ -391,3 +391,50 @@
     def answers(**k):
         v = sqrt(Rational("9.8") * 70)
         return {"a": N(v * Rational("12.4") * 3600 / 4 / 1000, 15), "b": "shorter"}
+
+- id: phys.waves.resonance.pushes-that-cancel
+  title: "Pushes That Come Too Soon"
+  skills: { primary: phys.waves.resonance, secondary: [phys.energy.work] }
+  subsection: "Driving a system"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750, synthesis: 1740 }
+  requiresCalculator: true
+  stem: |
+    A child is already swinging high, and each complete swing takes {{T}} s. A machine then gives the swing short forward pushes, one every {{p}} s, all with the same force and for the same time. The pushes are so gentle that they hardly change the motion. The first push comes as the swing passes its lowest point, moving forward.
+  parts:
+    - id: a
+      prompt: Calculate the time from the first push until a push first comes as the swing passes its lowest point moving *backward*.
+      rating: 1700
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: s, anyUnit: true }
+    - id: b
+      marks: 3
+      prompt: Explain why the energy of the swing doesn't build up, however long the pushes go on.
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: pair, description: "Pairs each push with a later one that comes at the opposite stage of the motion (a whole number of swings and a half later), when the swing has the same speed in the opposite direction", points: 1, dimension: synthesis }
+          - { id: work, description: "Says that a push in the direction of the motion does positive work and adds energy, and one against the motion does negative work and removes it", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Concludes that the two amounts of work in each pair are equal and opposite, so they cancel and the energy doesn't build up", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each push comes ${{T}} - {{p}} = {{d}}$ s earlier in the swing's motion than the one before. The swing passes its lowest point moving backward half a swing, {{h}} s, before it next passes it moving forward. So the pushes have to come {{h}} s too early in total:
+
+    $$\frac{ {{h}} }{ {{d}} } = {{n}}\ \text{pushes after the first}$$
+
+    $$t = {{n}} \times {{p}} = {{r}}\ \text{s}$$
+
+    Check: ${{r}} \div {{T}} = {{c}}$ swings, a whole number and a half.
+
+    **(b)** Take *any* push and the one that comes {{n}} pushes later. They are {{c}} swings apart, so the swing is then at the same place with the **same speed in the opposite direction**.
+
+    A push in the direction of the motion does positive work and adds energy. A push against the motion does negative work and takes energy away. The two pushes have the same force and last for the same short time, and the swing moves the same distance during each. So one adds exactly as much energy as the other **takes away**.
+
+    Every push can be paired in this way, so over a long time the work cancels. The energy rises and falls a little, but it doesn't build up.
+  variants:
+    - { T: '3.20', p: '2.80', d: '0.40', h: '1.60', n: 4, c: '3.5', key: '11.2', r: '11.2' }
+    - { T: '3.00', p: '2.70', d: '0.30', h: '1.50', n: 5, c: '4.5', key: '13.5', r: '13.5' }
+    - { T: '2.80', p: '2.45', d: '0.35', h: '1.40', n: 4, c: '3.5', key: '9.8', r: '9.80' }
+  verify: |
+    def answers(T, p, **k):
+        T, p = Rational(T), Rational(p)
+        n = next(n for n in range(1, 100) if cos(2 * pi * n * p / T) == -1)
+        return {"a": n * p}
