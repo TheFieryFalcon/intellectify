@@ -42,25 +42,20 @@
   pool: challenge
   skills: { primary: phys.nuclear.dose, secondary: [phys.nuclear.half-life] }
   subsection: "Absorbed dose"
-  rating: 1610
-  responseSkills: { calculation: 1590, reasoning: 1610, synthesis: 1600 }
+  rating: 1590
+  responseSkills: { calculation: 1570, reasoning: 1590, synthesis: 1590 }
   requiresCalculator: true
   stem: |
-    A person of mass 70.0 kg contains potassium, and a tiny part of it is potassium-40. Its activity in the body is 4400 Bq, and each decay delivers 0.560 MeV to the body on average. Its half-life is $1.25 \times 10^9$ years. The body keeps the amount of potassium in it constant: if a person eats more than it needs, the kidneys remove the rest.
+    A person of mass 70.0 kg contains potassium, and a tiny part of it is potassium-40. Its activity in the body is 4400 Bq, and each decay delivers 0.560 MeV to the body on average. Its half-life is $1.25 \times 10^9$ years.
   parts:
     - id: a
       prompt: Calculate the absorbed dose from potassium-40 in one year of 365 days.
-      rating: 1590
+      rating: 1470
       answer: { type: numeric, key: '1.776108\times 10^{-4}', sigFigs: 3, unit: Gy, anyUnit: true, tolerance: 0.008 }
     - id: b
-      prompt: A person starts to eat many more bananas, which are rich in potassium. How does the yearly dose from potassium-40 change?
-      rating: 1610
-      options:
-        - { id: same, text: 'It hardly changes, because the amount of potassium in the body stays the same' }
-        - { id: up, text: 'It rises in proportion to the number of bananas' }
-        - { id: down, text: 'It falls, because the kidneys remove potassium-40 faster than other potassium' }
-        - { id: decay, text: 'It falls, because the potassium-40 decays before the body can use it' }
-      answer: { type: mcq, key: same }
+      prompt: The first living things on Earth appeared about $4.00 \times 10^9$ years ago. Calculate the absorbed dose in one year from potassium-40 for a body that contained just as much potassium in each kilogram at that time.
+      rating: 1590
+      answer: { type: numeric, key: '1.632170\times 10^{-3}', sigFigs: 3, unit: Gy, anyUnit: true, tolerance: 0.01 }
   solution: |
     **(a)** The half-life is so long that the activity is constant. In one year there are
 
@@ -72,12 +67,24 @@
 
     This is about a tenth of the yearly dose from the background.
 
-    **(b)** The dose depends on how much potassium-40 is in the body. The body keeps its amount of potassium constant, and potassium-40 is always the same tiny part of it. So the dose **hardly changes**. The extra potassium leaves the body within hours.
+    **(b)** Potassium-40 decays, while the other potassium is stable. So a larger part of all potassium was potassium-40 in the past. Going back by $4.00 \times 10^9$ years is going back by
+
+    $$n = \frac{4.00 \times 10^9}{1.25 \times 10^9} = 3.20\ \text{half-lives}.$$
+
+    The amount of potassium-40 doubles with every half-life that we go back, and the activity in each kilogram is proportional to it:
+
+    $$1.776 \times 10^{-4} \times 2^{3.20} = 1.63 \times 10^{-3}\ \text{Gy}$$
+
+    So the first living things received about 9 times as much radiation from their own potassium as we do.
   verify: |
     def answers(**k):
         ten = Rational(10)
         decays = 4400*365*86400
-        return {"a": decays*560000*Rational("1.6")*ten**-19/70, "b": "same"}
+        now = decays*560000*Rational("1.6")*ten**-19/70
+        # The dose then, d, falls to the dose now over 4.00 billion years.
+        d = symbols("d", positive=True)
+        then = solve(d*Rational(1, 2)**(Rational(4)/Rational("1.25")) - now, d)[0]
+        return {"a": now, "b": N(then, 15)}
 
 - id: phys.nuclear.ch.nucleus-as-large-as-a-city
   title: "A Nucleus as Large as a City"
@@ -123,6 +130,96 @@
         count = Rational("2.8")*ten**30/(Rational("1.67")*ten**-27)
         return {"a": N(root(count/density, 3), 15), "b": "grav"}
 
+- id: phys.nuclear.ch.heavy-stars-die-young
+  title: "Why Heavy Stars Die Young"
+  pool: challenge
+  skills: { primary: phys.nuclear.fusion, secondary: [phys.energy.power] }
+  subsection: "Where elements come from"
+  rating: 1650
+  responseSkills: { calculation: 1630, reasoning: 1650, synthesis: 1640 }
+  requiresCalculator: true
+  stem: |
+    A star shines on the energy from the fusion of hydrogen in its core. For stars like the Sun and heavier, the power that they give out is proportional to $M^{3.5}$, where $M$ is the mass of the star. Suppose that every star can use the same fraction of its mass as fuel. The Sun can shine for $1.00 \times 10^{10}$ years in all.
+  parts:
+    - id: a
+      prompt: Calculate the time, in years, for which a star of 10.0 times the mass of the Sun can shine.
+      rating: 1650
+      answer: { type: numeric, key: '3.162278\times 10^{7}', sigFigs: 3, tolerance: 0.006 }
+    - id: b
+      prompt: The Sun formed $4.6 \times 10^9$ years ago, from gas that already contained iron. Why did this gas contain iron, although very light stars have never made any?
+      rating: 1550
+      options:
+        - { id: heavy, text: 'Heavy stars had already lived, made iron and exploded, all long before the Sun formed' }
+        - { id: bang, text: 'The iron was made in the first minutes of the universe' }
+        - { id: sun, text: 'The iron was made later, by fusion in the core of the Sun' }
+        - { id: light, text: 'Light stars had used up all of their hydrogen by then and made iron from helium' }
+      answer: { type: mcq, key: heavy }
+  solution: |
+    **(a)** The energy from the fuel is proportional to $M$, and the power is proportional to $M^{3.5}$. So the time is proportional to
+
+    $$t = \frac{E}{P} \propto \frac{M}{M^{3.5}} = M^{-2.5}.$$
+
+    $$t = 1.00 \times 10^{10} \times 10.0^{-2.5} = 3.16 \times 10^7\ \text{years}$$
+
+    The heavy star has 10 times the fuel, but it burns the fuel about 3000 times as fast.
+
+    **(b)** The first minutes of the universe made almost only hydrogen and helium. The core of the Sun is only hot enough to make helium. Iron is made in the cores of very **heavy stars**. They live for only some tens of millions of years, so many of them had time to live, explode and spread their iron through space in the billions of years before the Sun formed.
+  verify: |
+    def answers(**k):
+        m = Integer(10)
+        return {"a": N(Integer(10)**10*m/m**Rational(7, 2), 15), "b": "heavy"}
+
+- id: phys.nuclear.ch.last-nucleus
+  title: "Waiting for the Last Nucleus"
+  pool: challenge
+  skills: { primary: phys.nuclear.half-life }
+  subsection: "Any length of time"
+  rating: 1660
+  responseSkills: { calculation: 1640, reasoning: 1660 }
+  requiresCalculator: true
+  stem: |
+    A sample contains $1.00 \times 10^{20}$ nuclei of a radionuclide with a half-life of 3.00 hours.
+  parts:
+    - id: a
+      prompt: Calculate the time after which the formula for radioactive decay gives a single nucleus.
+      rating: 1450
+      answer: { type: numeric, key: '199.3157', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: At this time, exactly one nucleus happens to be left. What can be said about the next 3.00 hours?
+      rating: 1500
+      options:
+        - { id: chance, text: 'The nucleus has a chance of one half of decaying in this time' }
+        - { id: half, text: 'Half of the nucleus will decay in this time' }
+        - { id: sure, text: 'The nucleus will certainly decay in this time, because it is so old' }
+        - { id: likely, text: 'The nucleus is more likely to decay than at the start, because it is so old' }
+      answer: { type: mcq, key: chance }
+    - id: c
+      prompt: Another sample of the same radionuclide has only four nuclei left. Calculate the chance, as a percentage, that all four have decayed 6.00 hours later.
+      rating: 1660
+      answer: { type: numeric, key: '31.64063', sigFigs: 3, unit: '%', anyUnit: true, tolerance: 0.006 }
+  solution: |
+    **(a)** Solve $1.00 \times 10^{20} \times \left(\frac{1}{2}\right)^n = 1$ on a calculator:
+
+    $$n = 66.44, \qquad t = 66.44 \times 3.00 = 199\ \text{h}$$
+
+    So $10^{20}$ nuclei are practically all gone in a little over 8 days.
+
+    **(b)** The formula tells us what happens *on average* in a large number of nuclei. For a single nucleus, it becomes a chance: it has a chance of **one half** of decaying in any 3.00 hours.
+
+    A nucleus doesn't grow old. The one that has survived for 199 hours is exactly like every nucleus at the start, and its chance is the same. So nobody can say when the last nucleus will decay.
+
+    **(c)** In 6.00 hours, or two half-lives, each nucleus has a chance of $\left(\frac{1}{2}\right)^2 = \frac{1}{4}$ of *not* decaying. So its chance of decaying is $\frac{3}{4}$. The nuclei decay independently of each other, so the chance that all four decay is
+
+    $$\left(\tfrac{3}{4}\right)^4 = 0.316 = 31.6\%.$$
+
+    The formula gives $4 \times \frac{1}{4} = 1$ nucleus left. That is right on average, but in almost a third of such samples none is left.
+  verify: |
+    def answers(**k):
+        # Add up the chances of every case with at least one of the four left.
+        stay = Rational(1, 2)**(6/Integer(3))
+        some = sum(binomial(4, k)*stay**k*(1 - stay)**(4 - k) for k in range(1, 5))
+        return {"a": N(3*log(Integer(10)**20)/log(2), 15), "b": "chance", "c": 100*(1 - some)}
+
 - id: phys.nuclear.ch.warm-lump-of-metal
   title: "Power From a Warm Lump of Metal"
   pool: challenge
@@ -167,44 +264,6 @@
         decays = (1 - left(1))/(Rational("3.95")*ten**-25)
         return {"a": N(decays*Rational("5.59")*Rational("1.6")*ten**-13/(365*86400), 15), "b": N(100*(1 - left(40)), 15)}
 
-- id: phys.nuclear.ch.last-nucleus
-  title: "Waiting for the Last Nucleus"
-  pool: challenge
-  skills: { primary: phys.nuclear.half-life }
-  subsection: "Any length of time"
-  rating: 1710
-  responseSkills: { calculation: 1690, reasoning: 1710 }
-  requiresCalculator: true
-  stem: |
-    A sample contains $1.00 \times 10^{20}$ nuclei of a radionuclide with a half-life of 3.00 hours.
-  parts:
-    - id: a
-      prompt: Calculate the time after which the formula for radioactive decay gives a single nucleus.
-      rating: 1690
-      answer: { type: numeric, key: '199.3157', sigFigs: 3, unit: h, anyUnit: true, tolerance: 0.006 }
-    - id: b
-      prompt: At this time, exactly one nucleus happens to be left. What can be said about the next 3.00 hours?
-      rating: 1710
-      options:
-        - { id: chance, text: 'The nucleus has a chance of one half of decaying in this time' }
-        - { id: half, text: 'Half of the nucleus will decay in this time' }
-        - { id: sure, text: 'The nucleus will certainly decay in this time, because it is so old' }
-        - { id: likely, text: 'The nucleus is more likely to decay than at the start, because it is so old' }
-      answer: { type: mcq, key: chance }
-  solution: |
-    **(a)** Solve $1.00 \times 10^{20} \times \left(\frac{1}{2}\right)^n = 1$ on a calculator:
-
-    $$n = 66.44, \qquad t = 66.44 \times 3.00 = 199\ \text{h}$$
-
-    So $10^{20}$ nuclei are practically all gone in a little over 8 days.
-
-    **(b)** The formula tells us what happens *on average* in a large number of nuclei. For a single nucleus, it becomes a chance: it has a chance of **one half** of decaying in any 3.00 hours.
-
-    A nucleus doesn't grow old. The one that has survived for 199 hours is exactly like every nucleus at the start, and its chance is the same. So nobody can say when the last nucleus will decay.
-  verify: |
-    def answers(**k):
-        return {"a": N(3*log(Integer(10)**20)/log(2), 15), "b": "chance"}
-
 - id: phys.nuclear.ch.swallowed-capsule
   title: "Finding a Swallowed Capsule"
   pool: challenge
@@ -242,45 +301,6 @@
         bg = 60
         spots = [s for s in solve((960 - bg)*d**2 - (285 - bg)*(40 - d)**2, d) if 0 < s < 40]
         return {"a": spots[0], "b": Rational(960 - bg, 2) + bg}
-
-- id: phys.nuclear.ch.heavy-stars-die-young
-  title: "Why Heavy Stars Die Young"
-  pool: challenge
-  skills: { primary: phys.nuclear.fusion, secondary: [phys.energy.power] }
-  subsection: "Where elements come from"
-  rating: 1730
-  responseSkills: { calculation: 1710, reasoning: 1730, synthesis: 1720 }
-  requiresCalculator: true
-  stem: |
-    A star shines on the energy from the fusion of hydrogen in its core. For stars like the Sun and heavier, the power that they give out is proportional to $M^{3.5}$, where $M$ is the mass of the star. Suppose that every star can use the same fraction of its mass as fuel. The Sun can shine for $1.00 \times 10^{10}$ years in all.
-  parts:
-    - id: a
-      prompt: Calculate the time, in years, for which a star of 10.0 times the mass of the Sun can shine.
-      rating: 1710
-      answer: { type: numeric, key: '3.162278\times 10^{7}', sigFigs: 3, tolerance: 0.006 }
-    - id: b
-      prompt: The Sun formed $4.6 \times 10^9$ years ago, from gas that already contained iron. Why did this gas contain iron, although very light stars have never made any?
-      rating: 1730
-      options:
-        - { id: heavy, text: 'Heavy stars had already lived, made iron and exploded, all long before the Sun formed' }
-        - { id: bang, text: 'The iron was made in the first minutes of the universe' }
-        - { id: sun, text: 'The iron was made later, by fusion in the core of the Sun' }
-        - { id: light, text: 'Light stars had used up all of their hydrogen by then and made iron from helium' }
-      answer: { type: mcq, key: heavy }
-  solution: |
-    **(a)** The energy from the fuel is proportional to $M$, and the power is proportional to $M^{3.5}$. So the time is proportional to
-
-    $$t = \frac{E}{P} \propto \frac{M}{M^{3.5}} = M^{-2.5}.$$
-
-    $$t = 1.00 \times 10^{10} \times 10.0^{-2.5} = 3.16 \times 10^7\ \text{years}$$
-
-    The heavy star has 10 times the fuel, but it burns the fuel about 3000 times as fast.
-
-    **(b)** The first minutes of the universe made almost only hydrogen and helium. The core of the Sun is only hot enough to make helium. Iron is made in the cores of very **heavy stars**. They live for only some tens of millions of years, so many of them had time to live, explode and spread their iron through space in the billions of years before the Sun formed.
-  verify: |
-    def answers(**k):
-        m = Integer(10)
-        return {"a": N(Integer(10)**10*m/m**Rational(7, 2), 15), "b": "heavy"}
 
 - id: phys.nuclear.ch.dose-to-a-single-cell
   title: "The Dose to a Single Cell"
