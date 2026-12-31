@@ -31,7 +31,7 @@ terms:
 
 Stronger forces make a plastic stronger, stiffer and harder to melt. Nylon melts at about 260°C, and polyethene at about 130°C or below.
 
-The links also matter in another way. Water with an acid or a base can slowly split the ester or amide groups of a condensation polymer. An addition polymer has only $\ce{C-C}$ bonds in its chain, so it isn't affected.
+The links also matter in another way. Water with an acid or a base can slowly split the ester or amide groups of a condensation polymer. The main chain of an addition polymer consists of carbon atoms only, so it isn't affected.
 
 **Chain length.** Dispersion forces act along the whole chain. A longer chain touches its neighbors at more places, so the forces between two chains add up to more. Long chains are also tangled like spaghetti. So as the chains get longer, a plastic becomes stronger and softens at a higher temperature.
 
