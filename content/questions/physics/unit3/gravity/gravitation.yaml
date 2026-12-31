@@ -44,13 +44,12 @@
         G = Rational("6.67e-11")
         return {"a": solve(F * Rational(r)**2 - G * Rational(m) * Rational(n), F)[0]}
 
-# ─────────────── Tier 2 ───────────────
 - id: phys.gravity.gravitation.who-pulls-harder
   title: "Which One Pulls Harder?"
   skills: { primary: phys.gravity.gravitation }
   subsection: "Force between two masses"
-  rating: 1260
-  responseSkills: { reasoning: 1260 }
+  rating: 1200
+  responseSkills: { reasoning: 1200 }
   stem: |
     The mass of the Earth is about 81 times the mass of the Moon. How does the pull of the Moon on the Earth compare with the pull of the Earth on the Moon?
   parts:
@@ -66,8 +65,9 @@
 
     Their *effects* differ: the same force gives the Moon an acceleration 81 times as large, because its mass is 81 times smaller.
 
+# ─────────────── Tier 2 ───────────────
 - id: phys.gravity.gravitation.earth-and-moon
-  title: "The Force That Holds the Moon"
+  title: "The Force That Holds a Moon"
   skills: { primary: phys.gravity.gravitation }
   subsection: "Force between two masses"
   rating: 1290
@@ -142,13 +142,12 @@
 
     The force depends on the *square* of the distance. At **twice** the distance, the pull of A is divided by $2^2 = 4$, which makes up for its mass being 4 times as large.
 
-# ─────────────── Tier 3 ───────────────
 - id: phys.gravity.gravitation.mass-of-a-moon-from-a-probe
   title: "Finding a Moon's Mass From a Quiet Point"
   skills: { primary: phys.gravity.gravitation }
   subsection: "Where two forces balance"
-  rating: 1440
-  responseSkills: { calculation: 1430, reasoning: 1430 }
+  rating: 1380
+  responseSkills: { calculation: 1370, reasoning: 1370 }
   requiresCalculator: true
   variants:
     - { M: '3.20', x: '5.40', y: '0.900', key: '8.88889\times 10^{22}', k3: '8.89\times 10^{22}' }
@@ -176,8 +175,8 @@
   title: "Force on a Satellite Above the Earth"
   skills: { primary: phys.gravity.gravitation }
   subsection: "Force between two masses"
-  rating: 1410
-  responseSkills: { calculation: 1400, reading: 1390 }
+  rating: 1370
+  responseSkills: { calculation: 1360, reading: 1350 }
   requiresCalculator: true
   variants:
     - { m: '850', h: '550', hs: '0.550', r: '6.92', key: '7068.169', k3: '7070' }
@@ -199,6 +198,46 @@
         surface = Rational("6.67e-11") * Rational("5.97e24") * Integer(m) / Integer(6370000)**2
         return {"a": surface * (Rational(6370) / (6370 + Integer(h)))**2}
 
+- id: phys.gravity.gravitation.between-earth-and-moon
+  title: "Where the Two Pulls Are Equal"
+  skills: { primary: phys.gravity.gravitation }
+  subsection: "Where two forces balance"
+  rating: 1390
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  requiresCalculator: true
+  variants:
+    - { x: 'Pluto', y: 'Charon', A: '1.30', p: '22', B: '1.59', n: '21', D: '1.96\times 10^{7}', u: '1.96', w: '7', q: '2.859', q1: '3.859', Y: '5.079\times 10^{6}', key: '1.45215\times 10^{7}', k3: '1.45\times 10^{7}' }
+    - { x: 'the Earth', y: 'the Moon', A: '5.97', p: '24', B: '7.35', n: '22', D: '3.84\times 10^{8}', u: '3.84', w: '8', q: '9.012', q1: '10.01', Y: '3.835\times 10^{7}', key: '3.45648\times 10^{8}', k3: '3.46\times 10^{8}' }
+    - { x: 'a planet', y: 'its moon', A: '4.80', p: '24', B: '2.10', n: '23', D: '2.50\times 10^{8}', u: '2.50', w: '8', q: '4.781', q1: '5.781', Y: '4.325\times 10^{7}', key: '2.06754\times 10^{8}', k3: '2.07\times 10^{8}' }
+  stem: |
+    A spacecraft travels in a straight line from {{x}} to {{y}}. Their masses are ${{A}} \times 10^{ {{p}} }$ kg and ${{B}} \times 10^{ {{n}} }$ kg, and their centers are ${{D}}$ m apart. Calculate the distance of the spacecraft from the center of {{x}} at the moment when the gravitational forces of the two bodies on it are equal and opposite.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
+  solution: |
+    Let the spacecraft be $x$ from the center of the first body and $y$ from the center of the second. Its own mass and $G$ cancel:
+
+    $$\frac{ {{A}} \times 10^{ {{p}} } }{x^2} = \frac{ {{B}} \times 10^{ {{n}} } }{y^2}$$
+
+    Take the square root of both sides:
+
+    $$\frac{x}{y} = \sqrt{\frac{ {{A}} \times 10^{ {{p}} } }{ {{B}} \times 10^{ {{n}} } } } = {{q}}$$
+
+    The distances add to ${{D}}$ m, so ${{q}}y + y = {{D}}$:
+
+    $$y = \frac{ {{D}} }{ {{q1}} } = {{Y}}\ \text{m}, \qquad x = {{q}}y = {{k3}}\ \text{m}$$
+
+    The point is much closer to the smaller body.
+  verify: |
+    def answers(A, p, B, n, u, w, **k):
+        d = Rational(u) * Integer(10) ** Integer(w)
+        x = symbols("x", positive=True)
+        M1, M2 = Rational(A) * Integer(10) ** Integer(p), Rational(B) * Integer(10) ** Integer(n)
+        r = [s for s in solve(M1 * (d - x)**2 - M2 * x**2, x) if N(s) < d]
+        assert len(r) == 1
+        return {"a": N(r[0], 12)}
+
+# ─────────────── Tier 3 ───────────────
 - id: phys.gravity.gravitation.gap-between-two-spheres
   title: "The Gap Between Two Steel Spheres"
   skills: { primary: phys.gravity.gravitation }
@@ -234,20 +273,19 @@
   title: "Why Don't We Feel Each Other's Gravity?"
   skills: { primary: phys.gravity.gravitation }
   subsection: "Force between two masses"
-  rating: 1440
-  responseSkills: { reasoning: 1440, calculation: 1390, precision: 1410 }
+  rating: 1410
+  responseSkills: { reasoning: 1410, calculation: 1360, precision: 1380 }
   requiresCalculator: true
   stem: |
     A student reads that all masses attract each other, and says: "This can't be true. Two people who stand 1.00 m apart don't move together. And I pull on the Earth, but the Earth doesn't move toward me when I jump." Each person has a mass of 65.0 kg.
   parts:
     - id: a
-      marks: 5
+      marks: 4
       prompt: Answer both of the student's objections, with a calculation for the first.
       rubric:
         criteria:
           - { id: force, description: "Calculates the force between the two people, about 2.82 × 10⁻⁷ N", points: 1, dimension: calculation }
           - { id: friction, description: "Explains that this is far smaller than friction with the ground (or than any force that a person can feel), so nobody moves", points: 1, dimension: reasoning }
-          - { id: planet, description: "Explains that gravity is noticeable only when at least one mass is very large, because G is so small", points: 1, dimension: reasoning }
           - { id: third, description: "Says that the student pulls on the Earth with a force equal in size to the student's weight (Newton's third law)", points: 1, dimension: precision }
           - { id: mass, description: "Explains that the Earth's acceleration, a = F/m, is far too small to notice, because its mass is so large", points: 1, dimension: reasoning }
   solution: |
@@ -340,6 +378,47 @@
         net = Rational("6.67e-11") * b * 10**30 / 10**10 * (c / y**2 - a / x**2)
         return {"a": abs(net), "b": "r" if net > 0 else "p"}
 
+- id: phys.gravity.gravitation.half-moon
+  title: "Two Pulls on a Half Moon"
+  skills: { primary: phys.gravity.gravitation, secondary: [phys.motion.vectors] }
+  subsection: "Force between two masses"
+  rating: 1520
+  responseSkills: { calculation: 1500, reasoning: 1510, synthesis: 1510 }
+  requiresCalculator: true
+  stem: |
+    When half of the Moon's disk is lit, the lines from the Moon to the Earth and from the Moon to the Sun are at right angles. The Moon is then $1.50 \times 10^{11}$ m from the center of the Sun and $3.84 \times 10^8$ m from the center of the Earth.
+  parts:
+    - id: a
+      prompt: Calculate the magnitude of the net gravitational force of the Earth and the Sun on the Moon.
+      rating: 1500
+      answer: { type: numeric, key: '4.768647\times 10^{20}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.006 }
+    - id: b
+      prompt: Calculate the angle between this force and the line from the Moon to the Sun.
+      rating: 1520
+      answer: { type: numeric, key: '24.59659', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.008 }
+  solution: |
+    *Pull of the Sun:*
+
+    $$F_S = \frac{6.67 \times 10^{-11} \times 1.99 \times 10^{30} \times 7.35 \times 10^{22} }{(1.50 \times 10^{11})^2} = 4.336 \times 10^{20}\ \text{N}$$
+
+    *Pull of the Earth:*
+
+    $$F_E = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} \times 7.35 \times 10^{22} }{(3.84 \times 10^8)^2} = 1.985 \times 10^{20}\ \text{N}$$
+
+    **(a)** The forces are at right angles:
+
+    $$F = \sqrt{(4.336 \times 10^{20})^2 + (1.985 \times 10^{20})^2} = 4.77 \times 10^{20}\ \text{N}$$
+
+    **(b)** $\tan^{-1}\dfrac{1.985}{4.336} = 24.6°$ from the line to the Sun, on the side of the Earth
+
+    The pull of the Sun on the Moon is more than twice the pull of the Earth.
+  verify: |
+    def answers(**k):
+        G, m = Rational("6.67e-11"), Rational("7.35e22")
+        s = G * Rational("1.99e30") * m / Rational("1.5e11")**2
+        e = G * Rational("5.97e24") * m / Rational("3.84e8")**2
+        return {"a": N(sqrt(s**2 + e**2), 12), "b": N(atan(e / s) * 180 / pi, 12)}
+
 # ─────────────── Tier 4 ───────────────
 - id: phys.gravity.gravitation.weighing-the-earth
   title: "The Experiment That Weighed the Earth"
@@ -377,86 +456,6 @@
         torque = 2 * (L / 2) * G * M * m / d**2
         return {"a": solve(torque - Rational(t) / 10**7, G)[0]}
 
-- id: phys.gravity.gravitation.between-earth-and-moon
-  title: "Where the Moon Takes Over"
-  skills: { primary: phys.gravity.gravitation }
-  subsection: "Where two forces balance"
-  rating: 1560
-  responseSkills: { calculation: 1540, reasoning: 1560 }
-  requiresCalculator: true
-  variants:
-    - { x: 'Pluto', y: 'Charon', A: '1.30', p: '22', B: '1.59', n: '21', D: '1.96\times 10^{7}', u: '1.96', w: '7', q: '2.859', q1: '3.859', Y: '5.079\times 10^{6}', key: '1.45215\times 10^{7}', k3: '1.45\times 10^{7}' }
-    - { x: 'the Earth', y: 'the Moon', A: '5.97', p: '24', B: '7.35', n: '22', D: '3.84\times 10^{8}', u: '3.84', w: '8', q: '9.012', q1: '10.01', Y: '3.835\times 10^{7}', key: '3.45648\times 10^{8}', k3: '3.46\times 10^{8}' }
-    - { x: 'a planet', y: 'its moon', A: '4.80', p: '24', B: '2.10', n: '23', D: '2.50\times 10^{8}', u: '2.50', w: '8', q: '4.781', q1: '5.781', Y: '4.325\times 10^{7}', key: '2.06754\times 10^{8}', k3: '2.07\times 10^{8}' }
-  stem: |
-    A spacecraft travels in a straight line from {{x}} to {{y}}. Their masses are ${{A}} \times 10^{ {{p}} }$ kg and ${{B}} \times 10^{ {{n}} }$ kg, and their centers are ${{D}}$ m apart. Calculate the distance of the spacecraft from the center of {{x}} at the moment when the gravitational forces of the two bodies on it are equal and opposite.
-  parts:
-    - id: a
-      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.005 }
-  solution: |
-    Let the spacecraft be $x$ from the center of the first body and $y$ from the center of the second. Its own mass and $G$ cancel:
-
-    $$\frac{ {{A}} \times 10^{ {{p}} } }{x^2} = \frac{ {{B}} \times 10^{ {{n}} } }{y^2}$$
-
-    Take the square root of both sides:
-
-    $$\frac{x}{y} = \sqrt{\frac{ {{A}} \times 10^{ {{p}} } }{ {{B}} \times 10^{ {{n}} } } } = {{q}}$$
-
-    The distances add to ${{D}}$ m, so ${{q}}y + y = {{D}}$:
-
-    $$y = \frac{ {{D}} }{ {{q1}} } = {{Y}}\ \text{m}, \qquad x = {{q}}y = {{k3}}\ \text{m}$$
-
-    The point is much closer to the smaller body.
-  verify: |
-    def answers(A, p, B, n, u, w, **k):
-        d = Rational(u) * Integer(10) ** Integer(w)
-        x = symbols("x", positive=True)
-        M1, M2 = Rational(A) * Integer(10) ** Integer(p), Rational(B) * Integer(10) ** Integer(n)
-        r = [s for s in solve(M1 * (d - x)**2 - M2 * x**2, x) if N(s) < d]
-        assert len(r) == 1
-        return {"a": N(r[0], 12)}
-
-- id: phys.gravity.gravitation.half-moon
-  title: "Two Pulls on a Half Moon"
-  skills: { primary: phys.gravity.gravitation, secondary: [phys.motion.vectors] }
-  subsection: "Force between two masses"
-  rating: 1590
-  responseSkills: { calculation: 1570, reasoning: 1580, synthesis: 1580 }
-  requiresCalculator: true
-  stem: |
-    When half of the Moon's disk is lit, the lines from the Moon to the Earth and from the Moon to the Sun are at right angles. The Moon is then $1.50 \times 10^{11}$ m from the center of the Sun and $3.84 \times 10^8$ m from the center of the Earth.
-  parts:
-    - id: a
-      prompt: Calculate the magnitude of the net gravitational force of the Earth and the Sun on the Moon.
-      rating: 1580
-      answer: { type: numeric, key: '4.768647\times 10^{20}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.006 }
-    - id: b
-      prompt: Calculate the angle between this force and the line from the Moon to the Sun.
-      rating: 1590
-      answer: { type: numeric, key: '24.59659', sigFigs: 3, unit: °, anyUnit: true, tolerance: 0.008 }
-  solution: |
-    *Pull of the Sun:*
-
-    $$F_S = \frac{6.67 \times 10^{-11} \times 1.99 \times 10^{30} \times 7.35 \times 10^{22} }{(1.50 \times 10^{11})^2} = 4.336 \times 10^{20}\ \text{N}$$
-
-    *Pull of the Earth:*
-
-    $$F_E = \frac{6.67 \times 10^{-11} \times 5.97 \times 10^{24} \times 7.35 \times 10^{22} }{(3.84 \times 10^8)^2} = 1.985 \times 10^{20}\ \text{N}$$
-
-    **(a)** The forces are at right angles:
-
-    $$F = \sqrt{(4.336 \times 10^{20})^2 + (1.985 \times 10^{20})^2} = 4.77 \times 10^{20}\ \text{N}$$
-
-    **(b)** $\tan^{-1}\dfrac{1.985}{4.336} = 24.6°$ from the line to the Sun, on the side of the Earth
-
-    The pull of the Sun on the Moon is more than twice the pull of the Earth.
-  verify: |
-    def answers(**k):
-        G, m = Rational("6.67e-11"), Rational("7.35e22")
-        s = G * Rational("1.99e30") * m / Rational("1.5e11")**2
-        e = G * Rational("5.97e24") * m / Rational("3.84e8")**2
-        return {"a": N(sqrt(s**2 + e**2), 12), "b": N(atan(e / s) * 180 / pi, 12)}
-
 - id: phys.gravity.gravitation.sun-pulls-harder
   title: "Why Doesn't the Sun Steal the Moon?"
   skills: { primary: phys.gravity.gravitation }
@@ -486,6 +485,48 @@
 
     Two objects with the same acceleration don't move apart. The Earth and the Moon go around the Sun together. What decides whether the Moon leaves the Earth is its motion *relative to the Earth*, and the Sun hardly affects this. The Earth's pull is what bends the Moon's path around the Earth.
 
+- id: phys.gravity.gravitation.pull-of-the-tides
+  title: "What Raises the Tides?"
+  skills: { primary: phys.gravity.gravitation }
+  subsection: "Changing mass or distance"
+  rating: 1640
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  requiresCalculator: true
+  stem: |
+    The Moon, with a mass of $7.35 \times 10^{22}$ kg, pulls on every part of the Earth. The side of the Earth that faces the Moon is one Earth radius, $6.37 \times 10^6$ m, closer to the Moon than the Earth's center is. The far side is one radius further away. The centers of the Earth and the Moon are $3.84 \times 10^8$ m apart. The tides are caused by the *difference* between the Moon's pull on the oceans and its pull on the Earth as a whole.
+  parts:
+    - id: a
+      prompt: Calculate how much larger the Moon's pull on 1.00 kg of water is on the side that faces the Moon than on 1.00 kg at the Earth's center.
+      rating: 1560
+      answer: { type: numeric, key: '1.131101\times 10^{-6}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.015 }
+    - id: b
+      prompt: Which statement explains why there is a high tide on the far side of the Earth as well?
+      rating: 1640
+      options:
+        - { id: left, text: 'The Moon pulls the water there less than it pulls the Earth''s center, so the Earth accelerates away from this water' }
+        - { id: push, text: 'The Moon pushes the water on the far side away from itself' }
+        - { id: through, text: 'The Moon''s pull passes through the Earth and becomes stronger' }
+        - { id: sun, text: 'The Sun is always on the far side of the Earth and raises this tide' }
+      answer: { type: mcq, key: left }
+  solution: |
+    **(a)** At the Earth's center:
+
+    $$F_1 = \frac{6.67 \times 10^{-11} \times 7.35 \times 10^{22} \times 1.00}{(3.84 \times 10^8)^2} = 3.3247 \times 10^{-5}\ \text{N}$$
+
+    On the near side, the distance is $3.84 \times 10^8 - 6.37 \times 10^6 = 3.7763 \times 10^8$ m:
+
+    $$F_2 = \frac{6.67 \times 10^{-11} \times 7.35 \times 10^{22} \times 1.00}{(3.7763 \times 10^8)^2} = 3.4378 \times 10^{-5}\ \text{N}$$
+
+    The difference is $1.13 \times 10^{-6}$ N. Keep enough figures in the two values, because they are almost equal.
+
+    **(b)** On the far side, the distance is larger, so the Moon pulls each kilogram of water **less** than it pulls each kilogram at the center. The Earth as a whole accelerates toward the Moon a little more than this water does. So the water is left behind, and it rises away from the Earth's center. The Moon never pushes, and its pull isn't changed by the Earth in between.
+  verify: |
+    def answers(**k):
+        GM = Rational("6.67e-11") * Rational("7.35e22")
+        d, R = Rational("3.84e8"), Rational("6.37e6")
+        near, mid, far = GM / (d - R)**2, GM / d**2, GM / (d + R)**2
+        return {"a": near - mid, "b": "left" if far < mid else "push"}
+
 # ─────────────── Tier 5 ───────────────
 - id: phys.gravity.gravitation.best-way-to-share-a-mass
   title: "The Best Way to Divide a Mass"
@@ -513,48 +554,6 @@
     $G$ and $d$ are constant, and $x^2$ is never negative. So the force is the greatest when $x = 0$, which means that the two masses are **equal**. Its greatest value is $\dfrac{GM^2}{4d^2}$.
 
     **Three times the mass.** The masses are $\frac{3}{4}M$ and $\frac{1}{4}M$, and their product is $\frac{3}{16}M^2$. For equal masses it is $\frac{4}{16}M^2$. The force is $\frac{3}{4}$ of its greatest value, so it is **25.0% smaller**.
-
-- id: phys.gravity.gravitation.pull-of-the-tides
-  title: "What Raises the Tides?"
-  skills: { primary: phys.gravity.gravitation }
-  subsection: "Changing mass or distance"
-  rating: 1730
-  responseSkills: { calculation: 1690, reasoning: 1730 }
-  requiresCalculator: true
-  stem: |
-    The Moon, with a mass of $7.35 \times 10^{22}$ kg, pulls on every part of the Earth. The side of the Earth that faces the Moon is one Earth radius, $6.37 \times 10^6$ m, closer to the Moon than the Earth's center is. The far side is one radius further away. The centers of the Earth and the Moon are $3.84 \times 10^8$ m apart. The tides are caused by the *difference* between the Moon's pull on the oceans and its pull on the Earth as a whole.
-  parts:
-    - id: a
-      prompt: Calculate how much larger the Moon's pull on 1.00 kg of water is on the side that faces the Moon than on 1.00 kg at the Earth's center.
-      rating: 1700
-      answer: { type: numeric, key: '1.131101\times 10^{-6}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.015 }
-    - id: b
-      prompt: Which statement explains why there is a high tide on the far side of the Earth as well?
-      rating: 1730
-      options:
-        - { id: left, text: 'The Moon pulls the water there less than it pulls the Earth''s center, so the Earth accelerates away from this water' }
-        - { id: push, text: 'The Moon pushes the water on the far side away from itself' }
-        - { id: through, text: 'The Moon''s pull passes through the Earth and becomes stronger' }
-        - { id: sun, text: 'The Sun is always on the far side of the Earth and raises this tide' }
-      answer: { type: mcq, key: left }
-  solution: |
-    **(a)** At the Earth's center:
-
-    $$F_1 = \frac{6.67 \times 10^{-11} \times 7.35 \times 10^{22} \times 1.00}{(3.84 \times 10^8)^2} = 3.3247 \times 10^{-5}\ \text{N}$$
-
-    On the near side, the distance is $3.84 \times 10^8 - 6.37 \times 10^6 = 3.7763 \times 10^8$ m:
-
-    $$F_2 = \frac{6.67 \times 10^{-11} \times 7.35 \times 10^{22} \times 1.00}{(3.7763 \times 10^8)^2} = 3.4378 \times 10^{-5}\ \text{N}$$
-
-    The difference is $1.13 \times 10^{-6}$ N. Keep enough figures in the two values, because they are almost equal.
-
-    **(b)** On the far side, the distance is larger, so the Moon pulls each kilogram of water **less** than it pulls each kilogram at the center. The Earth as a whole accelerates toward the Moon a little more than this water does. So the water is left behind, and it rises away from the Earth's center. The Moon never pushes, and its pull isn't changed by the Earth in between.
-  verify: |
-    def answers(**k):
-        GM = Rational("6.67e-11") * Rational("7.35e22")
-        d, R = Rational("3.84e8"), Rational("6.37e6")
-        near, mid, far = GM / (d - R)**2, GM / d**2, GM / (d + R)**2
-        return {"a": near - mid, "b": "left" if far < mid else "push"}
 
 - id: phys.gravity.gravitation.ball-with-a-hole
   title: "The Pull of a Hollow in a Ball"
@@ -608,3 +607,50 @@
         density = M / (R**3)
         pull = lambda r, x: density * r**3 / x**2
         return {"a": Rational("6.67e-11") * m * (pull(R, d) - pull(R / 2, d - R / 2))}
+
+- id: phys.gravity.gravitation.two-asteroids-left-alone
+  title: "Two Asteroids Left Alone"
+  skills: { primary: phys.gravity.gravitation, secondary: [phys.motion.momentum] }
+  subsection: "Force between two masses"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1700 }
+  requiresCalculator: true
+  variants:
+    - { a: '6.00', b: '2.00', D: '40.0', d: '24.0', s: '16.0', t: '8.00', x: '4', x3: '4.00', key: '2.31597\times 10^{-7}', k3: '2.32\times 10^{-7}' }
+    - { a: '5.00', b: '3.00', D: '50.0', d: '30.0', s: '20.0', t: '8.00', x: '7.5', x3: '7.50', key: '2.22333\times 10^{-7}', k3: '2.22\times 10^{-7}' }
+    - { a: '9.00', b: '3.60', D: '60.0', d: '25.0', s: '35.0', t: '12.60', x: '10', x3: '10.0', key: '3.84192\times 10^{-7}', k3: '3.84\times 10^{-7}' }
+  stem: |
+    Two asteroids, A with a mass of ${{a}} \times 10^{12}$ kg and B with a mass of ${{b}} \times 10^{12}$ kg, are at rest far from all other objects. Their centers are {{D}} km apart. They begin to move toward each other.
+  parts:
+    - id: a
+      prompt: Calculate the distance that A has moved when the centers are {{d}} km apart.
+      rating: 1710
+      answer: { type: numeric, key: '{{x}}', sigFigs: 3, unit: km, anyUnit: true, tolerance: 0.005 }
+    - id: b
+      prompt: Calculate the magnitude of the acceleration of A at this moment.
+      rating: 1420
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    **(a)** The force grows as the asteroids get closer, so the accelerations aren't constant. But no other object pulls on the asteroids, so their total momentum stays zero. At every moment,
+
+    $$m_Av_A = m_Bv_B, \qquad \frac{v_A}{v_B} = \frac{m_B}{m_A} = \frac{ {{b}} }{ {{a}} }.$$
+
+    The speeds are always in this ratio, so the distances moved are in the same ratio, however the speeds change:
+
+    $$\frac{x_A}{x_B} = \frac{ {{b}} }{ {{a}} }$$
+
+    Together, the asteroids have moved ${{D}} - {{d}} = {{s}}$ km. The share of A is
+
+    $$x_A = \frac{ {{b}} }{ {{a}} + {{b}} } \times {{s}} = \frac{ {{b}} }{ {{t}} } \times {{s}} = {{x3}}\ \text{km}.$$
+
+    **(b)** The distance between the centers is now {{d}} km. The mass of A cancels:
+
+    $$a_A = \frac{F}{m_A} = \frac{Gm_B}{r^2} = \frac{6.67 \times 10^{-11} \times {{b}} \times 10^{12} }{({{d}} \times 10^3)^2} = {{k3}}\ \text{m s}^{-2}$$
+  verify: |
+    def answers(a, b, D, d, **k):
+        x = symbols("x")
+        a, b, D, d = map(Rational, (a, b, D, d))
+        # The center of mass stays at rest: A starts at 0 and B at D.
+        moved = solve(a * x + b * (x + d) - b * D, x)[0]
+        force = Rational("6.67e-11") * a * b * 10**24 / (d * 1000)**2
+        return {"a": moved, "b": force / (a * 10**12)}
