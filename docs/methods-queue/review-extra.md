@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 11:28
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -89,6 +89,14 @@ Claim: 2027-01-01 11:28
 | `meth.exponentials.index-laws`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
 | `meth.integrals.definite-integrals`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
 | `meth.integrals.initial-conditions`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.discrete.bernoulli`, 2026-12-24 12:15 | 2027-01-01 11:28 | 3 of 5 | 0. `still-zero-or-one` and `better-but-no-steadier` aren't counted: their solutions were printed before they were solved, though no error was found in them |
+| `meth.logarithms.log-graphs`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
+| `meth.proportions.sampling`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0. For the review of the 2026-12-24 19:54 batch: part (b) of `stopping-at-a-good-answer` is the general form of `stopping-when-you-like-the-answer`, which is its case n = 2 |
+| `meth.continuous.expectation`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
+| `meth.differentiation.first-principles`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
+| `meth.discrete.binomial-problems`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 1: part (a) of `when-the-third-one-comes` was the practice question `third-success-on-a-given-trial` in `meth.discrete.binomial` with other numbers (it wasn't wrong), so it now asks for the probability that more shots are needed (1550 to 1490, written in this review, so nobody else has solved it) |
+| `meth.discrete.expectation`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
+| `meth.further-differentiation.product-quotient`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
 
 ## Needs the Owner
 
