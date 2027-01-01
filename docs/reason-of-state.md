@@ -59,7 +59,6 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | **Mode** | Campaign, Live (once Live is built) | Campaign |
 | **Questions** | Course, then the whole course, units, or sections. One scope for the table | The host's default course |
 | **Battle forecasts** | On, Off (§7.3) | On |
-| **Rated** | On, Off | On |
 
 - **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
 - **Question supply.** A full game can use 105 questions a player: 315 for three, 735 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
