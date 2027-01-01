@@ -38,6 +38,11 @@ describe("planChecks", () => {
     expect(plan.steps.find((s: { id: string }) => s.id === "tests").cmd).toBe("pnpm exec vitest run packages/engine/test packages/content/test apps/web/src worker");
   });
 
+  it("checks the game package when it or its prototype changes", () => {
+    expect(ids(["packages/game/src/resolve.ts"])).toEqual(["typecheck:game", "tests"]);
+    expect(ids(["scripts/frontline_play.py"])).toEqual(["typecheck:game", "tests"]);
+  });
+
   it("re-runs SymPy when the code that checks answers changes", () => {
     expect(ids(["packages/checker/src/check.ts"])).toContain("verify");
     expect(ids(["scripts/verify_questions.py"])).toEqual(["content", "verify"]);

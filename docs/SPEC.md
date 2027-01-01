@@ -1904,7 +1904,8 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 **Battles.**
 - Every army in a region, moving in or holding, fights. Its strength is its troops plus any support it gets. Your own armies arriving together join up.
 - The strongest army takes or keeps the region. The others are destroyed, and the winner loses as many troops as the next strongest army had, always keeping at least 1.
-- **Standoff:** on a tie for strongest, nobody moves in. Attackers go back where they came from, unharmed, and the region stays with whoever held it.
+- **Standoff:** on a tie for strongest, nobody moves in. Attackers go back where they came from, unharmed, and the region stays with whoever held it. If the region they left was taken behind them, they go to their reserve.
+- All battles happen at once, so who submitted first never matters.
 - Two armies moving into each other's regions meet on the border first: the stronger carries on, losing as many troops as the weaker had.
 - **Out:** a player with no regions is out of the game, placed behind everyone still in (the earlier out, the lower).
 
@@ -1918,7 +1919,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - **Otherwise,** after year 6: **3 points per city, 1 per other region.**
 - Scores, every region's troops and every player's reserve are always visible. Orders are secret.
 - **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it. It's highlighted when that beats the city's troops.
-- Ties are broken by cities, then by correct answers.
+- Ties are broken by cities, then by correct answers. Players still level share the place.
 - **Leaving:** a player who leaves holds every turn from then on (in Campaign, a bot takes their seat, §15.4a) and is placed last.
 - **Out** players keep their chats and can still talk to anyone.
 - Final placement updates every player's Change of State Elo (§15.7).
@@ -1936,7 +1937,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 
 **City-states.** Every neutral city is a city-state.
 - It starts with **12 troops** and gains **2 every Fall**, up to 30, so the longer you wait, the more it costs.
-- **They arm up:** whenever one falls, every other city-state gains 3 troops (up to 30).
+- **They arm up:** whenever one falls, every other city-state gains 3 troops (up to 30), once the turn's battles are done.
 - **It strikes back:** attacked and still standing, it sends half its troops the next turn against the attacker's weakest region next to it. If they win, that region goes neutral. Everyone is told when a city-state is about to strike.
 - Taken, it's an ordinary city.
 
@@ -1969,7 +1970,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Embassies | 5 | | Make **alliances** with players who also have Embassies (below) |
 | Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
 | Cavalry | 25 | | Your armies move up to two regions a turn |
-| Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down |
+| Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down, from the turn after it's researched |
 | Cannon | 40 | | **Bombard:** instead of moving or supporting, troops destroy a third of their number in a neighboring region, rounded down. Bombarding never takes a region or leaves it with fewer than 1 troop |
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
@@ -2306,6 +2307,7 @@ Leaderboards read `publicProfiles` once per tab every five minutes and sort in t
 ```
 apps/web/              SvelteKit app
 packages/engine/       rating, selection, ranks, roll-up, level, economy, school calendar (pure TS, unit-tested)
+packages/game/         Change of State rules: orders, battles, alliances, bots, forecasts, win warnings (pure TS, unit-tested, §15.2–15.4a)
 packages/checker/      answer checkers, intervals, form rules
 packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner, batch question generator (generate/)
 content/curriculum/    <course>/course.yaml + <version>.yaml
@@ -2316,7 +2318,7 @@ content/schedules/     course outlines by school week (§8.5)
 content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
-scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
+scripts/               Change of State prototype (frontline_play.py) and the games the rules package is checked against (frontline_fixture.py); SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
 worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview, robots)
 netlify/               redirect page for the old Netlify address
 ```

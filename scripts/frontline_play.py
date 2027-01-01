@@ -556,7 +556,7 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             pend["orders"].append(["support", c, t, n, who])
         elif cmd == "fort":
             c = w[1]
-            if "Star Forts" not in p["techs"] or not has(c) or owner[c] != pid or c not in cities(g) or c in g["fort"]:
+            if "Star Forts" not in p["techs"] or not has(c) or owner[c] != pid or c not in cities(g) or c in g["fort"] or ["fort", c] in pend["orders"]:
                 return "a fort needs Star Forts and a city of yours without one"
             if free_reserve(g, pid, pend) < FORT_COST:
                 return f"a fort costs {FORT_COST} troops from your reserve"
@@ -565,7 +565,8 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             c = w[1]
             if "Colonies" not in p["techs"] or not has(c) or owner[c] != pid or c in cities(g):
                 return "a colony needs Colonies and a region of yours that isn't a city"
-            if any(n in cities(g) for n in g["map"]["near"][c]) or p["colonies"] >= MAX_COLONIES:
+            new = [o[1] for o in pend["orders"] if o[0] == "colony"]  # founded this turn
+            if c in new or any(n in cities(g) + new for n in g["map"]["near"][c]) or p["colonies"] + len(new) >= MAX_COLONIES:
                 return "not next to another city, and at most 3"
             if free_reserve(g, pid, pend) < COLONY_COST:
                 return f"a colony costs {COLONY_COST} troops from your reserve"
@@ -717,7 +718,7 @@ def resolve(g: dict) -> list[str]:
                 troops[o[1]] += o[2]
                 P[pid]["reserve"] -= o[2]
     # city-states strike back: half their troops hit the attacker's weakest region next door
-    for c, pid in list(g.get("strike", {}).items()):
+    for c, pid in sorted(g.get("strike", {}).items()):
         del g["strike"][c]
         near = sorted((t for t in g["map"]["near"][c] if owner[t] == pid), key=lambda t: (troops[t], t))
         k = troops[c] // 2
@@ -782,6 +783,7 @@ def resolve(g: dict) -> list[str]:
     # supports: cut if the supporting region is attacked by someone else
     attacked = {t: {pid for pid, lst in by.items() if any(x[1] for x in lst)} for t, by in arrive.items()}
     sup: dict[str, dict[int, float]] = {}
+    backing = dict(troops)  # what each region has left to support with: no troop counts twice
     for pid, os_ in orders.items():
         for o in os_:
             if o[0] != "support":
@@ -792,12 +794,16 @@ def resolve(g: dict) -> list[str]:
             if attacked.get(c, set()) - {pid}:
                 rep.append(f"{P[pid]['name']}'s support from {c} into {t} was cut")
                 continue
-            n = min(n, troops[c])
+            n = min(n, backing[c])
+            backing[c] -= n
             sup.setdefault(t, {})
             sup[t][who] = sup[t].get(who, 0) + n
             rep.append(f"{P[pid]['name']} supported {P[who]['name']} in {t} with {n} from {c}")
-    # battles
-    for t, by in arrive.items():
+    # battles, all at once: what one leaves behind (troops sent back, city-states arming up) waits for the rest,
+    # so the order players submitted in can't change a result
+    back: list[tuple[int, str, int]] = []
+    fallen = 0
+    for t, by in sorted(arrive.items()):
         holder = owner[t]
         if holder in by:  # own troops arriving join the garrison
             troops[t] += sum(x[1] for x in by.pop(holder))
@@ -822,11 +828,7 @@ def resolve(g: dict) -> list[str]:
         held_by = P[holder]["name"] if holder is not None else "neutral"
         if s1 == s2:
             for pid, lst in by.items():  # standoff: attackers go back unharmed
-                for src, n in lst:
-                    if src:
-                        troops[src] += n
-                    else:
-                        P[pid]["reserve"] += n
+                back += [(pid, src, n) for src, n in lst if n]
             rep.append(f"{t}: standoff ({names} against {held_by} {troops[t]}); attackers went back")
         elif w1 == "holder":
             troops[t] = max(1 if troops[t] else 0, troops[t] - math.ceil(s2 / fort))
@@ -845,10 +847,18 @@ def resolve(g: dict) -> list[str]:
             g["held_since"][t] = turn
             rep.append(f"{t}: {P[w1]['name']} took it from {held_by} ({names}); {troops[t]} left")
             if holder is None and t in cities(g):  # the other city-states arm up
-                for c in cities(g):
-                    if owner[c] is None:
-                        troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_ARM)
-                rep.append(f"The other city-states arm up (+{CITY_STATE_ARM})")
+                fallen += 1
+    for pid, src, n in back:  # home again, or to the reserve if the region they left has fallen
+        if owner[src] == pid:
+            troops[src] += n
+        else:
+            P[pid]["reserve"] += n
+            rep.append(f"{P[pid]['name']}'s {n} troops lost {src} behind them and joined the reserve")
+    if fallen:
+        for c in cities(g):
+            if owner[c] is None:
+                troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_ARM * fallen)
+        rep.append(f"The other city-states arm up (+{CITY_STATE_ARM * fallen})")
     # science, then Fall income and the outright win
     fall = turn % 2 == 1
     science = []  # who meets the science win this Fall

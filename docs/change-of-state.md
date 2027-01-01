@@ -1,6 +1,6 @@
 # Change of State: Screens and Player Experience
 
-Status: **specified, not built**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+Status: **rules built** (`packages/game`), **no screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
@@ -228,7 +228,7 @@ Ur is left empty      Bo can bring 6
 ```
 
 - Line 1 counts your own orders, and any multiplier that applies (fort, Infamy).
-- Line 2 is the worst one rival could do, using the same reach as the threat number (SPEC §15.4).
+- Line 2 is the worst one rival could do, using the same reach as the threat number (SPEC §15.4). The region's holder also counts their visible reserve, since troops they place there defend the same turn.
 - Line 3 shows only when the order opens one of your regions to a stronger attack.
 - It never guesses what anyone will do, and it leaves out order suggestions from chat.
 
@@ -415,7 +415,7 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 
 - **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
 - **On the site:** the same articles at `/manual`, open to anyone, prerendered and in the sitemap.
-- **Numbers come from the rules data** (`rules.json`, §14), so the manual can't disagree with the game.
+- **Numbers come from the rules data** (`packages/game/src/rules.ts`, §14), so the manual can't disagree with the game.
 
 | Group | Articles |
 |---|---|
@@ -454,7 +454,7 @@ Opened from the top bar, over the map.
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
 - **Map files:** `content/change-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
-- **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `rules.json`, which the manual also reads. Its tests replay turns from the Python prototype and compare.
+- **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
 - **Header badge:** one small document per player, `users/{uid}/meta/games`, written by the Worker, so other pages read one document rather than every game.
@@ -470,7 +470,7 @@ Opened from the top bar, over the map.
 
 ## 16. Build order
 
-1. Rules package, with tests against the prototype. Map files and the first map, Strait.
+1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait.
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
 3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
 4. Replay, win warnings, and result screens.
