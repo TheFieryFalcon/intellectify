@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 10:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -77,6 +77,18 @@ Claim: 2027-01-01 10:27
 | `meth.functions.quadratic-equations`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 1: part (b) of `signs-of-both-solutions` was nearly the quiz question `two-positive-solutions` (it wasn't wrong), so it now asks for solutions that are all negative (written in this review, so nobody else has solved it) |
 | `meth.further-differentiation.combined-rules`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
 | `meth.trigonometry.equations`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
+| Fundamental theorem, ln calculus and quadratic equations (second solver) | 2027-01-01 10:30 | 3, all variants: `whole-numbers-at-both-ends`, `equal-shares-under-one-over-x` and `signs-of-both-solutions` | 0 |
+| `meth.logarithms.log-scales`, 2026-12-24 11:13 | 2027-01-01 10:30 | 5 | 2: the rubric of `bars-on-a-logarithmic-axis` (b) gave a point for what can be compared on a logarithmic axis, which the prompt doesn't ask for; the rubric of `one-outweighs-all-the-others` (b) accepted only a geometric series, but adding the seven totals is a proof too. No answers were wrong |
+| `meth.probability.binomial-expansion`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.probability.combinations`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.trigonometry.angle-sums`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.trigonometry.radians`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.differentiation.motion`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.exponentials.exponential-graphs`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 1: `dilated-into-another-base` said "stretching" and "squashed" in its title and solution, now "dilating" and "dilated" |
+| `meth.exponentials.exponential-models`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.exponentials.index-laws`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.integrals.definite-integrals`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
+| `meth.integrals.initial-conditions`, 2026-12-24 11:44 | 2027-01-01 10:30 | 5 | 0 |
 
 ## Needs the Owner
 
