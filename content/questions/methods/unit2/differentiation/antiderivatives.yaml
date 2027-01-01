@@ -632,8 +632,8 @@
   rating: 1560
   responseSkills: { calculation: 1510, reasoning: 1560 }
   variants:
-    - { G: '6x^2 - 6x - 12', a: -1, b: 2, F: '2x^3 - 3x^2 - 12x', D: '6(x + 1)(x - 2)', U: 'c + 7', V: 'c - 20', key: '(-7, 20)', lo: -7, hi: 20 }
-    - { G: '3x^2 - 12x + 9', a: 1, b: 3, F: 'x^3 - 6x^2 + 9x', D: '3(x - 1)(x - 3)', U: 'c + 4', V: 'c', key: '(-4, 0)', lo: -4, hi: 0 }
+    - { G: '6x^2 - 18x - 24', a: -1, b: 4, F: '2x^3 - 9x^2 - 24x', D: '6(x + 1)(x - 4)', U: 'c + 13', V: 'c - 112', key: '(-13, 112)', lo: -13, hi: 112 }
+    - { G: '3x^2 - 18x + 15', a: 1, b: 5, F: 'x^3 - 9x^2 + 15x', D: '3(x - 1)(x - 5)', U: 'c + 7', V: 'c - 25', key: '(-7, 25)', lo: -7, hi: 25 }
     - { G: '3x^2 + 6x - 24', a: -4, b: 2, F: 'x^3 + 3x^2 - 24x', D: '3(x + 4)(x - 2)', U: 'c + 80', V: 'c - 28', key: '(-80, 28)', lo: -80, hi: 28 }
     - { G: '6x^2 - 30x + 24', a: 1, b: 4, F: '2x^3 - 15x^2 + 24x', D: '6(x - 1)(x - 4)', U: 'c + 11', V: 'c - 16', key: '(-11, 16)', lo: -11, hi: 16 }
   stem: |
@@ -664,68 +664,77 @@
             assert len(set(real_roots(F + v))) == n
         return {"a": Interval.open(lo, hi)}
 
-# Rating: compares degrees to find that the polynomial is a quadratic, then compares coefficients; nearest anchor: Specialist questions near 1650.
-- id: meth.differentiation.antiderivatives.tied-to-the-square-of-its-derivative
-  title: "A Polynomial Tied to the Square of Its Derivative"
+# Rating: sets up two compositions of a general quadratic and compares coefficients; nearest anchor: z⁴ + 4 as a product of two quadratics (1620).
+- id: meth.differentiation.antiderivatives.derivative-first-or-last
+  title: "Derivative First or Derivative Last?"
   skills: { primary: meth.differentiation.antiderivatives }
   subsection: "Reversing differentiation"
-  rating: 1700
-  responseSkills: { calculation: 1640, reasoning: 1690, proof: 1700 }
+  rating: 1640
+  responseSkills: { calculation: 1580, reasoning: 1630, proof: 1630 }
+  variants:
+    - { m: 3, q: 9, k: -6 }
+    - { m: -2, q: 4, k: -6 }
+    - { m: 5, q: 25, k: -20 }
+    - { m: 4, q: 16, k: -12 }
   stem: |
-    A polynomial $p$ isn't constant, and it satisfies
-    $$\left(p'(x)\right)^2 = 4p(x) \qquad \text{for every } x.$$
+    Two new functions can be made from a function $f$ and its derivative:
+    $$f\left(f'(x)\right) \qquad \text{and} \qquad f'\left(f(x)\right).$$
+    For example, if $f(x) = x^2 + 1$, then $f'(x) = 2x$. So $f(f'(x)) = (2x)^2 + 1$ and $f'(f(x)) = 2(x^2 + 1)$, which aren't the same.
   parts:
     - id: a
       prompt: |
-        Suppose that the degree of $p$ is $n$. By comparing the degrees of the two sides, prove that $n = 2$.
+        Let $f$ be any antiderivative of $x$. Show that $f(f'(x)) = f'(f(x))$ for every $x$.
       marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: first, description: "Uses f′(x) = x to find f(f′(x)), as f(x) or as x²/2 + c", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds that f′(f(x)) is the same, for every value of the constant", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that no other *quadratic* function has $f(f'(x)) = f'(f(x))$ for every $x$.
+      marks: 4
       rating: 1640
       rubric:
         criteria:
-          - { id: left, description: "Finds that p′ has degree n − 1, so the left side has degree 2(n − 1)", points: 1, dimension: reasoning }
-          - { id: equal, description: "Sets this equal to n, the degree of the right side, and solves to get n = 2", points: 1, dimension: proof }
-    - id: b
-      prompt: |
-        Prove that $p(x) = (x + k)^2$ for some constant $k$.
-      marks: 4
-      rating: 1700
-      rubric:
-        criteria:
-          - { id: general, description: "Writes p as a general quadratic (e.g. ax² + bx + c with a ≠ 0) and substitutes it and its derivative into the equation", points: 1, dimension: reasoning }
-          - { id: leading, description: "Compares the coefficients of x² to show that a = 1", points: 1, dimension: reasoning }
-          - { id: constant, description: "Compares the constant terms to show that c = b²/4", points: 1, dimension: reasoning }
-          - { id: square, description: "Concludes that p(x) = (x + b/2)², a perfect square", points: 1, dimension: proof }
+          - { id: general, description: "Writes a general quadratic (e.g. f(x) = ax² + bx + c with a ≠ 0) and its derivative", points: 1, dimension: reasoning }
+          - { id: both, description: "Finds both new functions correctly in terms of a, b, c and x", points: 1, dimension: reasoning }
+          - { id: leading, description: "Compares the coefficients of x² to get a = 1/2, using a ≠ 0", points: 1, dimension: reasoning }
+          - { id: middle, description: "Gets b = 0, and concludes that f(x) = x²/2 + c, which is an antiderivative of x", points: 1, dimension: proof }
     - id: c
       prompt: |
-        Also, $p(0) = 9$ and $p'(0) < 0$. Find $p(x)$. $p(x) =$
-      rating: 1560
-      answer: { type: expression, key: '(x - 3)^2', vars: { x: {} } }
+        For which value of $c$ does the *linear* function $f(x) = {{m}}x + c$ have $f(f'(x)) = f'(f(x))$ for every $x$? $c =$
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
   solution: |
-    **(a)** Differentiating lowers the degree by 1, so $p'(x)$ has degree $n - 1$. Squaring it doubles the degree. So the left side has degree $2(n - 1)$, and the right side has degree $n$. Two polynomials that are equal for every $x$ have the same degree:
-    $$2(n - 1) = n, \qquad \text{so} \qquad n = 2.$$
+    **(a)** Here $f'(x) = x$, so $f'$ gives back whatever is put into it.
 
-    **(b)** Let $p(x) = ax^2 + bx + c$ with $a \ne 0$. Then $p'(x) = 2ax + b$, and the equation says
-    $$4a^2x^2 + 4abx + b^2 = 4ax^2 + 4bx + 4c.$$
+    - $f(f'(x)) = f(x)$, because $f'(x)$ is $x$.
+    - $f'(f(x)) = f(x)$, because $f'$ doesn't change its input.
 
-    This is true for every $x$, so the coefficients match.
+    Both are equal to $f(x)$, whichever antiderivative $f(x) = \dfrac{x^2}{2} + c$ we choose.
 
-    - $x^2$: $4a^2 = 4a$, so $a = 1$ (because $a \ne 0$).
-    - $x$: $4ab = 4b$, which is true when $a = 1$.
-    - Constant: $b^2 = 4c$, so $c = \dfrac{b^2}{4}$.
+    **(b)** Let $f(x) = ax^2 + bx + c$ with $a \ne 0$. Then $f'(x) = 2ax + b$, and
+    $$f(f'(x)) = a(2ax + b)^2 + b(2ax + b) + c = 4a^3x^2 + (4a^2b + 2ab)x + ab^2 + b^2 + c,$$
+    $$f'(f(x)) = 2a(ax^2 + bx + c) + b = 2a^2x^2 + 2abx + 2ac + b.$$
 
-    So
-    $$p(x) = x^2 + bx + \frac{b^2}{4} = \left(x + \frac{b}{2}\right)^2,$$
-    which is $(x + k)^2$ with $k = \dfrac{b}{2}$.
+    If these are equal for every $x$, then the coefficients match.
 
-    **(c)** $p(0) = k^2 = 9$, so $k = 3$ or $k = -3$. The derivative is $p'(x) = 2(x + k)$, so $p'(0) = 2k$. This is negative, so $k = -3$ and $p(x) = (x - 3)^2$.
+    - $x^2$: $4a^3 = 2a^2$. Since $a \ne 0$, we can divide by $2a^2$, so $a = \dfrac{1}{2}$.
+    - $x$: $4a^2b + 2ab = 2ab$, so $4a^2b = 0$ and $b = 0$.
+
+    So $f(x) = \dfrac{x^2}{2} + c$, which is an antiderivative of $x$. No other quadratic works.
+
+    **(c)** $f'(x) = {{m}}$ for every $x$. So $f(f'(x)) = f({{m}}) = {{q}} + c$, and $f'(f(x)) = {{m}}$. These are equal when $c = {{m}} - {{q}} = {{k}}$.
   verify: |
-    def answers():
+    def answers(m, **rest):
         x, a, b, c = symbols("x a b c", real=True)
-        p = a*x**2 + b*x + c
-        s = solve(Poly(diff(p, x)**2 - 4*p, x).coeffs() + [p.subs(x, 0) - 9], [a, b, c], dict=True)
-        s = [t for t in s if t[a] != 0 and t[b] < 0]
-        assert len(s) == 1
-        return {"c": factor(p.subs(s[0]))}
+        def gap(f):
+            d = diff(f, x)
+            return Poly(expand(f.subs(x, d) - d.subs(x, f)), x).coeffs()
+        for s in solve(gap(a*x**2 + b*x + c), [a, b, c], dict=True):
+            assert s.get(a) == 0 or (s[a] == Rational(1, 2) and s[b] == 0 and c not in s)
+        return {"c": solve(gap(m*x + c), c)[0]}
 
 # Rating: finds where the greatest value is before finding the constant; nearest anchor: at least one of a group (1380).
 - id: meth.differentiation.antiderivatives.greatest-value-fixes-the-constant

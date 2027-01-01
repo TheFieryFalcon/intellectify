@@ -1905,48 +1905,56 @@
         assert simplify(W.subs(x, x + pi) - W) == 0
         return {"a": W}
 
-# Rating: finds a total, then solves for the time that gives half of it and rejects a root; nearest anchor: a three-set count (1420).
-- id: meth.integrals.fundamental-theorem.when-half-is-gone
-  title: "When Is Half of the Water Gone?"
+# Rating: has to see which piece of the rate the limit falls in, then solves for it; nearest anchor: a three-set count (1420).
+- id: meth.integrals.fundamental-theorem.before-or-after-full-speed
+  title: "Before or After the Mill Reaches Full Speed?"
   skills: { primary: meth.integrals.fundamental-theorem }
   subsection: "Integrals with an unknown limit"
-  rating: 1430
-  responseSkills: { calculation: 1390, reading: 1410, reasoning: 1420 }
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1390, reasoning: 1400 }
   variants:
-    - { r: '12 - 2t', R: '12 - 2*t', T: 6, F: '12t - t^2', W: 36, h: 18, g: '12k - k^2', q: 'k^2 - 12k + 18 = 0', a: '6 \pm 3\sqrt{2}', b: '6 + 3\sqrt{2}', k: '6 - 3\sqrt{2}', d: '1.76' }
-    - { r: '20 - 2t', R: '20 - 2*t', T: 10, F: '20t - t^2', W: 100, h: 50, g: '20k - k^2', q: 'k^2 - 20k + 50 = 0', a: '10 \pm 5\sqrt{2}', b: '10 + 5\sqrt{2}', k: '10 - 5\sqrt{2}', d: '2.93' }
-    - { r: '16 - 4t', R: '16 - 4*t', T: 4, F: '16t - 2t^2', W: 32, h: 16, g: '16k - 2k^2', q: 'k^2 - 8k + 8 = 0', a: '4 \pm 2\sqrt{2}', b: '4 + 2\sqrt{2}', k: '4 - 2\sqrt{2}', d: '1.17' }
+    - { m: 6, w: 5, R: 30, h: 3, W: 75, A: 48, s: 16, a: 4, B: 315, d: 240, e: 8, k: 13 }
+    - { m: 4, w: 6, R: 24, h: 2, W: 72, A: 50, s: 25, a: 5, B: 264, d: 192, e: 8, k: 14 }
+    - { m: 10, w: 4, R: 40, h: 5, W: 80, A: 45, s: 9, a: 3, B: 280, d: 200, e: 5, k: 9 }
+    - { m: 8, w: 5, R: 40, h: 4, W: 100, A: 64, s: 16, a: 4, B: 340, d: 240, e: 6, k: 11 }
   stem: |
-    Water runs out of a tank more and more slowly. After $t$ hours, the rate is ${{r}}$ liters per hour, until the tank is empty at $t = {{T}}$.
+    A mill takes {{w}} minutes to reach full speed. During this time it grinds flour at a rate of ${{m}}t$ kg per minute, where $t$ is the number of minutes since it was switched on. After that, the rate stays at {{R}} kg per minute.
   parts:
     - id: a
       prompt: |
-        How many liters were in the tank at $t = 0$?
-      rating: 1300
-      answer: { type: numeric, key: '{{W}}' }
+        After how many minutes has the mill ground {{A}} kg of flour?
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}' }
     - id: b
       prompt: |
-        After exactly how many hours is half of the water gone?
-      rating: 1430
-      answer: { type: numeric, key: '{{k}}', form: [exact] }
+        After how many minutes has the mill ground {{B}} kg of flour?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
   solution: |
-    **(a)** The integral of the rate gives the total that runs out:
-    $$\int_0^{ {{T}} } ({{r}})\,dt = \Big[{{F}}\Big]_0^{ {{T}} } = {{W}}.$$
+    First find how much flour is ground by the time the mill reaches full speed:
+    $$\int_0^{ {{w}} } {{m}}t\,dt = \Big[{{h}}t^2\Big]_0^{ {{w}} } = {{W}} \text{ kg}.$$
 
-    **(b)** Let half of the water, {{h}} liters, be gone after $k$ hours:
-    $$\int_0^k ({{r}})\,dt = {{h}}, \qquad {{g}} = {{h}}, \qquad {{q}}.$$
+    **(a)** {{A}} kg is less than {{W}} kg, so the mill is still getting faster. After $k$ minutes,
+    $$\int_0^k {{m}}t\,dt = {{h}}k^2 = {{A}}, \qquad k^2 = {{s}}, \qquad k = {{a}},$$
+    because $k > 0$.
 
-    The quadratic formula gives $k = {{a}}$. But ${{b}}$ is more than {{T}}, when the tank is already empty. So $k = {{k}} \approx {{d}}$.
+    **(b)** {{B}} kg is more than {{W}} kg, so the mill is already at full speed, and the integral has two pieces:
+    $$\int_0^{ {{w}} } {{m}}t\,dt + \int_{ {{w}} }^k {{R}}\,dt = {{B}}, \qquad {{W}} + {{R}}(k - {{w}}) = {{B}}.$$
 
-    This is less than half of the time, because the water runs fastest at the start.
+    So $k - {{w}} = \dfrac{ {{d}} }{ {{R}} } = {{e}}$, and $k = {{k}}$.
   verify: |
-    def answers(R, T, **rest):
-        t, k = symbols("t k", real=True)
-        rate = sympify(R, locals={"t": t})
-        total = integrate(rate, (t, 0, T))
-        roots = [s for s in solve(integrate(rate, (t, 0, k)) - total/2, k) if 0 < s < T]
-        assert len(roots) == 1
-        return {"a": total, "b": roots[0]}
+    def answers(m, w, R, A, B, **rest):
+        t, k = symbols("t k", positive=True)
+        assert m*w == R
+        slow = integrate(m*t, (t, 0, k))
+        full = integrate(m*t, (t, 0, w)) + integrate(R, (t, w, k))
+        def when(total):
+            early = [s for s in solve(slow - total, k) if s <= w]
+            late = [s for s in solve(full - total, k) if s > w]
+            assert len(early + late) == 1
+            return (early + late)[0]
+        return {"a": when(A), "b": when(B)}
 
 # Rating: links two integrals of a general power and solves for the index; nearest anchor: Specialist questions near 1470.
 - id: meth.integrals.fundamental-theorem.next-piece-many-times-larger
@@ -2090,7 +2098,7 @@
   stem: |
     The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. All that is known about $f$ is that
     $$\int_0^1 f(x)\,dx = \frac{1}{2}.$$
-    You may use this fact: if a function $H$ can be differentiated, and $H(0) = H(1)$, then $H'(c) = 0$ for at least one number $c$ with $0 < c < 1$.
+    Use this fact in both parts: if a function $H$ can be differentiated, and $H(0) = H(1)$, then $H'(c) = 0$ for at least one number $c$ with $0 < c < 1$.
   parts:
     - id: a
       prompt: |
