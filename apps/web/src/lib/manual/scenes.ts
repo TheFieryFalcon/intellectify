@@ -2,36 +2,33 @@
  * The manual's diagrams (docs/change-of-state.md §12.1). Each is a position on one small map and the orders given in
  * it. What happens next is worked out by the game's own rules, never written by hand.
  */
-import { checkOrders, forecast, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat } from "@intellectify/game";
+import { checkOrders, forecast, hexBorders, hexCenter, hexCorners, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat, type Tile } from "@intellectify/game";
 
 type Point = [number, number];
 
-/** Corners shared by neighbors, so borders always meet. */
-const V = {
-  a: [20, 42], b: [155, 16], c: [310, 30], d: [430, 14], e: [550, 52],
-  f: [10, 165], g: [108, 150], h: [190, 168], i: [262, 146], j: [335, 168], k: [424, 156], l: [556, 166],
-  m: [172, 92], n: [322, 96],
-  o: [26, 292], p: [140, 308], q: [268, 302], r: [392, 300], s: [246, 226], t: [404, 232],
-} satisfies Record<string, Point>;
-const outline = (ids: string): Point[] => ids.split("").map((c) => V[c as keyof typeof V]);
+/** One hexagon a region, with a gap of sea before Kyoto. Borders follow from the tiles. */
+const TILES: Record<Region, Tile> = { elea: [0, 0], samos: [2, 0], miletus: [4, 0], ur: [1, 1], fez: [3, 1], kyoto: [7, 1] };
+const NAMED: Record<Region, string> = { elea: "Elea", samos: "Samos", miletus: "Miletus", ur: "Ur", fez: "Fez", kyoto: "Kyoto" };
+const TILE = 80;
+const MARGIN: Point = [74, 84];
 
-export const SIZE = { width: 570, height: 322 };
-export const REGIONS: Record<Region, { name: string; outline: Point[]; at: Point }> = {
-  elea: { name: "Elea", outline: outline("abmhgf"), at: [88, 88] },
-  samos: { name: "Samos", outline: outline("bcnjihm"), at: [244, 82] },
-  miletus: { name: "Miletus", outline: outline("cdelkjn"), at: [438, 84] },
-  ur: { name: "Ur", outline: outline("fghisqpo"), at: [136, 222] },
-  fez: { name: "Fez", outline: outline("ijktrqs"), at: [330, 226] },
-  kyoto: { name: "Kyoto", outline: [[456, 206], [536, 196], [560, 240], [538, 300], [466, 306], [442, 256]], at: [500, 244] },
-};
-const NEAR: Record<Region, Region[]> = {
-  elea: ["samos", "ur"],
-  samos: ["elea", "miletus", "ur", "fez"],
-  miletus: ["samos", "fez"],
-  ur: ["elea", "samos", "fez"],
-  fez: ["ur", "samos", "miletus"],
-  kyoto: [],
-};
+const HEIGHT = 288;
+/** The mainland's width, and the whole map's with Kyoto. */
+const WIDTH = { mainland: 426, all: 634 };
+const shift = ([x, y]: Point): Point => [x + MARGIN[0], y + MARGIN[1]];
+/** Each region's tile, and where its troops stand: left of center, to leave room for a city. */
+export const REGIONS: Record<Region, { name: string; outline: Point[]; at: Point }> = Object.fromEntries(
+  Object.entries(TILES).map(([r, tile]) => {
+    const [x, y] = shift(hexCenter(tile, TILE));
+    return [r, { name: NAMED[r]!, outline: hexCorners(tile, TILE).map(shift), at: [x - 8, y + 2] as Point }];
+  }),
+);
+const NEAR = hexBorders(TILES);
+/** The part of the map a scene needs: Kyoto is drawn only where it matters, so the rest can be bigger. */
+export function frame(id: SceneId): { regions: typeof REGIONS; size: { width: number; height: number } } {
+  const { kyoto, ...mainland } = REGIONS;
+  return "kyoto" in SCENES[id].at ? { regions: REGIONS, size: { width: WIDTH.all, height: HEIGHT } } : { regions: mainland, size: { width: WIDTH.mainland, height: HEIGHT } };
+}
 const SEA: Record<Region, Region[]> = { elea: [], samos: [], ur: [], miletus: ["kyoto"], fez: ["kyoto"], kyoto: ["miletus", "fez"] };
 
 export const YOU: Seat = 0;

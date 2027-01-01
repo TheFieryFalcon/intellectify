@@ -15,7 +15,7 @@ Research a tech with Insight, as one of your orders. You have it at once, so the
 | Star Forts | {{cost.Star Forts}} | Cannon | You can build [forts](forts) |
 | Colonies | {{cost.Colonies}} | Navigation | You can found [colonies](colonies) |
 | Post Roads | {{cost.Post Roads}} | Cavalry | Your armies [cross any distance](moving) through your own land |
-| Scientific Revolution | {{science.small}} or {{science.large}} | Printing Press | [Wins the game](the-scientific-revolution) at the next Fall |
+| Scientific Revolution | {{science.small}} or {{science.large}} | Printing Press | [Wins the game](the-scientific-revolution) at the next [Fall](turns-and-seasons) |
 
 - **Everyone is told** what you researched when the turn resolves.
 - **You can take two in one turn,** even when one needs the other, if you can pay for both.

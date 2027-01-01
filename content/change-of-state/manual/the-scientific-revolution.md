@@ -5,7 +5,7 @@ summary: How the science win works, and how to stop one
 ---
 The Scientific Revolution is the last tech. It costs **{{science.small}} Insight** with three or four players and **{{science.large}}** with five or more, and needs [Printing Press](techs).
 
-**Research it, then hold your home city at the end of the next Fall, and you win.** With six or seven players, you also need to hold {{science.cities}} cities, counting your home. If you're short, you win at the first Fall you have them.
+**Research it, then hold your home city at the end of the next [Fall](turns-and-seasons), and you win.** With six or seven players, you also need to hold {{science.cities}} cities, counting your home. If you're short, you win at the first Fall you have them.
 
 ## Everyone is warned
 

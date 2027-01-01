@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A manual diagram: the orders given, then the turn they make, worked out by the game's rules (docs/change-of-state.md §12.1). */
   import type { GameState } from "@intellectify/game";
-  import { caption, NAMES, play, REGIONS, SCENES, SIZE, type SceneId } from "$lib/manual/scenes";
+  import { caption, frame, NAMES, play, REGIONS, SCENES, type SceneId } from "$lib/manual/scenes";
   import StillMap from "./StillMap.svelte";
 
   let { id }: { id: SceneId } = $props();
@@ -16,7 +16,7 @@
         return `${name}, ${seat == null ? "neutral" : NAMES[seat]}, ${s.troops[r]} troops${s.cities.includes(r) ? ", city" : ""}${s.forts.includes(r) ? ", fort" : ""}`;
       })
       .join("; ");
-  const common = $derived({ regions: REGIONS, size: SIZE, sea: x.sea, homes });
+  const common = $derived({ ...frame(id), sea: x.sea, homes });
 </script>
 
 <figure class:single={x.still}>
@@ -37,8 +37,8 @@
 
 <style>
   figure { margin: 18px 0 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 10px 18px; }
-  .single { max-width: 480px; }
+  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px 18px; }
+  .single { max-width: 440px; }
   .when { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
   figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; }
 </style>

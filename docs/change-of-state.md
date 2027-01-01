@@ -82,9 +82,9 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 
 ### 5.1 Geography
 
-- **Invented geography with real names.** Irregular, hand-drawn regions with coasts, seas, and mountains, in flat color. Each region is a wide area named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
+- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Seas, lakes, and mountains are gaps and tiles nobody can enter. Flat color throughout. A region is named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
 - **Names** come from the pool in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
-- **Borders show who touches whom.** Regions that touch at a border share at least 24 px of it at the map's base size. Regions never meet at a single point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on.
+- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
 ### 5.2 What a region shows
@@ -92,7 +92,7 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 | Element | How |
 |---|---|
 | Owner | A soft tint of their color, and a bold outline around each player's whole territory. Neutral regions are plain |
-| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, hexagon, diamond, shield, triangle, octagon |
+| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles) |
 | City | The owner's **city style** (§11) beside the marker. City-states use the plain style |
 | Home city | The city with a ring, and the owner's profile picture above it when zoomed in |
 | Fort | A wall around the city |
@@ -421,7 +421,7 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 
 | Group | Articles |
 |---|---|
-| Start here | The Game in One Page, Your First Turn, Ways to Win |
+| Start here | The Game in One Page, Turns and Seasons, Your First Turn, Ways to Win |
 | Orders | Moving, Supporting, Placing Troops, Battles, Standoffs, Bombarding |
 | The map | Cities and Income, City-States, Forts, Colonies, Crossing Seas, Threats |
 | Questions | Supply, Troops or Insight, Techs, The Scientific Revolution |
@@ -436,6 +436,7 @@ One phrase beside the thing it's about, the first time it matters, dismissed wit
 - First order: "Everyone's orders are revealed at once"
 - First placed troops: "Placed troops can't move until next turn"
 - First city-state selected: "Strikes back if your attack fails"
+- First Fall: "Cities pay at the end of every Fall, which is every second turn"
 - First empty city: "One troop can take an empty city"
 - First alliance offer: "Breaking an alliance costs your stake and makes you Infamous"
 - First win warning: "Suggest orders in chat to attack together"
@@ -455,7 +456,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
+- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains and lakes, sea crossings, starts, and cities. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. The build checks that every region is reachable and names follow §5.1.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.

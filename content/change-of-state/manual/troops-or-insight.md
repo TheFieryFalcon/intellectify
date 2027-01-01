@@ -3,7 +3,7 @@ title: Troops or Insight
 group: Questions
 summary: What each one buys, and when to switch
 ---
-Every question pays in troops or Insight, and you choose before you open it. Your cities pay in one or the other too, each Fall.
+Every question pays in troops or Insight, and you choose before you open it. Your cities pay in one or the other too, each [Fall](turns-and-seasons).
 
 | | Troops | Insight |
 |---|---|---|

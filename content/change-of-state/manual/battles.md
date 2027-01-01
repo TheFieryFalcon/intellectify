@@ -37,4 +37,4 @@ All battles happen at once, so it never matters who submitted first. Within a tu
 5. Armies move, and meet on borders
 6. Supports are added or cut
 7. Battles
-8. In Fall, wins are checked and cities pay
+8. In [Fall](turns-and-seasons), wins are checked and cities pay

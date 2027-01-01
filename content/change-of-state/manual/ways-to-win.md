@@ -7,7 +7,7 @@ The game ends as soon as someone wins in one of these ways.
 
 ## Outright
 
-Hold **more than half of the map's cities** at the end of a Fall, including at least **{{homes}} other players' home cities**. [Colonies](colonies) count, and add to the total.
+Hold **more than half of the map's cities** at the end of a [Fall](turns-and-seasons), including at least **{{homes}} other players' home cities**. [Colonies](colonies) count, and add to the total.
 
 Everyone is warned when a player is one capture away, and when a player already has enough before a Fall.
 

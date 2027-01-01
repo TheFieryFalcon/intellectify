@@ -1,6 +1,7 @@
 export * from "./rules.js";
 export type * from "./types.js";
 export * from "./map.js";
+export * from "./hex.js";
 export * from "./state.js";
 export * from "./orders.js";
 export * from "./actions.js";

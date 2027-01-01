@@ -11,7 +11,7 @@ import { SCENES, type SceneId } from "./scenes";
 const files = import.meta.glob("../../../../../content/change-of-state/manual/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 export const GROUPS: { name: string; articles: string[] }[] = [
-  { name: "Start here", articles: ["the-game-in-one-page", "your-first-turn", "ways-to-win"] },
+  { name: "Start here", articles: ["the-game-in-one-page", "turns-and-seasons", "your-first-turn", "ways-to-win"] },
   { name: "Orders", articles: ["moving", "supporting", "placing-troops", "battles", "standoffs", "bombarding"] },
   { name: "The map", articles: ["cities-and-income", "city-states", "forts", "colonies", "crossing-seas", "threats"] },
   { name: "Questions", articles: ["supply", "troops-or-insight", "techs", "the-scientific-revolution"] },

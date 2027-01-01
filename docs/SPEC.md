@@ -1872,8 +1872,8 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
-- Mountains and lakes are impassable and shape the borders.
-- Maps are data files in `content/change-of-state/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
+- **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains and lakes are impassable tiles that shape the routes.
+- Maps are data files in `content/change-of-state/maps/`: each region's tile, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Change of State: turns

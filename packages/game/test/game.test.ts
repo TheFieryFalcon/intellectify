@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  alliance, answerOffer, answerQuestion, botOrders, canVoteOut, checkOrders, endSupply, eventsFor, forecast, freeTroops, leave, likelySlips, mapProblems,
+  alliance, answerOffer, answerQuestion, botOrders, canVoteOut, checkOrders, endSupply, eventsFor, forecast, freeTroops, hexBorders, hexCorners, leave, likelySlips, mapProblems,
   newGame, offerAlliance, offerEnd, openQuestion, resolve, season, targets, threat, viewFor, winWarnings,
   type GameMap, type GameState, type Order, type Outcome, type Region, type Seat, type Tech,
 } from "../src/index.js";
@@ -332,6 +332,16 @@ describe("what each player can see", () => {
 });
 
 describe("maps", () => {
+  it("take their borders from where the hexagon tiles are", () => {
+    const near = hexBorders({ a: [0, 0], b: [2, 0], c: [1, 1], d: [4, 0], far: [7, 1] });
+    expect(near).toEqual({ a: ["b", "c"], b: ["d", "c", "a"], c: ["a", "b"], d: ["b"], far: [] });
+    expect(() => hexBorders({ a: [0, 0], b: [0, 0] })).toThrow("share a tile");
+    expect(() => hexBorders({ a: [1, 0] })).toThrow("isn't on the grid");
+    // Neighbors share exactly two corners.
+    const key = (p: number[]) => p.map((n) => n.toFixed(3)).join();
+    const [a, c] = [hexCorners([0, 0], 10), hexCorners([1, 1], 10)].map((l) => new Set(l.map(key)));
+    expect([...a!].filter((k) => c!.has(k)).length).toBe(2);
+  });
   it("accepts a sound one", () => expect(mapProblems(MAP)).toEqual([]));
   it("finds one-way borders, cut-off regions, and names too alike", () => {
     const bad: GameMap = { ...MAP, near: { ...near, ur: [], basel: [], basra: ["ur"] }, names: { ...MAP.names, basel: "Basel", basra: "Basra" }, starts: ["ur", "samos"] };
