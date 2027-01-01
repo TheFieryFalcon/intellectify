@@ -115,4 +115,4 @@ Claim: free
 ## Needs the Owner
 
 - `chem.organic.esters`: 6 of its 14 questions are written (43%), just under the 45% in `docs/science-questions.md`. Decide whether to add a written question or leave it.
-- `chem.organic.addition-polymers`: after the new ratings, only 1 of its 13 questions is in Tier 4. Decide whether to add one or leave it.
+- `chem.organic.addition-polymers.chain-that-loses-its-chlorine` (Tier 4, written): added on 2027-01-01, waits for a second solver.

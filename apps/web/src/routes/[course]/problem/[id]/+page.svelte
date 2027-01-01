@@ -120,7 +120,7 @@
     {@const q = served.question}
     <section class="card">
       <p class="tags">Tier {tierOf(q.rating)}, {q.requiresCalculator ? "Calculator-assumed" : "Calculator-free"}{isRubricMarked(q) ? ", Written" : ""}</p>
-      <StaticQuestion stem={q.stem} parts={q.parts} />
+      <StaticQuestion id={q.id} stem={q.stem} parts={q.parts} />
     </section>
     <div class="actions">
       <a class="btn primary" href="/login?next={encodeURIComponent(page.url.pathname + page.url.search)}">Sign in to answer</a>

@@ -6,6 +6,7 @@ import { tierOf, type Tier } from "@intellectify/engine";
 import { challengeLength, QUIZ_MIX, slopeOf } from "@intellectify/content/reviews";
 export { slopeOf };
 import type { QuestionT } from "./content";
+import { shuffle } from "./options";
 import { serveOne, type Served } from "./practice";
 
 export { challengeLength, QUIZ_MIX };
@@ -18,14 +19,6 @@ export const bySkill = (qs: QuestionT[]): Map<string, QuestionT[]> => {
 };
 
 type Rand = () => number;
-const shuffle = <T>(xs: T[], rand: Rand): T[] => {
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-};
 
 /** Fill a random variant and pick words, as practice does. */
 export const serve = (q: QuestionT, rand: Rand = Math.random): Served => serveOne(q, rand);

@@ -15,7 +15,7 @@ Status is `todo`, `tutorial` (tutorial pushed), `written` (questions pushed, CI 
 | `chem.organic.esters` | 13 | written |
 | `chem.organic.organic-properties` | 16 | written |
 | `chem.organic.empirical-formulas` | 40 | written |
-| `chem.organic.addition-polymers` | 13 | written |
+| `chem.organic.addition-polymers` | 14 | written |
 | `chem.organic.condensation-polymers` | 16 | written |
 | `chem.organic.amino-acids` | 17 | written |
 | `chem.organic.proteins` | 16 | written |

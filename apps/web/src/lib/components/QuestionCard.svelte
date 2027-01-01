@@ -26,6 +26,7 @@
   import { handOffSignals, newSignals, provideSignals } from "$lib/paste";
   import InkPad from "./InkPad.svelte";
   import { stylusOn } from "$lib/ink";
+  import { shownOptions } from "$lib/options";
   import { clearDraft, draftKey, loadDraft, pruneDrafts, saveDraft } from "$lib/draft";
 
   /**
@@ -290,7 +291,7 @@
           {#if p.prompt}<Markdown text={p.prompt} />{/if}
           {#if isChoice(p.answer)}
             <div class="options" role={p.answer?.type === "mcq" ? "radiogroup" : "group"}>
-              {#each p.options ?? [] as o (o.id)}
+              {#each shownOptions(question.id, p.options) as o (o.id)}
                 <label class="option" class:picked={st.choice.includes(o.id)} class:tried={iterate && p.answer?.type === "mcq" && st.tried.includes(o.id)}>
                   {#if p.answer?.type === "mcq"}
                     <input type="radio" name="part-{p.id}" value={o.id} disabled={st.done || (iterate && st.tried.includes(o.id))} checked={st.choice[0] === o.id} onchange={() => (st.choice = [o.id])} />

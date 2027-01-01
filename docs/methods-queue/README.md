@@ -28,6 +28,7 @@ The two extra lanes never run out of work, so between them the order of the tabl
 - Working each answer out from the stem before opening the solution, with key points for written parts, is enough for a review.
 - Frontline: the tie rules, the exact winning turn and the warning about orders that can't work are in SPEC §15.4a. Changes to alerts and empty cities need test games first.
 - Values from the SCSA data booklets are in `docs/science-questions.md`. All of them have been checked: Chemistry, and Physics for Years 11 and 12.
+- The app shuffles options (SPEC §7), so their order in the file doesn't matter: a review doesn't reorder them. A solution never points at an option by its letter or place, and the content build fails if it does.
 - Items left under "Needs the Owner" in a review lane wait for a second solver. A review run does the ones in its lane first, as part of its reviews: solve the question from its stem, fix what is wrong, and take the line out. A review lane with such items has something waiting, even when every skill and quiz in it is logged.
 
 ## Every run

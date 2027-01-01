@@ -3,13 +3,14 @@
   import type { StructureSpec } from "@intellectify/checker";
   import type { QuestionT } from "$lib/content";
   import type { Key } from "$lib/keypad";
+  import { shownOptions } from "$lib/options";
   import { answerHint } from "$lib/practice";
   import ChemField from "./ChemField.svelte";
   import Markdown from "./Markdown.svelte";
   import MathField from "./MathField.svelte";
   import StructurePad from "./StructurePad.svelte";
 
-  let { part, value = $bindable(""), disabled = false, label, onfocus }: { part: QuestionT["parts"][number]; value?: string; disabled?: boolean; label: string; onfocus?: () => void } = $props();
+  let { questionId, part, value = $bindable(""), disabled = false, label, onfocus }: { questionId: string; part: QuestionT["parts"][number]; value?: string; disabled?: boolean; label: string; onfocus?: () => void } = $props();
 
   const picked = $derived(value ? value.split(",") : []);
   const lines = $derived(value.split("\n"));
@@ -17,7 +18,7 @@
     if (part.answer?.type !== "features") return;
     value = part.answer.features.map((_, k) => (k === j ? v.replace(/\n/g, " ") : (lines[k] ?? ""))).join("\n");
   };
-  /** Options stay in the order they are listed, whatever order they were ticked in. */
+  /** The answer lists options in the order of the file, whatever order they were shown or ticked in. */
   const toggle = (id: string, on: boolean) => (value = (part.options ?? []).map((o) => o.id).filter((o) => (o === id ? on : picked.includes(o))).join(","));
 
   let fields = $state<(MathField | undefined)[]>([]);
@@ -35,7 +36,7 @@
 {#if part.answer?.type === "mcq" || part.answer?.type === "multi-select"}
   {@const one = part.answer.type === "mcq"}
   <div class="options" role={one ? "radiogroup" : "group"} aria-label={label}>
-    {#each part.options ?? [] as o (o.id)}
+    {#each shownOptions(questionId, part.options) as o (o.id)}
       <label class="option" class:picked={picked.includes(o.id)}>
         {#if one}
           <input type="radio" name="part-{part.id}" value={o.id} {disabled} checked={picked[0] === o.id} onchange={() => (value = o.id)} />

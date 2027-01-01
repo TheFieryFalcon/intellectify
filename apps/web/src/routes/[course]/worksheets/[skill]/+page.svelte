@@ -75,7 +75,7 @@
       <li>
         <h2><span class="n">{i + 1}.</span> {q.title}</h2>
         <p class="tags">Tier {q.tier}, {q.calculator ? "Calculator-assumed" : "Calculator-free"}{q.written ? ", Written" : ""}</p>
-        <StaticQuestion stem={q.stem} parts={q.parts} />
+        <StaticQuestion id={q.id} stem={q.stem} parts={q.parts} />
         <a class="answer screen" href={go(q.href)}>Answer online</a>
       </li>
     {/each}

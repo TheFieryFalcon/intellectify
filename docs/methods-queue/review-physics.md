@@ -122,4 +122,4 @@ Claim: free
 
 ## Needs the Owner
 
-- Multiple choice in Physics: the app shows options in the order of the file, and the right one is nearly always the first where no review has reordered them (85 of 95 in Unit 2, 4 of 121 in Unit 4, and 24 of 61 in Unit 3, after the files reordered on 2026-12-31). Decide whether the app should shuffle options, which fixes all of them at once, or whether reviews should reorder them file by file. Until then, a review reorders the options of the files that it checks.
+Nothing.

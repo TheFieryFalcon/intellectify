@@ -565,7 +565,7 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points. Answers are separated by commas, and the line under the box says so ("Every answer, separated by commas"; for a list, "Every answer in order, separated by commas") |
 | Interval | A set of reals in interval notation ((−∞, 2] ∪ (3, 5), ℝ, ∅) or as inequalities in one variable (x ≤ 2 or 3 < x < 5); pieces are merged, so equal sets match; a question can require one notation |
 | Equation | Equivalence up to rearrangement or scaling |
-| MCQ / multi-select | Exact set match |
+| MCQ / multi-select | Exact set match. Options are always shuffled, whatever order the question file lists them in: a question's order stays over a reload and is new the next day, parts with the same options share an order, and pages to read (worksheets, a shared problem signed out) have one fixed shuffled order. So a solution never points at an option by its letter or place ("option b", "the first statement"); the content build checks this |
 | Feature-entry | Graphical answers expressed as features: one labeled box per feature (asymptote equations, intercepts, turning points, locus equations), each a set of equations, points or values in any order, with **None** for a feature the graph doesn't have. All must be right; after the part ends, each box shows right or wrong |
 | Multi-part | (a)(b)(c) composed of the above, or mixed with written parts (§6.3) |
 | Quantity | Science: a decimal or scientific notation with significant figures and any equivalent unit (§9.2) |

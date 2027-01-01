@@ -192,6 +192,7 @@
             <AutoAnswer
               bind:this={editors[p.id]}
               bind:value={() => answers[p.id] ?? "", (v) => (answers[p.id] = v)}
+              questionId={question.id}
               part={p}
               disabled={sending}
               label="Answer{parts.length > 1 ? ` to part ${p.id}` : ''}"

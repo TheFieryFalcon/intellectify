@@ -1,8 +1,10 @@
 <script lang="ts">
   /**
    * A question to read, not answer: its stem, then each part's prompt and options (lettered A, B, …). Used by
-   * the worksheets (SPEC §16.5c) and by a shared problem opened signed out (§16.4c). Never shows the solution.
+   * the worksheets (SPEC §16.5c) and by a shared problem opened signed out (§16.4c). Never shows the solution. The pages are
+   * built ahead of time, so the options have one fixed shuffled order.
    */
+  import { shownOptions } from "$lib/options";
   import Markdown from "./Markdown.svelte";
 
   interface Part {
@@ -10,7 +12,7 @@
     prompt?: string;
     options?: { id: string; text: string }[];
   }
-  let { stem, parts }: { stem: string; parts: Part[] } = $props();
+  let { id, stem, parts }: { id: string; stem: string; parts: Part[] } = $props();
 </script>
 
 <Markdown text={stem} />
@@ -20,7 +22,7 @@
       {#if parts.length > 1}<span class="pid">({p.id})</span>{/if}
       {#if p.prompt}<Markdown text={p.prompt} inline />{/if}
       {#if p.options?.length}
-        <ol class="options">{#each p.options as o (o.id)}<li><Markdown text={o.text} inline /></li>{/each}</ol>
+        <ol class="options">{#each shownOptions(id, p.options, "") as o (o.id)}<li><Markdown text={o.text} inline /></li>{/each}</ol>
       {/if}
     </div>
   {/if}
