@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 00:24
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -18,6 +18,10 @@ Claim: 2027-01-01 00:24
 | `meth.further-differentiation.optimization`, 2026-12-24 07:10 | 2026-12-31 23:24 | 5 | 0 |
 | `meth.integrals.areas`, 2026-12-24 07:10 | 2026-12-31 23:24 | 5 | 0 |
 | `meth.integrals.exp-trig-integrals`, 2026-12-24 07:10 | 2026-12-31 23:24 | 4 of 4 left | 0. The fifth, `product-of-two-waves`, was already taken out of Methods, because products to sums is out of scope |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 0 |
+| `meth.integrals.kinematics`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 1: `two-stones-one-splash` asked for a velocity without saying which direction is positive, so it now asks for the downward velocity (its answers weren't wrong) |
+| `meth.logarithms.ln-calculus`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 0 |
+| `meth.proportions.confidence-intervals`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 0 |
 
 ## Needs the Owner
 
