@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 05:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -34,7 +34,17 @@ Claim: 2027-01-01 05:29
 | `meth.probability.conditional`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 1: part (b) of `two-clues-that-cancel` said "at least one of A and B is certain to happen", which could mean that one of them has probability 1, so it now says P(A ∪ B) = 1 |
 | `meth.probability.independence`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 0 |
 | `meth.trigonometry.graphs`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 1: `line-through-every-branch` was part (b) of `tan-meets-the-diagonal` in `meth.trigonometry.equations` again, counting the solutions of tan x = x (its answers weren't wrong), so `triangle-between-two-branches` (1570) replaces it (written in this review, so nobody else has solved it) |
+| `meth.trigonometry.graphs` (second solver) | 2027-01-01 05:32 | 1, all variants: `triangle-between-two-branches` | 0 |
+| `meth.trigonometry.unit-circle`, 2026-12-24 07:44 | 2027-01-01 05:32 | 5 | 0 |
+| `meth.differentiation.rates-of-change`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 1: `rate-smaller-than-the-gap` proved the same result from the same condition as the Section Challenge question `too-close-to-change`, by another method (it wasn't wrong), so `one-long-piece-or-two` (1710) replaces it (written in this review, so nobody else has solved it) |
+| `meth.discrete.linear-changes`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
+| `meth.discrete.random-variables`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
+| `meth.functions.functions`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 1: part (b) of `reversed-pairs` was about inverse functions, which Methods leaves out, and part (a) was close to `not-a-function-when` (its answers weren't wrong), so `two-rules-that-overlap` (1430) replaces it (written in this review, so nobody else has solved it) |
+| `meth.functions.polynomials`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
+| `meth.functions.quadratic-graphs`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
+| `meth.further-differentiation.exponential-derivatives`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
 
 ## Needs the Owner
 
-- `meth.trigonometry.graphs.triangle-between-two-branches`: written in a review, so it needs a second solver.
+- `meth.differentiation.rates-of-change.one-long-piece-or-two`: written in a review, so it needs a second solver.
+- `meth.functions.functions.two-rules-that-overlap`: written in a review, so it needs a second solver.
