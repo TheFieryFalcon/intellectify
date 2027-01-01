@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 02:26
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -26,7 +26,12 @@ Claim: 2027-01-01 02:26
 | `meth.differentiation.curve-sketching`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
 | `meth.differentiation.optimization`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
 | `meth.functions.quadratic-equations`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
+| Sample proportions, 2026-12-24 07:10 (second solver) | 2027-01-01 02:28 | 2, all variants: `when-the-rule-allows-it` and `exactly-right-or-close` | 0 |
+| `meth.further-differentiation.chain-rule`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 0 |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 1: `tan-plus-sine` was the same proof as part (b) of the Section Challenge question `average-of-sine-and-tangent` (it wasn't wrong), so `tilted-camera-sees-more-road` (1650) replaces it (written in this review, so nobody else has solved it) |
+| `meth.logarithms.log-equations`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 1: two variants of `unknown-base` were part (a) of `inequality-with-an-unknown-base`, with the same numbers (the answers weren't wrong), so in every variant the solution to reject is now 1, not a negative number |
 
 ## Needs the Owner
 
-None.
+- `meth.further-differentiation.combined-rules.tilted-camera-sees-more-road`: written in a review, so it needs a second solver.
+- `meth.logarithms.log-equations.unknown-base`: its 4 variants were changed in a review, so they need a second solver.
