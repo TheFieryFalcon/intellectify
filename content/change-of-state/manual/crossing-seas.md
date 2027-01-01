@@ -3,7 +3,7 @@ title: Crossing Seas
 group: The map
 summary: What Navigation opens up
 ---
-Mountains, lakes, and seas block everyone at first. With [Navigation](techs), your armies cross water where the map marks a dotted line, as if the two regions bordered each other.
+Mountains, lakes, and seas block everyone at first. With [Navigation](techs), your armies cross water where the map shows a dotted line, as if the two regions bordered each other.
 
 {{scene:sea}}
 
