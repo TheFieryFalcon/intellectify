@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoEarlyEaster, dateOfDay, easterMonday, examsOn, lastSchoolDay, monthlyScope, monthlyYearGroups, parseTermWeek, schoolPosition, schoolPositionIn, schoolYearOf, term1Start, terms, termsFor, unitAt, yearGroupIn, type SchoolYear } from "../src/calendar.js";
+import { autoEarlyEaster, dateOfDay, easterMonday, examsOn, lastSchoolDay, monthlyScope, monthlyYearGroups, orderOfSchoolWeek, parseTermWeek, schoolPosition, schoolPositionIn, schoolYearOf, term1Start, terms, termsFor, unitAt, yearGroupIn, type SchoolYear } from "../src/calendar.js";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 describe("WA school calendar", () => {
@@ -55,7 +55,7 @@ describe("calendar files", () => {
     expect(at("2026-04-10", 11)).toEqual({ unit: 1, week: 9 }); // Term 1 is 9 weeks; holidays don't count
     expect(at("2026-05-18", 11)).toEqual({ unit: 1, week: 14 });
     expect(at("2026-06-01", 12)).toEqual({ unit: 4, week: 16 });
-    expect(monthlyScope(dateOfDay("2026-03-01"), 11, [cal2026])).toBe("year10");
+    expect(monthlyScope(dateOfDay("2026-03-01"), 11, [cal2026])).toBe(0);
     expect(monthlyScope(dateOfDay("2026-08-01"), 11, [cal2026])).toBe(1);
     expect(monthlyScope(dateOfDay("2026-03-01"), 12, [cal2026])).toBe(2);
     expect(monthlyScope(dateOfDay("2026-08-01"), 12, [cal2026])).toBe(3);
@@ -71,9 +71,16 @@ describe("calendar files", () => {
     const withYears: SchoolYear = { ...cal2026, exams: [{ name: "ATAR written examinations", start: "2026-10-28", end: "2026-11-19", yearGroups: [12] }] };
     expect(monthlyYearGroups("2026-11", [withYears])).toEqual([11, 12]);
     expect(monthlyYearGroups("2026-12", [withYears])).toEqual([11]);
-    expect(monthlyYearGroups("2027-01", [withYears])).toEqual([11, 12]);
+    expect(monthlyYearGroups("2027-01", [withYears])).toEqual([12]);
     // Exams not tagged with a year group don't end anyone's year.
     expect(monthlyYearGroups("2026-12", [cal2026])).toEqual([11, 12]);
+  });
+  it("starts Year 11's monthly problems in March", () => {
+    expect(["2027-01", "2027-02", "2027-03"].map((m) => monthlyYearGroups(m, [cal2026]))).toEqual([[12], [12], [11, 12]]);
+  });
+  it("places school weeks in their terms", () => {
+    // 2026: Term 1 has 9 weeks, so school week 10 is Term 2 Week 1.
+    expect([1, 9, 10, 20, 21, 60].map((n) => orderOfSchoolWeek(n, 2026, [cal2026]))).toEqual([1, 9, 13, 23, 25, 48]);
   });
   it("lists exam periods", () => {
     expect(examsOn(dateOfDay("2026-11-02"), [cal2026]).map((e) => e.name)).toEqual(["ATAR written examinations"]);

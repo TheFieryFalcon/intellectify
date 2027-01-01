@@ -2,18 +2,22 @@
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { checkGate, gateReady } from "$lib/gate.svelte";
   /**
-   * A free-response question (SPEC §6.3): one written answer per rubric part. Two submissions in normal mode
+   * A free-response question (SPEC §6.3): one written answer per rubric part, and the answer
+   * boxes of any auto-checked parts, all submitted together. Two submissions in normal mode
    * (one on the daily, which has its own Try again); Iterate Mode resubmits until it passes (SPEC §6.4).
    * Answers are edited as they read, with maths inline (MathTextEditor), and stored with maths between $…$.
    */
   import { tierOf } from "@intellectify/engine";
   import { MAX_ANSWER } from "@intellectify/content/marking";
   import type { QuestionT } from "$lib/content";
+  import { answered, shownAnswer } from "$lib/autoParts";
+  import AutoAnswer from "./AutoAnswer.svelte";
   import Markdown from "./Markdown.svelte";
   import MathKeypad from "./MathKeypad.svelte";
   import MathTextEditor from "./MathTextEditor.svelte";
   import { handOffSignals, newSignals, provideSignals } from "$lib/paste";
   import InkPad from "./InkPad.svelte";
+  import SketchPad from "./SketchPad.svelte";
   import { stylusOn } from "$lib/ink";
   import type { Key } from "$lib/keypad";
   import { isTouch } from "$lib/mathlive";
@@ -43,9 +47,10 @@
   // Glossary terms in this question mean its own section's ones (SPEC §3.1).
   setGlossarySkill(() => question.skills.primary);
 
-  const parts = $derived(question.parts.filter((p) => p.rubric));
+  const parts = $derived(question.parts);
+  const written = $derived(parts.filter((p) => p.rubric));
   const tier = $derived(tierOf(question.rating));
-  const points = $derived(parts.reduce((a, p) => a + p.rubric!.criteria.reduce((b, c) => b + c.points, 0), 0));
+  const points = $derived(parts.reduce((a, p) => a + (p.rubric?.criteria.reduce((b, c) => b + c.points, 0) ?? p.marks), 0));
   /** The written answers so far (SPEC §16.4e), kept over a reload until submitted. Photos are not kept. */
   const key = draftKey(question);
   pruneDrafts();
@@ -53,7 +58,7 @@
   /** The draft is newer than `previous` (an earlier try), so it wins part by part. */
   let answers = $state<Record<string, string>>({
     ...previous,
-    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id && p.rubric))) : {}),
+    ...(kept && typeof kept === "object" ? Object.fromEntries(Object.entries(kept).filter(([id, v]) => typeof v === "string" && question.parts.some((p) => p.id === id))) : {}),
   });
   /** Set once the submission went through, so the draft is dropped and not written again. */
   let sent = false;
@@ -64,7 +69,8 @@
   let photos = $state<Record<string, string[]>>({});
   let reading = $state<Record<string, boolean>>({});
   let photoError = $state<Record<string, string>>({});
-  let fromPhoto = $state<Record<string, boolean>>({});
+  /** What the text in the answer was last read from. */
+  let readFrom = $state<Record<string, "photo" | "drawing">>({});
 
   async function addPhotos(partId: string, e: Event & { currentTarget: HTMLInputElement }) {
     const files = [...(e.currentTarget.files ?? [])];
@@ -81,6 +87,12 @@
   }
   const removePhoto = (partId: string, i: number) => (photos[partId] = (photos[partId] ?? []).filter((_, j) => j !== i));
 
+  function addText(partId: string, text: string, from: "photo" | "drawing") {
+    const before = (answers[partId] ?? "").trim();
+    answers[partId] = before ? `${before}\n\n${text}` : text;
+    readFrom[partId] = from;
+  }
+
   async function readPhotos(partId: string) {
     const pages = photos[partId] ?? [];
     if (!pages.length || !session.backend) return;
@@ -88,9 +100,7 @@
     photoError[partId] = "";
     try {
       const text = await transcribePhotos(session.backend, pages);
-      const before = (answers[partId] ?? "").trim();
-      answers[partId] = before ? `${before}\n\n${text}` : text;
-      fromPhoto[partId] = true;
+      addText(partId, text, "photo");
       photos[partId] = [];
     } catch (err) {
       photoError[partId] = (err as Error).message;
@@ -101,11 +111,12 @@
 
   /** The keypad types into the answer last used (computers; phones use the maths keyboard). */
   const touch = isTouch();
-  let editors = $state<Record<string, MathTextEditor | undefined>>({});
+  let editors = $state<Record<string, MathTextEditor | AutoAnswer | undefined>>({});
   let activePart = $state<string | null>(null);
-  const target = () => editors[activePart && editors[activePart] ? activePart : (parts[0]?.id ?? "")];
+  const typeable = (p: (typeof parts)[number]) => p.rubric || !["mcq", "multi-select", "structure", "formula", "chemical-equation"].includes(p.answer!.type);
+  const target = () => editors[activePart && editors[activePart] ? activePart : (parts.find(typeable)?.id ?? "")];
   const press = (key: Key) => target()?.insert(key);
-  const over = $derived(parts.some((p) => (answers[p.id] ?? "").length > MAX_ANSWER));
+  const over = $derived(written.some((p) => (answers[p.id] ?? "").length > MAX_ANSWER));
 
   let sending = $state(false);
   /** Handwriting (SPEC §7.2): the pad's maths goes into the part it was opened from. */
@@ -115,10 +126,17 @@
     inkPart = partId;
     pad?.open();
   };
+  /** Drawings (SPEC §7.2): offered where the question asks for one. */
+  let sketch = $state<SketchPad>();
+  let sketchPart = $state<string | null>(null);
+  const drawIn = (p: (typeof parts)[number]) => {
+    sketchPart = p.id;
+    sketch?.open(p.id, p.drawing === true || !p.drawing ? null : p.drawing);
+  };
   /** Paste detector signals for this answer (SPEC §7.2), shared with its editors. */
   const signals = newSignals();
   provideSignals(signals);
-  const ready = $derived(parts.every((p) => (answers[p.id] ?? "").trim().length > 0));
+  const ready = $derived(parts.every((p) => answered(p, answers[p.id])));
 
   $effect(() => {
     const d = Object.fromEntries(parts.map((p) => [p.id, answers[p.id] ?? ""]).filter(([, v]) => v.trim()));
@@ -168,15 +186,25 @@
           {#if p.prompt}<Markdown text={p.prompt} />{/if}
           {#if submitted}
             <div class="preview" aria-live="polite">
-              {#if (answers[p.id] ?? "").trim()}<Markdown text={answers[p.id]!} glossary={false} />{:else}<p class="muted">—</p>{/if}
+              {#if (answers[p.id] ?? "").trim()}<Markdown text={shownAnswer(p, answers[p.id]!)} glossary={false} />{:else}<p class="muted">—</p>{/if}
             </div>
+          {:else if p.answer}
+            <AutoAnswer
+              bind:this={editors[p.id]}
+              bind:value={() => answers[p.id] ?? "", (v) => (answers[p.id] = v)}
+              questionId={question.id}
+              part={p}
+              disabled={sending}
+              label="Answer{parts.length > 1 ? ` to part ${p.id}` : ''}"
+              onfocus={() => (activePart = p.id)}
+            />
           {:else}
             <MathTextEditor
               bind:this={editors[p.id]}
               bind:value={answers[p.id]}
               disabled={sending}
               label="Answer{parts.length > 1 ? ` to part ${p.id}` : ''}"
-              placeholder="Your working. Use the keypad or type $ for maths"
+              placeholder={p.drawing ? "Draw it here or on paper, or describe it" : "Your working. Use the keypad or type $ for maths"}
               onfocus={() => (activePart = p.id)}
             />
             {#if photos[p.id]?.length}
@@ -194,7 +222,13 @@
               </div>
             {/if}
             <div class="under">
-              <button type="button" class="photo btn link" disabled={sending} onpointerdown={(e) => e.preventDefault()} onclick={() => editors[p.id]?.addMath()}>
+              {#if p.drawing}
+                <button type="button" class="photo btn link" disabled={sending} onclick={() => drawIn(p)}>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2 V13.5 H14 M4.5 11 C7 11 6.5 4.5 9 4.5 S11.5 8.5 13.5 8.5" /></svg>
+                  Draw
+                </button>
+              {/if}
+              <button type="button" class="photo btn link" disabled={sending} onpointerdown={(e) => e.preventDefault()} onclick={() => (editors[p.id] as MathTextEditor | undefined)?.addMath()}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 9 H4.5 L6.8 13.5 L10 2.5 H14" /></svg>
                 Maths
               </button>
@@ -214,7 +248,7 @@
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11 V3 M4.8 6.2 L8 3 L11.2 6.2 M2.5 10.5 V13 H13.5 V10.5" /></svg>
                 Upload
               </label>
-              {#if fromPhoto[p.id] && !reading[p.id]}<span class="from-photo">From photo: check it</span>{/if}
+              {#if readFrom[p.id] && !reading[p.id]}<span class="from-photo">From {readFrom[p.id]}: check it</span>{/if}
               {#if photoError[p.id]}<span class="photo-error" role="status">{photoError[p.id]}</span>{/if}
               <span class="count muted" class:bad={(answers[p.id] ?? "").length > MAX_ANSWER}>{(answers[p.id] ?? "").length} / {MAX_ANSWER}</span>
             </div>
@@ -225,6 +259,8 @@
 
     {#if !submitted && !touch}<MathKeypad oninsert={press} />{/if}
     {#if !submitted && stylusOn()}<InkPad bind:this={pad} oninsert={(latex) => inkPart && editors[inkPart]?.insert({ insert: latex } as Key)} />{/if}
+
+    {#if !submitted && parts.some((p) => p.drawing)}<SketchPad bind:this={sketch} ondone={(text) => sketchPart && addText(sketchPart, text, "drawing")} />{/if}
 
     {#if !submitted}
       <div class="actions">

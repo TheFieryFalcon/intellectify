@@ -1,6 +1,7 @@
 import { mapDiagrams, renderDiagram } from "./diagram.js";
+import { mapMolecules, renderMolecule } from "./molecule.js";
 
-/** Parse and render every diagram in a Markdown string; return the problems found (SPEC §9.4). */
+/** Parse and render every diagram and structure in a Markdown string; return the problems found (SPEC §9.4). */
 export function diagramErrors(markdown: string): string[] {
   const errors: string[] = [];
   mapDiagrams(
@@ -15,6 +16,11 @@ export function diagramErrors(markdown: string): string[] {
       }
       return "";
     },
+    (err) => (errors.push(err.message), ""),
+  );
+  mapMolecules(
+    markdown,
+    (m) => (renderMolecule(m), ""),
     (err) => (errors.push(err.message), ""),
   );
   return errors;

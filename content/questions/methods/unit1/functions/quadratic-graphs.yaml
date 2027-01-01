@@ -1,0 +1,2052 @@
+# Graphs of quadratics: turning point, factored and general forms, finding the equation (1.2.3, 1.2.4, 1.2.6, 1.2.8).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.quadratic-graphs.read-the-turning-point
+  title: "Reading a Turning Point"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1070
+  responseSkills: { calculation: 1060, reasoning: 1070 }
+  variants:
+    - { a: -3, b: 4, c: 5, e: '-3(x - 4)^2 + 5', k: a, s: negative, o: downward, w: maximum }
+    - { a: 2, b: -1, c: -7, e: '2(x + 1)^2 - 7', k: b, s: positive, o: upward, w: minimum }
+    - { a: -1, b: -6, c: 2, e: '-(x + 6)^2 + 2', k: a, s: negative, o: downward, w: maximum }
+    - { a: 5, b: 3, c: -4, e: '5(x - 3)^2 - 4', k: b, s: positive, o: upward, w: minimum }
+  stem: |
+    A parabola has equation $y = {{e}}$.
+  parts:
+    - id: a
+      prompt: |
+        Write down its turning point.
+      rating: 1070
+      answer: { type: features, features: [{ id: p, label: 'Turning point', element: point, key: ['({{b}}, {{c}})'] }] }
+    - id: b
+      prompt: |
+        Is the turning point a maximum or a minimum?
+      rating: 1040
+      options:
+        - { id: a, text: 'Maximum' }
+        - { id: b, text: 'Minimum' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    **(a)** In $y = a(x - b)^2 + c$ the turning point is $(b, c)$. Here it is $({{b}}, {{c}})$.
+
+    **(b)** The number in front of the bracket is ${{a}}$, which is {{s}}, so the parabola opens {{o}} and the turning point is a {{w}}.
+  verify: |
+    def answers(a, b, c, **k):
+        x = symbols("x")
+        y = a * (x - b)**2 + c
+        r = solve(expand(y.subs(x, x + 1) - y.subs(x, x - 1)), x)[0]
+        top = y.subs(x, r) > y.subs(x, r + 1)
+        return {"a": [Tuple(r, y.subs(x, r))], "b": "a" if top else "b"}
+
+- id: meth.functions.quadratic-graphs.axis-from-general-form
+  title: "Axis and y-Intercept from General Form"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1140
+  responseSkills: { calculation: 1140 }
+  variants:
+    - { a: 2, a2: 2, b: -8, c: 5, e: '2x^2 - 8x + 5', h: '2' }
+    - { a: -1, a2: '(-1)', b: 6, c: -2, e: '-x^2 + 6x - 2', h: '3' }
+    - { a: 3, a2: 3, b: 12, c: -1, e: '3x^2 + 12x - 1', h: '-2' }
+    - { a: -2, a2: '(-2)', b: -20, c: 7, e: '-2x^2 - 20x + 7', h: '-5' }
+  stem: |
+    A parabola has equation $y = {{e}}$.
+  parts:
+    - id: a
+      prompt: |
+        Where does it cross the $y$-axis? Give the $y$-value.
+      rating: 1020
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the equation of its axis of symmetry.
+      rating: 1140
+      answer: { type: equation, key: 'x = {{h}}', vars: { x: {  } } }
+  solution: |
+    **(a)** Put $x = 0$: only the constant is left, so $y = {{c}}$.
+
+    **(b)** The axis is $x = -\dfrac{b}{2a} = -\dfrac{ {{b}} }{2 \times {{a2}} } = {{h}}$.
+  verify: |
+    def answers(a, b, c, **k):
+        x, h = symbols("x h")
+        y = lambda t: a * t**2 + b * t + c
+        return {"a": y(0), "b": Eq(x, solve(expand(y(h + 1) - y(h - 1)), h)[0])}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.quadratic-graphs.turning-point-from-factors
+  title: "Halfway Between the Intercepts"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1270
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { a: 2, p: 1, q: 7, q2: 7, h: 4, u: 3, w: -3, k: -18, e: '2(x - 1)(x - 7)' }
+    - { a: -3, p: -2, q: 4, q2: 4, h: 1, u: 3, w: -3, k: 27, e: '-3(x + 2)(x - 4)' }
+    - { a: -2, p: -5, q: 1, q2: 1, h: -2, u: 3, w: -3, k: 18, e: '-2(x + 5)(x - 1)' }
+    - { a: 4, p: -6, q: -2, q2: '(-2)', h: -4, u: 2, w: -2, k: -16, e: '4(x + 6)(x + 2)' }
+  stem: |
+    Find the turning point of the parabola $y = {{e}}$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: 'Turning point', element: point, key: ['({{h}}, {{k}})'] }] }
+  solution: |
+    The $x$-intercepts are ${{p}}$ and ${{q}}$. The axis of symmetry is halfway between them, at $x = \dfrac{ {{p}} + {{q2}} }{2} = {{h}}$.
+
+    At $x = {{h}}$, $y = {{a}} \times {{u}} \times ({{w}}) = {{k}}$. The turning point is $({{h}}, {{k}})$.
+  verify: |
+    def answers(a, p, q, **k):
+        x = symbols("x")
+        y = a * (x - p) * (x - q)
+        h = solve(expand(y.subs(x, x + 1) - y.subs(x, x - 1)), x)[0]
+        return {"a": [Tuple(h, y.subs(x, h))]}
+
+- id: meth.functions.quadratic-graphs.next-value-in-a-table
+  title: "The Next Value in a Quadratic Table"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1290
+  responseSkills: { calculation: 1280, reasoning: 1290 }
+  variants:
+    - { a: 4, b: 1, c: 2, d: 7, e: 16, p: -3, q: 1, r: 5, s: 9, t: 13, w: 4, v: 29, t2: 13 }
+    - { a: -6, b: -2, c: 4, d: 12, e: 22, p: 4, q: 6, r: 8, s: 10, t: 12, w: 2, v: 34, t2: 12 }
+    - { a: 1, b: -6, c: -7, d: -2, e: 9, p: -7, q: -1, r: 5, s: 11, t: 17, w: 6, v: 26, t2: 17 }
+    - { a: 7, b: 6, c: 9, d: 16, e: 27, p: -1, q: 3, r: 7, s: 11, t: 15, w: 4, v: 42, t2: 15 }
+  stem: |
+    The table shows values of a quadratic relationship.
+
+    | $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|---|
+    | $y$ | {{a}} | {{b}} | {{c}} | {{d}} | {{e}} | |
+
+    Find the missing value.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The steps between the $y$-values are ${{p}}, {{q}}, {{r}}, {{s}}$. Each step is {{w}} more than the one before, as it should be for a quadratic.
+
+    The next step is ${{s}} + {{w}} = {{t}}$, so the missing value is ${{e}} + {{t2}} = {{v}}$.
+  verify: |
+    def answers(a, b, c, d, e, **k):
+        x = symbols("x")
+        fit = interpolate([(0, a), (1, b), (2, c)], x)
+        assert fit.subs(x, 3) == d and fit.subs(x, 4) == e
+        return {"a": fit.subs(x, 5)}
+
+- id: meth.functions.quadratic-graphs.turning-point-from-general
+  title: "The Turning Point from General Form"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { a: -2, b: 12, c: -7, e: '-2x^2 + 12x - 7', h: '3', s1: '-18', s2: '36', C: '- 7', k: '11' }
+    - { a: -1, b: 8, c: -3, e: '-x^2 + 8x - 3', h: '4', s1: '-16', s2: '32', C: '- 3', k: '13' }
+    - { a: -3, b: -18, c: -10, e: '-3x^2 - 18x - 10', h: '-3', s1: '-27', s2: '54', C: '- 10', k: '17' }
+    - { a: -2, b: 16, c: 5, e: '-2x^2 + 16x + 5', h: '4', s1: '-32', s2: '64', C: '+ 5', k: '37' }
+  stem: |
+    Find the greatest value of $y = {{e}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The coefficient of $x^2$ is negative, so the turning point is a maximum. It is on the axis of symmetry:
+    $$x = -\frac{b}{2a} = -\frac{ {{b}} }{2 \times ({{a}})} = {{h}}.$$
+
+    At $x = {{h}}$, $y = {{s1}} + {{s2}} {{C}} = {{k}}$. The greatest value is ${{k}}$.
+  verify: |
+    def answers(a, b, c, **k):
+        x, h, m = symbols("x h m")
+        s = solve(Poly(expand(a * x**2 + b * x + c - a * (x - h)**2 - m), x).coeffs(), [h, m], dict=True)[0]
+        return {"a": s[m]}
+
+- id: meth.functions.quadratic-graphs.equation-from-turning-point
+  title: "From a Turning Point to an Equation"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1320
+  responseSkills: { calculation: 1320 }
+  variants:
+    - { a: '2', b: 3, c: -5, p: 1, q: 3, d: -2, dd: 4, r: '8', B: '(x - 3)', C: '- 5', e: '2(x - 3)^2 - 5' }
+    - { a: '-\frac{1}{2}', b: -1, c: 6, p: 3, q: -2, d: 4, dd: 16, r: '-8', B: '(x + 1)', C: '+ 6', e: '-\frac{1}{2}(x + 1)^2 + 6' }
+    - { a: '-3', b: 2, c: 7, p: 4, q: -5, d: 2, dd: 4, r: '-12', B: '(x - 2)', C: '+ 7', e: '-3(x - 2)^2 + 7' }
+    - { a: '\frac{1}{2}', b: -4, c: -3, p: 2, q: 15, d: 6, dd: 36, r: '18', B: '(x + 4)', C: '- 3', e: '\frac{1}{2}(x + 4)^2 - 3' }
+  stem: |
+    The graph of a quadratic function $y = f(x)$ has its turning point at $({{b}}, {{c}})$ and passes through $({{p}}, {{q}})$. Find $f(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{e}}', vars: { x: {  } } }
+  solution: |
+    The turning point is known, so start with $y = a{{B}}^2 {{C}}$.
+
+    Substitute $({{p}}, {{q}})$: ${{q}} = a \times ({{d}})^2 {{C}}$, so ${{dd}}a = {{r}}$ and $a = {{a}}$.
+
+    $$f(x) = {{e}}$$
+  verify: |
+    def answers(b, c, p, q, **k):
+        x, a, m, n = symbols("x a m n")
+        # y = a x^2 + m x + n through the turning point, its mirror image and the given point
+        g = lambda t: a * t**2 + m * t + n
+        s = solve([g(b) - c, g(p) - q, g(2 * b - p) - q], [a, m, n])
+        return {"a": g(x).subs(s)}
+
+- id: meth.functions.quadratic-graphs.stone-from-a-cliff
+  title: "A Stone Thrown from a Cliff"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1360
+  responseSkills: { calculation: 1340, reading: 1360 }
+  variants:
+    - { A: '(t + 1)', B: '(t - 5)', p1: 1, q: 5, c: 25, h: 2, u: 3, k: 45 }
+    - { A: '(t + 2)', B: '(t - 6)', p1: 2, q: 6, c: 60, h: 2, u: 4, k: 80 }
+    - { A: '(t + 1)', B: '(t - 4)', p1: 1, q: 4, c: 20, h: 1.5, u: 2.5, k: 31.25 }
+    - { A: '(t + 2)', B: '(t - 5)', p1: 2, q: 5, c: 50, h: 1.5, u: 3.5, k: 61.25 }
+  stem: |
+    A stone is thrown upward from the top of a cliff. After $t$ seconds its height above the sea, in meters, is
+    $$h = -5{{A}}{{B}}, \qquad t \ge 0.$$
+  parts:
+    - id: a
+      prompt: |
+        How high is the cliff?
+      rating: 1200
+      answer: { type: numeric, key: '{{c}}', unit: m }
+    - id: b
+      prompt: |
+        When does the stone reach the sea?
+      rating: 1250
+      answer: { type: numeric, key: '{{q}}', unit: s }
+    - id: c
+      prompt: |
+        What is the greatest height of the stone above the sea?
+      rating: 1360
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    **(a)** At $t = 0$, $h = -5 \times {{p1}} \times (-{{q}}) = {{c}}$. The cliff is {{c}} m high.
+
+    **(b)** $h = 0$ when $t = -{{p1}}$ or $t = {{q}}$. Time can't be negative, so the stone reaches the sea after {{q}} s.
+
+    **(c)** The graph is symmetrical, so the greatest height is halfway between $t = -{{p1}}$ and $t = {{q}}$, at $t = {{h}}$. Then $h = -5 \times {{u}} \times (-{{u}}) = {{k}}$. The greatest height is {{k}} m.
+  verify: |
+    def answers(p1, q, **k):
+        t = symbols("t")
+        h = -5 * (t + p1) * (t - q)
+        top = solve(expand(h.subs(t, t + 1) - h.subs(t, t - 1)), t)[0]
+        return {"a": h.subs(t, 0), "b": max(solve(h, t)), "c": h.subs(t, top)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.quadratic-graphs.pen-against-a-wall
+  title: "A Pen Against a Wall"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1400
+  responseSkills: { calculation: 1390, reading: 1400, reasoning: 1380 }
+  variants:
+    - { L: 40, h: 10, k: 200, w: 20 }
+    - { L: 60, h: 15, k: 450, w: 30 }
+    - { L: 52, h: 13, k: 338, w: 26 }
+    - { L: 36, h: 9, k: 162, w: 18 }
+  stem: |
+    A farmer uses {{L}} m of fencing to make a rectangular pen against a long straight wall. The wall forms one side, so only three sides need fencing. Find the greatest area the pen can have.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    Let the two sides that meet the wall each be $x$ m long. The third side uses what is left, ${{L}} - 2x$. So the area is
+    $$A = x({{L}} - 2x).$$
+
+    This is a parabola that opens downward. Its $x$-intercepts are 0 and {{w}}, so the turning point is halfway between, at $x = {{h}}$. Then
+    $$A = {{h}} \times ({{L}} - {{w}}) = {{h}} \times {{w}} = {{k}}.$$
+
+    The greatest area is {{k}} m².
+  verify: |
+    def answers(L, **k):
+        x = symbols("x")
+        A = x * (L - 2 * x)
+        best = max(A.subs(x, Rational(i, 4)) for i in range(0, 2 * L + 1))   # the best x is a multiple of 1/4
+        s = solve(diff(A, x), x)[0]
+        assert A.subs(x, s) == best
+        return {"a": best}
+
+- id: meth.functions.quadratic-graphs.through-three-points
+  title: "A Parabola Through Three Points"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  variants:
+    - { c: 5, p: 2, q: 4, P: 7, Q: 25, e: '2x^2 - 3x + 5', a: 2, b: -3, l1: '4a + 2b = 2', l2: '16a + 4b = 20', d1: '2a + b = 1', d2: '4a + b = 5' }
+    - { c: 3, p: -2, q: 3, P: -9, Q: 6, e: '-x^2 + 4x + 3', a: -1, b: 4, l1: '4a - 2b = -12', l2: '9a + 3b = 3', d1: '-2a + b = 6', d2: '3a + b = 1' }
+    - { c: -6, p: -1, q: 2, P: -4, Q: 8, e: '3x^2 + x - 6', a: 3, b: 1, l1: 'a - 1b = 2', l2: '4a + 2b = 14', d1: '-a + b = -2', d2: '2a + b = 7' }
+    - { c: 8, p: 2, q: 5, P: -2, Q: -2, e: 'x^2 - 7x + 8', a: 1, b: -7, l1: '4a + 2b = -10', l2: '25a + 5b = -10', d1: '2a + b = -5', d2: '5a + b = -2' }
+  stem: |
+    The graph of a quadratic function $f$ passes through $(0, {{c}})$, $({{p}}, {{P}})$ and $({{q}}, {{Q}})$. Find $f(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{e}}', vars: { x: {  } } }
+  solution: |
+    None of these is known to be a turning point, so use $f(x) = ax^2 + bx + c$. From $(0, {{c}})$, $c = {{c}}$.
+
+    Substitute the other two points, take ${{c}}$ from both sides, and divide by the $x$-value.
+
+    - At $({{p}}, {{P}})$: ${{d1}}$
+    - At $({{q}}, {{Q}})$: ${{d2}}$
+
+    Subtract one equation from the other to remove $b$. This gives $a = {{a}}$, and then $b = {{b}}$. So
+    $$f(x) = {{e}}.$$
+  verify: |
+    def answers(c, p, P, q, Q, **k):
+        x = symbols("x")
+        return {"a": expand(interpolate([(0, c), (p, P), (q, Q)], x))}
+
+- id: meth.functions.quadratic-graphs.turning-point-on-a-line
+  title: "A Turning Point on a Line"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1410 }
+  variants:
+    - { a: 1, b: -6, m: 1, c: -5, e: 'x^2 - 6x', l: 'x - 5', h: 3, t: -9, u: -2, v: 7 }
+    - { a: 2, b: -8, m: -1, c: 3, e: '2x^2 - 8x', l: '-x + 3', h: 2, t: -8, u: 1, v: 9 }
+    - { a: 1, b: 10, m: 2, c: 7, e: 'x^2 + 10x', l: '2x + 7', h: -5, t: -25, u: -3, v: 22 }
+    - { a: 3, b: -12, m: 1, c: 1, e: '3x^2 - 12x', l: 'x + 1', h: 2, t: -12, u: 3, v: 15 }
+  stem: |
+    The turning point of $y = {{e}} + k$ lies on the line $y = {{l}}$. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The axis of symmetry is $x = -\dfrac{ {{b}} }{2 \times {{a}} } = {{h}}$. It doesn't depend on $k$.
+
+    At $x = {{h}}$, the parabola has $y = {{t}} + k$. The line has $y = {{u}}$ there. The turning point is on the line, so
+    $${{t}} + k = {{u}}, \qquad k = {{v}}.$$
+  verify: |
+    def answers(a, b, m, c, **z):
+        x, k = symbols("x k")
+        h = Rational(-b, 2 * a)
+        y = a * x**2 + b * x + k
+        assert expand(y.subs(x, h + 1) - y.subs(x, h - 1)) == 0
+        return {"a": solve(y.subs(x, h) - (m * h + c), k)[0]}
+
+- id: meth.functions.quadratic-graphs.intercepts-six-apart
+  title: "Two Intercepts a Known Distance Apart"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1410 }
+  variants:
+    - { h: 5, k: -18, w: 6, d: 3, dd: 9, p: 2, q: 8, P: '(x - 2)', Q: '(x - 8)', a: 2, e: '2(x - 2)(x - 8)' }
+    - { h: 1, k: 48, w: 8, d: 4, dd: 16, p: -3, q: 5, P: '(x + 3)', Q: '(x - 5)', a: -3, e: '-3(x + 3)(x - 5)' }
+    - { h: 4, k: 8, w: 4, d: 2, dd: 4, p: 2, q: 6, P: '(x - 2)', Q: '(x - 6)', a: -2, e: '-2(x - 2)(x - 6)' }
+    - { h: -2, k: -75, w: 10, d: 5, dd: 25, p: -7, q: 3, P: '(x + 7)', Q: '(x - 3)', a: 3, e: '3(x + 7)(x - 3)' }
+  stem: |
+    A parabola $y = f(x)$ has its turning point at $({{h}}, {{k}})$. It crosses the $x$-axis at two points that are {{w}} units apart. Write $f(x)$ in factored form.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{e}}', vars: { x: {  } }, form: [factored] }
+  solution: |
+    The $x$-intercepts are the same distance from the axis $x = {{h}}$. They are {{w}} units apart, so they are at ${{h}} - {{d}} = {{p}}$ and ${{h}} + {{d}} = {{q}}$.
+
+    So $f(x) = a{{P}}{{Q}}$. Substitute the turning point:
+    $${{k}} = a \times {{d}} \times (-{{d}}) = -{{dd}}a, \qquad a = {{a}}.$$
+
+    $$f(x) = {{e}}$$
+  verify: |
+    def answers(h, k, w, **z):
+        x, a = symbols("x a")
+        s = solve(a * Rational(w, 2)**2 + k, a)[0]
+        return {"a": factor(s * (x - h)**2 + k)}
+
+- id: meth.functions.quadratic-graphs.signs-of-a-b-c
+  title: "What the Graph Says About a, b and c"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1430
+  responseSkills: { reasoning: 1430, reading: 1420 }
+  stem: |
+    The graph of $y = ax^2 + bx + c$ is shown.
+
+    ```diagram
+    view: [-3.4, 5.4, -3.2, 4.4]
+    width: 280
+    axes: { x: x, y: y }
+    alt: "A parabola that opens downward, crosses the x-axis once on each side of the origin, and has its turning point to the right of the y-axis"
+    points: {}
+    draw:
+      - { type: function, fn: '-0.3(x + 1.6)(x - 4.4)', color: accent }
+    ```
+
+    Which statements are true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$a > 0$' }
+        - { id: b, text: '$b > 0$' }
+        - { id: c, text: '$c > 0$' }
+        - { id: d, text: '$a + b + c > 0$' }
+        - { id: e, text: '$4a + 2b + c < 0$' }
+      answer: { type: multi-select, key: [b, c, d] }
+  solution: |
+    - The parabola opens downward, so $a < 0$, not $a > 0$. **False.**
+    - The axis of symmetry $x = -\dfrac{b}{2a}$ is to the right of the $y$-axis, so $-\dfrac{b}{2a}$ is positive. Since $a$ is negative, $b$ must be positive. **True.**
+    - The $y$-intercept is $c$, and it is above the origin. **True.**
+    - $a + b + c$ is the value of $y$ at $x = 1$. The curve is above the $x$-axis there. **True.**
+    - $4a + 2b + c$ is the value of $y$ at $x = 2$, which is also above the $x$-axis, so $4a + 2b + c > 0$. **False.**
+
+- id: meth.functions.quadratic-graphs.truck-under-an-arch
+  title: "A Truck in an Arched Tunnel"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1430
+  responseSkills: { calculation: 1410, reading: 1430 }
+  variants:
+    - { w: 10, h: 5, d: 2, g: 5, gg: 25, a: '-\frac{1}{5}', v: 4.2, q: 3, t: 4 }
+    - { w: 12, h: 6, d: 2, g: 6, gg: 36, a: '-\frac{1}{6}', v: '\frac{16}{3}', q: 4, t: 4 }
+    - { w: 8, h: 4, d: 1, g: 4, gg: 16, a: '-\frac{1}{4}', v: 3.75, q: 3, t: 2 }
+  stem: |
+    The opening of a tunnel is a parabola {{w}} m wide at ground level and {{h}} m high in the middle. A truck {{t}} m wide drives through the middle of the tunnel. What is the greatest height the truck can have, if its top is flat?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    Put the origin on the ground, directly below the highest point. The turning point is $(0, {{h}})$, so the arch is $y = ax^2 + {{h}}$.
+
+    It meets the ground at $x = {{g}}$: $0 = {{gg}}a + {{h}}$, so $a = {{a}}$.
+
+    The truck reaches {{d}} m on each side of the middle. The arch is lowest above the truck's edges, at $x = {{d}}$:
+    $$y = {{a}} \times {{d}}^2 + {{h}} = {{v}}.$$
+
+    The truck must be no more than ${{v}}$ m high.
+  verify: |
+    def answers(w, h, t, **k):
+        x = symbols("x")
+        arch = interpolate([(0, 0), (Rational(w, 2), h), (w, 0)], x)
+        return {"a": arch.subs(x, Rational(w - t, 2))}
+
+- id: meth.functions.quadratic-graphs.two-equal-heights
+  title: "Two Points at the Same Height"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { p: 1, q: 7, y: 5, k: -13, m: '4', d: '3', dd: '9', r: 18, a: '2', e: '2(x - 4)^2 - 13', B: '(x - 4)', C: '- 13' }
+    - { p: -3, q: 5, y: 20, k: 4, m: '1', d: '4', dd: '16', r: 16, a: '1', e: '(x - 1)^2 + 4', B: '(x - 1)', C: '+ 4' }
+    - { p: -2, q: 6, y: 3, k: -5, m: '2', d: '4', dd: '16', r: 8, a: '\frac{1}{2}', e: '\frac{1}{2}(x - 2)^2 - 5', B: '(x - 2)', C: '- 5' }
+    - { p: -1, q: 5, y: 11, k: -7, m: '2', d: '3', dd: '9', r: 18, a: '2', e: '2(x - 2)^2 - 7', B: '(x - 2)', C: '- 7' }
+  stem: |
+    A quadratic function $f$ has $f({{p}}) = f({{q}}) = {{y}}$, and its least value is ${{k}}$. Find $f(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{e}}', vars: { x: {  } } }
+  solution: |
+    The graph has the same height at $x = {{p}}$ and $x = {{q}}$, so the axis of symmetry is halfway between: $x = {{m}}$. The least value is at the turning point, which is $({{m}}, {{k}})$.
+
+    So $f(x) = a{{B}}^2 {{C}}$. Substitute $f({{q}}) = {{y}}$:
+    $${{dd}}a {{C}} = {{y}}, \qquad {{dd}}a = {{r}}, \qquad a = {{a}}.$$
+
+    $$f(x) = {{e}}$$
+  verify: |
+    def answers(p, q, y, k, **z):
+        x, a = symbols("x a")
+        g = a * (x - p) * (x - q) + y
+        low = g.subs(x, Rational(p + q, 2))
+        return {"a": expand(g.subs(a, solve(low - k, a)[0]))}
+
+- id: meth.functions.quadratic-graphs.chord-of-given-width
+  title: "A Chord of a Given Width"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1450, reading: 1440 }
+  variants:
+    - { a: 2, b: 3, c: -5, w: 6, d: 3, e: '2(x - 3)^2 - 5', C: '- 5', v: 13 }
+    - { a: -3, b: 1, c: 20, w: 4, d: 2, e: '-3(x - 1)^2 + 20', C: '+ 20', v: 8 }
+    - { a: 3, b: -2, c: 1, w: 8, d: 4, e: '3(x + 2)^2 + 1', C: '+ 1', v: 49 }
+    - { a: -2, b: 5, c: 30, w: 10, d: 5, e: '-2(x - 5)^2 + 30', C: '+ 30', v: -20 }
+  stem: |
+    The horizontal line $y = k$ crosses the parabola $y = {{e}}$ at two points that are {{w}} units apart. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The turning point is $({{b}}, {{c}})$, and the axis of symmetry is $x = {{b}}$. The two crossing points are at the same height, so they are mirror images in the axis. Each is ${{w}} \div 2 = {{d}}$ units from it.
+
+    So one of them is at $x = {{b}} + {{d}}$, where the bracket equals {{d}}:
+    $$k = {{a}} \times {{d}}^2 {{C}} = {{v}}.$$
+  verify: |
+    def answers(a, b, c, w, **z):
+        x = symbols("x"); k = symbols("k")
+        r = solve(a * (x - b)**2 + c - k, x)      # the two crossings
+        return {"a": solve(Eq(expand((r[1] - r[0])**2), w**2), k)[0]}
+
+- id: meth.functions.quadratic-graphs.ticket-price
+  title: "Setting the Ticket Price"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1470
+  responseSkills: { calculation: 1440, reading: 1470, reasoning: 1440 }
+  variants:
+    - { n: 300, p: 20, d: 10, q: 30, h: 5, w: 25, v: '25.00' }
+    - { n: 480, p: 16, d: 12, q: 40, h: 12, w: 28, v: '28.00' }
+    - { n: 400, p: 25, d: 8, q: 50, h: 12.5, w: 37.5, v: '37.50' }
+  stem: |
+    A theater sells {{n}} tickets a night at \${{p}} each. For every \$1 added to the price, it sells {{d}} fewer tickets. Which ticket price brings in the most money?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', rounding: money }
+  solution: |
+    Let the price go up by \$$x$. Then each ticket costs ${{p}} + x$ dollars, and ${{n}} - {{d}}x$ tickets are sold. The money taken, in dollars, is
+    $$M = ({{p}} + x)({{n}} - {{d}}x).$$
+
+    This is a quadratic in factored form, and it opens downward. $M = 0$ when $x = -{{p}}$ or $x = {{q}}$. The greatest value is halfway between, at $x = \dfrac{-{{p}} + {{q}} }{2} = {{h}}$.
+
+    The best price is ${{p}} + {{h}} = {{w}}$ dollars.
+  verify: |
+    def answers(n, p, d, **k):
+        best = max(((p + Rational(i, 2)) * (n - d * Rational(i, 2)), p + Rational(i, 2)) for i in range(0, 200))
+        return {"a": best[1]}
+
+- id: meth.functions.quadratic-graphs.upside-down-at-a-line
+  title: "A Parabola and Its Mirror Image"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1510
+  responseSkills: { calculation: 1490, reasoning: 1510 }
+  variants:
+    - { a: 1, b: -4, c: 7, m: 1, n: 2, e: 'x^2 - 4x + 7', g: '-x^2 + 4x - 5', h: 2, k: 3, j: -1 }
+    - { a: 2, b: -12, c: 19, m: 4, n: 8, e: '2x^2 - 12x + 19', g: '-2x^2 + 12x - 11', h: 3, k: 1, j: 7 }
+    - { a: 1, b: 6, c: 5, m: 2, n: 4, e: 'x^2 + 6x + 5', g: '-x^2 - 6x - 1', h: -3, k: -4, j: 8 }
+  stem: |
+    The parabola $y = {{e}}$ is reflected in the horizontal line $y = {{m}}$. The image is the graph of $y = g(x)$. Find $g(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{g}}', vars: { x: {  } } }
+  solution: |
+    Take a point $(x, y)$ on the original. Its image is directly above or below it, the same distance from the line $y = {{m}}$ on the other side. So ${{m}}$ is halfway between $y$ and $g(x)$:
+    $$\frac{y + g(x)}{2} = {{m}}, \qquad \text{so} \qquad g(x) = {{n}} - y.$$
+
+    Therefore $g(x) = {{n}} - \left({{e}}\right) = {{g}}$.
+
+    Check with the turning points: the original's is $({{h}}, {{k}})$ and the image's is $({{h}}, {{j}})$. These are the same distance from the line $y = {{m}}$.
+  verify: |
+    def answers(a, b, c, m, **z):
+        x = symbols("x")
+        y = a * x**2 + b * x + c
+        pts = [(t, m + (m - y.subs(x, t))) for t in (0, 1, 2)]
+        return {"a": expand(interpolate(pts, x))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.quadratic-graphs.best-meeting-point
+  title: "The Least Total of Three Squares"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { a: 1, b: 4, c: 10, B: 30, C: 117, h: 5, p: 16, q: 1, r: 25, k: 42 }
+    - { a: 2, b: 3, c: 13, B: 36, C: 182, h: 6, p: 16, q: 9, r: 49, k: 74 }
+    - { a: 5, b: 6, c: 10, B: 42, C: 161, h: 7, p: 4, q: 1, r: 9, k: 14 }
+  stem: |
+    Find the least possible value of $(x - {{a}})^2 + (x - {{b}})^2 + (x - {{c}})^2$, and the value of $x$ that gives it.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: |
+        Least value
+      marks: 1
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The three squares can't all be 0 at once, so look at the whole expression. Expand and collect:
+    $$3x^2 - 2({{a}} + {{b}} + {{c}})x + ({{a}}^2 + {{b}}^2 + {{c}}^2) = 3x^2 - {{B}}x + {{C}}.$$
+
+    This is a single quadratic, with its minimum on the axis of symmetry:
+    $$x = \frac{ {{B}} }{2 \times 3} = {{h}}.$$
+
+    The least value is $({{h}} - {{a}})^2 + ({{h}} - {{b}})^2 + ({{h}} - {{c}})^2 = {{p}} + {{q}} + {{r}} = {{k}}$.
+
+    The best $x$ is the average of {{a}}, {{b}} and {{c}}.
+  verify: |
+    def answers(a, b, c, **z):
+        x, h, m = symbols("x h m")
+        y = expand((x - a)**2 + (x - b)**2 + (x - c)**2)
+        s = solve(Poly(expand(y - 3 * (x - h)**2 - m), x).coeffs(), [h, m], dict=True)[0]
+        return {"a": s[h], "b": s[m]}
+
+- id: meth.functions.quadratic-graphs.rectangle-in-a-triangle
+  title: "The Largest Rectangle in a Triangle"
+  skills: { primary: meth.functions.quadratic-graphs, secondary: [meth.functions.linear] }
+  subsection: "Quadratic relationships"
+  rating: 1570
+  responseSkills: { calculation: 1530, reading: 1560, reasoning: 1570, synthesis: 1550 }
+  variants:
+    - { p: 8, q: 6, m: '\frac{3}{4}', h: 4, k: 3, v: 12 }
+    - { p: 10, q: 6, m: '\frac{3}{5}', h: 5, k: 3, v: 15 }
+    - { p: 20, q: 14, m: '\frac{7}{10}', h: 10, k: 7, v: 70 }
+  stem: |
+    A right-angled triangular piece of metal has shorter sides of {{p}} cm and {{q}} cm. A rectangle is cut from it, with two of its sides along the shorter sides of the triangle and one corner on the longest side. Find the greatest possible area of the rectangle.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: 'cm^2' }
+  solution: |
+    Put the right angle at the origin, with the shorter sides along the axes. The longest side joins $(0, {{q}})$ and $({{p}}, 0)$, so its gradient is $-{{m}}$ and its equation is
+    $$y = {{q}} - {{m}}x.$$
+
+    If the corner of the rectangle on this line is $(x, y)$, the area is
+    $$A = xy = x\left({{q}} - {{m}}x\right).$$
+
+    This is a parabola that opens downward, with $x$-intercepts 0 and {{p}}. The greatest area is halfway between, at $x = {{h}}$, where $y = {{k}}$:
+    $$A = {{h}} \times {{k}} = {{v}}.$$
+
+    The greatest area is {{v}} cm², which is half the area of the triangle.
+  verify: |
+    def answers(p, q, **k):
+        x = symbols("x")
+        A = x * (q - Rational(q, p) * x)
+        s = solve(diff(A, x), x)[0]
+        assert all(A.subs(x, s) > A.subs(x, s + e) for e in (-1, 1))
+        return {"a": A.subs(x, s)}
+
+- id: meth.functions.quadratic-graphs.same-height-then-add
+  title: "Equal Values and the Sum of the Inputs"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1570
+  responseSkills: { proof: 1570, reasoning: 1560, clarity: 1520 }
+  stem: |
+    $f(x) = ax^2 + bx + c$ with $a \ne 0$. Two different numbers $p$ and $q$ have $f(p) = f(q)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(p + q) = f(0)$.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: use, description: "Uses f(p) = f(q) or the symmetry of the parabola to link p + q to the axis (e.g. a(p + q) + b = 0, or (p + q)/2 = −b/(2a))", points: 2, dimension: reasoning }
+          - { id: evaluate, description: "Works out f(p + q) and compares it with f(0) = c", points: 1, dimension: reasoning }
+          - { id: finish, description: "Completes the proof, using p ≠ q where it is needed", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Explain this result with a sketch or in words, using the symmetry of the graph.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: axis, description: "Says that the axis of symmetry is halfway between p and q, at (p + q)/2", points: 1, dimension: reasoning }
+          - { id: mirror, description: "Explains that 0 and p + q are the same distance from the axis, so the graph has the same height there", points: 1, dimension: clarity }
+  solution: |
+    **(a)** From $f(p) = f(q)$,
+    $$ap^2 + bp + c = aq^2 + bq + c, \qquad \text{so} \qquad a(p^2 - q^2) + b(p - q) = 0.$$
+
+    Factorize $p^2 - q^2 = (p - q)(p + q)$:
+    $$(p - q)\big(a(p + q) + b\big) = 0.$$
+
+    Since $p \ne q$, the first bracket isn't 0. So $a(p + q) + b = 0$. Then
+    $$f(p + q) = a(p + q)^2 + b(p + q) + c = (p + q)\big(a(p + q) + b\big) + c = 0 + c = c.$$
+
+    And $f(0) = c$, so $f(p + q) = f(0)$.
+
+    **(b)** The graph has the same height at $p$ and $q$, so its axis of symmetry is halfway between them, at $\dfrac{p + q}{2}$. The numbers 0 and $p + q$ are also the same distance from this axis, one on each side. So they are mirror images, and the graph has the same height at both.
+
+- id: meth.functions.quadratic-graphs.path-of-the-turning-points
+  title: "Where Do the Turning Points Go?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { c: 4, g: '4 - x^2' }
+    - { c: 9, g: '9 - x^2' }
+    - { c: 7, g: '7 - x^2' }
+  stem: |
+    For each value of the constant $k$, the graph of $y = x^2 + kx + {{c}}$ is a parabola. As $k$ changes, its turning point moves along a curve. Find the equation of this curve, in the form $y = g(x)$, by giving $g(x)$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{g}}', vars: { x: {  } } }
+  solution: |
+    The turning point is at $x = -\dfrac{k}{2}$, and its height is
+    $$y = \left(-\frac{k}{2}\right)^2 + k\left(-\frac{k}{2}\right) + {{c}} = \frac{k^2}{4} - \frac{k^2}{2} + {{c}} = {{c}} - \frac{k^2}{4}.$$
+
+    To find the curve, link $y$ to $x$ without $k$. From the first equation, $k = -2x$. So
+    $$y = {{c}} - \frac{(-2x)^2}{4} = {{c}} - x^2.$$
+
+    Every turning point lies on $y = {{g}}$, which is another parabola, upside down.
+  verify: |
+    def answers(c, g):
+        x = symbols("x")
+        pts = []
+        for k in (0, 2, 4, 6):
+            h = Rational(-k, 2); pts.append((h, h**2 + k * h + c))
+        curve = expand(interpolate(pts[:3], x))
+        assert curve.subs(x, pts[3][0]) == pts[3][1]
+        return {"a": curve}
+
+- id: meth.functions.quadratic-graphs.closest-ships
+  title: "When Are the Ships Closest?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1600
+  responseSkills: { calculation: 1570, reading: 1590, reasoning: 1590, synthesis: 1570 }
+  variants:
+    - { d: 50, u: 12, w: 16, q: 400, r: 1200, s: 2500, t: 1.5, x: 32, y: 24, z: 1600, v: 40 }
+    - { d: 75, u: 20, w: 15, q: 625, r: 3000, s: 5625, t: 2.4, x: 27, y: 36, z: 2025, v: 45 }
+    - { d: 60, u: 24, w: 18, q: 900, r: 2880, s: 3600, t: 1.6, x: 21.6, y: 28.8, z: 1296, v: 36 }
+  stem: |
+    At noon, ship $A$ is {{d}} km due west of ship $B$. Ship $A$ sails east at {{u}} km/h and ship $B$ sails north at {{w}} km/h. Find the shortest distance between the ships.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: km }
+  solution: |
+    Put $B$'s starting point at the origin. After $t$ hours $A$ is at $(-{{d}} + {{u}}t, 0)$ and $B$ is at $(0, {{w}}t)$. By Pythagoras, the distance $D$ between them satisfies
+    $$D^2 = ({{d}} - {{u}}t)^2 + ({{w}}t)^2 = {{q}}t^2 - {{r}}t + {{s}}.$$
+
+    $D$ is smallest when $D^2$ is smallest, and $D^2$ is a quadratic in $t$ that opens upward. Its axis is at
+    $$t = \frac{ {{r}} }{2 \times {{q}} } = {{t}}.$$
+
+    At this time, $A$ is ${{d}} - {{u}} \times {{t}} = {{x}}$ km from the origin and $B$ is ${{w}} \times {{t}} = {{y}}$ km from it. So
+    $$D = \sqrt{ {{x}}^2 + {{y}}^2 } = \sqrt{ {{z}} } = {{v}}.$$
+
+    The shortest distance is {{v}} km.
+  verify: |
+    def answers(d, u, w, **k):
+        from sympy import Line, Point
+        # relative to B, ship A moves in a straight line: distance from the origin to that line
+        return {"a": Line(Point(-d, 0), Point(-d + u, -w)).distance(Point(0, 0))}
+
+- id: meth.functions.quadratic-graphs.point-and-line-parabola
+  title: "A Point and a Line That Make a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1650
+  responseSkills: { calculation: 1610, reading: 1620, reasoning: 1650, synthesis: 1630 }
+  variants:
+    - { n: 8, e: '\frac{1}{8}x^2', v: 2 }
+    - { n: 12, e: '\frac{1}{12}x^2', v: 3 }
+    - { n: 20, e: '\frac{1}{20}x^2', v: 5 }
+  stem: |
+    Every point on the parabola $y = {{e}}$ is the same distance from the point $F(0, p)$ as from the horizontal line $y = -p$, where $p$ is a positive constant. Find $p$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Take any point $(x, y)$ on the curve. Its height is never negative, so its distance from the line $y = -p$ is $y + p$. By Pythagoras, its distance from $F$ is $\sqrt{x^2 + (y - p)^2}$.
+
+    These are equal, so
+    $$x^2 + (y - p)^2 = (y + p)^2.$$
+
+    Expand both sides: $x^2 + y^2 - 2py + p^2 = y^2 + 2py + p^2$, which leaves
+    $$x^2 = 4py, \qquad y = \frac{x^2}{4p}.$$
+
+    This must be $y = {{e}}$ for every $x$, so $4p = {{n}}$ and $p = {{v}}$.
+  verify: |
+    def answers(n, **z):
+        p = symbols("p", positive=True)
+        X, Y = 3, Rational(9, n)
+        s = solve(Eq(X**2 + (Y - p)**2, (Y + p)**2), p)[0]
+        x = symbols("x")
+        assert expand(x**2 + (x**2 / n - s)**2 - (x**2 / n + s)**2) == 0
+        return {"a": s}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.quadratic-graphs.gap-under-a-chord
+  title: "The Gap Between a Chord and a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    $P$ and $Q$ are two points on the parabola $y = ax^2 + bx + c$, where $a > 0$. The $x$-coordinate of $Q$ is $w$ more than the $x$-coordinate of $P$. $M$ is the midpoint of the chord $PQ$, and $N$ is the point of the parabola directly below $M$.
+
+    Prove that the length $MN$ depends only on $a$ and $w$, and not on where the chord is or on $b$ or $c$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: setup, description: "Names the x-coordinates conveniently (e.g. m − w/2 and m + w/2, with M at x = m)", points: 1, dimension: reasoning }
+          - { id: mid, description: "Finds the height of M as the average of the heights of P and Q", points: 1, dimension: reasoning }
+          - { id: gap, description: "Subtracts the height of the parabola at the same x", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies correctly to aw²/4, with b, c and m all disappearing", points: 1, dimension: proof }
+          - { id: conclude, description: "States clearly why this proves the claim", points: 1, dimension: clarity }
+  solution: |
+    Let $M$ have $x$-coordinate $m$ and let $d = \dfrac{w}{2}$. Then $P$ is at $x = m - d$ and $Q$ is at $x = m + d$.
+
+    The height of $M$ is the average of the heights of $P$ and $Q$. Take the terms one at a time.
+
+    - The average of $a(m - d)^2$ and $a(m + d)^2$ is $a \times \dfrac{2m^2 + 2d^2}{2} = am^2 + ad^2$.
+    - The average of $b(m - d)$ and $b(m + d)$ is $bm$.
+    - The average of $c$ and $c$ is $c$.
+
+    So $M$ has height $am^2 + ad^2 + bm + c$. The point $N$ is on the parabola at $x = m$, so its height is $am^2 + bm + c$. Therefore
+    $$MN = (am^2 + ad^2 + bm + c) - (am^2 + bm + c) = ad^2 = \frac{aw^2}{4}.$$
+
+    This is positive, because $a > 0$, so $N$ really is below $M$. It contains only $a$ and $w$. So $MN$ is the same for every chord of the same width, wherever it is, and doesn't depend on $b$ or $c$.
+
+- id: meth.functions.quadratic-graphs.squeezed-between-two-parabolas
+  title: "A Quadratic Between Two Others"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1720
+  responseSkills: { calculation: 1660, reasoning: 1720, synthesis: 1700 }
+  variants:
+    - { h: 1, k: 2, L: 'x^2 - 2x + 3', U: '3x^2 - 6x + 5', l: '(x - 1)^2 + 2', u: '3(x - 1)^2 + 2', p: 6, P: 52, q: 11, d: 5, dd: 25, r: 50, a: '2', B: '(x - 1)', C: '+ 2', e: 10, v: '202', g: '2(x - 1)^2 + 2' }
+    - { h: 2, k: 5, L: 'x^2 - 4x + 9', U: '3x^2 - 12x + 17', l: '(x - 2)^2 + 5', u: '3(x - 2)^2 + 5', p: 6, P: 45, q: 10, d: 4, dd: 16, r: 40, a: '\frac{5}{2}', B: '(x - 2)', C: '+ 5', e: 8, v: '165', g: '\frac{5}{2}(x - 2)^2 + 5' }
+    - { h: 3, k: 1, L: 'x^2 - 6x + 10', U: '3x^2 - 18x + 28', l: '(x - 3)^2 + 1', u: '3(x - 3)^2 + 1', p: 7, P: 41, q: 11, d: 4, dd: 16, r: 40, a: '\frac{5}{2}', B: '(x - 3)', C: '+ 1', e: 8, v: '161', g: '\frac{5}{2}(x - 3)^2 + 1' }
+  stem: |
+    $f$ is a quadratic function, and for every value of $x$,
+    $${{L}} \le f(x) \le {{U}}.$$
+
+    Also, $f({{p}}) = {{P}}$. Find $f({{q}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Find the turning points of the two outer parabolas. Both axes are $x = {{h}}$, and at $x = {{h}}$ both have the value {{k}}. So they are
+    $$y = {{l}} \qquad \text{and} \qquad y = {{u}}.$$
+
+    They touch at $({{h}}, {{k}})$, so $f({{h}})$ is trapped: $f({{h}}) = {{k}}$.
+
+    Everywhere else, $f(x) \ge {{l}} > {{k}}$. So {{k}} is the least value of $f$, and $({{h}}, {{k}})$ is its turning point. Therefore
+    $$f(x) = a{{B}}^2 {{C}}.$$
+
+    Substitute $f({{p}}) = {{P}}$: ${{dd}}a = {{r}}$, so $a = {{a}}$. This is between 1 and 3, so $f$ really does fit between the two parabolas.
+
+    Then $f({{q}}) = {{a}} \times {{e}}^2 {{C}} = {{v}}$.
+  verify: |
+    def answers(h, k, p, P, q, **z):
+        x, a, b, c = symbols("x a b c")
+        g = a * x**2 + b * x + c
+        # f - lower must be a square multiple touching at its least value: same value and same axis as the lower curve
+        s = solve([g.subs(x, h) - k, g.subs(x, p) - P, g.subs(x, 2 * h - p) - P], [a, b, c])
+        fx = g.subs(s)
+        for t in range(-20, 21):
+            assert (t - h)**2 + k <= fx.subs(x, t) <= 3 * (t - h)**2 + k
+        return {"a": fx.subs(x, q)}
+
+- id: meth.functions.quadratic-graphs.integers-forever
+  title: "Three Integer Values Are Enough"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730, clarity: 1690 }
+  stem: |
+    $f(x) = ax^2 + bx + c$ is a quadratic function, and $f(0)$, $f(1)$ and $f(2)$ are all integers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(n)$ is an integer for every positive integer $n$.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second difference f(2) − 2f(1) + f(0) = 2a and says that it is an integer", points: 1, dimension: reasoning }
+          - { id: constant, description: "Shows that the steps f(n + 1) − f(n) go up by the same amount, 2a, each time", points: 1, dimension: reasoning }
+          - { id: steps, description: "Deduces that every step is an integer, because the first step is", points: 1, dimension: reasoning }
+          - { id: values, description: "Completes the proof by adding integer steps to an integer starting value (or an equivalent algebraic argument, e.g. writing f(n) with n(n − 1)/2)", points: 1, dimension: proof }
+          - { id: clear, description: "Writes the argument in a clear order", points: 1, dimension: clarity }
+    - id: b
+      prompt: |
+        Must $a$, $b$ and $c$ be integers? Prove it or give an example to show otherwise.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: example, description: "Gives an example with coefficients that aren't all integers (e.g. ½x² + ½x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that f(0), f(1) and f(2) are integers for it", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $s_n = f(n + 1) - f(n)$ be the step from $n$ to $n + 1$. Then
+    $$s_n = a\big((n + 1)^2 - n^2\big) + b = a(2n + 1) + b.$$
+
+    The next step is $s_{n+1} = a(2n + 3) + b$, so every step is $2a$ more than the one before.
+
+    The first two steps are $s_0 = f(1) - f(0)$ and $s_1 = f(2) - f(1)$. Both are differences of integers, so they are integers. So $2a = s_1 - s_0$ is an integer too.
+
+    Start with $s_0$, an integer, and keep adding the integer $2a$. Every step $s_n$ is therefore an integer.
+
+    Finally, start with $f(0)$, an integer, and add the steps one at a time to reach $f(1), f(2), f(3)$ and so on. Every value $f(n)$ is an integer.
+
+    **(b)** No. Take $f(x) = \frac{1}{2}x^2 + \frac{1}{2}x$. Then $f(0) = 0$, $f(1) = 1$ and $f(2) = 2 + 1 = 3$ are integers, but $a$ and $b$ are both $\frac{1}{2}$.
+
+- id: meth.functions.quadratic-graphs.kept-in-a-box
+  title: "A Parabola Kept in a Box"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1780
+  responseSkills: { proof: 1780, reasoning: 1770, clarity: 1720 }
+  stem: |
+    $f(x) = ax^2 + bx + c$, and $-1 \le f(x) \le 1$ whenever $-1 \le x \le 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $-2 \le a \le 2$.
+      marks: 4
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: values, description: "Chooses useful values of x and writes f there in terms of a, b and c (e.g. f(1), f(−1) and f(0))", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines them so that only a is left (e.g. f(1) + f(−1) − 2f(0) = 2a)", points: 2, dimension: reasoning }
+          - { id: bound, description: "Completes the proof by using the limits on each value to show that 2a is between −4 and 4", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find a quadratic with $a = 2$ that meets the condition, and show that it is the only one.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: equality, description: "Explains that a = 2 forces f(1) = f(−1) = 1 and f(0) = −1", points: 1, dimension: reasoning }
+          - { id: solve, description: "Finds f(x) = 2x² − 1", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that its values stay between −1 and 1 for −1 ≤ x ≤ 1", points: 1, dimension: proof }
+          - { id: only, description: "States clearly why there is no other", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Look at three values of $x$ inside the allowed range.
+    $$f(1) = a + b + c, \qquad f(-1) = a - b + c, \qquad f(0) = c$$
+
+    Adding the first two removes $b$, and taking away $2f(0)$ removes $c$:
+    $$f(1) + f(-1) - 2f(0) = 2a.$$
+
+    Each of $f(1)$, $f(-1)$ and $f(0)$ is between $-1$ and $1$. The left side is greatest if $f(1) = f(-1) = 1$ and $f(0) = -1$, which gives 4. It is least if they are $-1$, $-1$ and $1$, which gives $-4$. So $-4 \le 2a \le 4$, and $-2 \le a \le 2$.
+
+    **(b)** If $a = 2$, then $f(1) + f(-1) - 2f(0) = 4$. This is the greatest possible value, and it is reached only when $f(1) = 1$, $f(-1) = 1$ and $f(0) = -1$.
+
+    So $c = -1$. From $f(1) = f(-1)$, $b = 0$. The only possibility is $f(x) = 2x^2 - 1$.
+
+    It does work. When $-1 \le x \le 1$, $x^2$ is between 0 and 1, so $2x^2 - 1$ is between $-1$ and $1$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: subtracts two parabolas with the same zeros and uses the shared axis; nearest anchor: a three-set count (1420).
+- id: meth.functions.quadratic-graphs.lens-between-two-parabolas
+  title: "The Widest Gap Between Two Parabolas"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { f: '(x - 1)(x - 5)', g: '-2(x - 1)(x - 5)', p: 1, q: 5, A: 1, B: -2, h: 3, y1: -4, y2: 8, k: 12 }
+    - { f: '(x - 2)(x - 8)', g: '-(x - 2)(x - 8)', p: 2, q: 8, A: 1, B: -1, h: 5, y1: -9, y2: 9, k: 18 }
+    - { f: '2(x + 1)(x - 3)', g: '-(x + 1)(x - 3)', p: -1, q: 3, A: 2, B: -1, h: 1, y1: -8, y2: 4, k: 12 }
+    - { f: '(x + 2)(x - 4)', g: '-3(x + 2)(x - 4)', p: -2, q: 4, A: 1, B: -3, h: 1, y1: -9, y2: 27, k: 36 }
+  stem: |
+    The parabolas $y = {{f}}$ and $y = {{g}}$ enclose a region between them. A vertical line segment is drawn across the region, from one parabola to the other. Find the greatest length it can have.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Both parabolas cross the $x$-axis at $x = {{p}}$ and $x = {{q}}$, so these are the two points where they meet. They have the same axis of symmetry, halfway between: $x = {{h}}$.
+
+    One opens upward and the other opens downward. Between ${{p}}$ and ${{q}}$, the first is below the $x$-axis and the second is above it. Each is furthest from the $x$-axis at its turning point, and both turning points are on the line $x = {{h}}$. So the longest segment is there.
+
+    At $x = {{h}}$, the first parabola has $y = {{y1}}$ and the second has $y = {{y2}}$. The length is ${{y2}} - ({{y1}}) = {{k}}$.
+  verify: |
+    def answers(p, q, A, B, **rest):
+        x = symbols("x", real=True)
+        gap = (B - A)*(x - p)*(x - q)
+        s = solve(diff(gap, x), x)[0]
+        assert all(gap.subs(x, Rational(p) + Rational((q - p)*j, 50)) <= gap.subs(x, s) for j in range(51))
+        return {"a": gap.subs(x, s)}
+
+# Rating: finds a two-coefficient rule from two facts and rejects the straight-line guess; nearest anchor: a three-set count (1420).
+- id: meth.functions.quadratic-graphs.stopping-distance
+  title: "How Far Does a Car Travel Before It Stops?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400, reading: 1390 }
+  variants:
+    - { u: 50, U: 25, v: 100, V: 80, w: 80, e: '50a + 2500b = 25', f: '100a + 10000b = 80', g: '100a + 5000b = 50', h: '5000b = 30', a: '0.2', b: '0.006', s: '16 + 38.4', k: '54.4' }
+    - { u: 40, U: 20, v: 80, V: 64, w: 60, e: '40a + 1600b = 20', f: '80a + 6400b = 64', g: '80a + 3200b = 40', h: '3200b = 24', a: '0.2', b: '0.0075', s: '12 + 27', k: '39' }
+    - { u: 40, U: 16, v: 80, V: 48, w: 100, e: '40a + 1600b = 16', f: '80a + 6400b = 48', g: '80a + 3200b = 32', h: '3200b = 16', a: '0.2', b: '0.005', s: '20 + 50', k: '70' }
+  stem: |
+    A driver sees a danger ahead and stops the car. At a speed of $v$ km/h, the car travels $d = av + bv^2$ meters before it stops, where $a$ and $b$ are constants. The first term is for the time the driver takes to react, and the second is for the braking.
+
+    The distance is {{U}} m at {{u}} km/h and {{V}} m at {{v}} km/h.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$ and $b$, in that order.
+      marks: 2
+      rating: 1410
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        Find the distance at {{w}} km/h.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    **(a)** Substitute the two facts:
+    $${{e}} \qquad \text{and} \qquad {{f}}.$$
+
+    Double the first equation to get ${{g}}$. Subtract it from the second: ${{h}}$, so $b = {{b}}$. Then the first equation gives $a = {{a}}$.
+
+    **(b)** At ${{w}}$ km/h,
+    $$d = {{a}} \times {{w}} + {{b}} \times {{w}}^2 = {{s}} = {{k}} \text{ m}.$$
+
+    The relationship is quadratic, not linear, so reading a value from the straight line through the two known points would be wrong.
+  verify: |
+    def answers(u, U, v, V, w, **rest):
+        a, b = symbols("a b")
+        s = solve([a*u + b*u**2 - U, a*v + b*v**2 - V], [a, b])
+        return {"a": [s[a], s[b]], "b": s[a]*w + s[b]*w**2}
+
+# Rating: places axes, finds the equation and adds heights in pairs; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.functions.quadratic-graphs.hangers-under-a-cable
+  title: "The Hangers of a Suspension Bridge"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  variants:
+    - { w: 40, H: 12, m: 2, g: 5, r: 20, rr: 400, D: 10, a: '\frac{1}{40}', xs: '5, 10 and 15', hs: '2.625 + 4.5 + 7.625', q: '14.75', n: 7, k: '31.5' }
+    - { w: 60, H: 20, m: 2, g: 10, r: 30, rr: 900, D: 18, a: '\frac{1}{50}', xs: '10 and 20', hs: '4 + 10', q: '14', n: 5, k: '30' }
+    - { w: 80, H: 19, m: 3, g: 10, r: 40, rr: 1600, D: 16, a: '\frac{1}{100}', xs: '10, 20 and 30', hs: '4 + 7 + 12', q: '23', n: 7, k: '49' }
+  stem: |
+    The cable of a bridge hangs in the shape of a parabola between two towers that are {{w}} m apart. The cable is {{H}} m above the flat road at each tower, and {{m}} m above it at its lowest point, halfway between them.
+
+    Vertical rods join the cable to the road every {{g}} m, with one at the lowest point. There are none at the towers.
+  parts:
+    - id: a
+      prompt: Find the total length of the rods.
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', unit: m }
+  solution: |
+    Let $x$ be the distance in meters to the right of the lowest point, and $y$ the height above the road. The turning point is $(0, {{m}})$, so $y = ax^2 + {{m}}$.
+
+    The towers are at $x = \pm {{r}}$, where $y = {{H}}$. So ${{rr}}a = {{D}}$ and $a = {{a}}$.
+
+    There are {{n}} rods: one in the middle, and pairs on the two sides at distances of {{xs}} m. By symmetry, the two rods in a pair have the same length. The lengths on one side add to
+    $${{hs}} = {{q}}.$$
+
+    The middle rod is {{m}} m long, so the total length is ${{m}} + 2 \times {{q}} = {{k}}$ m.
+  verify: |
+    def answers(w, H, m, g, **rest):
+        x = symbols("x")
+        half = Rational(w, 2)
+        y = interpolate([(-half, H), (0, m), (half, H)], x)
+        n = int(half/g)
+        xs = [g*j for j in range(-n, n + 1) if abs(g*j) < half]
+        assert xs[-1] + g == half
+        return {"a": sum(y.subs(x, v) for v in xs)}
+
+# Rating: a moving interval that must miss the turning point, with two cases; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.window-on-a-parabola
+  title: "The Lowest Point in a Moving Window"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590 }
+  variants:
+    - { e: 'x^2 - 6x + 11', T: '(x - 3)^2 + 2', b: -6, c: 11, h: 3, k: 2, m: 3, w: 2, x1: 2, x2: 4, t1: 0, t2: 4 }
+    - { e: 'x^2 - 8x + 17', T: '(x - 4)^2 + 1', b: -8, c: 17, h: 4, k: 1, m: 5, w: 3, x1: 2, x2: 6, t1: -1, t2: 6 }
+    - { e: 'x^2 + 2x - 3', T: '(x + 1)^2 - 4', b: 2, c: -3, h: -1, k: -4, m: 5, w: 4, x1: -4, x2: 2, t1: -8, t2: 2 }
+    - { e: 'x^2 - 10x + 28', T: '(x - 5)^2 + 3', b: -10, c: 28, h: 5, k: 3, m: 12, w: 1, x1: 2, x2: 8, t1: 1, t2: 8 }
+  stem: |
+    Look only at the part of the parabola $y = {{e}}$ with $t \le x \le t + {{w}}$, where $t$ is a constant. The least value of $y$ on this part is ${{m}}$. Find all the possible values of $t$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, key: ['{{t1}}', '{{t2}}'] }
+  solution: |
+    In turning point form, $y = {{T}}$. The lowest point of the whole parabola is at $x = {{h}}$, where $y = {{k}}$.
+
+    If ${{h}}$ is between $t$ and $t + {{w}}$, the least value is ${{k}}$, not ${{m}}$. So the part we are looking at must be completely to one side of the turning point. Its lowest point is then the end nearer to the turning point.
+
+    The parabola has $y = {{m}}$ at $x = {{x1}}$ and $x = {{x2}}$.
+
+    - **The part is on the left.** The curve is falling, so the lowest point is the right end. Then $t + {{w}} = {{x1}}$, and $t = {{t1}}$.
+    - **The part is on the right.** The curve is rising, so the lowest point is the left end, and $t = {{t2}}$.
+
+    So $t = {{t1}}$ or $t = {{t2}}$.
+  verify: |
+    def answers(b, c, m, w, **rest):
+        f = lambda v: v**2 + b*v + c
+        h = Rational(-b, 2)
+        def least(t):
+            return f(h) if t <= h <= t + w else min(f(t), f(t + w))
+        return {"a": [Rational(n, 4) for n in range(-80, 81) if least(Rational(n, 4)) == m]}
+
+# Rating: sees that no solutions means the graph is all on one side of y = x, then uses it twice; nearest anchor: Specialist proofs near 1650.
+- id: meth.functions.quadratic-graphs.never-back-to-the-start
+  title: "Never Back Where It Started"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Start with a number $x$ and use a quadratic function $f$ twice. The result is $f(f(x))$.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^2 - x + 2$. Show that $f(x) > x$ for every real $x$. Deduce that $f(f(x))$ is never equal to $x$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: above, description: "Shows that f(x) − x is always positive (e.g. x² − 2x + 2 = (x − 1)² + 1)", points: 1, dimension: reasoning }
+          - { id: again, description: "Uses the same fact with f(x) as the input, to get f(f(x)) > f(x)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Joins the two inequalities to get f(f(x)) > x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now let $f(x) = ax^2 + bx + c$ be any quadratic for which the equation $f(x) = x$ has no real solutions. Prove that the equation $f(f(x)) = x$ has no real solutions.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: side, description: "Explains that f(x) − x is a quadratic that is never 0, so its graph is always above or always below the x-axis", points: 1, dimension: proof }
+          - { id: above, description: "Completes the case where f(x) > x for every x", points: 1, dimension: reasoning }
+          - { id: below, description: "Completes the case where f(x) < x for every x", points: 1, dimension: proof }
+  solution: |
+    **(a)** Look at the difference and complete the square:
+    $$f(x) - x = x^2 - 2x + 2 = (x - 1)^2 + 1.$$
+    This is at least 1, so $f(x) > x$ for every real $x$.
+
+    That is true for every input, and $f(x)$ is itself a real number. So we can use it as the input: $f(f(x)) > f(x)$. Together,
+    $$f(f(x)) > f(x) > x.$$
+    So $f(f(x))$ is always greater than $x$, and never equal to it.
+
+    **(b)** Let $g(x) = f(x) - x = ax^2 + (b - 1)x + c$. Since $a \ne 0$, this is a quadratic, and its graph is a parabola. The equation $f(x) = x$ has no real solutions, so $g(x)$ is never 0 and the parabola never meets the $x$-axis. So it is completely above the axis or completely below it.
+
+    - **Above:** $f(x) > x$ for every real $x$. Using $f(x)$ as the input, $f(f(x)) > f(x)$. So $f(f(x)) > f(x) > x$.
+    - **Below:** $f(x) < x$ for every real $x$. In the same way, $f(f(x)) < f(x) < x$.
+
+    In both cases $f(f(x))$ is never equal to $x$, so the equation has no real solutions.
+
+# Rating: fits a quadratic to a pattern, then solves an inequality for a whole number; nearest anchor: a typical exam question (1420).
+- id: meth.functions.quadratic-graphs.cutting-a-pizza
+  title: "Cutting a Pizza With Straight Cuts"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { T: 100, n: 14, m: 13, A: 106, B: 92 }
+    - { T: 50, n: 10, m: 9, A: 56, B: 46 }
+    - { T: 200, n: 20, m: 19, A: 211, B: 191 }
+    - { T: 150, n: 17, m: 16, A: 154, B: 137 }
+  stem: |
+    A pizza is cut with straight cuts, right across. The pieces don't have to be the same size, and they aren't moved between cuts. The table shows the greatest possible number of pieces, $P$, after $n$ cuts.
+
+    | $n$ | 0 | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|---|
+    | $P$ | 1 | 2 | 4 | 7 | 11 | 16 |
+
+    The relationship is quadratic, and it continues in the same way.
+  parts:
+    - id: a
+      prompt: |
+        Find $P$ in terms of $n$. $P =$
+      marks: 2
+      rating: 1410
+      answer: { type: expression, key: '\frac{1}{2}n^2 + \frac{1}{2}n + 1', vars: { n: { domain: [0, 20] } } }
+    - id: b
+      prompt: |
+        What is the least number of cuts that can make at least {{T}} pieces?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Let $P = an^2 + bn + c$. From $n = 0$, $c = 1$. From $n = 1$ and $n = 2$,
+    $$a + b + 1 = 2, \qquad 4a + 2b + 1 = 4.$$
+    So $a + b = 1$ and $4a + 2b = 3$. Take twice the first from the second: $2a = 1$, so $a = \dfrac{1}{2}$ and $b = \dfrac{1}{2}$:
+    $$P = \frac{1}{2}n^2 + \frac{1}{2}n + 1.$$
+    Check with $n = 5$: $12.5 + 2.5 + 1 = 16$.
+
+    **(b)** We need $\dfrac{1}{2}n(n + 1) + 1 \ge {{T}}$. The number of pieces goes up with every cut, so test whole numbers near the answer.
+
+    - $n = {{m}}$ gives {{B}} pieces, which isn't enough.
+    - $n = {{n}}$ gives {{A}} pieces.
+
+    So the least number of cuts is {{n}}.
+  verify: |
+    def answers(T, **rest):
+        n = symbols("n")
+        P = [1]
+        # A new cut crosses every earlier cut, so it makes one more piece than there are earlier cuts
+        for k in range(1, 60):
+            P.append(P[-1] + k)
+        assert P[:6] == [1, 2, 4, 7, 11, 16]
+        return {"a": expand(interpolate([(k, P[k]) for k in range(6)], n)), "b": next(k for k in range(60) if P[k] >= T)}
+
+# Rating: turns a right angle at the y-intercept into an equation for the scale factor; nearest anchor: a typical exam question near 1520.
+- id: meth.functions.quadratic-graphs.right-angle-at-the-y-intercept
+  title: "A Right Angle on the y-Axis"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1530
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  variants:
+    - { p: 2, q: 8, m: 16, c: 4, a: '-\frac{1}{4}' }
+    - { p: 1, q: 4, m: 4, c: 2, a: '-\frac{1}{2}' }
+    - { p: 1, q: 9, m: 9, c: 3, a: '-\frac{1}{3}' }
+    - { p: 4, q: 9, m: 36, c: 6, a: '-\frac{1}{6}' }
+  stem: |
+    The parabola $y = a(x + {{p}})(x - {{q}})$, where $a < 0$, crosses the $x$-axis at $A$ and $B$, and crosses the $y$-axis at $C$. The angle $ACB$ is a right angle.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      marks: 4
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    The points are $A(-{{p}}, 0)$, $B({{q}}, 0)$ and $C(0, c)$. Putting $x = 0$ gives
+    $$c = a \times {{p}} \times (-{{q}}) = -{{m}}a,$$
+    which is positive because $a < 0$.
+
+    The gradient of $AC$ is $\dfrac{c}{ {{p}} }$ and the gradient of $CB$ is $-\dfrac{c}{ {{q}} }$. The lines are perpendicular, so the product of their gradients is $-1$:
+    $$\frac{c}{ {{p}} } \times \left(-\frac{c}{ {{q}} }\right) = -1, \qquad c^2 = {{p}} \times {{q}} = {{m}}, \qquad c = {{c}}.$$
+
+    So $-{{m}}a = {{c}}$, and $a = {{a}}$.
+  verify: |
+    def answers(p, q, **rest):
+        a = symbols("a", negative=True)
+        x = symbols("x")
+        c = (a*(x + p)*(x - q)).subs(x, 0)
+        # Pythagoras in triangle ACB
+        s = solve((p**2 + c**2) + (q**2 + c**2) - (p + q)**2, a)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: two parabolas, because a square root has two signs, where the second is easy to miss; nearest anchor: Specialist questions near 1560.
+- id: meth.functions.quadratic-graphs.touching-at-an-unknown-point
+  title: "Touching the Axis at an Unknown Point"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { u: 1, U: 8, v: 4, V: 2, R: 4, r: 2, L: '1 - h', M: '4 - h', h: 7, g: 3, a: '\frac{2}{9}', b: '2', F: '\frac{2}{9}(x - 7)^2', G: '2(x - 3)^2' }
+    - { u: 0, U: 9, v: 4, V: 1, R: 9, r: 3, L: '0 - h', M: '4 - h', h: 6, g: 3, a: '\frac{1}{4}', b: '1', F: '\frac{1}{4}(x - 6)^2', G: '(x - 3)^2' }
+    - { u: 0, U: 4, v: 6, V: 1, R: 4, r: 2, L: '0 - h', M: '6 - h', h: 12, g: 4, a: '\frac{1}{36}', b: '\frac{1}{4}', F: '\frac{1}{36}(x - 12)^2', G: '\frac{1}{4}(x - 4)^2' }
+    - { u: -2, U: 12, v: 1, V: 3, R: 4, r: 2, L: '-2 - h', M: '1 - h', h: 4, g: 0, a: '\frac{1}{3}', b: '3', F: '\frac{1}{3}(x - 4)^2', G: '3x^2' }
+  stem: |
+    A parabola of the form $y = f(x)$ touches the $x$-axis without crossing it, and passes through $({{u}}, {{U}})$ and $({{v}}, {{V}})$.
+  parts:
+    - id: a
+      prompt: |
+        Find every possible rule for $f(x)$. $f(x) =$
+      marks: 4
+      answer: { type: set, element: expression, vars: { x: {} }, key: ['{{F}}', '{{G}}'] }
+  solution: |
+    The turning point is on the $x$-axis, at $(h, 0)$, so the rule is $f(x) = a(x - h)^2$. The two points give
+    $$a({{L}})^2 = {{U}}, \qquad a({{M}})^2 = {{V}}.$$
+
+    Divide the first equation by the second, which removes $a$:
+    $$\left(\frac{ {{L}} }{ {{M}} }\right)^2 = {{R}}, \qquad {{L}} = {{r}}({{M}}) \quad \text{or} \quad {{L}} = -{{r}}({{M}}).$$
+
+    - The first equation gives $h = {{h}}$. Then $a = \dfrac{ {{V}} }{({{v}} - {{h}})^2} = {{a}}$.
+    - The second equation gives $h = {{g}}$. Then $a = \dfrac{ {{V}} }{({{v}} - {{g}})^2} = {{b}}$.
+
+    So there are two parabolas, $f(x) = {{F}}$ and $f(x) = {{G}}$. One has its turning point between the two given points, and the other has it outside them.
+  verify: |
+    def answers(u, U, v, V, **rest):
+        x, a, h = symbols("x a h", real=True)
+        s = solve([a*(u - h)**2 - U, a*(v - h)**2 - V], [a, h], dict=True)
+        assert len(s) == 2
+        return {"a": [r[a]*(x - r[h])**2 for r in s]}
+
+# Rating: a line through two general points, then reading which products can appear; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-graphs.parabola-that-multiplies
+  title: "A Parabola That Multiplies Numbers"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1620
+  responseSkills: { calculation: 1540, reasoning: 1610, proof: 1590 }
+  stem: |
+    $A$ is the point $(-a, a^2)$ and $B$ is the point $(b, b^2)$, where $a$ and $b$ are positive numbers. Both points are on the parabola $y = x^2$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the straight line through $A$ and $B$ crosses the $y$-axis at $(0, ab)$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the gradient of AB, or of the lines from A and B to (0, ab), and simplifies it to b − a", points: 1, dimension: calculation }
+          - { id: line, description: "Uses the gradient and one of the points to find where the line meets the y-axis, or says that equal gradients put A, B and (0, ab) on one line", points: 1, dimension: reasoning }
+          - { id: product, description: "Shows that the height there is ab", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A line is drawn through $A$ and $B$ for every choice of whole numbers $a$ and $b$ that are both at least 2. Which of the points $(0, 2), (0, 3), (0, 4), (0, 5), \ldots$ have no line through them? Explain.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: hit, description: "Says that a line goes through (0, n) exactly when n = ab for whole numbers a and b that are at least 2", points: 1, dimension: reasoning }
+          - { id: primes, description: "Identifies the points with no line as those where n is a prime number", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains both directions: a prime can't be written as such a product, and any other whole number greater than 1 can", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradient of $AB$ is
+    $$\frac{b^2 - a^2}{b - (-a)} = \frac{(b - a)(b + a)}{b + a} = b - a.$$
+    We can divide by $b + a$ because it is positive.
+
+    Going from $A$ to the $y$-axis, $x$ increases by $a$. So the height there is
+    $$a^2 + a(b - a) = a^2 + ab - a^2 = ab.$$
+    The line crosses the $y$-axis at $(0, ab)$. So the parabola multiplies: mark $a$ on the left and $b$ on the right, and a ruler shows the product.
+
+    **(b)** By part (a), there is a line through $(0, n)$ exactly when $n = ab$, where $a$ and $b$ are whole numbers that are at least 2.
+
+    A prime number has no factors except 1 and itself, so it can't be written like this. No line goes through $(0, n)$ when $n$ is prime.
+
+    Any other whole number greater than 1 has a factor $a$ that is neither 1 nor $n$. Then $b = \dfrac{n}{a}$ is a whole number, and it is also at least 2. So at least one line goes through $(0, n)$.
+
+    The points with no line through them are the ones at the prime numbers: $(0, 2), (0, 3), (0, 5), (0, 7), (0, 11)$, and so on.
+
+# Rating: pairs four brackets in a different way to find a value of the same quadratic; nearest anchor: Specialist questions near 1660.
+- id: meth.functions.quadratic-graphs.values-that-multiply
+  title: "Two Values Next to Each Other Always Multiply to a Third"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1740
+  responseSkills: { calculation: 1620, reasoning: 1730, proof: 1740 }
+  stem: |
+    Some quadratics have a surprising property. Multiply the values at two whole numbers in a row, and the result is another value of the same quadratic.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = (x - 2)(x - 5)$. Find the positive number $k$ for which $f(10) \times f(11) = f(k)$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '50' }
+    - id: b
+      prompt: |
+        Now let $f(x) = (x - p)(x - q)$, where $p$ and $q$ are any whole numbers. Prove that for every whole number $n$, there is a whole number $k$ with
+        $$f(n) \times f(n + 1) = f(k).$$
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: four, description: "Writes f(n)f(n + 1) as a product of four factors in terms of n, p and q (or fully expanded)", points: 1, dimension: calculation }
+          - { id: idea, description: "Finds a suitable k (e.g. k = n + f(n), by pairing n − p with n + 1 − q)", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that f(k) is equal to the product, for example that the two pairs of brackets are k − p and k − q", points: 1, dimension: reasoning }
+          - { id: whole, description: "Says why k is a whole number, and concludes for every n, p and q", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f(10) = 8 \times 5 = 40$ and $f(11) = 9 \times 6 = 54$, so the product is 2160. Solve $f(k) = 2160$:
+    $$k^2 - 7k + 10 = 2160, \qquad k^2 - 7k - 2150 = 0, \qquad (k - 50)(k + 43) = 0.$$
+    The positive solution is $k = 50$. Notice that this is $10 + 40$, which is $n + f(n)$ with $n = 10$.
+
+    **(b)** Write the product as four brackets:
+    $$f(n) \times f(n + 1) = (n - p)(n - q)(n + 1 - p)(n + 1 - q).$$
+
+    Pair them in a different way, $n - p$ with $n + 1 - q$, and $n - q$ with $n + 1 - p$. The first pair is
+    $$(n - p)(n + 1 - q) = (n - p)(n - q) + (n - p) = f(n) + n - p.$$
+    In the same way, the second pair is
+    $$(n - q)(n + 1 - p) = (n - q)(n - p) + (n - q) = f(n) + n - q.$$
+
+    Let $k = f(n) + n$. Then the product is
+    $$f(n) \times f(n + 1) = (k - p)(k - q) = f(k).$$
+
+    Since $n$, $p$ and $q$ are whole numbers, $f(n)$ is a whole number (it may be negative), and so is $k$. So the property is true for every $n$, whatever $p$ and $q$ are.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = (x - 2)*(x - 5)
+        s = [r for r in solve(f - f.subs(x, 10)*f.subs(x, 11), x) if r > 0]
+        assert len(s) == 1
+        for p in range(-4, 5):
+            for q in range(-4, 5):
+                g = lambda t: (t - p)*(t - q)
+                assert all(g(n)*g(n + 1) == g(n + g(n)) for n in range(-10, 11))
+        return {"a": s[0]}
+
+# Rating: compares heights by distance from the axis, with no formula; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-graphs.closest-to-the-axis-is-lowest
+  title: "Comparing Heights Without a Formula"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { p: 2, q: 10, h: 6, s: '0, 5, 9 \text{ and } 13', L: '0,5,9,13', o1: 5, o2: 9, o3: 0, o4: 13, d1: 1, d2: 3, d3: 6, d4: 7, r: 0, l: 0, u: 12 }
+    - { p: -1, q: 5, h: 2, s: '-3, 1, 4 \text{ and } 6', L: '-3,1,4,6', o1: 1, o2: 4, o3: 6, o4: -3, d1: 1, d2: 2, d3: 4, d4: 5, r: 6, l: -2, u: 6 }
+    - { p: 1, q: 4, h: '2.5', s: '0, 2, 4 \text{ and } 6', L: '0,2,4,6', o1: 2, o2: 4, o3: 0, o4: 6, d1: '0.5', d2: '1.5', d3: '2.5', d4: '3.5', r: 0, l: 0, u: 5 }
+  stem: |
+    $f(x) = ax^2 + bx + c$, where $a > 0$, and $f({{p}}) = f({{q}})$. You aren't told $a$, $b$ or $c$.
+  parts:
+    - id: a
+      prompt: List the inputs ${{s}}$ in order, from the one with the least output to the one with the greatest output.
+      rating: 1420
+      answer: { type: list, key: ['{{o1}}', '{{o2}}', '{{o3}}', '{{o4}}'] }
+    - id: b
+      prompt: Find every value of $x$ for which $f(x) < f({{r}})$.
+      rating: 1410
+      answer: { type: interval, variable: x, key: '({{l}}, {{u}})' }
+  solution: |
+    A parabola is symmetrical about its axis, so two inputs with the same height are the same distance from it. The axis is halfway between {{p}} and {{q}}, at $x = {{h}}$.
+
+    Since $a > 0$, the turning point is a minimum. The graph gets higher as we move away from the axis on either side. So an input that is closer to the axis has a smaller output.
+
+    **(a)** The distances from $x = {{h}}$ are
+
+    | $x$ | ${{o1}}$ | ${{o2}}$ | ${{o3}}$ | ${{o4}}$ |
+    |---|---|---|---|---|
+    | distance | ${{d1}}$ | ${{d2}}$ | ${{d3}}$ | ${{d4}}$ |
+
+    So the order is ${{o1}}, {{o2}}, {{o3}}, {{o4}}$.
+
+    **(b)** The input ${{r}}$ is ${{d3}}$ from the axis. The input at the same distance on the other side has the same height. So $f(x) < f({{r}})$ for every $x$ between these two, which is ${{l}} < x < {{u}}$.
+  verify: |
+    def answers(p, q, L, r, **rest):
+        xs = [Integer(s) for s in L.split(",")]
+        # b is fixed by f(p) = f(q); try several values of a and c
+        orders, spans = set(), set()
+        x = symbols("x", real=True)
+        for a, c in ((1, 0), (Rational(1, 7), 5), (9, -40)):
+            b = -a*(p + q)
+            f = lambda s: a*s**2 + b*s + c
+            orders.add(tuple(sorted(xs, key=f)))
+            spans.add(tuple(sorted(solve(f(x) - f(Integer(r)), x))))
+        assert len(orders) == len(spans) == 1
+        s = spans.pop()
+        return {"a": list(orders.pop()), "b": "(%s, %s)" % (latex(s[0]), latex(s[1]))}
+
+# Rating: turns two conditions in words into limits on one constant; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.quadratic-graphs.over-the-fence-under-the-roof
+  title: "Over the Fence and Under the Roof"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { W: 40, p: 5, g: '3.5', H: 12, m: 20, R: 35, A: 175, B: 400, l: '0.02', u: '0.03' }
+    - { W: 30, p: 5, g: '2.5', H: 9, m: 15, R: 25, A: 125, B: 225, l: '0.02', u: '0.04' }
+    - { W: 20, p: 2, g: '1.8', H: 8, m: 10, R: 18, A: 36, B: 100, l: '0.05', u: '0.08' }
+    - { W: 50, p: 10, g: '4', H: '12.5', m: 25, R: 40, A: 400, B: 625, l: '0.01', u: '0.02' }
+  stem: |
+    A ball is kicked along the length of a sports hall. It leaves the floor at $x = 0$ and lands at $x = {{W}}$. Its height at a distance of $x$ m is $y = ax({{W}} - x)$ meters, where $a$ is a positive constant.
+
+    The ball passes over a net that is {{g}} m high at $x = {{p}}$, without touching it. It also never touches the flat ceiling, which is {{H}} m high.
+  parts:
+    - id: a
+      prompt: Find all the possible values of $a$.
+      answer: { type: interval, variable: a, key: '({{l}}, {{u}})' }
+  solution: |
+    *The net.* At $x = {{p}}$ the height is $a \times {{p}} \times {{R}} = {{A}}a$. This must be more than {{g}}, so
+    $$a > \frac{ {{g}} }{ {{A}} } = {{l}}.$$
+
+    *The ceiling.* The ball never touches the ceiling if its greatest height is less than {{H}}. The graph crosses the $x$-axis at 0 and {{W}}, so the turning point is halfway between them, at $x = {{m}}$. The height there is $a \times {{m}} \times {{m}} = {{B}}a$. So
+    $$a < \frac{ {{H}} }{ {{B}} } = {{u}}.$$
+
+    Both must be true, so ${{l}} < a < {{u}}$.
+  verify: |
+    def answers(W, p, g, H, **rest):
+        g, H = nsimplify(g), nsimplify(H)
+        y = lambda a, x: a*x*(W - x)
+        lo = g/y(1, Integer(p))
+        hi = H/max(y(1, Rational(k, 4)) for k in range(4*W + 1))
+        return {"a": "(%s, %s)" % (latex(lo), latex(hi))}
+
+# Rating: sees that only the x² and x terms matter, and that the wider and narrower parabolas count differently; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.quadratic-graphs.axis-of-a-sum
+  title: "The Axis of a Sum of Two Parabolas"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1590
+  responseSkills: { calculation: 1520, reasoning: 1580, proof: 1580 }
+  variants:
+    - { a: 2, p: 1, b: 1, q: 7, n: 9, s: 3, k: 3 }
+    - { a: 3, p: 2, b: 1, q: 10, n: 16, s: 4, k: 4 }
+    - { a: 1, p: -5, b: 4, q: 5, n: 15, s: 5, k: 3 }
+    - { a: 5, p: 1, b: 1, q: 13, n: 18, s: 6, k: 3 }
+  stem: |
+    The graphs of the quadratic functions $f(x) = ax^2 + bx + c$ and $g(x) = Ax^2 + Bx + C$ are parabolas with different axes of symmetry. A third function is $h(x) = f(x) + g(x)$.
+  parts:
+    - id: a
+      prompt: Suppose that $a = {{a}}$ and that the axis of $y = f(x)$ is $x = {{p}}$. Suppose also that $A = {{b}}$ and that the axis of $y = g(x)$ is $x = {{q}}$. The axis of $y = h(x)$ is $x = k$. Find $k$.
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now let $a$ and $A$ be any two positive numbers. Let the axis of $y = f(x)$ be $x = p$ and the axis of $y = g(x)$ be $x = q$, with $p < q$. Prove that the axis of $y = h(x)$ is strictly between them.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: link, description: "Links each axis to the coefficients (e.g. b = −2ap and B = −2Aq)", points: 1, dimension: reasoning }
+          - { id: axis, description: "Finds the axis of h, x = (ap + Aq)/(a + A), or another way to locate it", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares it with p and with q (e.g. its distance from p is A(q − p)/(a + A))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses that a and A are positive and p < q to conclude that it is between them", points: 1, dimension: proof }
+  solution: |
+    The axis of $y = ax^2 + bx + c$ is $x = -\dfrac{b}{2a}$. So if the axis is $x = p$, then $b = -2ap$. In the same way, $B = -2Aq$. Adding the functions gives
+    $$h(x) = (a + A)x^2 - (2ap + 2Aq)x + (c + C),$$
+    and its axis is
+    $$x = \frac{2ap + 2Aq}{2(a + A)} = \frac{ap + Aq}{a + A}.$$
+
+    The constants $c$ and $C$ make no difference.
+
+    **(a)** $k = \dfrac{ {{a}} \times ({{p}}) + {{b}} \times {{q}} }{ {{a}} + {{b}} } = \dfrac{ {{n}} }{ {{s}} } = {{k}}$.
+
+    **(b)** Let the axis of $h$ be $x = k$. Its distance to the right of $p$ is
+    $$k - p = \frac{ap + Aq}{a + A} - \frac{ap + Ap}{a + A} = \frac{A(q - p)}{a + A}.$$
+
+    Here $A$, $q - p$ and $a + A$ are all positive, so $k > p$. In the same way,
+    $$q - k = \frac{aq + Aq}{a + A} - \frac{ap + Aq}{a + A} = \frac{a(q - p)}{a + A} > 0,$$
+    so $k < q$. So $p < k < q$, and the axis of $h$ is strictly between the other two.
+  verify: |
+    def answers(a, p, b, q, **rest):
+        x = symbols("x")
+        ks = set()
+        for u, v in ((0, 0), (5, -8), (-3, 11)):
+            h = expand(a*(x - p)**2 + u + b*(x - q)**2 + v)
+            ks.add(solve(diff(h, x), x)[0])
+        assert len(ks) == 1
+        return {"a": ks.pop()}
+
+# Rating: sees that equal leading coefficients leave a linear equation; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.two-parabolas-of-the-same-shape
+  title: "Two Parabolas of the Same Shape"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1550
+  responseSkills: { calculation: 1440, reasoning: 1540, proof: 1540 }
+  variants:
+    - { a: 2, p: 1, u: 3, q: 5, v: 11, e: '2(x - 1)^2 + 3', f: '2(x - 5)^2 + 11', k: '3.5' }
+    - { a: 1, p: 2, u: 1, q: 6, v: 9, e: '(x - 2)^2 + 1', f: '(x - 6)^2 + 9', k: '5' }
+    - { a: 3, p: 1, u: 10, q: 3, v: 4, e: '3(x - 1)^2 + 10', f: '3(x - 3)^2 + 4', k: '1.5' }
+    - { a: 2, p: 4, u: 7, q: 8, v: -1, e: '2(x - 4)^2 + 7', f: '2(x - 8)^2 - 1', k: '5.5' }
+  stem: |
+    The parabolas $y = a(x - p)^2 + u$ and $y = a(x - q)^2 + v$ have the same leading coefficient $a \ne 0$, but different axes, so $p \ne q$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the point where $y = {{e}}$ and $y = {{f}}$ meet.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Prove that two parabolas like these always meet at exactly one point, whatever $a$, $p$, $q$, $u$ and $v$ are.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets the heights equal and shows that the x² terms cancel", points: 1, dimension: reasoning }
+          - { id: linear, description: "Gets a linear equation in x with the coefficient 2a(q − p), or the same thing in another form", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that this coefficient isn't 0, because a ≠ 0 and p ≠ q, so there is exactly one solution", points: 1, dimension: proof }
+  solution: |
+    **(b)** The curves meet where $a(x - p)^2 + u = a(x - q)^2 + v$. Expand both sides:
+    $$ax^2 - 2apx + ap^2 + u = ax^2 - 2aqx + aq^2 + v.$$
+
+    The $ax^2$ terms cancel, which leaves
+    $$2a(q - p)x = aq^2 - ap^2 + v - u.$$
+
+    This is a linear equation. The number in front of $x$ is $2a(q - p)$, and it isn't 0, because $a \ne 0$ and $q \ne p$. So we can divide by it, and there is exactly one solution. The curves meet at exactly one point.
+
+    **(a)** Put the numbers in this equation: $a = {{a}}$, $p = {{p}}$, $q = {{q}}$, $u = {{u}}$ and $v = {{v}}$. It gives $x = {{k}}$.
+  verify: |
+    def answers(a, p, u, q, v, **rest):
+        x = symbols("x")
+        s = solve(a*(x - p)**2 + u - a*(x - q)**2 - v, x)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: treats the height at a fixed x as a quadratic in the starting gradient; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-graphs.how-far-a-hose-can-reach
+  title: "Every Point a Hose Can Reach"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1740
+  responseSkills: { calculation: 1600, reasoning: 1730, proof: 1730 }
+  stem: |
+    Water leaves the end of a hose at the origin, always at the same speed. If the hose points in a direction with gradient $k$, the water follows the curve
+    $$y = kx - \frac{(1 + k^2)x^2}{40}, \qquad x \ge 0,$$
+    with distances in meters. The gradient $k$ can be any real number.
+  parts:
+    - id: a
+      prompt: A wall stands at $x = 10$. What is the greatest height at which the water can hit it, in meters?
+      rating: 1600
+      answer: { type: numeric, key: '7.5' }
+    - id: b
+      prompt: Prove that no choice of $k$ sends the water above the parabola $y = 10 - \dfrac{x^2}{40}$, and that for every $x > 0$, one choice of $k$ sends it to a point on this parabola.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: view, description: "Keeps x fixed and treats the height as a quadratic in k", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Finds the value of k that gives the greatest height, k = 20/x (or completes the square in k)", points: 1, dimension: reasoning }
+          - { id: height, description: "Shows that the greatest height is 10 − x²/40", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes both parts: the height is never more than this, and k = 20/x reaches it", points: 1, dimension: proof }
+  solution: |
+    Each value of $k$ gives a different parabola in $x$. But at one fixed place, $x$ doesn't change and $k$ does. So think of the height as a quadratic in $k$.
+
+    **(a)** At $x = 10$,
+    $$y = 10k - \frac{100(1 + k^2)}{40} = -2.5k^2 + 10k - 2.5.$$
+
+    As a quadratic in $k$, its axis is $k = \dfrac{10}{5} = 2$, and it has a maximum there. The greatest height is $-10 + 20 - 2.5 = 7.5$ m.
+
+    **(b)** Take any fixed $x > 0$. Then
+    $$y = -\frac{x^2}{40}k^2 + xk - \frac{x^2}{40}.$$
+
+    This is a quadratic in $k$, and the coefficient of $k^2$ is negative, so it has a maximum. The maximum is on its axis,
+    $$k = \frac{x}{2 \times \frac{x^2}{40}} = \frac{20}{x}.$$
+
+    Put this in. The first term is $-\dfrac{x^2}{40} \times \dfrac{400}{x^2} = -10$, and the second is $x \times \dfrac{20}{x} = 20$. So the greatest height at this $x$ is
+    $$y = -10 + 20 - \frac{x^2}{40} = 10 - \frac{x^2}{40}.$$
+
+    So whatever $k$ is, the height is never more than $10 - \dfrac{x^2}{40}$, and $k = \dfrac{20}{x}$ makes it exactly this. At $x = 0$ the water is at the origin, which is below the parabola too.
+
+    You are safe from the water at any point above this one parabola, wherever the hose points.
+  verify: |
+    def answers():
+        k, x = symbols("k x", positive=True)
+        y = k*x - (1 + k**2)*x**2/40
+        s = solve(diff(y, k), k)
+        assert len(s) == 1 and simplify(y.subs(k, s[0]) - (10 - x**2/40)) == 0
+        return {"a": y.subs(k, s[0]).subs(x, 10)}
+
+# Rating: turns an area into a depth and then into a coefficient; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.triangle-under-the-axis
+  title: "A Triangle of Known Area in a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Factored form"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 1, q: 5, S: 16, w: 4, d: 8, m: 3, a: 2, F: '(x - 1)(x - 5)', e: '2(x - 1)(x - 5)', M: '(3 - 1)(3 - 5)', v: -4 }
+    - { p: -2, q: 4, S: 54, w: 6, d: 18, m: 1, a: 2, F: '(x + 2)(x - 4)', e: '2(x + 2)(x - 4)', M: '(1 + 2)(1 - 4)', v: -9 }
+    - { p: 3, q: 5, S: 3, w: 2, d: 3, m: 4, a: 3, F: '(x - 3)(x - 5)', e: '3(x - 3)(x - 5)', M: '(4 - 3)(4 - 5)', v: -1 }
+    - { p: -1, q: 3, S: 4, w: 4, d: 2, m: 1, a: '\frac{1}{2}', F: '(x + 1)(x - 3)', e: '\frac{1}{2}(x + 1)(x - 3)', M: '(1 + 1)(1 - 3)', v: -4 }
+  stem: |
+    A parabola $y = f(x)$ opens upward. It crosses the $x$-axis at $A({{p}}, 0)$ and $B({{q}}, 0)$, and its turning point is $T$. The area of the triangle $ABT$ is {{S}} square units.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(x)$.
+      answer: { type: expression, key: '{{e}}', vars: { x: {} } }
+  solution: |
+    The base $AB$ is {{w}} units long. The area is {{S}}, so the height of the triangle is
+    $$2 \times {{S}} \div {{w}} = {{d}}.$$
+    The parabola opens upward and crosses the axis, so $T$ is below the axis. It is halfway between $A$ and $B$, at $x = {{m}}$. So $T$ is $({{m}}, -{{d}})$.
+
+    From the two intercepts, $f(x) = a{{F}}$ for some $a$. At $T$,
+    $$a{{M}} = -{{d}} \quad\Rightarrow\quad a \times ({{v}}) = -{{d}} \quad\Rightarrow\quad a = {{a}}.$$
+    So $f(x) = {{e}}$.
+  verify: |
+    def answers(p, q, S, **rest):
+        x, a = symbols("x a", positive=True)
+        f = a*(x - p)*(x - q)
+        T = f.subs(x, Rational(p + q, 2))
+        s = solve(Rational(q - p, 2)*(-T) - S, a)
+        assert len(s) == 1
+        X = symbols("x")
+        return {"a": s[0]*(X - p)*(X - q)}
+
+# Rating: sees that the parabola minus the line has two known zeros; nearest anchor: a projection used to find a distance (1500).
+- id: meth.functions.quadratic-graphs.parabola-built-on-a-line
+  title: "A Parabola Built on a Line"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { a: 3, u: 1, v: 4, m: 2, n: 1, l: '2x + 1', F: '(x - 1)(x - 4)', q: 'x^2 - 5x + 4', e: '3x^2 - 13x + 13' }
+    - { a: 2, u: -1, v: 3, m: -1, n: 4, l: '-x + 4', F: '(x + 1)(x - 3)', q: 'x^2 - 2x - 3', e: '2x^2 - 5x - 2' }
+    - { a: -1, u: 2, v: 5, m: 3, n: -2, l: '3x - 2', F: '(x - 2)(x - 5)', q: 'x^2 - 7x + 10', e: '-x^2 + 10x - 12' }
+    - { a: -2, u: -3, v: 1, m: 1, n: 5, l: 'x + 5', F: '(x + 3)(x - 1)', q: 'x^2 + 2x - 3', e: '-2x^2 - 3x + 11' }
+  stem: |
+    The graph of a quadratic function $y = f(x)$ has the leading coefficient ${{a}}$. It meets the line $y = {{l}}$ where $x = {{u}}$ and where $x = {{v}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(x)$ in expanded form.
+      answer: { type: expression, key: '{{e}}', vars: { x: {} }, form: [expanded] }
+  solution: |
+    Look at the difference $f(x) - ({{l}})$. It is a quadratic with the leading coefficient ${{a}}$, because taking away a line doesn't change the $x^2$ term. It is 0 where the graphs meet, at $x = {{u}}$ and $x = {{v}}$. So its factored form is
+    $$f(x) - ({{l}}) = {{a}}{{F}}.$$
+    Add the line back and expand:
+    $$f(x) = {{a}}({{q}}) + ({{l}}) = {{e}}.$$
+
+    (You can also find the two meeting points from the line, and solve for $b$ and $c$ in $f(x) = {{a}}x^2 + bx + c$.)
+  verify: |
+    def answers(a, u, v, m, n, **rest):
+        x, b, c = symbols("x b c")
+        f = a*x**2 + b*x + c
+        s = solve([f.subs(x, u) - (m*u + n), f.subs(x, v) - (m*v + n)], [b, c], dict=True)[0]
+        return {"a": f.subs(s)}
+
+# Rating: two copies of one graph a fixed time apart, set equal; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.two-balls-one-after-the-other
+  title: "Two Balls, One After the Other"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  variants:
+    - { V: 20, d: 1, T: 4, t: '2.5', b: '1.5', h: '18.75', w: second }
+    - { V: 30, d: 2, T: 6, t: '4', b: '2', h: '40', w: seconds }
+    - { V: 25, d: 1, T: 5, t: '3', b: '2', h: '30', w: second }
+    - { V: 30, d: 1, T: 6, t: '3.5', b: '2.5', h: '43.75', w: second }
+  stem: |
+    A machine throws balls straight up from the ground. Each ball is $h = {{V}}t - 5t^2$ meters above the ground, $t$ seconds after it is thrown, until it lands. A second ball is thrown {{d}} {{w}} after the first.
+  parts:
+    - id: a
+      prompt: |
+        How many seconds after the *first* ball is thrown are the two balls at the same height above the ground, while both are in the air?
+      rating: 1480
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How high are they then, in meters?
+      rating: 1400
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Factorize: $h = 5t({{T}} - t)$. So each ball is in the air for {{T}} seconds, and its height is the same at two times that are equally far from the middle of its flight. These two times add to {{T}}.
+
+    Suppose that the first ball has been in the air for $t$ seconds. Then the second has been in the air for $t - {{d}}$ seconds. The heights are equal, and the times are different, so the times add to {{T}}:
+    $$t + (t - {{d}}) = {{T}} \quad\Rightarrow\quad t = {{t}}.$$
+
+    (Solving ${{V}}t - 5t^2 = {{V}}(t - {{d}}) - 5(t - {{d}})^2$ gives the same answer, because the $t^2$ terms cancel.)
+
+    **(b)** The first ball is at $5 \times {{t}} \times ({{T}} - {{t}}) = {{h}}$ meters. The second has been in the air for {{b}} seconds, and is at the same height.
+  verify: |
+    def answers(V, d, **rest):
+        t = symbols("t", real=True)
+        h = lambda s: V*s - 5*s**2
+        s = solve(h(t) - h(t - d), t)
+        assert len(s) == 1 and d < s[0] < Rational(V, 5)
+        return {"a": s[0], "b": h(s[0])}
+
+# Rating: factorizes the difference of two graphs with letters and reads its sign; nearest anchor: a lemma proved on the way (Tier 4, near 1560).
+- id: meth.functions.quadratic-graphs.meetings-that-never-move
+  title: "Two Meeting Points That Never Move"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1560
+  responseSkills: { calculation: 1450, reasoning: 1550, proof: 1550 }
+  variants:
+    - { a: 2, b: -7, c: 3, e: '2x^2 - 7x + 3', f: '3x^2 - 7x + 2' }
+    - { a: 5, b: 4, c: -1, e: '5x^2 + 4x - 1', f: '-x^2 + 4x + 5' }
+    - { a: 4, b: -9, c: 2, e: '4x^2 - 9x + 2', f: '2x^2 - 9x + 4' }
+  stem: |
+    Swapping the first and last coefficients of $y = {{e}}$ gives $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the points where these two graphs meet.
+      rating: 1400
+      answer: { type: set, key: ['-1', '1'] }
+    - id: b
+      prompt: |
+        Now let $a$, $b$ and $c$ be any numbers with $a \ne c$, where $a$ and $c$ aren't 0. Prove that the graphs of $y = ax^2 + bx + c$ and $y = cx^2 + bx + a$ always meet at exactly two points, with the same $x$-coordinates as in part (a).
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: equate, description: "Sets the two expressions equal and collects terms, to get (a − c)x² = a − c or an equal equation", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by a − c, saying that it isn't 0, and concludes that x = 1 or x = −1 only", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose also that $a > c$. For which values of $x$ is the graph of $y = ax^2 + bx + c$ below the graph of $y = cx^2 + bx + a$? Prove your answer.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: difference, description: "Factorizes the difference of the heights as (a − c)(x² − 1), or an equal form", points: 1, dimension: reasoning }
+          - { id: sign, description: "Uses a − c > 0 to say that the sign depends only on x² − 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is below exactly when −1 < x < 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** Set the heights equal: ${{e}} = {{f}}$. The terms with $x$ are the same on both sides and cancel. This leaves
+    $$({{a}}) x^2 + ({{c}}) = ({{c}}) x^2 + ({{a}}),$$
+    so $x^2 = 1$, and $x = -1$ or $x = 1$.
+
+    **(b)** The graphs meet where
+    $$ax^2 + bx + c = cx^2 + bx + a \quad\Rightarrow\quad (a - c)x^2 = a - c.$$
+    Since $a \ne c$, $a - c$ isn't 0, and we can divide by it: $x^2 = 1$. So the graphs meet where $x = 1$ and where $x = -1$, and nowhere else.
+
+    **(c)** Take the second height away from the first:
+    $$(ax^2 + bx + c) - (cx^2 + bx + a) = (a - c)x^2 - (a - c) = (a - c)(x^2 - 1).$$
+    Since $a > c$, the number $a - c$ is positive. So the difference is negative exactly when $x^2 - 1$ is negative, which means $x^2 < 1$. The first graph is below the second for $-1 < x < 1$, and nowhere else.
+  verify: |
+    def answers(a, b, c, **rest):
+        x = symbols("x", real=True)
+        first, second = a*x**2 + b*x + c, c*x**2 + b*x + a
+        assert factor(first - second - (a - c)*(x**2 - 1)) == 0
+        return {"a": solve(first - second, x)}
+
+# Rating: one idea, that parallel chords have midpoints in one vertical line, with parts leading to it; nearest: Specialist questions near 1660.
+- id: meth.functions.quadratic-graphs.no-parallelogram-on-a-parabola
+  title: "No Parallelogram on a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    The straight line segment between two points of a parabola is called a *chord*. This question is about the parabola $y = ax^2 + bx + c$, where $a \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the chord from the point where $x = p$ to the point where $x = q$ has gradient $a(p + q) + b$, for $p \ne q$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: difference, description: "Writes the difference of the heights over q − p, and c cancels", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes q² − p² and divides by q − p to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that if two chords are parallel, the line through their midpoints is vertical, or the midpoints are the same point.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: equal, description: "Sets the gradients equal and deduces p + q = r + s, because a isn't 0", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Says that the midpoints have the x-coordinates (p + q)/2 and (r + s)/2, which are equal", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that there is no parallelogram with all four of its corners on the parabola.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes there is one, and uses a pair of opposite sides that are parallel and equal in length", points: 1, dimension: proof }
+          - { id: width, description: "Deduces that the two chords cover the same horizontal distance, as well as having the same middle", points: 1, dimension: reasoning }
+          - { id: same, description: "Concludes that they would be the same chord, which is impossible", points: 1, dimension: proof }
+  solution: |
+    **(a)** The difference of the heights is $(aq^2 + bq + c) - (ap^2 + bp + c) = a(q^2 - p^2) + b(q - p)$. So the gradient is
+    $$\frac{a(q - p)(q + p) + b(q - p)}{q - p} = a(p + q) + b.$$
+
+    **(b)** Let one chord go from $x = p$ to $x = q$, and the other from $x = r$ to $x = s$. If they are parallel, their gradients are equal:
+    $$a(p + q) + b = a(r + s) + b \quad\Rightarrow\quad p + q = r + s,$$
+    because $a \ne 0$. The midpoints of the chords have the $x$-coordinates $\dfrac{p + q}{2}$ and $\dfrac{r + s}{2}$, and these are equal. So the midpoints are on the same vertical line, or they are the same point.
+
+    **(c)** Suppose that there is such a parallelogram. Take two opposite sides. They are chords of the parabola, and they are parallel and equal in length. Let them go from $x = p$ to $x = q$ and from $x = r$ to $x = s$, with $p < q$ and $r < s$. (No side is vertical, because the parabola has only one point for each value of $x$.)
+
+    Two segments with the same gradient and the same length cover the same horizontal distance, so $q - p = s - r$. By part (b), also $q + p = s + r$. Add the two equations: $2q = 2s$, so $q = s$. Then $p = r$ too.
+
+    So the two sides are the same chord. But opposite sides of a parallelogram are different. This is a contradiction, so there is no such parallelogram.
+
+# Rating: writes the side of a square in two ways and rejects a negative solution; nearest anchor: tape vowels together (1450).
+- id: meth.functions.quadratic-graphs.square-under-a-parabola
+  title: "A Square That Just Fits Under a Parabola"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1420 }
+  variants:
+    - { k: 8, x: 2, s: 4, n: -4, m: 4 }
+    - { k: 15, x: 3, s: 6, n: -5, m: 5 }
+    - { k: 24, x: 4, s: 8, n: -6, m: 6 }
+    - { k: 35, x: 5, s: 10, n: -7, m: 7 }
+  stem: |
+    A square has two corners on the $x$-axis and the other two corners on the parabola $y = {{k}} - x^2$, above the axis.
+  parts:
+    - id: a
+      prompt: |
+        Find the length of the sides of the square.
+      marks: 3
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    The two upper corners are at the same height on the parabola, so they are the same distance from its axis of symmetry, $x = 0$. Let them be at $x = -a$ and $x = a$, with $a > 0$. Then the square is $2a$ wide and ${{k}} - a^2$ high. These are equal:
+    $$2a = {{k}} - a^2, \qquad a^2 + 2a - {{k}} = 0, \qquad (a - {{x}})(a + {{m}}) = 0.$$
+    The solutions are $a = {{x}}$ and $a = {{n}}$. Since $a$ is positive, $a = {{x}}$, and the sides are ${{s}}$ units long.
+
+    Check: the height is ${{k}} - {{x}}^2 = {{s}}$.
+  verify: |
+    def answers(k, **rest):
+        a = symbols("a", positive=True)
+        r = solve(k - a**2 - 2*a, a)
+        assert len(r) == 1
+        return {"a": 2*r[0]}
+
+# Rating: compares a third point with the line through the other two, then uses the difference; nearest anchor: a found projection (1500).
+- id: meth.functions.quadratic-graphs.third-point-decides
+  title: "The Third Point Decides Which Way It Opens"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Finding the equation"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1520 }
+  variants:
+    - { p: 1, P: 3, q: 3, Q: 7, r: 6, l: '2x + 1', L: 13, a: 2, w: 15, k: 43 }
+    - { p: 2, P: 1, q: 4, Q: 7, r: 7, l: '3x - 5', L: 16, a: 3, w: 15, k: 61 }
+    - { p: 1, P: 6, q: 5, Q: 2, r: 8, l: '7 - x', L: -1, a: 2, w: 21, k: 41 }
+    - { p: 0, P: 4, q: 2, Q: 12, r: 5, l: '4x + 4', L: 24, a: 4, w: 15, k: 84 }
+  stem: |
+    The graph of a quadratic function $f$ passes through $({{p}}, {{P}})$, $({{q}}, {{Q}})$ and $({{r}}, k)$.
+  parts:
+    - id: a
+      prompt: |
+        For one value of $k$, there is no quadratic function like this. Find this value.
+      rating: 1420
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: |
+        For which values of $k$ does the parabola open upward?
+      rating: 1490
+      answer: { type: interval, variable: k, key: '({{L}}, \infty)' }
+    - id: c
+      prompt: |
+        Find $k$ if the leading coefficient of $f(x)$ is ${{a}}$.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The straight line through the first two points is $y = {{l}}$. At $x = {{r}}$ its height is ${{L}}$. If $k = {{L}}$, the three points are on one straight line. A line and a parabola meet at most twice, so no parabola goes through all three.
+
+    **(b)** The difference $f(x) - ({{l}})$ is a quadratic that is 0 at $x = {{p}}$ and at $x = {{q}}$, so
+    $$f(x) = {{l}} + a(x - {{p}})(x - {{q}}).$$
+    At $x = {{r}}$, this gives
+    $$k = {{L}} + a \times ({{r}} - {{p}})({{r}} - {{q}}) = {{L}} + {{w}}a.$$
+    The parabola opens upward when $a > 0$, which means $k > {{L}}$: the third point is above the line through the other two.
+
+    **(c)** With $a = {{a}}$, $k = {{L}} + {{w}} \times {{a}} = {{k}}$.
+  verify: |
+    def answers(p, P, q, Q, r, a, **rest):
+        u, b, c, k = symbols("u b c k", real=True)
+        s = solve([u*t**2 + b*t + c - h for t, h in ((p, P), (q, Q), (r, k))], [u, b, c], dict=True)[0]
+        lead = s[u]
+        flat = solve(lead, k)[0]
+        return {"a": flat, "b": solveset(lead > 0, k, S.Reals), "c": solve(lead - a, k)[0]}
+
+# Rating: sets up a parabola with letters for its size and finds fractions that never change; nearest anchor: a found projection (1500).
+- id: meth.functions.quadratic-graphs.how-wide-halfway-up
+  title: "How Wide Is an Arch Halfway Up?"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1450 }
+  variants:
+    - { n: 3, w: 'a third', g: '\frac{8}{9}', s: 9 }
+    - { n: 4, w: 'a quarter', g: '\frac{15}{16}', s: 16 }
+    - { n: 5, w: 'a fifth', g: '\frac{24}{25}', s: 25 }
+  stem: |
+    An arch has the shape of a parabola. It is $w$ meters wide at ground level and $h$ meters high in the middle.
+  parts:
+    - id: a
+      prompt: |
+        A post stands on the ground under the arch, a quarter of the way from one end of the arch to the other, and just reaches it. What fraction of $h$ is the height of the post?
+      rating: 1430
+      answer: { type: numeric, key: '\frac{3}{4}' }
+    - id: b
+      prompt: |
+        Higher up, the arch is narrower. At a height of $kh$ meters, it is only {{w}} as wide as it is at the ground. Find the fraction $k$.
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: |
+        At half its height, $\dfrac{h}{2}$ meters above the ground, the arch is $cw$ meters wide. Find the exact value of $c$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '\frac{\sqrt{2} }{2}', form: [exact] }
+  solution: |
+    Put the origin on the ground under the highest point. The turning point is $(0, h)$, and the ends are at $x = \pm\dfrac{w}{2}$. So $y = h - ax^2$ with $0 = h - \dfrac{aw^2}{4}$, which gives $a = \dfrac{4h}{w^2}$:
+    $$y = h\left(1 - \frac{4x^2}{w^2}\right).$$
+
+    **(a)** A quarter of the way across is $\dfrac{w}{4}$ from the middle:
+    $$y = h\left(1 - \frac{4}{w^2} \times \frac{w^2}{16}\right) = \frac{3}{4}h.$$
+
+    **(b)** The arch is $\dfrac{w}{ {{n}} }$ wide where $x$ is half of this, $\dfrac{w}{2 \times {{n}} }$. Then $\dfrac{4x^2}{w^2} = \dfrac{1}{ {{s}} }$, so $k = 1 - \dfrac{1}{ {{s}} } = {{g}}$.
+
+    **(c)** Put $y = \dfrac{h}{2}$:
+    $$\frac{1}{2} = 1 - \frac{4x^2}{w^2} \quad\Rightarrow\quad x^2 = \frac{w^2}{8} \quad\Rightarrow\quad x = \frac{w}{2\sqrt{2} }.$$
+    The width is $2x = \dfrac{w}{\sqrt{2} }$, so $c = \dfrac{1}{\sqrt{2} } = \dfrac{\sqrt{2} }{2} \approx 0.71$. Halfway up, the arch still has about 71% of its width.
+  verify: |
+    def answers(n, **rest):
+        x, w, h, a = symbols("x w h a", positive=True)
+        y = a*(w/2 - x)*(w/2 + x)
+        y = y.subs(a, solve(y.subs(x, 0) - h, a)[0])
+        half = solve(y - h/2, x)[0]
+        return {"a": simplify(y.subs(x, w/4)/h), "b": simplify(y.subs(x, w/(2*n))/h), "c": simplify(2*half/w)}
+
+# Rating: compares turning point forms with letters to show that two shapes match; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-graphs.adding-a-line-only-moves-it
+  title: "Adding a Line to a Parabola Only Moves It"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "General form"
+  rating: 1580
+  responseSkills: { calculation: 1480, reasoning: 1560, proof: 1580 }
+  stem: |
+    Start with a parabola $y = f(x)$ and add a straight line to it. At every $x$, the new height is the height of the parabola plus the height of the line.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^2$, and add the line $y = 6x$. The new graph is the first parabola moved $p$ units to the left and $q$ units down. Find $p$ and $q$, in that order.
+      rating: 1410
+      answer: { type: list, key: ['3', '9'] }
+    - id: b
+      prompt: |
+        Prove that adding *any* line $y = mx + n$ to *any* parabola $y = ax^2 + bx + c$ gives a parabola that is a translation of the first one. A translation is a move left or right, up or down, or both.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: sum, description: "Adds the two rules and notes that the leading coefficient is still a", points: 1, dimension: reasoning }
+          - { id: shape, description: "Writes both parabolas in turning point form (or finds how far to move one onto the other), with the same leading coefficient a", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that moving one turning point to the other moves the whole of one graph onto the other", points: 1, dimension: proof }
+  solution: |
+    **(a)** Complete the square:
+    $$x^2 + 6x = (x + 3)^2 - 9.$$
+    This is $y = x^2$ moved 3 units to the left and 9 units down, so $p = 3$ and $q = 9$.
+
+    **(b)** The new rule is
+    $$g(x) = ax^2 + (b + m)x + (c + n).$$
+    This is a quadratic with the same leading coefficient, $a$.
+
+    Every quadratic can be written in turning point form. The number in front of the square is always the leading coefficient, so
+    $$f(x) = a(x - h)^2 + k \qquad \text{and} \qquad g(x) = a(x - H)^2 + K$$
+    for some numbers $h$, $k$, $H$ and $K$.
+
+    Move the graph of $f$ by $H - h$ units to the right and $K - k$ units up (left or down if these are negative). Its equation becomes
+    $$y = a\left(x - (H - h) - h\right)^2 + k + (K - k) = a(x - H)^2 + K,$$
+    which is $y = g(x)$. So the new graph is a translation of the first parabola.
+  verify: |
+    def answers():
+        x, p, q = symbols("x p q")
+        s = solve(Poly(expand((x + p)**2 - q - x**2 - 6*x), x).coeffs(), [p, q], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][p], s[0][q]]}
+
+# Rating: one idea, splitting the triangle by a vertical line, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.functions.quadratic-graphs.smallest-triangle-on-a-parabola
+  title: "The Smallest Triangle on a Parabola's Grid Points"
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Quadratic relationships"
+  rating: 1730
+  responseSkills: { reasoning: 1710, proof: 1730 }
+  stem: |
+    $P$, $Q$ and $R$ are the points on the parabola $y = x^2$ where $x = p$, $x = q$ and $x = r$, with $p < q < r$.
+  parts:
+    - id: a
+      prompt: |
+        $T$ is the point of the line $PR$ that is directly above $Q$. Prove that $TQ = (q - p)(r - q)$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: line, description: "Finds the equation of the line PR, or its height at x = q, in terms of p and r (e.g. y = (p + r)x − pr)", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts q² from the height of the line at x = q", points: 1, dimension: reasoning }
+          - { id: factor, description: "Factorizes the difference to get (q − p)(r − q)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the area of triangle $PQR$ is $\dfrac{1}{2}(q - p)(r - q)(r - p)$.
+      marks: 2
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the triangle into two triangles with the common side TQ", points: 1, dimension: reasoning }
+          - { id: add, description: "Uses the horizontal distances q − p and r − q as heights and adds the two areas correctly", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now $p$, $q$ and $r$ are whole numbers. Prove that the area of triangle $PQR$ is a whole number, and find the smallest area that it can have.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: parity, description: "Shows that the product (q − p)(r − q)(r − p) is always even (e.g. r − p is the sum of the other two, so the three can't all be odd)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Concludes that the area is a whole number", points: 1, dimension: proof }
+          - { id: least, description: "Finds the least area, 1, and shows that it happens (e.g. p = 0, q = 1, r = 2)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The line $PR$ has gradient $\dfrac{r^2 - p^2}{r - p} = r + p$. It passes through $(p, p^2)$, so its equation is
+    $$y = p^2 + (p + r)(x - p) = (p + r)x - pr.$$
+    At $x = q$ the line is at a height of $(p + r)q - pr$, and $Q$ is at a height of $q^2$. So
+    $$TQ = pq + rq - pr - q^2 = q(r - q) - p(r - q) = (q - p)(r - q).$$
+
+    **(b)** The vertical line segment $TQ$ cuts triangle $PQR$ into the triangles $PQT$ and $RQT$. Take $TQ$ as the base of both. The distance from $P$ to the vertical line is $q - p$, and the distance from $R$ to it is $r - q$. So the area is
+    $$\frac{1}{2}TQ(q - p) + \frac{1}{2}TQ(r - q) = \frac{1}{2}TQ(r - p) = \frac{1}{2}(q - p)(r - q)(r - p).$$
+
+    **(c)** Let $u = q - p$ and $v = r - q$. These are positive whole numbers, and $r - p = u + v$. The area is $\dfrac{1}{2}uv(u + v)$.
+
+    If $u$ or $v$ is even, the product $uv(u + v)$ is even. If both are odd, $u + v$ is even, so the product is even again. Half of an even number is a whole number, so the area is always a whole number.
+
+    The area is positive, so it is at least 1. With $p = 0$, $q = 1$ and $r = 2$, it is $\dfrac{1}{2} \times 1 \times 1 \times 2 = 1$. So the smallest area is 1.

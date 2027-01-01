@@ -1,0 +1,1530 @@
+# Trigonometric models for tides, daylight, wheels and other cycles (1.3.15).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.trigonometry.modeling.read-a-tide
+  title: "Reading a Tide Model"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1170
+  responseSkills: { calculation: 1140, reading: 1170 }
+  variants:
+    - { D: 6, A: 2, k: 6, T: 12, M: 8 }
+    - { D: 9, A: 4, k: 6, T: 12, M: 13 }
+    - { D: 5, A: 3, k: 12, T: 24, M: 8 }
+    - { D: 11, A: 5, k: 7, T: 14, M: 16 }
+  stem: |
+    The depth of water at a jetty is modeled by $D = {{D}} + {{A}}\sin\dfrac{\pi t}{ {{k}} }$, where $D$ is in meters and $t$ is in hours.
+  parts:
+    - id: a
+      prompt: What is the greatest depth?
+      rating: 1120
+      answer: { type: numeric, key: '{{M}}', unit: m }
+    - id: b
+      prompt: How long does one full cycle take?
+      rating: 1170
+      answer: { type: numeric, key: '{{T}}', unit: h }
+  solution: |
+    **(a)** The middle value is {{D}} and the amplitude is {{A}}, so the greatest depth is ${{D}} + {{A}} = {{M}}$ m.
+
+    **(b)** The period is $2\pi \div \dfrac{\pi}{ {{k}} } = {{T}}$ h.
+  verify: |
+    def answers(D, A, k, **z):
+        t = symbols("t", real=True)
+        return {"a": maximum(D + A * sin(pi * t / k), t, Interval(0, 2 * k)), "b": periodicity(D + A * sin(pi * t / k), t)}
+
+- id: meth.trigonometry.modeling.height-at-a-time
+  title: "The Height of a Seat at One Moment"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1230
+  responseSkills: { calculation: 1220, reading: 1190 }
+  words: { who: person }
+  variants:
+    - { d: 15, a: 12, T: 12, t: 2, g: '\frac{\pi}{3}', k: '\frac{1}{2}', s: '- 6', h: 9 }
+    - { d: 22, a: 20, T: 18, t: 6, g: '\frac{2\pi}{3}', k: '-\frac{1}{2}', s: '+ 10', h: 32 }
+    - { d: 11, a: 10, T: 24, t: 4, g: '\frac{\pi}{3}', k: '\frac{1}{2}', s: '- 5', h: 6 }
+    - { d: 16, a: 14, T: 30, t: 10, g: '\frac{2\pi}{3}', k: '-\frac{1}{2}', s: '+ 7', h: 23 }
+  stem: |
+    {{who}} gets onto a Ferris wheel at its lowest point. After $t$ minutes, the height of the seat is $h = {{d}} - {{a}}\cos\dfrac{2\pi t}{ {{T}} }$ meters. How high is the seat after {{t}} minutes?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{h}}', unit: m }
+  solution: |
+    At $t = {{t}}$ the angle is $\dfrac{2\pi \times {{t}} }{ {{T}} } = {{g}}$, and $\cos {{g}} = {{k}}$. So
+    $$h = {{d}} - {{a}} \times \left({{k}}\right) = {{d}} {{s}} = {{h}} \text{ m}.$$
+  verify: |
+    def answers(d, a, T, t, **z):
+        return {"a": d - a * cos(2 * pi * Rational(t, T))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.trigonometry.modeling.daylight-numbers
+  title: "The Longest and Shortest Days"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1310
+  responseSkills: { calculation: 1300, reading: 1280 }
+  variants:
+    - { H: '14.2', L: 10, a: '2.1', d: '12.1', s: '24.2', r: '4.2' }
+    - { H: 15, L: '9.4', a: '2.8', d: '12.2', s: '24.4', r: '5.6' }
+    - { H: '13.8', L: '10.4', a: '1.7', d: '12.1', s: '24.2', r: '3.4' }
+  stem: |
+    In a town, the longest day of the year has {{H}} hours of daylight and the shortest has {{L}} hours. The number of hours of daylight, $t$ months after the longest day, is modeled by $D = a\cos bt + d$, with $a > 0$ and $b > 0$. The pattern repeats every 12 months.
+  parts:
+    - id: a
+      prompt: $d =$
+      rating: 1230
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: $a =$
+      rating: 1240
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: $b =$
+      rating: 1310
+      answer: { type: numeric, key: '\frac{\pi}{6}', form: [exact] }
+  solution: |
+    **(a)** The middle value is halfway between the two: $d = \dfrac{ {{H}} + {{L}} }{2} = \dfrac{ {{s}} }{2} = {{d}}$.
+
+    **(b)** The amplitude is half the difference: $a = \dfrac{ {{H}} - {{L}} }{2} = \dfrac{ {{r}} }{2} = {{a}}$.
+
+    **(c)** The period is 12, so $b = \dfrac{2\pi}{12} = \dfrac{\pi}{6}$.
+  verify: |
+    def answers(H, L, **z):
+        a, d = symbols("a d")
+        # longest at t = 0, shortest half a year later
+        s = solve([a + d - Rational(str(H)), -a + d - Rational(str(L))], [a, d])
+        b = symbols("b", positive=True)
+        return {"a": s[d], "b": s[a], "c": solve(b * 6 - pi, b)[0]}
+
+- id: meth.trigonometry.modeling.first-two-times
+  title: "The First Two Times at a Depth"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1370
+  responseSkills: { calculation: 1370, reading: 1330 }
+  variants:
+    - { e: '5 + 2\cos\frac{\pi t}{6}', E: '5 + 2*cos(pi*t/6)', v: 4, q: '\cos\frac{\pi t}{6} = -\frac{1}{2}', g: '\frac{2\pi}{3}', h: '\frac{4\pi}{3}', x: 4, y: 8 }
+    - { e: '6 + 4\cos\frac{\pi t}{6}', E: '6 + 4*cos(pi*t/6)', v: 8, q: '\cos\frac{\pi t}{6} = \frac{1}{2}', g: '\frac{\pi}{3}', h: '\frac{5\pi}{3}', x: 2, y: 10 }
+    - { e: '4 + 2\sin\frac{\pi t}{6}', E: '4 + 2*sin(pi*t/6)', v: 5, q: '\sin\frac{\pi t}{6} = \frac{1}{2}', g: '\frac{\pi}{6}', h: '\frac{5\pi}{6}', x: 1, y: 5 }
+    - { e: '7 + 2\sin\frac{\pi t}{6}', E: '7 + 2*sin(pi*t/6)', v: 6, q: '\sin\frac{\pi t}{6} = -\frac{1}{2}', g: '\frac{7\pi}{6}', h: '\frac{11\pi}{6}', x: 7, y: 11 }
+  stem: |
+    The depth of water in a river mouth, $t$ hours after midnight, is modeled by $D = {{e}}$ meters. After midnight, when is the depth {{v}} m for the first time and for the second time? Give each value of $t$.
+  parts:
+    - id: a
+      prompt: The first time, $t =$
+      rating: 1350
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: The second time, $t =$
+      rating: 1370
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    Put $D = {{v}}$ and rearrange: ${{q}}$.
+
+    In the first turn, the angle $\dfrac{\pi t}{6}$ is ${{g}}$ or ${{h}}$. Multiply each by $\dfrac{6}{\pi}$.
+
+    **(a)** $t = {{x}}$
+
+    **(b)** $t = {{y}}$
+  verify: |
+    def answers(E, v, **z):
+        t = symbols("t")
+        e = sympify(E)
+        r = [n for n in range(1, 25) if e.subs(t, n) == v]
+        # no crossings between whole hours are missed: 2 in each 12 hours
+        assert len(r) == 4
+        return {"a": r[0], "b": r[1]}
+
+- id: meth.trigonometry.modeling.which-spring-model
+  title: "A Weight Pulled Down and Let Go"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1290
+  responseSkills: { reading: 1290, reasoning: 1280 }
+  stem: |
+    A weight hangs on a spring. It is pulled down to 4 cm below its rest position and let go at $t = 0$. It then moves up and down, and is back at its lowest point every 3 seconds. Which equation models its height above the rest position, $y$ cm, after $t$ seconds?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = 4\cos\dfrac{2\pi t}{3}$' }
+        - { id: b, text: '$y = -4\sin\dfrac{2\pi t}{3}$' }
+        - { id: c, text: '$y = -4\cos\dfrac{2\pi t}{3}$' }
+        - { id: d, text: '$y = -4\cos 3t$' }
+        - { id: e, text: '$y = -4\cos\dfrac{\pi t}{3}$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The weight starts at its lowest point, 4 cm below the rest position. A cosine starts at its highest, so turn it upside down: $y = -4\cos bt$.
+
+    The period is 3 seconds, so $b = \dfrac{2\pi}{3}$ and the model is $y = -4\cos\dfrac{2\pi t}{3}$.
+
+    The others fail: $4\cos\dfrac{2\pi t}{3}$ starts at the top, $-4\sin\dfrac{2\pi t}{3}$ starts at rest height, $-4\cos 3t$ has a period of $\dfrac{2\pi}{3}$, and $-4\cos\dfrac{\pi t}{3}$ has a period of 6.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.trigonometry.modeling.hours-a-ship-can-enter
+  title: "When Can the Ship Come In?"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1390 }
+  variants:
+    - { D: 8, A: 3, v: '6.5', V: '13/2', q: '-\frac{1}{2}', x: 4, y: 8, w: 'It is too shallow between $t = 4$ and $t = 8$, around the low tide at $t = 6$. That is 4 hours in each 12-hour cycle, so 8 hours are safe', T: 16 }
+    - { D: 7, A: 2, v: '8', V: '8', q: '\frac{1}{2}', x: 2, y: 10, w: 'It is too shallow between $t = 2$ and $t = 10$, around the low tide at $t = 6$. That is 8 hours in each 12-hour cycle, so 4 hours are safe', T: 8 }
+    - { D: 10, A: 4, v: '8', V: '8', q: '-\frac{1}{2}', x: 4, y: 8, w: 'It is too shallow between $t = 4$ and $t = 8$, around the low tide at $t = 6$. That is 4 hours in each 12-hour cycle, so 8 hours are safe', T: 16 }
+  stem: |
+    The depth of water at the entrance to a port, $t$ hours after midnight, is modeled by $D = {{D}} + {{A}}\cos\dfrac{\pi t}{6}$ meters. A ship can enter only when the water is at least {{v}} m deep.
+  parts:
+    - id: a
+      prompt: At which value of $t$ does the water first become too shallow?
+      rating: 1380
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: For how many hours in a full day, from midnight to midnight, can the ship enter?
+      rating: 1430
+      answer: { type: numeric, key: '{{T}}', unit: h }
+  solution: |
+    The period is $2\pi \div \dfrac{\pi}{6} = 12$ hours. The depth is {{v}} m when $\cos\dfrac{\pi t}{6} = {{q}}$. In the first cycle, that is at $t = {{x}}$ and $t = {{y}}$.
+
+    **(a)** The depth starts at its greatest and falls, so it first becomes too shallow at $t = {{x}}$.
+
+    **(b)** {{w}}.
+
+    A full day has two cycles, so the ship can enter for {{T}} hours in total.
+  verify: |
+    def answers(D, A, V, **z):
+        f = lambda t: N(D + A * cos(pi * t / 6) - Rational(V), 30)
+        m = [Rational(2 * i + 1, 20) for i in range(240)]
+        ok = [bool(f(t) > 0) for t in m]
+        first = next(i for i, g in enumerate(ok) if not g)
+        return {"a": Rational(first, 10), "b": Rational(sum(ok), 10)}
+
+- id: meth.trigonometry.modeling.temperature-through-a-day
+  title: "The Temperature Through a Day"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reading: 1390 }
+  variants:
+    - { l: 12, h: 28, L: '3 am', H: '3 pm', c: 15, a: 8, d: 20, q: 8, Q: '8 am', v: '17.9294476392', V: '17.93' }
+    - { l: 8, h: 22, L: '4 am', H: '4 pm', c: 16, a: 7, d: 15, q: 9, Q: '9 am', v: '13.1882666843', V: '13.19' }
+    - { l: 10, h: 34, L: '2 am', H: '2 pm', c: 14, a: 12, d: 22, q: 9, Q: '9 am', v: '25.1058285412', V: '25.11' }
+  stem: |
+    On most days in summer, the temperature in a town is lowest, {{l}}°C, at {{L}}, and highest, {{h}}°C, at {{H}}. Use one sine or cosine function with a period of 24 hours as a model.
+  parts:
+    - id: a
+      prompt: Write a formula for the temperature $T$ in °C, $t$ hours after midnight. $T =$
+      rating: 1410
+      answer: { type: expression, key: '{{a}}\cos\left(\frac{\pi}{12}(t - {{c}})\right) + {{d}}', vars: { t: { domain: [0, 24] } } }
+    - id: b
+      prompt: Find the temperature the model gives at {{Q}}, in °C, correct to 2 decimal places.
+      rating: 1430
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The middle value is $\dfrac{ {{l}} + {{h}} }{2} = {{d}}$ and the amplitude is $\dfrac{ {{h}} - {{l}} }{2} = {{a}}$. The period is 24, so $b = \dfrac{2\pi}{24} = \dfrac{\pi}{12}$.
+
+    The highest value is at {{H}}, when $t = {{c}}$. A cosine starts at its highest, so
+    $$T = {{a}}\cos\frac{\pi}{12}(t - {{c}}) + {{d}}.$$
+
+    **(b)** At $t = {{q}}$, $T = {{a}}\cos\dfrac{\pi}{12}({{q}} - {{c}}) + {{d}} \approx {{V}}$.
+  verify: |
+    def answers(l, h, c, q, **z):
+        t = symbols("t")
+        # the sine form: at the middle value and rising 6 hours before the highest
+        T = Rational(h + l, 2) + Rational(h - l, 2) * sin(pi * (t - (c - 6)) / 12)
+        assert T.subs(t, c) == h and T.subs(t, c - 12) == l
+        return {"a": T, "b": N(T.subs(t, q), 20)}
+
+- id: meth.trigonometry.modeling.days-with-long-daylight
+  title: "Counting the Long Days"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1480, reading: 1450 }
+  variants:
+    - { m: '12.1', a: '2.1', k: 13, M: '121/10', A: '21/10', x: '65.52', y: '299.48', p: 65, P: 66, q: 300, r: 65, n: 131 }
+    - { m: '12', a: '2.4', k: '13.5', M: '12', A: '12/5', x: '52.03', y: '312.97', p: 52, P: 53, q: 313, r: 52, n: 105 }
+    - { m: '12.2', a: '3', k: 11, M: '61/5', A: '3', x: '115.16', y: '249.84', p: 115, P: 116, q: 250, r: 115, n: 231 }
+  stem: |
+    The number of hours of daylight in a town is modeled by
+    $$D = {{m}} + {{a}}\cos\frac{2\pi t}{365},$$
+    where $t$ is the number of days after December 22. A year is the 365 days $t = 0, 1, 2, \ldots, 364$. On how many of these days are there more than {{k}} hours of daylight?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Find when the daylight is exactly {{k}} hours. With a calculator, for $0 \le t \le 365$, the solutions of ${{m}} + {{a}}\cos\dfrac{2\pi t}{365} = {{k}}$ are
+    $$t \approx {{x}} \qquad \text{and} \qquad t \approx {{y}}.$$
+
+    $D$ is greatest at $t = 0$, so there is more daylight before the first of these times and after the second.
+
+    - Before: $t = 0, 1, \ldots, {{p}}$, which is {{P}} days.
+    - After: $t = {{q}}, \ldots, 364$, which is {{r}} days.
+
+    The total is ${{P}} + {{r}} = {{n}}$ days.
+  verify: |
+    def answers(M, A, k, **z):
+        return {"a": sum(1 for t in range(365) if N(Rational(M) + Rational(A) * cos(2 * pi * t / 365) - Rational(str(k)), 20) > 0)}
+
+- id: meth.trigonometry.modeling.blood-pressure
+  title: "A Heartbeat as a Wave"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1420 }
+  variants:
+    - { m: 100, a: 20, b: '\frac{5\pi t}{2}', B: '5/2', T: '0.8', n: 75, k: 110, K: '\frac{1}{2}', F: '\frac{1}{3}', g: '\frac{\pi}{6}', h: '\frac{5\pi}{6}', w: 'from $\frac{\pi}{6}$ to $\frac{5\pi}{6}$, a length of $\frac{2\pi}{3}$' }
+    - { m: 110, a: 30, b: '3\pi t', B: '3', T: '\frac{2}{3}', n: 90, k: 95, K: '-\frac{1}{2}', F: '\frac{2}{3}', g: '-\frac{\pi}{6}', h: '\frac{7\pi}{6}', w: 'from $-\frac{\pi}{6}$ to $\frac{7\pi}{6}$, a length of $\frac{4\pi}{3}$' }
+    - { m: 95, a: 24, b: '\frac{8\pi t}{3}', B: '8/3', T: '0.75', n: 80, k: 107, K: '\frac{1}{2}', F: '\frac{1}{3}', g: '\frac{\pi}{6}', h: '\frac{5\pi}{6}', w: 'from $\frac{\pi}{6}$ to $\frac{5\pi}{6}$, a length of $\frac{2\pi}{3}$' }
+  stem: |
+    A person's blood pressure, in millimeters of mercury, is modeled by $P = {{m}} + {{a}}\sin{{b}}$, where $t$ is in seconds. Each cycle is one heartbeat.
+  parts:
+    - id: a
+      prompt: How many heartbeats are there in a minute?
+      rating: 1380
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: For what fraction of the time is the pressure above {{k}}? Give an exact answer.
+      rating: 1460
+      answer: { type: numeric, key: '{{F}}', form: [exact] }
+  solution: |
+    **(a)** One cycle takes $2\pi$ divided by the number that multiplies $t$, which is ${{T}}$ s. In 60 seconds there are $60 \div {{T}} = {{n}}$ beats.
+
+    **(b)** The pressure is above {{k}} when $\sin{{b}} > {{K}}$. There is no need to find the times. In one turn, the angle ${{b}}$ has a sine above ${{K}}$ {{w}}. As a fraction of a full turn of $2\pi$, this is ${{F}}$.
+  verify: |
+    def answers(m, a, B, k, **z):
+        T = 2 / Rational(B)
+        s = Rational(k - m, a)
+        # share of a cycle above the level, measured from the highest point
+        return {"a": 60 / T, "b": acos(s) / pi}
+
+- id: meth.trigonometry.modeling.starting-halfway-up
+  title: "Starting Halfway Up a Wheel"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1470
+  responseSkills: { calculation: 1440, reasoning: 1450, reading: 1430 }
+  variants:
+    - { D: 40, r: 20, c: 23, T: 90, H: 33, b: '\frac{\pi t}{45}', k: 45, t: '52.5' }
+    - { D: 24, r: 12, c: 14, T: 60, H: 20, b: '\frac{\pi t}{30}', k: 30, t: '35' }
+    - { D: 36, r: 18, c: 20, T: 84, H: 29, b: '\frac{\pi t}{42}', k: 42, t: '49' }
+  stem: |
+    A Ferris wheel has a diameter of {{D}} m, and its center is {{c}} m above the ground. It turns once every {{T}} seconds. The timing starts when a seat is level with the center and moving down.
+  parts:
+    - id: a
+      prompt: Write a formula for the height of the seat, $h$ meters, after $t$ seconds. $h =$
+      rating: 1440
+      answer: { type: expression, key: '{{c}} - {{r}}\sin\left(\frac{\pi t}{ {{k}} }\right)', vars: { t: { domain: [0, 90] } } }
+    - id: b
+      prompt: After how many seconds is the seat first {{H}} m above the ground?
+      rating: 1470
+      answer: { type: numeric, key: '{{t}}', unit: s }
+  solution: |
+    **(a)** The amplitude is the radius, {{r}} m, and the middle value is {{c}}. The period is {{T}}, so $b = \dfrac{2\pi}{ {{T}} } = \dfrac{\pi}{ {{k}} }$. The seat starts at the middle value and falls, which is a sine turned upside down:
+    $$h = {{c}} - {{r}}\sin{{b}}.$$
+
+    **(b)** Put $h = {{H}}$: $\sin{{b}} = -\dfrac{1}{2}$. The first positive angle with this sine is $\dfrac{7\pi}{6}$. So
+    $$t = \frac{7\pi}{6} \times \frac{ {{k}} }{\pi} = {{t}} \text{ s}.$$
+
+    This makes sense. The seat goes down and back up to the center first, which takes half a turn, and then rises further.
+  verify: |
+    def answers(D, c, T, H, **z):
+        t = symbols("t")
+        # position on the circle: start on the left, turning counterclockwise, so the seat moves down first
+        h = c + Rational(D, 2) * sin(pi + 2 * pi * t / T)
+        r = [Rational(n, 4) for n in range(0, 4 * T + 1) if h.subs(t, Rational(n, 4)) == H]
+        return {"a": h, "b": r[0]}
+
+- id: meth.trigonometry.modeling.two-depths-known
+  title: "A Tide From Two Measurements"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480, reading: 1440 }
+  variants:
+    - { p: 7, q: 4, a: 3, d: '5.5', M: '8.5', s: 11 }
+    - { p: 9, q: 4, a: 5, d: '6.5', M: '11.5', s: 13 }
+    - { p: 6, q: 5, a: 1, d: '5.5', M: '6.5', s: 11 }
+  stem: |
+    The depth of water at a pier follows a cosine wave with a period of 12 hours. High tide is at 2 am. The depth is {{p}} m at 4 am and {{q}} m at 6 am. How deep is the water at high tide?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{M}}', unit: m }
+  solution: |
+    Let $t$ be the number of hours after midnight. High tide is at $t = 2$, so the model is $D = a\cos\dfrac{\pi}{6}(t - 2) + d$.
+
+    - At $t = 4$ the angle is $\dfrac{\pi}{3}$, so $\dfrac{1}{2}a + d = {{p}}$.
+    - At $t = 6$ the angle is $\dfrac{2\pi}{3}$, so $-\dfrac{1}{2}a + d = {{q}}$.
+
+    Add the equations: $2d = {{s}}$, so $d = {{d}}$. Subtract them: $a = {{a}}$.
+
+    At high tide the depth is $a + d = {{M}}$ m.
+  verify: |
+    def answers(p, q, **z):
+        a, d = symbols("a d")
+        D = lambda t: a * cos(pi * (t - 2) / 6) + d
+        s = solve([D(4) - p, D(6) - q], [a, d])
+        return {"a": D(2).subs(s)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.trigonometry.modeling.radius-from-a-share
+  title: "The Size of a Wheel From a View Over a Roof"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1520 }
+  variants:
+    - { L: 2, H: 17, a: 10, s: '1.5', d: 15 }
+    - { L: 1, H: 19, a: 12, s: '1.5', d: 18 }
+    - { L: 3, H: 30, a: 18, s: '1.5', d: 27 }
+  stem: |
+    The lowest point of a Ferris wheel is {{L}} m above the ground. The wheel turns at a steady speed. A rider can see over the roof of a building whenever the seat is more than {{H}} m above the ground, and this is for exactly one third of each turn. Find the radius of the wheel.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{a}}', unit: m }
+  solution: |
+    Let the radius be $a$ m. The center is at a height of ${{L}} + a$. Measure the angle $\theta$ of the seat from the top of the wheel, so its height is
+    $$h = {{L}} + a + a\cos\theta.$$
+
+    The seat is above {{H}} m for one third of a turn, an angle of $\dfrac{2\pi}{3}$. The top is in the middle of this, so it goes from $\theta = -\dfrac{\pi}{3}$ to $\theta = \dfrac{\pi}{3}$. At these two ends the height is exactly {{H}}:
+    $${{L}} + a + a\cos\frac{\pi}{3} = {{H}}, \qquad \frac{3a}{2} = {{d}}, \qquad a = {{a}}.$$
+
+    The radius is {{a}} m. The speed of the wheel makes no difference.
+  verify: |
+    def answers(L, H, **z):
+        a = symbols("a", positive=True)
+        # above the level for the share acos((H - center)/a)/pi of a turn
+        r = nsolve(acos((H - L - a) / a) / pi - Rational(1, 3), a, Rational(6, 10) * (H - L) + Rational(1, 2), prec=25)
+        return {"a": nsimplify(r, rational=True, tolerance=Rational(1, 10**15))}
+
+- id: meth.trigonometry.modeling.two-harbors
+  title: "Two Harbors, Two Hours Apart"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Reading a model"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1580, synthesis: 1590 }
+  stem: |
+    The depths of water in two harbors, $t$ hours after midnight, are modeled by
+    $$A = 5 + 2\cos\frac{\pi t}{6} \qquad \text{and} \qquad B = 5 + 2\cos\frac{\pi(t - 2)}{6},$$
+    in meters.
+  parts:
+    - id: a
+      prompt: Prove that $A - B = 2\cos\left(\dfrac{\pi t}{6} + \dfrac{\pi}{3}\right)$ for every $t$.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: split, description: "Writes B's angle as πt/6 − π/3 and expands it with a difference identity", points: 1, dimension: reasoning }
+          - { id: collect, description: "Collects A − B into a multiple of cos(πt/6) and a multiple of sin(πt/6), with exact values", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that this equals 2cos(πt/6 + π/3) to complete the proof", points: 1, dimension: proof }
+    - id: b
+      prompt: Find the first time, $t \ge 0$, when harbor B is deeper than harbor A by the greatest amount. $t =$
+      rating: 1600
+      answer: { type: numeric, key: '4' }
+    - id: c
+      prompt: How much deeper is it then?
+      rating: 1560
+      answer: { type: numeric, key: '2', unit: m }
+  solution: |
+    **(a)** Write $\theta = \dfrac{\pi t}{6}$. Then $\dfrac{\pi(t - 2)}{6} = \theta - \dfrac{\pi}{3}$, and
+    $$\begin{aligned} A - B &= 2\cos\theta - 2\cos\left(\theta - \frac{\pi}{3}\right) \\ &= 2\cos\theta - 2\left(\frac{1}{2}\cos\theta + \frac{\sqrt{3}}{2}\sin\theta\right) \\ &= \cos\theta - \sqrt{3}\sin\theta. \end{aligned}$$
+
+    The right side is the same:
+    $$2\cos\left(\theta + \frac{\pi}{3}\right) = 2\left(\frac{1}{2}\cos\theta - \frac{\sqrt{3}}{2}\sin\theta\right) = \cos\theta - \sqrt{3}\sin\theta.$$
+
+    **(b)** B is deeper by the most when $A - B$ is at its lowest, which is when the cosine in (a) is $-1$. The first time is when
+    $$\frac{\pi t}{6} + \frac{\pi}{3} = \pi, \qquad t = 4.$$
+
+    **(c)** The difference is then $A - B = -2$, so harbor B is 2 m deeper.
+  verify: |
+    def answers():
+        t = symbols("t")
+        g = 2 * cos(pi * (t - 2) / 6) - 2 * cos(pi * t / 6)
+        v = [(N(g.subs(t, Rational(n, 20)), 25), Rational(n, 20)) for n in range(240)]
+        best = max(v)[0]
+        first = next(s for w, s in v if abs(w - best) < 1e-15)
+        return {"b": first, "c": g.subs(t, first)}
+
+- id: meth.trigonometry.modeling.loading-against-the-tide
+  title: "Loading a Ship as the Tide Falls"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
+  variants:
+    - { D: 8, A: 3, s: 5, g: '0.4', G: '2/5', k: 6, v: '3.4084', V: '3 hours 24 minutes', m: 204, x: '3.408' }
+    - { D: 9, A: 3, s: '5.5', S: '11/2', g: '0.5', G: '1/2', k: '6.5', v: '3.4868', V: '3 hours 29 minutes', m: 209, x: '3.487' }
+    - { D: 7, A: 2, s: 4, g: '0.3', G: '3/10', k: 5, v: '3.8371', V: '3 hours 50 minutes', m: 230, x: '3.837' }
+  stem: |
+    The depth of water at a wharf, $t$ hours after high tide, is $D = {{D}} + {{A}}\cos\dfrac{\pi t}{6}$ meters. An empty ship starts loading at high tide. The bottom of the ship is then {{s}} m below the surface of the water, and it goes down by another {{g}} m for each hour of loading. There must always be at least 1 m of water under the ship.
+
+    For how long can the ship load before it must leave? Answer in minutes, rounded down to a whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}', unit: min }
+  solution: |
+    After $t$ hours, the ship needs a depth of ${{s}} + {{g}}t$ for itself and 1 m more, ${{k}} + {{g}}t$ in total. It must leave when the falling water reaches this:
+    $${{D}} + {{A}}\cos\frac{\pi t}{6} = {{k}} + {{g}}t.$$
+
+    The unknown is inside the cosine and outside it, so use a calculator. The graphs of the two sides first meet at $t \approx {{x}}$. Before this there is enough water, because at $t = 0$ the depth is well above what is needed.
+
+    ${{x}}$ hours is a little over {{m}} minutes, or {{V}}.
+  verify: |
+    def answers(D, A, k, G, **z):
+        t = symbols("t")
+        f = D + A * cos(pi * t / 6) - Rational(str(k)) - Rational(G) * t
+        i = 0
+        while N(f.subs(t, Rational(i + 1, 60))) >= 0:
+            i += 1
+        return {"a": i}
+
+- id: meth.trigonometry.modeling.average-of-readings
+  title: "Why Evenly Spaced Readings Average Out"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Reading a model"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580, synthesis: 1580 }
+  stem: |
+    The temperature at a weather station is modeled by $T = d + a\sin\left(\dfrac{\pi t}{12} + c\right)$, where $t$ is in hours. The station wants the middle value $d$, but it doesn't know when the temperature is highest. It takes readings at equal steps through one day, starting at any time.
+  parts:
+    - id: a
+      prompt: Prove that the average of 2 readings taken 12 hours apart is exactly $d$, whatever the starting time.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: half, description: "Shows that 12 hours adds π to the angle, which changes the sign of the sine", points: 1, dimension: reasoning }
+          - { id: average, description: "Adds the two readings so that the sines cancel, and concludes that the average is d", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that the average of 3 readings taken 8 hours apart is also exactly $d$.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: angles, description: "Shows that the angles go up by 2π/3 each time", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands the sines of the shifted angles with exact values (or uses an equivalent argument)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Shows that the three sines add to 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the average is d for every starting time", points: 1, dimension: proof }
+  solution: |
+    Let the first reading be at time $t$, and write $\theta = \dfrac{\pi t}{12} + c$. This can be any angle, so an argument that works for every $\theta$ works for every starting time.
+
+    **(a)** Twelve hours later the angle is $\theta + \pi$, and $\sin(\theta + \pi) = -\sin\theta$. The average is
+    $$\frac{(d + a\sin\theta) + (d - a\sin\theta)}{2} = d.$$
+
+    **(b)** Eight hours adds $\dfrac{8\pi}{12} = \dfrac{2\pi}{3}$ to the angle. So the three angles are $\theta$, $\theta + \dfrac{2\pi}{3}$ and $\theta + \dfrac{4\pi}{3}$. Expand the last two sines:
+    $$\begin{aligned} \sin\left(\theta + \frac{2\pi}{3}\right) &= -\frac{1}{2}\sin\theta + \frac{\sqrt{3}}{2}\cos\theta \\ \sin\left(\theta + \frac{4\pi}{3}\right) &= -\frac{1}{2}\sin\theta - \frac{\sqrt{3}}{2}\cos\theta. \end{aligned}$$
+
+    These two add to $-\sin\theta$. With the first one, $\sin\theta$, the total is 0. So the three readings add to $3d + a \times 0 = 3d$, and their average is $d$, whatever the starting time.
+
+- id: meth.trigonometry.modeling.one-table-two-models
+  title: "Two Models That Fit the Same Table"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.equations] }
+  subsection: "Building a model from data"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, proof: 1620, synthesis: 1630 }
+  stem: |
+    The temperature in a room is recorded once an hour, at $t = 0, 1, 2, 3, \ldots$ hours. Every reading fits the model $T = 20 + 5\cos\dfrac{\pi t}{12}$ exactly. But another model, $T = 20 + 5\cos bt$ with $b > \dfrac{\pi}{12}$, fits all the readings too.
+  parts:
+    - id: a
+      prompt: Find the smallest possible value of $b$, in terms of $\pi$.
+      rating: 1610
+      answer: { type: numeric, key: '\frac{23\pi}{12}', form: [exact] }
+    - id: b
+      prompt: Prove that this value of $b$ fits every reading, however long the recording goes on.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes the new angle bt in terms of the old one (e.g. bt = 2πt − πt/12)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Uses that t is a whole number, so 2πt is a whole number of turns", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the symmetry of cosine to conclude that the two models agree at every reading", points: 1, dimension: proof }
+  solution: |
+    **(a)** The reading at $t = 0$ is 25 for every $b$, so it tells us nothing. The reading at $t = 1$ needs
+    $$\cos b = \cos\frac{\pi}{12}.$$
+
+    Two angles have the same cosine when they are equal or opposite in sign, apart from whole turns. So $b = \dfrac{\pi}{12} + 2\pi n$ or $b = -\dfrac{\pi}{12} + 2\pi n$ for an integer $n$. The smallest one greater than $\dfrac{\pi}{12}$ is
+    $$b = 2\pi - \frac{\pi}{12} = \frac{23\pi}{12}.$$
+
+    No smaller value fits even the first two readings. Part (b) shows that this one fits them all.
+
+    **(b)** At a reading, $t$ is a whole number. The angle is
+    $$\frac{23\pi}{12}t = 2\pi t - \frac{\pi t}{12}.$$
+
+    $2\pi t$ is then $t$ whole turns, so it doesn't change the cosine. Since $\cos(-\theta) = \cos\theta$,
+    $$\cos\frac{23\pi t}{12} = \cos\left(-\frac{\pi t}{12}\right) = \cos\frac{\pi t}{12}.$$
+
+    So the two models agree at every whole number $t$. Between the readings they are very different: the second has a period of only $\dfrac{24}{23}$ hours.
+  verify: |
+    def answers():
+        for n in range(1, 480):
+            b = pi / 12 + n * pi / 120
+            if all(abs(N(cos(b * t) - cos(pi * t / 12), 25)) < 1e-18 for t in range(1, 30)):
+                return {"a": b}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.trigonometry.modeling.always-one-light
+  title: "Lights Above the Wall"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1690 }
+  variants:
+    - { d: 12, r: 10, n: 5, N: five, v: '20.0901699437', V: '20.09', w: '15.0901699437', W: '15.09' }
+    - { d: 16, r: 14, n: 8, N: eight, v: '28.9343134552', V: '28.93', w: '25.8994949366', W: '25.90' }
+    - { d: 20, r: 18, n: 7, N: seven, v: '36.2174396222', V: '36.22', w: '31.2228164335', W: '31.22' }
+  stem: |
+    A large wheel has {{N}} lights, equally spaced around its edge. Its center is {{d}} m above the ground and its radius is {{r}} m. The wheel turns steadily behind a wall. A light can be seen from far away when it is at least as high as the top of the wall.
+
+    Find the greatest height of the wall, in meters correct to 2 decimal places, for which there is always
+  parts:
+    - id: a
+      prompt: at least one light that can be seen
+      rating: 1690
+      answer: { type: numeric, key: '{{v}}', unit: m }
+    - id: b
+      prompt: at least two lights that can be seen.
+      rating: 1710
+      answer: { type: numeric, key: '{{w}}', unit: m }
+  solution: |
+    Measure the angle $\theta$ of a light from the top of the wheel. Its height is ${{d}} + {{r}}\cos\theta$. For a wall of height $H$, a light can be seen while $\theta$ is from $-\alpha$ to $\alpha$, where ${{d}} + {{r}}\cos\alpha = H$. So there is a window of angle $2\alpha$ around the top. A higher wall gives a smaller window.
+
+    The angle between neighboring lights is $\dfrac{2\pi}{ {{n}} }$.
+
+    **(a)** If the window is smaller than this gap, at some moment it lies between two neighboring lights and no light is seen. If it is at least as large as the gap, it always has a light in it. So the smallest window is $2\alpha = \dfrac{2\pi}{ {{n}} }$, which gives $\alpha = \dfrac{\pi}{ {{n}} }$ and
+    $$H = {{d}} + {{r}}\cos\frac{\pi}{ {{n}} } \approx {{V}} \text{ m}.$$
+
+    **(b)** Now the window must always have two lights in it. Think of the moment when one light has just left. The next two must be inside, and the second of them is two gaps behind. So the window must be at least two gaps wide: $2\alpha = \dfrac{4\pi}{ {{n}} }$ and
+    $$H = {{d}} + {{r}}\cos\frac{2\pi}{ {{n}} } \approx {{W}} \text{ m}.$$
+  verify: |
+    def answers(d, r, n, **z):
+        import math
+        # for each position of the wheel, the height of the best (and second best) light; then the worst position
+        def worst(k):
+            h = lambda s: sorted((d + r * math.cos(s + 2 * math.pi * j / n) for j in range(n)), reverse=True)[k]
+            return min(range(0, 20001), key=lambda i: h(2 * math.pi / n * i / 20000))
+        def value(k):
+            s = 2 * pi / n * Rational(worst(k), 20000)
+            return N(sorted((d + r * cos(s + 2 * pi * j / n) for j in range(n)), key=lambda e: -N(e, 30))[k], 20)
+        return {"a": value(0), "b": value(1)}
+
+- id: meth.trigonometry.modeling.fastest-four-hours
+  title: "The Four Hours With the Greatest Change"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Reading a model"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, synthesis: 1710 }
+  variants:
+    - { d: 20, a: 8, w: 'four', h: 2, g: '\frac{\pi}{6}', R: 8, p: 15, m: 9, s: 7, P: '3 pm' }
+    - { d: 18, a: 7, w: 'four', h: 2, g: '\frac{\pi}{6}', R: 7, p: 14, m: 8, s: 6, P: '2 pm' }
+    - { d: 24, a: 11, w: 'four', h: 2, g: '\frac{\pi}{6}', R: 11, p: 16, m: 10, s: 8, P: '4 pm' }
+  stem: |
+    The temperature on a summer day is modeled by $T = {{d}} + {{a}}\cos\dfrac{\pi(t - {{p}})}{12}$, in °C, where $t$ is the number of hours after midnight. Over a period of exactly {{w}} hours, what is the greatest possible rise in temperature, and when does that period start?
+  parts:
+    - id: a
+      prompt: The greatest rise, in °C
+      rating: 1720
+      answer: { type: numeric, key: '{{R}}' }
+    - id: b
+      prompt: The start of the period, as a value of $t$ from 0 to 24. $t =$
+      rating: 1700
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Describe the period by its middle, $m$. It goes from $m - 2$ to $m + 2$. Let $\theta = \dfrac{\pi(m - {{p}})}{12}$. Two hours is an angle of ${{g}}$, so the rise is
+    $${{a}}\cos\left(\theta + {{g}}\right) - {{a}}\cos\left(\theta - {{g}}\right).$$
+
+    Expand both. The terms $\cos\theta\cos {{g}}$ cancel, and what is left is
+    $$-2 \times {{a}}\sin\theta\sin {{g}} = -{{a}}\sin\theta,$$
+
+    because $\sin {{g}} = \dfrac{1}{2}$.
+
+    **(a)** The largest value of $-{{a}}\sin\theta$ is {{a}}, so the greatest rise is {{R}}°C.
+
+    **(b)** It happens when $\sin\theta = -1$. That is at $\theta = -\dfrac{\pi}{2}$, or
+    $$\frac{\pi(m - {{p}})}{12} = -\frac{\pi}{2}, \qquad m = {{p}} - 6 = {{m}}.$$
+
+    The other solutions are 24 hours apart, so this is the only one with the period in this day. It starts at $t = {{m}} - 2 = {{s}}$.
+
+    The middle of the period is a quarter of a cycle before the highest temperature at {{P}}, when the temperature is at its middle value and rising.
+  verify: |
+    def answers(d, a, p, **z):
+        T = lambda t: d + a * cos(pi * (t - p) / 12)
+        v = [(N(T(Rational(n, 12) + 4) - T(Rational(n, 12)), 25), n) for n in range(0, 288)]
+        n = max(v)[1]
+        return {"a": simplify(T(Rational(n, 12) + 4) - T(Rational(n, 12))), "b": Rational(n, 12)}
+
+- id: meth.trigonometry.modeling.three-readings
+  title: "A Whole Wave From Three Readings"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.angle-sums] }
+  subsection: "Building a model from data"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, proof: 1740, synthesis: 1750 }
+  stem: |
+    A buoy moves up and down on the waves. Its height above the mean water level after $t$ seconds is $y(t) = a\sin(bt + c)$ meters, where $a > 0$, $b > 0$ and $c$ are unknown.
+  parts:
+    - id: a
+      prompt: Prove that $y(t - 1) + y(t + 1) = 2\cos b \times y(t)$ for every $t$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: angles, description: "Writes the two angles as (bt + c) − b and (bt + c) + b", points: 1, dimension: reasoning }
+          - { id: expand, description: "Expands both sines with the angle sum and difference identities", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Adds them so that two terms cancel, reaching 2 cos b × y(t)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Three readings are $y(0) = 0.3$, $y(1) = 0.5$ and $y(2) = 0.2$. What is the longest possible period of the motion, in seconds?
+      rating: 1680
+      answer: { type: numeric, key: '6', unit: s }
+    - id: c
+      prompt: With this period, find the exact value of the amplitude $a$.
+      rating: 1760
+      answer: { type: numeric, key: '\frac{\sqrt{57}}{15}', unit: m, form: [exact] }
+  solution: |
+    **(a)** Let $\theta = bt + c$. The angle at $t + 1$ is $\theta + b$, and at $t - 1$ it is $\theta - b$. So
+    $$\begin{aligned} y(t + 1) &= a\sin\theta\cos b + a\cos\theta\sin b \\ y(t - 1) &= a\sin\theta\cos b - a\cos\theta\sin b. \end{aligned}$$
+
+    Add them. The terms $a\cos\theta\sin b$ cancel, which leaves $2a\sin\theta\cos b = 2\cos b \times y(t)$.
+
+    **(b)** Use (a) with $t = 1$: $0.3 + 0.2 = 2\cos b \times 0.5$, so $\cos b = \dfrac{1}{2}$. The unknowns $a$ and $c$ have disappeared.
+
+    The longest period comes from the smallest $b > 0$, which is $b = \dfrac{\pi}{3}$. The period is $2\pi \div \dfrac{\pi}{3} = 6$ s.
+
+    **(c)** At $t = 0$, $a\sin c = 0.3$. At $t = 1$,
+    $$a\sin\left(\frac{\pi}{3} + c\right) = \frac{\sqrt{3}}{2}a\cos c + \frac{1}{2}a\sin c = 0.5.$$
+
+    Put in $a\sin c = 0.3$: $\dfrac{\sqrt{3}}{2}a\cos c = 0.35$, so $a\cos c = \dfrac{0.7}{\sqrt{3}}$.
+
+    We know $a\sin c$ and $a\cos c$, so square and add. Since $\sin^2 c + \cos^2 c = 1$,
+    $$a^2 = 0.3^2 + \frac{0.7^2}{3} = 0.09 + \frac{0.49}{3} = \frac{0.76}{3} = \frac{19}{75}.$$
+
+    So $a = \sqrt{\dfrac{19}{75}} = \dfrac{\sqrt{57}}{15} \approx 0.50$ m. (It is just over 0.5, so the second reading was almost at the top of a wave.)
+  verify: |
+    def answers():
+        import math
+        # y = p sin(bt) + q cos(bt) with q = y(0); scan for the longest period that fits, then find the amplitude
+        q = Rational(3, 10)
+        for n in range(1, 480):
+            if n % 120 == 0:
+                continue
+            f = n * math.pi / 120
+            pf = (0.5 - 0.3 * math.cos(f)) / math.sin(f)
+            if abs(pf * math.sin(2 * f) + 0.3 * math.cos(2 * f) - 0.2) < 1e-12:
+                b = n * pi / 120
+                p = (Rational(1, 2) - q * cos(b)) / sin(b)
+                return {"b": 2 * pi / b, "c": sqrt(simplify(p**2 + q**2))}
+
+# Rating: finds a cosine from its symmetry and spots the one reading that breaks it; nearest anchor: a typical exam question (1420).
+- id: meth.trigonometry.modeling.one-wrong-reading
+  title: "One Depth Was Copied Wrongly"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { r0: '8', r1: '6.5', r2: '3.5', r3: '2', r4: '3.5', r5: '5.6', w: 10, k: '6.5', d: 5, a: 3, H: 8, L: 2, x1: '6.5', x2: '3.5', g: '5.6' }
+    - { r0: '11', r1: '9', r2: '6', r3: '3', r4: '5', r5: '9', w: 4, k: '5', d: 7, a: 4, H: 11, L: 3, x1: '9', x2: '5', g: '6' }
+    - { r0: '8', r1: '7', r2: '5', r3: '4', r4: '5.8', r5: '7', w: 8, k: '5', d: 6, a: 2, H: 8, L: 4, x1: '7', x2: '5', g: '5.8' }
+  stem: |
+    The depth of water at a dock follows a cosine wave with a period of 12 hours. It is greatest at $t = 0$, where $t$ is in hours. The depth was measured every 2 hours, but when the results were copied into this table, exactly one of them was written down wrongly.
+
+    | $t$ | 0 | 2 | 4 | 6 | 8 | 10 | 12 |
+    |---|---|---|---|---|---|---|---|
+    | Depth (m) | {{r0}} | {{r1}} | {{r2}} | {{r3}} | {{r4}} | {{r5}} | {{r0}} |
+  parts:
+    - id: a
+      prompt: At what value of $t$ is the depth wrong? $t =$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: What should the depth be, in meters?
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph is symmetrical about $t = 6$, halfway between two highest points. So the depths at 0 and 12 should be equal, and so should those at 2 and 10, and those at 4 and 8. Only one pair disagrees, so the mistake is in that pair, and the other readings are right.
+
+    The greatest depth is {{H}} m, and the least, at $t = 6$, is {{L}} m. So the middle value is {{d}} and the amplitude is {{a}}, and the model is
+    $$D = {{d}} + {{a}}\cos\frac{\pi t}{6}.$$
+
+    At $t = 2$ and $t = 10$ the cosine is $\dfrac{1}{2}$, and the depth should be ${{x1}}$ m. At $t = 4$ and $t = 8$ it is $-\dfrac{1}{2}$, and the depth should be ${{x2}}$ m. Every reading fits except one.
+
+    **(a)** The reading of ${{g}}$ m at $t = {{w}}$ is wrong.
+
+    **(b)** It should be ${{k}}$ m.
+  verify: |
+    def answers(r0, r1, r2, r3, r4, r5, **rest):
+        R = [Rational(str(v)) for v in (r0, r1, r2, r3, r4, r5, r0)]
+        c = [cos(pi*2*i/6) for i in range(7)]
+        found = []
+        for w in range(1, 6):
+            rest_ = [i for i in range(7) if i != w]
+            d, a = symbols("d a")
+            s = solve([d + a*c[i] - R[i] for i in rest_], [d, a], dict=True)
+            if s:
+                found.append((2*w, (d + a*c[w]).subs(s[0])))
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: builds a model in terms of distance, using arc length; nearest anchor: a typical exam question (1420).
+- id: meth.trigonometry.modeling.valve-on-a-wheel
+  title: "The Valve on a Bicycle Wheel"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { r: 30, h: 45, k: '20\pi', m: '40\pi', w: '20\pi', M: 15 }
+    - { r: 36, h: 54, k: '24\pi', m: '48\pi', w: '24\pi', M: 18 }
+    - { r: 33, h: '49.5', k: '22\pi', m: '44\pi', w: '22\pi', M: '16.5' }
+  stem: |
+    A bicycle wheel has a radius of {{r}} cm. The valve, where the air goes in, is on the edge of the wheel, and at first it is touching the ground. The bicycle moves forward and the wheel rolls without slipping. So when the bicycle has moved $d$ cm, a length of $d$ cm of the edge of the wheel has been on the ground.
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the valve above the ground, $h$ cm, in terms of $d$. $h =$
+      marks: 2
+      rating: 1470
+      answer: { type: expression, key: '{{r}} - {{r}}\cos \frac{d}{ {{r}} }', vars: { d: { domain: [0, 200] } } }
+    - id: b
+      prompt: |
+        How far has the bicycle moved when the valve is {{h}} cm above the ground for the first time? Give an exact answer in centimeters.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', form: [exact], unit: cm }
+  solution: |
+    **(a)** When a length of $d$ cm of the edge has been on the ground, the wheel has turned through an angle of $\dfrac{d}{ {{r}} }$ radians, because arc length is radius times angle. The center of the wheel is always {{r}} cm above the ground. The valve starts at the lowest point, {{r}} cm below the center. So
+    $$h = {{r}} - {{r}}\cos\frac{d}{ {{r}} }.$$
+
+    **(b)** Put $h = {{h}}$: ${{r}}\cos\dfrac{d}{ {{r}} } = -{{M}}$, so $\cos\dfrac{d}{ {{r}} } = -\dfrac{1}{2}$. The first solution is
+    $$\frac{d}{ {{r}} } = \frac{2\pi}{3}, \qquad d = {{k}} \text{ cm}.$$
+  verify: |
+    def answers(r, h, **rest):
+        d = symbols("d", positive=True)
+        # Turn the starting vector from the center to the ground by d/r, measured from straight down
+        height = r + r*sin(-pi/2 + d/r)
+        s = nsolve(height - Rational(str(h)), d, (0.01, float(3.14159*r)), solver="bisect", prec=30)
+        return {"a": height, "b": pi*nsimplify(N(s/pi, 20), rational=True, tolerance=Rational(1, 10**10))}
+
+# Rating: uses the symmetry of a cosine about its peak to find when it is highest; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.trigonometry.modeling.two-equal-temperatures
+  title: "The Same Temperature Twice in One Day"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { p: '11 am', q: '7 pm', r: '7 am', u: 26, v: 18, t: 15, T: '3 pm', d: 22, a: 8, k: 30, x: 11, y: 7 }
+    - { p: '10 am', q: '6 pm', r: '6 am', u: 24, v: 14, t: 14, T: '2 pm', d: 19, a: 10, k: 29, x: 10, y: 6 }
+    - { p: 'noon', q: '8 pm', r: '8 am', u: 31, v: 25, t: 16, T: '4 pm', d: 28, a: 6, k: 34, x: 12, y: 8 }
+  stem: |
+    The temperature on a mountain follows a sine or cosine wave with a period of 24 hours. It is exactly {{u}}°C at {{p}} and again at {{q}}, and it is warmer than this at every time in between. At {{r}} on the same day it is {{v}}°C.
+  parts:
+    - id: a
+      prompt: |
+        When is the temperature highest? Give your answer as a number of hours after midnight.
+      rating: 1480
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        Find the highest temperature of the day, in °C.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A cosine graph is symmetrical about the vertical line through its highest point. The two times with equal temperatures are the same distance from it, on opposite sides. So the highest temperature is halfway between {{p}} and {{q}}, at {{T}}, which is {{t}} hours after midnight.
+
+    **(b)** Let the model be $T = d + a\cos\dfrac{\pi(t - {{t}})}{12}$, where $t$ is in hours after midnight.
+
+    {{p}} is 4 hours before the peak. The angle is $-\dfrac{\pi}{3}$ and its cosine is $\dfrac{1}{2}$, so
+    $$d + \frac{a}{2} = {{u}}.$$
+
+    {{r}} is 8 hours before the peak. The angle is $-\dfrac{2\pi}{3}$ and its cosine is $-\dfrac{1}{2}$, so
+    $$d - \frac{a}{2} = {{v}}.$$
+
+    Add the equations: $2d = {{u}} + {{v}}$, so $d = {{d}}$. Subtract them: $a = {{u}} - {{v}} = {{a}}$. The highest temperature is $d + a = {{k}}$°C.
+  verify: |
+    def answers(u, v, x, y, **rest):
+        # x and x + 8 are the two equal times, y is the third one; T = d + A cos(wt) + B sin(wt)
+        d, A, B, t = symbols("d A B t")
+        w = pi/12
+        T = lambda h: d + A*cos(w*h) + B*sin(w*h)
+        s = solve([T(x) - u, T(x + 8) - u, T(y) - v], [d, A, B], dict=True)[0]
+        f = T(t).subs(s)
+        best = max((N(f.subs(t, Rational(n, 4)), 20), n) for n in range(96))[1]
+        return {"a": Rational(best, 4), "b": simplify(f.subs(t, Rational(best, 4)))}
+
+# Rating: follows two sets of high tides that drift through the day, where the second is easy to miss; nearest anchor: Specialist questions near 1580.
+- id: meth.trigonometry.modeling.high-tide-moves-through-the-day
+  title: "When Is High Tide Early in the Morning Again?"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1580, reading: 1540 }
+  stem: |
+    The depth of water at a beach is modeled by $D = 4 + 2\cos\dfrac{5\pi t}{31}$ meters, where $t$ is the number of hours after 6:00 am on the first day of a holiday. So there is a high tide at exactly 6:00 am on the first day.
+  parts:
+    - id: a
+      prompt: |
+        How many hours are there from one high tide to the next?
+      rating: 1250
+      answer: { type: numeric, key: '12.4' }
+    - id: b
+      prompt: |
+        A swimmer likes to swim when there is a high tide between 6:00 am and 6:30 am. After how many days does this next happen? (Count the first day as day 0, the next day as day 1, and so on.)
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '16' }
+    - id: c
+      prompt: |
+        At how many minutes after 6:00 am is the high tide on that day?
+      rating: 1500
+      answer: { type: numeric, key: '24' }
+  solution: |
+    **(a)** The period is $2\pi \div \dfrac{5\pi}{31} = \dfrac{62}{5} = 12.4$ hours.
+
+    **(b)** Two periods are $24.8$ hours, which is a day and $0.8$ hours (48 minutes). So there are two sets of high tides to follow, and each comes 48 minutes later every day.
+
+    **The first set** is at $24.8n$ hours, which is $n$ days and $0.8n$ hours after 6:00 am on day 0. It is next at a suitable time when $24 \le 0.8n \le 24.5$. So $n = 30$, and $24.8 \times 30 = 744$ hours is exactly 31 days.
+
+    **The second set** is one period later, at $12.4 + 24.8n$ hours, which is $n$ days and $12.4 + 0.8n$ hours. Now we need
+    $$24 \le 12.4 + 0.8n \le 24.5, \qquad 14.5 \le n \le 15.125.$$
+
+    So $n = 15$. This tide is 15 days and $24.4$ hours after the start, which is 16 days and $0.4$ hours.
+
+    This is sooner than the first set, so the answer is 16 days.
+
+    **(c)** $0.4$ hours is 24 minutes, so the high tide is at 6:24 am.
+  verify: |
+    def answers():
+        P = 2*pi/(5*pi/31)
+        t = [k*P for k in range(1, 200)]
+        ok = [h for h in t if h % 24 <= Rational(1, 2)]
+        return {"a": P, "b": ok[0]//24, "c": 60*(ok[0] % 24)}
+
+# Rating: turns two waves at their lowest points into an equation in whole numbers, and sees odd against even; nearest anchor: a Specialist proof near 1650.
+- id: meth.trigonometry.modeling.never-quite-the-lowest
+  title: "The Lowest Tide That Never Comes"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1730
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1730 }
+  stem: |
+    The pull of the moon and the pull of the sun both make tides, with slightly different periods. The depth of water in a bay is modeled by
+    $$D = 6 + 2\cos\frac{5\pi t}{31} + \cos\frac{\pi t}{6} \text{ meters},$$
+    where $t$ is in hours. The first wave comes from the moon, and has a period of $12.4$ hours. The second comes from the sun, and has a period of 12 hours. At $t = 0$ both waves are at their highest.
+  parts:
+    - id: a
+      prompt: |
+        After how many hours are both waves at their highest at the same moment again?
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '372' }
+    - id: b
+      prompt: |
+        Find the depth when exactly half of this time has passed, in meters.
+      rating: 1480
+      answer: { type: numeric, key: '7' }
+    - id: c
+      prompt: |
+        The lowest value of each wave alone suggests that the lowest possible depth is $6 - 2 - 1 = 3$ meters. Prove that the depth is never exactly 3 meters.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: both, description: "Explains that a depth of 3 m needs both cosines to be −1 at the same moment", points: 1, dimension: reasoning }
+          - { id: times, description: "Writes the times when each cosine is −1 with whole numbers (e.g. t = 6 + 12m and t = 6.2 + 12.4n)", points: 1, dimension: reasoning }
+          - { id: equation, description: "Sets them equal and clears the decimals to get an equation in whole numbers", points: 1, dimension: reasoning }
+          - { id: parity, description: "Shows that it has no whole-number solution (e.g. one side is even and the other is odd)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The moon's wave is highest at $t = 12.4n$ and the sun's at $t = 12m$, where $m$ and $n$ are whole numbers. They agree when $12m = 12.4n$, so $60m = 62n$ and $30m = 31n$. Since 30 and 31 have no common factor except 1, the smallest positive solution is $m = 31$, $n = 30$. This gives $t = 372$ hours, or $15.5$ days.
+
+    **(b)** At $t = 186$,
+    $$\cos\frac{5\pi \times 186}{31} = \cos 30\pi = 1, \qquad \cos\frac{\pi \times 186}{6} = \cos 31\pi = -1.$$
+
+    So the depth is $6 + 2 - 1 = 7$ m. At this time the two waves work against each other.
+
+    **(c)** Neither cosine is ever less than $-1$. So a depth of 3 m needs both cosines to be exactly $-1$ at the same moment.
+
+    A wave is lowest half a period after it is highest. The sun's wave is lowest at $t = 6 + 12m$, and the moon's is lowest at $t = 6.2 + 12.4n$, where $m$ and $n$ are whole numbers. Suppose that both are lowest at the same time:
+    $$6 + 12m = 6.2 + 12.4n.$$
+
+    Multiply by 5:
+    $$30 + 60m = 31 + 62n.$$
+
+    The left side is even. On the right, $62n$ is even, so $31 + 62n$ is odd. An even number can't be equal to an odd number. So the two waves are never lowest at the same moment, and the depth is never exactly 3 meters.
+  verify: |
+    def answers():
+        t = symbols("t")
+        M, S = Rational(62, 5), Integer(12)
+        both = next(S*m for m in range(1, 500) if (S*m) % M == 0)
+        D = 6 + 2*cos(5*pi*t/31) + cos(pi*t/6)
+        assert not any((6 + 12*m - Rational(31, 5)) % M == 0 for m in range(500))
+        return {"a": both, "b": D.subs(t, both/2)}
+
+# Rating: changes three numbers in a model from a description; nearest anchor: at least one of a group (1380).
+- id: meth.trigonometry.modeling.farther-up-the-river
+  title: "The Tide Farther Up the River"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1360, reading: 1380 }
+  variants:
+    - { D: 6, A: 4, a: 2, e: 3, k: 2, g: '\frac{\pi}{3}', c: '\frac{1}{2}', v: '4' }
+    - { D: 8, A: 6, a: 3, e: 5, k: 4, g: '\frac{2\pi}{3}', c: '-\frac{1}{2}', v: '3.5' }
+    - { D: 7, A: 2, a: 1, e: 4, k: 2, g: '\frac{\pi}{3}', c: '\frac{1}{2}', v: '4.5' }
+    - { D: 9, A: 8, a: 4, e: 6, k: 4, g: '\frac{2\pi}{3}', c: '-\frac{1}{2}', v: '4' }
+  stem: |
+    The depth of water at the mouth of a river, $t$ hours after midnight, is ${{D}} + {{A}}\cos\dfrac{\pi t}{6}$ meters.
+
+    At a bridge farther up the river, the depth is also modeled by a cosine wave with the same period. Every high tide comes {{k}} hours later than at the mouth. The difference between high tide and low tide is half as much. The middle depth is {{e}} m.
+  parts:
+    - id: a
+      prompt: |
+        Write a formula for the depth at the bridge in meters, $B$, in terms of $t$.
+
+        $B =$
+      marks: 2
+      rating: 1380
+      answer: { type: expression, key: '{{e}} + {{a}}\cos\left(\frac{\pi(t - {{k}})}{6}\right)', vars: { t: { domain: [0, 24] } } }
+    - id: b
+      prompt: How deep is the water at the bridge at midnight?
+      rating: 1350
+      answer: { type: numeric, key: '{{v}}', unit: m }
+  solution: |
+    **(a)** Change the numbers in the model one at a time.
+
+    - The middle depth is {{e}} m, in place of {{D}} m.
+    - Half the difference between high and low tide means half the amplitude, so the amplitude is ${{A}} \div 2 = {{a}}$.
+    - The period is the same, so $\dfrac{\pi}{6}$ stays.
+    - At the mouth, a high tide is at $t = 0$. At the bridge it is at $t = {{k}}$, so $t$ becomes $t - {{k}}$.
+
+    $$B = {{e}} + {{a}}\cos\frac{\pi(t - {{k}})}{6}$$
+
+    **(b)** At $t = 0$ the angle is $-{{g}}$. Its cosine is the same as the cosine of ${{g}}$, which is ${{c}}$. So the depth is ${{e}} + {{a}} \times \left({{c}}\right) = {{v}}$ m.
+  verify: |
+    def answers(A, e, k, **rest):
+        t = symbols("t", real=True)
+        mouth = A*cos(pi*t/6)
+        b = e + mouth.subs(t, t - k)/2
+        return {"a": b, "b": b.subs(t, 0)}
+
+# Rating: sees that a wave takes equal times to rise and to fall; nearest anchor: a three-set Venn count (1420).
+- id: meth.trigonometry.modeling.falls-slowly-rises-fast
+  title: "A Tide That Rises Faster Than It Falls"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1420, reading: 1400 }
+  requiresCalculator: true
+  stem: |
+    In a long, shallow bay, high tide is at 2:00 and the next is at 14:00. There is only one low tide between them, at 9:00. The depth is 8 m at high tide and 2 m at low tide. The same pattern repeats every 12 hours.
+  parts:
+    - id: a
+      prompt: Explain why no single sine or cosine wave fits these times exactly.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: equal, description: "States that a sine or cosine wave takes the same time to fall as to rise, half of its period", points: 1, dimension: reasoning }
+          - { id: times, description: "Shows that the two times are different here (7 hours to fall and 5 hours to rise)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        A student still uses a cosine wave with the right period, the right greatest and least depths, and a high tide at 2:00. How many hours too early is the model's low tide?
+      rating: 1370
+      answer: { type: numeric, key: '1', unit: h }
+    - id: c
+      prompt: Find the depth that this model gives at 9:00, correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '5 - \frac{3\sqrt{3} }{2}', unit: m }
+  solution: |
+    **(a)** The lowest point of a sine or cosine wave is exactly halfway between two highest points. So the wave takes half of its period to fall and half to rise.
+
+    This tide falls from 2:00 to 9:00, which is 7 hours, and rises from 9:00 to 14:00, which is 5 hours. These aren't equal, so no such wave can match all three times.
+
+    **(b)** The model's low tide is half a period after its high tide, at $2 + 6 = 8$, or 8:00. The real one is at 9:00, so the model is 1 hour too early.
+
+    **(c)** The middle depth is $\dfrac{8 + 2}{2} = 5$ and the amplitude is $\dfrac{8 - 2}{2} = 3$. With $t$ hours after midnight, the model is
+    $$D = 5 + 3\cos\frac{\pi(t - 2)}{6}.$$
+
+    At $t = 9$, $D = 5 + 3\cos\dfrac{7\pi}{6} = 5 - \dfrac{3\sqrt{3} }{2} \approx 2.40$ m. The real depth then is 2 m.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        d = 5 + 3*cos(pi*(t - 2)/6)
+        low = [h for h in range(2, 15) if simplify(d.subs(t, h)) == 2]
+        assert len(low) == 1 and d.subs(t, 2) == 8 and d.subs(t, 14) == 8
+        return {"b": 9 - low[0], "c": d.subs(t, 9)}
+
+# Rating: turns two lengths of time into heights on one wave; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.trigonometry.modeling.as-long-hot-as-cold
+  title: "As Many Hot Hours as Cold Hours"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1540
+  responseSkills: { calculation: 1470, reasoning: 1540, reading: 1500 }
+  variants:
+    - { H: 24, L: 14, d: 19, h: 5, a: 10, k: 29 }
+    - { H: 21, L: 15, d: 18, h: 3, a: 6, k: 24 }
+    - { H: 30, L: 16, d: 23, h: 7, a: 14, k: 37 }
+    - { H: 17, L: 9, d: 13, h: 4, a: 8, k: 21 }
+  stem: |
+    The temperature in a desert follows a sine or cosine wave with a period of 24 hours. In each period it is above {{H}}°C for exactly 8 hours, and below {{L}}°C for exactly 8 hours.
+  parts:
+    - id: a
+      prompt: Find the middle temperature, in °C.
+      rating: 1470
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: Find the highest temperature, in °C.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The graph looks the same above its middle line as it does below, turned upside down. The time spent above {{H}} equals the time spent below {{L}}, so {{H}} is as far above the middle as {{L}} is below it. The middle temperature is
+    $$\frac{ {{H}} + {{L}} }{2} = {{d}}.$$
+
+    **(b)** Measure $t$ in hours from the time of the highest temperature. Then
+    $$T = {{d}} + a\cos\frac{\pi t}{12}.$$
+
+    The 8 hours above {{H}}°C have the highest point in the middle. So the temperature is exactly {{H}} at $t = 4$:
+    $${{d}} + a\cos\frac{\pi}{3} = {{H}}, \qquad \frac{a}{2} = {{h}}, \qquad a = {{a}}.$$
+
+    The highest temperature is ${{d}} + {{a}} = {{k}}$°C.
+  verify: |
+    def answers(H, L, **rest):
+        a, d = symbols("a d", real=True)
+        # Above H for 8 hours, so 4 hours either side of the top; below L for 4 hours either side of the bottom (t = 12)
+        s = solve([d + a*cos(pi*4/12) - H, d + a*cos(pi*8/12) - L], [a, d])
+        return {"a": s[d], "b": s[d] + s[a]}
+
+# Rating: the cosine rule turns a distance into a wave, and the hands' angle needs two turning rates; nearest anchor: derangements of 5 (1600).
+- id: meth.trigonometry.modeling.between-the-tips-of-the-hands
+  title: "Between the Tips of a Clock's Hands"
+  skills: { primary: meth.trigonometry.modeling, secondary: [meth.trigonometry.triangles] }
+  subsection: "When a model reaches a value"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1610, synthesis: 1620 }
+  variants:
+    - { a: 4, b: 3, s: 25, p: 24, c: 5 }
+    - { a: 12, b: 5, s: 169, p: 120, c: 13 }
+    - { a: 8, b: 6, s: 100, p: 96, c: 10 }
+  stem: |
+    The minute hand of a clock is {{a}} cm long and the hour hand is {{b}} cm long. Both turn steadily about the center. Let $x$ cm be the distance between their tips, $t$ hours after noon.
+  parts:
+    - id: a
+      prompt: |
+        Find a formula for $x^2$ in terms of $t$.
+
+        $x^2 =$
+      marks: 2
+      rating: 1590
+      answer: { type: expression, key: '{{s}} - {{p}}\cos\left(\frac{11\pi t}{6}\right)', vars: { t: { domain: [0, 12] } } }
+    - id: b
+      prompt: How many times between noon and midnight are the tips exactly {{c}} cm apart?
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: '22' }
+  solution: |
+    **(a)** The minute hand turns $2\pi$ in an hour. The hour hand turns $2\pi$ in 12 hours, which is $\dfrac{\pi}{6}$ in an hour. They start together at noon, so after $t$ hours the angle from one to the other is
+    $$2\pi t - \frac{\pi t}{6} = \frac{11\pi t}{6}.$$
+
+    The two hands and the line between their tips make a triangle. By the cosine rule,
+    $$x^2 = {{a}}^2 + {{b}}^2 - 2 \times {{a}} \times {{b}}\cos\frac{11\pi t}{6} = {{s}} - {{p}}\cos\frac{11\pi t}{6}.$$
+
+    The angle between the hands may be more than $\pi$ this way. The formula is still right, because $\cos(2\pi - \theta) = \cos\theta$ and cosine repeats every $2\pi$.
+
+    So the *square* of the distance is a cosine wave, although the distance itself isn't.
+
+    **(b)** We need $x^2 = {{c}}^2 = {{s}}$, so $\cos\dfrac{11\pi t}{6} = 0$. This happens twice in every period of the wave: when the hands are at right angles, on one side or the other.
+
+    From $t = 0$ to $t = 12$, the angle $\dfrac{11\pi t}{6}$ goes from 0 to $22\pi$. That is exactly 11 periods, so the tips are {{c}} cm apart $2 \times 11 = 22$ times.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", real=True)
+        m, h = 2*pi*t, pi*t/6
+        sq = trigsimp((a*sin(m) - b*sin(h))**2 + (a*cos(m) - b*cos(h))**2)
+        f = lambdify(t, sq - c**2, "math")
+        v = [f(12*(i + 0.5)/5000) for i in range(5000)]
+        return {"a": a**2 + b**2 - 2*a*b*cos(m - h) if abs(N(sq.subs(t, 1.7) - (a**2 + b**2 - 2*a*b*cos(11*pi*1.7/6)))) < 1e-9 else 0,
+                "b": sum(x*y < 0 for x, y in zip(v, v[1:]))}
+
+# Rating: a case split by whether the four hours include a turning tide; nearest anchor: Specialist proofs near 1660.
+- id: meth.trigonometry.modeling.the-calmest-four-hours
+  title: "The Four Hours With the Least Change"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1740
+  responseSkills: { calculation: 1500, reasoning: 1730, proof: 1740 }
+  stem: |
+    The depth of water at a dock, $t$ hours after midnight, is $D = 7 + 2\cos\dfrac{\pi t}{6}$ meters. Divers need to work for exactly 4 hours in a row, and they want the depth to change as little as possible. The *change* during a period of time is the greatest depth in it minus the least depth in it.
+  parts:
+    - id: a
+      prompt: The divers start 2 hours before a high tide. Find the change during their 4 hours.
+      rating: 1440
+      answer: { type: numeric, key: '1', unit: m }
+    - id: b
+      prompt: |
+        Prove that the change is at least 1 m in *every* period of 4 hours. (Hint: does the period include a high tide or a low tide?)
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: cases, description: "Splits into periods that include a high or low tide and periods that don't, or uses another method that covers every starting time", points: 1, dimension: proof }
+          - { id: far, description: "Explains that if the period includes a high or low tide, then one end of it is at least 2 hours from that tide", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that the depth is at least 1 m different from its value at the tide, 2 to 4 hours away from it", points: 1, dimension: reasoning }
+          - { id: none, description: "Shows that the change is at least 1 m when the period includes no high or low tide (e.g. the depth goes from above 8 m to below 6 m, or the other way)", points: 1, dimension: reasoning }
+  solution: |
+    The wave has a period of 12 hours, so high tides and low tides take turns, 6 hours apart. High tide is 9 m deep and low tide is 5 m deep.
+
+    **(a)** At high tide the depth is 9 m. The 4 hours start 2 hours before it and end 2 hours after it, and at both of those times the depth is
+    $$7 + 2\cos\frac{\pi}{3} = 8 \text{ m}.$$
+
+    In between, the depth is never less than 8 m. So the change is $9 - 8 = 1$ m.
+
+    **(b)** **The period includes a high tide or a low tide.** The tide cuts the 4 hours into two pieces, so one piece is at least 2 hours long. So one end of the period is $u$ hours from the tide, with $2 \le u \le 4$. The depth there differs from the depth at the tide by
+    $$2 - 2\cos\frac{\pi u}{6}.$$
+
+    For these $u$, the angle is from $\dfrac{\pi}{3}$ to $\dfrac{2\pi}{3}$, so its cosine is at most $\dfrac{1}{2}$. The difference is at least $2 - 1 = 1$ m.
+
+    **It includes neither.** Then the whole period is between a high tide and the low tide next to it. These are 6 hours apart, so the 4 hours start less than 2 hours after one tide and end less than 2 hours before the other. Less than 2 hours from a high tide, the depth is more than 8 m. Less than 2 hours from a low tide, it is less than 6 m. So the change is more than 2 m.
+
+    In both cases the change is at least 1 m. So the divers can't do better than the period in part (a), with a high tide in the middle. A low tide in the middle is just as good.
+  verify: |
+    def answers():
+        import math
+        f = lambda t: 7 + 2*math.cos(math.pi*t/6)
+        change = lambda s: max(f(s + i/50) for i in range(201)) - min(f(s + i/50) for i in range(201))
+        assert min(change(s/50) for s in range(600)) > 1 - 1e-9
+        t = symbols("t")
+        d = 7 + 2*cos(pi*t/6)
+        return {"a": d.subs(t, 12) - d.subs(t, 10)}
+
+# Rating: turns "the two days add to 24 hours" into a second model, then solves one basic equation; nearest anchor: radius from a tangent and a secant (1420).
+- id: meth.trigonometry.modeling.one-winter-one-summer
+  title: "Summer Here, Winter There"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Building a model from data"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1420 }
+  variants:
+    - { a: 2.5, D: 5, h: 1.25 }
+    - { a: 3, D: 6, h: 1.5 }
+    - { a: 2, D: 4, h: 1 }
+    - { a: 3.5, D: 7, h: 1.75 }
+  stem: |
+    Town $P$ is south of the equator. The number of hours of daylight there, $t$ months after its longest day, is modeled by
+    $$P = 12 + {{a}}\cos\frac{\pi t}{6}.$$
+
+    Town $Q$ is just as far *north* of the equator. On every day of the year, the hours of daylight in the two towns add to 24.
+  parts:
+    - id: a
+      prompt: |
+        Find a formula for the hours of daylight in town $Q$, in terms of $t$.
+
+        $Q =$
+      marks: 1
+      rating: 1390
+      answer: { type: expression, key: '12 - {{a}}\cos\frac{\pi t}{6}', vars: { t: { domain: [0, 12] } } }
+    - id: b
+      prompt: Find the first value of $t$ for which the day in town $Q$ is {{a}} hours *longer* than the day in town $P$.
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** Since $P + Q = 24$,
+    $$Q = 24 - \left(12 + {{a}}\cos\frac{\pi t}{6}\right) = 12 - {{a}}\cos\frac{\pi t}{6}.$$
+
+    When it is summer in $P$, it is winter in $Q$.
+
+    **(b)** The day in $Q$ is longer by
+    $$Q - P = -2 \times {{a}}\cos\frac{\pi t}{6} = -{{D}}\cos\frac{\pi t}{6}.$$
+
+    Set this equal to {{a}}:
+    $$\cos\frac{\pi t}{6} = -\frac{1}{2}.$$
+
+    The first solution is $\dfrac{\pi t}{6} = \dfrac{2\pi}{3}$, so $t = 4$.
+  verify: |
+    def answers(a, **rest):
+        t = symbols("t")
+        a = Rational(str(a))
+        P = 12 + a*cos(pi*t/6)
+        Q = 24 - P
+        hits = [Rational(k, 60) for k in range(0, 721) if simplify((Q - P - a).subs(t, Rational(k, 60))) == 0]
+        return {"a": Q, "b": hits[0]}
+
+# Rating: turns a table of twelfths into running totals and compares them with a cosine model hour by hour; nearest anchor: distance to a line by a projection (1500).
+- id: meth.trigonometry.modeling.rule-of-twelfths
+  title: "The Sailors' Rule of Twelfths"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1520, reading: 1510 }
+  stem: |
+    The tide rises for 6 hours, from low tide to high tide. Sailors estimate the depth with an old rule. It says what fraction of the *whole* rise happens in each hour.
+
+    | Hour | 1st | 2nd | 3rd | 4th | 5th | 6th |
+    |---|---|---|---|---|---|---|
+    | Fraction of the whole rise | $\frac{1}{12}$ | $\frac{2}{12}$ | $\frac{3}{12}$ | $\frac{3}{12}$ | $\frac{2}{12}$ | $\frac{1}{12}$ |
+
+    Compare this with a cosine wave that has a period of 12 hours, with low tide at $t = 0$ hours.
+  parts:
+    - id: a
+      prompt: |
+        The water has risen by a fraction $y$ of the whole rise after $t$ hours. Find a formula for $y$ from the cosine wave, for $0 \le t \le 6$.
+
+        $y =$
+      marks: 2
+      rating: 1460
+      answer: { type: expression, key: '\frac{1}{2} - \frac{1}{2}\cos\frac{\pi t}{6}', vars: { t: { domain: [0, 6] } } }
+    - id: b
+      prompt: After which whole numbers of hours, apart from 0 and 6, do the rule and the wave give *exactly* the same rise so far? Give every value of $t$.
+      marks: 2
+      rating: 1530
+      answer: { type: set, key: ['2', '3', '4'] }
+    - id: c
+      prompt: In one harbor the whole rise is 6 m. How far apart are the two estimates of the depth 1 hour after low tide? Answer in centimeters, correct to 1 decimal place.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '9.807621135', places: 1 }
+  solution: |
+    **(a)** The fraction goes from 0 at $t = 0$ to 1 at $t = 6$. So the middle value is $\dfrac{1}{2}$, the amplitude is $\dfrac{1}{2}$, and the wave starts at its lowest point. The period is 12, so
+    $$y = \frac{1}{2} - \frac{1}{2}\cos\frac{\pi t}{6}.$$
+
+    **(b)** Add up the fractions in the table to find the rise *so far*, and put $t = 1, 2, \ldots, 5$ into the formula.
+
+    | $t$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | Rule | $\frac{1}{12}$ | $\frac{3}{12} = \frac{1}{4}$ | $\frac{6}{12} = \frac{1}{2}$ | $\frac{9}{12} = \frac{3}{4}$ | $\frac{11}{12}$ |
+    | Wave | $\frac{1}{2} - \frac{\sqrt{3} }{4}$ | $\frac{1}{4}$ | $\frac{1}{2}$ | $\frac{3}{4}$ | $\frac{1}{2} + \frac{\sqrt{3} }{4}$ |
+
+    They are equal at $t = 2$, $3$ and $4$. At $t = 1$ and $t = 5$ the wave gives an irrational number, so they aren't equal there.
+
+    **(c)** After 1 hour, the rule gives a rise of $\dfrac{1}{12} \times 600 = 50$ cm. The wave gives
+    $$600\left(\frac{1}{2} - \frac{\sqrt{3} }{4}\right) \approx 40.2 \text{ cm}.$$
+
+    The difference is about 9.8 cm, which is small for a rise of 6 m.
+  verify: |
+    def answers():
+        t = symbols("t")
+        # A wave p + q*cos(pi*t/6) that is 0 at low tide and 1 at high tide
+        p, q = symbols("p q")
+        s = solve([p + q*cos(0), p + q*cos(pi) - 1], [p, q])
+        y = s[p] + s[q]*cos(pi*t/6)
+        rule, total = {}, Integer(0)
+        for hour, part in enumerate([1, 2, 3, 3, 2, 1], start=1):
+            total += Rational(part, 12)
+            rule[hour] = total
+        same = [k for k in range(1, 6) if simplify(y.subs(t, k) - rule[k]) == 0]
+        return {"a": y, "b": same, "c": N(600*Abs(rule[1] - y.subs(t, 1)), 15)}
+
+# Rating: gets a square of a sine from an angle sum identity, then reads a new period and mean from it; nearest anchor: Tier 4 questions near 1590.
+- id: meth.trigonometry.modeling.power-from-a-socket
+  title: "The Power From a Wall Socket"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, proof: 1570 }
+  variants:
+    - { M: 4600, h: 2300 }
+    - { M: 3000, h: 1500 }
+    - { M: 2400, h: 1200 }
+    - { M: 1800, h: 900 }
+  stem: |
+    The voltage at a wall socket is a sine wave. The power that a kettle uses depends on the *square* of the voltage, so after $t$ seconds the power is
+    $$P = {{M}}\sin^2(100\pi t) \text{ watts}.$$
+  parts:
+    - id: a
+      prompt: Use the identity for $\cos(A + B)$ to prove that $\sin^2 A = \dfrac{1}{2} - \dfrac{1}{2}\cos 2A$ for every $A$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: double, description: "Puts B = A into the identity to get cos 2A = cos² A − sin² A", points: 1, dimension: reasoning }
+          - { id: finish, description: "Replaces cos² A using cos² A + sin² A = 1, and rearranges to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write $P$ in the form $d + a\cos bt$.
+
+        $P =$
+      marks: 1
+      rating: 1500
+      answer: { type: expression, key: '{{h}} - {{h}}\cos(200\pi t)', vars: { t: { domain: [0, 0.05] } } }
+    - id: c
+      prompt: How many times in each second does the power reach its greatest value?
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '100' }
+    - id: d
+      prompt: For what fraction of the time is the power greater than its middle value, which is halfway between its least and greatest values? Give an exact answer.
+      marks: 1
+      rating: 1550
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** Put $B = A$ in $\cos(A + B) = \cos A\cos B - \sin A\sin B$:
+    $$\cos 2A = \cos^2 A - \sin^2 A.$$
+
+    Since $\cos^2 A = 1 - \sin^2 A$, this is $\cos 2A = 1 - 2\sin^2 A$. Rearrange:
+    $$\sin^2 A = \frac{1 - \cos 2A}{2} = \frac{1}{2} - \frac{1}{2}\cos 2A.$$
+
+    **(b)** With $A = 100\pi t$,
+    $$P = {{M}}\left(\frac{1}{2} - \frac{1}{2}\cos(200\pi t)\right) = {{h}} - {{h}}\cos(200\pi t).$$
+
+    So the square of a sine wave is a cosine wave too, moved up so that it is never negative.
+
+    **(c)** The period of $P$ is $\dfrac{2\pi}{200\pi} = \dfrac{1}{100}$ of a second. There is one greatest value in each period, so there are 100 each second.
+
+    The voltage has a period of $\dfrac{1}{50}$ of a second. The power has two peaks in that time, because the voltage squared is just as large when the voltage is at its lowest as when it is at its highest.
+
+    **(d)** The middle value is {{h}} watts. A cosine wave is above its middle line for exactly half of each period, so the fraction is $\dfrac{1}{2}$.
+  verify: |
+    def answers(M, **rest):
+        t = symbols("t")
+        P = M*sin(100*pi*t)**2
+        half = Rational(M, 2)
+        w = half - half*cos(200*pi*t)
+        for k in range(1, 9):
+            assert abs(N((P - w).subs(t, Rational(k, 917)))) < 1e-9
+        f = lambda s: float(M)*float(sin(100*pi*s))**2
+        # Peaks in the first second: P = M exactly when 100*pi*t is an odd multiple of pi/2
+        peaks = [Rational(j, 200) for j in range(1, 200, 2) if Rational(j, 200) < 1]
+        assert all(simplify(P.subs(t, p) - M) == 0 for p in peaks[:4])
+        # Above the middle where sin^2 > 1/2: 100*pi*t from pi/4 to 3*pi/4 in each half turn
+        return {"b": w, "c": len(peaks), "d": (3*pi/4 - pi/4)/pi}
+
+# Rating: finds a distance from two right-angled triangles, then an equation whose squares cancel; nearest anchor: Tier 4 questions near 1650.
+- id: meth.trigonometry.modeling.the-crank-that-isnt-a-wave
+  title: "A Piston That Isn't Quite a Wave"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "Reading a model"
+  rating: 1660
+  requiresCalculator: true
+  responseSkills: { calculation: 1610, reasoning: 1660, reading: 1610 }
+  variants:
+    - { r: 5, l: 13, R: 25, L: 169, g: 18, s: 8, q: 12, D: 144, T: 26, U: 130, x: '\frac{5}{26}', deg: '78.91', k: 43.840283772, K: 43.84 }
+    - { r: 7, l: 25, R: 49, L: 625, g: 32, s: 18, q: 24, D: 576, T: 50, U: 350, x: '\frac{7}{50}', deg: '81.95', k: 45.528974307, K: 45.53 }
+    - { r: 8, l: 17, R: 64, L: 289, g: 25, s: 9, q: 15, D: 225, T: 34, U: 272, x: '\frac{8}{34}', deg: '76.39', k: 42.439466316, K: 42.44 }
+    - { r: 20, l: 29, R: 400, L: 841, g: 49, s: 9, q: 21, D: 441, T: 58, U: 1160, x: '\frac{20}{58}', deg: '69.83', k: 38.793738141, K: 38.79 }
+  stem: |
+    A wheel with center $O$ and a radius of {{r}} cm turns at a steady speed. A straight rod, {{l}} cm long, joins a point $A$ on the edge of the wheel to a piston $B$. The piston can only slide along a straight line through $O$.
+
+    ```diagram
+    view: [-6, 19, -6, 6]
+    width: 380
+    alt: "A wheel with center O. The point A is on its edge, up and to the right of O. A rod goes from A down to the piston B, which is on the horizontal line through O. The angle between OA and OB is theta"
+    points: { O: [0, 0], A: [2.5, 4.33], B: [14.758, 0], E: [18.5, 0] }
+    draw:
+      - { type: circle, center: O, radius: 5 }
+      - { type: segment, from: O, to: E, dashed: true, color: muted }
+      - { type: segment, from: O, to: A }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: angle, at: O, from: B, to: A, label: '\theta' }
+      - { type: point, at: O, label: O, pos: sw }
+      - { type: point, at: A, label: A, pos: n }
+      - { type: point, at: B, label: B, pos: s }
+    ```
+
+    Let $x$ cm be the distance $OB$ when the angle $AOB$ is $\theta$.
+  parts:
+    - id: a
+      prompt: Find the greatest and the least values of $x$, in that order.
+      marks: 1
+      rating: 1420
+      answer: { type: list, key: ['{{g}}', '{{s}}'] }
+    - id: b
+      prompt: Find $x$ when $\theta = 90°$.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: |
+        If $x$ were a cosine wave, it would be greater than its middle value, {{l}}, for exactly 50% of each turn. For what percentage of each turn is $x$ really greater than {{l}}? Give a number, correct to 2 decimal places.
+      marks: 4
+      rating: 1660
+      answer: { type: numeric, key: '{{k}}', places: 2 }
+  solution: |
+    **(a)** The piston is farthest away when $A$ is between $O$ and $B$ on the line, so $x = {{r}} + {{l}} = {{g}}$. It is closest when $A$ is on the opposite side of $O$, so $x = {{l}} - {{r}} = {{s}}$. The middle of these is {{l}}.
+
+    **(b)** Now triangle $AOB$ has a right angle at $O$, and $AB = {{l}}$ is its longest side. So
+    $$x = \sqrt{ {{L}} - {{R}} } = {{q}}.$$
+
+    This is less than the middle value, {{l}}. So the piston passes the middle *before* the quarter turn.
+
+    **(c)** Find $\theta$ when $x = {{l}}$. Use the cosine rule in triangle $AOB$, with $OA = {{r}}$, $OB = {{l}}$ and $AB = {{l}}$:
+    $${{L}} = {{R}} + {{L}} - 2 \times {{r}} \times {{l}}\cos\theta.$$
+
+    The {{L}}s cancel, so
+    $$\cos\theta = \frac{ {{R}} }{2 \times {{r}} \times {{l}} } = {{x}}, \qquad \theta \approx {{deg}}°.$$
+
+    From $\theta = 0°$ to this angle, $x$ is greater than {{l}}, and from there to $180°$ it is less. The second half of the turn is a mirror image of the first. So the percentage is
+    $$\frac{ {{deg}}\ldots}{180} \times 100 \approx {{K}}.$$
+  verify: |
+    def answers(r, l, **rest):
+        A = lambda th: (r*cos(th), r*sin(th))
+        # B is on the x-axis, to the right of A, at distance l from A
+        X = lambda th: A(th)[0] + sqrt(l**2 - A(th)[1]**2)
+        z = symbols("z", positive=True)
+        f = lambda th: N(X(th) - l, 30)
+        lo, hi = N(0, 30), N(pi, 30)
+        for _ in range(80):
+            mid = (lo + hi)/2
+            if f(mid) > 0:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": [X(0), X(pi)], "b": X(pi/2), "c": N(100*lo/pi, 15)}
+
+# Rating: turns even spacing into a condition on one angle and shows it forces the middle; nearest anchor: Specialist questions near 1650.
+- id: meth.trigonometry.modeling.what-the-crossing-times-say
+  title: "What the Crossing Times Tell You"
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1710
+  responseSkills: { calculation: 1630, reasoning: 1700, proof: 1710 }
+  stem: |
+    The depth of water in a harbor is modeled by $D = d + a\cos\theta$, where $a > 0$ and $\theta = \dfrac{2\pi t}{T}$. Here $t$ is the time in hours after a high tide, and $T$ is the time in hours from one high tide to the next.
+
+    A mark on a wall is at a depth of $k$ meters, somewhere between low tide and high tide. A camera records every time at which the water passes the mark, on its way up or on its way down.
+  parts:
+    - id: a
+      prompt: Prove that if the times between one crossing and the next are all equal, then $k = d$. So the mark is exactly at the middle depth.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: crossings, description: "Finds the crossings in terms of one angle α between 0 and π with cos α = (k − d)/a (e.g. θ = α, then 2π − α, then 2π + α)", points: 1, dimension: reasoning }
+          - { id: gaps, description: "Finds the two kinds of gap, 2π − 2α and 2α (or their times), and sets them equal", points: 1, dimension: reasoning }
+          - { id: middle, description: "Deduces that α = π/2, so cos α = 0 and k = d", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        On one day, the water passes a mark at a depth of 7 m at 1:00, 5:00, 13:00 and 17:00, and at no other time from 1:00 to 17:00. High tide is at 3:00, and the depth is then 8 m. Find the depth at low tide, in meters.
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** The water is at the mark when $d + a\cos\theta = k$, that is, when $\cos\theta = \dfrac{k - d}{a}$. This number is between $-1$ and 1, so there is one angle $\alpha$ between 0 and $\pi$ with $\cos\alpha = \dfrac{k - d}{a}$.
+
+    After the high tide at $\theta = 0$, the crossings are at
+    $$\theta = \alpha, \qquad 2\pi - \alpha, \qquad 2\pi + \alpha, \qquad \ldots$$
+
+    The gaps between them are $2\pi - 2\alpha$, then $2\alpha$, and these two take turns forever. The angle $\theta$ grows at a steady rate, so equal times mean equal angles:
+    $$2\pi - 2\alpha = 2\alpha, \qquad \alpha = \frac{\pi}{2}.$$
+
+    So $\dfrac{k - d}{a} = \cos\dfrac{\pi}{2} = 0$, and $k = d$.
+
+    **(b)** The pattern repeats after 12 hours (1:00 to 13:00), so $T = 12$. The water is above the mark from 1:00 to 5:00, which is 2 hours on each side of the high tide at 3:00. So the crossing after high tide is at $t = 2$, where
+    $$\theta = \frac{2\pi \times 2}{12} = \frac{\pi}{3}, \qquad \cos\theta = \frac{1}{2}.$$
+
+    This gives two equations:
+    $$d + \frac{1}{2}a = 7, \qquad d + a = 8.$$
+
+    Subtract: $\dfrac{1}{2}a = 1$, so $a = 2$ and $d = 6$. The depth at low tide is $d - a = 4$ m.
+  verify: |
+    def answers():
+        a, d, t = symbols("a d t")
+        D = d + a*cos(2*pi*(t - 3)/12)
+        s = solve([D.subs(t, 3) - 8, D.subs(t, 1) - 7], [a, d])
+        E = D.subs(s)
+        assert all(simplify(E.subs(t, h) - 7) == 0 for h in (1, 5, 13, 17))
+        return {"b": E.subs(t, 9)}

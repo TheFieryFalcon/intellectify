@@ -4,12 +4,13 @@
   import { page } from "$app/state";
   import { boardsReadAt, loadPublicProfiles } from "$lib/boards";
   import type { PublicProfile } from "$lib/backend";
-  import { BOARDS, rankBoard, type BoardId } from "$lib/public";
+  import { BOARDS, perCourse, rankBoard, type BoardId } from "$lib/public";
   import { perthDay } from "$lib/profile.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { onFlag } from "$lib/achievements";
   import { loadCourse } from "$lib/content";
+  import { defaultCourseId, loadCourseIndex, type CourseEntry } from "$lib/courses";
   import { profileFor } from "$lib/profile.svelte";
   import { dayBefore } from "$lib/activity";
   import Title from "$lib/components/economy/Title.svelte";
@@ -28,8 +29,10 @@
   const myBan = $derived(activeBan(bans, session.user?.uid));
   let readAt = $state<number | null>(null);
 
-  let courses = $state<{ id: string; name: string }[]>([]);
-  $effect(() => void fetch("/content/index.json").then((r) => (r.ok ? r.json() : [])).then((c) => (courses = c)));
+  let courses = $state<CourseEntry[]>([]);
+  $effect(() => void loadCourseIndex(fetch).then((c) => (courses = c)));
+  /** The course board opens on the student's default course (SPEC §2.2). */
+  const viewer = $derived(profileFor(session.backend, session.user));
 
   async function load(force = false) {
     if (!session.backend) return;
@@ -47,11 +50,11 @@
   });
 
   const board = $derived<BoardId>((BOARDS.find((b) => b.id === page.url.searchParams.get("b"))?.id ?? "xp") as BoardId);
-  const course = $derived(page.url.searchParams.get("course") ?? courses[0]?.id ?? "specialist");
+  const course = $derived(page.url.searchParams.get("course") ?? (viewer?.loaded ? viewer.defaultCourse : (courses[0]?.id ?? defaultCourseId(null))));
   const groups = [...new Set(BOARDS.map((b) => b.group))];
   const group = $derived(BOARDS.find((b) => b.id === board)!.group);
   const inGroup = $derived(BOARDS.filter((b) => b.group === group));
-  const go = (b: BoardId, c = course) => goto(`?b=${b}${b === "course" ? `&course=${c}` : ""}`, { replaceState: true, noScroll: true, keepFocus: true });
+  const go = (b: BoardId, c = course) => goto(`?b=${b}${perCourse(b) ? `&course=${c}` : ""}`, { replaceState: true, noScroll: true, keepFocus: true });
 
   const today = perthDay();
   const rows = $derived(profiles && axiomsReady >= 0 ? rankBoard(profiles, board, today, course) : []);
@@ -98,8 +101,8 @@
       {/each}
     </nav>
   {/if}
-  {#if board === "course" && courses.length > 1}
-    <label class="course">Course <select value={course} onchange={(e) => go("course", e.currentTarget.value)}>{#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{/each}</select></label>
+  {#if perCourse(board) && courses.length > 1}
+    <label class="course">Course <select value={course} onchange={(e) => go(board, e.currentTarget.value)}>{#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{/each}</select></label>
   {/if}
 
   {#if myBan}<p class="muted">{banLabel(myBan, "leaderboards")}</p>{/if}

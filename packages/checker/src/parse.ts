@@ -15,6 +15,8 @@ const ce = () => (engine ??= new ComputeEngine());
 export function preprocessLatex(latex: string): string {
   let s = latex.trim();
   s = s.replace(/\\dfrac|\\tfrac/g, "\\frac");
+  // Compute Engine reads 1.6 × 10⁻¹⁹ as 0, so tiny scientific notation goes in as a fraction.
+  s = s.replace(/(?<![\^_\d.])(\d+(?:\.\d+)?)\s*\\(?:times|cdot)\s*10\s*\^\s*\{\s*-\s*(\d{2,3})\s*\}/g, "\\frac{$1}{10^{$2}}");
   s = s.replace(/\\left\s*|\\right\s*/g, (m) => m.trim());
   s = s.replace(/\\binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "\\operatorname{nCr}\\left($1,$2\\right)");
   s = s.replace(/(?:\{\})?\^\{?\s*([^{}\s]+?)\s*\}?\s*([CP])_\{?\s*([^{}\s]+?)\s*\}?(?=$|[^A-Za-z0-9])/g, (_m, n, kind, r) => `\\operatorname{n${kind}r}\\left(${n},${r}\\right)`);

@@ -1,0 +1,685 @@
+# Unit quiz pool: Unit 1. Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+
+- id: meth.u1.quiz.doubles-pair
+  title: "A Pair for Doubles"
+  pool: unit-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1080
+  responseSkills: { calculation: 1040 }
+  stem: |
+    A tennis club has 9 players at practice. In how many ways can a coach choose 2 of them to play as a pair?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '36' }
+  solution: |
+    The order doesn't matter: $\dbinom{9}{2} = \dfrac{9 \times 8}{2} = 36$.
+  verify: |
+    def answers():
+        return {"a": sum(1 for i in range(9) for j in range(i))}
+
+- id: meth.u1.quiz.square-equals-multiple
+  title: "A Square Equal to a Multiple"
+  pool: unit-quiz
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1130
+  responseSkills: { calculation: 1090 }
+  stem: |
+    Solve $x^2 = 7x$.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['0', '7'] }
+  solution: |
+    Move everything to one side and factorize: $x^2 - 7x = x(x - 7) = 0$. So $x = 0$ or $x = 7$.
+
+    Dividing both sides by $x$ would lose the solution $x = 0$.
+  verify: |
+    def answers():
+        return {"a": [n for n in range(-50, 51) if n**2 == 7 * n]}
+
+- id: meth.u1.quiz.degrees-to-pi
+  title: "One Angle in Radians"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.radians }
+  subsection: "Converting degrees and radians"
+  rating: 1050
+  responseSkills: { calculation: 1010 }
+  stem: |
+    Write $150°$ in radians, in terms of $\pi$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5\pi}{6}', form: [exact] }
+  solution: |
+    $150 \times \dfrac{\pi}{180} = \dfrac{5\pi}{6}$.
+  verify: |
+    def answers():
+        return {"a": 2 * pi * Rational(150, 360)}
+
+- id: meth.u1.quiz.two-asymptotes
+  title: "The Two Asymptotes of a Moved Hyperbola"
+  pool: unit-quiz
+  skills: { primary: meth.functions.hyperbolas-powers }
+  subsection: "Hyperbolas and their asymptotes"
+  rating: 1130
+  responseSkills: { calculation: 1090 }
+  stem: |
+    Write down the asymptotes of $y = \dfrac{4}{x + 6}$.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: v, label: Vertical asymptote, element: equation, key: ['x = -6'] }, { id: h, label: Horizontal asymptote, element: equation, key: ['y = 0'] }] }
+  solution: |
+    The denominator is 0 at $x = -6$, so the vertical asymptote is $x = -6$. As $x$ gets very large, $y$ gets close to 0, so the horizontal asymptote is $y = 0$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        e = 4 / (x + 6)
+        return {"a": [Eq(x, solve(denom(e), x)[0]), Eq(y, limit(e, x, oo))]}
+
+# ─────────────── Tier 2 ───────────────
+
+- id: meth.u1.quiz.coffee-and-tea
+  title: "Coffee, Tea or Neither"
+  pool: unit-quiz
+  skills: { primary: meth.probability.events-sets }
+  subsection: "Complement, intersection and union"
+  rating: 1270
+  responseSkills: { calculation: 1230, reading: 1230 }
+  stem: |
+    In a group of 40 people, 25 drink coffee, 18 drink tea and 7 drink neither. How many drink both?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '10' }
+  solution: |
+    $40 - 7 = 33$ people drink at least one. Adding the coffee and tea drinkers counts those who drink both twice:
+    $$25 + 18 - 33 = 10.$$
+  verify: |
+    def answers():
+        return {"a": [b for b in range(19) if (25 - b) + (18 - b) + b + 7 == 40][0]}
+
+- id: meth.u1.quiz.three-color-spinner
+  title: "A Spinner With Three Colors"
+  pool: unit-quiz
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The probability scale"
+  rating: 1280
+  responseSkills: { calculation: 1240 }
+  stem: |
+    A spinner lands on red, blue or green. The probability of red is 0.4, and blue is twice as likely as green. Find the probability of blue.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.4', rounding: probability }
+  solution: |
+    Blue and green together have a probability of $1 - 0.4 = 0.6$. Blue is twice as likely as green, so it has two thirds of this: $0.4$.
+  verify: |
+    def answers():
+        g = symbols("g")
+        return {"a": 2 * solve(Rational(2, 5) + 2 * g + g - 1, g)[0]}
+
+- id: meth.u1.quiz.union-of-independent
+  title: "At Least One of Two Independent Events"
+  pool: unit-quiz
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1290
+  responseSkills: { calculation: 1250 }
+  stem: |
+    $A$ and $B$ are independent events with $P(A) = 0.3$ and $P(B) = 0.5$. Find $P(A \cup B)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.65', rounding: probability }
+  solution: |
+    The events are independent, so $P(A \cap B) = 0.3 \times 0.5 = 0.15$. By the addition rule,
+    $$P(A \cup B) = 0.3 + 0.5 - 0.15 = 0.65.$$
+  verify: |
+    def answers():
+        return {"a": 1 - Rational(7, 10) * Rational(1, 2)}
+
+- id: meth.u1.quiz.parallel-through-a-point
+  title: "A Parallel Line Through a Point"
+  pool: unit-quiz
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1270
+  responseSkills: { calculation: 1230 }
+  stem: |
+    Find the equation of the line through $(2, -1)$ that is parallel to $3x - y = 4$.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = 3x - 7', vars: { x: {}, y: {} } }
+  solution: |
+    $3x - y = 4$ is $y = 3x - 4$, with gradient 3. A parallel line is $y = 3x + c$. At $(2, -1)$: $-1 = 6 + c$, so $c = -7$ and $y = 3x - 7$.
+  verify: |
+    def answers():
+        x, y, k = symbols("x y k")
+        s = solve(3 * 2 - (-1) - k, k)[0]
+        return {"a": Eq(3 * x - y, s)}
+
+- id: meth.u1.quiz.stretching-a-root
+  title: "A Square Root Graph Made Taller and Moved"
+  pool: unit-quiz
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1300
+  responseSkills: { calculation: 1260 }
+  stem: |
+    The graph of $y = \sqrt{x}$ is dilated vertically by a factor of 3, then moved 2 units to the left. Find the equation of the new graph.
+  parts:
+    - id: a
+      prompt: |
+        $y =$
+      answer: { type: expression, key: '3\sqrt{x + 2}', vars: { x: { domain: [0, 10] } } }
+  solution: |
+    The vertical dilation gives $y = 3\sqrt{x}$. To move the graph 2 units to the left, replace $x$ with $x + 2$: $y = 3\sqrt{x + 2}$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        # a point (u, sqrt u) goes to (u - 2, 3 sqrt u)
+        u = x + 2
+        return {"a": 3 * sqrt(u)}
+
+- id: meth.u1.quiz.k-for-a-factor
+  title: "The Number That Makes a Factor"
+  pool: unit-quiz
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Factorizing cubics"
+  rating: 1300
+  responseSkills: { calculation: 1260 }
+  stem: |
+    $x - 2$ is a factor of $x^3 + kx - 2$. Find $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    If $x - 2$ is a factor, the polynomial is 0 at $x = 2$: $8 + 2k - 2 = 0$, so $k = -3$.
+  verify: |
+    def answers():
+        x, k = symbols("x k")
+        return {"a": solve(rem(x**3 + k * x - 2, x - 2, x), k)[0]}
+
+- id: meth.u1.quiz.tangent-in-quadrant-three
+  title: "A Tangent From a Negative Cosine"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.unit-circle }
+  subsection: "Angles in every quadrant"
+  rating: 1330
+  responseSkills: { calculation: 1290 }
+  stem: |
+    $\cos\theta = -\dfrac{3}{5}$ and $\pi < \theta < \dfrac{3\pi}{2}$. Find the exact value of $\tan\theta$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{4}{3}', form: [exact] }
+  solution: |
+    $\sin^2\theta = 1 - \dfrac{9}{25} = \dfrac{16}{25}$. In the third quadrant sine is negative, so $\sin\theta = -\dfrac{4}{5}$. Then
+    $$\tan\theta = -\frac{4}{5} \div \left(-\frac{3}{5}\right) = \frac{4}{3}.$$
+  verify: |
+    def answers():
+        t = 2 * pi - acos(Rational(-3, 5))
+        return {"a": nsimplify(N(tan(t), 40), rational=True, tolerance=Rational(1, 10**25))}
+
+- id: meth.u1.quiz.wave-from-its-range
+  title: "A Wave From Its Range"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.graphs }
+  subsection: "Amplitude"
+  rating: 1270
+  responseSkills: { calculation: 1230 }
+  stem: |
+    The range of $y = a\sin x + d$, where $a > 0$, is $-3 \le y \le 11$. Find $a$ and $d$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      rating: 1270
+      answer: { type: numeric, key: '7' }
+    - id: b
+      prompt: |
+        $d =$
+      rating: 1250
+      answer: { type: numeric, key: '4' }
+  solution: |
+    The mean line is halfway between $-3$ and 11, so $d = \dfrac{-3 + 11}{2} = 4$. The amplitude is the distance from there to the highest value: $a = 11 - 4 = 7$.
+  verify: |
+    def answers():
+        a, d = symbols("a d")
+        s = solve([d + a - 11, d - a + 3], [a, d])
+        return {"a": s[a], "b": s[d]}
+
+# ─────────────── Tier 3 ───────────────
+
+- id: meth.u1.quiz.index-from-a-coefficient
+  title: "The Index From One Coefficient"
+  pool: unit-quiz
+  skills: { primary: meth.probability.binomial-expansion }
+  subsection: "Coefficients with constants"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    In the expansion of $(1 + 3x)^n$, where $n$ is a positive whole number, the coefficient of $x^2$ is 189. Find $n$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      answer: { type: numeric, key: '7' }
+  solution: |
+    The term is $\dbinom{n}{2}(3x)^2 = 9\dbinom{n}{2}x^2$. So
+    $$\binom{n}{2} = \frac{189}{9} = 21, \qquad \frac{n(n - 1)}{2} = 21, \qquad n(n - 1) = 42.$$
+
+    $42 = 7 \times 6$, so $n = 7$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"a": [n for n in range(2, 20) if expand((1 + 3 * x)**n).coeff(x, 2) == 189][0]}
+
+- id: meth.u1.quiz.double-given-a-high-total
+  title: "A Double, Given a High Total"
+  pool: unit-quiz
+  skills: { primary: meth.probability.conditional }
+  subsection: "The language of conditionality"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    Two fair dice are rolled. Given that the total is at least 9, find the exact probability that the two dice show the same number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{5}', form: [exact] }
+  solution: |
+    Count the outcomes with a total of 9 or more: 4 for a total of 9, 3 for 10, 2 for 11 and 1 for 12. That is 10 equally likely outcomes.
+
+    The doubles among them are $(5, 5)$ and $(6, 6)$. So the probability is $\dfrac{2}{10} = \dfrac{1}{5}$.
+  verify: |
+    def answers():
+        s = [(a, b) for a in range(1, 7) for b in range(1, 7) if a + b >= 9]
+        return {"a": Rational(sum(1 for a, b in s if a == b), len(s))}
+
+- id: meth.u1.quiz.zeros-from-turning-point
+  title: "Zeros From the Turning Point"
+  pool: unit-quiz
+  skills: { primary: meth.functions.quadratic-graphs }
+  subsection: "Turning point form"
+  rating: 1400
+  responseSkills: { calculation: 1360 }
+  stem: |
+    The graph of $y = x^2 + bx + c$ has its turning point at $(-2, -9)$. Where does it cross the $x$-axis? Give the $x$-values.
+  parts:
+    - id: a
+      answer: { type: set, key: ['1', '-5'] }
+  solution: |
+    The coefficient of $x^2$ is 1, so the equation is $y = (x + 2)^2 - 9$. When $y = 0$,
+    $$(x + 2)^2 = 9, \qquad x + 2 = \pm 3, \qquad x = 1 \text{ or } x = -5.$$
+  verify: |
+    def answers():
+        x, b, c = symbols("x b c")
+        s = solve([-b / 2 + 2, c - b**2 / 4 + 9], [b, c], dict=True)[0]
+        return {"a": solve(x**2 + s[b] * x + s[c], x)}
+
+- id: meth.u1.quiz.three-squares-added
+  title: "Three Squares in a Row"
+  pool: unit-quiz
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  stem: |
+    The squares of three consecutive positive integers add to 434. Find the smallest of the three integers.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '11' }
+  solution: |
+    Let the middle integer be $n$. Then
+    $$(n - 1)^2 + n^2 + (n + 1)^2 = 3n^2 + 2 = 434, \qquad n^2 = 144.$$
+
+    The integers are positive, so $n = 12$ and the smallest is 11.
+  verify: |
+    def answers():
+        return {"a": [n for n in range(1, 100) if n**2 + (n + 1)**2 + (n + 2)**2 == 434][0]}
+
+- id: meth.u1.quiz.furthest-from-the-origin
+  title: "The Furthest Point on a Circle"
+  pool: unit-quiz
+  skills: { primary: meth.functions.circles }
+  subsection: "Completing the square for circles"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  stem: |
+    Find the point on the circle $x^2 + y^2 - 6x - 8y = 0$ that is furthest from the origin.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['(6, 8)'] }] }
+  solution: |
+    Complete the squares: $(x - 3)^2 + (y - 4)^2 = 25$. The center is $(3, 4)$ and the radius is 5.
+
+    The origin is on the circle, because $0 + 0 - 0 - 0 = 0$. The furthest point from it is at the other end of the diameter through the origin. The center is the midpoint of this diameter, so the point is $(2 \times 3, 2 \times 4) = (6, 8)$.
+  verify: |
+    def answers():
+        t = symbols("t", positive=True)
+        # along the line from the origin through the center
+        s = solve((3 * t)**2 + (4 * t)**2 - 18 * t - 32 * t, t)
+        m = max(s)
+        return {"a": [Tuple(3 * m, 4 * m)]}
+
+- id: meth.u1.quiz.domain-and-range-of-an-arc
+  title: "The Domain and Range of a Half Circle"
+  pool: unit-quiz
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1400
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  stem: |
+    $f(x) = \sqrt{36 - x^2}$ has the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find its domain.
+      rating: 1380
+      answer: { type: interval, variable: x, key: '[-6, 6]' }
+    - id: b
+      prompt: |
+        Find its range.
+      rating: 1400
+      answer: { type: interval, variable: y, key: '[0, 6]' }
+  solution: |
+    **(a)** The number under the root can't be negative: $36 - x^2 \ge 0$, so $x^2 \le 36$ and $-6 \le x \le 6$.
+
+    **(b)** A square root is never negative, so the least value is 0, at $x = \pm 6$. The greatest is at $x = 0$, where $f(0) = \sqrt{36} = 6$. So $0 \le y \le 6$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = solveset(36 - x**2 >= 0, x, S.Reals)
+        return {"a": d, "b": Interval(0, sqrt(maximum(36 - x**2, x, d)))}
+
+- id: meth.u1.quiz.exact-sine-rule
+  title: "A Side in Exact Form"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "The sine rule"
+  rating: 1400
+  responseSkills: { calculation: 1360 }
+  stem: |
+    In triangle $ABC$, $\angle A = 45°$, $\angle B = 60°$ and $AC = 6$ cm. Find the exact length of $BC$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '2\sqrt{6}', unit: cm, form: [exact] }
+  solution: |
+    $AC$ is opposite $B$ and $BC$ is opposite $A$. By the sine rule,
+    $$\frac{BC}{\sin 45°} = \frac{6}{\sin 60°}, \qquad BC = 6 \times \frac{\sqrt{2}}{2} \div \frac{\sqrt{3}}{2} = \frac{6\sqrt{2}}{\sqrt{3}} = 2\sqrt{6} \text{ cm}.$$
+  verify: |
+    def answers():
+        # height from C onto AB is AC sin 45 = BC sin 60
+        return {"a": radsimp(6 * sin(pi / 4) / sin(pi / 3))}
+
+- id: meth.u1.quiz.two-shifted-sines-added
+  title: "Two Shifted Sines Added"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.angle-sums }
+  subsection: "Simplifying expressions"
+  rating: 1400
+  responseSkills: { calculation: 1360 }
+  stem: |
+    $\sin\left(x + \dfrac{\pi}{6}\right) + \sin\left(x - \dfrac{\pi}{6}\right) = k\sin x$ for every $x$. Find the exact value of $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      answer: { type: numeric, key: '\sqrt{3}', form: [exact] }
+  solution: |
+    Expand both. The terms with $\cos x$ cancel:
+    $$2\sin x\cos\frac{\pi}{6} = 2 \times \frac{\sqrt{3}}{2}\sin x = \sqrt{3}\sin x.$$
+
+    So $k = \sqrt{3}$.
+  verify: |
+    def answers():
+        # any x will do: use x = pi/2
+        return {"a": sin(2 * pi / 3) + sin(pi / 3)}
+
+- id: meth.u1.quiz.tan-of-double-angle
+  title: "A tan Equation With 2x"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1410
+  responseSkills: { calculation: 1370 }
+  stem: |
+    Solve $\sqrt{3}\tan 2x = 1$ for $0 \le x \le \pi$. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['\frac{\pi}{12}', '\frac{7\pi}{12}'], form: [exact] }
+  solution: |
+    $\tan 2x = \dfrac{1}{\sqrt{3}}$, and $2x$ goes from $0$ to $2\pi$. The tangent repeats every $\pi$, so $2x = \dfrac{\pi}{6}$ or $\dfrac{7\pi}{6}$. Then $x = \dfrac{\pi}{12}$ or $\dfrac{7\pi}{12}$.
+  verify: |
+    def answers():
+        r = [n for n in range(49) if n % 24 != 12 and abs(N(sqrt(3) * sin(2 * n * pi / 48) - cos(2 * n * pi / 48), 30)) < 1e-20]
+        return {"a": [n * pi / 48 for n in r]}
+
+- id: meth.u1.quiz.hours-above-a-temperature
+  title: "Hours Above a Temperature"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.modeling }
+  subsection: "When a model reaches a value"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1390 }
+  stem: |
+    The temperature in a greenhouse, $t$ hours after midnight, is modeled by $T = 22 + 6\sin\dfrac{\pi(t - 9)}{12}$ in °C. For how many hours in a day is it above 25°C?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8', unit: h }
+  solution: |
+    $T = 25$ when $\sin\dfrac{\pi(t - 9)}{12} = \dfrac{1}{2}$, so the angle is $\dfrac{\pi}{6}$ or $\dfrac{5\pi}{6}$. That gives $t - 9 = 2$ or $10$, and $t = 11$ or $19$.
+
+    The highest temperature is between these times, at $t = 15$. So it is above 25°C from 11 am to 7 pm, which is 8 hours.
+  verify: |
+    def answers():
+        f = lambda t: N(22 + 6 * sin(pi * (t - 9) / 12) - 25)
+        return {"a": Rational(sum(1 for i in range(240) if bool(f(Rational(2 * i + 1, 20)) > 0)), 10)}
+
+- id: meth.u1.quiz.zeros-after-two-changes
+  title: "Zeros After a Squeeze and a Shift"
+  pool: unit-quiz
+  skills: { primary: meth.functions.transformations }
+  subsection: "Combining transformations"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  stem: |
+    The graph of $y = f(x)$ crosses the $x$-axis only at $x = -2$ and $x = 6$. Where does the graph of $y = f(2x - 4)$ cross the $x$-axis? Give the $x$-values.
+  parts:
+    - id: a
+      answer: { type: set, key: ['1', '5'] }
+  solution: |
+    $f(2x - 4) = 0$ when the input $2x - 4$ is $-2$ or 6.
+
+    - $2x - 4 = -2$ gives $x = 1$.
+    - $2x - 4 = 6$ gives $x = 5$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda u: (u + 2) * (u - 6)
+        return {"a": solve(f(2 * x - 4), x)}
+
+- id: meth.u1.quiz.two-hits-in-three
+  title: "Exactly Two Hits in Three Shots"
+  pool: unit-quiz
+  skills: { primary: meth.probability.independence }
+  subsection: "Multiplying independent probabilities"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  stem: |
+    An archer hits the target with probability 0.7, independently for each shot. Find the probability of exactly two hits in three shots.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '0.441', rounding: probability }
+  solution: |
+    One order is hit, hit, miss, with probability $0.7 \times 0.7 \times 0.3 = 0.147$. The miss can be on any of the three shots, and each order has the same probability. So the answer is $3 \times 0.147 = 0.441$.
+  verify: |
+    def answers():
+        from itertools import product
+        p = {1: Rational(7, 10), 0: Rational(3, 10)}
+        return {"a": sum(p[a] * p[b] * p[c] for a, b, c in product((0, 1), repeat=3) if a + b + c == 2)}
+
+# ─────────────── Tier 4 ───────────────
+
+- id: meth.u1.quiz.exactly-one-couple
+  title: "Exactly One Couple on the Team"
+  pool: unit-quiz
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  stem: |
+    A quiz team of 5 is chosen from 6 couples. How many teams include exactly one of the couples?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '480' }
+  solution: |
+    Choose the couple that is on the team: 6 ways.
+
+    The other 3 people must come from 3 different couples. Choose these from the 5 that are left: $\dbinom{5}{3} = 10$ ways. Then choose one person from each: $2^3 = 8$ ways.
+
+    The number of teams is $6 \times 10 \times 8 = 480$.
+  verify: |
+    from itertools import combinations
+    def answers():
+        return {"a": sum(1 for c in combinations(range(12), 5) if len({i // 2 for i in c}) == 4)}
+
+- id: meth.u1.quiz.product-divisible-by-six
+  title: "A Product Divisible by 6"
+  pool: unit-quiz
+  skills: { primary: meth.probability.probability-rules }
+  subsection: "The addition rule"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  stem: |
+    Two fair dice are rolled and the two numbers are multiplied. Find the exact probability that the product is a multiple of 6.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{12}', form: [exact] }
+  solution: |
+    A product is a multiple of 6 when it is a multiple of both 2 and 3. It is easier to find when it isn't.
+
+    - $A$: the product isn't a multiple of 2. Both dice are odd: $\left(\dfrac{1}{2}\right)^2 = \dfrac{1}{4}$.
+    - $B$: the product isn't a multiple of 3. Neither die shows 3 or 6: $\left(\dfrac{2}{3}\right)^2 = \dfrac{4}{9}$.
+    - $A \cap B$: both dice show 1 or 5: $\left(\dfrac{1}{3}\right)^2 = \dfrac{1}{9}$.
+
+    By the addition rule, $P(A \cup B) = \dfrac{1}{4} + \dfrac{4}{9} - \dfrac{1}{9} = \dfrac{7}{12}$. The probability we want is the complement, $\dfrac{5}{12}$.
+  verify: |
+    def answers():
+        return {"a": Rational(sum(1 for a in range(1, 7) for b in range(1, 7) if a * b % 6 == 0), 36)}
+
+- id: meth.u1.quiz.cubic-that-touches
+  title: "When a Cubic Touches the Axis"
+  pool: unit-quiz
+  skills: { primary: meth.functions.polynomials }
+  subsection: "Solving cubic equations"
+  rating: 1590
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  stem: |
+    For which values of $k$ does $x^3 - 12x + k = 0$ have exactly two different real solutions?
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      answer: { type: set, key: ['16', '-16'] }
+  solution: |
+    A cubic has exactly two different real solutions when one of its factors is squared, so that the graph touches the axis at one point and crosses it at another. Let the solutions be $p$ (squared factor) and $q$:
+    $$x^3 - 12x + k = (x - p)^2(x - q) = x^3 - (2p + q)x^2 + (p^2 + 2pq)x - p^2q.$$
+
+    There is no $x^2$ term, so $q = -2p$. Then the coefficient of $x$ is $p^2 - 4p^2 = -3p^2 = -12$, so $p = 2$ or $p = -2$.
+
+    The constant is $k = -p^2q = 2p^3$. So $k = 16$ or $k = -16$.
+  verify: |
+    def answers():
+        x, k = symbols("x k", real=True)
+        r = solve(discriminant(x**3 - 12 * x + k, x), k)
+        assert all(len(set(real_roots(Poly(x**3 - 12 * x + v, x)))) == 2 for v in r)
+        return {"a": r}
+
+- id: meth.u1.quiz.fraction-with-two-squares
+  title: "The Range of a Fraction With Two Squares"
+  pool: unit-quiz
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  stem: |
+    Find the range of $f(x) = \dfrac{x^2 + 5}{x^2 + 1}$, where $x$ can be any real number.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '(1, 5]' }
+  solution: |
+    Write the top as $(x^2 + 1) + 4$:
+    $$f(x) = 1 + \frac{4}{x^2 + 1}.$$
+
+    $x^2 + 1$ takes every value from 1 upward. So $\dfrac{4}{x^2 + 1}$ is greatest at $x = 0$, where it is 4. As $x$ gets very large, it gets as close to 0 as we like but never reaches it.
+
+    So $f(x)$ takes every value with $1 < y \le 5$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", real=True)
+        # y(x^2 + 1) = x^2 + 5 has a real x when x^2 = (5 - y)/(y - 1) is not negative
+        return {"a": solveset((5 - y) / (y - 1) >= 0, y, S.Reals)}
+
+- id: meth.u1.quiz.circle-inside-a-triangle
+  title: "The Circle That Fits Inside"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.triangles }
+  subsection: "Area of a triangle"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  stem: |
+    A triangle has sides of 13 cm, 14 cm and 15 cm. A circle inside it touches all three sides. Find the radius of the circle. (The radius to a point where a circle touches a line is perpendicular to the line.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: '4', unit: cm }
+  solution: |
+    **The area.** Let $\theta$ be the angle between the sides of 13 and 14. By the cosine rule,
+    $$\cos\theta = \frac{13^2 + 14^2 - 15^2}{2 \times 13 \times 14} = \frac{140}{364} = \frac{5}{13}, \qquad \text{so} \qquad \sin\theta = \frac{12}{13}.$$
+
+    The area is $\dfrac{1}{2} \times 13 \times 14 \times \dfrac{12}{13} = 84$ cm².
+
+    **The radius.** Join the center of the circle to the three corners. This makes three triangles, whose bases are the sides. The height of each one is the radius $r$, because the radius is perpendicular to the side. So
+    $$\frac{1}{2}r(13 + 14 + 15) = 21r = 84, \qquad r = 4 \text{ cm}.$$
+  verify: |
+    def answers():
+        # corners (0, 0), (14, 0), (5, 12): distances from (h, r) to all three sides are r
+        h, r = symbols("h r", positive=True)
+        s = solve([(12 * h - 5 * r) - 13 * r, (12 * (14 - h) - 9 * r) - 15 * r], [h, r])
+        assert 5**2 + 12**2 == 13**2 and 9**2 + 12**2 == 15**2
+        return {"a": s[r]}
+
+- id: meth.u1.quiz.two-sines-equal
+  title: "Where Two Sine Graphs Cross"
+  pool: unit-quiz
+  skills: { primary: meth.trigonometry.equations }
+  subsection: "Equations with a multiple angle"
+  rating: 1610
+  responseSkills: { calculation: 1570, reasoning: 1600 }
+  stem: |
+    Solve $\sin 4x = \sin x$ for $0 \le x \le \pi$. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['0', '\frac{\pi}{5}', '\frac{3\pi}{5}', '\frac{2\pi}{3}', '\pi'], form: [exact] }
+  solution: |
+    Two angles have the same sine when their points on the unit circle are the same, or are mirror images in the $y$-axis.
+
+    **The same point.** $4x = x + 2\pi n$ for an integer $n$, so $x = \dfrac{2\pi n}{3}$. In the domain, $x = 0$ or $\dfrac{2\pi}{3}$.
+
+    **Mirror images.** $4x = \pi - x + 2\pi n$, so $x = \dfrac{(2n + 1)\pi}{5}$. In the domain, $x = \dfrac{\pi}{5}, \dfrac{3\pi}{5}$ or $\pi$.
+
+    So $x = 0, \dfrac{\pi}{5}, \dfrac{3\pi}{5}, \dfrac{2\pi}{3}, \pi$.
+  verify: |
+    def answers():
+        import math
+        f = lambda t: math.sin(4 * t) - math.sin(t)
+        r = [n for n in range(61) if abs(f(n * math.pi / 60)) < 1e-12]
+        inside = sum(1 for i in range(5000) if f(0.001 + 3.14 * i / 5000) * f(0.001 + 3.14 * (i + 1) / 5000) < 0)
+        assert inside == len(r) - 2
+        return {"a": [n * pi / 60 for n in r]}

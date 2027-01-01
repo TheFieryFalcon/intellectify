@@ -1,0 +1,1307 @@
+# The second derivative and acceleration (3.1.11–3.1.12): practice, Tiers 1–5.
+# Written questions carry a rubric. Every other answer is recomputed by its verify code.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.second-derivative.differentiate-twice
+  title: "Differentiating a Polynomial Twice"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { f: '2*x**4 - 5*x**3 + x', t: '2x^4 - 5x^3 + x', d: '8x^3 - 15x^2 + 1', dd: '24x^2 - 30x' }
+    - { f: 'x**5 + 4*x**2 - 9', t: 'x^5 + 4x^2 - 9', d: '5x^4 + 8x', dd: '20x^3 + 8' }
+    - { f: '7*x - 3*x**2 - x**6', t: '7x - 3x^2 - x^6', d: '7 - 6x - 6x^5', dd: '-6 - 30x^4' }
+    - { f: '6*x**3 + 2*x**2 - 8*x', t: '6x^3 + 2x^2 - 8x', d: '18x^2 + 4x - 8', dd: '36x + 4' }
+  stem: |
+    Find the second derivative of $y = {{t}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{d^2y}{dx^2} =$
+      answer: { type: expression, key: '{{dd}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    Differentiate once: $\dfrac{dy}{dx} = {{d}}$.
+
+    Differentiate the result: $\dfrac{d^2y}{dx^2} = {{dd}}$.
+  verify: |
+    def answers(f, **rest):
+        return {"a": diff(sympify(f), symbols("x"), 2)}
+
+- id: meth.further-differentiation.second-derivative.acceleration-from-velocity
+  title: "The Acceleration From a Velocity"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { v: '3*t**2 - 8*t + 5', s: '3t^2 - 8t + 5', d: '6t - 8', T: 4, k: 16 }
+    - { v: '20 - 2*t**2', s: '20 - 2t^2', d: '-4t', T: 3, k: -12 }
+    - { v: 't**3 - 6*t', s: 't^3 - 6t', d: '3t^2 - 6', T: 2, k: 6 }
+    - { v: '4 + 9*t - t**2', s: '4 + 9t - t^2', d: '9 - 2t', T: 7, k: -5 }
+  stem: |
+    A particle moves along a straight line. After $t$ seconds its velocity is $v = {{s}}$ m/s. Find its acceleration when $t = {{T}}$, in m/s².
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The acceleration is the derivative of the velocity: $a = \dfrac{dv}{dt} = {{d}}$.
+
+    When $t = {{T}}$, $a = {{k}}$ m/s².
+  verify: |
+    def answers(v, T, **rest):
+        t = symbols("t")
+        return {"a": diff(sympify(v), t).subs(t, T)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.second-derivative.compare-the-signs
+  title: "Speeding Up or Slowing Down at a Moment"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1310
+  responseSkills: { reasoning: 1300 }
+  variants:
+    - { x: 't**3 - 12*t**2 + 40*t', s: 't^3 - 12t^2 + 40t', d: '3t^2 - 24t + 40', e: '6t - 24', T: 3, v: -5, a: -6, k: nu, w: 'The signs are the same, so it is speeding up. The velocity is negative, so it is moving in the negative direction.' }
+    - { x: 't**3 - 9*t**2 + 20*t', s: 't^3 - 9t^2 + 20t', d: '3t^2 - 18t + 20', e: '6t - 18', T: 4, v: -4, a: 6, k: nd, w: 'The signs are opposite, so it is slowing down. The velocity is negative, so it is moving in the negative direction.' }
+    - { x: '30*t - t**3', s: '30t - t^3', d: '30 - 3t^2', e: '-6t', T: 2, v: 18, a: -12, k: pd, w: 'The signs are opposite, so it is slowing down. The velocity is positive, so it is moving in the positive direction.' }
+    - { x: 't**3 - 3*t**2 + 5*t', s: 't^3 - 3t^2 + 5t', d: '3t^2 - 6t + 5', e: '6t - 6', T: 2, v: 5, a: 6, k: pu, w: 'The signs are the same, so it is speeding up. The velocity is positive, so it is moving in the positive direction.' }
+  stem: |
+    A particle has displacement $x = {{s}}$ meters after $t$ seconds. Which describes its motion when $t = {{T}}$?
+  parts:
+    - id: a
+      options:
+        - { id: pu, text: "Moving in the positive direction and speeding up" }
+        - { id: pd, text: "Moving in the positive direction and slowing down" }
+        - { id: nu, text: "Moving in the negative direction and speeding up" }
+        - { id: nd, text: "Moving in the negative direction and slowing down" }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    $v = {{d}}$ and $a = {{e}}$. When $t = {{T}}$, $v = {{v}}$ and $a = {{a}}$.
+
+    {{w}}
+  verify: |
+    def answers(x, T, **rest):
+        t = symbols("t")
+        X = sympify(x)
+        v, a = diff(X, t).subs(t, T), diff(X, t, 2).subs(t, T)
+        return {"a": ("p" if v > 0 else "n") + ("u" if v*a > 0 else "d")}
+
+- id: meth.further-differentiation.second-derivative.line-times-exponential
+  title: "The Second Derivative of x Times an Exponential"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1360
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { k: 2, e: '2x', d: '(1 + 2x)e^{2x}', u: '1 + 2x', du: '2', w: '2e^{2x} + 2(1 + 2x)e^{2x}', dd: '(4 + 4x)e^{2x}' }
+    - { k: -1, e: '-x', d: '(1 - x)e^{-x}', u: '1 - x', du: '-1', w: '-e^{-x} - (1 - x)e^{-x}', dd: '(x - 2)e^{-x}' }
+    - { k: 3, e: '3x', d: '(1 + 3x)e^{3x}', u: '1 + 3x', du: '3', w: '3e^{3x} + 3(1 + 3x)e^{3x}', dd: '(6 + 9x)e^{3x}' }
+    - { k: -2, e: '-2x', d: '(1 - 2x)e^{-2x}', u: '1 - 2x', du: '-2', w: '-2e^{-2x} - 2(1 - 2x)e^{-2x}', dd: '(4x - 4)e^{-2x}' }
+  stem: |
+    Find the second derivative of $y = xe^{ {{e}} }$.
+  parts:
+    - id: a
+      prompt: $\dfrac{d^2y}{dx^2} =$
+      answer: { type: expression, key: '{{dd}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    By the product rule, $\dfrac{dy}{dx} = {{d}}$.
+
+    This is a product again, with $u = {{u}}$ and $u' = {{du}}$:
+    $$\frac{d^2y}{dx^2} = {{w}} = {{dd}}.$$
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x")
+        return {"a": diff(x*exp(k*x), x, 2)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.second-derivative.when-is-it-speeding-up
+  title: "The Times When a Particle Speeds Up"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { x: 't**4 - 8*t**3 + 18*t**2', s: 't^4 - 8t^3 + 18t^2', V: '4t^3 - 24t^2 + 36t = 4t(t - 3)^2', A: '12t^2 - 48t + 36 = 12(t - 1)(t - 3)', p: 3, q: 1, k: '(0, 1) \cup (3, \infty)' }
+    - { x: '3*t**4 - 16*t**3 + 24*t**2', s: '3t^4 - 16t^3 + 24t^2', V: '12t^3 - 48t^2 + 48t = 12t(t - 2)^2', A: '36t^2 - 96t + 48 = 12(3t - 2)(t - 2)', p: 2, q: '\frac{2}{3}', k: '(0, \frac{2}{3}) \cup (2, \infty)' }
+    - { x: 't**4 - 16*t**3 + 72*t**2', s: 't^4 - 16t^3 + 72t^2', V: '4t^3 - 48t^2 + 144t = 4t(t - 6)^2', A: '12t^2 - 96t + 144 = 12(t - 2)(t - 6)', p: 6, q: 2, k: '(0, 2) \cup (6, \infty)' }
+  stem: |
+    A particle has displacement $x = {{s}}$ meters after $t$ seconds, for $t > 0$. Find every value of $t$ for which it is speeding up.
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '{{k}}' }
+  solution: |
+    $v = {{V}}$. For $t > 0$ this is never negative. It is 0 only at $t = {{p}}$, where the particle stops for a moment and then carries on in the same direction.
+
+    So the particle speeds up when the acceleration is positive.
+    $$a = {{A}}.$$
+
+    This is positive before the smaller zero and after the larger one: $0 < t < {{q}}$ or $t > {{p}}$.
+  verify: |
+    def answers(x, **rest):
+        t = symbols("t", real=True)
+        X = sympify(x, locals={"t": t})
+        v, a = diff(X, t), diff(X, t, 2)
+        z = sorted({r for r in solve(v, t) + solve(a, t) if r > 0})
+        cuts = [Integer(0)] + z
+        parts = []
+        for i, c in enumerate(cuts):
+            hi = cuts[i + 1] if i + 1 < len(cuts) else None
+            mid = (c + hi)/2 if hi is not None else c + 1
+            if (v*a).subs(t, mid) > 0:
+                parts.append("(%s, %s)" % (latex(c), latex(hi) if hi is not None else r"\infty"))
+        return {"a": r" \cup ".join(parts)}
+
+- id: meth.further-differentiation.second-derivative.velocity-graph-reading
+  title: "Reading Acceleration From a Velocity Graph"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1400
+  responseSkills: { calculation: 1350, reading: 1390 }
+  stem: |
+    The graph shows the velocity $v$ m/s of a toy train on a straight track after $t$ seconds. It is made of four straight pieces.
+
+    ```diagram
+    view: [-0.8, 13, -5.2, 7.2]
+    width: 400
+    grid: true
+    axes: { x: t, y: v, ticks: 2 }
+    alt: "A velocity-time graph of straight pieces from (0, 0) to (3, 6), to (5, 6), to (10, −4), to (12, 0)"
+    points: { A: [0, 0], B: [3, 6], C: [5, 6], D: [10, -4], E: [12, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: segment, from: D, to: E, color: accent }
+      - { type: point, at: B }
+      - { type: point, at: C }
+      - { type: point, at: D }
+      - { type: point, at: E }
+    ```
+  parts:
+    - id: a
+      prompt: Find the acceleration when $t = 7$, in m/s².
+      rating: 1240
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: Find every value of $t$ for which the train is slowing down.
+      rating: 1400
+      answer: { type: interval, variable: t, key: '(5, 8) \cup (10, 12)' }
+  solution: |
+    **(a)** The acceleration is the gradient of the velocity graph. At $t = 7$ the graph is the piece from $(5, 6)$ to $(10, -4)$, so
+    $$a = \frac{-4 - 6}{10 - 5} = -2 \text{ m/s}^2.$$
+
+    **(b)** The train slows down when the speed, the size of $v$, gets smaller. That is where the graph moves toward the $t$-axis.
+
+    The third piece starts at $v = 6$ and loses 2 m/s each second, so it crosses the axis 3 seconds later, at $t = 8$. From $t = 5$ to $t = 8$ the train is slowing down. After that the velocity is negative and getting more negative, so the train is speeding up in the other direction, until $t = 10$.
+
+    From $t = 10$ to $t = 12$ the velocity goes from $-4$ to 0, so the train is slowing down again.
+
+    So it slows down for $5 < t < 8$ and $10 < t < 12$.
+  verify: |
+    def answers(**rest):
+        P = [(0, 0), (3, 6), (5, 6), (10, -4), (12, 0)]
+        t = symbols("t")
+        slow, acc = [], None
+        for (t0, v0), (t1, v1) in zip(P, P[1:]):
+            m = Rational(v1 - v0, t1 - t0)
+            v = v0 + m*(t - t0)
+            if t0 < 7 < t1:
+                acc = m
+            cuts = [Integer(t0)] + [r for r in (solve(v, t) if m != 0 else []) if t0 < r < t1] + [Integer(t1)]
+            for lo, hi in zip(cuts, cuts[1:]):
+                if (v*m).subs(t, (lo + hi)/2) < 0:
+                    slow.append("(%s, %s)" % (lo, hi))
+        return {"a": acc, "b": r" \cup ".join(slow)}
+
+- id: meth.further-differentiation.second-derivative.position-from-two-clues
+  title: "A Position Formula From Its Motion"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { T: 2, a: 1, b: -9, T2: 3, A: 0, e1: '12p + 4q + 24 = 0', e2: '18p + 2q = 0', c: 24 }
+    - { T: 3, a: 2, b: -12, T2: 1, A: -12, e1: '27p + 6q + 18 = 0', e2: '6p + 2q = -12', c: 18 }
+    - { T: 1, a: 3, b: -12, T2: 2, A: 12, e1: '3p + 2q + 15 = 0', e2: '12p + 2q = 12', c: 15 }
+    - { T: 4, a: 1, b: -5, T2: 3, A: 8, e1: '48p + 8q - 8 = 0', e2: '18p + 2q = 8', c: -8 }
+  stem: |
+    A particle has displacement $x = pt^3 + qt^2 + ({{c}})t$ meters after $t$ seconds, where $p$ and $q$ are constants. It is at rest when $t = {{T}}$, and its acceleration is ${{A}}$ m/s² when $t = {{T2}}$. Find $p$ and $q$.
+  parts:
+    - id: a
+      prompt: $p =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $q =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Differentiate twice: $v = 3pt^2 + 2qt + ({{c}})$ and $a = 6pt + 2q$.
+
+    At rest when $t = {{T}}$: ${{e1}}$.
+
+    The acceleration is ${{A}}$ when $t = {{T2}}$: ${{e2}}$.
+
+    Solving these two equations together gives $p = {{a}}$ and $q = {{b}}$.
+  verify: |
+    def answers(T, T2, A, c, **rest):
+        t, p, q = symbols("t p q")
+        x = p*t**3 + q*t**2 + c*t
+        s = solve([diff(x, t).subs(t, T), diff(x, t, 2).subs(t, T2) - A], [p, q])
+        return {"a": s[p], "b": s[q]}
+
+- id: meth.further-differentiation.second-derivative.greatest-speed-in-an-interval
+  title: "The Greatest Speed in a Time Interval"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { x: '6*t**2 - t**3', s: '6t^2 - t^3', V: '12t - 3t^2', A: '12 - 6t', r: 2, v0: 0, vr: 12, E: 5, vE: -15, k: 15 }
+    - { x: 't**3 - 9*t**2 + 15*t', s: 't^3 - 9t^2 + 15t', V: '3t^2 - 18t + 15', A: '6t - 18', r: 3, v0: 15, vr: -12, E: 6, vE: 15, k: 15 }
+    - { x: 't**3 - 12*t**2 + 21*t', s: 't^3 - 12t^2 + 21t', V: '3t^2 - 24t + 21', A: '6t - 24', r: 4, v0: 21, vr: -27, E: 7, vE: 0, k: 27 }
+    - { x: '9*t**2 - t**3 - 4*t', s: '9t^2 - t^3 - 4t', V: '18t - 3t^2 - 4', A: '18 - 6t', r: 3, v0: -4, vr: 23, E: 7, vE: -25, k: 25 }
+  stem: |
+    A particle has displacement $x = {{s}}$ meters after $t$ seconds, for $0 \le t \le {{E}}$. Find its greatest speed, in m/s.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $v = {{V}}$ and $a = {{A}}$.
+
+    The speed is the size of the velocity, so we need both the greatest and the least value of $v$. These can be where $a = 0$, or at either end of the interval.
+
+    - At $t = 0$, $v = {{v0}}$.
+    - $a = 0$ when $t = {{r}}$, and there $v = {{vr}}$.
+    - At $t = {{E}}$, $v = {{vE}}$.
+
+    The largest size is ${{k}}$, so the greatest speed is ${{k}}$ m/s.
+  verify: |
+    def answers(x, E, **rest):
+        t = symbols("t")
+        v = diff(sympify(x), t)
+        c = [0, E] + [r for r in solve(diff(v, t), t) if 0 < r < E]
+        return {"a": max(abs(v.subs(t, s)) for s in c)}
+
+- id: meth.further-differentiation.second-derivative.exponentials-that-fit
+  title: "Exponentials That Fit an Equation"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Finding second derivatives"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, synthesis: 1440 }
+  variants:
+    - { b: -5, B: '- 5', c: 6, C: '+ 6', f: '(k - 2)(k - 3)', k1: '2', k2: '3' }
+    - { b: -1, B: '-', c: -12, C: '- 12', f: '(k + 3)(k - 4)', k1: '-3', k2: '4' }
+    - { b: 7, B: '+ 7', c: 10, C: '+ 10', f: '(k + 5)(k + 2)', k1: '-5', k2: '-2' }
+    - { b: 4, B: '+ 4', c: -5, C: '- 5', f: '(k + 5)(k - 1)', k1: '-5', k2: '1' }
+  stem: |
+    Find every value of the constant $k$ for which $y = e^{kx}$ satisfies
+    $$\frac{d^2y}{dx^2} {{B}}\frac{dy}{dx} {{C}}y = 0$$
+    for every $x$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['{{k1}}', '{{k2}}'] }
+  solution: |
+    Each differentiation multiplies $e^{kx}$ by $k$, so $\dfrac{dy}{dx} = ke^{kx}$ and $\dfrac{d^2y}{dx^2} = k^2e^{kx}$. Substitute, and take out $e^{kx}$:
+    $$e^{kx}\left(k^2 {{B}}k {{C}}\right) = 0.$$
+
+    $e^{kx}$ is never 0, so the bracket must be 0. It factorizes as ${{f}} = 0$. So $k = {{k1}}$ or $k = {{k2}}$.
+  verify: |
+    def answers(b, c, **rest):
+        x, k = symbols("x k")
+        y = exp(k*x)
+        return {"a": solve(simplify((diff(y, x, 2) + b*diff(y, x) + c*y)/y), k)}
+
+- id: meth.further-differentiation.second-derivative.mass-on-a-spring
+  title: "A Mass Bouncing on a Spring"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.trig-derivatives] }
+  subsection: "Acceleration"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { A: 5, m: 9, n: 3, k: 15, p: '\frac{2\pi}{3}' }
+    - { A: 3, m: 16, n: 4, k: 12, p: '\frac{\pi}{2}' }
+    - { A: 8, m: 4, n: 2, k: 16, p: '\pi' }
+    - { A: 2, m: 25, n: 5, k: 10, p: '\frac{2\pi}{5}' }
+  stem: |
+    A mass bounces up and down on a spring. After $t$ seconds its displacement from the middle of its path is $x = {{A}}\sin nt$ cm, where $n$ is a positive constant. At every moment its acceleration, in cm/s², is $-{{m}}$ times its displacement.
+  parts:
+    - id: a
+      prompt: Find the exact time for one full cycle of the motion, in seconds.
+      rating: 1450
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+    - id: b
+      prompt: Find the greatest speed of the mass, in cm/s.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Differentiate twice with the chain rule: $v = {{A}}n\cos nt$ and
+    $$a = -{{A}}n^2\sin nt = -n^2x.$$
+
+    This is $-{{m}}x$ at every moment, so $n^2 = {{m}}$ and $n = {{n}}$.
+
+    **(a)** One full cycle is one period of $\sin {{n}}t$, which is $\dfrac{2\pi}{ {{n}} } = {{p}}$ seconds.
+
+    **(b)** $v = {{k}}\cos {{n}}t$. The cosine is at most 1 in size, so the greatest speed is ${{k}}$ cm/s. The mass reaches it as it passes through the middle.
+  verify: |
+    def answers(A, m, **rest):
+        t, n = symbols("t n", positive=True)
+        x = A*sin(n*t)
+        s = solve(simplify(diff(x, t, 2)/x) + m, n)[0]
+        return {"a": 2*pi/s, "b": diff(x, t).subs(n, s).subs(t, 0)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.second-derivative.second-derivative-of-a-product
+  title: "The Second Derivative of a Product From a Table"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Finding second derivatives"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540, synthesis: 1550 }
+  variants:
+    - { f: 2, fd: 3, H: 12, g: 4, gd: -1, gdd: 5, k: 2, R: 8 }
+    - { f: 3, fd: -2, H: 7, g: 5, gd: 4, gdd: 1, k: 4, R: 20 }
+    - { f: -1, fd: 6, H: 20, g: 2, gd: 3, gdd: -4, k: -10, R: -20 }
+    - { f: 4, fd: 1, H: -9, g: 3, gd: -2, gdd: 1, k: -3, R: -9 }
+  stem: |
+    Two functions $f$ and $g$ have these values at $x = 1$.
+
+    | $f(1)$ | $f'(1)$ | $g(1)$ | $g'(1)$ | $g''(1)$ |
+    |---|---|---|---|---|
+    | ${{f}}$ | ${{fd}}$ | ${{g}}$ | ${{gd}}$ | ${{gdd}}$ |
+
+    The function $h(x) = f(x)g(x)$ has $h''(1) = {{H}}$. Find $f''(1)$.
+  parts:
+    - id: a
+      prompt: $f''(1) =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the product rule, $h'(x) = f'(x)g(x) + f(x)g'(x)$. Each term is a product, so use the product rule on both:
+    $$h''(x) = f''(x)g(x) + f'(x)g'(x) + f'(x)g'(x) + f(x)g''(x) = f''(x)g(x) + 2f'(x)g'(x) + f(x)g''(x).$$
+
+    At $x = 1$:
+    $${{H}} = {{g}}f''(1) + 2 \times ({{fd}}) \times ({{gd}}) + ({{f}}) \times ({{gdd}}).$$
+
+    So ${{g}}f''(1) = {{R}}$ and $f''(1) = {{k}}$.
+  verify: |
+    def answers(f, fd, g, gd, gdd, H, **rest):
+        x, s = symbols("x s")
+        F = f + fd*(x - 1) + s*(x - 1)**2/2 + (x - 1)**3
+        G = g + gd*(x - 1) + gdd*(x - 1)**2/2 - 2*(x - 1)**3
+        return {"a": solve(diff(F*G, x, 2).subs(x, 1) - H, s)[0]}
+
+- id: meth.further-differentiation.second-derivative.acceleration-from-position
+  title: "An Acceleration That Depends on Position"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { c: 9, e: '\frac{9}{x^3}' }
+    - { c: 16, e: '\frac{16}{x^3}' }
+    - { c: 5, e: '\frac{5}{x^3}' }
+    - { c: 12, e: '\frac{12}{x^3}' }
+  stem: |
+    A particle has displacement $x = \sqrt{t^2 + {{c}} }$ meters after $t$ seconds. Find its acceleration in terms of $x$ only.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: expression, key: '{{e}}', vars: { x: { domain: [2, 6] } } }
+  solution: |
+    Write $x = (t^2 + {{c}})^{\frac{1}{2}}$. By the chain rule,
+    $$v = \frac{1}{2}(t^2 + {{c}})^{-\frac{1}{2}} \times 2t = \frac{t}{\sqrt{t^2 + {{c}} }} = \frac{t}{x}.$$
+
+    Use the quotient rule on $\dfrac{t}{x}$, remembering that $x$ changes with $t$ and its derivative is $v = \dfrac{t}{x}$:
+    $$a = \frac{1 \times x - t \times \frac{t}{x}}{x^2} = \frac{x^2 - t^2}{x^3}.$$
+
+    From the formula for $x$, $x^2 = t^2 + {{c}}$, so $x^2 - t^2 = {{c}}$ and
+    $$a = {{e}}.$$
+  verify: |
+    def answers(c, **rest):
+        t, x = symbols("t x", positive=True)
+        A = diff(sqrt(t**2 + c), t, 2)
+        r = simplify(A*(t**2 + c)**Rational(3, 2))
+        assert not r.has(t)
+        return {"a": r/x**3}
+
+- id: meth.further-differentiation.second-derivative.why-the-sign-rule-works
+  title: "Why Matching Signs Mean Speeding Up"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Speeding up and slowing down"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570, clarity: 1530, synthesis: 1580 }
+  stem: |
+    A particle moves along a line with velocity $v$ and acceleration $a$, which both depend on the time $t$. Let $E = v^2$. The speed is increasing exactly when $E$ is increasing.
+  parts:
+    - id: a
+      prompt: Prove that at any moment when $v$ and $a$ have the same sign the particle is speeding up, and at any moment when they have opposite signs it is slowing down.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates v² with the chain rule to get 2va", points: 1, dimension: reasoning }
+          - { id: signs, description: "Links the sign of 2va to the signs of v and a in both cases, and so to E and the speed increasing or decreasing", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+    - id: b
+      prompt: A particle moves so that $v^2 = 100 - 4x^2$ at every moment, where $x$ is its displacement. Prove that $a = -4x$ whenever $v \ne 0$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: left, description: "Differentiates v² with respect to t as 2va", points: 1, dimension: reasoning }
+          - { id: right, description: "Differentiates 100 − 4x² with respect to t by the chain rule as −8xv", points: 1, dimension: reasoning }
+          - { id: divide, description: "Equates them and divides by 2v, saying that v isn't 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** $E = v^2$, and $v$ depends on $t$. By the chain rule,
+    $$\frac{dE}{dt} = 2v \times \frac{dv}{dt} = 2va.$$
+
+    If $v$ and $a$ have the same sign, $2va$ is positive. So $E$ is increasing, and the particle is speeding up.
+
+    If they have opposite signs, $2va$ is negative. So $E$ is decreasing, and the particle is slowing down.
+
+    **(b)** Both sides of $v^2 = 100 - 4x^2$ depend on $t$, and they are equal at every moment, so their derivatives are equal too. The left side has derivative $2va$, as in part (a). For the right side, the chain rule gives
+    $$-8x \times \frac{dx}{dt} = -8xv.$$
+
+    So $2va = -8xv$. When $v \ne 0$ we can divide both sides by $2v$, which gives $a = -4x$.
+
+- id: meth.further-differentiation.second-derivative.differentiate-again-and-again
+  title: "Differentiating Many Times Over"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Finding second derivatives"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { c: 0, t: 'xe^{-x}', n: 20, s1: '(1 - x)e^{-x}', s2: '(x - 2)e^{-x}', s3: '(3 - x)e^{-x}', k: '(x - 20)e^{-x}', w: '(x - n)e^{-x}', z: even }
+    - { c: 0, t: 'xe^{-x}', n: 35, s1: '(1 - x)e^{-x}', s2: '(x - 2)e^{-x}', s3: '(3 - x)e^{-x}', k: '(35 - x)e^{-x}', w: '(n - x)e^{-x}', z: odd }
+    - { c: 5, t: '(x + 5)e^{-x}', n: 30, s1: '(-4 - x)e^{-x}', s2: '(x + 3)e^{-x}', s3: '(-2 - x)e^{-x}', k: '(x - 25)e^{-x}', w: '(x + 5 - n)e^{-x}', z: even }
+  stem: |
+    The function $y = {{t}}$ is differentiated, the result is differentiated again, and so on, ${{n}}$ times in total. Find the final result.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Work out the first few with the product rule and look for a pattern:
+
+    - once: ${{s1}}$
+    - twice: ${{s2}}$
+    - three times: ${{s3}}$
+
+    To see that the pattern goes on, differentiate $(x + b)e^{-x}$ for any constant $b$:
+    $$e^{-x} - (x + b)e^{-x} = -(x + b - 1)e^{-x}.$$
+    So each step takes 1 from the constant and changes the sign of the whole expression.
+
+    The number of steps, ${{n}}$, is {{z}}. For {{z}} $n$ the result after $n$ steps is ${{w}}$. When $n = {{n}}$ this is
+    $${{k}}.$$
+  verify: |
+    def answers(c, n, **rest):
+        x = symbols("x")
+        p = x + c
+        for _ in range(n):
+            p = expand(diff(p, x) - p)
+        return {"a": p*exp(-x)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.second-derivative.three-visits
+  title: "Three Visits to the Same Place"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660 }
+  stem: |
+    A particle moves along a straight line, and its velocity and acceleration are defined at every moment. You may use this fact: if a particle is at the same place at two different times, then its velocity is 0 at some moment strictly between them.
+  parts:
+    - id: a
+      prompt: The acceleration of the particle is positive at every moment. Prove that the particle can't be at the same place at three different times.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that the particle is at one place at three times t₁ < t₂ < t₃", points: 1, dimension: proof }
+          - { id: rest, description: "Uses the fact twice to find two different moments with v = 0, one in each interval", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Uses a > 0 to say that v is always increasing, so it can't take the value 0 twice", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with the contradiction stated", points: 1, dimension: clarity }
+    - id: b
+      prompt: Another particle is at the same place at four different times. Prove that its acceleration can't be positive all the time between the first and last of these times, and can't be negative all that time either. Then give an example of a position $x$, in terms of $t$, for which a particle is at the origin at exactly three times.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: positive, description: "Rules out acceleration that is always positive, for example by using part (a) on three of the four times", points: 1, dimension: reasoning }
+          - { id: negative, description: "Rules out acceleration that is always negative, by symmetry (reverse the positive direction) or by the same argument with v always decreasing", points: 1, dimension: proof }
+          - { id: example, description: "Gives a correct example, such as x = t(t − 1)(t − 2)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Suppose that the particle is at the same place at three times, $t_1 < t_2 < t_3$.
+
+    By the given fact, its velocity is 0 at some moment $p$ between $t_1$ and $t_2$. It is also 0 at some moment $q$ between $t_2$ and $t_3$. So $p < t_2 < q$, and these are two different moments.
+
+    But the acceleration is the derivative of the velocity, and it is always positive. So the velocity is always increasing, and its value at $q$ must be greater than its value at $p$. Both values are 0, which is a contradiction. So the particle can't be at one place at three different times.
+
+    **(b)** Four times include three times. The argument in part (a) only uses the motion between the first and last of the three times. So if the acceleration were positive all the way through, the first three of the four times would give the same contradiction.
+
+    If the acceleration were always negative, the velocity would always be decreasing, so it couldn't be 0 at two different moments. The first three times give two moments when it is 0, as in part (a), so this is impossible too.
+
+    For the example, take $x = t(t - 1)(t - 2)$. It is 0 at exactly the three times $t = 0$, $1$ and $2$.
+
+- id: meth.further-differentiation.second-derivative.functions-equal-to-minus-second-derivative
+  title: "Every Function With y″ = −y"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.chain-rule, meth.further-differentiation.trig-derivatives] }
+  subsection: "Finding second derivatives"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730, synthesis: 1790 }
+  stem: |
+    Both $\sin x$ and $\cos x$ satisfy $f''(x) = -f(x)$ for every real $x$. This question shows that nothing really new does. You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Suppose that $g''(x) = -g(x)$ for every $x$. Prove that $\left(g(x)\right)^2 + \left(g'(x)\right)^2$ is constant.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates both squares with the chain rule to get 2g g′ + 2g′ g″", points: 1, dimension: reasoning }
+          - { id: zero, description: "Substitutes g″ = −g to get 0 and concludes that the expression is constant", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose also that $g(0) = 0$ and $g'(0) = 0$. Prove that $g(x) = 0$ for every $x$.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: constant, description: "Finds that the constant is 0, from x = 0", points: 1, dimension: reasoning }
+          - { id: squares, description: "Explains that two squares with sum 0 must both be 0, so g(x) = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: Prove that every function with $f''(x) = -f(x)$ for every $x$ is $f(x) = a\cos x + b\sin x$ for some constants $a$ and $b$.
+      marks: 3
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: choose, description: "Chooses a = f(0) and b = f′(0), and considers g(x) = f(x) − a cos x − b sin x", points: 1, dimension: proof }
+          - { id: check, description: "Checks that g″ = −g, g(0) = 0 and g′(0) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses part (b) to conclude that g is always 0, in a clearly set out argument", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Let $E = \left(g(x)\right)^2 + \left(g'(x)\right)^2$. By the chain rule,
+    $$\frac{dE}{dx} = 2g(x)g'(x) + 2g'(x)g''(x) = 2g(x)g'(x) - 2g'(x)g(x) = 0,$$
+    because $g''(x) = -g(x)$. So $E$ is constant.
+
+    **(b)** At $x = 0$, $E = 0^2 + 0^2 = 0$. Since $E$ is constant, $\left(g(x)\right)^2 + \left(g'(x)\right)^2 = 0$ for every $x$. Neither square can be negative, so both are 0. So $g(x) = 0$ for every $x$.
+
+    **(c)** Let $a = f(0)$ and $b = f'(0)$, and consider the difference
+    $$g(x) = f(x) - a\cos x - b\sin x.$$
+
+    Check the conditions in parts (a) and (b).
+    - $g''(x) = f''(x) + a\cos x + b\sin x = -f(x) + a\cos x + b\sin x = -g(x)$.
+    - $g(0) = f(0) - a = 0$.
+    - $g'(x) = f'(x) + a\sin x - b\cos x$, so $g'(0) = f'(0) - b = 0$.
+
+    So by part (b), $g(x) = 0$ for every $x$. That is, $f(x) = a\cos x + b\sin x$.
+
+- id: meth.further-differentiation.second-derivative.a-trip-needs-acceleration
+  title: "How Hard Must a Train Accelerate?"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1850
+  responseSkills: { reasoning: 1840, proof: 1840, reading: 1810 }
+  stem: |
+    A train starts from rest at one station and stops at the next, a distance $D$ away along a straight track, exactly $T$ seconds later. Let $x$ be its distance from the first station after $t$ seconds.
+
+    You may use this fact: if a function's derivative is negative throughout an interval, then the function decreases across that interval.
+  parts:
+    - id: a
+      prompt: Suppose that the acceleration is less than $k$ at every moment, where $k$ is a positive constant. By considering $x - \dfrac{1}{2}kt^2$, prove that the train travels less than $\dfrac{kT^2}{8}$ in the first half of the time.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: velocity, description: "Shows that v − kt has a negative derivative and is 0 at t = 0, so v < kt for t > 0", points: 1, dimension: reasoning }
+          - { id: position, description: "Shows in the same way that x − ½kt² decreases from 0", points: 1, dimension: proof }
+          - { id: half, description: "Substitutes t = T/2 to get x < kT²/8", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that at some moment the size of the train's acceleration is at least $\dfrac{4D}{T^2}$.
+      marks: 4
+      rating: 1850
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that the size of the acceleration is always less than k = 4D/T²", points: 1, dimension: proof }
+          - { id: reverse, description: "Deals with the second half, for example by imagining the trip run backwards in time, which starts from rest and has the same acceleration", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds the two halves to get D < kT²/4", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that this says D < D, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $v$ be the velocity. The derivative of $v - kt$ is $a - k$, which is negative at every moment. At $t = 0$ the train is at rest, so $v - kt = 0$ there. So $v - kt$ decreases from 0, and $v - kt < 0$ for $0 < t \le T$.
+
+    Now $v - kt$ is the derivative of $x - \dfrac{1}{2}kt^2$. So this function also decreases, and it is 0 at $t = 0$. So $x < \dfrac{1}{2}kt^2$ for $0 < t \le T$.
+
+    At $t = \dfrac{T}{2}$ this says
+    $$x < \frac{1}{2}k \times \frac{T^2}{4} = \frac{kT^2}{8}.$$
+
+    **(b)** Suppose instead that the size of the acceleration is less than $k = \dfrac{4D}{T^2}$ at every moment. By part (a), the train travels less than $\dfrac{kT^2}{8}$ in the first half of the time.
+
+    For the second half, imagine a film of the trip run backwards. It shows a train that starts from rest at the second station and travels to the first one in $T$ seconds. Its distance from the second station after $s$ seconds is $D - x$, with $x$ taken at time $T - s$. By the chain rule, differentiating with respect to $s$ changes the sign of each derivative of $x$ once per differentiation. So its velocity is the original velocity, and its acceleration is the original acceleration with the opposite sign. The size of the acceleration is still less than $k$.
+
+    So part (a) applies to the film too: in its first $\dfrac{T}{2}$ seconds the train covers less than $\dfrac{kT^2}{8}$. That is the distance the real train covers in the second half of the time.
+
+    Add the two halves:
+    $$D < \frac{kT^2}{8} + \frac{kT^2}{8} = \frac{kT^2}{4} = \frac{4D}{T^2} \times \frac{T^2}{4} = D.$$
+
+    So $D < D$, which is impossible. So at some moment the size of the acceleration is at least $\dfrac{4D}{T^2}$.
+
+# ─────────────── Extra questions ───────────────
+# Rating: needs the product rule on the result of a chain rule, with two unknown values; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.further-differentiation.second-derivative.square-inside-a-function
+  title: "Differentiating f(x²) Twice"
+  skills: { primary: meth.further-differentiation.second-derivative, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Finding second derivatives"
+  rating: 1560
+  responseSkills: { calculation: 1510, synthesis: 1550 }
+  variants:
+    - { a: 2, s: 4, p: 3, q: -1, A: 6, B: -16, k: -10 }
+    - { a: 3, s: 9, p: 4, q: '0.5', A: 8, B: 18, k: 26 }
+    - { a: 4, s: 16, p: -3, q: '0.25', A: -6, B: 16, k: 10 }
+    - { a: -2, s: 4, p: 5, q: 2, A: 10, B: 32, k: 42 }
+  stem: |
+    A function $f$ can be differentiated twice for every real $x$, with $f'({{s}}) = {{p}}$ and $f''({{s}}) = {{q}}$. Let $h(x) = f(x^2)$. Find $h''({{a}})$.
+  parts:
+    - id: a
+      prompt: $h''({{a}}) =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the chain rule, with $x^2$ inside $f$,
+    $$h'(x) = 2x\,f'(x^2).$$
+
+    This is a *product* of $2x$ and $f'(x^2)$, so the next step needs the product rule. The derivative of $f'(x^2)$ is $2x\,f''(x^2)$, by the chain rule again. So
+    $$h''(x) = 2f'(x^2) + 2x \times 2x\,f''(x^2) = 2f'(x^2) + 4x^2f''(x^2).$$
+
+    At $x = {{a}}$, $x^2 = {{s}}$:
+    $$h''({{a}}) = 2 \times ({{p}}) + 4 \times {{s}} \times ({{q}}) = {{A}} + ({{B}}) = {{k}}.$$
+  verify: |
+    def answers(a, s, p, q, **rest):
+        x = symbols("x")
+        Q = Rational(str(q))
+        # one function with the given values, then the derivative directly; the cubic term must not matter
+        for c in (0, 7):
+            f = 5 + p*(x - s) + Q*(x - s)**2/2 + c*(x - s)**3
+            v = diff(f.subs(x, x**2), x, 2).subs(x, a)
+            assert v == diff((5 + p*(x - s) + Q*(x - s)**2/2).subs(x, x**2), x, 2).subs(x, a)
+        return {"a": v}
+
+# Rating: sets up the gap and sees that its rate of change is what must be least; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.second-derivative.closing-in-fastest
+  title: "When Is the Gap Closing Fastest?"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  variants:
+    - { H: 40, p: 2, m: 3, q: 14, c: 12, m2: 6, T: 1, w: 15, e: '3t^2 - 6t - 12' }
+    - { H: 60, p: 4, m: 6, q: 5, c: 1, m2: 12, T: 2, w: 13, e: '3t^2 - 12t - 1' }
+    - { H: 150, p: 2, m: 9, q: 5, c: 3, m2: 18, T: 3, w: 30, e: '3t^2 - 18t - 3' }
+  stem: |
+    Two toy cars move in the same direction along a straight track. After $t$ seconds, the leading car is $(t^3 + {{p}}t + {{H}})$ cm from the start of the track, and the car behind it is $({{m}}t^2 + {{q}}t)$ cm from the start. The car behind never catches up.
+  parts:
+    - id: a
+      prompt: After how many seconds is the gap between the cars closing fastest?
+      rating: 1490
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: How fast is the gap closing then, in cm/s?
+      rating: 1450
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    The gap is $g = t^3 + {{p}}t + {{H}} - ({{m}}t^2 + {{q}}t)$ cm. Its rate of change is
+    $$\frac{dg}{dt} = {{e}}.$$
+
+    The gap is closing when this is negative, and closing fastest when it is *least*. So we need the lowest point of $\dfrac{dg}{dt}$, not of $g$.
+
+    **(a)** Differentiate again: $\dfrac{d^2g}{dt^2} = 6t - {{m2}}$. This is negative before $t = {{T}}$, 0 at $t = {{T}}$ and positive after it. So $\dfrac{dg}{dt}$ falls and then rises, and it is least at $t = {{T}}$.
+
+    **(b)** At $t = {{T}}$, $\dfrac{dg}{dt} = -{{w}}$. The gap is closing at {{w}} cm/s.
+
+    At this moment the two cars have the same acceleration. Before it the car behind has the greater acceleration, and after it the leading car does.
+  verify: |
+    def answers(H, p, m, q, **rest):
+        t = symbols("t", nonnegative=True)
+        g = t**3 + p*t + H - m*t**2 - q*t
+        r = diff(g, t)
+        s = solve(diff(r, t), t)
+        assert len(s) == 1
+        assert min(N(g.subs(t, Rational(k, 50))) for k in range(1000)) > 0
+        assert all(r.subs(t, Rational(k, 10)) >= r.subs(t, s[0]) for k in range(200))
+        return {"a": s[0], "b": -r.subs(t, s[0])}
+
+# Rating: a proof with two cases and a sign comparison in each interval; nearest anchor: Tier 4 proofs with a case split (1550 to 1680).
+- id: meth.further-differentiation.second-derivative.same-time-slowing-down
+  title: "Always the Same Time Slowing Down"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630 }
+  stem: |
+    A particle moves along a straight line, and after $t$ seconds its velocity is
+    $$v = t^2 - 2pt + c, \qquad t \ge 0,$$
+    where $p > 0$ and $c \ge 0$ are constants. Prove that the total time for which the particle is slowing down is exactly $p$ seconds, whatever the value of $c$ is.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: acceleration, description: "Finds the acceleration and its sign before and after t = p", points: 1, dimension: reasoning }
+          - { id: cases, description: "Splits into cases that cover every c ≥ 0, by whether v is ever negative", points: 1, dimension: proof }
+          - { id: never-negative, description: "Shows that if v is never negative, the particle slows down for 0 < t < p only", points: 1, dimension: reasoning }
+          - { id: negative, description: "When v has two zeros, finds both intervals of slowing down by comparing signs", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds the lengths of the intervals to get p, and concludes for every c", points: 1, dimension: proof }
+  solution: |
+    The particle slows down when $v$ and $a$ have opposite signs. The acceleration is
+    $$a = 2t - 2p = 2(t - p),$$
+    which is negative for $t < p$ and positive for $t > p$.
+
+    Complete the square on the velocity: $v = (t - p)^2 + c - p^2$. Whether $v$ is ever negative depends on $c$, so there are two cases.
+
+    **Case 1: $c \ge p^2$.** Then $v \ge 0$ for every $t$, and $v = 0$ is possible only at the one moment $t = p$. So $v$ is positive everywhere else. The particle slows down exactly when $a < 0$, which is for $0 \le t < p$. That lasts $p$ seconds.
+
+    **Case 2: $0 \le c < p^2$.** Let $d = \sqrt{p^2 - c}$. Since $c \ge 0$, we have $0 < d \le p$. The velocity is $v = (t - p)^2 - d^2$, which is 0 at $t = p - d$ and $t = p + d$. Neither of these is negative. Compare the signs in each interval.
+
+    | | $0 < t < p - d$ | $p - d < t < p$ | $p < t < p + d$ | $t > p + d$ |
+    |---|---|---|---|---|
+    | $v$ | $+$ | $-$ | $-$ | $+$ |
+    | $a$ | $-$ | $-$ | $+$ | $+$ |
+    | | slowing down | speeding up | slowing down | speeding up |
+
+    (If $c = 0$, then $d = p$ and the first interval has length 0.) The particle slows down for $p - d$ seconds and then for another $d$ seconds. The total is $(p - d) + d = p$ seconds.
+
+    So in every case the particle slows down for exactly $p$ seconds.
+
+# Rating: a proof that a combination of three values leaves only the acceleration; nearest anchor: an untaught lemma proved on the way (1550 to 1600).
+- id: meth.further-differentiation.second-derivative.three-photographs
+  title: "Acceleration From Three Photographs"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1450, reasoning: 1560, proof: 1560 }
+  variants:
+    - { h: '0.5', x1: 12, x2: '15.5', x3: 20, a: 4, d1: '3.5', d2: '4.5', D: 1, s: '0.25' }
+    - { h: '0.2', x1: 3, x2: '4.1', x3: '5.6', a: 10, d1: '1.1', d2: '1.5', D: '0.4', s: '0.04' }
+    - { h: '0.1', x1: 2, x2: '2.45', x3: '2.96', a: 6, d1: '0.45', d2: '0.51', D: '0.06', s: '0.01' }
+  stem: |
+    A camera takes three photographs of an object moving along a straight line, with $h$ seconds between one photograph and the next. The displacements shown in them are $x_1$, $x_2$ and $x_3$ meters, in that order. The acceleration can be estimated by
+    $$\frac{x_3 - 2x_2 + x_1}{h^2}.$$
+  parts:
+    - id: a
+      prompt: An object has *constant* acceleration. With $h = {{h}}$, its displacements are {{x1}} m, {{x2}} m and {{x3}} m. For constant acceleration the estimate is exact. Find the acceleration, in m/s².
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Another object has displacement $x = pt^3 + qt^2 + rt + s$ meters after $t$ seconds, where $p$, $q$, $r$ and $s$ are constants, so its acceleration keeps changing. Prove that the estimate gives exactly its acceleration at the moment of the middle photograph, however long $h$ is.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: acceleration, description: "Finds the acceleration at the middle time (6pT + 2q, if the middle photograph is at t = T)", points: 1, dimension: reasoning }
+          - { id: setup, description: "Writes the three displacements in terms of the middle time and h", points: 1, dimension: proof }
+          - { id: simplify, description: "Expands and collects terms correctly, so that the r and s terms and the odd powers of h cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by h² and states that the result equals the acceleration for every h", points: 1, dimension: proof }
+  solution: |
+    **(a)** $x_3 - 2x_2 + x_1 = {{x3}} - 2 \times {{x2}} + {{x1}} = {{D}}$. Divide by $h^2 = {{s}}$: the acceleration is {{a}} m/s².
+
+    To see where this comes from, look at the distances moved. They are {{d1}} m and then {{d2}} m, and the difference between them is {{D}} m.
+
+    **(b)** Let the middle photograph be at $t = T$. The others are at $T - h$ and $T + h$. The velocity is $3pt^2 + 2qt + r$ and the acceleration is $6pt + 2q$, so at the middle photograph the acceleration is $6pT + 2q$.
+
+    Work out $x_3 + x_1 - 2x_2$ one term at a time.
+
+    - $s$: $\; s + s - 2s = 0$.
+    - $rt$: $\; r(T + h) + r(T - h) - 2rT = 0$.
+    - $qt^2$: $\; q\left((T + h)^2 + (T - h)^2 - 2T^2\right) = 2qh^2$, because the terms $2Th$ and $-2Th$ cancel.
+    - $pt^3$: $\; (T + h)^3 = T^3 + 3T^2h + 3Th^2 + h^3$ and $(T - h)^3 = T^3 - 3T^2h + 3Th^2 - h^3$. Their sum is $2T^3 + 6Th^2$, so this term gives $6pTh^2$.
+
+    Add them up and divide by $h^2$:
+    $$\frac{x_3 - 2x_2 + x_1}{h^2} = \frac{6pTh^2 + 2qh^2}{h^2} = 6pT + 2q.$$
+
+    This is exactly the acceleration at $t = T$, for every $h$.
+  verify: |
+    def answers(h, x1, x2, x3, **rest):
+        t, p, q, r, s, T, k = symbols("t p q r s T k")
+        x = p*t**3 + q*t**2 + r*t + s
+        assert simplify((x.subs(t, T + k) - 2*x.subs(t, T) + x.subs(t, T - k))/k**2 - diff(x, t, 2).subs(t, T)) == 0
+        A, u, c = symbols("A u c")
+        H = Rational(str(h))
+        pos = lambda w: A*w**2/2 + u*w + c
+        sol = solve([pos(0) - x1, pos(H) - Rational(str(x2)), pos(2*H) - Rational(str(x3))], [A, u, c])
+        return {"a": sol[A]}
+
+# Rating: finds a polynomial from its leading term down, then compares degrees to show it is the only one; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.second-derivative.only-one-polynomial
+  title: "The Only Polynomial That Fits"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1720
+  responseSkills: { calculation: 1550, reasoning: 1700, proof: 1710 }
+  stem: |
+    A polynomial $f$ satisfies
+    $$f(x) - f''(x) = x^4$$
+    for every real $x$.
+  parts:
+    - id: a
+      prompt: Find a polynomial that works. $f(x) =$
+      rating: 1580
+      answer: { type: expression, key: 'x^4 + 12x^2 + 24', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Prove that no other polynomial works.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: difference, description: "Supposes that two polynomials work and studies their difference d (or compares coefficients in general)", points: 1, dimension: proof }
+          - { id: equation, description: "Shows that d(x) = d″(x) for every x", points: 1, dimension: reasoning }
+          - { id: degree, description: "Uses the degrees to show that this is impossible unless d is 0 (differentiating a nonzero polynomial twice lowers its degree or gives 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the two polynomials are the same", points: 1, dimension: proof }
+  solution: |
+    **(a)** Differentiating lowers the degree, so the term $x^4$ on the right must come from $f(x)$ itself. Start with $x^4$. Its second derivative is $12x^2$, so $x^4$ alone gives $x^4 - 12x^2$.
+
+    To cancel $-12x^2$, add $12x^2$. Its second derivative is 24, so now we have $x^4 + 12x^2 - (12x^2 + 24) = x^4 - 24$.
+
+    To cancel $-24$, add 24, whose second derivative is 0. So
+    $$f(x) = x^4 + 12x^2 + 24.$$
+
+    Check: $f''(x) = 12x^2 + 24$, and $f(x) - f''(x) = x^4$.
+
+    **(b)** Suppose that $f$ and $g$ are both polynomials that work. Let $d(x) = f(x) - g(x)$, which is also a polynomial. Then
+    $$d(x) - d''(x) = \left(f(x) - f''(x)\right) - \left(g(x) - g''(x)\right) = x^4 - x^4 = 0.$$
+
+    So $d(x) = d''(x)$ for every $x$.
+
+    Suppose that $d$ isn't the zero polynomial, and let its degree be $n$. Each time a polynomial is differentiated, its degree goes down by 1, or it becomes 0. So $d''(x)$ is either 0 or a polynomial of degree $n - 2$. Either way it can't be equal to $d(x)$, which has degree $n$. This is a contradiction.
+
+    So $d(x) = 0$ for every $x$, which means that $g$ is the same polynomial as $f$. No other polynomial works.
+  verify: |
+    def answers():
+        x = symbols("x")
+        c = symbols("c0:7")
+        f = sum(c[k]*x**k for k in range(7))
+        s = solve(Poly(f - diff(f, x, 2) - x**4, x).all_coeffs(), c, dict=True)
+        assert len(s) == 1
+        return {"a": f.subs(s[0])}
+
+# Rating: chain rule then product rule, then matches the coefficients; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.second-derivative.matching-a-bell-shaped-power
+  title: "Two Exponentials That Meet One Condition"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { A: 16, r: 2, u: 4 }
+    - { A: 36, r: 3, u: 6 }
+    - { A: 4, r: 1, u: 2 }
+    - { A: 100, r: 5, u: 10 }
+  stem: |
+    For some values of the constants $k$ and $b$, the function $y = e^{kx^2}$ satisfies
+    $$\frac{d^2y}{dx^2} = \left({{A}}x^2 + b\right)y$$
+    for every $x$. Find every possible value of $b$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: set, key: ['{{u}}', '-{{u}}'] }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 2kx\,e^{kx^2}$.
+
+    This is a product, so use the product rule to differentiate again:
+    $$\frac{d^2y}{dx^2} = 2k\,e^{kx^2} + 2kx \times 2kx\,e^{kx^2} = \left(4k^2x^2 + 2k\right)e^{kx^2} = \left(4k^2x^2 + 2k\right)y.$$
+
+    This must be $\left({{A}}x^2 + b\right)y$ for every $x$. So
+    $$4k^2 = {{A}} \qquad \text{and} \qquad b = 2k.$$
+
+    The first equation gives $k = {{r}}$ or $k = -{{r}}$. So $b = {{u}}$ or $b = -{{u}}$.
+  verify: |
+    def answers(A, **rest):
+        x = symbols("x")
+        k, b = symbols("k b", real=True)
+        y = exp(k*x**2)
+        e = Poly(simplify(diff(y, x, 2)/y) - (A*x**2 + b), x)
+        s = solve(e.all_coeffs(), [k, b], dict=True)
+        assert len(s) == 2
+        return {"a": [t[b] for t in s]}
+
+# Rating: keeps track of the signs of x, v and a at once; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.second-derivative.toward-the-origin-and-faster
+  title: "Toward the Origin, and Getting Faster"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { p: 1, q: 4, X: 't^3 - 9t^2 + 24t - 16', V: '3t^2 - 18t + 24 = 3(t - 2)(t - 4)', A: '6t - 18 = 6(t - 3)', m: 2, n: 3 }
+    - { p: 2, q: 5, X: 't^3 - 12t^2 + 45t - 50', V: '3t^2 - 24t + 45 = 3(t - 3)(t - 5)', A: '6t - 24 = 6(t - 4)', m: 3, n: 4 }
+    - { p: 1, q: 7, X: 't^3 - 15t^2 + 63t - 49', V: '3t^2 - 30t + 63 = 3(t - 3)(t - 7)', A: '6t - 30 = 6(t - 5)', m: 3, n: 5 }
+    - { p: 3, q: 6, X: 't^3 - 15t^2 + 72t - 108', V: '3t^2 - 30t + 72 = 3(t - 4)(t - 6)', A: '6t - 30 = 6(t - 5)', m: 4, n: 5 }
+  stem: |
+    A particle has displacement $x = (t - {{p}})(t - {{q}})^2$ meters from the origin after $t$ seconds, for $t > 0$.
+  parts:
+    - id: a
+      prompt: Find every value of $t$ for which the particle is moving toward the origin.
+      rating: 1480
+      answer: { type: interval, variable: t, key: '(0, {{p}}) \cup ({{m}}, {{q}})' }
+    - id: b
+      prompt: Find every value of $t$ for which it is moving toward the origin *and* speeding up.
+      rating: 1500
+      answer: { type: interval, variable: t, key: '({{m}}, {{n}})' }
+  solution: |
+    Expand: $x = {{X}}$. Then
+    $$v = {{V}}, \qquad a = {{A}}.$$
+
+    **(a)** The particle moves toward the origin when $x$ and $v$ have opposite signs.
+
+    - The factor $(t - {{q}})^2$ is never negative. So $x$ is negative for $t < {{p}}$, and positive after that, except that $x = 0$ at $t = {{q}}$.
+    - The velocity is negative for ${{m}} < t < {{q}}$, and positive for $t < {{m}}$ and for $t > {{q}}$.
+
+    The signs are opposite for $0 < t < {{p}}$, when $x < 0$ and $v > 0$, and for ${{m}} < t < {{q}}$, when $x > 0$ and $v < 0$.
+
+    **(b)** The particle speeds up when $v$ and $a$ have the same sign. The acceleration is negative for $t < {{n}}$ and positive for $t > {{n}}$.
+
+    - For $0 < t < {{p}}$, $v > 0$ and $a < 0$, so the particle is slowing down.
+    - For ${{m}} < t < {{q}}$, $v < 0$. So it speeds up only while $a < 0$, which is until $t = {{n}}$.
+
+    So it is moving toward the origin and speeding up for ${{m}} < t < {{n}}$.
+  verify: |
+    def answers(p, q, **rest):
+        t = symbols("t", positive=True)
+        x = expand((t - p)*(t - q)**2)
+        v, a = diff(x, t), diff(x, t, 2)
+        cuts = [Integer(0)] + sorted(set(solve(x, t) + solve(v, t) + solve(a, t)))
+        def where(ok):
+            out = []
+            for i, c in enumerate(cuts):
+                hi = cuts[i + 1] if i + 1 < len(cuts) else None
+                if ok((c + hi)/2 if hi is not None else c + 1):
+                    if out and out[-1][1] == c and not any(e.subs(t, c) == 0 for e in (x, v)):
+                        out[-1][1] = hi
+                    else:
+                        out.append([c, hi])
+            return r" \cup ".join("(%s, %s)" % (latex(c), latex(h) if h is not None else r"\infty") for c, h in out)
+        toward = lambda s: (x*v).subs(t, s) < 0
+        return {"a": where(toward), "b": where(lambda s: toward(s) and (v*a).subs(t, s) > 0)}
+
+# Rating: turns "no jolt" into a condition on the acceleration, then solves for two constants; nearest anchor: ∫ (1 + tan x)² (1450) and a found projection (1500).
+- id: meth.further-differentiation.second-derivative.a-lift-without-a-jolt
+  title: "A Lift That Starts Without a Jolt"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  variants:
+    - { T: 4, V: 4, T2: 16, T3: 64, T22: 8, T23: 48, r: 6, h: 2, p: '0.75', q: '0.125', A: '1.5t - 0.375t^2', J: '1.5 - 0.75t', M: '1.5' }
+    - { T: 5, V: 5, T2: 25, T3: 125, T22: 10, T23: 75, r: '7.5', h: '2.5', p: '0.6', q: '0.08', A: '1.2t - 0.24t^2', J: '1.2 - 0.48t', M: '1.5' }
+    - { T: 2, V: 2, T2: 4, T3: 8, T22: 4, T23: 12, r: 3, h: 1, p: '1.5', q: '0.5', A: '3t - 1.5t^2', J: '3 - 3t', M: '1.5' }
+    - { T: 5, V: 4, T2: 25, T3: 125, T22: 10, T23: 75, r: '7.5', h: '2.5', p: '0.48', q: '0.064', A: '0.96t - 0.192t^2', J: '0.96 - 0.384t', M: '1.2' }
+  stem: |
+    A lift starts from rest. Its velocity after $t$ seconds is $v = pt^2 - qt^3$ m/s for $0 \le t \le {{T}}$, where $p$ and $q$ are constants. From $t = {{T}}$ it moves at a constant {{V}} m/s.
+
+    People in the lift feel a jolt if its acceleration changes suddenly. The lift is designed so that nobody feels a jolt at $t = {{T}}$.
+  parts:
+    - id: a
+      prompt: $p =$
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: $q =$
+      rating: 1480
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: Find the greatest acceleration of the lift, in m/s².
+      rating: 1490
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The acceleration is $a = \dfrac{dv}{dt} = 2pt - 3qt^2$ for $0 \le t \le {{T}}$. From $t = {{T}}$ the velocity is constant, so the acceleration is 0.
+
+    **(a) and (b)** At $t = {{T}}$ the velocity must be {{V}}. The acceleration mustn't change suddenly, so it must have come down to 0:
+    $${{T2}}p - {{T3}}q = {{V}}, \qquad {{T22}}p - {{T23}}q = 0.$$
+
+    The second equation gives $p = {{r}}q$. Put this in the first, and solve: $q = {{q}}$, and then $p = {{p}}$.
+
+    **(c)** Now $a = {{A}}$. This is a parabola that opens downward, so it is greatest where its own derivative is 0:
+    $${{J}} = 0, \qquad t = {{h}}.$$
+
+    The greatest acceleration is {{M}} m/s². It is 0 at both ends and greatest halfway through.
+  verify: |
+    def answers(T, V, **rest):
+        t, p, q = symbols("t p q")
+        v = p*t**2 - q*t**3
+        s = solve([v.subs(t, T) - V, diff(v, t).subs(t, T)], [p, q], dict=True)[0]
+        a = diff(v, t).subs(s)
+        c = solve(diff(a, t), t) + [0, T]
+        return {"a": s[p], "b": s[q], "c": max(a.subs(t, r) for r in c)}
+
+# Rating: a contradiction set up by the student from a quantity that stays constant; nearest anchor: a lemma proved along the way (1600 to 1650).
+- id: meth.further-differentiation.second-derivative.a-quantity-that-stays-at-one
+  title: "Two Unknown Functions and a Quantity That Stays at 1"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1630
+  responseSkills: { reasoning: 1620, proof: 1620 }
+  stem: |
+    Two functions $f$ and $g$ satisfy
+    $$f''(x) = x f(x) \qquad \text{and} \qquad g''(x) = x g(x)$$
+    for every real $x$. Neither of them can be written with the functions you know. All we are told is that $f(0) = 1$, $f'(0) = 0$, $g(0) = 0$ and $g'(0) = 1$.
+
+    You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that $f(x)g'(x) - f'(x)g(x) = 1$ for every $x$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates the expression with the product rule and simplifies to f(x)g″(x) − f″(x)g(x)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the two given equations to show that this is 0", points: 1, dimension: reasoning }
+          - { id: value, description: "Concludes that the expression is constant and finds its value at x = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that the graphs of $y = f(x)$ and $y = g(x)$ never meet the $x$-axis at the same point, and that neither graph is ever a tangent to the $x$-axis.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: common, description: "Shows that f(c) = g(c) = 0 contradicts part (a)", points: 1, dimension: proof }
+          - { id: translate, description: "Says that being a tangent to the x-axis at x = c means that the function and its derivative are both 0 there", points: 1, dimension: reasoning }
+          - { id: tangent, description: "Shows that this contradicts part (a) for f and for g", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $w(x) = f(x)g'(x) - f'(x)g(x)$. By the product rule,
+    $$w'(x) = f'(x)g'(x) + f(x)g''(x) - f''(x)g(x) - f'(x)g'(x) = f(x)g''(x) - f''(x)g(x).$$
+
+    We don't know a formula for $f$ or $g$, but we do know their second derivatives:
+    $$w'(x) = f(x) \times xg(x) - xf(x) \times g(x) = 0.$$
+
+    So $w$ is constant. At $x = 0$ it is $f(0)g'(0) - f'(0)g(0) = 1 \times 1 - 0 \times 0 = 1$. So it is 1 for every $x$.
+
+    **(b)** *The same point.* Suppose that both graphs meet the $x$-axis at $x = c$. Then $f(c) = 0$ and $g(c) = 0$, so
+    $$f(c)g'(c) - f'(c)g(c) = 0.$$
+
+    By (a), this is 1. That is a contradiction, so it never happens.
+
+    *Tangents.* If the graph of $f$ is a tangent to the $x$-axis at $x = c$, then its height and its gradient are both 0 there: $f(c) = 0$ and $f'(c) = 0$. Again the expression in (a) is 0 at $x = c$, which is a contradiction.
+
+    In the same way, $g(c) = 0$ and $g'(c) = 0$ would make it 0. So neither graph is ever a tangent to the $x$-axis.
+
+# Rating: sees that the condition is the top of the quotient rule for f′/f; nearest anchor: Specialist questions near 1650.
+# Rating: compares the signs of a sine and a cosine over one cycle; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.further-differentiation.second-derivative.speeding-up-on-a-swing
+  title: "When a Swinging Toy Speeds Up"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Speeding up and slowing down"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { A: 4, h: 6, H: 12, q: 3, s: 9, n: '\frac{\pi}{6}', w: 'pi/6', a: '\frac{2\pi}{3}', c: '\frac{\pi^2}{9}' }
+    - { A: 6, h: 4, H: 8, q: 2, s: 6, n: '\frac{\pi}{4}', w: 'pi/4', a: '\frac{3\pi}{2}', c: '\frac{3\pi^2}{8}' }
+    - { A: 5, h: 2, H: 4, q: 1, s: 3, n: '\frac{\pi}{2}', w: 'pi/2', a: '\frac{5\pi}{2}', c: '\frac{5\pi^2}{4}' }
+    - { A: 8, h: 8, H: 16, q: 4, s: 12, n: '\frac{\pi}{8}', w: 'pi/8', a: '\pi', c: '\frac{\pi^2}{8}' }
+  stem: |
+    A toy hangs from the ceiling and swings from side to side. After $t$ seconds it is $x = {{A}}\cos\left({{n}}t\right)$ cm from the middle of its path, for $0 \le t \le {{H}}$. Positive values are on the right.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $t$ is the toy speeding up?
+      marks: 4
+      answer: { type: interval, variable: t, key: '(0, {{q}}) \cup ({{h}}, {{s}})' }
+  solution: |
+    Differentiate twice:
+    $$v = -{{a}}\sin\left({{n}}t\right), \qquad a = -{{c}}\cos\left({{n}}t\right).$$
+
+    The toy speeds up when $v$ and $a$ have the same sign, which is when $\sin\left({{n}}t\right)$ and $\cos\left({{n}}t\right)$ have the same sign.
+
+    One full cycle takes {{H}} s. In the first quarter, $0 < t < {{q}}$, both are positive. In the third quarter, ${{h}} < t < {{s}}$, both are negative. In the other two quarters, the signs are opposite.
+
+    So it is speeding up for $0 < t < {{q}}$ and for ${{h}} < t < {{s}}$. These are the times when it is moving toward the middle of its path.
+  verify: |
+    def answers(A, h, w, **rest):
+        t = symbols("t", real=True)
+        x = A*cos(sympify(w)*t)
+        product_va = lambda s: (diff(x, t)*diff(x, t, 2)).subs(t, s)
+        cuts = [Rational(h*i, 2) for i in range(5)]
+        assert all(simplify(product_va(c)) == 0 for c in cuts)
+        up = [(l, r) for l, r in zip(cuts, cuts[1:]) if product_va((l + r)/2).evalf() > 0]
+        assert all((product_va(l + (r - l)*Rational(i, 7)).evalf() > 0) == ((l, r) in up) for l, r in zip(cuts, cuts[1:]) for i in range(1, 7))
+        return {"a": r" \cup ".join("(%s, %s)" % (latex(l), latex(r)) for l, r in up)}
+
+# Rating: finds the acceleration and the distance from the velocity rather than from the time; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.second-derivative.boat-with-its-engine-off
+  title: "A Boat With Its Engine Off"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { D: 20, n: 2, k: '\frac{1}{2}', V: 10, v: 3, a: '-1.5', h: 10, q: 5 }
+    - { D: 30, n: 5, k: '\frac{1}{5}', V: 6, v: 2, a: '-0.4', h: 15, q: 3 }
+    - { D: 12, n: 4, k: '\frac{1}{4}', V: 3, v: 1, a: '-0.25', h: 6, q: '1.5' }
+    - { D: 40, n: 10, k: '\frac{1}{10}', V: 4, v: 3, a: '-0.3', h: 20, q: 2 }
+  stem: |
+    The engine of a boat is switched off. After $t$ seconds, the boat has gone a further $x = {{D}}\left(1 - e^{-\frac{t}{ {{n}} } }\right)$ meters in a straight line.
+  parts:
+    - id: a
+      prompt: |
+        Find the boat's acceleration at the moment when its speed is {{v}} m/s, in m/s².
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How far has the boat gone, in meters, when its speed is half of what it was at $t = 0$?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    Differentiate twice:
+    $$v = {{V}}e^{-\frac{t}{ {{n}} } }, \qquad a = -{{k}} \times {{V}}e^{-\frac{t}{ {{n}} } }.$$
+
+    **(a)** The acceleration is $-{{k}}$ times the velocity at every moment, so the time isn't needed. When $v = {{v}}$,
+    $$a = -{{k}} \times {{v}} = {{a}} \text{ m/s}^2.$$
+
+    **(b)** At $t = 0$ the speed is {{V}} m/s. It is {{q}} m/s, half as much, when $e^{-\frac{t}{ {{n}} } } = \dfrac{1}{2}$. At that moment,
+    $$x = {{D}}\left(1 - \frac{1}{2}\right) = {{h}} \text{ m}.$$
+  verify: |
+    def answers(D, n, v, **rest):
+        t, E = symbols("t E")
+        x = D*(1 - exp(-t/n))
+        inE = lambda f: expand(f).subs(exp(-t/n), E)
+        vel, acc = inE(diff(x, t)), inE(diff(x, t, 2))
+        at = lambda speed: solve(vel - speed, E)[0]
+        return {"a": acc.subs(E, at(v)), "b": inE(x).subs(E, at(vel.subs(E, 1)/2))}
+
+# Rating: looks at the difference of two motions, whose acceleration cancels; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.second-derivative.one-ball-seen-from-another
+  title: "One Ball Seen From Another"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Acceleration"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1550 }
+  variants:
+    - { u: 20, w: 26, s: 1, z: 10, k: 16, c: 36 }
+    - { u: 25, w: 30, s: 2, z: 20, k: 25, c: 50 }
+    - { u: 15, w: 18, s: 1, z: 10, k: 13, c: 28 }
+    - { u: 30, w: 34, s: '0.5', z: 5, k: 9, c: 39 }
+  stem: |
+    Two balls are thrown straight up. After $t$ seconds, their heights above the ground are $x_1(t)$ and $x_2(t)$ meters. While both are in the air, both have the acceleration $-10$ m/s². You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: |
+        Prove that while both balls are in the air, $x_2 - x_1$ changes at a constant rate, whenever and however hard the balls were thrown.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: gap, description: "Looks at the difference of the two heights, or of the two velocities, as a function of t", points: 1, dimension: reasoning }
+          - { id: zero, description: "Shows that the second derivative of the difference of heights is −10 − (−10) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that its first derivative is constant", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The first ball is thrown at {{u}} m/s when $t = 0$. The second is thrown at {{w}} m/s when $t = {{s}}$. Find the constant rate at which $x_2 - x_1$ changes, in m/s.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $g(t) = x_2(t) - x_1(t)$. Differentiate twice:
+    $$g''(t) = x_2''(t) - x_1''(t) = -10 - (-10) = 0.$$
+
+    So the derivative of $g'(t)$ is always 0, which means that $g'(t)$ is constant. This is the rate at which $x_2 - x_1$ changes. Seen from one ball, the other moves at a constant speed.
+
+    **(b)** The rate is the difference of the velocities, and it is the same at every moment. So choose an easy one: the moment when the second ball is thrown.
+
+    When $t = {{s}}$, the first ball has lost $10 \times {{s}} = {{z}}$ m/s of its velocity, so its velocity is ${{u}} - {{z}}$ m/s. The rate is
+    $${{w}} - ({{u}} - {{z}}) = {{k}} \text{ m/s}.$$
+
+    As a check, the velocities at time $t$ are ${{u}} - 10t$ and ${{w}} - 10(t - {{s}}) = {{c}} - 10t$. Their difference is always {{k}}.
+  verify: |
+    def answers(u, w, s, **rest):
+        t = symbols("t")
+        s = Rational(str(s))
+        x1, x2 = u*t - 5*t**2, w*(t - s) - 5*(t - s)**2
+        rate = expand(diff(x2 - x1, t))
+        assert rate.is_number
+        return {"b": rate}
+
+# Rating: differentiates an equation about an unknown polynomial and divides by its derivative; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.further-differentiation.second-derivative.polynomial-from-its-gradient-squared
+  title: "A Polynomial From the Square of Its Gradient"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1630
+  responseSkills: { calculation: 1570, reasoning: 1620 }
+  variants:
+    - { k: 3, c: 9, b: 6, B: 36 }
+    - { k: 2, c: 4, b: 4, B: 16 }
+    - { k: 4, c: 16, b: 8, B: 64 }
+    - { k: 5, c: 25, b: 10, B: 100 }
+  stem: |
+    A polynomial $f$, which isn't constant, satisfies
+    $$\left(f'(x)\right)^2 = 4f(x)$$
+    for every real $x$, and $f(0) = {{c}}$. There are two polynomials like this. Find both of them.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 4
+      answer: { type: set, element: expression, key: ['(x + {{k}})^2', '(x - {{k}})^2'], vars: { x: {} } }
+  solution: |
+    Differentiate both sides. The left side is $f'(x) \times f'(x)$, so use the product rule:
+    $$2f'(x)f''(x) = 4f'(x).$$
+
+    Since $f$ isn't constant, $f'(x)$ is a polynomial that is 0 for at most a few values of $x$. For every other $x$ we can divide by $2f'(x)$, which gives $f''(x) = 2$. The polynomial $f''$ is equal to 2 for all but a few values of $x$, so it is 2 for every $x$.
+
+    So $f'(x) = 2x + b$ for some constant $b$, and since $f(0) = {{c}}$,
+    $$f(x) = x^2 + bx + {{c}}.$$
+
+    Put $x = 0$ in the original equation: $b^2 = 4 \times {{c}} = {{B}}$, so $b = {{b}}$ or $b = -{{b}}$. The two polynomials are
+    $$x^2 + {{b}}x + {{c}} = (x + {{k}})^2 \qquad \text{and} \qquad x^2 - {{b}}x + {{c}} = (x - {{k}})^2.$$
+
+    Both work. For example, the derivative of $(x + {{k}})^2$ is $2(x + {{k}})$, and its square is $4(x + {{k}})^2$.
+  verify: |
+    def answers(c, **rest):
+        x, p, q, r = symbols("x p q r")
+        # The degree n satisfies 2(n - 1) = n, so n = 2; a cubic is tried as well, with its coefficient left free.
+        f = p*x**3 + q*x**2 + r*x + c
+        s = solve(Poly(expand(diff(f, x)**2 - 4*f), x).all_coeffs(), [p, q, r], dict=True)
+        found = {expand(f.subs(v)) for v in s}
+        assert len(found) == 2
+        return {"a": sorted(found, key=str)}
+
+# Rating: shows that a product has a derivative that is never negative, then squeezes it between two zeros; nearest anchor: Specialist proofs near 1660. Methods Tier 5 (§7).
+- id: meth.further-differentiation.second-derivative.pinned-at-both-ends
+  title: "Pinned to 0 at Both Ends"
+  skills: { primary: meth.further-differentiation.second-derivative }
+  subsection: "Finding second derivatives"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    A function $f$ satisfies $f''(x) = f(x)$ for every real $x$, and $f(0) = f(1) = 0$. Let
+    $$p(x) = f(x)f'(x).$$
+
+    You may use this fact: if the derivative of a function is never negative on an interval, then the function never decreases on that interval.
+  parts:
+    - id: a
+      prompt: |
+        Show that $p'(x) = \left(f'(x)\right)^2 + \left(f(x)\right)^2$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product rule on f(x)f′(x)", points: 1, dimension: reasoning }
+          - { id: replace, description: "Replaces f″(x) with f(x) to reach the result", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $f(x) = 0$ for every $x$ from 0 to 1.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: ends, description: "Notes that p(0) = p(1) = 0", points: 1, dimension: reasoning }
+          - { id: monotonic, description: "Uses part (a) to say that p never decreases", points: 1, dimension: reasoning }
+          - { id: zero, description: "Concludes that p is 0 all the way from 0 to 1, so its derivative is 0 there", points: 1, dimension: proof }
+          - { id: conclude, description: "Shows that a sum of two squares can be 0 only if both are 0, so f(x) = 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** By the product rule,
+    $$p'(x) = f'(x) \times f'(x) + f(x) \times f''(x).$$
+
+    Since $f''(x) = f(x)$, this is $\left(f'(x)\right)^2 + \left(f(x)\right)^2$.
+
+    **(b)** At the ends, $p(0) = 0 \times f'(0) = 0$ and $p(1) = 0 \times f'(1) = 0$.
+
+    By part (a), $p'(x)$ is a sum of two squares, so it is never negative. So $p$ never decreases. For any $x$ from 0 to 1,
+    $$0 = p(0) \le p(x) \le p(1) = 0,$$
+    which means that $p(x) = 0$.
+
+    So $p$ is constant between 0 and 1, and $p'(x) = 0$ for $0 < x < 1$. By part (a),
+    $$\left(f'(x)\right)^2 + \left(f(x)\right)^2 = 0.$$
+
+    Neither square can be negative, so both must be 0. So $f(x) = 0$ for every $x$ between 0 and 1, and we know that $f(0) = f(1) = 0$ too.

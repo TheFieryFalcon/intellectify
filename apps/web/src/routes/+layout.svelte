@@ -37,6 +37,7 @@
   import YearKeeper from "$lib/components/year/YearKeeper.svelte";
   import YearReviewCard from "$lib/components/year/YearReviewCard.svelte";
   import { profileFor } from "$lib/profile.svelte";
+  import { courseLabel, loadCourseIndex, type CourseEntry } from "$lib/courses";
   import { markingFor, markingToasts } from "$lib/marking.svelte";
   import { session, startSession } from "$lib/session.svelte";
   import { isPrerenderedPath, isPreviewPath, isPublicPath } from "$lib/routes";
@@ -49,6 +50,18 @@
   const profile = $derived(profileFor(session.backend, session.user));
   // Free-response marking runs in the background wherever the student is (SPEC §10.2).
   const marking = $derived(markingFor(session.backend, session.user));
+  /** A link per course signed up to (SPEC §2.2), default first; Specialist until the profile loads. */
+  let courseList = $state<CourseEntry[]>([]);
+  $effect(() => {
+    if (session.user) void loadCourseIndex(fetch).then((l) => (courseList = l));
+  });
+  const navCourses = $derived.by(() => {
+    if (!profile?.loaded) return ["specialist"];
+    const d = profile.defaultCourse;
+    return [d, ...profile.enrolled.filter((c) => c !== d)];
+  });
+  /** Marking opens a course with an answer waiting, else the default course. */
+  const markingCourse = $derived(marking?.jobs.find((j) => j.status === "pending" || j.appeal?.status === "pending")?.course ?? navCourses[0]);
 
   $effect(() => {
     if (!markingToasts.length) return;
@@ -125,8 +138,8 @@
     <a class="brand" href="/"><Logo size={26} />Intellectify</a>
     {#if session.user}
       <nav>
-        <a href="/specialist">Specialist</a>
-        {#if marking?.waiting}<a class="marking" href="/specialist/marked" title="Written answers waiting for a mark">Marking {marking.waiting}</a>{/if}
+        {#each navCourses as c (c)}<a href="/{c}">{courseLabel(c, courseList)}</a>{/each}
+        {#if marking?.waiting}<a class="marking" href="/{markingCourse}/marked" title="Written answers waiting for a mark">Marking {marking.waiting}</a>{/if}
         <a href="/leaderboards">Leaderboards</a>
         {#if rewards}<a href="/lemmas">Lemmas</a>{/if}
         <a class="who muted" href="/profile/{session.user.uid}">{session.user.displayName}</a>

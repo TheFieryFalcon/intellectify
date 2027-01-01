@@ -1,16 +1,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { checkAnswer, evaluate, parseLatex } from "@intellectify/checker";
+import { atSigFigs, checkAnswer, evaluate, imbalance, organicSaltMetalFirst, parseChemEquation, parseChemFormula, parseLatex, readUnit, parseSmiles, withLonePairs, writeStructure, type StructureSpec } from "@intellectify/checker";
 import { dateOfDay, parseTermWeek, SKILL_SIZE, terms as ruleTerms, tierOf, type SchoolYear, type SkillSize } from "@intellectify/engine";
 import { z } from "zod";
 import { fillTemplate, wordParams, type WordLists, type WordPicks } from "./template.js";
 import { diagramErrors } from "./diagram-check.js";
-import { mathTextErrors, spellingErrors } from "./text-check.js";
+import { layoutStructure } from "./molecule.js";
+import { mathTextErrors, optionPlaceErrors, spellingErrors } from "./text-check.js";
 import { loadAchievements, type AchievementT } from "./achievements.js";
 import { loadEconomy, type EconomyBundle } from "./economy.js";
 import { loadTutorials, type Tutorial } from "./tutorials.js";
 import { loadMonthly, monthlyIndex, type MonthlyIndexEntry } from "./monthly.js";
+import { inOrderSchedule, type CourseSchedule } from "./schedule.js";
 import { loadPastPapers, type PastPaperT, type PastPapersIndex } from "./past-papers.js";
 import { CHALLENGE_RATING, challengeLength, QUIZ_MIX, QUIZ_POOL_FACTOR, slopeOf, type SectionReviews, type UnitReviews } from "./reviews.js";
 import { CourseManifest, CurriculumVersion, Question, ResponseSkills, WordListsFile, type CourseManifestT, type CurriculumVersionT, type MonthlyProblemT, type QuestionT } from "./schema.js";
@@ -22,6 +24,8 @@ export interface BundleSkill {
   summary: string;
   size: SkillSize;
   dotPoints: string[];
+  /** Science inquiry points covered in place of numbered dot points. */
+  inquiryPoints?: number;
   reviewDotPoints: string[];
   prereqs: string[];
   external: { course: string; version: string; dotPoints: string[]; note: string }[];
@@ -42,6 +46,10 @@ export interface BundleSection {
 export interface CourseBundle {
   id: string;
   name: string;
+  /** The short name for menus ("Specialist"). */
+  shortName: string;
+  /** Where the course sits in course lists (SPEC §2.2): lower first. */
+  order: number;
   versions: { year: number; id: string; effectiveFrom: string }[];
   units: { number: number; year: number; sections: BundleSection[] }[];
   responseSkills: { id: string; name: string }[];
@@ -51,12 +59,6 @@ export interface CourseBundle {
   calendars?: SchoolYear[];
   /** Monthly problems (SPEC §8.6), oldest first; each is served from monthly/<month>-y<yearGroup>.json. */
   monthly?: MonthlyIndexEntry[];
-}
-/** A course outline: blocks of skills by school week (12-slot order, from parseTermWeek). */
-export interface CourseSchedule {
-  yearGroup: number;
-  year: number;
-  blocks: { from: number; to: number; name: string; skills: string[] }[];
 }
 const day = z.union([z.string(), z.date()]).transform((v, ctx) => {
   const text = v instanceof Date ? v.toISOString().slice(0, 10) : v;
@@ -158,6 +160,9 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
   const calendars = loadCalendars(join(contentDir, "calendar"), errors, warnings);
 
   const curriculumDir = join(contentDir, "curriculum");
+  /** "<course>/<version>" → its dot points, and every link to another course, checked once all are loaded (SPEC §3). */
+  const versionDots = new Map<string, Set<string>>();
+  const externals: { skill: string; course: string; version: string; dotPoints: string[] }[] = [];
   for (const courseId of readdirSync(curriculumDir)) {
     const courseDir = join(curriculumDir, courseId);
     if (!statSync(courseDir).isDirectory()) continue;
@@ -181,6 +186,11 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       versions.push(parsed.data);
     }
     versions.sort((a, b) => a.year - b.year);
+    for (const v of versions) {
+      const dots = v.units.flatMap((u) => u.sections.flatMap((s) => Array.from({ length: s.dotPointCount }, (_, i) => `${s.code}.${i + 1}`)));
+      versionDots.set(`${manifest.id}/${v.id}`, new Set(dots));
+      for (const u of v.units) for (const s of u.sections) for (const k of s.skills) for (const e of k.external) externals.push({ skill: k.id, ...e });
+    }
 
     // Index skills and check structure.
     const skillUnit = new Map<string, number>();
@@ -277,8 +287,14 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           if (!rsIds.has(c.dimension)) errors.push(`${where}: rubric criterion ${c.id} has unknown dimension ${c.dimension}`);
           else if (!(c.dimension in q.responseSkills)) errors.push(`${where}: rubric dimension ${c.dimension} isn't in responseSkills`);
         }
+        // Beside auto-checked parts, a written part weighs what its rubric is worth (SPEC §6.3).
+        if (q.parts.some((p) => p.answer))
+          for (const p of q.parts) {
+            const pts = p.rubric?.criteria.reduce((n, c) => n + c.points, 0);
+            if (pts !== undefined && pts !== p.marks) errors.push(`${where}: part ${p.id} has marks ${p.marks}, but its rubric adds up to ${pts}`);
+          }
         if (q.skills.secondary.length && !("synthesis" in q.responseSkills)) errors.push(`${where}: cross-skill questions exercise synthesis`);
-        if (q.parts.some((p) => p.answer && p.answer.type !== "mcq" && p.answer.type !== "multi-select") && !("calculation" in q.responseSkills))
+        if (q.parts.some((p) => p.answer && !["mcq", "multi-select", "formula", "chemical-equation", "structure"].includes(p.answer.type)) && !("calculation" in q.responseSkills))
           errors.push(`${where}: a computed answer exercises calculation`);
         // Every question has a readable title, in title case, that says what it's about (SPEC §16.3a).
         if (!q.title) errors.push(`${where}: needs a title`);
@@ -301,6 +317,7 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           const filled = fillTemplate(q, { ...params, ...wordParams(q.words, firstPicks, words) });
           const texts = [filled.stem, filled.solution, ...filled.parts.flatMap((p) => [p.prompt ?? "", ...(p.options ?? []).map((o) => o.text)])];
           for (const t of texts) for (const e of [...diagramErrors(t), ...mathTextErrors(t), ...spellingErrors(t)]) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
+          if (filled.parts.some((p) => p.options?.length)) for (const e of optionPlaceErrors(filled.solution, filled.parts.map((p) => p.id))) errors.push(`${where}${q.variants ? ` variant ${JSON.stringify(params)}` : ""}: ${e}`);
           for (const p of filled.parts) {
             if (p.answer && p.options && (p.answer.type === "mcq" || p.answer.type === "multi-select")) {
               const ids = new Set(p.options.map((o) => o.id));
@@ -318,6 +335,10 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
               errors.push(`${where} part ${p.id}: rounding ${p.answer.rounding} is for decimals, so it can't go with sigFigs or the exact form`);
             if (p.answer.type === "numeric" && p.answer.places !== undefined && (p.answer.rounding === "money" || p.answer.sigFigs !== undefined || p.answer.form?.includes("exact")))
               errors.push(`${where} part ${p.id}: places can't go with money, sigFigs or the exact form`);
+            const bad = scienceErrors(p.answer, `${filled.stem} ${p.prompt ?? ""}`);
+            errors.push(...bad.map((e) => `${where} part ${p.id}: ${e}`));
+            // A structure that can't be drawn can't be checked either.
+            if (bad.length && p.answer.type === "structure") continue;
             const keyLatex = keyAsLatex(p.answer);
             try {
               const v = checkAnswer(p.answer, keyLatex);
@@ -329,14 +350,17 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
           const leftover = JSON.stringify(filled).match(/\{\{\s*\w+\s*\}\}/);
           if (leftover) errors.push(`${where}: unfilled placeholder ${leftover[0]}`);
         }
-        // Later-unit content (SPEC §8.4): Challenges only, a later unit, and never across from Year 11 to Year 12.
+        // Later-unit content (SPEC §8.4): a later unit, and never across from Year 11 to Year 12.
         for (const id of q.requires) {
           const at = sectionPlace.get(id);
           const home = skillUnit.has(q.skills.primary) ? sectionPlace.get(skillSection.get(q.skills.primary)!) : undefined;
-          if (q.pool !== "challenge") errors.push(`${where}: only Section Challenge problems may require later content`);
-          else if (!at) errors.push(`${where}: requires unknown section ${id}`);
+          if (!at) errors.push(`${where}: requires unknown section ${id}`);
           else if (home && at.unit <= home.unit) errors.push(`${where}: ${id} isn't in a later unit, so it isn't "later content"`);
-          else if (home && at.year !== home.year) errors.push(`${where}: a Year ${home.year} Challenge can't require Year ${at.year} content (${id})`);
+          else if (home && at.year !== home.year) errors.push(`${where}: a Year ${home.year} question can't require Year ${at.year} content (${id})`);
+        }
+        for (const id of q.skills.secondary) {
+          const section = skillSection.get(id);
+          if (section && skillUnit.get(id)! > (skillUnit.get(q.skills.primary) ?? 99) && !q.requires.includes(section)) errors.push(`${where}: ${id} is in a later unit, so the question needs requires: [${section}]`);
         }
         // Ratings are per part (SPEC §5.1); the question's rating is its hardest part's, so an easy part never lowers it.
         const own = q.parts.filter((p) => p.rating !== undefined).map((p) => p.rating!);
@@ -377,10 +401,15 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
       schedules.push({ yearGroup: parsed.data.yearGroup, year: parsed.data.year, blocks });
     }
 
+    const scheduled = allSkills.map((k) => ({ id: k.id, name: k.name, unit: skillUnit.get(k.id)!, dotPoints: k.dotPoints }));
+    if (manifest.taughtInOrder)
+      for (const yearGroup of [11, 12] as const)
+        if (!schedules.some((s) => s.yearGroup === yearGroup)) schedules.push(...calendars.map((c) => inOrderSchedule(scheduled, yearGroup, c.year, calendars)));
+
     // Monthly problems (SPEC §8.6).
     const monthly = loadMonthly(
       contentDir,
-      { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
+      { courseId: manifest.id, skillIdPrefix: manifest.skillIdPrefix, skillUnit, skills: scheduled, schedules, dotPoints: knownDots, responseSkills: rsIds, calendars, now },
       errors,
     );
 
@@ -392,6 +421,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
     const course: CourseBundle = {
       id: manifest.id,
       name: manifest.name,
+      shortName: manifest.shortName,
+      order: manifest.order,
       versions: versions.map((v) => ({ year: v.year, id: v.id, effectiveFrom: v.source.effectiveFrom })),
       responseSkills,
       schedules,
@@ -429,7 +460,8 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
                 prereqs: k.prereqs,
                 external: k.external,
                 subsections: k.subsections,
-                weight: k.dotPoints.length + review.length,
+                weight: k.dotPoints.length + review.length + (k.inquiryPoints ?? 0),
+                ...(k.inquiryPoints ? { inquiryPoints: k.inquiryPoints } : {}),
                 questionCount: questions[k.id]?.length ?? 0,
                 hasTutorial: tutorials.has(k.id),
               };
@@ -465,10 +497,79 @@ export function buildContent(contentDir: string, now = Date.now()): BuildResult 
     }
     bundles.push({ course, questions, sectionReviews, unitReviews, tutorials: [...tutorials.values()], monthly, pastPapers });
   }
+  // Links to another course's dot points must name a real version and dot point once that course's tree exists.
+  const courseIds = new Set([...versionDots.keys()].map((k) => k.split("/")[0]));
+  for (const e of externals) {
+    if (!courseIds.has(e.course)) continue;
+    const dots = versionDots.get(`${e.course}/${e.version}`);
+    if (!dots) errors.push(`${e.skill}: ${e.course} has no current version ${e.version}`);
+    else for (const d of e.dotPoints) if (!dots.has(d)) errors.push(`${e.skill}: ${e.course} ${e.version} has no dot point ${d}`);
+  }
+  // A link to a tutorial that doesn't exist breaks the web build (SPEC §3.1).
+  const tutorialSkills = new Set(bundles.flatMap((b) => b.tutorials.map((t) => `${b.course.id}/${t.skill}`)));
+  for (const b of bundles) for (const t of b.tutorials) for (const e of deadTutorialLinks(t.markdown, tutorialSkills)) errors.push(`${t.skill}: ${e}`);
+  // Course lists follow each course's `order` (SPEC §2.2), not folder names.
+  bundles.sort((a, b) => a.course.order - b.course.order || a.course.id.localeCompare(b.course.id));
   const achievements = loadAchievements(contentDir, errors);
   const skillIds = new Set(bundles.flatMap((b) => b.course.units.flatMap((u) => u.sections.flatMap((s) => s.skills.map((k) => k.id)))));
   const economy = loadEconomy(contentDir, skillIds, achievements, errors, warnings);
   return { bundles, achievements, economy, words, errors, warnings };
+}
+
+/** Links like (/methods/learn/<skill>) whose tutorial isn't written. `known`: "course/skill" for every tutorial. */
+export function deadTutorialLinks(markdown: string, known: Set<string>): string[] {
+  return [...markdown.matchAll(/\]\(\/([a-z]+)\/learn\/([a-z0-9.-]+)/g)].filter((m) => !known.has(`${m[1]}/${m[2]}`)).map((m) => `links to a tutorial that isn't written: ${m[2]}`);
+}
+
+/** What a science answer spec needs beyond the schema (SPEC §9.2). */
+function scienceErrors(spec: Exclude<QuestionT["parts"][number]["answer"], undefined>, asked: string): string[] {
+  const out: string[] = [];
+  if (spec.type === "numeric") {
+    const says = /appropriate number of significant figures/i.test(asked);
+    if (spec.workOutSigFigs && spec.sigFigs === undefined) out.push("workOutSigFigs needs sigFigs");
+    if (spec.workOutSigFigs && !says) out.push('workOutSigFigs needs "to the appropriate number of significant figures" in the question');
+    if (spec.anyUnit && (!spec.unit || !readUnit(spec.unit).length)) out.push(`anyUnit needs a unit the checker can convert${spec.unit ? `, not ${spec.unit}` : ""}`);
+    if (spec.sigFigs === undefined && Math.abs(evaluate(parseLatex(String(spec.key))).re) < 1e-6 && evaluate(parseLatex(String(spec.key))).re !== 0) out.push("a key this small needs sigFigs");
+    if (spec.anyUnit && spec.sigFigs === undefined && spec.tolerance === undefined) out.push("anyUnit needs sigFigs or a tolerance");
+  }
+  const metalLast = "an organic salt is written with its metal last, such as CH3COONa";
+  if (spec.type === "formula") {
+    try {
+      if ([spec.key, ...(spec.accept ?? [])].some((f) => organicSaltMetalFirst(parseChemFormula(f)))) out.push(metalLast);
+    } catch (err) {
+      out.push(`can't read the key: ${(err as Error).message}`);
+    }
+  }
+  if (spec.type === "structure") {
+    for (const key of [spec.key, ...(spec.accept ?? [])]) {
+      try {
+        keyStructure({ ...spec, key });
+      } catch (err) {
+        out.push(`can't draw the key ${key}: ${(err as Error).message}`);
+      }
+    }
+  }
+  if (spec.type === "chemical-equation") {
+    try {
+      const eq = parseChemEquation(spec.key);
+      const off = imbalance(eq);
+      if (off.length) out.push(`the key isn't balanced: ${off.join(", ")}`);
+      if (spec.states && [...eq.left, ...eq.right].some((s) => !s.electron && !s.state)) out.push("states: the key needs a state symbol on every species");
+      if ([...eq.left, ...eq.right].some(organicSaltMetalFirst)) out.push(metalLast);
+      const all = [...eq.left, ...eq.right].map((s) => s.n);
+      if (all.every((n) => n[1] === 1) && all.reduce((g, n) => gcd(g, n[0]), 0) !== 1) out.push("the key isn't in the lowest whole numbers");
+    } catch (err) {
+      out.push(`can't read the key: ${(err as Error).message}`);
+    }
+  }
+  return out;
+}
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/** A structure key as a drawing, laid out, with its lone pairs if they count. */
+function keyStructure(spec: StructureSpec) {
+  const s = parseSmiles(spec.key);
+  return layoutStructure(spec.lonePairs ? withLonePairs(s) : s, spec.geometry);
 }
 
 /** LaTeX that should satisfy a spec: its own key, rendered as a student would type it. */
@@ -476,6 +577,7 @@ function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefine
   switch (spec.type) {
     case "numeric":
     {
+      if (spec.sigFigs !== undefined) return `${atSigFigs(evaluate(parseLatex(String(spec.key))).re, spec.sigFigs)}${spec.unit ? `\\,\\mathrm{${spec.unit}}` : ""}`;
       const value = spec.rounding === "money" ? evaluate(parseLatex(String(spec.key))).re.toFixed(2) : String(spec.key);
       return spec.unit ? `${value}\\,\\mathrm{${spec.unit}}` : value;
     }
@@ -491,7 +593,11 @@ function keyAsLatex(spec: Exclude<QuestionT["parts"][number]["answer"], undefine
       return spec.key.join(",");
     case "interval":
     case "complex":
+    case "formula":
+    case "chemical-equation":
       return spec.key;
+    case "structure":
+      return writeStructure(keyStructure(spec));
     case "features":
       return spec.features.map((f) => (f.key.length ? f.key.join(",") : "none")).join("\n");
     default:

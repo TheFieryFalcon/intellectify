@@ -1,0 +1,2271 @@
+# Functions as mappings and rules, function notation, domain and range, and relations (1.2.19, 1.2.20, 1.2.21, 1.2.24).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.functions.substitute-a-negative
+  title: "Putting a Negative Number into a Function"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1080
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { a: 2, b: -3, c: 1, n: -4, e: '2x^2 - 3x + 1', s: '2(-4)^2 - 3 \times (-4) + 1', v: 45 }
+    - { a: -1, b: 5, c: 2, n: -3, e: '-x^2 + 5x + 2', s: '-(-3)^2 + 5 \times (-3) + 2', v: -22 }
+    - { a: 3, b: 2, c: -7, n: -2, e: '3x^2 + 2x - 7', s: '3(-2)^2 + 2 \times (-2) - 7', v: 1 }
+    - { a: -2, b: -1, c: 6, n: -5, e: '-2x^2 - x + 6', s: '-2(-5)^2 - (-5) + 6', v: -39 }
+  stem: |
+    $f(x) = {{e}}$. Find $f({{n}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Replace every $x$ with $({{n}})$, keeping the brackets:
+    $$f({{n}}) = {{s}} = {{v}}.$$
+  verify: |
+    def answers(a, b, c, n, **k):
+        x = symbols("x")
+        return {"a": Poly([a, b, c], x).eval(n)}
+
+- id: meth.functions.functions.not-a-function-when
+  title: "One Input Too Many"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1180
+  responseSkills: { calculation: 1150, reasoning: 1180 }
+  variants:
+    - { p: 1, q: 2, r: 5, P: '(1, 4)', Q: '(2, 7)', R: '(5, 4)', w: 11, s: 4 }
+    - { p: -3, q: 0, r: 4, P: '(-3, 2)', Q: '(0, 6)', R: '(4, 2)', w: 11, s: 2 }
+    - { p: 2, q: 3, r: 8, P: '(2, -1)', Q: '(3, -1)', R: '(8, 5)', w: 11, s: -1 }
+    - { p: -6, q: -2, r: 7, P: '(-6, 1)', Q: '(-2, 9)', R: '(7, 1)', w: 11, s: 1 }
+  stem: |
+    The set of ordered pairs $\{ {{P}}, {{Q}}, {{R}}, (k, {{w}}) \}$ is a relation. For which values of $k$ is it **not** a function?
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}', '{{r}}'] }
+  solution: |
+    In a function, each input has exactly one output. The first number in each pair is the input.
+
+    If $k$ is ${{p}}$, ${{q}}$ or ${{r}}$, that input already has an output, and now it would have a second one, {{w}}. For any other $k$, all four inputs are different, so the set is a function.
+
+    Two inputs with the same output are fine, so the repeated {{s}} doesn't matter.
+  verify: |
+    def answers(p, q, r, w, **z):
+        base = {p: 0, q: 0, r: 0}
+        return {"a": [k for k in range(-20, 21) if len(set(base) | {k}) < 4]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.functions.domain-of-a-square-root
+  title: "Where a Square Root Has a Value"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1270
+  responseSkills: { calculation: 1260, reasoning: 1270 }
+  variants:
+    - { a: -2, b: 10, e: '10 - 2x', t: 5, K: '(-\infty, 5]', s: 'x \le 5' }
+    - { a: 3, b: 12, e: '3x + 12', t: -4, K: '[-4, \infty)', s: 'x \ge -4' }
+    - { a: -5, b: 20, e: '20 - 5x', t: 4, K: '(-\infty, 4]', s: 'x \le 4' }
+    - { a: 4, b: -6, e: '4x - 6', t: '\frac{3}{2}', K: '[\frac{3}{2}, \infty)', s: 'x \ge \frac{3}{2}' }
+  stem: |
+    What is the largest possible domain of $f(x) = \sqrt{ {{e}} }$?
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '{{K}}' }
+  solution: |
+    A negative number has no real square root, so ${{e}}$ must be at least 0:
+    $${{e}} \ge 0, \qquad {{s}}.$$
+
+    At $x = {{t}}$ the root is $\sqrt{0} = 0$, so the end point is included.
+  verify: |
+    def answers(a, b, **k):
+        x = symbols("x", real=True)
+        return {"a": solveset(a * x + b >= 0, x, S.Reals)}
+
+- id: meth.functions.functions.which-are-functions
+  title: "Which Equations Give Functions?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1280
+  responseSkills: { reasoning: 1280 }
+  stem: |
+    Which of these equations describe $y$ as a function of $x$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$x^2 + y^2 = 9$' }
+        - { id: b, text: '$2x + 3y = 6$' }
+        - { id: c, text: '$y^2 = x$' }
+        - { id: d, text: '$y = x^2 - 4x$' }
+        - { id: e, text: '$xy = 5$' }
+        - { id: f, text: '$x = 4$' }
+      answer: { type: multi-select, key: [b, d, e] }
+  solution: |
+    Ask whether any single value of $x$ has two or more values of $y$.
+
+    - $x^2 + y^2 = 9$: $x = 0$ gives $y = 3$ and $y = -3$. Not a function.
+    - $2x + 3y = 6$: $y = 2 - \dfrac{2x}{3}$, one value for each $x$. A function.
+    - $y^2 = x$: $x = 4$ gives $y = 2$ and $y = -2$. Not a function.
+    - $y = x^2 - 4x$: one value for each $x$. A function. (It is fine that $x = 0$ and $x = 4$ both give $y = 0$.)
+    - $xy = 5$: $y = \dfrac{5}{x}$, one value for each $x$ except 0, which has none. A function.
+    - $x = 4$: every value of $y$ goes with $x = 4$. Not a function.
+
+- id: meth.functions.functions.range-of-a-line-segment
+  title: "The Range of a Piece of a Line"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1290
+  responseSkills: { calculation: 1280, reasoning: 1280 }
+  variants:
+    - { a: -3, b: 7, m: -2, n: 5, e: '7 - 3x', fm: 13, fn: -8, K: '(-8, 13]', w: 'falls', s: '-8 < y \le 13' }
+    - { a: -2, b: 1, m: -4, n: 3, e: '1 - 2x', fm: 9, fn: -5, K: '(-5, 9]', w: 'falls', s: '-5 < y \le 9' }
+    - { a: 4, b: -5, m: -1, n: 6, e: '4x - 5', fm: -9, fn: 19, K: '[-9, 19)', w: 'rises', s: '-9 \le y < 19' }
+    - { a: -5, b: 8, m: 0, n: 4, e: '8 - 5x', fm: 8, fn: -12, K: '(-12, 8]', w: 'falls', s: '-12 < y \le 8' }
+  stem: |
+    A function has the rule $f(x) = {{e}}$ and the domain ${{m}} \le x < {{n}}$. Find its range.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '{{K}}' }
+  solution: |
+    The graph is part of a straight line, so the range runs from the value at one end to the value at the other:
+    $$f({{m}}) = {{fm}}, \qquad f({{n}}) = {{fn}}.$$
+
+    The line {{w}} from left to right. $x = {{m}}$ is in the domain, so ${{fm}}$ is in the range. $x = {{n}}$ isn't, so ${{fn}}$ is not reached. The range is ${{s}}$.
+  verify: |
+    def answers(a, b, m, n, **k):
+        x = symbols("x", real=True)
+        return {"a": imageset(Lambda(x, a * x + b), Interval.Ropen(m, n))}
+
+- id: meth.functions.functions.replace-x-with-more
+  title: "A Bracket Inside a Function"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { a: 1, b: -5, c: 2, h: 3, e: 'x^2 - 5x + 2', H: 'x + 3', s: '(x + 3)^2 - 5(x + 3) + 2', S: '(x^2 + 6x + 9) - 5(x + 3) + 2', v: 'x^2 + x - 4' }
+    - { a: 2, b: 1, c: -4, h: -1, e: '2x^2 + x - 4', H: 'x - 1', s: '2(x - 1)^2 + (x - 1) - 4', S: '2(x^2 - 2x + 1) + (x - 1) - 4', v: '2x^2 - 3x - 3' }
+    - { a: 1, b: 4, c: -3, h: -2, e: 'x^2 + 4x - 3', H: 'x - 2', s: '(x - 2)^2 + 4(x - 2) - 3', S: '(x^2 - 4x + 4) + 4(x - 2) - 3', v: 'x^2 - 7' }
+    - { a: 3, b: -2, c: 5, h: 1, e: '3x^2 - 2x + 5', H: 'x + 1', s: '3(x + 1)^2 - 2(x + 1) + 5', S: '3(x^2 + 2x + 1) - 2(x + 1) + 5', v: '3x^2 + 4x + 6' }
+  stem: |
+    $f(x) = {{e}}$. Find $f({{H}})$ in expanded form.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{v}}', vars: { x: {} }, form: [expanded] }
+  solution: |
+    Replace every $x$ with $({{H}})$:
+    $$\begin{aligned} f({{H}}) &= {{s}} \\ &= {{S}} \\ &= {{v}}. \end{aligned}$$
+  verify: |
+    def answers(a, b, c, h, **k):
+        x = symbols("x")
+        f = Lambda(x, a * x**2 + b * x + c)
+        return {"a": expand(f(x + h))}
+
+- id: meth.functions.functions.why-vertical-lines
+  title: "Why the Test Uses Vertical Lines"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1380
+  responseSkills: { reasoning: 1380, clarity: 1340, precision: 1330 }
+  stem: |
+    A student writes: "The graph of $y = x^2$ meets the horizontal line $y = 4$ twice, so $y = x^2$ is not a function."
+  parts:
+    - id: a
+      prompt: |
+        Explain why the student is wrong, and why the correct test uses vertical lines instead.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: definition, description: "States that a function gives exactly one output for each input", points: 1, dimension: precision }
+          - { id: vertical, description: "Explains that a vertical line fixes one input, so two crossings would mean two outputs for that input", points: 1, dimension: reasoning }
+          - { id: horizontal, description: "Explains clearly that two crossings of a horizontal line only mean that two inputs share an output (e.g. 2 and −2 both give 4), which is allowed", points: 1, dimension: clarity }
+  solution: |
+    A relation is a function if each input $x$ has exactly one output $y$.
+
+    All the points on a vertical line have the same $x$. If a graph met a vertical line twice, one input would have two different outputs, so the relation would not be a function. That is why the test uses vertical lines.
+
+    All the points on a horizontal line have the same $y$. Meeting $y = 4$ twice means that two inputs, $x = 2$ and $x = -2$, share the output 4. The definition allows this. Every vertical line meets $y = x^2$ exactly once, so it is a function.
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.functions.range-with-a-turning-point
+  title: "Don't Just Check the Ends"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { a: 1, b: -4, c: 1, m: -1, n: 4, e: 'x^2 - 4x + 1', h: 2, k: -3, fm: 6, fn: 1, K: '[-3, 6]', w: 'least', W: 'greatest', o: 6, up: 'upward' }
+    - { a: -1, b: 6, c: -2, m: 1, n: 7, e: '-x^2 + 6x - 2', h: 3, k: 7, fm: 3, fn: -9, K: '[-9, 7]', w: 'greatest', W: 'least', o: -9, up: 'downward' }
+    - { a: 1, b: 2, c: -5, m: -3, n: 2, e: 'x^2 + 2x - 5', h: -1, k: -6, fm: -2, fn: 3, K: '[-6, 3]', w: 'least', W: 'greatest', o: 3, up: 'upward' }
+    - { a: -1, b: -2, c: 4, m: -2, n: 3, e: '-x^2 - 2x + 4', h: -1, k: 5, fm: 4, fn: -11, K: '[-11, 5]', w: 'greatest', W: 'least', o: -11, up: 'downward' }
+  stem: |
+    Find the range of $f(x) = {{e}}$ with domain ${{m}} \le x \le {{n}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '{{K}}' }
+  solution: |
+    The parabola opens {{up}} and turns at $x = {{h}}$, which is in the domain. So the {{w}} value is at the turning point:
+    $$f({{h}}) = {{k}}.$$
+
+    The {{W}} value is at one of the ends: $f({{m}}) = {{fm}}$ and $f({{n}}) = {{fn}}$. So it is ${{o}}$.
+
+    The range is ${{K}}$.
+  verify: |
+    def answers(a, b, c, m, n, **k):
+        x = symbols("x", real=True)
+        f = a * x**2 + b * x + c
+        d = Interval(m, n)
+        return {"a": Interval(minimum(f, x, d), maximum(f, x, d))}
+
+- id: meth.functions.functions.double-the-input
+  title: "Doubling the Input"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1410
+  responseSkills: { calculation: 1410 }
+  variants:
+    - { b: -4, c: 1, d: 4, e: 'x^2 - 4x + 1', l: '4x^2 - 8x + 1', R: 'x^2 - 4x + 5', z: '3x^2 - 4x - 4 = 0', f: '(3x + 2)(x - 2) = 0', u: '-\frac{2}{3}', v: 2, D: 4 }
+    - { b: 8, c: -6, d: 3, e: 'x^2 + 8x - 6', l: '4x^2 + 16x - 6', R: 'x^2 + 8x - 3', z: '3x^2 + 8x - 3 = 0', f: '(3x - 1)(x + 3) = 0', u: '\frac{1}{3}', v: -3, D: 3 }
+    - { b: 1, c: 3, d: 4, e: 'x^2 + x + 3', l: '4x^2 + 2x + 3', R: 'x^2 + x + 7', z: '3x^2 + x - 4 = 0', f: '(3x + 4)(x - 1) = 0', u: '-\frac{4}{3}', v: 1, D: 4 }
+    - { b: -2, c: 7, d: 5, e: 'x^2 - 2x + 7', l: '4x^2 - 4x + 7', R: 'x^2 - 2x + 12', z: '3x^2 - 2x - 5 = 0', f: '(3x - 5)(x + 1) = 0', u: '\frac{5}{3}', v: -1, D: 5 }
+  stem: |
+    $f(x) = {{e}}$. Solve $f(2x) = f(x) + {{D}}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    Replace $x$ with $2x$ everywhere, squaring the 2 as well:
+    $$f(2x) = {{l}}.$$
+
+    So the equation is
+    $${{l}} = {{R}}, \qquad {{z}}, \qquad {{f}}.$$
+
+    The solutions are $x = {{u}}$ and $x = {{v}}$.
+  verify: |
+    def answers(b, c, d, **k):
+        x = symbols("x")
+        f = Lambda(x, x**2 + b * x + c)
+        return {"a": solve(f(2 * x) - f(x) - d, x)}
+
+- id: meth.functions.functions.read-from-the-graph
+  title: "A Function Known Only by Its Graph"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1430
+  responseSkills: { calculation: 1390, reading: 1430, reasoning: 1410 }
+  stem: |
+    The whole graph of $y = f(x)$ is shown. It is made of three straight pieces, with ends at $(-4, -2)$, $(-1, 4)$, $(3, -4)$ and $(6, 2)$.
+
+    ```diagram
+    view: [-5, 7, -5, 5]
+    width: 340
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "Three joined line segments from (-4, -2) up to (-1, 4), down to (3, -4) and up to (6, 2)"
+    points: { A: [-4, -2], B: [-1, 4], C: [3, -4], D: [6, 2] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: D }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        What is the range of $f$?
+      rating: 1280
+      answer: { type: interval, variable: y, key: '[-4, 4]' }
+    - id: b
+      prompt: |
+        Find $f(f(1))$.
+      rating: 1400
+      answer: { type: numeric, key: '2' }
+    - id: c
+      prompt: |
+        Solve $f(x) = 2$.
+      rating: 1430
+      answer: { type: set, key: ['-2', '0', '6'] }
+  solution: |
+    **(a)** The lowest point of the graph is $(3, -4)$ and the highest is $(-1, 4)$. Every height between them is reached, so the range is $-4 \le y \le 4$.
+
+    **(b)** Start on the inside. From the graph, $f(1) = 0$. So $f(f(1)) = f(0) = 2$.
+
+    **(c)** Look for every point with height 2. The line $y = 2$ meets each of the three pieces once, at $x = -2$, $x = 0$ and $x = 6$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        P = [(-4, -2), (-1, 4), (3, -4), (6, 2)]
+        def f(t):
+            for (a, b), (c, d) in zip(P, P[1:]):
+                if a <= t <= c:
+                    return b + Rational(d - b, c - a) * (t - a)
+        sol = set()
+        for (a, b), (c, d) in zip(P, P[1:]):
+            t = a + Rational((2 - b) * (c - a), d - b)
+            if a <= t <= c:
+                sol.add(t)
+        ys = [f(t) for t in range(-4, 7)]
+        return {"a": Interval(min(ys), max(ys)), "b": f(f(1)), "c": sorted(sol)}
+
+- id: meth.functions.functions.isosceles-side-lengths
+  title: "Which Side Lengths Are Possible?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  variants:
+    - { P: 20, h: 10, q: 5 }
+    - { P: 28, h: 14, q: 7 }
+    - { P: 36, h: 18, q: 9 }
+    - { P: 60, h: 30, q: 15 }
+  stem: |
+    An isosceles triangle has a perimeter of {{P}} cm. Its two equal sides are $x$ cm long and its third side is $y$ cm long. Think of $y$ as a function of $x$.
+  parts:
+    - id: a
+      prompt: |
+        Write $y$ in terms of $x$.
+      rating: 1200
+      answer: { type: expression, key: '{{P}} - 2x', vars: { x: {} } }
+    - id: b
+      prompt: |
+        Which values of $x$ are possible?
+      rating: 1450
+      answer: { type: interval, variable: x, key: '({{q}}, {{h}})' }
+    - id: c
+      prompt: |
+        Which values of $y$ are possible?
+      rating: 1440
+      answer: { type: interval, variable: y, key: '(0, {{h}})' }
+  solution: |
+    **(a)** The three sides add to {{P}}, so $2x + y = {{P}}$ and $y = {{P}} - 2x$.
+
+    **(b)** The third side must have a positive length: ${{P}} - 2x > 0$, so $x < {{h}}$.
+
+    That isn't enough. The two equal sides must also reach each other, so together they must be longer than the third side:
+    $$2x > {{P}} - 2x, \qquad 4x > {{P}}, \qquad x > {{q}}.$$
+
+    So ${{q}} < x < {{h}}$.
+
+    **(c)** As $x$ goes from ${{q}}$ to ${{h}}$, $y = {{P}} - 2x$ falls from ${{h}}$ to 0. Neither end is included, so $0 < y < {{h}}$.
+  verify: |
+    def answers(P, **k):
+        x = symbols("x", real=True)
+        y = P - 2 * x
+        d = Intersection(solveset(y > 0, x, S.Reals), solveset(2 * x > y, x, S.Reals), Interval.open(0, oo))
+        return {"a": y, "b": d, "c": imageset(Lambda(x, y), d)}
+
+- id: meth.functions.functions.a-domain-with-a-hole
+  title: "A Domain with a Hole in It"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { p: -4, s: 3, r: 1, b: -1, c: 12, e: '12 - x - x^2', f: '(x + 4)(3 - x)', D: 'x - 1', K: '[-4, 1) \cup (1, 3]' }
+    - { p: -2, s: 6, r: 3, b: 4, c: 12, e: '12 + 4x - x^2', f: '(x + 2)(6 - x)', D: 'x - 3', K: '[-2, 3) \cup (3, 6]' }
+    - { p: -5, s: 2, r: -1, b: -3, c: 10, e: '10 - 3x - x^2', f: '(x + 5)(2 - x)', D: 'x + 1', K: '[-5, -1) \cup (-1, 2]' }
+    - { p: -3, s: 4, r: 2, b: 1, c: 12, e: '12 + x - x^2', f: '(x + 3)(4 - x)', D: 'x - 2', K: '[-3, 2) \cup (2, 4]' }
+  stem: |
+    Find the largest possible domain of $f(x) = \dfrac{\sqrt{ {{e}} }}{ {{D}} }$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '{{K}}' }
+  solution: |
+    Two things can go wrong.
+
+    **The square root.** Its inside must be at least 0. Factorize:
+    $${{e}} = {{f}} \ge 0.$$
+
+    This is a parabola that opens downward and crosses the axis at ${{p}}$ and ${{s}}$, so it is at least 0 for ${{p}} \le x \le {{s}}$.
+
+    **The denominator.** It can't be 0, so $x \ne {{r}}$. This number is between ${{p}}$ and ${{s}}$, so it must be taken out.
+
+    The domain is ${{K}}$.
+  verify: |
+    def answers(b, c, r, **k):
+        x = symbols("x", real=True)
+        return {"a": solveset(-x**2 + b * x + c >= 0, x, S.Reals) - FiniteSet(r)}
+
+- id: meth.functions.functions.join-without-a-gap
+  title: "Two Rules That Join Without a Gap"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { a: 3, c: 12, k: 4, m: 2, n: -2, w: 8, z: 'a^2 + a - 12 = 0', f: '(a - 3)(a + 4) = 0' }
+    - { a: 2, c: 6, k: 1, m: 1, n: -1, w: 5, z: 'a^2 + a - 6 = 0', f: '(a - 2)(a + 3) = 0' }
+    - { a: 4, c: 20, k: 9, m: 3, n: -3, w: 11, z: 'a^2 + a - 20 = 0', f: '(a - 4)(a + 5) = 0' }
+    - { a: 5, c: 30, k: 16, m: 4, n: -4, w: 14, z: 'a^2 + a - 30 = 0', f: '(a - 5)(a + 6) = 0' }
+  stem: |
+    A function has two rules, where $a$ is a positive number:
+    $$f(x) = x^2 \ \text{ for } x \le a, \qquad f(x) = {{c}} - x \ \text{ for } x > a.$$
+
+    Its graph has no gap or jump at $x = a$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$.
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Solve $f(x) = {{k}}$.
+      rating: 1450
+      answer: { type: set, key: ['{{n}}', '{{m}}', '{{w}}'] }
+  solution: |
+    **(a)** The two pieces must have the same height at $x = a$:
+    $$a^2 = {{c}} - a, \qquad {{z}}, \qquad {{f}}.$$
+
+    Since $a$ is positive, $a = {{a}}$.
+
+    **(b)** Solve with each rule, and keep only the answers where that rule applies.
+
+    - For $x \le {{a}}$: $x^2 = {{k}}$ gives $x = {{m}}$ or $x = {{n}}$. Both are at most ${{a}}$.
+    - For $x > {{a}}$: ${{c}} - x = {{k}}$ gives $x = {{w}}$. This is greater than ${{a}}$.
+
+    So there are three solutions: ${{n}}$, ${{m}}$ and ${{w}}$.
+  verify: |
+    def answers(c, k, **z):
+        x, t = symbols("x t", real=True)
+        a = [r for r in solve(t**2 - c + t, t) if r > 0][0]
+        s = [r for r in solve(x**2 - k, x) if r <= a] + [r for r in solve(c - x - k, x) if r > a]
+        return {"a": a, "b": s}
+
+- id: meth.functions.functions.multiples-of-nine
+  title: "Take Away the Digits"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1450
+  responseSkills: { proof: 1450, reasoning: 1440, precision: 1390 }
+  stem: |
+    A function $f$ takes a two-digit positive integer and subtracts both of its digits. For example, $f(52) = 52 - 5 - 2 = 45$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that every output of $f$ is a multiple of 9.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: digits, description: "Writes the input in terms of its digits (e.g. 10a + b)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the output is 9 times the first digit, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write down the range of $f$. How many inputs give each output? Explain.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: range, description: "Gives the range exactly: {9, 18, 27, 36, 45, 54, 63, 72, 81}", points: 1, dimension: precision }
+          - { id: count, description: "Explains that the output depends only on the first digit, so each output comes from 10 inputs", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let the first digit be $a$ and the second be $b$. The number is $10a + b$, so
+    $$f(10a + b) = 10a + b - a - b = 9a.$$
+
+    Since $a$ is an integer, $9a$ is a multiple of 9.
+
+    **(b)** The first digit $a$ can be any of $1, 2, \ldots, 9$. So the range is
+    $$\{9, 18, 27, 36, 45, 54, 63, 72, 81\}.$$
+
+    The output $9a$ doesn't depend on $b$. For each $a$, the second digit $b$ can be any of the 10 digits from 0 to 9. So each output comes from 10 different inputs.
+
+- id: meth.functions.functions.counting-functions
+  title: "How Many Functions Are There?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { n: 4, D: '1, 2, 3, 4', t: 16, b: 14, s: '2 \times 2 \times 2 \times 2' }
+    - { n: 5, D: '1, 2, 3, 4, 5', t: 32, b: 30, s: '2 \times 2 \times 2 \times 2 \times 2' }
+    - { n: 6, D: '1, 2, 3, 4, 5, 6', t: 64, b: 62, s: '2 \times 2 \times 2 \times 2 \times 2 \times 2' }
+    - { n: 7, D: '1, 2, 3, 4, 5, 6, 7', t: 128, b: 126, s: '2 \times 2 \times 2 \times 2 \times 2 \times 2 \times 2' }
+  stem: |
+    A function has the domain $\{ {{D}} \}$. Each of its outputs is either 8 or 9. Two functions are the same only if they give the same output for every input.
+  parts:
+    - id: a
+      prompt: |
+        How many different functions like this are there?
+      rating: 1400
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How many of them have the range $\{8, 9\}$?
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** To describe the function, choose an output for each of the {{n}} inputs. There are 2 choices each time, and every choice is free:
+    $${{s}} = {{t}}.$$
+
+    **(b)** The range is the set of outputs that are really used. It is $\{8, 9\}$ unless every output is the same. Only 2 of the functions have equal outputs: always 8, and always 9. So the number is ${{t}} - 2 = {{b}}$.
+  verify: |
+    from itertools import product
+    def answers(n, **k):
+        fs = list(product([8, 9], repeat=n))
+        return {"a": len(fs), "b": sum(1 for f in fs if set(f) == {8, 9})}
+
+- id: meth.functions.functions.top-of-a-circle
+  title: "Cutting a Circle to Make a Function"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1480 }
+  variants:
+    - { h: 1, k: 2, r: 5, c: 5, E: '(x - 1)^2 + (y - 2)^2 = 25', X: '(x - 1)', R: 25, dd: 9, ww: 16, l: -3, u: 5 }
+    - { h: -2, k: 1, r: 13, c: 6, E: '(x + 2)^2 + (y - 1)^2 = 169', X: '(x + 2)', R: 169, dd: 25, ww: 144, l: -14, u: 10 }
+    - { h: 3, k: -4, r: 10, c: 2, E: '(x - 3)^2 + (y + 4)^2 = 100', X: '(x - 3)', R: 100, dd: 36, ww: 64, l: -5, u: 11 }
+    - { h: -5, k: -3, r: 17, c: 5, E: '(x + 5)^2 + (y + 3)^2 = 289', X: '(x + 5)', R: 289, dd: 64, ww: 225, l: -20, u: 10 }
+  stem: |
+    The part of the circle ${{E}}$ with $y \ge c$ is kept, and the rest is rubbed out.
+  parts:
+    - id: a
+      prompt: |
+        Find the least value of $c$ for which the part that is left is the graph of a function.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        If $c = {{c}}$, what is the domain of the function?
+      rating: 1480
+      answer: { type: interval, variable: x, key: '[{{l}}, {{u}}]' }
+  solution: |
+    **(a)** The center is $({{h}}, {{k}})$. Each vertical line through the circle (except at the far left and far right) meets it twice, at equal heights above and below $y = {{k}}$. To keep only one point of each pair, the cut must be at the height of the center or higher. The least value is $c = {{k}}$.
+
+    **(b)** The part that is left runs between the two points of the circle at height ${{c}}$. Substitute $y = {{c}}$:
+    $${{X}}^2 + {{dd}} = {{R}}, \qquad {{X}}^2 = {{ww}}.$$
+
+    So $x = {{l}}$ or $x = {{u}}$. The domain is ${{l}} \le x \le {{u}}$.
+  verify: |
+    def answers(h, k, r, c, **z):
+        x = symbols("x", real=True)
+        s = sorted(solve((x - h)**2 + (c - k)**2 - r**2, x))
+        # two points above each other are k ± t, so both are kept while c ≤ k − t for some t > 0
+        return {"a": k, "b": Interval(s[0], s[1])}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.functions.twice-applied-line
+  title: "A Line Applied Twice"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1540, reasoning: 1560 }
+  variants:
+    - { A: 9, c: 8, a: 3, b: 2, na: -3, d: -4, u: '3x + 2', v: '-3x - 4', q1: 4, q2: '-2' }
+    - { A: 4, c: 6, a: 2, b: 2, na: -2, d: -6, u: '2x + 2', v: '-2x - 6', q1: 3, q2: '-' }
+    - { A: 16, c: 15, a: 4, b: 3, na: -4, d: -5, u: '4x + 3', v: '-4x - 5', q1: 5, q2: '-3' }
+    - { A: 25, c: 24, a: 5, b: 4, na: -5, d: -6, u: '5x + 4', v: '-5x - 6', q1: 6, q2: '-4' }
+  stem: |
+    $f$ is a linear function, $f(x) = ax + b$, and $f(f(x)) = {{A}}x + {{c}}$ for every $x$. Find every possible rule for $f(x)$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{u}}', '{{v}}'], vars: { x: {} } }
+  solution: |
+    Put the whole of $f(x)$ back into $f$:
+    $$f(f(x)) = a(ax + b) + b = a^2x + ab + b.$$
+
+    This equals ${{A}}x + {{c}}$ for every $x$, so the coefficients match:
+    $$a^2 = {{A}}, \qquad b(a + 1) = {{c}}.$$
+
+    There are two possible values of $a$.
+
+    - If $a = {{a}}$, then ${{q1}}b = {{c}}$, so $b = {{b}}$.
+    - If $a = {{na}}$, then ${{q2}}b = {{c}}$, so $b = {{d}}$.
+
+    So $f(x) = {{u}}$ or $f(x) = {{v}}$.
+  verify: |
+    def answers(A, c, **k):
+        x, a, b = symbols("x a b")
+        s = solve([a**2 - A, a * b + b - c], [a, b])
+        return {"a": [p * x + q for p, q in s]}
+
+- id: meth.functions.functions.root-inside-a-root
+  title: "A Square Root Inside a Square Root"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { a: 2, b: 7, l: 3, aa: 4, r: '\sqrt{2}' }
+    - { a: 3, b: 5, l: -4, aa: 9, r: '\sqrt{3}' }
+    - { a: 4, b: 10, l: -6, aa: 16, r: 2 }
+    - { a: 5, b: 12, l: -13, aa: 25, r: '\sqrt{5}' }
+  stem: |
+    $f(x) = \sqrt{ {{a}} - \sqrt{ {{b}} - x} }$, with the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find the domain.
+      rating: 1550
+      answer: { type: interval, variable: x, key: '[{{l}}, {{b}}]' }
+    - id: b
+      prompt: |
+        Find the range.
+      rating: 1560
+      answer: { type: interval, variable: y, key: '[0, {{r}}]' }
+  solution: |
+    **(a)** Both square roots need a value of at least 0 inside.
+
+    - The inner one: ${{b}} - x \ge 0$, so $x \le {{b}}$.
+    - The outer one: ${{a}} - \sqrt{ {{b}} - x} \ge 0$, so $\sqrt{ {{b}} - x} \le {{a}}$. Both sides are at least 0, so we can square: ${{b}} - x \le {{aa}}$, which gives $x \ge {{l}}$.
+
+    The domain is ${{l}} \le x \le {{b}}$.
+
+    **(b)** Follow $x$ as it goes from ${{l}}$ to ${{b}}$. The inner root $\sqrt{ {{b}} - x}$ falls from ${{a}}$ to 0. So ${{a}} - \sqrt{ {{b}} - x}$ rises from 0 to ${{a}}$, and $f(x)$ rises from 0 to ${{r}}$. The range is $0 \le y \le {{r}}$.
+  verify: |
+    def answers(a, b, **k):
+        u = symbols("u", real=True)
+        # u = sqrt(b - x) runs over [0, a]
+        d = imageset(Lambda(u, b - u**2), Interval(0, a))
+        return {"a": d, "b": Interval(sqrt(a - a), sqrt(a - 0))}
+
+- id: meth.functions.functions.zeros-of-f-of-f
+  title: "Zeros of f(f(x))"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1540, reasoning: 1560 }
+  variants:
+    - { b: -4, c: 3, e: 'x^2 - 4x + 3', p: 1, s: 3, F: '(x - 1)(x - 3)', h: 2, e1: 'x^2 - 4x + 2 = 0', e2: 'x^2 - 4x = 0', A: 2, B: 4, x1: '2 - \sqrt{2}', x2: '2 + \sqrt{2}', x3: '0', x4: '4', X: 'x - 2', r1: '\sqrt{2}', r2: '2' }
+    - { b: -6, c: 8, e: 'x^2 - 6x + 8', p: 2, s: 4, F: '(x - 2)(x - 4)', h: 3, e1: 'x^2 - 6x + 6 = 0', e2: 'x^2 - 6x + 4 = 0', A: 3, B: 5, x1: '3 - \sqrt{3}', x2: '3 + \sqrt{3}', x3: '3 - \sqrt{5}', x4: '3 + \sqrt{5}', X: 'x - 3', r1: '\sqrt{3}', r2: '\sqrt{5}' }
+    - { b: -2, c: -3, e: 'x^2 - 2x - 3', p: -1, s: 3, F: '(x + 1)(x - 3)', h: 1, e1: 'x^2 - 2x - 2 = 0', e2: 'x^2 - 2x - 6 = 0', A: 3, B: 7, x1: '1 - \sqrt{3}', x2: '1 + \sqrt{3}', x3: '1 - \sqrt{7}', x4: '1 + \sqrt{7}', X: 'x - 1', r1: '\sqrt{3}', r2: '\sqrt{7}' }
+  stem: |
+    $f(x) = {{e}}$. Solve $f(f(x)) = 0$, giving exact answers.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{x1}}', '{{x2}}', '{{x3}}', '{{x4}}'], form: [exact] }
+  solution: |
+    Don't expand $f(f(x))$. It would have degree 4. Work from the outside in.
+
+    First solve $f(u) = 0$: ${{e}}$ factorizes as ${{F}}$, so $u = {{p}}$ or $u = {{s}}$. Here $u$ stands for $f(x)$, so $f(x) = {{p}}$ or $f(x) = {{s}}$.
+
+    - $f(x) = {{p}}$: ${{e1}}$, so $({{X}})^2 = {{A}}$ and $x = {{h}} \pm {{r1}}$.
+    - $f(x) = {{s}}$: ${{e2}}$, so $({{X}})^2 = {{B}}$ and $x = {{h}} \pm {{r2}}$.
+
+    The four solutions are ${{x1}}$, ${{x2}}$, ${{x3}}$ and ${{x4}}$.
+  verify: |
+    def answers(b, c, **k):
+        x = symbols("x")
+        f = Lambda(x, x**2 + b * x + c)
+        return {"a": [radsimp(r) for r in solve(expand(f(f(x))), x)]}
+
+- id: meth.functions.functions.around-in-threes
+  title: "A Function Applied Again and Again"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1580
+  responseSkills: { calculation: 1550, reasoning: 1580 }
+  variants:
+    - { a: 5, n: 2026, t1: '-\frac{1}{4}', t2: '\frac{4}{5}', m: 1, q: 2025, v: '-\frac{1}{4}', w: 'once', T: 675 }
+    - { a: 4, n: 1000, t1: '-\frac{1}{3}', t2: '\frac{3}{4}', m: 1, q: 999, v: '-\frac{1}{3}', w: 'once', T: 333 }
+    - { a: -2, n: 500, t1: '\frac{1}{3}', t2: '\frac{3}{2}', m: 2, q: 498, v: '\frac{3}{2}', w: 'twice', T: 166 }
+    - { a: 3, n: 3002, t1: '-\frac{1}{2}', t2: '\frac{2}{3}', m: 2, q: 3000, v: '\frac{2}{3}', w: 'twice', T: 1000 }
+  stem: |
+    $f(x) = \dfrac{1}{1 - x}$, where $x$ is not 0 or 1.
+  parts:
+    - id: a
+      prompt: |
+        Write $f(f(x))$ as a single fraction in simplest form.
+      marks: 2
+      rating: 1470
+      answer: { type: expression, key: '\frac{x - 1}{x}', vars: { x: { avoid: [0, 1] } } }
+    - id: b
+      prompt: |
+        Start with {{a}} and apply $f$ to it {{n}} times in a row. What is the result?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    **(a)** Replace $x$ with $\dfrac{1}{1 - x}$, then multiply the top and bottom by $1 - x$:
+    $$f(f(x)) = \frac{1}{1 - \frac{1}{1 - x}} = \frac{1 - x}{(1 - x) - 1} = \frac{1 - x}{-x} = \frac{x - 1}{x}.$$
+
+    **(b)** Apply $f$ once more:
+    $$f\left(\frac{x - 1}{x}\right) = \frac{1}{1 - \frac{x - 1}{x}} = \frac{x}{x - (x - 1)} = x.$$
+
+    So three applications bring back the number you started with. For {{a}}, the numbers go around in threes:
+    $${{a}}, \quad {{t1}}, \quad {{t2}}, \quad {{a}}, \quad \ldots$$
+
+    ${{n}} = 3 \times {{T}} + {{m}}$. The first {{q}} applications change nothing overall, so apply $f$ {{w}} more. The result is ${{v}}$.
+  verify: |
+    def answers(a, n, **k):
+        x = symbols("x")
+        f = lambda t: 1 / (1 - t)
+        v = Rational(a)
+        for _ in range(n):
+            v = f(v)
+        return {"a": cancel(together(f(f(x)))), "b": v}
+
+- id: meth.functions.functions.folded-graph
+  title: "Up, Down and Around a Tent"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600, reading: 1540 }
+  variants:
+    - { k: 3, n: 5, p: '\frac{3}{2}', s: '\frac{5}{2}', a: '\frac{3}{4}', b: '\frac{13}{4}', c: '\frac{5}{4}', d: '\frac{11}{4}', N: 32 }
+    - { k: 1, n: 6, p: '\frac{1}{2}', s: '\frac{7}{2}', a: '\frac{1}{4}', b: '\frac{15}{4}', c: '\frac{7}{4}', d: '\frac{9}{4}', N: 64 }
+    - { k: 2, n: 7, p: 1, s: 3, a: '\frac{1}{2}', b: '\frac{7}{2}', c: '\frac{3}{2}', d: '\frac{5}{2}', N: 128 }
+  stem: |
+    $f$ has domain $0 \le x \le 4$. Its graph goes straight from $(0, 0)$ up to $(2, 4)$, then straight down to $(4, 0)$.
+
+    ```diagram
+    view: [-0.6, 4.8, -0.6, 4.8]
+    width: 240
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A tent-shaped graph from (0, 0) up to (2, 4) and down to (4, 0)"
+    points: { A: [0, 0], B: [2, 4], C: [4, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: C }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Solve $f(f(x)) = {{k}}$.
+      marks: 3
+      rating: 1530
+      answer: { type: set, key: ['{{a}}', '{{b}}', '{{c}}', '{{d}}'] }
+    - id: b
+      prompt: |
+        $f$ is applied to $x$ {{n}} times in a row, and the result is {{k}}. How many different values of $x$ are possible?
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The rules are $f(x) = 2x$ for $0 \le x \le 2$, and $f(x) = 8 - 2x$ for $2 \le x \le 4$. So if $f(x) = k$, then $x = \dfrac{k}{2}$ or $x = 4 - \dfrac{k}{2}$.
+
+    **(a)** Work from the outside in. If $f(u) = {{k}}$, then $u = {{p}}$ or $u = {{s}}$. Now solve $f(x) = u$ for each one.
+
+    - $f(x) = {{p}}$ gives $x = {{a}}$ or $x = {{b}}$.
+    - $f(x) = {{s}}$ gives $x = {{c}}$ or $x = {{d}}$.
+
+    **(b)** Take any height strictly between 0 and 4. A horizontal line at that height meets the graph at two points, one on each side. The two $x$-values are also strictly between 0 and 4, so the same thing happens at the next step back.
+
+    Different heights always come from different values of $x$, because each $x$ has only one output. So no value is counted twice, and each step back doubles the number of values.
+
+    After {{n}} steps back there are $2^{ {{n}} } = {{N}}$ values.
+  verify: |
+    def answers(k, n, **z):
+        back = lambda S: {Rational(t) / 2 for t in S} | {4 - Rational(t) / 2 for t in S}
+        a = back(back({k}))
+        S = {k}
+        for _ in range(n):
+            S = back(S)
+        return {"a": sorted(a), "b": len(S)}
+
+- id: meth.functions.functions.swap-the-inputs
+  title: "One Equation, Two Unknown Values"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1650, synthesis: 1630 }
+  variants:
+    - { c: 1, v: 'x^2 + 2x - 1' }
+    - { c: 2, v: 'x^2 + 4x - 4' }
+    - { c: 3, v: 'x^2 + 6x - 9' }
+    - { c: 5, v: 'x^2 + 10x - 25' }
+  stem: |
+    For every real number $x$,
+    $$2f(x) + f({{c}} - x) = x^2.$$
+
+    Find $f(x)$.
+  parts:
+    - id: a
+      prompt: |
+        $f(x) =$
+      answer: { type: expression, key: '\frac{ {{v}} }{3}', vars: { x: {} } }
+  solution: |
+    The equation contains two unknown values, $f(x)$ and $f({{c}} - x)$. A second equation would let us find both. The equation is true for every number, so it stays true if we replace $x$ with ${{c}} - x$. Then ${{c}} - x$ becomes ${{c}} - ({{c}} - x) = x$:
+    $$2f({{c}} - x) + f(x) = ({{c}} - x)^2.$$
+
+    Now treat these as simultaneous equations. Double the first and subtract the second, so that $f({{c}} - x)$ cancels:
+    $$3f(x) = 2x^2 - ({{c}} - x)^2 = {{v}}.$$
+
+    So $f(x) = \dfrac{ {{v}} }{3}$.
+  verify: |
+    def answers(c, **k):
+        x, p, q, r = symbols("x p q r")
+        f = Lambda(x, p * x**2 + q * x + r)
+        s = solve(Poly(expand(2 * f(x) + f(c - x) - x**2), x).coeffs(), [p, q, r])
+        return {"a": f(x).subs(s)}
+
+- id: meth.functions.functions.range-from-a-discriminant
+  title: "Which Heights Can the Graph Reach?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1660
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1640 }
+  variants:
+    - { k: 12, mm: 4, t: 3, kk: 144, f: 16, tt: 9 }
+    - { k: 6, mm: 9, t: 1, kk: 36, f: 36, tt: 1 }
+    - { k: 10, mm: 1, t: 5, kk: 100, f: 4, tt: 25 }
+    - { k: 16, mm: 16, t: 2, kk: 256, f: 64, tt: 4 }
+  stem: |
+    Find the range of $f(x) = \dfrac{ {{k}}x}{x^2 + {{mm}}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: y, key: '[-{{t}}, {{t}}]' }
+  solution: |
+    A number $y$ is in the range if some real $x$ gives it. So ask: for which $y$ does the equation $y = \dfrac{ {{k}}x}{x^2 + {{mm}}}$ have a solution $x$?
+
+    The denominator is never 0, so multiply by it:
+    $$yx^2 - {{k}}x + {{mm}}y = 0.$$
+
+    If $y = 0$, then $x = 0$ is a solution, so 0 is in the range. If $y \ne 0$, this is a quadratic in $x$. It has a real solution when its discriminant is at least 0:
+    $${{kk}} - {{f}}y^2 \ge 0, \qquad y^2 \le {{tt}}, \qquad -{{t}} \le y \le {{t}}.$$
+
+    So the range is $-{{t}} \le y \le {{t}}$.
+  verify: |
+    def answers(k, mm, **z):
+        x = symbols("x", real=True)
+        f = k * x / (x**2 + mm)
+        c = [simplify(f.subs(x, r)) for r in solve(numer(together(diff(f, x))), x)]
+        assert limit(f, x, oo) == 0 and limit(f, x, -oo) == 0
+        return {"a": Interval(min(c), max(c))}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.functions.sum-of-inputs-rule
+  title: "A Rule for Adding Inputs"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1710, synthesis: 1690 }
+  variants:
+    - { k: 2, p: 3, v: 120, w: 80, K: 200, P: '+ 3', pp: '3', TP: '+ 30' }
+    - { k: 4, p: 1, v: 190, w: 210, K: 400, P: '+ 1', pp: '1', TP: '+ 10' }
+    - { k: 6, p: -2, v: 250, w: 350, K: 600, P: '-2', pp: '(-2)', TP: '-20' }
+  stem: |
+    A function $f$ is defined for every real number. It satisfies
+    $$f(x + y) = f(x) + f(y) + {{k}}xy$$
+    for all real $x$ and $y$, and $f(1) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(0)$.
+      marks: 1
+      rating: 1560
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        Find $f(10)$.
+      marks: 2
+      rating: 1680
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Find $f(-10)$.
+      marks: 2
+      rating: 1710
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    The rule holds for every $x$ and $y$, so choose values that help.
+
+    **(a)** Put $x = 0$ and $y = 0$: $f(0) = f(0) + f(0) + 0$. So $f(0) = 0$.
+
+    **(b)** Put $y = 1$. This shows what happens when the input goes up by 1:
+    $$f(x + 1) = f(x) + f(1) + {{k}}x = f(x) + {{k}}x {{P}}.$$
+
+    Start at $f(0) = 0$ and take 10 steps, with $x = 0, 1, 2, \ldots, 9$. Each step adds ${{k}}x {{P}}$. Altogether,
+    $$f(10) = {{k}}(0 + 1 + 2 + \cdots + 9) + 10 \times {{pp}} = {{k}} \times 45 {{TP}} = {{v}}.$$
+
+    **(c)** Put $x = 10$ and $y = -10$, so that the inputs add to 0:
+    $$f(0) = f(10) + f(-10) + {{k}} \times 10 \times (-10), \qquad 0 = {{v}} + f(-10) - {{K}}.$$
+
+    So $f(-10) = {{w}}$.
+  verify: |
+    def answers(k, p, **z):
+        x, y, a, b, c = symbols("x y a b c")
+        f = Lambda(x, a * x**2 + b * x + c)
+        eqs = Poly(expand(f(x + y) - f(x) - f(y) - k * x * y), x, y).coeffs() + [f(1) - p]
+        s = solve(eqs, [a, b, c], dict=True)[0]
+        g = Lambda(x, f(x).subs(s))
+        return {"a": g(0), "b": g(10), "c": g(-10)}
+
+- id: meth.functions.functions.undoing-itself
+  title: "A Function That Undoes Itself"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    A function $f$ is defined for every real number, and $f(f(x)) = x$ for every real $x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f$ never gives the same output for two different inputs.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that two inputs have the same output, f(a) = f(b)", points: 1, dimension: proof }
+          - { id: apply, description: "Applies f to both sides to show that a = b", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the range of $f$ is all the real numbers.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: input, description: "Takes any real number r and names an input that gives it (f(r))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that every real number is an output", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Find every function of this kind whose graph is a straight line.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: substitute, description: "Writes f(x) = mx + c and finds f(f(x)) = m²x + mc + c", points: 1, dimension: reasoning }
+          - { id: match, description: "Compares with x to get m² = 1 and c(m + 1) = 0", points: 1, dimension: reasoning }
+          - { id: answers, description: "Gives both kinds clearly: f(x) = x, and f(x) = −x + c for any constant c", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Suppose that $f(a) = f(b)$. Apply $f$ to both sides. Equal inputs give equal outputs, so
+    $$f(f(a)) = f(f(b)).$$
+
+    But $f(f(a)) = a$ and $f(f(b)) = b$, so $a = b$. Two different inputs can't have the same output.
+
+    **(b)** Let $r$ be any real number. We need an input that gives $r$. Use the number $f(r)$ as the input: its output is $f(f(r)) = r$. So $r$ is in the range. This works for every real number $r$, so the range is all the real numbers.
+
+    **(c)** Let $f(x) = mx + c$. Then
+    $$f(f(x)) = m(mx + c) + c = m^2x + c(m + 1).$$
+
+    This must equal $x$ for every $x$. So $m^2 = 1$ and $c(m + 1) = 0$.
+
+    - If $m = 1$, then $2c = 0$, so $c = 0$ and $f(x) = x$.
+    - If $m = -1$, then $c(m + 1) = 0$ for any $c$. So $f(x) = -x + c$, where $c$ can be any constant.
+
+- id: meth.functions.functions.josephus-pattern
+  title: "A Function Built from Its Own Values"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1720
+  responseSkills: { calculation: 1640, reasoning: 1720, synthesis: 1700 }
+  variants:
+    - { N: 1000, P: 512, m: 488, v: 977, c: 9, L: 511, NX: 1023 }
+    - { N: 500, P: 256, m: 244, v: 489, c: 8, L: 255, NX: 511 }
+    - { N: 2000, P: 1024, m: 976, v: 1953, c: 10, L: 1023, NX: 2047 }
+  stem: |
+    The domain of $f$ is the positive integers. Its values are given by $f(1) = 1$ and, for every positive integer $n$,
+    $$f(2n) = 2f(n) - 1, \qquad f(2n + 1) = 2f(n) + 1.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f({{N}})$.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        How many integers $n$ from 1 to {{N}} have $f(n) = n$?
+      marks: 3
+      rating: 1720
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Work out some values and look for a pattern.
+
+    | $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | $f(n)$ | 1 | 1 | 3 | 1 | 3 | 5 | 7 | 1 | 3 | 5 |
+
+    At each power of 2 the value goes back to 1, and then it goes up by 2 each time. In symbols, if $n = 2^k + m$, where $2^k$ is the greatest power of 2 that is at most $n$, then $f(n) = 2m + 1$.
+
+    **Why the pattern continues.** Suppose it is true for the block of numbers that starts at $2^k$. The next block starts at $2^{k+1}$, and each number in it is $2n$ or $2n + 1$ for some $n = 2^k + m$.
+
+    - $2n = 2^{k+1} + 2m$, and $f(2n) = 2(2m + 1) - 1 = 2(2m) + 1$, which fits.
+    - $2n + 1 = 2^{k+1} + 2m + 1$, and $f(2n + 1) = 2(2m + 1) + 1 = 2(2m + 1) + 1$, which also fits.
+
+    So the pattern passes from each block to the next.
+
+    **(a)** ${{N}} = {{P}} + {{m}}$, so $f({{N}}) = 2 \times {{m}} + 1 = {{v}}$.
+
+    **(b)** $f(n) = n$ means $2m + 1 = 2^k + m$, so $m = 2^k - 1$. Then $n = 2^k + 2^k - 1 = 2^{k+1} - 1$, the last number in its block. These numbers are $1, 3, 7, 15, \ldots$, each 1 less than a power of 2. The last one up to {{N}} is {{L}}, because the next is {{NX}}. That makes {{c}} numbers.
+  verify: |
+    def answers(N, **k):
+        f = {1: 1}
+        for n in range(2, N + 1):
+            f[n] = 2 * f[n // 2] + (1 if n % 2 else -1)
+        return {"a": f[N], "b": sum(1 for n in f if f[n] == n)}
+
+- id: meth.functions.functions.range-from-its-domain
+  title: "A Range Built from the Domain"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1740
+  responseSkills: { calculation: 1680, reasoning: 1740, synthesis: 1720 }
+  variants:
+    - { a: 3, k: 4, B: 6, M: 9, n: 2, bd: '\frac{9}{4}', d: 2 }
+    - { a: 4, k: 5, B: 8, M: 16, n: 3, bd: '\frac{16}{5}', d: 3 }
+    - { a: 5, k: 7, B: 10, M: 25, n: 3, bd: '\frac{25}{7}', d: 3 }
+  stem: |
+    $f(x) = {{B}}x - x^2$ with domain $m \le x \le n$, where $m < n$. Its range is exactly ${{k}}m \le y \le {{k}}n$. Find $m$ and $n$.
+  parts:
+    - id: a
+      prompt: |
+        $m =$
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    The difficulty is not knowing whether the turning point is inside the domain. A bound on the range settles it.
+
+    Complete the square: $f(x) = {{M}} - (x - {{a}})^2$. So no value of $f$ is more than ${{M}}$. The greatest value in the range is ${{k}}n$, so
+    $${{k}}n \le {{M}}, \qquad n \le {{bd}}.$$
+
+    This is less than ${{a}}$. So the whole domain is to the left of the turning point, where $f$ is increasing. The least value is therefore at $x = m$ and the greatest is at $x = n$:
+    $$f(m) = {{k}}m, \qquad f(n) = {{k}}n.$$
+
+    So $m$ and $n$ are both solutions of the same equation, $f(x) = {{k}}x$:
+    $${{B}}x - x^2 = {{k}}x, \qquad x({{d}} - x) = 0, \qquad x = 0 \text{ or } x = {{d}}.$$
+
+    Since $m < n$, $m = 0$ and $n = {{n}}$.
+  verify: |
+    def answers(a, k, **z):
+        f = lambda t: 2 * a * t - t**2
+        m, n = symbols("m n", real=True)
+        out = []
+        # increasing on the domain, decreasing on it, or the turning point inside (top value a²)
+        for eqs, ok in [
+            ([f(m) - k * m, f(n) - k * n], lambda p, q: q <= a),
+            ([f(m) - k * n, f(n) - k * m], lambda p, q: p >= a),
+            ([a**2 - k * n, f(m) - k * m], lambda p, q: p < a < q and f(p) <= f(q)),
+            ([a**2 - k * n, f(n) - k * m], lambda p, q: p < a < q and f(q) <= f(p)),
+        ]:
+            for s in solve(eqs, [m, n], dict=True):
+                p, q = s[m], s[n]
+                if p.is_real and q.is_real and p < q and ok(p, q):
+                    out.append((p, q))
+        assert len(set(out)) == 1
+        return {"a": out[0][0], "b": out[0][1]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: finds which inputs have both rules, with care at the end; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.two-rules-that-overlap
+  title: "When Two Rules Both Apply"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1430
+  responseSkills: { calculation: 1370, reasoning: 1430, reading: 1390 }
+  variants:
+    - { m: 1, n: 6, l: 'x + 6', u: 1, c: 3, yu: 1, zu: 7, yc: 9, w: 4, yw: 16, zw: 10, K: '(-\infty, 1)', J: '(-\infty, 3]' }
+    - { m: 2, n: 3, l: '2x + 3', u: 2, c: 3, yu: 4, zu: 7, yc: 9, w: 4, yw: 16, zw: 11, K: '(-\infty, 2)', J: '(-\infty, 3]' }
+    - { m: 3, n: 4, l: '3x + 4', u: 2, c: 4, yu: 4, zu: 10, yc: 16, w: 5, yw: 25, zw: 19, K: '(-\infty, 2)', J: '(-\infty, 4]' }
+  stem: |
+    A relation is made of two sets of points, where $k$ and $c$ are constants:
+
+    - the points on $y = x^2$ with $x \le k$
+    - the points on $y = {{l}}$ with $x \ge c$.
+  parts:
+    - id: a
+      prompt: |
+        Let $c = {{u}}$. For which values of $k$ is the relation a function?
+      marks: 2
+      rating: 1390
+      answer: { type: interval, variable: k, key: '{{K}}' }
+    - id: b
+      prompt: |
+        Let $c = {{c}}$ instead. For which values of $k$ is the relation a function?
+      marks: 2
+      rating: 1430
+      answer: { type: interval, variable: k, key: '{{J}}' }
+  solution: |
+    The relation is a function if no $x$ is paired with two different values of $y$. Each rule gives only one value of $y$, so a problem can come only from an $x$ that is in both sets, with $c \le x \le k$.
+
+    **(a)** If $k < {{u}}$, no $x$ is in both sets, so the relation is a function.
+
+    If $k \ge {{u}}$, then $x = {{u}}$ is in both sets. The first rule gives $y = {{yu}}$ and the second gives $y = {{zu}}$, so the relation isn't a function. The answer is $k < {{u}}$.
+
+    **(b)** If $k < {{c}}$, no $x$ is in both sets, so the relation is a function.
+
+    If $k = {{c}}$, only $x = {{c}}$ is in both sets. Both rules give $y = {{yc}}$ there. That is one value of $y$, not two, so the relation is still a function.
+
+    If $k > {{c}}$, the sets also share values of $x$ a little greater than ${{c}}$. The line and the parabola meet when $x^2 = {{l}}$, and ${{c}}$ is the greater of the two solutions. So after $x = {{c}}$ the parabola is above the line, and the two rules give different values of $y$. For example, at $x = {{w}}$ they give ${{yw}}$ and ${{zw}}$. The relation isn't a function.
+
+    The answer is $k \le {{c}}$.
+  verify: |
+    def answers(m, n, u, c, **rest):
+        x, k = symbols("x k", real=True)
+        def allowed(start):
+            # Where the rules disagree at or after the start; k must stop before the first such x.
+            bad = solveset(Ne(x**2, m*x + n), x, Reals).intersect(Interval(start, oo))
+            return Interval(-oo, bad.inf, True, bad.contains(bad.inf) == True)
+        return {"a": allowed(u), "b": allowed(c)}
+
+# Rating: reads a graph with steps, minding which ends are included; nearest anchor: a three-set count (1420).
+- id: meth.functions.functions.parking-by-the-hour
+  title: "A Parking Fee That Goes Up in Steps"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390, reading: 1400 }
+  variants:
+    - { F: 3, r: 4, t: '2.25', n: 3, A: 15, r1: 7, r2: 11, r3: 15, r4: 19, C: 23, N: 5, M: 4, K: '(4, 5]' }
+    - { F: 2, r: 5, t: '3.5', n: 4, A: 22, r1: 7, r2: 12, r3: 17, r4: 22, C: 32, N: 6, M: 5, K: '(5, 6]' }
+    - { F: 5, r: 3, t: '1.75', n: 2, A: 11, r1: 8, r2: 11, r3: 14, r4: 17, C: 26, N: 7, M: 6, K: '(6, 7]' }
+  stem: |
+    A car park charges \${{F}} to enter, plus \${{r}} for each hour. Part of an hour is charged as a whole hour. Let $C(t)$ be the cost in dollars of parking for $t$ hours, where $t > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find $C({{t}})$.
+      rating: 1290
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the range of $C$ if the domain is $0 < t \le 4$.
+      rating: 1390
+      answer: { type: set, key: ['{{r1}}', '{{r2}}', '{{r3}}', '{{r4}}'] }
+    - id: c
+      prompt: |
+        For which values of $t$ is $C(t) = {{C}}$?
+      rating: 1410
+      answer: { type: interval, variable: t, key: '{{K}}' }
+  solution: |
+    **(a)** {{t}} hours is charged as {{n}} hours. The cost is ${{F}} + {{n}} \times {{r}} = {{A}}$.
+
+    **(b)** Up to 4 hours, the number of hours charged is 1, 2, 3 or 4. So the only possible costs are {{r1}}, {{r2}}, {{r3}} and {{r4}}. The range is $\{ {{r1}}, {{r2}}, {{r3}}, {{r4}} \}$, not an interval. The graph is made of separate horizontal steps.
+
+    **(c)** ${{F}} + {{r}}n = {{C}}$ gives $n = {{N}}$ hours charged. This happens for any time that is more than {{M}} hours, up to and including {{N}} hours. Exactly {{M}} hours is charged as {{M}}, so that end isn't included: ${{M}} < t \le {{N}}$.
+  verify: |
+    def answers(F, r, t, C, **rest):
+        f = lambda s: F + r*ceiling(s)
+        ts = [Rational(j, 20) for j in range(1, 201)]
+        hit = [s for s in ts if f(s) == C]
+        lo = hit[0] - Rational(1, 20)
+        assert f(lo) != C and f(hit[-1] + Rational(1, 1000)) != C and f(lo + Rational(1, 1000)) == C
+        return {"a": f(Rational(t)), "b": sorted({f(s) for s in ts if s <= 4}), "c": Interval(lo, hit[-1], True, False)}
+
+# Rating: makes the new input fit the old domain, which gives two intervals; nearest anchor: a projection used for a distance (1500).
+- id: meth.functions.functions.input-must-fit
+  title: "The Input Has to Fit the Domain"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510 }
+  variants:
+    - { l: 1, h: 9, a: 5, b: 2, e: '5 - 2x', i: '-4 \le -2x \le 4', u: -2, v: 2, K: '[-2, 2]', p: 1, q: 3, J: '[-3, -1] \cup [1, 3]' }
+    - { l: 4, h: 25, a: 10, b: 3, e: '10 - 3x', i: '-6 \le -3x \le 15', u: -5, v: 2, K: '[-5, 2]', p: 2, q: 5, J: '[-5, -2] \cup [2, 5]' }
+    - { l: 1, h: 16, a: 6, b: 5, e: '6 - 5x', i: '-5 \le -5x \le 10', u: -2, v: 1, K: '[-2, 1]', p: 1, q: 4, J: '[-4, -1] \cup [1, 4]' }
+  stem: |
+    A function $f$ has the domain ${{l}} \le x \le {{h}}$. You aren't told its rule. Find the largest possible domain of each new function.
+  parts:
+    - id: a
+      prompt: |
+        $g(x) = f({{e}})$
+      marks: 2
+      rating: 1440
+      answer: { type: interval, variable: x, key: '{{K}}' }
+    - id: b
+      prompt: |
+        $h(x) = f(x^2)$
+      marks: 2
+      rating: 1510
+      answer: { type: interval, variable: x, key: '{{J}}' }
+  solution: |
+    Whatever is in the brackets is the input of $f$. So it must be between {{l}} and {{h}}.
+
+    **(a)** We need ${{l}} \le {{e}} \le {{h}}$. Subtract {{a}} from each part: ${{i}}$. Now divide by $-{{b}}$. This turns the inequality signs around, so ${{u}} \le x \le {{v}}$.
+
+    **(b)** We need ${{l}} \le x^2 \le {{h}}$. For positive $x$, this gives ${{p}} \le x \le {{q}}$. A negative number has the same square as the matching positive one, so $-{{q}} \le x \le -{{p}}$ works too. Numbers between $-{{p}}$ and ${{p}}$ don't work, because their squares are less than {{l}}.
+
+    The domain is $-{{q}} \le x \le -{{p}}$ or ${{p}} \le x \le {{q}}$.
+  verify: |
+    def answers(l, h, a, b, **rest):
+        x = symbols("x", real=True)
+        inside = lambda e: solveset(e >= l, x, Reals).intersect(solveset(e <= h, x, Reals))
+        return {"a": inside(a - b*x), "b": inside(x**2)}
+
+# Rating: rewrites the output in terms of the unusual input; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.functions.rule-from-a-strange-input
+  title: "A Rule Hidden in a Strange Input"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  stem: |
+    The domain of $f$ is all the numbers that are at least 2. For every $x > 0$,
+    $$f\left(x + \frac{1}{x}\right) = x^2 + \frac{1}{x^2}.$$
+    (For $x > 0$, $x + \dfrac{1}{x}$ takes every value that is at least 2, and no others.)
+  parts:
+    - id: a
+      prompt: |
+        Find $f(t)$ in terms of $t$, for $t \ge 2$.
+      marks: 3
+      rating: 1580
+      answer: { type: expression, key: 't^2 - 2', vars: { t: { domain: [2, 9] } } }
+    - id: b
+      prompt: |
+        Solve $f(t) = 3t + 8$.
+      marks: 2
+      rating: 1500
+      answer: { type: set, key: ['5'] }
+  solution: |
+    **(a)** Let $t = x + \dfrac{1}{x}$. We want the output in terms of $t$. Squaring $t$ makes the right terms appear:
+    $$t^2 = \left(x + \frac{1}{x}\right)^2 = x^2 + 2 \times x \times \frac{1}{x} + \frac{1}{x^2} = x^2 + 2 + \frac{1}{x^2}.$$
+
+    So $x^2 + \dfrac{1}{x^2} = t^2 - 2$, and $f(t) = t^2 - 2$. Every $t \ge 2$ is equal to $x + \dfrac{1}{x}$ for some $x > 0$, so this gives $f(t)$ on the whole domain.
+
+    **(b)** $t^2 - 2 = 3t + 8$ gives $t^2 - 3t - 10 = 0$, so $(t - 5)(t + 2) = 0$. The number $-2$ isn't in the domain. So the only solution is $t = 5$.
+  verify: |
+    def answers():
+        x, t = symbols("x t", positive=True)
+        # The output differs from the square of the input by a constant, for every x.
+        c = simplify((x + 1/x)**2 - (x**2 + 1/x**2))
+        assert c.is_number
+        f = t**2 - c
+        T = symbols("T", real=True)
+        return {"a": f, "b": [r for r in solve(f.subs(t, T) - 3*T - 8, T) if r >= 2]}
+
+# Rating: uses the rule at x and at −x to get two equations; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.functions.split-into-two-symmetries
+  title: "Splitting a Function Into Two Symmetrical Parts"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    All the functions in this question are defined for every real number. A function $g$ is **even** if $g(-x) = g(x)$ for every $x$. A function $h$ is **odd** if $h(-x) = -h(x)$ for every $x$. For example, $x^2$ is even and $x^3$ is odd.
+  parts:
+    - id: a
+      prompt: |
+        Write $(x + 1)^3$ as the sum of an even function and an odd function.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: split, description: "Expands and separates the terms into 3x² + 1 (even) and x³ + 3x (odd)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $f$ be any function. Prove that there is exactly one way to write $f(x) = g(x) + h(x)$ for every $x$, where $g$ is even and $h$ is odd.
+      marks: 5
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: replace, description: "Replaces x by −x to get a second equation, f(−x) = g(x) − h(x)", points: 1, dimension: proof }
+          - { id: solve, description: "Solves the two equations to find g(x) and h(x) in terms of f(x) and f(−x)", points: 1, dimension: reasoning }
+          - { id: one, description: "Explains that this leaves only one possible choice for g and h", points: 1, dimension: proof }
+          - { id: symmetry, description: "Checks that the g found is even and the h found is odd", points: 1, dimension: reasoning }
+          - { id: sum, description: "Checks that they add to f(x), so there really is a way", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand: $(x + 1)^3 = x^3 + 3x^2 + 3x + 1$. Put the even powers together and the odd powers together:
+    $$(x + 1)^3 = (3x^2 + 1) + (x^3 + 3x).$$
+    The first bracket doesn't change when $x$ becomes $-x$, so it is even. The second changes sign, so it is odd.
+
+    **(b)** **At most one way.** Suppose that $f(x) = g(x) + h(x)$ for every $x$, with $g$ even and $h$ odd. This is true for $-x$ as well:
+    $$f(-x) = g(-x) + h(-x) = g(x) - h(x).$$
+
+    Add the two equations, and then subtract them:
+    $$g(x) = \frac{f(x) + f(-x)}{2}, \qquad h(x) = \frac{f(x) - f(-x)}{2}.$$
+    So $f$ decides what $g$ and $h$ must be. There can't be a second way.
+
+    **This way works.** Take $g$ and $h$ to be the functions above. Replace $x$ by $-x$ in each:
+    $$g(-x) = \frac{f(-x) + f(x)}{2} = g(x), \qquad h(-x) = \frac{f(-x) - f(x)}{2} = -h(x).$$
+    So $g$ is even and $h$ is odd. Their sum is
+    $$g(x) + h(x) = \frac{f(x) + f(-x) + f(x) - f(-x)}{2} = f(x).$$
+
+    So there is exactly one way.
+
+# Rating: reads the number of solutions at every height, with care at the corners and ends; nearest anchor: a typical exam question (1420).
+- id: meth.functions.functions.how-many-solutions-at-each-height
+  title: "How Many Solutions at Each Height?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1450, reasoning: 1450 }
+  stem: |
+    The whole graph of $y = f(x)$ is shown. It is made of three straight pieces, with ends at $(-4, 1)$, $(-1, 5)$, $(2, -1)$ and $(5, 3)$.
+
+    ```diagram
+    view: [-5, 6, -2, 6]
+    width: 340
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "Three joined line segments from (-4, 1) up to (-1, 5), down to (2, -1) and up to (5, 3)"
+    points: { A: [-4, 1], B: [-1, 5], C: [2, -1], D: [5, 3] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: D }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the equation $f(x) = k$ have exactly three solutions?
+      marks: 2
+      rating: 1430
+      answer: { type: interval, variable: k, key: '[1, 3]' }
+    - id: b
+      prompt: |
+        For which values of $k$ does it have exactly one solution?
+      rating: 1420
+      answer: { type: set, key: ['-1', '5'] }
+    - id: c
+      prompt: |
+        For which values of $k$ does it have exactly two solutions?
+      marks: 2
+      rating: 1460
+      answer: { type: interval, variable: k, key: '(-1, 1) \cup (3, 5)' }
+  solution: |
+    The solutions of $f(x) = k$ are where the graph meets the horizontal line $y = k$. Slide this line up the page, and see which pieces it meets.
+
+    - The first piece has every height from 1 to 5.
+    - The second piece has every height from $-1$ to 5.
+    - The third piece has every height from $-1$ to 3.
+
+    **(a)** The line meets all three pieces when $1 \le k \le 3$. Both ends are included, because the points $(-4, 1)$ and $(5, 3)$ are on the graph. None of these heights is at a corner, so the three solutions are different.
+
+    **(b)** At $k = 5$ the line meets the first two pieces, but at the same point, the corner $(-1, 5)$. At $k = -1$ it meets the last two pieces, at the corner $(2, -1)$. So there is only one solution at $k = -1$ and at $k = 5$.
+
+    **(c)** The other heights on the graph are $-1 < k < 1$, where the line meets the last two pieces, and $3 < k < 5$, where it meets the first two. So there are exactly two solutions when $-1 < k < 1$ or $3 < k < 5$.
+  verify: |
+    def answers():
+        P = [(-4, 1), (-1, 5), (2, -1), (5, 3)]
+        def count(k):
+            s = set()
+            for (a, b), (c, d) in zip(P, P[1:]):
+                t = a + Rational((k - b)*(c - a))/(d - b)
+                if a <= t <= c:
+                    s.add(t)
+            return len(s)
+        n = {Rational(j, 4): count(Rational(j, 4)) for j in range(-12, 29)}
+        three = [k for k in n if n[k] == 3]
+        A = Interval(min(three), max(three))
+        one = [k for k in n if n[k] == 1]
+        C = Union(Interval.open(min(one), A.start), Interval.open(A.end, max(one)))
+        assert all((n[k] == 3) == (k in A) and (n[k] == 2) == (k in C) for k in n)
+        return {"a": A, "b": one, "c": C}
+
+# Rating: builds a rule for one side, then uses the symmetry of the walk for a second solution; nearest anchor: a typical exam question near 1500.
+- id: meth.functions.functions.walking-around-a-square
+  title: "Walking Around a Square Field"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1510
+  responseSkills: { calculation: 1470, reasoning: 1500, reading: 1490 }
+  words: { who: person }
+  variants:
+    - { s: 40, h: 80, t: 120, f: 160, d: 50, S: 1600, D: 2500, Q: 900, q: 30, u: 70, v: 90 }
+    - { s: 24, h: 48, t: 72, f: 96, d: 25, S: 576, D: 625, Q: 49, q: 7, u: 31, v: 65 }
+    - { s: 15, h: 30, t: 45, f: 60, d: 17, S: 225, D: 289, Q: 64, q: 8, u: 23, v: 37 }
+    - { s: 80, h: 160, t: 240, f: 320, d: 100, S: 6400, D: 10000, Q: 3600, q: 60, u: 140, v: 180 }
+  stem: |
+    {{who}} walks once around the edge of a square field with sides of {{s}} m, starting and finishing at the corner $A$. When {{who}} has walked $x$ meters, let $d(x)$ be the straight-line distance from {{who}} to $A$, in meters. The domain of $d$ is $0 \le x \le {{f}}$.
+  parts:
+    - id: a
+      prompt: |
+        On the second side of the field, ${{s}} \le x \le {{h}}$. Find $d(x)$ in terms of $x$ for these values. $d(x) =$
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '\sqrt{ {{S}} + (x - {{s}})^2}', vars: { x: { domain: [0, 200] } } }
+    - id: b
+      prompt: |
+        Find the exact range of $d$.
+      marks: 2
+      rating: 1470
+      answer: { type: interval, variable: y, key: '[0, {{s}}\sqrt{2}]' }
+    - id: c
+      prompt: |
+        Find every value of $x$ for which $d(x) = {{d}}$.
+      marks: 2
+      rating: 1510
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    **(a)** The first side is {{s}} m long, so {{who}} has walked $x - {{s}}$ meters along the second side. The two sides meet at a right angle. By Pythagoras,
+    $$d(x) = \sqrt{ {{s}}^2 + (x - {{s}})^2} = \sqrt{ {{S}} + (x - {{s}})^2}.$$
+
+    **(b)** On the first side the distance increases from 0 to {{s}}. On the second side it keeps increasing, up to the opposite corner. There $x = {{h}}$ and $d = \sqrt{ {{S}} + {{S}} } = {{s}}\sqrt{2}$.
+
+    On the last two sides the same distances come back in the opposite order, down to 0. So the range is $0 \le y \le {{s}}\sqrt{2}$.
+
+    **(c)** The distance is more than {{s}} m only on the second and third sides. On the second side,
+    $${{S}} + (x - {{s}})^2 = {{D}}, \qquad (x - {{s}})^2 = {{Q}}, \qquad x - {{s}} = {{q}}, \qquad x = {{u}}.$$
+
+    The walk looks the same from its end as from its start, so $d({{f}} - x) = d(x)$. The other solution is ${{f}} - {{u}} = {{v}}$, on the third side.
+  verify: |
+    def answers(s, d, **rest):
+        x = symbols("x", real=True)
+        A = Point(0, 0)
+        # Position on each side after walking x meters
+        sides = [Point(x, 0), Point(s, x - s), Point(3*s - x, s), Point(0, 4*s - x)]
+        dist = [sqrt(p.x**2 + p.y**2) for p in sides]
+        sol = set()
+        for i, e in enumerate(dist):
+            for r in solve(e**2 - d**2, x):
+                if i*s <= r <= (i + 1)*s:
+                    sol.add(r)
+        top = max([e.subs(x, s*(i + Rational(j, 8))) for i, e in enumerate(dist) for j in range(9)], key=lambda v: N(v))
+        return {"a": dist[1], "b": Interval(0, simplify(top)), "c": sorted(sol)}
+
+# Rating: tests every multiplier for repeated outputs and undoes the rule; nearest anchor: a typical exam question near 1530.
+- id: meth.functions.functions.a-code-for-digits
+  title: "A Code for the Ten Digits"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1540 }
+  stem: |
+    A code changes each digit from 0 to 9 into a digit. Choose a whole number $k$ from 1 to 9. The digit $d$ is changed into the last digit of $k \times d$. For example, if $k = 3$, then 7 is changed into 1, because $3 \times 7 = 21$.
+  parts:
+    - id: a
+      prompt: |
+        With $k = 7$, which digit is changed into 4?
+      rating: 1300
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: |
+        A coded message can always be read only if no two digits are changed into the same digit. Which values of $k$ from 1 to 9 work?
+      marks: 3
+      rating: 1540
+      answer: { type: set, key: ['1', '3', '7', '9'] }
+    - id: c
+      prompt: |
+        A message is coded with $k = 3$. To get the first message back, the same kind of code is used on the coded message, with a different value of $k$. Which value?
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '7' }
+  solution: |
+    **(a)** We need $7d$ to end in 4. Since $7 \times 2 = 14$, the digit is 2. (No other digit works: the last digits of $7d$ for $d = 0, 1, \ldots, 9$ are $0, 7, 4, 1, 8, 5, 2, 9, 6, 3$.)
+
+    **(b)** The digit 0 is always changed into 0.
+
+    - If $k$ is even, then $5k$ ends in 0, so 5 is changed into 0 as well. This rules out 2, 4, 6 and 8.
+    - If $k = 5$, then $2k = 10$ ends in 0, so 2 is changed into 0 as well.
+
+    That leaves 1, 3, 7 and 9. List the outputs for $d = 0, 1, \ldots, 9$:
+
+    | $k$ | Outputs |
+    |---|---|
+    | 1 | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 |
+    | 3 | 0, 3, 6, 9, 2, 5, 8, 1, 4, 7 |
+    | 7 | 0, 7, 4, 1, 8, 5, 2, 9, 6, 3 |
+    | 9 | 0, 9, 8, 7, 6, 5, 4, 3, 2, 1 |
+
+    No output is repeated in any row, so all four values work.
+
+    **(c)** Coding with 3 and then with $k$ multiplies the digit by $3k$, as far as the last digit is concerned. We want 1 to come back as 1, so $3k$ must end in 1. The only choice is $k = 7$, because $3 \times 7 = 21$.
+
+    It works for every digit: $21d = 20d + d$, and $20d$ ends in 0, so $21d$ has the same last digit as $d$.
+  verify: |
+    def answers():
+        code = lambda k, d: (k*d) % 10
+        back = [k for k in range(1, 10) if all(code(k, code(3, d)) == d for d in range(10))]
+        first = [d for d in range(10) if code(7, d) == 4]
+        assert len(back) == len(first) == 1
+        return {"a": first[0], "b": [k for k in range(1, 10) if len({code(k, d) for d in range(10)}) == 10], "c": back[0]}
+
+# Rating: breaks inputs into factors and solves for two unknown outputs, with a special input to find; nearest anchor: a setup that has to be seen (1550).
+- id: meth.functions.functions.multiply-inputs-add-outputs
+  title: "Multiply the Inputs, Add the Outputs"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { A: 11, B: 13, a: 3, b: 5, S: 24, k: 19 }
+    - { A: 11, B: 16, a: 2, b: 7, S: 27, k: 20 }
+    - { A: 9, B: 6, a: 4, b: 1, S: 15, k: 14 }
+    - { A: 6, B: 9, a: 1, b: 4, S: 15, k: 11 }
+  stem: |
+    The domain of $f$ is the positive whole numbers. For all $m$ and $n$ in the domain,
+    $$f(mn) = f(m) + f(n).$$
+    Also, $f(12) = {{A}}$ and $f(18) = {{B}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(1)$.
+      rating: 1480
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        Find $f(2)$ and $f(3)$, in that order.
+      marks: 3
+      rating: 1560
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: c
+      prompt: |
+        Find $f(72)$.
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put $m = n = 1$: $f(1) = f(1) + f(1)$. Take $f(1)$ from both sides, and $f(1) = 0$.
+
+    **(b)** Break 12 and 18 into prime factors. Since $12 = 2 \times 2 \times 3$ and $18 = 2 \times 3 \times 3$, using the rule twice gives
+    $$f(12) = 2f(2) + f(3) = {{A}}, \qquad f(18) = f(2) + 2f(3) = {{B}}.$$
+
+    Add the equations: $3f(2) + 3f(3) = {{S}}$. So $f(2) + f(3) = {{S}} \div 3$. Subtract this from each equation:
+    $$f(2) = {{A}} - {{S}} \div 3 = {{a}}, \qquad f(3) = {{B}} - {{S}} \div 3 = {{b}}.$$
+
+    **(c)** $72 = 2 \times 2 \times 2 \times 3 \times 3$, so
+    $$f(72) = 3f(2) + 2f(3) = 3 \times {{a}} + 2 \times {{b}} = {{k}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        one, two, three = symbols("one two three")
+        s = solve([one - 2*one, 2*two + three - A, two + 2*three - B], [one, two, three], dict=True)[0]
+        f = lambda n: sum(s[{2: two, 3: three}[p]]*e for p, e in factorint(n).items())
+        assert f(12) == A and f(18) == B
+        return {"a": s[one], "b": [s[two], s[three]], "c": f(72)}
+
+# Rating: applies a turn more than once and uses that a function has one output for each input; nearest anchor: Specialist questions near 1640.
+- id: meth.functions.functions.unchanged-by-a-quarter-turn
+  title: "A Graph That a Quarter Turn Doesn't Change"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    Turning the point $(a, b)$ by $90°$ counterclockwise about the origin moves it to $(-b, a)$. The whole graph of a function $f$ is turned like this, and the result is exactly the same graph. So if $(a, b)$ is on the graph, then $(-b, a)$ is on it too.
+  parts:
+    - id: a
+      prompt: |
+        Prove that if $a$ is in the domain of $f$, then $-a$ is too, and $f(-a) = -f(a)$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: twice, description: "Turns the point (a, f(a)) twice to show that (−a, −f(a)) is on the graph", points: 1, dimension: reasoning }
+          - { id: read, description: "Reads this as f(−a) = −f(a), so −a is in the domain", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the graph can't meet the $x$-axis at any point except the origin.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: suppose, description: "Starts with a point (c, 0) on the graph and finds other points that must be on it (e.g. (0, c) and (0, −c))", points: 1, dimension: reasoning }
+          - { id: one-output, description: "Uses the fact that a function has only one output for the input 0", points: 1, dimension: reasoning }
+          - { id: zero, description: "Deduces that c = −c, so c = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The domain of $f$ is $\{-2, -1, 1, 2\}$. Give an example of a function like this, by listing its four ordered pairs.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: function, description: "Lists four ordered pairs with the inputs −2, −1, 1 and 2, one pair for each input", points: 1, dimension: reasoning }
+          - { id: turn, description: "Its pairs are unchanged by the turn (e.g. (1, 2), (−2, 1), (−1, −2), (2, −1); the other possible answer is (1, −2), (2, 1), (−1, 2), (−2, −1))", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The point $(a, f(a))$ is on the graph. Turn it once, and $(-f(a), a)$ is on the graph. Turn that point, and $(-a, -f(a))$ is on the graph.
+
+    So $-a$ is an input, and its output is $-f(a)$. That is, $f(-a) = -f(a)$.
+
+    **(b)** Suppose that the graph meets the $x$-axis at $(c, 0)$. Turn this point three times:
+    $$(c, 0) \to (0, c) \to (-c, 0) \to (0, -c).$$
+
+    All of these points are on the graph. In particular, $(0, c)$ and $(0, -c)$ are both on it. But $f$ is a function, so the input 0 has only one output. So $c = -c$, which gives $c = 0$. The only point of the $x$-axis that can be on the graph is the origin.
+
+    **(c)** Choose an output for 1, and the turns give all the others. Take $f(1) = 2$:
+    $$(1, 2) \to (-2, 1) \to (-1, -2) \to (2, -1) \to (1, 2).$$
+
+    So $f(1) = 2$, $f(-2) = 1$, $f(-1) = -2$ and $f(2) = -1$. Each input has one output, and turning the four points gives the same four points.
+
+    The other function that works comes from $f(1) = -2$: its pairs are $(1, -2)$, $(2, 1)$, $(-1, 2)$ and $(-2, -1)$.
+
+# Rating: two rules in one function, with the switch found first; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.whichever-line-is-higher
+  title: "Whichever Line Is Higher"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 'x + 1', q: '7 - 2x', P: 'x + 1', Q: '7 - 2*x', c: 2, m: 3, h: 5, u: 4, v: 1 }
+    - { p: 'x + 3', q: '9 - x', P: 'x + 3', Q: '9 - x', c: 3, m: 6, h: 8, u: 5, v: 1 }
+    - { p: '2x - 1', q: '8 - x', P: '2*x - 1', Q: '8 - x', c: 3, m: 5, h: 9, u: 5, v: -1 }
+    - { p: 'x - 2', q: '10 - 3x', P: 'x - 2', Q: '10 - 3*x', c: 3, m: 1, h: 4, u: 6, v: 2 }
+  stem: |
+    For each real number $x$, $f(x)$ is the larger of the two numbers ${{p}}$ and ${{q}}$. If they are equal, $f(x)$ is that number.
+  parts:
+    - id: a
+      prompt: Find the range of $f$.
+      rating: 1430
+      answer: { type: interval, key: '[{{m}}, \infty)', variable: y }
+    - id: b
+      prompt: Solve $f(x) = {{h}}$.
+      rating: 1420
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The lines $y = {{p}}$ and $y = {{q}}$ cross where ${{p}} = {{q}}$, at $x = {{c}}$. Both are {{m}} there.
+
+    - For $x > {{c}}$, the rising line $y = {{p}}$ is higher, so $f(x) = {{p}}$.
+    - For $x < {{c}}$, the falling line $y = {{q}}$ is higher, so $f(x) = {{q}}$.
+
+    So the graph of $f$ is a V shape that comes down one line and goes up the other.
+
+    **(a)** The lowest point of the V is $({{c}}, {{m}})$, and both arms go up forever. So the range is $y \ge {{m}}$.
+
+    **(b)** On the right arm, ${{p}} = {{h}}$ gives $x = {{u}}$. On the left arm, ${{q}} = {{h}}$ gives $x = {{v}}$. Each one is on its own side of $x = {{c}}$, so both count.
+  verify: |
+    def answers(P, Q, h, **rest):
+        x = symbols("x", real=True)
+        p, q = sympify(P, locals={"x": x}), sympify(Q, locals={"x": x})
+        c = solve(p - q, x)[0]
+        f = lambda s: max(p.subs(x, s), q.subs(x, s))
+        assert all(f(c + d) > f(c) for d in (-3, -1, Rational(-1, 9), Rational(1, 9), 1, 3))
+        sol = [s for s in set(solve(p - h, x) + solve(q - h, x)) if f(s) == h]
+        return {"a": r"[%s, \infty)" % latex(f(c)), "b": sol}
+
+# Rating: finds the domain from two conditions and the range from two opposite movements; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.one-root-minus-another
+  title: "One Square Root Minus Another"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 1, b: 5, A: 'x - 1', B: '5 - x', w: 4, d: 2 }
+    - { a: -2, b: 7, A: 'x + 2', B: '7 - x', w: 9, d: 3 }
+    - { a: -4, b: 12, A: 'x + 4', B: '12 - x', w: 16, d: 4 }
+    - { a: 3, b: 4, A: 'x - 3', B: '4 - x', w: 1, d: 1 }
+  stem: |
+    $f(x) = \sqrt{ {{B}} } - \sqrt{ {{A}} }$, with the largest possible domain.
+  parts:
+    - id: a
+      prompt: Find the domain.
+      rating: 1400
+      answer: { type: interval, variable: x, key: '[{{a}}, {{b}}]' }
+    - id: b
+      prompt: Find the range.
+      rating: 1480
+      answer: { type: interval, key: '[-{{d}}, {{d}}]', variable: y }
+  solution: |
+    **(a)** Both square roots must exist, so ${{B}} \ge 0$ and ${{A}} \ge 0$. These give $x \le {{b}}$ and $x \ge {{a}}$. So the domain is ${{a}} \le x \le {{b}}$.
+
+    **(b)** As $x$ increases, $\sqrt{ {{B}} }$ gets smaller, and $\sqrt{ {{A}} }$ gets larger. So the first number falls while the number taken away from it rises, and $f(x)$ falls all the way across the domain.
+
+    So the greatest and least values are at the ends:
+    $$f({{a}}) = \sqrt{ {{w}} } - 0 = {{d}}, \qquad f({{b}}) = 0 - \sqrt{ {{w}} } = -{{d}}.$$
+
+    The graph has no breaks, so every value between these is reached. The range is $-{{d}} \le y \le {{d}}$.
+  verify: |
+    def answers(A, B, **rest):
+        x = symbols("x", real=True)
+        p, q = sympify(A), sympify(B)
+        lo, hi = solve(p.subs(symbols("x"), x), x)[0], solve(q.subs(symbols("x"), x), x)[0]
+        f = lambda s: sqrt(q.subs(symbols("x"), s)) - sqrt(p.subs(symbols("x"), s))
+        v = [f(lo + (hi - lo)*Rational(k, 40)) for k in range(41)]
+        assert all(N(v[k] - v[k + 1]) > 0 for k in range(40))
+        return {"a": "[%s, %s]" % (latex(lo), latex(hi)), "b": "[%s, %s]" % (latex(v[-1]), latex(v[0]))}
+
+# Rating: draws a graph from a rule in words, then counts crossings at each height; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.distance-to-the-nearest-station
+  title: "How Far to the Nearest Station?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1490
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { B: 6, C: 10, p: 3, q: 2, r: 8, u: 2, v: 4, w: 8 }
+    - { B: 10, C: 14, p: 5, q: 2, r: 12, u: 2, v: 8, w: 12 }
+    - { B: 8, C: 14, p: 4, q: 3, r: 11, u: 3, v: 5, w: 11 }
+  words: { who: person }
+  stem: |
+    A straight railway line has three stations. The second is {{B}} km from the first, and the third is {{C}} km from the first. {{who}} is on the line, $x$ km from the first station, with $0 \le x \le {{C}}$. Let $d(x)$ be the distance in kilometers from {{who}} to the *nearest* station.
+  parts:
+    - id: a
+      prompt: Find the range of $d$.
+      rating: 1430
+      answer: { type: interval, key: '[0, {{p}}]', variable: y }
+    - id: b
+      prompt: Find every value of $x$ for which $d(x) = {{q}}$.
+      rating: 1470
+      answer: { type: set, key: ['{{u}}', '{{v}}', '{{w}}'] }
+    - id: c
+      prompt: For which values of $k$ does $d(x) = k$ have exactly two solutions?
+      rating: 1490
+      answer: { type: interval, variable: k, key: '({{q}}, {{p}})' }
+  solution: |
+    Between two stations, the distance to the nearest one goes up steadily to the point halfway between them, and then comes down again. So the graph of $d$ is two triangles standing on the $x$-axis. Their highest points are
+
+    - $({{p}}, {{p}})$, halfway between the first and second stations;
+    - $({{r}}, {{q}})$, halfway between the second and third.
+
+    **(a)** The least distance is 0, at a station. The greatest is {{p}}. So the range is $0 \le d(x) \le {{p}}$.
+
+    **(b)** The first triangle reaches a height of {{q}} twice, at $x = {{u}}$ and at $x = {{B}} - {{q}} = {{v}}$. The second triangle only just reaches it, at its highest point, $x = {{w}}$. So $x = {{u}}$, {{v}} or {{w}}.
+
+    **(c)** Slide a horizontal line $y = k$ up the graph. It meets each triangle twice until it passes the triangle's highest point. So above {{q}} it meets only the first triangle, twice, until it gets to {{p}}. The answer is ${{q}} < k < {{p}}$.
+  verify: |
+    def answers(B, C, q, **rest):
+        d = lambda x: min(abs(x), abs(x - B), abs(x - C))
+        xs = [Rational(k, 20) for k in range(20*C + 1)]
+        top = max(map(d, xs))
+        peaks = sorted(d(Rational(s, 2)) for s in (B, B + C))
+        count = lambda k: sum(1 for i in range(len(xs) - 1) if (d(xs[i]) - k)*(d(xs[i + 1]) - k) < 0)
+        off = Rational(1, 73)
+        assert count(peaks[0] + off) == 2 and count(peaks[1] - off) == 2 and count(peaks[0] - off) == 4
+        return {"a": "[0, %s]" % latex(top), "b": [x for x in xs if d(x) == q], "c": "(%s, %s)" % (latex(peaks[0]), latex(peaks[1]))}
+
+# Rating: sees that a function chooses one output for each input, then that a graph with no break can change sides only at 0; nearest anchor: a non-obvious case split (1550).
+- id: meth.functions.functions.functions-hidden-in-a-relation
+  title: "Functions Hidden Inside a Relation"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { D: '-3, -2, -1, 0, 1, 2, 3', n: 6, k: 64 }
+    - { D: '-2, -1, 0, 1, 2', n: 4, k: 16 }
+    - { D: '-1, 0, 1, 2, 3, 4', n: 5, k: 32 }
+  stem: |
+    The graph of the relation $y^2 = x^2$ isn't the graph of a function. But many functions have a graph that lies completely on it. For example, $f(x) = x$ does.
+  parts:
+    - id: a
+      prompt: How many functions with the domain $\{ {{D}} \}$ have a graph that lies completely on the graph of $y^2 = x^2$?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now the domain is all the real numbers, and the graph of the function must have no breaks. How many functions have a graph like this that lies completely on the graph of $y^2 = x^2$?
+      rating: 1560
+      answer: { type: numeric, key: '4' }
+  solution: |
+    If $y^2 = x^2$, then $y = x$ or $y = -x$. So the relation is a pair of lines that cross at the origin. A function has exactly one output for each input, so at each $x$ it must choose one of the two lines.
+
+    **(a)** At $x = 0$ both lines give 0, so there is only one choice. At each of the other {{n}} inputs there are 2 choices, and the choices are independent. So there are $2^{ {{n}} } = {{k}}$ functions.
+
+    **(b)** The graph can move from one line to the other without a break only where the lines meet, which is at the origin. So the function stays on one line for all $x < 0$, and on one line for all $x > 0$. That is 2 choices on the left and 2 on the right, which gives $2 \times 2 = 4$ functions:
+
+    - $f(x) = x$ and $f(x) = -x$, which stay on one line;
+    - two that change at the origin. One is a V shape, with $f(x) = -x$ for $x < 0$ and $f(x) = x$ for $x \ge 0$. The other is the same shape upside down.
+  verify: |
+    def answers(D, **rest):
+        from itertools import product
+        xs = [int(s) for s in D.split(",")]
+        outs = [[y for y in range(-9, 10) if y*y == x*x] for x in xs]
+        total = len(set(product(*outs)))
+        # on a fine grid, a step between neighbors may not be larger than the grid allows
+        g = [Rational(k, 2) for k in range(-6, 7)]
+        paths = [(y,) for y in {g[0], -g[0]}]
+        for x in g[1:]:
+            paths = [p + (y,) for p in paths for y in {x, -x} if abs(y - p[-1]) <= Rational(1, 2)]
+        return {"a": total, "b": len(set(paths))}
+
+# Rating: follows where one input must go and rules out every case; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.functions.half-of-a-swap
+  title: "Can a Swap Be Done in Two Equal Steps?"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1710
+  responseSkills: { calculation: 1500, reasoning: 1700, proof: 1700 }
+  stem: |
+    Some functions $g$ can be done in two equal steps: there is a function $f$ with the same domain, whose outputs are all in that domain, and $f(f(x)) = g(x)$ for every $x$.
+  parts:
+    - id: a
+      prompt: The domain is $\{1, 2, 3\}$, and $g$ swaps 1 and 2 but leaves 3 alone. So $g(1) = 2$, $g(2) = 1$ and $g(3) = 3$. Prove that $g$ can't be done in two equal steps.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: cases, description: "Assumes that f exists and splits into cases for one value (e.g. f(1) is 1, 2 or 3), or uses f(g(x)) = g(f(x))", points: 1, dimension: proof }
+          - { id: easy, description: "Rules out two of the cases (e.g. f(1) = 1, and f(1) = 2, which gives f(2) = 2, but then f(f(2)) isn't 1), or proves that f(3) must be 3", points: 2, dimension: reasoning }
+          - { id: last, description: "Rules out everything that is left (e.g. f(1) = 3 forces f(3) = 2, then f(2) = 3, then f(f(2)) = 2) and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: The domain is $\{1, 2, 3, 4\}$. Now $g$ swaps 1 and 2, and also swaps 3 and 4. This time it can be done in two equal steps, with $f(1) = 3$. Find $f(2)$, $f(3)$ and $f(4)$, in that order.
+      rating: 1550
+      answer: { type: list, key: ['4', '2', '1'] }
+  solution: |
+    **(a)** Suppose that there is a function $f$ with $f(f(x)) = g(x)$. Then $f(1)$ is 1, 2 or 3.
+
+    *If $f(1) = 1$:* then $f(f(1)) = f(1) = 1$. But $g(1) = 2$, so this is impossible.
+
+    *If $f(1) = 2$:* then $f(f(1)) = f(2)$, and this must be $g(1) = 2$. So $f(2) = 2$. Then $f(f(2)) = f(2) = 2$. But $g(2) = 1$, so this is impossible.
+
+    *If $f(1) = 3$:* then $f(f(1)) = f(3)$, and this must be $g(1) = 2$. So $f(3) = 2$. Then $f(f(3)) = f(2)$, and this must be $g(3) = 3$. So $f(2) = 3$. Then $f(f(2)) = f(3) = 2$. But $g(2) = 1$, so this is impossible.
+
+    Every case is impossible, so there is no such function $f$.
+
+    **(b)** Follow the values one at a time. Since $f(1) = 3$, $f(3) = f(f(1)) = g(1) = 2$. Then $f(2) = f(f(3)) = g(3) = 4$. Then $f(4) = f(f(2)) = g(2) = 1$.
+
+    So $f$ sends 1 to 3, 3 to 2, 2 to 4 and 4 to 1. Going two steps along this circle swaps 1 with 2, and 3 with 4.
+  verify: |
+    def answers():
+        from itertools import product
+        def roots(g):
+            n = len(g)
+            return [f for f in product(range(1, n + 1), repeat=n) if all(f[f[i] - 1] == g[i] for i in range(n))]
+        assert roots((2, 1, 3)) == []
+        s = [f for f in roots((2, 1, 4, 3)) if f[0] == 3]
+        assert len(s) == 1
+        return {"b": list(s[0][1:])}
+
+# Rating: lists a relation, then counts choices of one output for each input; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.factors-as-a-relation
+  title: "Cutting a Relation Down to a Function"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions and relations"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { N: 6, L: '1, 2, 3, 4, 5, 6', d: '1, 2, 2, 3, 2, 4', S: '1 + 2 + 2 + 3 + 2 + 4', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4', n: 14, r: 8, c: 96 }
+    - { N: 5, L: '1, 2, 3, 4, 5', d: '1, 2, 2, 3, 2', S: '1 + 2 + 2 + 3 + 2', P: '1 \times 2 \times 2 \times 3 \times 2', n: 10, r: 5, c: 24 }
+    - { N: 7, L: '1, 2, 3, 4, 5, 6, 7', d: '1, 2, 2, 3, 2, 4, 2', S: '1 + 2 + 2 + 3 + 2 + 4 + 2', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4 \times 2', n: 16, r: 9, c: 192 }
+    - { N: 8, L: '1, 2, 3, 4, 5, 6, 7, 8', d: '1, 2, 2, 3, 2, 4, 2, 4', S: '1 + 2 + 2 + 3 + 2 + 4 + 2 + 4', P: '1 \times 2 \times 2 \times 3 \times 2 \times 4 \times 2 \times 4', n: 20, r: 12, c: 768 }
+  stem: |
+    A relation is the set of all the ordered pairs $(x, y)$ for which $x$ and $y$ are positive whole numbers, $x$ is at most {{N}}, and $y$ is a factor of $x$. For example, $(4, 2)$ is in the relation, but $(2, 4)$ isn't.
+  parts:
+    - id: a
+      prompt: |
+        How many ordered pairs are in the relation?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        What is the least number of pairs that can be taken out, so that the pairs left make a function?
+      rating: 1430
+      answer: { type: numeric, key: '{{r}}' }
+    - id: c
+      prompt: |
+        How many different functions can be left when this least number of pairs is taken out?
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** Count the factors of each value of $x$. The numbers ${{L}}$ have ${{d}}$ factors, in that order. So there are ${{S}} = {{n}}$ pairs.
+
+    **(b)** In a function, each input has only one output. So at most one pair can stay for each value of $x$, which is {{N}} pairs altogether. The least number to take out is ${{n}} - {{N}} = {{r}}$.
+
+    **(c)** Exactly one pair stays for each value of $x$, and any of its pairs will do. The choices for different inputs don't affect each other, so multiply:
+    $${{P}} = {{c}}.$$
+  verify: |
+    def answers(N, **rest):
+        from itertools import combinations
+        pairs = [(x, y) for x in range(1, N + 1) for y in range(1, N + 1) if x % y == 0]
+        keep = len({p[0] for p in pairs})
+        count = 1
+        for x in range(1, N + 1):
+            count *= len([p for p in pairs if p[0] == x])
+        if N <= 5:
+            # try every way of keeping that many pairs
+            assert count == sum(1 for s in combinations(pairs, keep) if len({p[0] for p in s}) == keep)
+        return {"a": len(pairs), "b": len(pairs) - keep, "c": count}
+
+# Rating: writes two rules for a tent graph and matches heights a fixed distance apart; nearest anchor: tape vowels together (1450).
+- id: meth.functions.functions.same-height-a-step-later
+  title: "The Same Height a Few Steps Later"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { p: 2, H: 6, w: 8, d: 4, u: '3x', R: '8 - x', t: '4 - x', x: 1, h: 3 }
+    - { p: 3, H: 6, w: 9, d: 6, u: '2x', R: '9 - x', t: '3 - x', x: 1, h: 2 }
+    - { p: 2, H: 8, w: 10, d: 5, u: '4x', R: '10 - x', t: '5 - x', x: 1, h: 4 }
+    - { p: 3, H: 9, w: 12, d: 4, u: '3x', R: '12 - x', t: '8 - x', x: 2, h: 6 }
+  stem: |
+    The graph of $y = f(x)$ goes straight up from $(0, 0)$ to $({{p}}, {{H}})$, and then straight down to $({{w}}, 0)$. The domain of $f$ is $0 \le x \le {{w}}$.
+  parts:
+    - id: a
+      prompt: |
+        Solve $f(x) = f(x + {{d}})$. $x =$
+      rating: 1480
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        For which positive values of $d$ does $f(x) = f(x + d)$ have a solution?
+      rating: 1490
+      answer: { type: interval, key: '(0, {{w}}]', variable: d }
+  solution: |
+    **(a)** The graph is at the same height at two different inputs only if one is on the way up and the other is on the way down. So $x$ is on the first piece and $x + {{d}}$ is on the second.
+
+    The first piece is $y = {{u}}$. The second goes down from $({{p}}, {{H}})$ to $({{w}}, 0)$ with gradient $-1$, so it is $y = {{R}}$. At $x + {{d}}$ its height is ${{t}}$. So
+    $${{u}} = {{t}} \quad\Rightarrow\quad x = {{x}}.$$
+    Check: $f({{x}}) = {{h}}$, and $f({{x}} + {{d}}) = {{h}}$ too.
+
+    **(b)** Draw a horizontal line across the graph. Two points of the graph at the same height are $d$ apart, where $d$ is the distance between the places where the line cuts the two pieces. At height 0 this distance is {{w}}. As the line moves up, it shrinks steadily, and it gets as close to 0 as you like near the top point. At the top the two points are the same, so $d$ isn't 0 there.
+
+    So there is a solution for every $d$ with $0 < d \le {{w}}$.
+  verify: |
+    def answers(p, H, w, d, **rest):
+        x, D = symbols("x D", real=True)
+        up = Rational(H, p)*x
+        down = Rational(H, w - p)*(w - x)
+        s = solve(up - down.subs(x, x + d), x)
+        assert len(s) == 1 and 0 <= s[0] <= p <= s[0] + d <= w
+        # x for a general step D must be on the first piece, with x + D on the second
+        g = solve(up - down.subs(x, x + D), x)[0]
+        ok = [k for k in range(1, 4*w + 5) if 0 <= g.subs(D, Rational(k, 4)) <= p <= g.subs(D, Rational(k, 4)) + Rational(k, 4) <= w]
+        assert ok == list(range(1, 4*w + 1))
+        return {"a": s[0], "b": Interval.Lopen(0, w)}
+
+# Rating: an inequality where the usual division loses one number; nearest anchor: an extraneous root to reject (Tier 4).
+- id: meth.functions.functions.number-on-its-own-in-the-domain
+  title: "A Number on Its Own in the Domain"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: 3, s: 9, c: 93, m: 92 }
+    - { k: 4, s: 16, c: 86, m: 85 }
+    - { k: 5, s: 25, c: 77, m: 76 }
+    - { k: 6, s: 36, c: 66, m: 65 }
+  stem: |
+    The function $f(x) = \sqrt{x - {{k}}\sqrt{x}}$ has the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find the least positive number in the domain.
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        How many of the whole numbers $0, 1, 2, \ldots, 100$ are in the domain?
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The inner square root needs $x \ge 0$. The outer one needs $x - {{k}}\sqrt{x} \ge 0$. Write $x$ as $\sqrt{x} \times \sqrt{x}$ and factorize:
+    $$\sqrt{x}\left(\sqrt{x} - {{k}}\right) \ge 0.$$
+    If $x$ is positive, $\sqrt{x}$ is positive, so the bracket can't be negative: $\sqrt{x} \ge {{k}}$, which gives $x \ge {{s}}$. The least positive number in the domain is {{s}}.
+
+    **(b)** Don't forget $x = 0$. There $\sqrt{x} = 0$, so the product is 0, and $f(0) = 0$. So 0 is in the domain as well, on its own.
+
+    The whole numbers from {{s}} to 100 give $100 - {{s}} + 1 = {{m}}$, and 0 makes {{c}}.
+  verify: |
+    def answers(k, **rest):
+        # exact test, by comparing squares of numbers that aren't negative
+        inside = [n for n in range(0, 101) if n*n >= k*k*n]
+        x = symbols("x", positive=True)
+        r = solve(x - k*sqrt(x), x)
+        assert len(r) == 1 and min(n for n in inside if n > 0) == r[0]
+        return {"a": r[0], "b": len(inside)}
+
+# Rating: finds that a number and its reciprocal pair up, then uses it on a long sum; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.functions.partners-in-a-long-sum
+  title: "Partners in a Long Sum"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: 3, r: '\frac{9}{10}', s: '\frac{1}{10}', N: 50, M: 49, T: 99 }
+    - { k: 2, r: '\frac{4}{5}', s: '\frac{1}{5}', N: 80, M: 79, T: 159 }
+    - { k: 4, r: '\frac{16}{17}', s: '\frac{1}{17}', N: 100, M: 99, T: 199 }
+    - { k: 5, r: '\frac{25}{26}', s: '\frac{1}{26}', N: 60, M: 59, T: 119 }
+  stem: |
+    $$f(x) = \frac{x^2}{1 + x^2}$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f({{k}}) + f\left(\dfrac{1}{ {{k}} }\right)$.
+      rating: 1400
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: |
+        Find the exact value of
+        $$f(1) + f(2) + f(3) + \cdots + f({{N}}) + f\left(\frac{1}{2}\right) + f\left(\frac{1}{3}\right) + \cdots + f\left(\frac{1}{ {{N}} }\right).$$
+      rating: 1560
+      answer: { type: numeric, key: '\frac{ {{T}} }{2}', form: [exact] }
+  solution: |
+    **(a)** $f({{k}}) = {{r}}$. Also,
+    $$f\left(\frac{1}{ {{k}} }\right) = \frac{\frac{1}{ {{k}}^2} }{1 + \frac{1}{ {{k}}^2} } = \frac{1}{ {{k}}^2 + 1} = {{s}},$$
+    after multiplying the top and the bottom by ${{k}}^2$. The sum is 1.
+
+    **(b)** The same thing happens for every $x$ that isn't 0. Multiply the top and the bottom of $f\left(\dfrac{1}{x}\right)$ by $x^2$:
+    $$f\left(\frac{1}{x}\right) = \frac{1}{x^2 + 1}, \qquad\text{so}\qquad f(x) + f\left(\frac{1}{x}\right) = \frac{x^2 + 1}{1 + x^2} = 1.$$
+    So put the terms in pairs: $f(2)$ with $f\left(\frac{1}{2}\right)$, $f(3)$ with $f\left(\frac{1}{3}\right)$, and so on up to {{N}}. That is {{M}} pairs, each adding to 1.
+
+    Only $f(1) = \dfrac{1}{2}$ is left without a partner. The total is ${{M}} + \dfrac{1}{2} = \dfrac{ {{T}} }{2}$.
+  verify: |
+    def answers(k, N, **rest):
+        f = lambda x: Rational(x)**2/(1 + Rational(x)**2)
+        total = sum(f(n) for n in range(1, N + 1)) + sum(f(Rational(1, n)) for n in range(2, N + 1))
+        return {"a": f(k) + f(Rational(1, k)), "b": total}
+
+# Rating: one idea, that the two choices of sign can't be mixed, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.functions.functions.functions-that-keep-distances
+  title: "Functions That Keep Distances the Same"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    A function $f$ is defined for every real number. Two outputs are always the same distance apart as their inputs. In other words, for all real $x$ and $y$,
+    $$\left(f(x) - f(y)\right)^2 = (x - y)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        Suppose first that $f(0) = 0$. Prove that for each $x$, $f(x)$ is either $x$ or $-x$.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: zero, description: "Puts y = 0 (or x = 0) to get f(x)² = x², and concludes", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Part (a) leaves open that $f(x)$ is $x$ for some inputs and $-x$ for others. Still with $f(0) = 0$, prove that this can't happen: either $f(x) = x$ for every $x$, or $f(x) = -x$ for every $x$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that f(a) = a and f(b) = −b for two numbers a and b that aren't 0", points: 1, dimension: proof }
+          - { id: use, description: "Uses the rule for the pair a, b to get (a + b)² = (a − b)²", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Deduces ab = 0, which is a contradiction, and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now $f(0)$ can be any number. Find every function that keeps distances the same, and explain why there are no others.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: shift, description: "Looks at g(x) = f(x) − f(0) and shows that it keeps distances the same and has g(0) = 0", points: 1, dimension: reasoning }
+          - { id: list, description: "Concludes that f(x) = x + c or f(x) = −x + c, where c is any number", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks that all of these functions do keep distances the same", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Put $y = 0$. Since $f(0) = 0$, the rule becomes $\left(f(x)\right)^2 = x^2$. Two numbers with the same square are equal or opposite, so $f(x) = x$ or $f(x) = -x$.
+
+    **(b)** For $x = 0$, the two choices are the same. So suppose that there are two numbers $a$ and $b$, neither of them 0, with $f(a) = a$ and $f(b) = -b$. Put $x = a$ and $y = b$ in the rule:
+    $$\left(a - (-b)\right)^2 = (a - b)^2 \quad\Rightarrow\quad a^2 + 2ab + b^2 = a^2 - 2ab + b^2 \quad\Rightarrow\quad 4ab = 0.$$
+    But neither $a$ nor $b$ is 0, so $ab$ can't be 0. This is a contradiction. So the choice of sign is the same for every $x$ that isn't 0, and $f(x) = x$ for every $x$, or $f(x) = -x$ for every $x$.
+
+    **(c)** Let $c = f(0)$ and $g(x) = f(x) - c$. Then $g(0) = 0$. Also $g(x) - g(y) = f(x) - f(y)$, because the $c$ cancels, so $g$ keeps distances the same as well. By part (b), $g(x) = x$ for every $x$, or $g(x) = -x$ for every $x$. So
+    $$f(x) = x + c \qquad\text{or}\qquad f(x) = -x + c.$$
+
+    These all work, for every number $c$: in the first, $f(x) - f(y) = x - y$, and in the second, $f(x) - f(y) = -(x - y)$. Both have the square $(x - y)^2$. So these are exactly the functions that keep distances the same.
+
+# Rating: two opposite conditions that leave only two numbers, then a change that opens gaps; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.domain-of-two-numbers
+  title: "A Domain With Only Two Numbers"
+  skills: { primary: meth.functions.functions }
+  subsection: "Domain and range"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1490 }
+  variants:
+    - { k: 3, s: 9, c: 25, d: 5 }
+    - { k: 2, s: 4, c: 36, d: 6 }
+    - { k: 5, s: 25, c: 49, d: 7 }
+    - { k: 4, s: 16, c: 81, d: 9 }
+  stem: |
+    The function $f(x) = \sqrt{x^2 - {{s}}} + \sqrt{ {{s}} - x^2}$ has the largest possible domain.
+  parts:
+    - id: a
+      prompt: |
+        Find every number in the domain of $f$.
+      rating: 1440
+      answer: { type: set, key: ['-{{k}}', '{{k}}'] }
+    - id: b
+      prompt: |
+        Now let $g(x) = \sqrt{x^2 - {{s}}} + \sqrt{c - x^2}$, where $c$ is a constant. For which values of $c$ is there at least one number in the domain of $g$?
+      rating: 1480
+      answer: { type: interval, variable: c, key: '[{{s}}, \infty)' }
+    - id: c
+      prompt: |
+        Find the domain of $g$ when $c = {{c}}$.
+      marks: 2
+      rating: 1490
+      answer: { type: interval, variable: x, key: '[-{{d}}, -{{k}}] \cup [{{k}}, {{d}}]' }
+  solution: |
+    **(a)** The first square root needs $x^2 \ge {{s}}$. The second one needs $x^2 \le {{s}}$. Both are true only when $x^2 = {{s}}$, so $x = {{k}}$ or $x = -{{k}}$. The domain has just these two numbers.
+
+    **(b)** Now both $x^2 \ge {{s}}$ and $x^2 \le c$ must be true, so $x^2$ is between ${{s}}$ and $c$. There is such a value of $x^2$ exactly when $c \ge {{s}}$.
+
+    **(c)** With $c = {{c}}$, we need ${{s}} \le x^2 \le {{c}}$. For positive $x$ this is ${{k}} \le x \le {{d}}$. Squares are the same for negative numbers, so $-{{d}} \le x \le -{{k}}$ also works. The domain is
+    $$-{{d}} \le x \le -{{k}} \quad \text{or} \quad {{k}} \le x \le {{d}}.$$
+  verify: |
+    def answers(s, c, **rest):
+        x = symbols("x", real=True)
+        both = lambda u: Intersection(solveset(x**2 - s >= 0, x, S.Reals), solveset(u - x**2 >= 0, x, S.Reals))
+        assert both(s - Rational(1, 100)) == S.EmptySet and both(s + Rational(1, 100)) != S.EmptySet
+        return {"a": sorted(both(s)), "b": Interval(s, oo), "c": both(c)}
+
+# Rating: follows each digit until it stops changing, then works backward; nearest anchor: tape vowels together (1450).
+- id: meth.functions.functions.squaring-the-last-digit
+  title: "Squaring the Last Digit Again and Again"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  stem: |
+    The domain of $f$ is the ten digits $0, 1, 2, \ldots, 9$. For each digit $d$, $f(d)$ is the last digit of $d^2$. For example, $7^2 = 49$, so $f(7) = 9$.
+  parts:
+    - id: a
+      prompt: |
+        Find the range of $f$.
+      rating: 1400
+      answer: { type: set, key: ['0', '1', '4', '5', '6', '9'] }
+    - id: b
+      prompt: |
+        $f$ is applied to a digit 100 times, one after another. List every digit that can be the final result.
+      marks: 2
+      rating: 1450
+      answer: { type: set, key: ['0', '1', '5', '6'] }
+    - id: c
+      prompt: |
+        For how many of the ten digits is this final result equal to 6?
+      rating: 1460
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** Work out every output.
+
+    | $d$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | $f(d)$ | 0 | 1 | 4 | 9 | 6 | 5 | 6 | 9 | 4 | 1 |
+
+    The range is the set of different outputs, $\{0, 1, 4, 5, 6, 9\}$.
+
+    **(b)** After one step, the digit is 0, 1, 4, 5, 6 or 9. Apply $f$ again: 4 becomes 6 and 9 becomes 1. The other four don't change, because $f(0) = 0$, $f(1) = 1$, $f(5) = 5$ and $f(6) = 6$.
+
+    So after two steps, the digit is 0, 1, 5 or 6, and it stays the same from then on. The final result is one of 0, 1, 5 and 6, and each of them is possible.
+
+    **(c)** Work backward from 6. The digits 4 and 6 become 6 in one step. The digits 2 and 8 become 4 first, and then 6. No other digit gets there, so the answer is 4 digits: 2, 4, 6 and 8.
+  verify: |
+    def answers():
+        def go(d, n):
+            for _ in range(n):
+                d = d*d % 10
+            return d
+        ends = [go(d, 100) for d in range(10)]
+        return {"a": sorted({go(d, 1) for d in range(10)}), "b": sorted(set(ends)), "c": ends.count(6)}
+
+# Rating: finds outputs on each piece of two step functions and compares them; nearest anchor: a found projection (1500).
+- id: meth.functions.functions.round-then-double
+  title: "Rounding Before or After Doubling"
+  skills: { primary: meth.functions.functions }
+  subsection: "Graphs of functions"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1470 }
+  variants:
+    - { x: '1.3', a: 3, b: 2, d: '2.6', r: 1 }
+    - { x: '4.7', a: 9, b: 10, d: '9.4', r: 5 }
+    - { x: '3.4', a: 7, b: 6, d: '6.8', r: 3 }
+    - { x: '2.6', a: 5, b: 6, d: '5.2', r: 3 }
+  stem: |
+    For $x \ge 0$, let $f(x)$ be $x$ rounded to the nearest whole number. A number exactly halfway between two whole numbers is rounded up, so $f(2.5) = 3$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f(2x)$ and $2f(x)$ when $x = {{x}}$, in that order.
+      rating: 1330
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        For which values of $x$ in the interval $0 \le x < 1$ is $f(2x) = 2f(x)$?
+      marks: 3
+      rating: 1520
+      answer: { type: interval, variable: x, key: '[0, \frac{1}{4}) \cup [\frac{3}{4}, 1)' }
+    - id: c
+      prompt: |
+        List every value that $f(2x) - 2f(x)$ takes for $0 \le x < 1$.
+      rating: 1510
+      answer: { type: set, key: ['-1', '0', '1'] }
+  solution: |
+    **(a)** $2 \times {{x}} = {{d}}$, which is rounded to ${{a}}$. And ${{x}}$ is rounded to ${{r}}$, so $2f(x) = {{b}}$.
+
+    **(b)** Find where each function changes its value for $0 \le x < 1$.
+
+    - $f(x)$ is 0 for $x < \frac{1}{2}$ and 1 for $x \ge \frac{1}{2}$. So $2f(x)$ is 0 and then 2.
+    - $f(2x)$ is 0 when $2x < \frac{1}{2}$, 1 when $\frac{1}{2} \le 2x < \frac{3}{2}$, and 2 when $2x \ge \frac{3}{2}$. So it changes at $x = \frac{1}{4}$ and $x = \frac{3}{4}$.
+
+    | | $0 \le x < \frac{1}{4}$ | $\frac{1}{4} \le x < \frac{1}{2}$ | $\frac{1}{2} \le x < \frac{3}{4}$ | $\frac{3}{4} \le x < 1$ |
+    |---|---|---|---|---|
+    | $f(2x)$ | 0 | 1 | 1 | 2 |
+    | $2f(x)$ | 0 | 0 | 2 | 2 |
+
+    They are equal for $0 \le x < \frac{1}{4}$ and for $\frac{3}{4} \le x < 1$.
+
+    **(c)** From the table, the differences are $0$, $1$, $-1$ and $0$. So $f(2x) - 2f(x)$ takes the values $-1$, 0 and 1.
+  verify: |
+    def answers(x, **rest):
+        f = lambda t: floor(t + Rational(1, 2))
+        v = Rational(x)
+        cuts = [Rational(j, 4) for j in range(5)]
+        same, seen = S.EmptySet, set()
+        for p, q in zip(cuts, cuts[1:]):
+            d = {f(2*t) - 2*f(t) for t in [p + (q - p)*Rational(j, 50) for j in range(50)]}
+            assert len(d) == 1
+            seen |= d
+            if d == {0}:
+                same = Union(same, Interval.Ropen(p, q))
+        return {"a": [f(2*v), 2*f(v)], "b": same, "c": sorted(seen)}
+
+# Rating: builds one formula that chooses between two numbers, with the case split to be found; nearest anchor: a non-obvious case split (1550).
+- id: meth.functions.functions.one-formula-for-the-larger
+  title: "One Formula That Picks the Larger Number"
+  skills: { primary: meth.functions.functions }
+  subsection: "Function notation"
+  rating: 1580
+  responseSkills: { reasoning: 1560, proof: 1580 }
+  stem: |
+    Remember that $\sqrt{x}$ is never negative. For example, $\sqrt{(-3)^2} = \sqrt{9} = 3$, not $-3$. For any two real numbers $a$ and $b$, let
+    $$M = \frac{a + b + \sqrt{(a - b)^2}}{2}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $M$ is always the larger of the two numbers $a$ and $b$. (If they are equal, $M$ is that number.)
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: first, description: "Shows that M = a when a ≥ b, because the square root is then a − b", points: 1, dimension: reasoning }
+          - { id: second, description: "Shows that M = b when a < b, because the square root is then b − a and not a − b", points: 1, dimension: reasoning }
+          - { id: complete, description: "Covers every case, including a = b, and concludes that M is the larger number", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write a similar formula for the *smaller* of $a$ and $b$, and prove that it works.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: formula, description: "Gives a correct formula, such as (a + b − √((a − b)²))/2", points: 1, dimension: reasoning }
+          - { id: justify, description: "Proves the formula, by the two cases or by using that the larger and the smaller number add to a + b", points: 1, dimension: proof }
+  solution: |
+    **(a)** The value of $\sqrt{(a - b)^2}$ is the one of $a - b$ and $b - a$ that isn't negative.
+
+    - If $a \ge b$, then $a - b \ge 0$, so $\sqrt{(a - b)^2} = a - b$. Then
+      $$M = \frac{a + b + a - b}{2} = a.$$
+      This is the larger number, or both numbers if they are equal.
+    - If $a < b$, then $b - a > 0$, so $\sqrt{(a - b)^2} = b - a$. Then
+      $$M = \frac{a + b + b - a}{2} = b.$$
+      This is the larger number.
+
+    One of these cases is always true, so $M$ is always the larger of $a$ and $b$.
+
+    **(b)** The larger number and the smaller number always add to $a + b$. So the smaller number is
+    $$a + b - M = \frac{2a + 2b - (a + b) - \sqrt{(a - b)^2}}{2} = \frac{a + b - \sqrt{(a - b)^2}}{2}.$$
+    For example, for 2 and 7 this gives $\dfrac{9 - 5}{2} = 2$.
+
+# Rating: sees that 5 coins of one kind can always be swapped for 3 of the other, then counts; nearest anchor: groups with no labels (1600).
+- id: meth.functions.functions.fewest-coins
+  title: "The Fewest Coins That Make an Amount"
+  skills: { primary: meth.functions.functions }
+  subsection: "Functions as mappings and rules"
+  rating: 1610
+  responseSkills: { calculation: 1550, reasoning: 1610, reading: 1550 }
+  stem: |
+    A country has only two kinds of coin, worth \$3 and \$5. If an amount of $n$ dollars can be made exactly with these coins, let $f(n)$ be the *least* number of coins that make it. For example, $f(15) = 3$, because three \$5 coins are better than five \$3 coins. The domain of $f$ is all the positive whole numbers $n$ that can be made.
+  parts:
+    - id: a
+      prompt: |
+        Which positive whole numbers are *not* in the domain of $f$?
+      rating: 1440
+      answer: { type: set, key: ['1', '2', '4', '7'] }
+    - id: b
+      prompt: |
+        Find $f(49)$.
+      rating: 1500
+      answer: { type: numeric, key: '11' }
+    - id: c
+      prompt: |
+        How many numbers $n$ have $f(n) = 6$?
+      marks: 3
+      rating: 1610
+      answer: { type: numeric, key: '5' }
+  solution: |
+    **(a)** The amounts 3, 5 and 6 can be made, but 1, 2, 4 and 7 can't. Next, $8 = 3 + 5$, $9 = 3 + 3 + 3$ and $10 = 5 + 5$. These are three numbers in a row, and adding \$3 coins to them gives every larger number. So only 1, 2, 4 and 7 aren't in the domain.
+
+    **(b)** Five \$3 coins can always be swapped for three \$5 coins. This saves two coins. So the least number of coins has at most four \$3 coins. For \$49, try 0, 1, 2, 3 and 4 of them. The amount left must be a multiple of 5:
+    $$49, \quad 46, \quad 43, \quad 40, \quad 37.$$
+    Only 40 works, so there are three \$3 coins and eight \$5 coins, and $f(49) = 11$.
+
+    **(c)** Let there be $t$ coins of \$3. As in part (b), $f(n) = 6$ needs $t \le 4$, and the other $6 - t$ coins are \$5. So $n = 3t + 5(6 - t) = 30 - 2t$.
+
+    Each of $t = 0, 1, 2, 3, 4$ gives a different amount: 30, 28, 26, 24 and 22. With at most four \$3 coins, there is only one way to make each amount, because two such ways would differ by a multiple of five \$3 coins. So these really are the least numbers of coins, and there are 5 values of $n$.
+  verify: |
+    def answers():
+        best = {}
+        for a in range(0, 80):
+            for b in range(0, 80):
+                n = 3*a + 5*b
+                if n > 0:
+                    best[n] = min(best.get(n, 999), a + b)
+        return {"a": [n for n in range(1, 100) if n not in best], "b": best[49], "c": sum(1 for n in best if n < 200 and best[n] == 6)}

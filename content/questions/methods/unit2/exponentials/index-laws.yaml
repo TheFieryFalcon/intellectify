@@ -1,0 +1,1255 @@
+# Index laws (2.1.1 to 2.1.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.exponentials.index-laws.evaluate-fractional-index
+  title: "Evaluating a Fractional Index"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { b: 27, p: 2, q: 3, r: 3, v: 9 }
+    - { b: 16, p: 3, q: 2, r: 4, v: 64 }
+    - { b: 32, p: 3, q: 5, r: 2, v: 8 }
+    - { b: 81, p: 3, q: 4, r: 3, v: 27 }
+    - { b: 125, p: 2, q: 3, r: 5, v: 25 }
+  stem: |
+    Evaluate ${{b}}^{\frac{ {{p}} }{ {{q}} }}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The denominator of the index is the root and the numerator is the power.
+
+    ${{r}}^{ {{q}} } = {{b}}$, so ${{b}}^{\frac{1}{ {{q}} }} = {{r}}$. Then ${{b}}^{\frac{ {{p}} }{ {{q}} }} = {{r}}^{ {{p}} } = {{v}}$.
+  verify: |
+    def answers(b, p, q, r, v):
+        return {"a": Integer(b)**Rational(p, q)}
+
+- id: meth.exponentials.index-laws.into-scientific-notation
+  title: "Writing a Number in Scientific Notation"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1050
+  responseSkills: { calculation: 1000 }
+  variants:
+    - { t: '0.000\,34', num: '0.00034', a: '3.4', n: -4 }
+    - { t: '0.007\,06', num: '0.00706', a: '7.06', n: -3 }
+    - { t: '518\,000', num: '518000', a: '5.18', n: 5 }
+    - { t: '0.000\,009\,2', num: '0.0000092', a: '9.2', n: -6 }
+    - { t: '20\,300\,000', num: '20300000', a: '2.03', n: 7 }
+  stem: |
+    Write ${{t}}$ in scientific notation, $a \times 10^n$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Move the decimal point to just after the first nonzero digit, which gives $a = {{a}}$. The number of places it moved is the size of $n$, and $n$ is negative for a number less than 1. So ${{t}} = {{a}} \times 10^{ {{n}} }$.
+  verify: |
+    def answers(t, num, a, n):
+        x, k = Rational(num), 0
+        while x >= 10:
+            x, k = x/10, k + 1
+        while x < 1:
+            x, k = x*10, k - 1
+        return {"a": x, "b": k}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.exponentials.index-laws.quotient-of-powers
+  title: "Simplifying a Quotient of Powers"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { c: 2, a: 3, b: -1, p: 4, d: 8, r: 5, s: -6, cp: 16, ap: 12, bp: -4, k: '2', m: 7, n: 2 }
+    - { c: 3, a: 2, b: -2, p: 3, d: 9, r: -1, s: -4, cp: 27, ap: 6, bp: -6, k: '3', m: 7, n: -2 }
+    - { c: 5, a: -1, b: 3, p: 2, d: 10, r: -4, s: 2, cp: 25, ap: -2, bp: 6, k: '\frac{5}{2}', m: 2, n: 4 }
+    - { c: 2, a: -2, b: 3, p: 3, d: 6, r: -5, s: 4, cp: 8, ap: -6, bp: 9, k: '\frac{4}{3}', m: -1, n: 5 }
+  stem: |
+    Write $\dfrac{({{c}}x^{ {{a}} }y^{ {{b}} })^{ {{p}} }}{ {{d}}x^{ {{r}} }y^{ {{s}} }}$ in the form $kx^my^n$.
+  parts:
+    - id: a
+      prompt: $k, m, n$, in that order
+      answer: { type: list, key: ['{{k}}', '{{m}}', '{{n}}'] }
+  solution: |
+    Every factor in the brackets gets the power ${{p}}$, so the top is ${{cp}}x^{ {{ap}} }y^{ {{bp}} }$.
+
+    Divide the numbers, and subtract the indices of each base:
+    - $k = \dfrac{ {{cp}} }{ {{d}} } = {{k}}$
+    - $m = {{ap}} - ({{r}}) = {{m}}$
+    - $n = {{bp}} - ({{s}}) = {{n}}$
+
+    So the expression is ${{k}}x^{ {{m}} }y^{ {{n}} }$.
+  verify: |
+    def answers(c, a, b, p, d, r, s, **rest):
+        x, y = symbols("x y", positive=True)
+        e = expand_power_base(powsimp((c*x**a*y**b)**p / (d*x**r*y**s)))
+        k = e.subs({x: 1, y: 1})
+        m = simplify(x*diff(e, x)/e)
+        n = simplify(y*diff(e, y)/e)
+        return {"a": [k, m, n]}
+
+- id: meth.exponentials.index-laws.sunlight-travel-time
+  title: "How Long Sunlight Takes to Arrive"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1250
+  requiresCalculator: true
+  responseSkills: { calculation: 1200, reading: 1210 }
+  variants:
+    - { planet: Earth, d: '1.496', n: 11, t: '499' }
+    - { planet: Mars, d: '2.279', n: 11, t: '760' }
+    - { planet: Venus, d: '1.082', n: 11, t: '361' }
+    - { planet: Mercury, d: '5.791', n: 10, t: '193' }
+  stem: |
+    Light travels at $2.998 \times 10^8$ m/s, and {{planet}} is on average ${{d}} \times 10^{ {{n}} }$ m from the Sun. How many seconds does sunlight take to reach {{planet}}? Give your answer to 3 significant figures.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{t}}', sigFigs: 3, unit: s }
+  solution: |
+    Time is distance divided by speed:
+    $$\frac{ {{d}} \times 10^{ {{n}} }}{2.998 \times 10^8} = \frac{ {{d}} }{2.998} \times 10^{ {{n}} - 8} \approx {{t}} \text{ s, to 3 significant figures.}$$
+  verify: |
+    def answers(planet, d, n, t):
+        x = Rational(d)*10**n / (Rational("2.998")*10**8)
+        place = 1
+        while x / place >= 1000:
+            place *= 10
+        assert 100 <= x / place < 1000
+        return {"a": floor(x/place + Rational(1, 2))*place}
+
+- id: meth.exponentials.index-laws.negative-index-of-fraction
+  title: "A Fraction to a Negative Fractional Index"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { a: 8, b: 27, p: 2, q: 3, ra: 2, rb: 3, v: '\frac{9}{4}' }
+    - { a: 16, b: 81, p: 3, q: 4, ra: 2, rb: 3, v: '\frac{27}{8}' }
+    - { a: 9, b: 25, p: 3, q: 2, ra: 3, rb: 5, v: '\frac{125}{27}' }
+    - { a: 64, b: 125, p: 2, q: 3, ra: 4, rb: 5, v: '\frac{25}{16}' }
+  stem: |
+    Evaluate $\left(\dfrac{ {{a}} }{ {{b}} }\right)^{-\frac{ {{p}} }{ {{q}} }}$. Give an exact answer.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact, simplified-fraction] }
+  solution: |
+    The negative index turns the fraction upside down: $\left(\dfrac{ {{b}} }{ {{a}} }\right)^{\frac{ {{p}} }{ {{q}} }}$.
+
+    Take the root first. Since ${{rb}}^{ {{q}} } = {{b}}$ and ${{ra}}^{ {{q}} } = {{a}}$, $\left(\dfrac{ {{b}} }{ {{a}} }\right)^{\frac{1}{ {{q}} }} = \dfrac{ {{rb}} }{ {{ra}} }$.
+
+    Then take the power: $\left(\dfrac{ {{rb}} }{ {{ra}} }\right)^{ {{p}} } = {{v}}$.
+  verify: |
+    def answers(a, b, p, q, **rest):
+        return {"a": Rational(integer_nthroot(b, q)[0], integer_nthroot(a, q)[0])**p}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.exponentials.index-laws.sums-of-powers-cancel
+  title: "Adding and Subtracting Powers of 2"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    Simplify $\dfrac{2^{n+3} - 2^n}{2^{n+1} + 2^{n-1}}$, giving your answer as a number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{14}{5}' }
+  solution: |
+    The index laws don't combine sums, so factorize instead. Write every term with the factor $2^n$:
+    $$2^{n+3} - 2^n = 2^n(2^3 - 1) = 7 \times 2^n$$
+    $$2^{n+1} + 2^{n-1} = 2^n\left(2 + \tfrac{1}{2}\right) = \tfrac{5}{2} \times 2^n$$
+
+    The factor $2^n$ cancels, which leaves $7 \div \dfrac{5}{2} = \dfrac{14}{5}$.
+  verify: |
+    def answers():
+        vals = {(Integer(2)**(n + 3) - Integer(2)**n) / (Integer(2)**(n + 1) + Integer(2)**(n - 1)) for n in range(-4, 9)}
+        assert len(vals) == 1
+        return {"a": vals.pop()}
+
+- id: meth.exponentials.index-laws.order-huge-powers
+  title: "Putting Four Huge Powers in Order"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1430
+  responseSkills: { reasoning: 1420 }
+  stem: |
+    Which list is in order from smallest to largest?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$2^{900},\; 3^{600},\; 5^{450},\; 7^{300}$' }
+        - { id: b, text: '$7^{300},\; 2^{900},\; 3^{600},\; 5^{450}$' }
+        - { id: c, text: '$7^{300},\; 5^{450},\; 3^{600},\; 2^{900}$' }
+        - { id: d, text: '$2^{900},\; 7^{300},\; 3^{600},\; 5^{450}$' }
+        - { id: e, text: '$7^{300},\; 3^{600},\; 2^{900},\; 5^{450}$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    All four indices are multiples of 150, so write each number as a power with index 150:
+    - $2^{900} = (2^6)^{150} = 64^{150}$
+    - $3^{600} = (3^4)^{150} = 81^{150}$
+    - $5^{450} = (5^3)^{150} = 125^{150}$
+    - $7^{300} = (7^2)^{150} = 49^{150}$
+
+    With the same positive index, the larger base gives the larger number. Since $49 < 64 < 81 < 125$, the order is $7^{300},\; 2^{900},\; 3^{600},\; 5^{450}$.
+  verify: |
+    def answers():
+        n = {"2": 2**900, "3": 3**600, "5": 5**450, "7": 7**300}
+        order = "".join(sorted(n, key=n.get))
+        return {"a": {"2357": "a", "7235": "b", "7532": "c", "2735": "d", "7325": "e"}[order]}
+
+- id: meth.exponentials.index-laws.radical-inside-radical
+  title: "A Radical Inside a Radical"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { inner: '\sqrt[3]{x^2}', ip: 2, iq: 3, dq: 4, dp: 3, below: '\sqrt[4]{x^3}', s: '\frac{5}{3}', h: '\frac{5}{6}', d: '\frac{3}{4}', v: '\frac{1}{12}' }
+    - { inner: '\sqrt[4]{x^3}', ip: 3, iq: 4, dq: 3, dp: 1, below: '\sqrt[3]{x}', s: '\frac{7}{4}', h: '\frac{7}{8}', d: '\frac{1}{3}', v: '\frac{13}{24}' }
+    - { inner: '\sqrt[5]{x^2}', ip: 2, iq: 5, dq: 3, dp: 2, below: '\sqrt[3]{x^2}', s: '\frac{7}{5}', h: '\frac{7}{10}', d: '\frac{2}{3}', v: '\frac{1}{30}' }
+  stem: |
+    For $x > 0$, $\dfrac{\sqrt{x\,{{inner}}}}{ {{below}} } = x^n$. Find the exact value of $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{v}}', form: [exact, simplified-fraction] }
+  solution: |
+    Work from the inside out, with fractional indices.
+
+    Inside the square root, $x \times {{inner}} = x^{1 + \frac{ {{ip}} }{ {{iq}} }} = x^{ {{s}} }$.
+
+    The square root halves the index, so the top is $x^{ {{h}} }$. The bottom is ${{below}} = x^{ {{d}} }$.
+
+    Subtract the indices: $n = {{h}} - {{d}} = {{v}}$.
+  verify: |
+    def answers(ip, iq, dp, dq, **rest):
+        x = symbols("x", positive=True)
+        e = sqrt(x*root(x**ip, iq)) / root(x**dp, dq)
+        return {"a": simplify(x*diff(e, x)/e)}
+
+- id: meth.exponentials.index-laws.gold-leaf-layers
+  title: "Counting the Atoms Through Gold Leaf"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reading: 1400 }
+  stem: |
+    One gram of gold can be beaten into a sheet with an area of 0.55 m². Each cubic centimeter of gold has a mass of 19.3 g, and a gold atom is $2.88 \times 10^{-8}$ cm wide.
+
+    The thickness of the sheet is $a \times 10^n$ cm in scientific notation.
+  parts:
+    - id: a
+      prompt: $a$, to 3 significant figures
+      rating: 1420
+      answer: { type: numeric, key: '9.42', sigFigs: 3 }
+    - id: b
+      prompt: $n =$
+      rating: 1420
+      answer: { type: numeric, key: '-6' }
+    - id: c
+      prompt: How many atom widths thick the sheet is, to 3 significant figures
+      rating: 1440
+      answer: { type: numeric, key: '327', sigFigs: 3 }
+  solution: |
+    The volume of 1 g of gold is $\dfrac{1}{19.3}$ cm³.
+
+    Put the area in square centimeters. Since 1 m = 100 cm, 1 m² = $10^4$ cm², so the area is $0.55 \times 10^4 = 5.5 \times 10^3$ cm².
+
+    Volume is area times thickness, so the thickness is
+    $$\frac{1}{19.3 \times 5.5 \times 10^3} \approx 9.42 \times 10^{-6} \text{ cm.}$$
+
+    Divide by the width of an atom: $\dfrac{9.4206 \times 10^{-6}}{2.88 \times 10^{-8}} \approx 327$ atom widths.
+  verify: |
+    def answers():
+        t = 1 / Rational("19.3") / (Rational("0.55")*100**2)
+        a, n = t, 0
+        while a < 1:
+            a, n = a*10, n - 1
+        layers = t / (Rational("2.88") / 10**8)
+        assert 100 <= layers < 1000
+        return {"a": floor(a*100 + Rational(1, 2))/Integer(100), "b": n, "c": floor(layers + Rational(1, 2))}
+
+- id: meth.exponentials.index-laws.accuracy-of-an-area
+  title: "How Accurate Is the Area?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    The sides of a rectangle are measured as 8.4 cm and 3.6 cm, each correct to 2 significant figures. The true area is at least $L$ cm² and less than $U$ cm².
+  parts:
+    - id: a
+      prompt: The largest $L$ you can be sure of
+      rating: 1420
+      answer: { type: numeric, key: '29.6425' }
+    - id: b
+      prompt: The smallest $U$ you can be sure of
+      rating: 1420
+      answer: { type: numeric, key: '30.8425' }
+    - id: c
+      prompt: The largest number of significant figures at which $L$ and $U$ round to the same value
+      rating: 1470
+      answer: { type: numeric, key: '1' }
+  solution: |
+    A length that rounds to 8.4 is at least 8.35 and less than 8.45. A length that rounds to 3.6 is at least 3.55 and less than 3.65.
+
+    The smallest area uses both smallest sides: $L = 8.35 \times 3.55 = 29.6425$. The largest uses both largest sides: $U = 8.45 \times 3.65 = 30.8425$.
+
+    To 2 significant figures, $L$ rounds to 30 and $U$ rounds to 31. To 1 significant figure, both round to 30. So they agree only to 1 significant figure: the calculated area $8.4 \times 3.6 = 30.24$ is much less accurate than it looks.
+  verify: |
+    def answers():
+        h = Rational(1, 20)
+        w, l = Rational("8.4"), Rational("3.6")
+        L, U = (w - h)*(l - h), (w + h)*(l + h)
+        def sf(x, n):
+            # x is between 10 and 100
+            step = Rational(10)**(2 - n)
+            return floor(x/step + Rational(1, 2))*step
+        return {"a": L, "b": U, "c": max(n for n in range(1, 7) if sf(L, n) == sf(U, n))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.exponentials.index-laws.digits-of-a-product
+  title: "Counting the Digits of a Huge Product"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { p: 160, q: 313, tp: 320, ex: 7, lead: 128, v: 316 }
+    - { p: 210, q: 411, tp: 420, ex: 9, lead: 512, v: 414 }
+    - { p: 255, q: 504, tp: 510, ex: 6, lead: 64, v: 506 }
+  stem: |
+    How many digits does $4^{ {{p}} } \times 5^{ {{q}} }$ have when it is written out in full?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Powers of 10 make digits easy to count, and $10 = 2 \times 5$. So write 4 as $2^2$: $4^{ {{p}} } = 2^{ {{tp}} }$.
+
+    Pair each 5 with a 2. There are ${{q}}$ fives, which leaves ${{tp}} - {{q}} = {{ex}}$ twos:
+    $$2^{ {{tp}} } \times 5^{ {{q}} } = 2^{ {{ex}} } \times (2 \times 5)^{ {{q}} } = {{lead}} \times 10^{ {{q}} }.$$
+
+    Written out, this is ${{lead}}$ followed by ${{q}}$ zeros, so it has ${{v}}$ digits.
+  verify: |
+    def answers(p, q, **rest):
+        n, digits = 4**p * 5**q, 0
+        while n:
+            n, digits = n // 10, digits + 1
+        return {"a": digits}
+
+- id: meth.exponentials.index-laws.back-to-half-indices
+  title: "From x + 1/x Back to √x"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    $x$ is a number greater than 1 with $x + x^{-1} = 7$.
+  parts:
+    - id: a
+      prompt: |
+        $x^{\frac{1}{2}} + x^{-\frac{1}{2}} =$
+      rating: 1500
+      answer: { type: numeric, key: '3', form: [exact] }
+    - id: b
+      prompt: |
+        $x - x^{-1} =$ (exact value)
+      rating: 1560
+      answer: { type: numeric, key: '3\sqrt{5}', form: [exact] }
+  solution: |
+    There is no need to find $x$.
+
+    **(a)** Square the sum. The product of its two terms is $x^{\frac{1}{2}} \times x^{-\frac{1}{2}} = x^0 = 1$, so
+    $$\left(x^{\frac{1}{2}} + x^{-\frac{1}{2}}\right)^2 = x + 2 + x^{-1} = 7 + 2 = 9.$$
+    Both terms are positive, so the sum is 3, not $-3$.
+
+    **(b)** Factorize with $p^2 - q^2 = (p + q)(p - q)$, where $p = x^{\frac{1}{2}}$ and $q = x^{-\frac{1}{2}}$:
+    $$x - x^{-1} = \left(x^{\frac{1}{2}} + x^{-\frac{1}{2}}\right)\left(x^{\frac{1}{2}} - x^{-\frac{1}{2}}\right).$$
+
+    The first bracket is 3. Square the second:
+    $$\left(x^{\frac{1}{2}} - x^{-\frac{1}{2}}\right)^2 = x - 2 + x^{-1} = 7 - 2 = 5.$$
+    Since $x > 1$, $x^{\frac{1}{2}}$ is greater than $x^{-\frac{1}{2}}$, so the second bracket is $\sqrt{5}$. Therefore $x - x^{-1} = 3\sqrt{5}$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        r = max(solve(x + 1/x - 7, x))
+        assert r > 1
+        total, gap = sqrt(r) + 1/sqrt(r), r - 1/r
+        return {"a": sqrt(simplify(expand(total**2))), "b": sqrt(simplify(radsimp(expand(gap**2))))}
+
+- id: meth.exponentials.index-laws.calculator-says-zero
+  title: "When the Calculator Says Zero"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  stem: |
+    A calculator that keeps 10 significant figures says that $\sqrt{10^{12} + 1} - 10^6 = 0$. The true value is a small positive number, $a \times 10^n$ in scientific notation.
+  parts:
+    - id: a
+      prompt: $a$, to 3 significant figures
+      answer: { type: numeric, key: '5.00', sigFigs: 3 }
+    - id: b
+      prompt: $n =$
+      answer: { type: numeric, key: '-7' }
+  solution: |
+    The two numbers agree in their first 10 significant figures, so subtracting them loses everything. Rewrite the difference so that nothing cancels.
+
+    Multiply and divide by the sum, and use $(p - q)(p + q) = p^2 - q^2$:
+    $$\sqrt{10^{12} + 1} - 10^6 = \frac{(10^{12} + 1) - 10^{12}}{\sqrt{10^{12} + 1} + 10^6} = \frac{1}{\sqrt{10^{12} + 1} + 10^6}.$$
+
+    Now the bottom is a sum, and it is extremely close to $10^6 + 10^6 = 2 \times 10^6$. So the value is
+    $$\frac{1}{2 \times 10^6} = 0.5 \times 10^{-6} = 5.00 \times 10^{-7},$$
+    to 3 significant figures.
+  verify: |
+    def answers():
+        x = N(sqrt(Integer(10)**12 + 1) - 10**6, 30)
+        n = 0
+        while x < 1:
+            x, n = x*10, n - 1
+        a = Rational(int(floor(x*100 + 0.5)), 100)
+        if a == 10:
+            a, n = Integer(1), n + 1
+        # x is just under 5, so it rounds up to 5.00.
+        return {"a": a, "b": n}
+
+- id: meth.exponentials.index-laws.equal-powers-relation
+  title: "When Powers of 2, 3 and 6 Are Equal"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630, clarity: 1590 }
+  stem: |
+    $x$, $y$ and $z$ are nonzero numbers with $2^x = 3^y = 6^z$. Prove that $\dfrac{1}{x} + \dfrac{1}{y} = \dfrac{1}{z}$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: link, description: "Links the three equal powers in one form (e.g. names the common value k, or writes 2 and 3 as powers of 6)", points: 1, dimension: proof }
+          - { id: roots, description: "Uses fractional indices to express the bases in terms of one base (e.g. 2 = k^(1/x), 3 = k^(1/y), 6 = k^(1/z))", points: 2, dimension: reasoning }
+          - { id: combine, description: "Uses 2 × 3 = 6 and an index law to get an equation between two powers of the same base (e.g. k^(1/x + 1/y) = k^(1/z))", points: 1, dimension: reasoning }
+          - { id: equate, description: "Concludes the indices are equal, noting that the base is positive and not 1 (e.g. k ≠ 1 because x ≠ 0)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $k = 2^x = 3^y = 6^z$. Then $k > 0$, and $k \ne 1$ because $x \ne 0$.
+
+    Raise $2^x = k$ to the power $\dfrac{1}{x}$: $2 = k^{\frac{1}{x}}$. In the same way, $3 = k^{\frac{1}{y}}$ and $6 = k^{\frac{1}{z}}$.
+
+    Since $2 \times 3 = 6$,
+    $$k^{\frac{1}{x}} \times k^{\frac{1}{y}} = k^{\frac{1}{z}}, \qquad \text{so} \qquad k^{\frac{1}{x} + \frac{1}{y}} = k^{\frac{1}{z}}.$$
+
+    Two powers of the same positive base other than 1 are equal only when their indices are equal. So $\dfrac{1}{x} + \dfrac{1}{y} = \dfrac{1}{z}$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.exponentials.index-laws.powers-equal-to-one
+  title: "Every Way a Power Can Equal 1"
+  skills: { primary: meth.exponentials.index-laws, secondary: [meth.functions.quadratic-equations] }
+  subsection: "The index laws"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, synthesis: 1690 }
+  stem: |
+    Find every real number $x$ with
+    $$\left(x^2 - 7x + 11\right)^{x^2 - 4x - 12} = 1.$$
+  parts:
+    - id: a
+      answer: { type: set, key: ['-2', '2', '4', '5', '6'] }
+  solution: |
+    A power equals 1 in three ways: the index is 0 (with a nonzero base), the base is 1, or the base is $-1$ and the index is an even integer.
+
+    **Index 0.** $x^2 - 4x - 12 = (x - 6)(x + 2) = 0$, so $x = 6$ or $x = -2$. The base is then 5 or 29, not 0, so both work.
+
+    **Base 1.** $x^2 - 7x + 11 = 1$ gives $x^2 - 7x + 10 = (x - 2)(x - 5) = 0$, so $x = 2$ or $x = 5$. Both work, whatever the index is.
+
+    **Base $-1$.** $x^2 - 7x + 11 = -1$ gives $x^2 - 7x + 12 = (x - 3)(x - 4) = 0$, so $x = 3$ or $x = 4$. Check the index.
+    - At $x = 3$ it is $9 - 12 - 12 = -15$, which is odd, so the power is $-1$. Reject $x = 3$.
+    - At $x = 4$ it is $16 - 16 - 12 = -12$, which is even, so the power is 1.
+
+    The solutions are $x = -2, 2, 4, 5, 6$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        b, p = x**2 - 7*x + 11, x**2 - 4*x - 12
+        cand = set(solve(p, x)) | set(solve(b - 1, x)) | set(solve(b + 1, x))
+        good = [c for c in cand if b.subs(x, c) != 0 and Pow(b.subs(x, c), p.subs(x, c)) == 1]
+        return {"a": sorted(good)}
+
+- id: meth.exponentials.index-laws.powers-of-two-starting-with-one
+  title: "Powers of 2 That Start With a 1"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750 }
+  stem: |
+    In scientific notation, $2^{1000} \approx 1.07 \times 10^{301}$. How many of the numbers $2^1, 2^2, 2^3, \ldots, 2^{1000}$ have 1 as their first digit?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '301' }
+  solution: |
+    Group the powers of 2 by how many digits they have.
+
+    **Each length gives exactly one power that starts with 1.** Take the first power of 2 with a given number of digits, for a length of at least 2. The power before it had one digit fewer, so its front number (in scientific notation) was less than 10, and doubling it carried it past 10. The new front number is therefore at least 1 and less than $20 \div 10 = 2$, so the first digit is 1.
+
+    The next power doubles that front number, so it is at least 2. Later powers of the same length are larger still, so none of them starts with 1.
+
+    **Count the lengths.** $2^{1000} \approx 1.07 \times 10^{301}$ has 302 digits, and it starts with 1 itself. So every length from 2 to 302 gives exactly one, which is 301 numbers.
+
+    **Length 1.** The one-digit powers in the list are 2, 4 and 8, and none starts with 1.
+
+    The answer is 301.
+  verify: |
+    def answers():
+        count = 0
+        for k in range(1, 1001):
+            n = 2**k
+            while n >= 10**20:
+                n //= 10**10
+            while n >= 10:
+                n //= 10
+            count += n == 1
+        return {"a": count}
+
+- id: meth.exponentials.index-laws.cube-roots-add-to-four
+  title: "Two Awkward Cube Roots That Add to 4"
+  skills: { primary: meth.exponentials.index-laws, secondary: [meth.functions.polynomials] }
+  subsection: "Fractional indices and radicals"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690, synthesis: 1720 }
+  stem: |
+    Prove that $\sqrt[3]{20 + 14\sqrt{2}} + \sqrt[3]{20 - 14\sqrt{2}}$ is exactly 4.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: approach, description: "Sets up an exact approach, not a decimal check (e.g. cubes the sum, or looks for a + b√2 whose cube is 20 + 14√2)", points: 1, dimension: proof }
+          - { id: product, description: "Finds the exact facts the approach needs (e.g. the product of the two cube roots is the cube root of 400 − 392 = 8, which is 2; or (2 + √2)³ = 20 + 14√2)", points: 2, dimension: reasoning }
+          - { id: equation, description: "Reaches an exact statement that fixes the sum (e.g. s³ = 40 + 6s; or both cube roots, 2 + √2 and 2 − √2)", points: 2, dimension: reasoning }
+          - { id: only, description: "Shows that the sum can only be 4 (e.g. s³ − 6s − 40 = (s − 4)(s² + 4s + 10) and the quadratic has no real zeros; or each real number has exactly one real cube root)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $p = \sqrt[3]{20 + 14\sqrt{2}}$, $q = \sqrt[3]{20 - 14\sqrt{2}}$ and $s = p + q$.
+
+    **The product.** By an index law, the product of the cube roots is the cube root of the product:
+    $$pq = \sqrt[3]{(20 + 14\sqrt{2})(20 - 14\sqrt{2})} = \sqrt[3]{400 - 392} = \sqrt[3]{8} = 2.$$
+
+    **Cube the sum.**
+    $$s^3 = p^3 + 3p^2q + 3pq^2 + q^3 = (p^3 + q^3) + 3pq(p + q).$$
+    Here $p^3 + q^3 = (20 + 14\sqrt{2}) + (20 - 14\sqrt{2}) = 40$ and $3pq = 6$, so $s^3 = 40 + 6s$.
+
+    **Solve.** $s^3 - 6s - 40 = 0$. Since $4^3 - 24 - 40 = 0$, $s - 4$ is a factor:
+    $$s^3 - 6s - 40 = (s - 4)(s^2 + 4s + 10).$$
+    The quadratic is $(s + 2)^2 + 6$, which is never 0. So $s = 4$ is the only real possibility, and $s$ is a real number. The sum is exactly 4.
+
+    **Another way.** Expanding, $(2 + \sqrt{2})^3 = 8 + 12\sqrt{2} + 12 + 2\sqrt{2} = 20 + 14\sqrt{2}$, and in the same way $(2 - \sqrt{2})^3 = 20 - 14\sqrt{2}$. So the cube roots are $2 + \sqrt{2}$ and $2 - \sqrt{2}$, which add to 4.
+
+- id: meth.exponentials.index-laws.largest-nth-root-of-n
+  title: "The Largest of √2, ∛3, ⁴√4, ⁵√5, …"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790, clarity: 1750 }
+  stem: |
+    Prove that $3^{\frac{1}{3}}$ is the largest of the numbers $2^{\frac{1}{2}},\; 3^{\frac{1}{3}},\; 4^{\frac{1}{4}},\; 5^{\frac{1}{5}},\; \ldots$
+
+    (Hint: compare $3^n$ with $n^3$.)
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: remove, description: "Shows that 3^(1/3) > n^(1/n) is the same as 3ⁿ > n³ (e.g. raises both to the power 3n)", points: 1, dimension: reasoning }
+          - { id: start, description: "Checks n = 2 (9 > 8) and n = 4 (81 > 64)", points: 1, dimension: reasoning }
+          - { id: grow, description: "Has a way to go from one n to the next (e.g. 3ⁿ is multiplied by 3, and n³ by (1 + 1/n)³)", points: 2, dimension: reasoning }
+          - { id: bound, description: "Shows that n³ is multiplied by less than 3 for every n ≥ 4 (e.g. (1 + 1/n)³ ≤ (5/4)³ < 3)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that 3ⁿ > n³ for every n ≥ 4, so every other number in the list is smaller than 3^(1/3)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **Remove the roots.** Raise $3^{\frac{1}{3}}$ and $n^{\frac{1}{n}}$ to the power $3n$:
+    $$\left(3^{\frac{1}{3}}\right)^{3n} = 3^n \qquad \text{and} \qquad \left(n^{\frac{1}{n}}\right)^{3n} = n^3.$$
+    Both numbers are positive, so the larger one has the larger power. So $3^{\frac{1}{3}} > n^{\frac{1}{n}}$ exactly when $3^n > n^3$. We show that this is true for $n = 2$ and for every $n \ge 4$.
+
+    **The first cases.** For $n = 2$, $3^2 = 9$ and $2^3 = 8$. For $n = 4$, $3^4 = 81$ and $4^3 = 64$. So $3^n > n^3$ in both.
+
+    **From each $n$ to the next.** When $n$ goes up by 1, $3^n$ is multiplied by 3. At the same time $n^3$ becomes $(n + 1)^3$, so it is multiplied by
+    $$\frac{(n + 1)^3}{n^3} = \left(1 + \frac{1}{n}\right)^3.$$
+    When $n \ge 4$, $\dfrac{1}{n} \le \dfrac{1}{4}$, so this is at most $\left(\dfrac{5}{4}\right)^3 = \dfrac{125}{64}$, which is less than 3.
+
+    So from $n = 4$ on, $3^n$ starts larger than $n^3$ and is multiplied by more at every step. It stays larger, and $3^n > n^3$ for every $n \ge 4$.
+
+    Therefore $3^{\frac{1}{3}}$ is larger than every other number in the list.
+
+# ─────────────── Extra questions ───────────────
+# Rating: a compound fraction from negative indices, then an equation; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.index-laws.two-taps
+  title: "Two Taps and an Index of −1"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: 10, t: 6, l: '60 + 6y', d: 4, n: 60, y: 15 }
+    - { p: 12, t: 4, l: '48 + 4y', d: 8, n: 48, y: 6 }
+    - { p: 20, t: 12, l: '240 + 12y', d: 8, n: 240, y: 30 }
+    - { p: 6, t: 2, l: '12 + 2y', d: 4, n: 12, y: 3 }
+  stem: |
+    One tap fills a tank in $x$ minutes on its own, and another tap fills it in $y$ minutes on its own. With both taps running, the tank is full after $T$ minutes, where
+    $$T = \left(x^{-1} + y^{-1}\right)^{-1}.$$
+  parts:
+    - id: a
+      prompt: Write $T$ as a single fraction with no negative indices.
+      rating: 1420
+      answer: { type: expression, key: '\frac{xy}{x + y}', vars: { x: { domain: [1, 9] }, y: { domain: [1, 9] } } }
+    - id: b
+      prompt: The first tap fills the tank in {{p}} minutes on its own. Together they fill it in {{t}} minutes. How many minutes does the second tap take on its own?
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** Work inside the brackets first:
+    $$x^{-1} + y^{-1} = \frac{1}{x} + \frac{1}{y} = \frac{y + x}{xy}.$$
+
+    The index $-1$ outside turns this whole fraction upside down:
+    $$T = \frac{xy}{x + y}.$$
+
+    It isn't $x + y$. The index laws let you give an index to each factor of a product, but not to each term of a sum.
+
+    **(b)** Put $x = {{p}}$ and $T = {{t}}$:
+    $$\frac{ {{p}}y}{ {{p}} + y} = {{t}}, \qquad {{p}}y = {{l}}, \qquad {{d}}y = {{n}}, \qquad y = {{y}}.$$
+
+    The second tap takes {{y}} minutes on its own.
+  verify: |
+    def answers(p, t, **rest):
+        x, y = symbols("x y", positive=True)
+        T = 1/(1/x + 1/y)
+        return {"a": T, "b": solve(Rational(1, p) + 1/y - Rational(1, t), y)[0]}
+
+# Rating: scientific notation with a change of area units; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.index-laws.everyone-in-one-city
+  title: "Could Everyone on Earth Stand in One City?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1420
+  responseSkills: { calculation: 1390, reading: 1400 }
+  variants:
+    - { s: '0.25', q: '1/4', u: '2.025', K: '2.025', w: 32, e: '31.64' }
+    - { s: '0.4', q: '2/5', u: '3.24', K: '3.24', w: 51, e: '50.63' }
+    - { s: '0.5', q: '1/2', u: '4.05', K: '4.05', w: 63, e: '63.28' }
+  stem: |
+    There are about $8.1 \times 10^9$ people on Earth. Suppose that they all stand close together, and each person takes up {{s}} m² of ground.
+  parts:
+    - id: a
+      prompt: |
+        The area they need is $a \times 10^n$ km² in scientific notation. $a =$
+      rating: 1420
+      answer: { type: numeric, key: '{{K}}' }
+    - id: b
+      prompt: $n =$
+      rating: 1420
+      answer: { type: numeric, key: 3 }
+    - id: c
+      prompt: Perth has an area of about $6.4 \times 10^3$ km². What percentage of Perth would they cover? Give your answer to 2 significant figures.
+      rating: 1400
+      answer: { type: numeric, key: '{{K}} \times \frac{100}{6.4}', sigFigs: 2 }
+  solution: |
+    **(a) and (b)** The area in square meters is
+    $$8.1 \times 10^9 \times {{s}} = {{u}} \times 10^9 \text{ m}^2.$$
+
+    A square kilometer is a square with sides of $10^3$ m, so $1 \text{ km}^2 = 10^3 \times 10^3 = 10^6 \text{ m}^2$. Divide by $10^6$:
+    $$\frac{ {{u}} \times 10^9}{10^6} = {{u}} \times 10^3 \text{ km}^2.$$
+
+    So $a = {{u}}$ and $n = 3$.
+
+    **(c)** The powers of 10 cancel:
+    $$\frac{ {{u}} \times 10^3}{6.4 \times 10^3} \times 100 \approx {{e}},$$
+    which is {{w}}% to 2 significant figures. Everyone on Earth could stand in Perth, with room to spare.
+  verify: |
+    def answers(q, **rest):
+        area = Rational(81, 10)*10**9*Rational(q)/1000**2
+        n = 0
+        while area >= 10**(n + 1): n += 1
+        return {"a": area/10**n, "b": n, "c": area/6400*100}
+
+# Rating: works back through two roundings to a range of numbers; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.exponentials.index-laws.rounding-twice
+  title: "Rounding Once or Rounding Twice"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  words: { p1: person, p2: person }
+  variants:
+    - { a: '2.4', b: '2.5', m: '2.45', l: '2.445', w: '2.447' }
+    - { a: '6.3', b: '6.4', m: '6.35', l: '6.345', w: '6.348' }
+    - { a: '7.1', b: '7.2', m: '7.15', l: '7.145', w: '7.146' }
+    - { a: '3.8', b: '3.9', m: '3.85', l: '3.845', w: '3.849' }
+  stem: |
+    A number $x$ is between {{a}} and {{b}}. {{p1}} rounds $x$ to 2 significant figures. {{p2}} rounds $x$ to 3 significant figures first, and then rounds the result to 2 significant figures.
+
+    Both use the usual rule: when the next digit is 5 or more, round up. For which values of $x$ do they get different answers?
+  parts:
+    - id: a
+      answer: { type: interval, variable: x, key: '[{{l}}, {{m}})' }
+  solution: |
+    **Rounding once.** {{p1}} gets {{a}} when $x < {{m}}$, and {{b}} when $x \ge {{m}}$.
+
+    **Rounding twice.** In the second step, {{p2}} rounds up to {{b}} when the 3-figure number is {{m}} or more. The first step gives {{m}} or more exactly when $x \ge {{l}}$. So {{p2}} gets {{a}} when $x < {{l}}$, and {{b}} when $x \ge {{l}}$.
+
+    The answers differ when {{p2}} has rounded up but {{p1}} hasn't:
+    $${{l}} \le x < {{m}}.$$
+
+    For example, ${{w}}$ becomes {{m}} and then {{b}}, although it is closer to {{a}}. This is why you round only once, at the end.
+  verify: |
+    def answers(a, **rest):
+        lo = int(Rational(str(a))*10000)
+        up = lambda n, s: (n + s//2)//s*s
+        # test every number with 4 decimal places from a to a + 0.1
+        bad = [n for n in range(lo, lo + 1000) if up(n, 1000) != up(up(n, 100), 1000)]
+        assert bad == list(range(bad[0], bad[-1] + 1))
+        return {"a": Interval.Ropen(Rational(bad[0], 10000), Rational(bad[-1] + 1, 10000))}
+
+# Rating: turns two conditions into conditions on the indices of two primes; nearest anchor: Tier 4 setups that have to be seen (1600).
+- id: meth.exponentials.index-laws.square-and-cube-shares
+  title: "One Share Is a Square, Another Is a Cube"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620 }
+  variants:
+    - { p: 2, q: 3, A: '2^3 \times 3^4 = 8 \times 81', n: 648, s: 324, r: 18, c: 216, t: 6 }
+    - { p: 3, q: 2, A: '3^3 \times 2^4 = 27 \times 16', n: 432, s: 144, r: 12, c: 216, t: 6 }
+    - { p: 2, q: 5, A: '2^3 \times 5^4 = 8 \times 625', n: 5000, s: 2500, r: 50, c: 1000, t: 10 }
+    - { p: 5, q: 2, A: '5^3 \times 2^4 = 125 \times 16', n: 2000, s: 400, r: 20, c: 1000, t: 10 }
+  stem: |
+    $N$ is a positive whole number. When $N$ is divided by {{p}}, the result is the square of a whole number. When $N$ is divided by {{q}}, the result is the cube of a whole number.
+
+    Find the smallest possible value of $N$.
+  parts:
+    - id: a
+      prompt: $N =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Write $N$ as a product of prime powers. A number is a square exactly when all of its indices are even, because $(p^k)^2 = p^{2k}$. It is a cube exactly when all of its indices are multiples of 3.
+
+    $N$ is divisible by {{p}} and by {{q}}. For the smallest $N$, use no other primes: $N = {{p}}^a \times {{q}}^b$.
+
+    **Divide by {{p}}.** $\dfrac{N}{ {{p}} } = {{p}}^{a - 1} \times {{q}}^b$ is a square, so $a - 1$ and $b$ are even.
+
+    **Divide by {{q}}.** $\dfrac{N}{ {{q}} } = {{p}}^a \times {{q}}^{b - 1}$ is a cube, so $a$ and $b - 1$ are multiples of 3.
+
+    - $a$ is odd and a multiple of 3. The smallest is $a = 3$.
+    - $b$ is even and 1 more than a multiple of 3. The smallest is $b = 4$.
+
+    So $N = {{A}} = {{n}}$.
+
+    Check: ${{n}} \div {{p}} = {{s}} = {{r}}^2$ and ${{n}} \div {{q}} = {{c}} = {{t}}^3$.
+  verify: |
+    def answers(p, q, **rest):
+        def root(n, k):
+            r = round(n**(1/k))
+            return any(m**k == n for m in (r - 1, r, r + 1))
+        n = p*q
+        while not (n % p == 0 and n % q == 0 and root(n//p, 2) and root(n//q, 3)):
+            n += p*q
+        return {"a": n}
+
+# Rating: factorizes a difference of squares and sees that both factors must be powers of 2; nearest anchor: Specialist proofs near 1650.
+- id: meth.exponentials.index-laws.nine-more-than-a-power-of-two
+  title: "Nine More Than a Power of 2"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    $2^4 + 9 = 25$, which is the square of a whole number.
+
+    Prove that there is no other positive whole number $n$ for which $2^n + 9$ is the square of a whole number.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: factor, description: "Writes 2ⁿ as a product of two whole numbers that differ by 6 (e.g. 2ⁿ = (k − 3)(k + 3))", points: 1, dimension: reasoning }
+          - { id: powers, description: "Explains that both factors must be powers of 2, because their product is a power of 2", points: 1, dimension: reasoning }
+          - { id: differ, description: "Shows that 2 and 8 are the only powers of 2 that differ by 6, covering every case", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that n = 4 is the only possibility", points: 1, dimension: proof }
+  solution: |
+    Suppose that $2^n + 9 = k^2$, where $n$ and $k$ are positive whole numbers. Take 9 from both sides, and factorize the difference of two squares:
+    $$2^n = k^2 - 9 = (k - 3)(k + 3).$$
+
+    The left side is positive and so is $k + 3$, so $k - 3$ is a positive whole number as well.
+
+    **Both factors are powers of 2.** The only prime that divides $2^n$ is 2. So a whole number that divides $2^n$ has no prime factors except 2. So $k - 3 = 2^a$ and $k + 3 = 2^b$ for some whole numbers $a$ and $b$, with $0 \le a < b$.
+
+    **They differ by 6.** Subtract, and take out the smaller power:
+    $$2^b - 2^a = 6, \qquad \text{so} \qquad 2^a\left(2^{b - a} - 1\right) = 6.$$
+
+    Since $b - a \ge 1$, the bracket is an odd number. The only way to write 6 as a power of 2 times an odd number is $2 \times 3$. So $2^a = 2$ and $2^{b - a} - 1 = 3$. This gives $a = 1$ and $2^{b - a} = 4$, so $b = 3$.
+
+    By the index laws, $2^n = 2^a \times 2^b = 2^{1 + 3} = 2^4$. So $n = 4$ is the only possibility.
+
+# Rating: applies a power of 10 to a negative index, then combines two unit changes; nearest anchor: a three-set Venn count (1420), simplified.
+- id: meth.exponentials.index-laws.units-with-negative-indices
+  title: "Changing Units That Have Negative Indices"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1390 }
+  variants:
+    - { metal: Aluminum, d: '2.7', D: 2700, c: 5, C: '0.5' }
+    - { metal: Iron, d: '7.9', D: 7900, c: 8, C: '0.8' }
+    - { metal: Gold, d: '19.3', D: 19300, c: 12, C: '1.2' }
+    - { metal: Lead, d: '11.3', D: 11300, c: 3, C: '0.3' }
+  stem: |
+    Units can be written with negative indices. For example, grams per cubic centimeter is $\text{g cm}^{-3}$, because $\dfrac{\text{g}}{\text{cm}^3} = \text{g} \times \text{cm}^{-3}$.
+  parts:
+    - id: a
+      prompt: Since $1 \text{ cm} = 10^{-2} \text{ m}$, $1 \text{ cm}^{-3} = 10^n \text{ m}^{-3}$. Find $n$.
+      rating: 1380
+      answer: { type: numeric, key: '6' }
+    - id: b
+      prompt: '{{metal}} has a density of ${{d}} \text{ g cm}^{-3}$. How many $\text{kg m}^{-3}$ is this?'
+      rating: 1410
+      answer: { type: numeric, key: '{{D}}' }
+    - id: c
+      prompt: A layer of paint has a mass of ${{c}} \text{ g m}^{-2}$. How many $\text{mg cm}^{-2}$ is this?
+      rating: 1410
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    **(a)** Put $10^{-2} \text{ m}$ in place of the centimeter. The index $-3$ applies to the number as well as to the unit:
+    $$1 \text{ cm}^{-3} = \left(10^{-2} \text{ m}\right)^{-3} = 10^{6} \text{ m}^{-3}, \qquad n = 6.$$
+
+    **(b)** Also $1 \text{ g} = 10^{-3} \text{ kg}$. So
+    $${{d}} \text{ g cm}^{-3} = {{d}} \times 10^{-3} \times 10^{6} \text{ kg m}^{-3} = {{d}} \times 10^3 \text{ kg m}^{-3} = {{D}} \text{ kg m}^{-3}.$$
+
+    **(c)** Here $1 \text{ g} = 10^3 \text{ mg}$ and $1 \text{ m} = 10^2 \text{ cm}$, so $1 \text{ m}^{-2} = \left(10^2 \text{ cm}\right)^{-2} = 10^{-4} \text{ cm}^{-2}$. So
+    $${{c}} \text{ g m}^{-2} = {{c}} \times 10^3 \times 10^{-4} \text{ mg cm}^{-2} = {{c}} \times 10^{-1} \text{ mg cm}^{-2} = {{C}} \text{ mg cm}^{-2}.$$
+
+    A larger unit of length makes "per unit of area" or "per unit of volume" a larger number, which is why the index changes sign.
+  verify: |
+    def answers(d, c, **rest):
+        # masses of one cubic meter and of one square centimeter
+        cm3_in_m3 = 100**3
+        cube = Rational(str(d))*cm3_in_m3/1000
+        square = Rational(str(c))*1000/100**2
+        return {"a": log(cm3_in_m3, 10), "b": cube, "c": square}
+
+# Rating: a fractional power used as a scaling rule, then divided by the mass; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.exponentials.index-laws.why-large-animals-eat-slowly
+  title: "How Much Do Larger Animals Eat?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1430 }
+  variants:
+    - { n: 16, r: 2, k: 8, m: 3, w: third, M: 81 }
+    - { n: 81, r: 3, k: 27, m: 2, w: half, M: 16 }
+    - { n: 256, r: 4, k: 64, m: 5, w: fifth, M: 625 }
+    - { n: 625, r: 5, k: 125, m: 4, w: quarter, M: 256 }
+  stem: |
+    The energy that a mammal needs from food each day is about $E = cm^{\frac{3}{4}}$, where $m$ is its mass in kilograms and $c$ is the same constant for every mammal.
+  parts:
+    - id: a
+      prompt: One mammal has {{n}} times the mass of another. How many times as much energy does it need each day?
+      rating: 1380
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The energy needed for each kilogram of the mammal's mass is $cm^p$. Find $p$.
+      rating: 1400
+      answer: { type: numeric, key: '-\frac{1}{4}' }
+    - id: c
+      prompt: A large mammal needs only one {{w}} as much energy for each kilogram as a small one does. How many times the mass of the small one is it?
+      rating: 1450
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    **(a)** Replace $m$ by ${{n}}m$. The index applies to both factors:
+    $$c({{n}}m)^{\frac{3}{4}} = {{n}}^{\frac{3}{4}} \times cm^{\frac{3}{4}}.$$
+    So the energy is multiplied by ${{n}}^{\frac{3}{4}} = \left(\sqrt[4]{ {{n}} }\right)^3 = {{r}}^3 = {{k}}$.
+
+    **(b)** Divide the energy by the mass, and subtract the indices:
+    $$\frac{cm^{\frac{3}{4}} }{m} = cm^{\frac{3}{4} - 1} = cm^{-\frac{1}{4}}, \qquad p = -\frac{1}{4}.$$
+
+    **(c)** Let the large mammal have $x$ times the mass. Then its energy for each kilogram is multiplied by $x^{-\frac{1}{4}}$, so
+    $$x^{-\frac{1}{4}} = \frac{1}{ {{m}} }, \qquad x^{\frac{1}{4}} = {{m}}, \qquad x = {{m}}^4 = {{M}}.$$
+  verify: |
+    def answers(n, m, **rest):
+        c, w, x = symbols("c w x", positive=True)
+        E = c*w**Rational(3, 4)
+        p = simplify(w*diff(log(E/w), w))
+        ratio = (E/w).subs(w, x*w)/(E/w)
+        big = [t**4 for t in range(1, 12) if simplify(ratio.subs(x, t**4) - Rational(1, m)) == 0]
+        return {"a": simplify(E.subs(w, n*w)/E), "b": p, "c": big[0]}
+
+# Rating: compares a rounding error with the value and finds the worst case; nearest anchor: a projection used to find a distance (1500), simplified.
+- id: meth.exponentials.index-laws.what-the-figures-promise
+  title: "What Do Three Significant Figures Promise?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { a: '1.02', b: '9.80', P: '0.49', Q: '0.05', t: 1, k: 3, d: '0.005', e: '0.5', o: 2, u: '0.05', v: 5 }
+    - { a: '1.05', b: '9.60', P: '0.48', Q: '0.05', t: '0.1', k: 4, d: '0.0005', e: '0.05', o: 3, u: '0.005', v: '0.5' }
+    - { a: '1.10', b: '9.10', P: '0.45', Q: '0.05', t: '0.01', k: 5, d: '0.000\,05', e: '0.005', o: 4, u: '0.0005', v: '0.05' }
+    - { a: '1.13', b: '9.50', P: '0.44', Q: '0.05', t: '0.2', k: 4, d: '0.0005', e: '0.05', o: 3, u: '0.005', v: '0.5' }
+  stem: |
+    When a number is rounded, the *greatest possible error* is the most that the true number can differ from the rounded one. Here it is given as a percentage of the rounded number.
+  parts:
+    - id: a
+      prompt: A mass is {{a}} g, correct to 3 significant figures. Find the greatest possible error as a percentage, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{0.5}{ {{a}} }' }
+    - id: b
+      prompt: Another mass is {{b}} g, correct to 3 significant figures. Find the greatest possible error as a percentage, correct to 2 decimal places.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{0.5}{ {{b}} }' }
+    - id: c
+      prompt: What is the smallest number of significant figures that keeps the error to at most {{t}}%, whatever positive number is rounded?
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The mass is given to the nearest 0.01 g, so it can be wrong by up to 0.005 g. As a percentage of {{a}} this is
+    $$\frac{0.005}{ {{a}} } \times 100 \approx {{P}}\%.$$
+
+    **(b)** The error is again up to 0.005 g, but the mass is larger: $\dfrac{0.005}{ {{b}} } \times 100 \approx {{Q}}\%$. Both masses have 3 significant figures, but the second is known much more accurately.
+
+    **(c)** Powers of 10 don't matter, because they change the number and its error by the same factor. So look at the front number, from 1 up to 10. The error is the same size for all of them, so it is the largest percentage when the number is as small as possible, which is 1.
+
+    With {{k}} significant figures, a front number of 1 can be wrong by up to ${{d}}$, which is {{e}}%. This is at most {{t}}%. With {{o}} significant figures it can be wrong by up to ${{u}}$, which is {{v}}%, and that is too much. So the smallest number is {{k}}.
+  verify: |
+    def answers(a, b, t, **rest):
+        half = Rational(1, 200)
+        t = Rational(str(t))
+        k = 1
+        while 100*Rational(1, 2)*Rational(10)**(1 - k) > t:
+            k += 1
+        return {"a": 100*half/Rational(a), "b": 100*half/Rational(b), "c": k}
+
+# Rating: turns "a whole number root" into a condition on both indices, in both directions; nearest anchor: a circle touching a square's side (1550).
+- id: meth.exponentials.index-laws.which-roots-are-whole
+  title: "Which Roots of a Huge Number Are Whole?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { a: 24, b: 36, l: '1, 2, 3, 4, 6, 12', c: 6, r: 5, A: 25, B: 40, i: 1, j: 4, k: 162 }
+    - { a: 18, b: 30, l: '1, 2, 3, 6', c: 4, r: 4, A: 20, B: 32, i: 2, j: 2, k: 36 }
+    - { a: 20, b: 32, l: '1, 2, 4', c: 3, r: 7, A: 21, B: 35, i: 1, j: 3, k: 54 }
+    - { a: 16, b: 24, l: '1, 2, 4, 8', c: 4, r: 5, A: 20, B: 25, i: 4, j: 1, k: 48 }
+  stem: |
+    Let $N = 2^{ {{a}} } \times 3^{ {{b}} }$.
+  parts:
+    - id: a
+      prompt: For how many positive whole numbers $n$ is $N^{\frac{1}{n}}$ a whole number? Count $n = 1$ too.
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find the smallest positive whole number $k$ for which $(kN)^{\frac{1}{ {{r}} }}$ is a whole number.
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    When a whole number is raised to the power $n$, every index in its prime factorization is multiplied by $n$. So a number is the $n$th power of a whole number exactly when $n$ divides the index of each of its primes.
+
+    **(a)** We need $n$ to divide both {{a}} and {{b}}. Then
+    $$N^{\frac{1}{n}} = 2^{\frac{ {{a}} }{n}} \times 3^{\frac{ {{b}} }{n}}$$
+    has whole-number indices. The numbers that divide both are ${{l}}$. There are {{c}} of them.
+
+    **(b)** Both indices must become multiples of {{r}}, using as few extra factors as possible. The next multiples of {{r}} are {{A}} for the 2s and {{B}} for the 3s. So we need $2^{ {{i}} }$ and $3^{ {{j}} }$ more:
+    $$k = 2^{ {{i}} } \times 3^{ {{j}} } = {{k}}.$$
+    Any other prime in $k$ would only make it larger.
+  verify: |
+    def answers(a, b, r, **rest):
+        N = 2**a*3**b
+        c = sum(1 for n in range(1, 100) if integer_nthroot(N, n)[1])
+        k = next(k for k in range(1, 5000) if integer_nthroot(k*N, r)[1])
+        return {"a": c, "b": k}
+
+# Rating: divides by the smaller power and compares odd with even; nearest anchor: Specialist proofs near 1650.
+- id: meth.exponentials.index-laws.two-powers-one-sum
+  title: "Can Two Pairs of Powers Have One Sum?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1700 }
+  stem: |
+    Two *different* powers of 2 are added, such as $2^3 + 2^5 = 40$. The indices are whole numbers, and 0 is allowed.
+
+    Prove that no other pair of different powers of 2 has the same sum. In other words, if $2^a + 2^b = 2^c + 2^d$ with $a < b$ and $c < d$, then $a = c$ and $b = d$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that the smaller powers are different, say a < c (or compares the pairs in another way that covers every case)", points: 1, dimension: proof }
+          - { id: divide, description: "Divides by 2ᵃ, or takes it out as a factor, so that one side is 1 plus a power of 2", points: 1, dimension: reasoning }
+          - { id: parity, description: "Reaches a contradiction, because one side is odd and the other is even", points: 1, dimension: reasoning }
+          - { id: finish, description: "Deals with c < a as well, and deduces from a = c that b = d", points: 1, dimension: proof }
+  solution: |
+    Let $2^a + 2^b = 2^c + 2^d$, with $a < b$ and $c < d$.
+
+    **The smaller indices are equal.** Suppose they aren't. Then one of them is smaller than the other. Call the pair with the smaller one $a$ and $b$, so $a < c$. Divide both sides by $2^a$:
+    $$1 + 2^{b - a} = 2^{c - a} + 2^{d - a}.$$
+
+    Since $b > a$, the index $b - a$ is at least 1, so $2^{b-a}$ is even. The left side is 1 more than an even number, so it is odd.
+
+    Since $c > a$ and $d > c$, the indices $c - a$ and $d - a$ are both at least 1. So the right side is the sum of two even numbers, which is even.
+
+    An odd number can't equal an even number. This is a contradiction, so $a = c$.
+
+    **The larger indices are equal too.** Take $2^a = 2^c$ from both sides. This leaves $2^b = 2^d$. Different indices give different powers of 2, so $b = d$.
+
+    So the two pairs are the same.
+
+# Rating: turns repeated halving with the same shape into a power with a fractional index; nearest anchor: Specialist questions near 1560.
+- id: meth.exponentials.index-laws.sizes-of-a-sheet
+  title: "Why Is a Sheet of A4 297 mm Long?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Fractional indices and radicals"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reading: 1550, reasoning: 1570 }
+  variants:
+    - { n: 4, q: '-\frac{7}{4}', v: '0.2973', k: '297' }
+    - { n: 3, q: '-\frac{5}{4}', v: '0.4204', k: '420' }
+    - { n: 5, q: '-\frac{9}{4}', v: '0.2102', k: '210' }
+    - { n: 6, q: '-\frac{11}{4}', v: '0.1487', k: '149' }
+  stem: |
+    A sheet of A0 paper has an area of 1 m². Cutting it in half gives two sheets of A1, cutting A1 in half gives A2, and so on. In every size, the longer side is $\sqrt{2}$ times the shorter side.
+  parts:
+    - id: a
+      prompt: |
+        The longer side of a sheet of A0 is $2^p$ meters. Find $p$.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '\frac{1}{4}' }
+    - id: b
+      prompt: |
+        The longer side of a sheet of A$n$ is $2^q$ meters. Find $q$ in terms of $n$. (For A4, $n = 4$.)
+      marks: 2
+      rating: 1570
+      answer: { type: expression, key: '\frac{1}{4} - \frac{n}{2}', vars: { n: { domain: [0, 10] } } }
+    - id: c
+      prompt: |
+        Find the length of the longer side of a sheet of A{{n}}, to the nearest millimeter.
+      marks: 1
+      rating: 1450
+      answer: { type: numeric, key: '1000 \times 2^{ {{q}} }', places: 0, unit: mm }
+  solution: |
+    **(a)** Let the longer side be $x$ meters. The shorter side is $\dfrac{x}{\sqrt{2}} = x \times 2^{-\frac{1}{2}}$. The area is 1, so
+    $$x^2 \times 2^{-\frac{1}{2}} = 1, \qquad x^2 = 2^{\frac{1}{2}}, \qquad x = 2^{\frac{1}{4}}.$$
+
+    So $p = \dfrac{1}{4}$.
+
+    **(b)** Each cut halves the area, so a sheet of A$n$ has an area of $2^{-n}$ m². In the same way as before,
+    $$x^2 \times 2^{-\frac{1}{2}} = 2^{-n}, \qquad x^2 = 2^{\frac{1}{2} - n}, \qquad x = 2^{\frac{1}{4} - \frac{n}{2}}.$$
+
+    So $q = \dfrac{1}{4} - \dfrac{n}{2}$. (Each new size divides the length by $\sqrt{2}$.)
+
+    **(c)** With $n = {{n}}$, the longer side is $2^{ {{q}} } \approx {{v}}$ m, which is {{k}} mm.
+  verify: |
+    def answers(n, **rest):
+        x, m = symbols("x m", positive=True)
+        side = lambda j: sqrt(Rational(1, 2)**j*sqrt(2))
+        p = simplify(log(side(0))/log(2))
+        m = symbols("n")
+        # the side is divided by sqrt(2) at every cut
+        q = p - m*Rational(1, 2)
+        assert all(abs(N(2**q.subs(m, j) - side(j), 20)) < 1e-15 for j in range(8))
+        return {"a": nsimplify(p), "b": q, "c": N(1000*side(n), 25)}
+
+# Rating: compares powers on both sides of 1, then with a negative base; nearest anchor: Specialist questions near 1450.
+- id: meth.exponentials.index-laws.which-negative-power-is-larger
+  title: "Which Negative Power Is Larger?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Negative indices"
+  rating: 1470
+  responseSkills: { calculation: 1410, reasoning: 1470 }
+  stem: |
+    Don't use a calculator.
+  parts:
+    - id: a
+      prompt: |
+        For which positive numbers $x$ is $x^{-\frac{1}{2}}$ greater than $x^{-2}$?
+      marks: 2
+      rating: 1440
+      answer: { type: interval, variable: x, key: '(1, \infty)' }
+    - id: b
+      prompt: |
+        Let $0 < x < 1$. Which list is in order from smallest to largest?
+      marks: 1
+      rating: 1420
+      options:
+        - { id: a, text: '$x^{-2},\; x^{-\frac{1}{2}},\; x^{\frac{1}{2}},\; x^2$' }
+        - { id: b, text: '$x^2,\; x^{\frac{1}{2}},\; x^{-\frac{1}{2}},\; x^{-2}$' }
+        - { id: c, text: '$x^{\frac{1}{2}},\; x^2,\; x^{-2},\; x^{-\frac{1}{2}}$' }
+        - { id: d, text: '$x^{-\frac{1}{2}},\; x^{-2},\; x^2,\; x^{\frac{1}{2}}$' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: |
+        Now let $x$ be any *negative* number. Which statement is true?
+      marks: 1
+      rating: 1470
+      options:
+        - { id: a, text: '$x^{-2} > x^{-3}$ for every negative $x$' }
+        - { id: b, text: '$x^{-3} > x^{-2}$ for every negative $x$' }
+        - { id: c, text: '$x^{-2} > x^{-3}$ only when $x < -1$' }
+        - { id: d, text: '$x^{-2} > x^{-3}$ only when $-1 < x < 0$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** Divide one power by the other:
+    $$\frac{x^{-\frac{1}{2}}}{x^{-2}} = x^{-\frac{1}{2} + 2} = x^{\frac{3}{2}}.$$
+
+    Both powers are positive, so the first is greater when this ratio is more than 1. That happens when $x > 1$. For example, at $x = 4$ the powers are $\dfrac{1}{2}$ and $\dfrac{1}{16}$.
+
+    **(b)** When $0 < x < 1$, multiplying by $x$ makes a positive number smaller. So a larger index gives a smaller power. The indices from largest to smallest are $2, \dfrac{1}{2}, -\dfrac{1}{2}, -2$, so the powers from smallest to largest are
+    $$x^2, \; x^{\frac{1}{2}}, \; x^{-\frac{1}{2}}, \; x^{-2}.$$
+
+    To check, $x = \dfrac{1}{4}$ gives $\dfrac{1}{16}, \dfrac{1}{2}, 2, 16$.
+
+    **(c)** Here $x^{-2} = \dfrac{1}{x^2}$ is positive, because a square is positive. But $x^{-3} = \dfrac{1}{x^3}$ is negative, because the cube of a negative number is negative. So $x^{-2}$ is the greater one for *every* negative $x$.
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        edge = solve(x**Rational(3, 2) - 1, x)[0]
+        bigger = lambda v: v**Rational(-1, 2) > v**-2
+        assert bigger(Integer(4)) and not bigger(Rational(1, 4))
+        v = Rational(1, 4)
+        p = {"p": v**-2, "q": v**Rational(-1, 2), "r": v**Rational(1, 2), "s": v**2}
+        lists = {"a": "pqrs", "b": "srqp", "c": "rspq", "d": "qpsr"}
+        b = [k for k, o in lists.items() if all(p[i] < p[j] for i, j in zip(o, o[1:]))]
+        neg = [Rational(-1, 3), Integer(-1), Integer(-3)]
+        assert len(b) == 1 and all(t**-2 > t**-3 for t in neg)
+        return {"a": Interval.open(edge, oo), "b": b[0], "c": "a"}
+
+# Rating: a count by the number of digits, with the end of the range to check; nearest anchor: Specialist questions near 1550.
+- id: meth.exponentials.index-laws.numbers-that-rounding-leaves-alone
+  title: "Whole Numbers That Rounding Leaves Alone"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Significant figures"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { s: 2, T: '10\,000', M: 10000, e: '3700', x: '3720', a: 90, k: 280, S: '99 + 90 + 90 + 1', g: 'one or two digits', G: '1 to 99', c: 99, D: 'three digits and four digits' }
+    - { s: 2, T: '100\,000', M: 100000, e: '3700', x: '3720', a: 90, k: 370, S: '99 + 90 + 90 + 90 + 1', g: 'one or two digits', G: '1 to 99', c: 99, D: 'three digits, four digits and five digits' }
+    - { s: 3, T: '100\,000', M: 100000, e: '3720', x: '3724', a: 900, k: 2800, S: '999 + 900 + 900 + 1', g: 'one, two or three digits', G: '1 to 999', c: 999, D: 'four digits and five digits' }
+    - { s: 3, T: '10\,000', M: 10000, e: '3720', x: '3724', a: 900, k: 1900, S: '999 + 900 + 1', g: 'one, two or three digits', G: '1 to 999', c: 999, D: 'four digits' }
+  stem: |
+    When it is rounded to {{s}} significant figures, ${{e}}$ doesn't change, but ${{x}}$ does.
+  parts:
+    - id: a
+      prompt: |
+        How many of the four-digit whole numbers (from 1000 to 9999) don't change when they are rounded to {{s}} significant figures?
+      marks: 1
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        How many of the whole numbers from 1 to ${{T}}$, including 1 and ${{T}}$, don't change when they are rounded to {{s}} significant figures?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Rounding to {{s}} significant figures keeps the first {{s}} digits and turns the rest into zeros. So a four-digit number doesn't change exactly when all its digits after the first {{s}} are already 0. The first digit can be any of 9 digits (not 0), and each of the other digits that we keep can be any of 10. That gives {{a}} numbers.
+
+    **(b)** Count by the number of digits.
+
+    - **Numbers with {{g}}:** none of these change. They are the numbers from {{G}}, so there are {{c}}.
+    - **Numbers with {{D}}:** the argument in part (a) works for each length, because the extra digits must all be 0. Each length gives {{a}} numbers.
+    - **The number ${{T}}$ itself:** it is a 1 followed by zeros, so it doesn't change. It is one more number.
+
+    The total is ${{S}} = {{k}}$.
+  verify: |
+    def answers(s, M, **rest):
+        def same(n):
+            cut = 10**max(len(str(n)) - s, 0)
+            return n % cut == 0
+        return {"a": sum(same(n) for n in range(1000, 10000)), "b": sum(same(n) for n in range(1, M + 1))}
+
+# Rating: finds the size of the change that rounding hides, then compares powers of 10; nearest anchor: Specialist questions near 1440.
+- id: meth.exponentials.index-laws.too-small-to-matter
+  title: "When Is a Number Too Small to Matter?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "Scientific notation"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { a: '3.2', A: '3.20', e: 7, m: 4, n: 4, h: '5 \times 10^4', H: '3.205', B: '4 \times 10^4', C: '4 \times 10^5', t: '3.24', u: '3.24' }
+    - { a: '6.4', A: '6.40', e: 9, m: 7, n: 5, h: '5 \times 10^6', H: '6.405', B: '7 \times 10^5', C: '7 \times 10^6', t: '6.407', u: '6.41' }
+    - { a: '1.5', A: '1.50', e: 12, m: 2, n: 9, h: '5 \times 10^9', H: '1.505', B: '2 \times 10^9', C: '2 \times 10^{10}', t: '1.52', u: '1.52' }
+    - { a: '8.1', A: '8.10', e: 6, m: 9, n: 2, h: '5 \times 10^3', H: '8.105', B: '9 \times 10^2', C: '9 \times 10^3', t: '8.109', u: '8.11' }
+  stem: |
+    A number is exactly ${{a}} \times 10^{ {{e}} }$. Written to 3 significant figures, it is ${{A}} \times 10^{ {{e}} }$.
+
+    The number ${{m}} \times 10^n$ is added to it, where $n$ is an integer. Find the largest $n$ for which the total, to 3 significant figures, is still ${{A}} \times 10^{ {{e}} }$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      marks: 3
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    To 3 significant figures, a total above ${{a}} \times 10^{ {{e}} }$ still rounds to ${{A}} \times 10^{ {{e}} }$ if it is less than ${{H}} \times 10^{ {{e}} }$. So the number that is added must be less than
+    $$0.005 \times 10^{ {{e}} } = {{h}}.$$
+
+    Now compare ${{m}} \times 10^n$ with this. The number ${{B}}$ is less than ${{h}}$, but ${{C}}$ is not. So the largest index is $n = {{n}}$.
+
+    To check, adding ${{C}}$ gives ${{t}} \times 10^{ {{e}} }$, which is ${{u}} \times 10^{ {{e}} }$ to 3 significant figures.
+  verify: |
+    def answers(a, e, m, **rest):
+        N0 = Rational(str(a))*10**e
+        unit = Integer(10)**(e - 2)
+        rnd = lambda v: floor(v/unit + Rational(1, 2))*unit
+        ok = [n for n in range(-5, e + 1) if rnd(N0 + m*Integer(10)**n) == N0]
+        return {"a": max(ok)}
+
+# Rating: sees that repeated adding is multiplying by a power of the same base; nearest anchor: Specialist questions near 1420.
+- id: meth.exponentials.index-laws.copies-that-make-a-power
+  title: "How Many Copies Make One Large Power?"
+  skills: { primary: meth.exponentials.index-laws }
+  subsection: "The index laws"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 2, A: 4, a: 20, B: 8, b: 15, k: 32, x: 40, y: 45, d: 5, c: 16, C: 4, D: 8, r: 9, s: 27, n: 23, i: 2, j: 3, l: 3 }
+    - { p: 3, A: 9, a: 12, B: 27, b: 10, k: 729, x: 24, y: 30, d: 6, c: 9, C: 2, D: 27, r: 8, s: 24, n: 22, i: 2, j: 3, l: 3 }
+    - { p: 5, A: 25, a: 7, B: 125, b: 6, k: 625, x: 14, y: 18, d: 4, c: 25, C: 2, D: 125, r: 5, s: 15, n: 13, i: 2, j: 3, l: 3 }
+    - { p: 2, A: 8, a: 9, B: 16, b: 8, k: 32, x: 27, y: 32, d: 5, c: 8, C: 3, D: 16, r: 7, s: 28, n: 25, i: 3, j: 4, l: 4 }
+  stem: |
+    Don't use a calculator.
+  parts:
+    - id: a
+      prompt: |
+        How many copies of ${{A}}^{ {{a}} }$ must be added together to make ${{B}}^{ {{b}} }$?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        {{c}} copies of ${{p}}^n$ are added together, and the total is ${{D}}^{ {{r}} }$. Find $n$. $n =$
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Adding $k$ copies of a number multiplies it by $k$. So we need $k \times {{A}}^{ {{a}} } = {{B}}^{ {{b}} }$. Write both powers with the base {{p}}:
+    $${{A}}^{ {{a}} } = ({{p}}^{ {{i}} })^{ {{a}} } = {{p}}^{ {{x}} }, \qquad {{B}}^{ {{b}} } = ({{p}}^{ {{j}} })^{ {{b}} } = {{p}}^{ {{y}} }.$$
+
+    So
+    $$k = \frac{ {{p}}^{ {{y}} }}{ {{p}}^{ {{x}} }} = {{p}}^{ {{d}} } = {{k}}.$$
+
+    **(b)** The total is ${{c}} \times {{p}}^n = {{p}}^{ {{C}} } \times {{p}}^n = {{p}}^{n + {{C}}}$. Also
+    $${{D}}^{ {{r}} } = ({{p}}^{ {{l}} })^{ {{r}} } = {{p}}^{ {{s}} }.$$
+
+    The bases are the same, so $n + {{C}} = {{s}}$ and $n = {{n}}$.
+  verify: |
+    def answers(p, A, a, B, b, c, D, r, **rest):
+        k = Rational(B**b, A**a)
+        total, n = Rational(D**r, c), 0
+        while total > 1: total /= p; n += 1
+        assert total == 1
+        return {"a": k, "b": n}

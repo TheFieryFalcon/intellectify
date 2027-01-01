@@ -1,0 +1,2174 @@
+# Optimization with polynomials (2.3.21): 26 questions for practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.optimization.best-number-to-make
+  title: "How Many Candles to Make?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1200
+  responseSkills: { calculation: 1150 }
+  variants:
+    - { P: '80x - 2x^2 - 300', p: 80, q: 2, c: 300, d: '80 - 4x', X: 20, M: 500 }
+    - { P: '90x - 3x^2 - 200', p: 90, q: 3, c: 200, d: '90 - 6x', X: 15, M: 475 }
+    - { P: '120x - 5x^2 - 400', p: 120, q: 5, c: 400, d: '120 - 10x', X: 12, M: 320 }
+  stem: |
+    A candle maker who makes $x$ candles in a day earns a profit of $P = {{P}}$ dollars, for $0 \le x \le 30$. How many candles give the greatest profit?
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{X}}' }
+  solution: |
+    $\dfrac{dP}{dx} = {{d}}$, which is 0 when $x = {{X}}$.
+
+    The graph of $P$ is a parabola that opens downward, so this is its highest point. The profit is then \${{M}}.
+  verify: |
+    def answers(p, q, c, **rest):
+        x = symbols("x")
+        P = p*x - q*x**2 - c
+        s = solve(diff(P, x), x)[0]
+        assert P.subs(x, s) > P.subs(x, 0) and P.subs(x, s) > P.subs(x, 30) and s == int(s)
+        return {"a": s}
+
+- id: meth.differentiation.optimization.area-in-one-variable
+  title: "An Area in Terms of One Side"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1170
+  responseSkills: { calculation: 1120, reading: 1130 }
+  variants:
+    - { L: 50, y: '50 - 2x', k: '50x - 2x^2', c: 'x + y + x = 50' }
+    - { L: 36, y: '36 - 2x', k: '36x - 2x^2', c: 'x + y + x = 36' }
+    - { L: 80, y: '80 - 2x', k: '80x - 2x^2', c: 'x + y + x = 80' }
+  stem: |
+    A rectangular garden bed is built against a straight wall. Exactly {{L}} m of edging is used for the other three sides. The two sides that touch the wall are each $x$ meters long. Write the area of the bed, $A$ m², in terms of $x$ only.
+  parts:
+    - id: a
+      prompt: $A =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    Let the side opposite the wall be $y$ meters. The edging gives ${{c}}$, so $y = {{y}}$.
+
+    The area is $A = xy = x({{y}}) = {{k}}$.
+  verify: |
+    def answers(L, **rest):
+        x, y = symbols("x y")
+        return {"a": expand(x*solve(2*x + y - L, y)[0])}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.optimization.which-cuts-are-possible
+  title: "Which Cuts Are Possible?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1250 }
+  variants:
+    - { a: 30, b: 20, h: 10 }
+    - { a: 42, b: 28, h: 14 }
+    - { a: 25, b: 18, h: 9 }
+  stem: |
+    A square of side $x$ cm is cut from each corner of a {{a}} cm by {{b}} cm sheet of card. The sides are folded up to make an open box.
+  parts:
+    - id: a
+      prompt: The volume of the box in cm³, in terms of $x$
+      rating: 1270
+      answer: { type: expression, key: 'x({{a}} - 2x)({{b}} - 2x)', vars: { x: {} } }
+    - id: b
+      prompt: The values of $x$ that give a box with a volume greater than 0
+      rating: 1290
+      answer: { type: interval, variable: x, key: '(0, {{h}})' }
+  solution: |
+    **(a)** The height is $x$. Each side of the base is $2x$ shorter than the sheet, because a square is cut from both ends. So $V = x({{a}} - 2x)({{b}} - 2x)$.
+
+    **(b)** All three lengths must be positive: $x > 0$, ${{a}} - 2x > 0$ and ${{b}} - 2x > 0$. The shorter side runs out first, so $x < {{h}}$. The values are $0 < x < {{h}}$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x", real=True)
+        X = symbols("x")
+        dom = Intersection(*[solve_univariate_inequality(e > 0, x, relational=False) for e in (x, a - 2*x, b - 2*x)])
+        return {"a": X*(a - 2*X)*(b - 2*X), "b": dom}
+
+- id: meth.differentiation.optimization.speed-limited-by-the-road
+  title: "The Cheapest Speed on a Limited Road"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1340 }
+  variants:
+    - { p: 90, q: 18, k: 1000, lo: 50, hi: 80, w: 'below 90, so the derivative is negative and the cost falls all the way', X: 80, M: 200 }
+    - { p: 75, q: 15, k: 800, lo: 80, hi: 100, w: 'above 75, so the derivative is positive and the cost rises all the way', X: 80, M: 240 }
+    - { p: 85, q: 17, k: 880, lo: 50, hi: 70, w: 'below 85, so the derivative is negative and the cost falls all the way', X: 70, M: 180 }
+  stem: |
+    The cost of a truck trip at a constant $v$ km/h is $C = \dfrac{v^2}{10} - {{q}}v + {{k}}$ dollars. On this road the truck must travel at between {{lo}} km/h and {{hi}} km/h.
+  parts:
+    - id: a
+      prompt: The speed that costs least, with units
+      rating: 1340
+      answer: { type: numeric, key: '{{X}}', unit: 'km/h' }
+    - id: b
+      prompt: The least cost, in dollars
+      rating: 1350
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    $\dfrac{dC}{dv} = \dfrac{v}{5} - {{q}}$, which is 0 at $v = {{p}}$. This is outside the domain ${{lo}} \le v \le {{hi}}$, so the truck can't use it.
+
+    **(a)** Every allowed speed is {{w}}. So the cheapest speed is at an end of the domain, {{X}} km/h.
+
+    **(b)** At $v = {{X}}$, $C = \dfrac{ {{X}}^2}{10} - {{q}} \times {{X}} + {{k}} = {{M}}$ dollars.
+  verify: |
+    def answers(q, k, lo, hi, **rest):
+        v = symbols("v")
+        C = v**2/10 - q*v + k
+        pts = [lo, hi] + [s for s in solve(diff(C, v), v) if lo < s < hi]
+        b = min(pts, key=lambda s: C.subs(v, s))
+        assert all(C.subs(v, s) > 0 for s in pts)
+        return {"a": b, "b": C.subs(v, b)}
+
+- id: meth.differentiation.optimization.fastest-growing-population
+  title: "When Does a Fish Population Grow Fastest?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1310
+  responseSkills: { calculation: 1260, reading: 1270 }
+  variants:
+    - { R: 'n^2(12 - n)', N: 12, e: '12n^2 - n^3', d: '24n - 3n^2 = 3n(8 - n)', X: 8, M: 256 }
+    - { R: 'n^2(15 - n)', N: 15, e: '15n^2 - n^3', d: '30n - 3n^2 = 3n(10 - n)', X: 10, M: 500 }
+    - { R: 'n^2(9 - n)', N: 9, e: '9n^2 - n^3', d: '18n - 3n^2 = 3n(6 - n)', X: 6, M: 108 }
+  stem: |
+    When a lake holds $n$ thousand fish, the population grows at a rate of $R = {{R}}$ fish per week, for $0 \le n \le {{N}}$.
+  parts:
+    - id: a
+      prompt: The value of $n$ for which the population grows fastest
+      rating: 1300
+      answer: { type: numeric, key: '{{X}}' }
+    - id: b
+      prompt: The greatest rate, in fish per week
+      rating: 1310
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    $R$ is already a rate, and it is the quantity to make as large as possible. Expand and differentiate:
+    $$R = {{e}}, \qquad \frac{dR}{dn} = {{d}}.$$
+
+    **(a)** This is 0 at $n = 0$ and $n = {{X}}$. At $n = 0$ and $n = {{N}}$ the rate $R$ is 0, and between them it is positive. So the greatest rate is at $n = {{X}}$.
+
+    **(b)** $R = {{X}}^2 \times ({{N}} - {{X}}) = {{M}}$ fish per week.
+  verify: |
+    def answers(N, **rest):
+        n = symbols("n")
+        R = n**2*(N - n)
+        pts = [0, N] + [s for s in solve(diff(R, n), n) if 0 < s < N]
+        b = max(pts, key=lambda s: R.subs(n, s))
+        return {"a": b, "b": R.subs(n, b)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.optimization.square-plus-cube
+  title: "The Least Square Plus Cube"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { S: 8, d: '3y^2 + 2y - 16', g: '(3y + 8)(y - 2)', y: 2, x: 6, M: 44, A: 64, B: 512 }
+    - { S: 28, d: '3y^2 + 2y - 56', g: '(3y + 14)(y - 4)', y: 4, x: 24, M: 640, A: 784, B: 21952 }
+    - { S: 60, d: '3y^2 + 2y - 120', g: '(3y + 20)(y - 6)', y: 6, x: 54, M: 3132, A: 3600, B: 216000 }
+  stem: |
+    Two numbers $x \ge 0$ and $y \ge 0$ add to {{S}}. Find the least possible value of $x^2 + y^3$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The constraint is $x + y = {{S}}$, so $x = {{S}} - y$. Then the quantity is
+    $$Q = ({{S}} - y)^2 + y^3, \qquad 0 \le y \le {{S}}.$$
+
+    Expanding and differentiating gives $\dfrac{dQ}{dy} = {{d}} = {{g}}$. In the domain, this is 0 only at $y = {{y}}$, where $x = {{x}}$ and $Q = {{x}}^2 + {{y}}^3 = {{M}}$.
+
+    At the ends, $Q = {{A}}$ when $y = 0$ and $Q = {{B}}$ when $y = {{S}}$. Both are greater, so the least value is {{M}}.
+  verify: |
+    def answers(S, **rest):
+        y = symbols("y")
+        Q = expand((S - y)**2 + y**3)
+        pts = [0, S] + [s for s in solve(diff(Q, y), y) if 0 < s < S]
+        return {"a": min(Q.subs(y, s) for s in pts)}
+
+- id: meth.differentiation.optimization.box-from-a-sheet
+  title: "The Largest Box From a Rectangular Sheet"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { a: 16, b: 10, e: '4x^3 - 52x^2 + 160x', d: '12x^2 - 104x + 160', g: '4(x - 2)(3x - 20)', h: 5, X: 2, o: '\frac{20}{3}', V: 144, w: '2 \times 12 \times 6' }
+    - { a: 21, b: 16, e: '4x^3 - 74x^2 + 336x', d: '12x^2 - 148x + 336', g: '4(x - 3)(3x - 28)', h: 8, X: 3, o: '\frac{28}{3}', V: 450, w: '3 \times 15 \times 10' }
+    - { a: 40, b: 25, e: '4x^3 - 130x^2 + 1000x', d: '12x^2 - 260x + 1000', g: '4(x - 5)(3x - 50)', h: '12.5', X: 5, o: '\frac{50}{3}', V: 2250, w: '5 \times 30 \times 15' }
+  stem: |
+    Equal squares are cut from the corners of a {{a}} cm by {{b}} cm sheet of metal, and the sides are folded up to make an open tray. Find the side of the squares that gives the greatest volume, and that volume.
+  parts:
+    - id: a
+      prompt: Side of each square, with units
+      rating: 1410
+      answer: { type: numeric, key: '{{X}}', unit: cm }
+    - id: b
+      prompt: Greatest volume, with units
+      rating: 1420
+      answer: { type: numeric, key: '{{V}}', unit: 'cm^3' }
+  solution: |
+    Let the squares have side $x$ cm. The tray is $x$ cm high, with a base of $({{a}} - 2x)$ cm by $({{b}} - 2x)$ cm:
+    $$V = x({{a}} - 2x)({{b}} - 2x) = {{e}}, \qquad 0 \le x \le {{h}}.$$
+
+    Then $\dfrac{dV}{dx} = {{d}} = {{g}}$. This is 0 at $x = {{X}}$ and at $x = {{o}}$, which is outside the domain.
+
+    $V = 0$ at both ends of the domain, and it is positive between them. So the greatest volume is at $x = {{X}}$:
+    $$V = {{w}} = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        V = x*(a - 2*x)*(b - 2*x)
+        s = [r for r in solve(diff(expand(V), x), x) if 0 < r < Rational(min(a, b), 2)]
+        assert len(s) == 1
+        return {"a": s[0], "b": V.subs(x, s[0])}
+
+- id: meth.differentiation.optimization.open-crate
+  title: "An Open Crate From a Fixed Area of Wood"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { S: 108, V: '27x - \dfrac{x^3}{4}', d: '27 - \dfrac{3x^2}{4}', q: 36, X: 6, H: 3, M: 108 }
+    - { S: 48, V: '12x - \dfrac{x^3}{4}', d: '12 - \dfrac{3x^2}{4}', q: 16, X: 4, H: 2, M: 32 }
+    - { S: 300, V: '75x - \dfrac{x^3}{4}', d: '75 - \dfrac{3x^2}{4}', q: 100, X: 10, H: 5, M: 500 }
+  stem: |
+    A crate has a square base, four vertical sides and no lid. Exactly {{S}} dm² of wood is used for it. (1 dm is 10 cm.) Find the greatest volume it can have, in dm³.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    Let the base have side $x$ dm and the height be $h$ dm. We want to maximize $V = x^2h$.
+
+    **The constraint** is the area of wood, the base and four sides: $x^2 + 4xh = {{S}}$. So
+    $$h = \frac{ {{S}} - x^2}{4x}.$$
+
+    **One variable.** Substitute, and one $x$ cancels:
+    $$V = x^2 \times \frac{ {{S}} - x^2}{4x} = {{V}}.$$
+
+    The base can't use more than all the wood, so $0 < x^2 \le {{S}}$.
+
+    **The maximum.** $\dfrac{dV}{dx} = {{d}}$, which is 0 when $x^2 = {{q}}$, so $x = {{X}}$. The derivative is positive before this and negative after it, so $V$ is greatest here. The height is $h = {{H}}$, and
+    $$V = {{X}}^2 \times {{H}} = {{M}} \text{ dm}^3.$$
+  verify: |
+    def answers(S, **rest):
+        x, h = symbols("x h", positive=True)
+        V = expand(x**2*solve(x**2 + 4*x*h - S, h)[0])
+        s = solve(diff(V, x), x)
+        assert len(s) == 1
+        return {"a": V.subs(x, s[0])}
+
+- id: meth.differentiation.optimization.parcel-with-a-size-limit
+  title: "The Biggest Parcel the Courier Will Take"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { S: 108, e: '108x^2 - 4x^3', d: '216x - 12x^2 = 12x(18 - x)', X: 18, L: 36, M: 11664, h: 27 }
+    - { S: 120, e: '120x^2 - 4x^3', d: '240x - 12x^2 = 12x(20 - x)', X: 20, L: 40, M: 16000, h: 30 }
+    - { S: 150, e: '150x^2 - 4x^3', d: '300x - 12x^2 = 12x(25 - x)', X: 25, L: 50, M: 31250, h: '37.5' }
+  stem: |
+    A courier accepts a parcel only if its length plus the distance around it is at most {{S}} cm. The distance around is measured around the middle, at right angles to the length. Find the greatest volume of a parcel with square ends.
+  parts:
+    - id: a
+      prompt: Volume, with units
+      answer: { type: numeric, key: '{{M}}', unit: 'cm^3' }
+  solution: |
+    Let the square ends have side $x$ cm and the length be $L$ cm. The distance around is $4x$. The largest parcel uses the whole limit, because otherwise it could be made longer. So $L + 4x = {{S}}$ and $L = {{S}} - 4x$.
+
+    The volume is $V = x^2L = {{e}}$, for $0 \le x \le {{h}}$. Then
+    $$\frac{dV}{dx} = {{d}},$$
+    which is 0 at $x = {{X}}$ in the domain (and at $x = 0$). $V$ is 0 at both ends, so this gives the greatest volume. Then $L = {{L}}$ and
+    $$V = {{X}}^2 \times {{L}} = {{M}} \text{ cm}^3.$$
+  verify: |
+    def answers(S, **rest):
+        x = symbols("x")
+        V = x**2*(S - 4*x)
+        return {"a": max(V.subs(x, s) for s in solve(diff(expand(V), x), x))}
+
+- id: meth.differentiation.optimization.spinning-rectangle
+  title: "The Cylinder Swept Out by a Rectangle"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1400 }
+  variants:
+    - { P: 36, s: 18, d: '\pi(36r - 3r^2) = 3\pi r(12 - r)', R: 12, H: 6, V: 864 }
+    - { P: 18, s: 9, d: '\pi(18r - 3r^2) = 3\pi r(6 - r)', R: 6, H: 3, V: 108 }
+    - { P: 60, s: 30, d: '\pi(60r - 3r^2) = 3\pi r(20 - r)', R: 20, H: 10, V: 4000 }
+  stem: |
+    A rectangular flag has a perimeter of {{P}} cm. One of its sides is fixed to a thin pole. When the pole spins, the flag sweeps out a cylinder. Find the exact greatest volume of this cylinder.
+  parts:
+    - id: a
+      prompt: Volume in cm³
+      answer: { type: numeric, key: '{{V}}\pi', form: [exact] }
+  solution: |
+    Let the side along the pole be $h$ cm and the other side be $r$ cm. The cylinder has height $h$ and radius $r$, so $V = \pi r^2h$.
+
+    The perimeter gives $2r + 2h = {{P}}$, so $h = {{s}} - r$. So
+    $$V = \pi r^2({{s}} - r) = \pi({{s}}r^2 - r^3), \qquad 0 \le r \le {{s}}.$$
+
+    $\dfrac{dV}{dr} = {{d}}$, which is 0 at $r = {{R}}$ (and at $r = 0$). $V$ is 0 at both ends of the domain, so the greatest volume is at $r = {{R}}$, with $h = {{H}}$:
+    $$V = \pi \times {{R}}^2 \times {{H}} = {{V}}\pi \text{ cm}^3.$$
+
+    The greatest *area* would need a square. The greatest volume doesn't, because the radius is squared and so counts for more.
+  verify: |
+    def answers(P, **rest):
+        r = symbols("r")
+        V = pi*r**2*(Rational(P, 2) - r)
+        return {"a": max([V.subs(r, s) for s in solve(diff(expand(V), r), r)], key=lambda v: N(v))}
+
+- id: meth.differentiation.optimization.rectangle-under-a-parabola
+  title: "A Rectangle Under a Parabola"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { c: 12, e: '24x - 2x^3', d: '24 - 6x^2', q: 4, X: 2, H: 8, A: 32 }
+    - { c: 27, e: '54x - 2x^3', d: '54 - 6x^2', q: 9, X: 3, H: 18, A: 108 }
+    - { c: 48, e: '96x - 2x^3', d: '96 - 6x^2', q: 16, X: 4, H: 32, A: 256 }
+  stem: |
+    A rectangle has two corners on the $x$-axis and its other two corners on the parabola $y = {{c}} - x^2$, above the $x$-axis. Find its greatest possible area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    The parabola is symmetrical about the $y$-axis, so the rectangle is too. Let its right-hand corners be at $x$. Its width is $2x$, not $x$, and its height is ${{c}} - x^2$. So
+    $$A = 2x({{c}} - x^2) = {{e}}, \qquad 0 \le x \le \sqrt{ {{c}} }.$$
+
+    $\dfrac{dA}{dx} = {{d}}$, which is 0 when $x^2 = {{q}}$, so $x = {{X}}$. The area is 0 at both ends of the domain, so it is greatest here. The width is $2 \times {{X}}$ and the height is ${{H}}$, so $A = {{A}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", positive=True)
+        A = 2*x*(c - x**2)
+        s = solve(diff(expand(A), x), x)
+        assert len(s) == 1
+        return {"a": A.subs(x, s[0])}
+
+- id: meth.differentiation.optimization.wire-cut-in-two
+  title: "A Wire Cut for Two Shapes"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { L: 34, X: 16, m: 34, M: '72.25', s: 4, w: 3, Z: '\approx 64.22', o: '\frac{17}{2}' }
+    - { L: 68, X: 32, m: 136, M: 289, s: 8, w: 6, Z: '\approx 256.89', o: 17 }
+    - { L: 102, X: 48, m: 306, M: '650.25', s: 12, w: 9, Z: '= 578', o: '\frac{51}{2}' }
+  stem: |
+    A wire {{L}} cm long is cut into two pieces, or left whole. One piece, $x$ cm long, is bent into a square. The other is bent into a rectangle that is twice as long as it is wide. If the wire isn't cut, the whole wire makes one of the shapes.
+  parts:
+    - id: a
+      prompt: The value of $x$ for the least total area
+      rating: 1460
+      answer: { type: numeric, key: '{{X}}' }
+    - id: b
+      prompt: The greatest total area, with units
+      rating: 1490
+      answer: { type: numeric, key: '{{M}}', unit: 'cm^2' }
+  solution: |
+    The square has side $\dfrac{x}{4}$. The rectangle uses ${{L}} - x$ cm. If its width is $w$, its perimeter is $6w$, so $w = \dfrac{ {{L}} - x}{6}$ and its area is $2w^2$. The total area is
+    $$A = \frac{x^2}{16} + 2\left(\frac{ {{L}} - x}{6}\right)^2 = \frac{x^2}{16} + \frac{({{L}} - x)^2}{18}, \qquad 0 \le x \le {{L}}.$$
+
+    This is a quadratic in $x$. Expanding and differentiating gives
+    $$\frac{dA}{dx} = \frac{x}{8} - \frac{ {{L}} - x}{9}.$$
+
+    **(a)** This is 0 when $9x = 8({{L}} - x)$, so $17x = 8 \times {{L}}$ and $x = {{X}}$. The parabola opens upward, so this is the *least* area.
+
+    **(b)** The only stationary point is a minimum, so the greatest area must be at an end.
+
+    - At $x = 0$, everything goes into the rectangle: $A = \dfrac{ {{L}}^2}{18} {{Z}}$.
+    - At $x = {{L}}$, everything goes into the square: $A = \left({{o}}\right)^2 = {{M}}$.
+
+    So the greatest total area is {{M}} cm², with the wire left whole and bent into a square.
+  verify: |
+    def answers(L, **rest):
+        x = symbols("x")
+        A = (x/4)**2 + 2*((L - x)/6)**2
+        s = solve(diff(expand(A), x), x)[0]
+        assert A.subs(x, s) < min(A.subs(x, 0), A.subs(x, L))
+        return {"a": s, "b": max(A.subs(x, 0), A.subs(x, L))}
+
+- id: meth.differentiation.optimization.profit-with-a-capacity
+  title: "Profit in Two Different Factories"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { P: '60x + 12x^2 - x^3 - 200', F: '60*x + 12*x**2 - x**3 - 200', d: '-3(x - 10)(x + 2)', X: 10, M: 600, A: 15, B: 8, N: 536 }
+    - { P: '72x + 3x^2 - x^3 - 40', F: '72*x + 3*x**2 - x**3 - 40', d: '-3(x - 6)(x + 4)', X: 6, M: 284, A: 8, B: 5, N: 270 }
+    - { P: '45x + 21x^2 - x^3 - 500', F: '45*x + 21*x**2 - x**3 - 500', d: '-3(x - 15)(x + 1)', X: 15, M: 1525, A: 18, B: 12, N: 1336 }
+  stem: |
+    Making $x$ tonnes of soap a week gives a profit of $P = {{P}}$ dollars. Factory A can make at most {{A}} tonnes a week, and factory B can make at most {{B}} tonnes a week.
+  parts:
+    - id: a
+      prompt: The greatest weekly profit of factory A, in dollars
+      rating: 1400
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: The greatest weekly profit of factory B, in dollars
+      rating: 1420
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    $\dfrac{dP}{dx} = {{d}}$. For $x \ge 0$ this is 0 only at $x = {{X}}$. It is positive before that and negative after, so the profit rises until $x = {{X}}$ and then falls.
+
+    **(a)** $x = {{X}}$ is within factory A's limit, so its greatest profit is at $x = {{X}}$: $P = {{M}}$.
+
+    **(b)** Factory B can't reach $x = {{X}}$. Its profit rises all the way to its limit, so the best choice is the end, $x = {{B}}$: $P = {{N}}$.
+  verify: |
+    def answers(F, A, B, **rest):
+        x = symbols("x")
+        P = sympify(F)
+        def best(hi):
+            return max(P.subs(x, s) for s in [0, hi] + [r for r in solve(diff(P, x), x) if 0 < r < hi])
+        return {"a": best(A), "b": best(B)}
+
+- id: meth.differentiation.optimization.whole-number-of-rows
+  title: "A Whole Number of Rows"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1430 }
+  variants:
+    - { N: 20, t: '\frac{40}{3}', T: '13.3', a: 13, b: 14, A: 1183, B: 1176, X: 13 }
+    - { N: 25, t: '\frac{50}{3}', T: '16.7', a: 16, b: 17, A: 2304, B: 2312, X: 17 }
+    - { N: 28, t: '\frac{56}{3}', T: '18.7', a: 18, b: 19, A: 3240, B: 3249, X: 19 }
+  stem: |
+    A farmer plants $n$ rows of melons with $n$ plants in each row. The more crowded the plants are, the less each one grows: each plant gives ${{N}} - n$ melons. How many rows give the most melons?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{X}}' }
+  solution: |
+    There are $n^2$ plants, so the number of melons is $M = n^2({{N}} - n) = {{N}}n^2 - n^3$.
+
+    Treat $n$ as any real number first. $\dfrac{dM}{dn} = 2 \times {{N}}n - 3n^2$ is 0 at $n = 0$ and at $n = {{t}} \approx {{T}}$. $M$ rises until this value and falls after it.
+
+    But $n$ must be a whole number. Because $M$ rises before the peak and falls after it, the best whole number is one of the two next to it:
+
+    - $n = {{a}}$ gives {{A}} melons.
+    - $n = {{b}}$ gives {{B}} melons.
+
+    So {{X}} rows give the most. Rounding to the nearest whole number isn't always safe, so check both sides.
+  verify: |
+    def answers(N, **rest):
+        return {"a": max(range(0, N + 1), key=lambda n: n**2*(N - n))}
+
+- id: meth.differentiation.optimization.gap-between-line-and-cubic
+  title: "The Widest Gap Between a Line and a Cubic"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { f: 'x^3 - 2x', F: 'x**3 - 2*x', l: '10x', L: 10, g: '12x - x^3', b: '2\sqrt{3}', d: '12 - 3x^2', X: 2, M: 16 }
+    - { f: 'x^3 + x', F: 'x**3 + x', l: '28x', L: 28, g: '27x - x^3', b: '3\sqrt{3}', d: '27 - 3x^2', X: 3, M: 54 }
+    - { f: 'x^3 - 5x', F: 'x**3 - 5*x', l: '-2x', L: -2, g: '3x - x^3', b: '\sqrt{3}', d: '3 - 3x^2', X: 1, M: 2 }
+  stem: |
+    For $x \ge 0$, the line $y = {{l}}$ and the curve $y = {{f}}$ meet at the origin and at one other point. Find the greatest vertical distance between them on the part of the graph between these two points.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    They meet where ${{f}} = {{l}}$, so ${{g}} = 0$. For $x \ge 0$ this gives $x = 0$ and $x = {{b}}$. Between them the line is above the curve, so the vertical distance is
+    $$D = {{l}} - ({{f}}) = {{g}}, \qquad 0 \le x \le {{b}}.$$
+
+    $\dfrac{dD}{dx} = {{d}}$, which is 0 at $x = {{X}}$ in the domain. $D$ is 0 at both ends, so it is greatest here: $D = {{M}}$.
+
+    At this point the curve is parallel to the line.
+  verify: |
+    def answers(F, L, **rest):
+        x = symbols("x", nonnegative=True)
+        f = sympify(F, locals={"x": x})
+        D = L*x - f
+        end = max(solve(D, x))
+        s = [r for r in solve(diff(D, x), x) if 0 < r < end]
+        return {"a": D.subs(x, s[0])}
+
+- id: meth.differentiation.optimization.tray-with-a-wide-base
+  title: "A Tray That Must Have a Wide Base"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 30, w: 22, e: '4x^3 - 120x^2 + 900x', d: '12x^2 - 240x + 900', g: '12(x - 5)(x - 15)', p: 5, X: 4, V: 1936 }
+    - { a: 24, w: 18, e: '4x^3 - 96x^2 + 576x', d: '12x^2 - 192x + 576', g: '12(x - 4)(x - 12)', p: 4, X: 3, V: 972 }
+    - { a: 36, w: 28, e: '4x^3 - 144x^2 + 1296x', d: '12x^2 - 288x + 1296', g: '12(x - 6)(x - 18)', p: 6, X: 4, V: 3136 }
+  stem: |
+    An open tray is made from a square sheet with sides of {{a}} cm, by cutting equal squares from the corners and folding up the sides. To hold a cake, its base must be at least {{w}} cm wide. Find the greatest volume it can have.
+  parts:
+    - id: a
+      prompt: Volume, with units
+      answer: { type: numeric, key: '{{V}}', unit: 'cm^3' }
+  solution: |
+    Let the squares have side $x$ cm. The base is ${{a}} - 2x$ cm wide, so
+    $$V = x({{a}} - 2x)^2 = {{e}}.$$
+
+    **The domain.** The base must satisfy ${{a}} - 2x \ge {{w}}$, so $0 \le x \le {{X}}$.
+
+    **The maximum.** $\dfrac{dV}{dx} = {{d}} = {{g}}$. Without the cake, the best choice would be $x = {{p}}$. But that isn't in the domain. For $0 \le x \le {{X}}$ both brackets are negative, so the derivative is positive and $V$ increases all the way. The greatest volume is at the end, $x = {{X}}$:
+    $$V = {{X}} \times {{w}}^2 = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(a, w, **rest):
+        x = symbols("x")
+        V = x*(a - 2*x)**2
+        hi = Rational(a - w, 2)
+        return {"a": max(V.subs(x, s) for s in [0, hi] + [r for r in solve(diff(expand(V), x), x) if 0 < r < hi])}
+
+- id: meth.differentiation.optimization.strongest-beam
+  title: "The Strongest Beam From a Round Log"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { D: 30, q: 900, t: 300, W: '10\sqrt{3}', H: '10\sqrt{6}', u: 600 }
+    - { D: 12, q: 144, t: 48, W: '4\sqrt{3}', H: '4\sqrt{6}', u: 96 }
+    - { D: 60, q: 3600, t: 1200, W: '20\sqrt{3}', H: '20\sqrt{6}', u: 2400 }
+  stem: |
+    A beam with a rectangular cross-section is cut from a round log with a diameter of {{D}} cm. All four corners of the rectangle are on the edge of the log. If the beam is $w$ cm wide and $h$ cm high, its strength is $S = kwh^2$, where $k$ is a positive constant. Find the exact width and height of the strongest beam, in cm.
+  parts:
+    - id: a
+      prompt: $w =$
+      rating: 1480
+      answer: { type: numeric, key: '{{W}}', form: [exact] }
+    - id: b
+      prompt: $h =$
+      rating: 1490
+      answer: { type: numeric, key: '{{H}}', form: [exact] }
+  solution: |
+    A rectangle with its corners on a circle has a diagonal that is a diameter. So $w^2 + h^2 = {{D}}^2 = {{q}}$.
+
+    The strength needs $h^2$, not $h$, so use $h^2 = {{q}} - w^2$ directly. There is no need for a square root:
+    $$S = kw({{q}} - w^2) = k({{q}}w - w^3), \qquad 0 \le w \le {{D}}.$$
+
+    $\dfrac{dS}{dw} = k({{q}} - 3w^2)$, which is 0 when $w^2 = {{t}}$, so $w = {{W}}$. $S$ is 0 at both ends of the domain, so this is the maximum.
+
+    Then $h^2 = {{q}} - {{t}} = {{u}}$, so $h = {{H}}$. The height is $\sqrt{2}$ times the width.
+  verify: |
+    def answers(D, **rest):
+        w = symbols("w", positive=True)
+        S = w*(D**2 - w**2)
+        s = solve(diff(expand(S), w), w)
+        assert len(s) == 1
+        return {"a": s[0], "b": sqrt(D**2 - s[0]**2)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.optimization.cone-in-a-sphere
+  title: "The Largest Cone Inside a Sphere"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { R: 3, t: 6, d: '\frac{\pi}{3}(12h - 3h^2) = \pi h(4 - h)', H: 4, q: 8, V: '\frac{32\pi}{3}' }
+    - { R: 6, t: 12, d: '\frac{\pi}{3}(24h - 3h^2) = \pi h(8 - h)', H: 8, q: 32, V: '\frac{256\pi}{3}' }
+    - { R: 9, t: 18, d: '\frac{\pi}{3}(36h - 3h^2) = \pi h(12 - h)', H: 12, q: 72, V: '288\pi' }
+  stem: |
+    A cone fits exactly inside a sphere of radius {{R}} cm. Its tip and the whole edge of its circular base touch the sphere. Find the greatest possible volume of the cone, exactly. (The volume of a cone is $\dfrac{1}{3}\pi r^2h$.)
+  parts:
+    - id: a
+      prompt: Volume in cm³
+      answer: { type: numeric, key: '{{V}}', form: [exact] }
+  solution: |
+    Let the cone have height $h$ and base radius $r$, in cm. The center of the sphere is on the axis of the cone, {{R}} cm from the tip. So it is $h - {{R}}$ from the center of the base (on one side or the other). By Pythagoras, from the center of the sphere to the edge of the base,
+    $$r^2 + (h - {{R}})^2 = {{R}}^2, \qquad \text{so} \qquad r^2 = {{t}}h - h^2.$$
+
+    The volume needs $r^2$, so substitute it and keep $h$ as the variable:
+    $$V = \frac{1}{3}\pi({{t}}h - h^2)h = \frac{\pi}{3}({{t}}h^2 - h^3), \qquad 0 \le h \le {{t}}.$$
+
+    $\dfrac{dV}{dh} = {{d}}$, which is 0 at $h = {{H}}$ (and at $h = 0$). $V$ is 0 at both ends, so the greatest volume is at $h = {{H}}$, where $r^2 = {{q}}$:
+    $$V = \frac{1}{3}\pi \times {{q}} \times {{H}} = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(R, **rest):
+        h = symbols("h", positive=True)
+        V = pi/3*(R**2 - (h - R)**2)*h
+        s = solve(diff(expand(V), h), h)
+        assert len(s) == 1
+        return {"a": V.subs(h, s[0])}
+
+- id: meth.differentiation.optimization.cylinder-in-a-cone
+  title: "A Can Inside a Cone"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { R: 6, H: 9, s: '\frac{3}{2}', h: '9 - \frac{3r}{2}', e: '9r^2 - \frac{3r^3}{2}', d: '18r - \frac{9r^2}{2}', X: 4, Y: 3, V: 48 }
+    - { R: 9, H: 12, s: '\frac{4}{3}', h: '12 - \frac{4r}{3}', e: '12r^2 - \frac{4r^3}{3}', d: '24r - 4r^2', X: 6, Y: 4, V: 144 }
+    - { R: 3, H: 6, s: '2', h: '6 - 2r', e: '6r^2 - 2r^3', d: '12r - 6r^2', X: 2, Y: 2, V: 8 }
+  stem: |
+    A cone stands on its base, which has a radius of {{R}} cm. The cone is {{H}} cm high. A cylinder stands inside it, on the same base, with its top edge touching the cone all the way around. Find the exact greatest volume of the cylinder.
+  parts:
+    - id: a
+      prompt: Volume in cm³
+      answer: { type: numeric, key: '{{V}}\pi', form: [exact] }
+  solution: |
+    Let the cylinder have radius $r$ and height $h$, in cm. Look at the shape from the side. Above the cylinder there is a small cone with base radius $r$ and height ${{H}} - h$. It is similar to the whole cone, so
+    $$\frac{ {{H}} - h}{r} = \frac{ {{H}} }{ {{R}} } = {{s}}, \qquad \text{which gives} \qquad h = {{h}}.$$
+
+    So
+    $$V = \pi r^2h = \pi\left({{e}}\right), \qquad 0 \le r \le {{R}},$$
+    $$\frac{dV}{dr} = \pi\left({{d}}\right).$$
+
+    This is 0 at $r = 0$ and $r = {{X}}$. $V$ is 0 at both ends of the domain, so the greatest volume is at $r = {{X}}$, where $h = {{Y}}$:
+    $$V = \pi \times {{X}}^2 \times {{Y}} = {{V}}\pi \text{ cm}^3.$$
+  verify: |
+    def answers(R, H, **rest):
+        r = symbols("r", positive=True)
+        V = pi*r**2*(H - Rational(H, R)*r)
+        s = solve(diff(expand(V), r), r)
+        assert len(s) == 1 and s[0] < R
+        return {"a": V.subs(r, s[0])}
+
+- id: meth.differentiation.optimization.trapezium-under-an-arch
+  title: "A Trapezium Under an Arch"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { c: 9, a: 3, e: '27 + 9x - 3x^2 - x^3', d: '9 - 6x - 3x^2 = -3(x + 3)(x - 1)', X: 1, M: 32, A: 27 }
+    - { c: 36, a: 6, e: '216 + 36x - 6x^2 - x^3', d: '36 - 12x - 3x^2 = -3(x + 6)(x - 2)', X: 2, M: 256, A: 216 }
+    - { c: 81, a: 9, e: '729 + 81x - 9x^2 - x^3', d: '81 - 18x - 3x^2 = -3(x + 9)(x - 3)', X: 3, M: 864, A: 729 }
+  stem: |
+    The parabola $y = {{c}} - x^2$ meets the $x$-axis at two points. These are two corners of a trapezium. The other two corners are on the parabola, above the $x$-axis, and the line joining them is parallel to the $x$-axis. Find the greatest possible area of the trapezium.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The parabola meets the axis at $x = \pm {{a}}$, so the longer parallel side is $2 \times {{a}}$. Let the upper corners be at $x$ and $-x$, with $0 \le x \le {{a}}$. The shorter side is $2x$, and the height is ${{c}} - x^2$. So
+    $$A = \frac{1}{2}(2 \times {{a}} + 2x)({{c}} - x^2) = ({{a}} + x)({{c}} - x^2) = {{e}}.$$
+
+    Then $\dfrac{dA}{dx} = {{d}}$. In the domain this is 0 only at $x = {{X}}$, where $A = {{M}}$.
+
+    At the ends, $A = {{A}}$ when $x = 0$ (the trapezium becomes a triangle), and $A = 0$ when $x = {{a}}$. Both are less, so the greatest area is {{M}}.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x")
+        a = sqrt(Integer(c))
+        A = (2*a + 2*x)/2*(c - x**2)
+        return {"a": max(A.subs(x, s) for s in [0, a] + [r for r in solve(diff(expand(A), x), x) if 0 < r < a])}
+
+- id: meth.differentiation.optimization.closest-point-on-a-parabola
+  title: "The Point of a Parabola Closest to You"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { c: 3, e: 'x^4 + x^2 - 6x + 9', d: '4x^3 + 2x - 6', g: '2(x - 1)(2x^2 + 2x + 3)', X: 1, q: 5, D: '\sqrt{5}' }
+    - { c: 18, e: 'x^4 + x^2 - 36x + 324', d: '4x^3 + 2x - 36', g: '2(x - 2)(2x^2 + 4x + 9)', X: 2, q: 272, D: '4\sqrt{17}' }
+    - { c: 57, e: 'x^4 + x^2 - 114x + 3249', d: '4x^3 + 2x - 114', g: '2(x - 3)(2x^2 + 6x + 19)', X: 3, q: 2997, D: '9\sqrt{37}' }
+  stem: |
+    Find the exact shortest distance from the point $({{c}}, 0)$ to the parabola $y = x^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{D}}', form: [exact] }
+  solution: |
+    A point on the parabola is $(x, x^2)$. Its distance $D$ from $({{c}}, 0)$ satisfies
+    $$D^2 = (x - {{c}})^2 + (x^2)^2 = {{e}}.$$
+
+    A distance is smallest when its square is smallest. So we can minimize $D^2$, which is a polynomial, and avoid the square root. Its derivative is
+    $${{d}} = {{g}}.$$
+
+    (To factorize, try small whole numbers: $x = {{X}}$ gives 0.) The quadratic factor has a negative discriminant, so it is always positive. The derivative changes from negative to positive at $x = {{X}}$ and nowhere else. So $D^2$ is least there, with $D^2 = {{q}}$. The shortest distance is ${{D}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        q = (x - c)**2 + x**4
+        return {"a": sqrt(min(q.subs(x, r) for r in real_roots(Poly(diff(expand(q), x), x))))}
+
+- id: meth.differentiation.optimization.triangular-tray
+  title: "A Tray From a Triangular Sheet"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { a: 18, H: '\sqrt{3}', b: 12, V: 108, d: '9\sqrt{3}(h - \sqrt{3})(h - 3\sqrt{3})', o: '3\sqrt{3}' }
+    - { a: 36, H: '2\sqrt{3}', b: 24, V: 864, d: '9\sqrt{3}(h - 2\sqrt{3})(h - 6\sqrt{3})', o: '6\sqrt{3}' }
+  stem: |
+    A sheet of card is an equilateral triangle with sides of {{a}} cm. A piece is cut from each corner so that the sides can be folded up to make an open tray. The tray has vertical sides of height $h$ cm, and its base is a smaller equilateral triangle.
+  parts:
+    - id: a
+      prompt: The side of the base in cm, in terms of $h$
+      rating: 1560
+      answer: { type: expression, key: '{{a}} - 2\sqrt{3}h', vars: { h: { domain: [0.1, 2] } } }
+    - id: b
+      prompt: The greatest volume of the tray, in cm³
+      rating: 1620
+      answer: { type: numeric, key: '{{V}}' }
+  solution: |
+    **(a)** Each side of the base is parallel to an edge of the sheet and $h$ cm in from it. Near one corner of the sheet, the corner of the base is $h$ cm from both edges. So it is on the line that halves the $60°$ angle.
+
+    Drop a perpendicular of length $h$ from this corner of the base to an edge of the sheet. It makes a right-angled triangle with an angle of $30°$ at the corner of the sheet. The part of the edge from the corner to the foot of the perpendicular is $\dfrac{h}{\tan 30°} = \sqrt{3}h$.
+
+    This length is lost at both ends of each edge, so the base has side ${{a}} - 2\sqrt{3}h$.
+
+    **(b)** An equilateral triangle with side $s$ has area $\dfrac{1}{2}s^2\sin 60° = \dfrac{\sqrt{3}}{4}s^2$. So
+    $$V = \frac{\sqrt{3}}{4}({{a}} - 2\sqrt{3}h)^2h, \qquad 0 \le h \le {{o}}.$$
+
+    Expanding, differentiating and factorizing gives $\dfrac{dV}{dh} = {{d}}$.
+
+    $V$ is 0 at both ends of the domain, so it is greatest at $h = {{H}}$. The base then has side {{b}} cm, and
+    $$V = \frac{\sqrt{3}}{4} \times {{b}}^2 \times {{H}} = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(a, **rest):
+        h = symbols("h", positive=True)
+        # Base: the points at least h from all three edges. Its inradius is the sheet's inradius less h.
+        side = expand((a*sqrt(3)/6 - h)*6/sqrt(3))
+        V = expand(sqrt(3)/4*side**2*h)
+        pts = [s for s in solve(diff(V, h), h) if N(side.subs(h, s)) > 0]
+        assert len(pts) == 1
+        return {"a": side, "b": simplify(V.subs(h, pts[0]))}
+
+- id: meth.differentiation.optimization.never-best-in-the-middle
+  title: "Why Sharing the Wire Never Gives the Most Area"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1570 }
+  stem: |
+    A wire of length $L$ is cut into two pieces, of lengths $x$ and $L - x$. Each piece is bent into a shape, and the shape for each piece is decided in advance (a square, a circle, any triangle, and so on).
+
+    A shape made from a wire of length $x$ has area $kx^2$, where $k$ is a positive constant that depends only on the shape.
+
+    Prove that the total area is never greatest when the wire is really cut into two pieces. Then describe how to get the greatest area.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: function, description: "Writes the total area for two general shapes (e.g. A = kx² + m(L − x)², with 0 ≤ x ≤ L)", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Shows A is a quadratic in x that opens upward, or finds its only stationary point and shows it is a minimum", points: 2, dimension: reasoning }
+          - { id: ends, description: "Concludes that the greatest value on the domain can only be at an end, x = 0 or x = L", points: 1, dimension: proof }
+          - { id: choice, description: "States that the whole wire should make the shape with the larger constant (either one if they are equal)", points: 1, dimension: reasoning }
+  solution: |
+    Let the constants for the two shapes be $k$ and $m$, both positive. The total area is
+    $$A = kx^2 + m(L - x)^2 = (k + m)x^2 - 2mLx + mL^2, \qquad 0 \le x \le L.$$
+
+    Differentiate: $\dfrac{dA}{dx} = 2(k + m)x - 2mL$, which is 0 only at $x = \dfrac{mL}{k + m}$. This is between 0 and $L$, because $0 < m < k + m$.
+
+    Since $k + m > 0$, the derivative is negative before this point and positive after it. So $A$ decreases from $x = 0$ to this point, and then increases to $x = L$. Every point strictly inside the domain has a greater value at one of the ends:
+
+    - before or at the stationary point, $A$ is less than its value at $x = 0$;
+    - after the stationary point, $A$ is less than its value at $x = L$.
+
+    So the greatest area is never at a point where the wire is really cut. It is at an end, where the whole wire makes one shape.
+
+    At $x = 0$ the area is $mL^2$, and at $x = L$ it is $kL^2$. So use the whole wire for the shape with the larger constant. If $k = m$, either choice gives the same greatest area.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.optimization.base-equals-walls
+  title: "What Every Best Box Has in Common"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690 }
+  stem: |
+    An open box is made from an $a$ by $b$ rectangular sheet, where $a \ge b$, by cutting a square of side $x$ from each corner and folding up the sides.
+  parts:
+    - id: a
+      prompt: Prove that when the box has its greatest volume, the area of its base equals the total area of its four walls.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: volume, description: "Writes the volume in terms of a, b and x and differentiates it (e.g. V′ = 12x² − 4(a + b)x + ab)", points: 1, dimension: reasoning }
+          - { id: areas, description: "Finds the area of the base and the total area of the walls in terms of a, b and x", points: 1, dimension: reasoning }
+          - { id: link, description: "Shows that V′ is the base area less the wall area", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why V′ = 0 at the greatest volume (it isn't at an end of the domain)", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that the best $x$ is never more than $\dfrac{b}{4}$, however long the sheet is.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: use, description: "Uses the first part, or V′ = 0, in a form that can be compared", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Drops or bounds the two end walls to get an inequality in b and x only", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes x ≤ b/4, dividing only by positive lengths", points: 1, dimension: proof }
+  solution: |
+    **(a)** The volume is
+    $$V = x(a - 2x)(b - 2x) = 4x^3 - 2(a + b)x^2 + abx, \qquad 0 \le x \le \frac{b}{2},$$
+    so $\dfrac{dV}{dx} = 12x^2 - 4(a + b)x + ab$.
+
+    Now find the two areas.
+
+    - The base has area $(a - 2x)(b - 2x) = ab - 2(a + b)x + 4x^2$.
+    - Two walls are $(a - 2x)$ by $x$ and two are $(b - 2x)$ by $x$. Their total area is $2x(a - 2x) + 2x(b - 2x) = 2(a + b)x - 8x^2$.
+
+    Subtract:
+    $$\text{base} - \text{walls} = ab - 4(a + b)x + 12x^2 = \frac{dV}{dx}.$$
+
+    $V$ is 0 at both ends of the domain and positive between them. So its greatest value is at a stationary point, where $\dfrac{dV}{dx} = 0$. There, the area of the base equals the area of the walls.
+
+    **(b)** At the best $x$, the four walls have the same total area as the base. The two longer walls on their own can't have more:
+    $$2x(a - 2x) \le (a - 2x)(b - 2x).$$
+
+    The box has a positive volume, so $a - 2x > 0$ and we can divide by it: $2x \le b - 2x$. So $4x \le b$, and $x \le \dfrac{b}{4}$. This is true whatever $a$ is.
+
+- id: meth.differentiation.optimization.three-numbers-fixed-sum
+  title: "Three Numbers With a Fixed Sum"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    Three positive numbers $a$, $b$ and $c$ add to $S$. Prove that
+    $$abc \le \frac{S^3}{27},$$
+    and find when the two sides are equal.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: fix, description: "Deals with three variables in stages (e.g. fixes c first and optimizes a and b)", points: 2, dimension: proof }
+          - { id: pair, description: "Shows that for a fixed c, ab is greatest when a = b = (S − c)/2", points: 1, dimension: reasoning }
+          - { id: cubic, description: "Writes the best product for each c as a function of c alone (c(S − c)²/4) and maximizes it on 0 < c < S", points: 2, dimension: reasoning }
+          - { id: equal, description: "Concludes the inequality, with equality only when a = b = c = S/3", points: 1, dimension: proof }
+  solution: |
+    There are two free choices here, so make them one at a time.
+
+    **Step 1: keep $c$ fixed.** Then $a + b = S - c$ is fixed too. Call it $T$. With $b = T - a$, the product is
+    $$ab = a(T - a) = aT - a^2.$$
+
+    Its derivative with respect to $a$ is $T - 2a$, which is 0 at $a = \dfrac{T}{2}$. The graph is a parabola that opens downward, so this is the greatest value, $\dfrac{T^2}{4}$, and it is reached only when $a = b = \dfrac{T}{2}$. So for every choice of the three numbers,
+    $$abc \le \frac{(S - c)^2}{4} \times c.$$
+
+    **Step 2: choose $c$.** Let
+    $$P(c) = \frac{c(S - c)^2}{4} = \frac{S^2c - 2Sc^2 + c^3}{4}, \qquad 0 \le c \le S.$$
+
+    Then
+    $$P'(c) = \frac{S^2 - 4Sc + 3c^2}{4} = \frac{(S - c)(S - 3c)}{4}.$$
+
+    In the domain this is 0 at $c = \dfrac{S}{3}$ and at the end $c = S$. $P(0) = 0$ and $P(S) = 0$, and $P$ is positive between them. So the greatest value is at $c = \dfrac{S}{3}$:
+    $$P\left(\frac{S}{3}\right) = \frac{1}{4} \times \frac{S}{3} \times \left(\frac{2S}{3}\right)^2 = \frac{S^3}{27}.$$
+
+    **Together,** $abc \le P(c) \le \dfrac{S^3}{27}$.
+
+    **When they are equal.** Both steps must be equalities. The second needs $c = \dfrac{S}{3}$, and the first needs $a = b = \dfrac{S - c}{2} = \dfrac{S}{3}$. So the two sides are equal only when all three numbers are $\dfrac{S}{3}$.
+
+- id: meth.differentiation.optimization.shop-and-supplier
+  title: "The Supplier Who Thinks Ahead"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, reading: 1680 }
+  variants:
+    - { N: 18, d: '(18 - p)(18 + 2c - 3p)', p: '\frac{18 + 2c}{3}', q: '\frac{36 - 2c}{3}', g: '\frac{4c(18 - c)^2}{9}', h: '\frac{4}{9}(18 - c)(18 - 3c)', C: 6, P: 10, M: 384 }
+    - { N: 27, d: '(27 - p)(27 + 2c - 3p)', p: '\frac{27 + 2c}{3}', q: '\frac{54 - 2c}{3}', g: '\frac{4c(27 - c)^2}{9}', h: '\frac{4}{9}(27 - c)(27 - 3c)', C: 9, P: 15, M: 1296 }
+    - { N: 36, d: '(36 - p)(36 + 2c - 3p)', p: '\frac{36 + 2c}{3}', q: '\frac{72 - 2c}{3}', g: '\frac{4c(36 - c)^2}{9}', h: '\frac{4}{9}(36 - c)(36 - 3c)', C: 12, P: 20, M: 3072 }
+  stem: |
+    A supplier makes phone cases at no cost and sells them to a shop for $c$ dollars each. The shop sells them to customers for $p$ dollars each, with $c \le p \le {{N}}$. At this price it sells $({{N}} - p)^2$ cases a week, and it buys exactly this many.
+
+    The supplier chooses $c$ first. The shop then chooses the $p$ that makes its own weekly profit as large as possible. The supplier knows that the shop will do this.
+  parts:
+    - id: a
+      prompt: The price $p$ that the shop chooses, in terms of $c$
+      rating: 1620
+      answer: { type: expression, key: '{{p}}', vars: { c: { domain: [0, 10] } } }
+    - id: b
+      prompt: The value of $c$ that gives the supplier the most money
+      rating: 1720
+      answer: { type: numeric, key: '{{C}}' }
+  solution: |
+    Work backward: find what the shop will do for *any* $c$, and then let the supplier use this.
+
+    **(a)** The shop makes $p - c$ dollars on each case, so its profit is $(p - c)({{N}} - p)^2$. For now $c$ is a constant. Expanding, differentiating with respect to $p$ and factorizing gives
+    $${{d}}.$$
+
+    This is 0 at $p = {{N}}$, where the shop sells nothing, and at $p = {{p}}$. The profit is 0 at both ends of the domain, $p = c$ and $p = {{N}}$, and positive between them. So the shop chooses $p = {{p}}$.
+
+    **(b)** Now ${{N}} - p = {{q}}$. The supplier is paid $c$ dollars for each case sold:
+    $$c({{N}} - p)^2 = c\left({{q}}\right)^2 = {{g}}, \qquad 0 \le c \le {{N}}.$$
+
+    Its derivative with respect to $c$ is ${{h}}$. In the domain this is 0 at $c = {{C}}$ and at the end $c = {{N}}$. The amount is 0 at both ends and positive between them, so it is greatest at $c = {{C}}$. (The supplier then earns \${{M}} a week, and the shop charges \${{P}}.)
+  verify: |
+    def answers(N, **rest):
+        p, c = symbols("p c")
+        shop = expand((p - c)*(N - p)**2)
+        s = [r for r in solve(diff(shop, p), p) if r != N]
+        assert len(s) == 1
+        sup = expand(c*(N - s[0])**2)
+        pts = [0, N] + [r for r in solve(diff(sup, c), c) if 0 < r < N]
+        return {"a": s[0], "b": max(pts, key=lambda r: sup.subs(c, r))}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: builds a constraint from money instead of length, then an ordinary quadratic; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.fence-with-a-budget
+  title: "The Largest Yard for the Money"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390, reasoning: 1420 }
+  variants:
+    - { F: 30, G: 10, M: 1200, s: 40, t: 20, X: '60 - 2y', A: '60y - 2y^2', D: '60 - 4y', y: 15, x: 30, k: 450 }
+    - { F: 25, G: 15, M: 1200, s: 40, t: 30, X: '40 - \frac{4}{3}y', A: '40y - \frac{4}{3}y^2', D: '40 - \frac{8}{3}y', y: 15, x: 20, k: 300 }
+    - { F: 50, G: 10, M: 2400, s: 60, t: 20, X: '120 - 3y', A: '120y - 3y^2', D: '120 - 6y', y: 20, x: 60, k: 1200 }
+    - { F: 40, G: 20, M: 2400, s: 60, t: 40, X: '60 - \frac{3}{2}y', A: '60y - \frac{3}{2}y^2', D: '60 - 3y', y: 20, x: 30, k: 600 }
+  stem: |
+    A rectangular yard needs a fence on all four sides. The fence along the front costs \${{F}} a meter, and the fence on the other three sides costs \${{G}} a meter. There is exactly \${{M}} to spend.
+  parts:
+    - id: a
+      prompt: How wide should the front be to give the yard the greatest area?
+      rating: 1430
+      answer: { type: numeric, key: '{{y}}', unit: m }
+    - id: b
+      prompt: Find the greatest area.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', unit: 'm^2' }
+  solution: |
+    Let the front be $y$ meters wide and the yard be $x$ meters deep. The area is $A = xy$.
+
+    **The constraint** is the cost. The front costs ${{F}}y$ dollars, the back costs ${{G}}y$, and the two sides cost ${{G}}x$ each. So
+    $${{s}}y + {{t}}x = {{M}}, \qquad x = {{X}}.$$
+
+    So the area is
+    $$A = y\left({{X}}\right) = {{A}}.$$
+
+    **(a)** $\dfrac{dA}{dy} = {{D}}$, which is 0 when $y = {{y}}$. The graph of $A$ is a parabola that opens downward, so this gives the greatest area. The front should be {{y}} m wide.
+
+    **(b)** When $y = {{y}}$, $x = {{x}}$. The greatest area is ${{y}} \times {{x}} = {{k}}$ m².
+  verify: |
+    def answers(F, G, M, **rest):
+        x, y = symbols("x y")
+        d = solve(F*y + G*y + 2*G*x - M, x)[0]
+        A = expand(d*y)
+        Y = solve(diff(A, y), y)[0]
+        assert A.coeff(y, 2) < 0
+        return {"a": Y, "b": A.subs(y, Y)}
+
+# Rating: multiplies a rising mass by a falling price; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.potatoes-and-a-falling-price
+  title: "Digging Up Potatoes While the Price Falls"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370, reasoning: 1400 }
+  variants:
+    - { m: 400, g: 10, p: 3, c: 5, C: '0.05', R: '1200 + 10t - 0.5t^2', D: '10 - t', t: 10, M: 500, P: '2.5', k: 1250 }
+    - { m: 600, g: 20, p: 2, c: 4, C: '0.04', R: '1200 + 16t - 0.8t^2', D: '16 - 1.6t', t: 10, M: 800, P: '1.6', k: 1280 }
+    - { m: 800, g: 40, p: 3, c: 10, C: '0.1', R: '2400 + 40t - 4t^2', D: '40 - 8t', t: 5, M: 1000, P: '2.5', k: 2500 }
+    - { m: 200, g: 10, p: 6, c: 20, C: '0.2', R: '1200 + 20t - 2t^2', D: '20 - 4t', t: 5, M: 250, P: '5', k: 1250 }
+    - { m: 300, g: 15, p: 4, c: 10, C: '0.1', R: '1200 + 30t - 1.5t^2', D: '30 - 3t', t: 10, M: 450, P: '3', k: 1350 }
+  stem: |
+    A farmer could dig up {{m}} kg of potatoes today and sell them for \${{p}} a kilogram. Each day that the farmer waits, the crop grows by {{g}} kg, but the price falls by {{c}} cents a kilogram. The farmer can wait for up to 20 days, and sells the whole crop on one day.
+  parts:
+    - id: a
+      prompt: How many days should the farmer wait to get the most money?
+      answer: { type: numeric, key: '{{t}}' }
+      rating: 1410
+    - id: b
+      prompt: How much money is this, in dollars?
+      answer: { type: numeric, key: '{{k}}' }
+      rating: 1380
+  solution: |
+    After $t$ days the mass is ${{m}} + {{g}}t$ kg, and the price is ${{p}} - {{C}}t$ dollars a kilogram. So the money, in dollars, is
+    $$R = ({{m}} + {{g}}t)({{p}} - {{C}}t) = {{R}}, \qquad 0 \le t \le 20.$$
+
+    **(a)** $\dfrac{dR}{dt} = {{D}}$, which is 0 when $t = {{t}}$. The graph of $R$ is a parabola that opens downward, so this is the greatest value. The farmer should wait {{t}} days.
+
+    **(b)** On that day there are {{M}} kg to sell at \${{P}} a kilogram. The money is ${{M}} \times {{P}} = {{k}}$ dollars.
+  verify: |
+    def answers(m, g, p, c, **rest):
+        t = symbols("t")
+        R = expand((m + g*t)*(p - Rational(c, 100)*t))
+        best = max(range(0, 21), key=lambda n: R.subs(t, n))
+        T = solve(diff(R, t), t)[0]
+        assert T == best
+        return {"a": T, "b": R.subs(t, T)}
+
+# Rating: sees that the best choice is where the later of two times switches, not where a derivative is 0; nearest anchor: the slowest interception speed (1650).
+- id: meth.differentiation.optimization.two-crews-one-job
+  title: "Two Crews Sharing One Job"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1630
+  responseSkills: { calculation: 1580, reading: 1590, reasoning: 1620 }
+  variants:
+    - { S: 12, k: 2, x: 4, T: 16, y: 8, N: 24, s: 6 }
+    - { S: 15, k: 4, x: 6, T: 36, y: 9, N: 60, s: 10 }
+    - { S: 10, k: 5, x: 5, T: 25, y: 5, N: 50, s: 10 }
+    - { S: 20, k: 10, x: 10, T: 100, y: 10, N: 200, s: 20 }
+  stem: |
+    Two crews start at the same time to move {{S}} tonnes of sand. Crew A gets tired, and takes $x^2$ minutes to move $x$ tonnes. Crew B works steadily, and takes {{k}} minutes for each tonne. The job is finished when **both** crews have moved their share.
+  parts:
+    - id: a
+      prompt: How many tonnes should crew A move for the job to be finished as soon as possible?
+      rating: 1630
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: How many minutes does the job take then?
+      rating: 1580
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    Suppose that crew A moves $x$ tonnes, where $0 \le x \le {{S}}$. Then crew B moves ${{S}} - x$ tonnes. The two times, in minutes, are
+    $$x^2 \qquad \text{and} \qquad {{k}}({{S}} - x).$$
+
+    The job takes as long as the **greater** of these. The derivatives are $2x$ and $-{{k}}$. For $0 < x < {{S}}$ neither is 0, so the answer isn't at a stationary point.
+
+    Think about what happens as $x$ goes up. Crew A's time rises, and crew B's time falls. At first crew B takes longer, so giving more to crew A makes the job shorter. Later crew A takes longer, and giving it more makes the job longer. So the best choice is where the two times are equal:
+    $$x^2 = {{k}}({{S}} - x), \qquad x^2 + {{k}}x - {{N}} = 0, \qquad (x - {{x}})(x + {{s}}) = 0.$$
+
+    $x$ can't be negative, so $x = {{x}}$.
+
+    **(a)** Crew A should move {{x}} tonnes.
+
+    **(b)** Crew A takes ${{x}}^2 = {{T}}$ minutes. Crew B moves {{y}} tonnes and takes ${{k}} \times {{y}} = {{T}}$ minutes too. The job takes {{T}} minutes.
+  verify: |
+    def answers(S, k, **rest):
+        grid = [Rational(n, 100) for n in range(0, 100*S + 1)]
+        time = lambda x: max(x**2, k*(S - x))
+        best = min(grid, key=time)
+        x = symbols("x")
+        assert best in solve(x**2 - k*(S - x), x)
+        return {"a": best, "b": time(best)}
+
+# Rating: works backward through a best value at an end, and rejects a solution past the stationary point; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.optimization.a-wall-that-is-too-short
+  title: "A Wall That Is Too Short"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { L: 100, H: 50, A: 800, D: 1600, G: 1250, w: 20, r: 80 }
+    - { L: 60, H: 30, A: 400, D: 800, G: 450, w: 20, r: 40 }
+    - { L: 80, H: 40, A: 600, D: 1200, G: 800, w: 20, r: 60 }
+    - { L: 120, H: 60, A: 1600, D: 3200, G: 1800, w: 40, r: 80 }
+  stem: |
+    A rectangular pen is built with one side along a straight wall, and {{L}} m of fence is used for the other three sides. The side along the wall can't be longer than the wall. Because of this, the greatest area that the pen can have is {{A}} m². How long is the wall?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{w}}', unit: m }
+  solution: |
+    Let the side along the wall be $y$ meters long. The two sides that touch the wall share the rest of the fence, so each is $\dfrac{ {{L}} - y}{2}$ meters long. The area is
+    $$A = \frac{y({{L}} - y)}{2} = \frac{ {{L}}y - y^2}{2}, \qquad \frac{dA}{dy} = \frac{ {{L}} - 2y}{2}.$$
+
+    The derivative is 0 at $y = {{H}}$, and it is positive before that. With a long enough wall, the greatest area would be $\dfrac{ {{H}} \times {{H}} }{2} = {{G}}$ m². The greatest area here is only {{A}} m², so the wall must be shorter than {{H}} m.
+
+    So the area rises all the way to the end of the domain, and the best pen uses the whole wall. If the wall is $w$ meters long,
+    $$\frac{w({{L}} - w)}{2} = {{A}}, \qquad w^2 - {{L}}w + {{D}} = 0, \qquad (w - {{w}})(w - {{r}}) = 0.$$
+
+    So $w = {{w}}$ or $w = {{r}}$. A wall of {{r}} m would be longer than {{H}} m, and then the greatest area would be {{G}} m². So the wall is {{w}} m long.
+  verify: |
+    def answers(L, A, **rest):
+        def greatest(w):
+            y = min(Rational(L, 2), w)
+            return y*(L - y)/2
+        s = [w for w in range(1, 2*L) if greatest(w) == A]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: turns "neither would change" into two best choices that hold at once; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.two-juice-bars
+  title: "When Neither Shop Wants to Change Its Price"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1700
+  responseSkills: { calculation: 1650, reading: 1660, reasoning: 1690 }
+  variants:
+    - { K: 600, p: 2, n: 400, i: 800, b: 3, N: 300, j: 900 }
+    - { K: 1200, p: 4, n: 800, i: 3200, b: 6, N: 600, j: 3600 }
+    - { K: 1800, p: 6, n: 1200, i: 7200, b: 9, N: 900, j: 8100 }
+    - { K: 2400, p: 8, n: 1600, i: 12800, b: 12, N: 1200, j: 14400 }
+  stem: |
+    Two juice bars, A and B, are next to each other. When A charges $p$ dollars a cup and B charges $q$ dollars,
+
+    - A sells ${{K}} - 200p + 100q$ cups a week
+    - B sells ${{K}} - 200q + 100p$ cups a week.
+
+    Each bar wants its own weekly income to be as large as possible.
+  parts:
+    - id: a
+      prompt: At one pair of prices, neither bar can get a larger income by changing its own price while the other bar's price stays the same. Find A's price, in dollars.
+      rating: 1700
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Suppose instead that the bars agree to charge the same price as each other. Which price gives them the largest income, in dollars?
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** A's weekly income is
+    $$I = p({{K}} - 200p + 100q) = {{K}}p - 200p^2 + 100pq.$$
+
+    A can choose only $p$, so treat $q$ as a constant:
+    $$\frac{dI}{dp} = {{K}} - 400p + 100q.$$
+
+    As a function of $p$, this income is a parabola that opens downward. So A's price is the best one for A exactly when
+    $$400p = {{K}} + 100q.$$
+
+    In the same way, B's price is the best one for B exactly when $400q = {{K}} + 100p$. Neither bar wants to change when **both** are true. Subtract the second equation from the first:
+    $$400p - 400q = 100q - 100p, \qquad 500p = 500q, \qquad p = q.$$
+
+    So $400p = {{K}} + 100p$, which gives $300p = {{K}}$ and $p = {{p}}$. Both bars charge \${{p}}.
+
+    **(b)** Now $q = p$ from the start, so each bar sells ${{K}} - 100p$ cups. Its income is ${{K}}p - 100p^2$, with derivative ${{K}} - 200p$. This is 0 at $p = {{b}}$, which gives the greatest income because the parabola opens downward.
+
+    At \${{b}} each bar gets ${{b}} \times {{N}} = {{j}}$ dollars, and at \${{p}} it gets only ${{p}} \times {{n}} = {{i}}$ dollars. Competing lowers the price and both incomes.
+  verify: |
+    def answers(K, **rest):
+        p, q, r = symbols("p q r")
+        A, B = p*(K - 200*p + 100*q), q*(K - 200*q + 100*p)
+        s = solve([diff(A, p), diff(B, q)], [p, q])
+        for d in (Rational(-1, 10), Rational(1, 10)):
+            assert A.subs({p: s[p] + d, q: s[q]}) < A.subs(s)
+        return {"a": s[p], "b": solve(diff(A.subs({p: r, q: r}), r), r)[0]}
+
+# Third batch of extra questions, 24 December 2026
+# Rating: one constraint removes a variable, then a cubic; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.optimization.wire-frame-box
+  title: "The Largest Box With a Wire Frame"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400, reading: 1390 }
+  variants:
+    - { L: 72, q: 18, m: 6, w: 4, h: 6, V: 192 }
+    - { L: 36, q: 9, m: 3, w: 2, h: 3, V: 24 }
+    - { L: 108, q: 27, m: 9, w: 6, h: 9, V: 648 }
+    - { L: 144, q: 36, m: 12, w: 8, h: 12, V: 1536 }
+  stem: |
+    The frame of a box is made from exactly {{L}} cm of wire, with one piece of wire along each of its 12 edges. The base is a rectangle that is twice as long as it is wide.
+  parts:
+    - id: a
+      prompt: Find the width of the base, in centimeters, that gives the greatest volume.
+      rating: 1420
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: Find the greatest volume, in cubic centimeters.
+      rating: 1400
+      answer: { type: numeric, key: '{{V}}' }
+  solution: |
+    Let the base be $w$ cm wide and $2w$ cm long, and let the height be $h$ cm. A box has 4 edges in each direction, so
+    $$4w + 4(2w) + 4h = {{L}}, \qquad h = {{q}} - 3w.$$
+
+    The height and the width are positive, so $0 < w < {{m}}$. The volume is
+    $$V = w \times 2w \times ({{q}} - 3w) = 2 \times {{q}}w^2 - 6w^3.$$
+
+    **(a)** Differentiate:
+    $$\frac{dV}{dw} = 4 \times {{q}}w - 18w^2 = 2w(2 \times {{q}} - 9w).$$
+
+    This is 0 at $w = 0$, which gives no box, and at $w = {{w}}$. It is positive before $w = {{w}}$ and negative after it, so $V$ is greatest at $w = {{w}}$. The base should be {{w}} cm wide.
+
+    **(b)** The height is ${{q}} - 3 \times {{w}} = {{h}}$ cm, so the greatest volume is
+    $${{w}} \times (2 \times {{w}}) \times {{h}} = {{V}} \text{ cm}^3.$$
+  verify: |
+    def answers(L, **rest):
+        w, h = symbols("w h", positive=True)
+        H = solve(4*w + 8*w + 4*h - L, h)[0]
+        V = expand(2*w**2*H)
+        s = solve(diff(V, w), w)
+        assert len(s) == 1 and diff(V, w, 2).subs(w, s[0]) < 0
+        return {"a": s[0], "b": V.subs(w, s[0])}
+
+# Rating: builds an income from a changing price, then finds that the limit decides; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.optimization.tour-group-discount
+  title: "A Bus Tour That Gets Cheaper With More People"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1430 }
+  variants:
+    - { n: 30, p: 50, c: 36, x: 10, k: 40, e: 6, q: 44, I: 1584, P: 1500, d: 20 }
+    - { n: 20, p: 60, c: 35, x: 20, k: 40, e: 15, q: 45, I: 1575, P: 1200, d: 40 }
+    - { n: 40, p: 80, c: 55, x: 20, k: 60, e: 15, q: 65, I: 3575, P: 3200, d: 40 }
+    - { n: 25, p: 45, c: 30, x: 10, k: 35, e: 5, q: 40, I: 1200, P: 1125, d: 20 }
+  stem: |
+    A bus tour for a group of {{n}} people costs \${{p}} each. For every extra person in the group, the price falls by \$1 for **everyone**.
+  parts:
+    - id: a
+      prompt: What size of group would give the tour company the greatest income, if there were no limit on the size?
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The bus holds only {{c}} people. Find the greatest income that the company can get from one group, in dollars.
+      rating: 1450
+      answer: { type: numeric, key: '{{I}}' }
+  solution: |
+    Let there be $x$ extra people, so the group has ${{n}} + x$ people and each pays ${{p}} - x$ dollars. The income in dollars is
+    $$I = ({{n}} + x)({{p}} - x) = {{P}} + {{d}}x - x^2.$$
+
+    **(a)** $\dfrac{dI}{dx} = {{d}} - 2x$, which is 0 at $x = {{x}}$. The graph of $I$ is a parabola that opens downward, so this gives the greatest income. The group has ${{n}} + {{x}} = {{k}}$ people.
+
+    **(b)** With {{c}} seats, $x$ can only go up to ${{c}} - {{n}} = {{e}}$. The stationary point $x = {{x}}$ isn't allowed. For $0 \le x \le {{e}}$, $\dfrac{dI}{dx}$ is positive, so the income rises all the way to the end, at $x = {{e}}$:
+    $$I = {{c}} \times {{q}} = {{I}}.$$
+
+    The greatest income is \${{I}}, from a full bus.
+  verify: |
+    def answers(n, p, c, **rest):
+        x = symbols("x")
+        I = (n + x)*(p - x)
+        s = solve(diff(I, x), x)[0]
+        return {"a": n + s, "b": max((n + j)*(p - j) for j in range(0, c - n + 1))}
+
+# Rating: sets up an area from folded lengths and an exact height; nearest anchor: the slowest interception and the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.folded-water-channel
+  title: "Folding a Metal Sheet to Carry the Most Water"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { W: 30, H: 15, x: 10, A: '75\sqrt{3}', b: 10 }
+    - { W: 24, H: 12, x: 8, A: '48\sqrt{3}', b: 8 }
+    - { W: 36, H: 18, x: 12, A: '108\sqrt{3}', b: 12 }
+    - { W: 18, H: 9, x: 6, A: '27\sqrt{3}', b: 6 }
+  stem: |
+    A long metal sheet is {{W}} cm wide. A strip $x$ cm wide along each side is bent up, to make an open channel that carries water. Each strip leans outward, at $60°$ to the horizontal. The diagram shows the end of the channel.
+
+    ```diagram
+    view: [-1.2, 5.2, -0.8, 2.4]
+    width: 340
+    alt: "A trapezium with no top. The flat bottom is in the middle, and two equal sides of length x lean outward at 60 degrees to the horizontal"
+    points: { A: [0, 1.732], B: [1, 0], C: [3, 0], D: [4, 1.732], E: [4.6, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent, label: 'x', side: right }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: segment, from: C, to: D, color: accent, label: 'x', side: left }
+      - { type: segment, from: C, to: E, dashed: true }
+      - { type: segment, from: A, to: D, dashed: true }
+      - { type: angle, at: C, from: E, to: D, label: '60°', radius: 22 }
+    ```
+
+    The channel carries the most water when the area of this shape is as large as possible.
+  parts:
+    - id: a
+      prompt: Find the best value of $x$.
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: Find the exact greatest area, in square centimeters.
+      rating: 1560
+      answer: { type: numeric, key: '{{A}}', form: [exact] }
+  solution: |
+    The end of the channel is a trapezium. Find its measurements in terms of $x$.
+
+    - The bottom is ${{W}} - 2x$, so $0 \le x \le {{H}}$.
+    - Each strip rises $x\sin 60° = \dfrac{\sqrt{3}}{2}x$. This is the height.
+    - Each strip goes $x\cos 60° = \dfrac{x}{2}$ outward. So the top is $x$ wider than the bottom: $({{W}} - 2x) + x = {{W}} - x$.
+
+    The area is
+    $$A = \frac{1}{2}\big(({{W}} - 2x) + ({{W}} - x)\big) \times \frac{\sqrt{3}}{2}x = \frac{\sqrt{3}}{4}\left(2 \times {{W}}x - 3x^2\right).$$
+
+    **(a)** Differentiate:
+    $$\frac{dA}{dx} = \frac{\sqrt{3}}{4}(2 \times {{W}} - 6x),$$
+    which is 0 at $x = {{x}}$. This is in the domain, and the graph of $A$ is a parabola that opens downward, so the area is greatest at $x = {{x}}$.
+
+    **(b)** The bottom is ${{W}} - 2 \times {{x}} = {{b}}$ cm, so the sheet is folded into three equal parts. The greatest area is
+    $$\frac{\sqrt{3}}{4}\left(2 \times {{W}} \times {{x}} - 3 \times {{x}}^2\right) = {{A}} \text{ cm}^2.$$
+  verify: |
+    def answers(W, **rest):
+        x = symbols("x", positive=True)
+        # corners of the cross-section, then its area by the shoelace formula
+        u, v = x*cos(pi/3), x*sin(pi/3)
+        P = [(-u, v), (0, 0), (W - 2*x, 0), (W - 2*x + u, v)]
+        A = expand(sum(P[i][0]*P[(i + 1) % 4][1] - P[(i + 1) % 4][0]*P[i][1] for i in range(4))/2)
+        s = solve(diff(A, x), x)[0]
+        assert diff(A, x, 2) < 0 and 0 < s < Rational(W, 2)
+        return {"a": s, "b": simplify(A.subs(x, s))}
+
+# Rating: an income with two different rules and two local maximums to compare; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.one-price-two-crowds
+  title: "One Ticket Price for Adults and Children"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1600, reading: 1560 }
+  stem: |
+    A museum charges everyone the same price, $p$ dollars. The number of visitors each day depends on the price.
+
+    - The number of adults is $72 - 2p$ for $0 \le p \le 36$.
+    - The number of children is $60 - 6p$ for $0 \le p \le 10$. If the price is more than \$10, no children come.
+  parts:
+    - id: a
+      prompt: Write the daily income in dollars, $I$, in terms of $p$ for $0 \le p \le 10$. $I =$
+      rating: 1410
+      answer: { type: expression, key: '132p - 8p^2', vars: { p: { domain: [0, 10] } } }
+    - id: b
+      prompt: Which price gives the greatest daily income, in dollars?
+      rating: 1600
+      answer: { type: numeric, key: '18' }
+    - id: c
+      prompt: Find the greatest daily income, in dollars.
+      rating: 1580
+      answer: { type: numeric, key: '648' }
+  solution: |
+    **(a)** Up to \$10, both groups come. The number of visitors is $(72 - 2p) + (60 - 6p) = 132 - 8p$, so
+    $$I = p(132 - 8p) = 132p - 8p^2.$$
+
+    **(b)** The income has a different rule above \$10, so look at the two parts separately.
+
+    - **For $0 \le p \le 10$:** $\dfrac{dI}{dp} = 132 - 16p$, which is 0 at $p = 8.25$. The income there is $8.25 \times 66 = 544.5$ dollars.
+    - **For $10 < p \le 36$:** only adults come, so $I = p(72 - 2p) = 72p - 2p^2$. Then $\dfrac{dI}{dp} = 72 - 4p$, which is 0 at $p = 18$. The income there is $18 \times 36 = 648$ dollars.
+
+    Each part is a piece of a parabola that opens downward, so each of these is the greatest value for its own part. At the join, $p = 10$, the income is $520$ dollars, which is less than both. The best price is \$18.
+
+    **(c)** The greatest daily income is \$648. The museum gets more by losing all the children, even though \$8.25 looks like the best price if you use only the first rule.
+  verify: |
+    def answers():
+        p = symbols("p")
+        both = p*((72 - 2*p) + (60 - 6*p))
+        adults = p*(72 - 2*p)
+        best = []
+        for f, lo, hi in ((both, 0, 10), (adults, 10, 36)):
+            pts = [s for s in solve(diff(f, p), p) if lo <= s <= hi] + [Integer(lo), Integer(hi)]
+            best += [(f.subs(p, s), s) for s in pts]
+        top = max(best)
+        return {"a": expand(both), "b": top[1], "c": top[0]}
+
+# Rating: keeps two of the letters fixed, then sees a perfect square; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620), at Tier 5 for Methods.
+- id: meth.differentiation.optimization.three-cubes-against-three-boxes
+  title: "Three Cubes Against Three Boxes"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $a$, $b$ and $c$ are positive numbers. Three cubes have sides $a$, $b$ and $c$. Three boxes are all the same, and each one measures $a$ by $b$ by $c$.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^3 - 3kx$ for $x > 0$, where $k$ is a positive constant. Show that the least value of $f(x)$ is $-2k\sqrt{k}$.
+      marks: 3
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: stationary, description: "Differentiates and finds the only stationary point for x > 0, at x = √k", points: 1, dimension: reasoning }
+          - { id: least, description: "Shows that this is the least value, e.g. f is decreasing before x = √k and increasing after it", points: 1, dimension: reasoning }
+          - { id: value, description: "Finds that f(√k) = −2k√k", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Use part (a), with $a$ as the variable, to prove that the three cubes together have at least as much volume as the three boxes together.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Compares a³ + b³ + c³ with 3abc, e.g. by looking at their difference", points: 1, dimension: reasoning }
+          - { id: apply, description: "Uses part (a) with x = a and k = bc to get a³ − 3abc ≥ −2bc√(bc)", points: 1, dimension: proof }
+          - { id: square, description: "Shows that b³ + c³ − 2bc√(bc) is never negative, e.g. by writing it as the square of b√b − c√c", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that a³ + b³ + c³ ≥ 3abc", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f'(x) = 3x^2 - 3k = 3(x^2 - k)$. For $x > 0$, this is 0 only at $x = \sqrt{k}$. It is negative for $0 < x < \sqrt{k}$ and positive for $x > \sqrt{k}$, so $f$ falls until $x = \sqrt{k}$ and then rises. So the least value is
+    $$f(\sqrt{k}) = k\sqrt{k} - 3k\sqrt{k} = -2k\sqrt{k}.$$
+
+    **(b)** The cubes have a total volume of $a^3 + b^3 + c^3$, and the boxes have $3abc$. We need to show that the difference
+    $$a^3 + b^3 + c^3 - 3abc$$
+    is never negative.
+
+    Keep $b$ and $c$ fixed, and let only $a$ change. The terms with $a$ in them are $a^3 - 3(bc)a$. This is the function from part (a), with $x = a$ and $k = bc$. So
+    $$a^3 - 3abc \ge -2bc\sqrt{bc}.$$
+
+    Add $b^3 + c^3$ to both sides:
+    $$a^3 + b^3 + c^3 - 3abc \ge b^3 - 2bc\sqrt{bc} + c^3.$$
+
+    The right side is a perfect square, because $b^3 = \left(b\sqrt{b}\right)^2$, $c^3 = \left(c\sqrt{c}\right)^2$ and $b\sqrt{b} \times c\sqrt{c} = bc\sqrt{bc}$:
+    $$b^3 - 2bc\sqrt{bc} + c^3 = \left(b\sqrt{b} - c\sqrt{c}\right)^2 \ge 0.$$
+
+    So $a^3 + b^3 + c^3 \ge 3abc$, whatever the three sides are.
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: a standard box problem with a letter for the size of the card, then a ratio; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.optimization.card-thrown-away
+  title: "How Much of the Card Is Thrown Away?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  stem: |
+    A square sheet of card has sides of $s$ cm. A square of side $x$ cm is cut from each corner and thrown away, and the edges are folded up to make an open box. The box has the greatest volume possible.
+  parts:
+    - id: a
+      prompt: |
+        Find $x$ in terms of $s$. $x =$
+      marks: 3
+      rating: 1470
+      answer: { type: expression, key: '\frac{s}{6}', vars: { s: { domain: [1, 10] } } }
+    - id: b
+      prompt: |
+        What fraction of the card is thrown away?
+      rating: 1480
+      answer: { type: numeric, key: '\frac{1}{9}', form: [exact] }
+  solution: |
+    **(a)** The base of the box is a square of side $s - 2x$ and the height is $x$, so
+    $$V = x(s - 2x)^2 = s^2x - 4sx^2 + 4x^3, \qquad 0 \le x \le \frac{s}{2}.$$
+
+    Here $s$ is a constant, so
+    $$\frac{dV}{dx} = s^2 - 8sx + 12x^2 = (s - 2x)(s - 6x).$$
+
+    This is 0 at $x = \dfrac{s}{2}$ and $x = \dfrac{s}{6}$. The volume is 0 at both ends of the domain, $x = 0$ and $x = \dfrac{s}{2}$, and it is positive in between. So the greatest volume is at $x = \dfrac{s}{6}$.
+
+    **(b)** Four squares are thrown away, with a total area of
+    $$4x^2 = 4 \times \frac{s^2}{36} = \frac{s^2}{9}.$$
+
+    The whole card has an area of $s^2$, so $\dfrac{1}{9}$ of it is thrown away. The size of the card makes no difference.
+  verify: |
+    def answers():
+        x, s = symbols("x s", positive=True)
+        V = x*(s - 2*x)**2
+        c = [r for r in solve(diff(V, x), x) + [s/2] if simplify(V.subs(x, r)) != 0]
+        assert len(c) == 1
+        return {"a": c[0], "b": simplify(4*c[0]**2/s**2)}
+
+# Rating: compares a local maximum with an end that moves, and solves a cubic whose double root is known; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.how-far-before-the-end-wins
+  title: "How Far Before the End Wins?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  variants:
+    - { t: 6, s: 36, d: 12, m: 2, M: 32, a: 8, T: 24 }
+    - { t: 3, s: 9, d: 6, m: 1, M: 4, a: 4, T: 12 }
+    - { t: 9, s: 81, d: 18, m: 3, M: 108, a: 12, T: 36 }
+    - { t: 12, s: 144, d: 24, m: 4, M: 256, a: 16, T: 48 }
+  stem: |
+    Let $f(x) = x(x - {{t}})^2$ for $0 \le x \le a$, where $a$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest value of $f(x)$ when $a = {{t}}$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        For which values of $a$ is the greatest value of $f(x)$ the same as in part (a)?
+      marks: 3
+      rating: 1580
+      answer: { type: interval, variable: a, key: '[{{m}}, {{a}}]' }
+  solution: |
+    **(a)** Expand: $f(x) = x^3 - {{d}}x^2 + {{s}}x$. So
+    $$f'(x) = 3x^2 - {{T}}x + {{s}} = 3(x - {{m}})(x - {{t}}).$$
+
+    The stationary points are at $x = {{m}}$ and $x = {{t}}$. Compare the values there and at the ends: $f(0) = 0$, $f({{m}}) = {{M}}$ and $f({{t}}) = 0$. The greatest value is {{M}}.
+
+    **(b)** The value {{M}} is first reached at $x = {{m}}$, so $a$ must be at least {{m}}.
+
+    After $x = {{m}}$ the graph falls to 0 at $x = {{t}}$, and then it rises without limit. So once $a$ is large enough, the right end is higher than the local maximum. To find where this starts, solve
+    $$x^3 - {{d}}x^2 + {{s}}x = {{M}}.$$
+
+    The line $y = {{M}}$ touches the graph at its turning point, where $x = {{m}}$, so $(x - {{m}})^2$ is a factor:
+    $$x^3 - {{d}}x^2 + {{s}}x - {{M}} = (x - {{m}})^2(x - {{a}}).$$
+
+    So the graph is back at height {{M}} when $x = {{a}}$, and it is higher after that. The greatest value is {{M}} for ${{m}} \le a \le {{a}}$.
+  verify: |
+    def answers(t, **rest):
+        x = symbols("x", real=True)
+        f = x*(x - t)**2
+        M = max(f.subs(x, r) for r in solve(diff(f, x), x) + [0, t])
+        lo, hi = sorted(set(solve(f - M, x)))
+        for k in range(1, 40*t):
+            a = Rational(k, 10)
+            top = max(f.subs(x, r) for r in [r for r in solve(diff(f, x), x) if r <= a] + [0, a])
+            assert (top == M) == (lo <= a <= hi)
+        return {"a": M, "b": Interval(lo, hi)}
+
+# Rating: an area with a choice between a stationary point and an end of the domain; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.shape-inside-a-rectangle
+  title: "The Smallest Shape Inside a Rectangle"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, reading: 1520 }
+  stem: |
+    Go around a rectangle in one direction, and mark a point on each side, $x$ cm after the corner where that side starts. Join the four points in order, as shown.
+
+    ```diagram
+    view: [-1, 11, -1.2, 7]
+    width: 340
+    alt: "A rectangle with one point marked on each side. Each point is the same distance x after a corner, going around in one direction. The four points are joined to make a tilted four-sided shape"
+    points: { A: [0, 0], B: [10, 0], C: [10, 6], D: [0, 6], P: [2.5, 0], Q: [10, 2.5], R: [7.5, 6], S: [0, 3.5] }
+    draw:
+      - { type: polygon, points: [A, B, C, D] }
+      - { type: polygon, points: [P, Q, R, S], color: accent }
+      - { type: point, at: P }
+      - { type: point, at: Q }
+      - { type: point, at: R }
+      - { type: point, at: S }
+      - { type: text, at: [1.25, -0.6], text: 'x' }
+      - { type: text, at: [10.5, 1.25], text: 'x' }
+      - { type: text, at: [8.75, 6.5], text: 'x' }
+      - { type: text, at: [-0.5, 4.75], text: 'x' }
+    ```
+
+    Since $x$ is the same on every side, it can't be longer than the shorter sides of the rectangle.
+  parts:
+    - id: a
+      prompt: |
+        The rectangle is 10 cm by 6 cm. Find the value of $x$ that gives the inside shape the least area.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: |
+        The rectangle is 20 cm by 4 cm. Find the least area of the inside shape, in square centimeters.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '16' }
+  solution: |
+    Take away the four corner triangles from the rectangle.
+
+    **(a)** Each triangle has a right angle. Two of them have short sides $x$ and $6 - x$, and the other two have short sides $x$ and $10 - x$. So the area of the inside shape is
+    $$A = 60 - x(6 - x) - x(10 - x) = 60 - 16x + 2x^2, \qquad 0 \le x \le 6.$$
+
+    Then $\dfrac{dA}{dx} = 4x - 16$, which is 0 at $x = 4$. The graph of $A$ is a parabola that opens upward, so this gives the least area.
+
+    **(b)** In the same way,
+    $$A = 80 - x(4 - x) - x(20 - x) = 80 - 24x + 2x^2, \qquad 0 \le x \le 4.$$
+
+    Now $\dfrac{dA}{dx} = 4x - 24$, which is 0 only at $x = 6$. This is outside the domain. For $0 \le x \le 4$ the derivative is negative, so $A$ falls all the way, and it is least at the end, $x = 4$:
+    $$A = 80 - 96 + 32 = 16 \text{ cm}^2.$$
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        def area(a, b):
+            P = [(x, 0), (a, x), (a - x, b), (0, b - x)]
+            return expand(sum(P[i][0]*P[(i + 1) % 4][1] - P[(i + 1) % 4][0]*P[i][1] for i in range(4))/2)
+        def least(a, b):
+            A = area(a, b)
+            c = [r for r in solve(diff(A, x), x) if 0 <= r <= b] + [Integer(0), Integer(b)]
+            r = min(c, key=lambda v: A.subs(x, v))
+            return r, A.subs(x, r)
+        return {"a": least(10, 6)[0], "b": least(20, 4)[1]}
+
+# Rating: a proof with four letters that has to be read back in words, then used; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.optimization.passing-on-a-cost
+  title: "When a Shop's Costs Go Up"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1590
+  responseSkills: { calculation: 1500, reasoning: 1580, proof: 1580 }
+  variants:
+    - { r: 6, h: 3 }
+    - { r: 8, h: 4 }
+    - { r: 5, h: '2.5' }
+    - { r: 10, h: 5 }
+  stem: |
+    A shop buys hats for $c$ dollars each and sells them for $p$ dollars each. At this price it sells $a - bp$ hats a week, where $a$ and $b$ are positive constants. Nobody buys a hat if the price is $\dfrac{a}{b}$ dollars or more. The cost $c$ is less than $\dfrac{a}{b}$, and the shop chooses the price that gives the greatest weekly profit.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the best price is exactly halfway between the cost $c$ and the price $\dfrac{a}{b}$ at which nobody buys.
+      marks: 4
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: profit, description: "Writes the weekly profit as a function of p: (p − c)(a − bp), or an equal form", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Finds where the profit is stationary (e.g. a + bc − 2bp = 0), or uses the axis of symmetry of the parabola", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Explains why this gives the greatest profit (e.g. the parabola opens downward)", points: 1, dimension: proof }
+          - { id: halfway, description: "Writes the price as the average of c and a/b", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The cost of each hat goes up by \${{r}}, and it is still less than $\dfrac{a}{b}$. By how many dollars should the shop raise its price?
+      rating: 1590
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** The shop makes $p - c$ dollars on each hat, so its weekly profit is
+    $$P = (p - c)(a - bp) = -bp^2 + (a + bc)p - ac.$$
+
+    The variable is $p$, and the other letters are constants:
+    $$\frac{dP}{dp} = -2bp + a + bc.$$
+
+    This is 0 when
+    $$p = \frac{a + bc}{2b} = \frac{1}{2}\left(\frac{a}{b} + c\right).$$
+
+    This is the average of $c$ and $\dfrac{a}{b}$, so it is halfway between them. Since $-b < 0$, the graph of $P$ is a parabola that opens downward, so this price gives the greatest profit.
+
+    **(b)** The price $\dfrac{a}{b}$ hasn't changed, because it depends only on the customers. When $c$ goes up by {{r}}, the average of $c$ and $\dfrac{a}{b}$ goes up by half as much. So the shop should raise its price by \${{h}}. It does best by paying half of the extra cost itself.
+  verify: |
+    def answers(r, **rest):
+        p, c, a, b = symbols("p c a b", positive=True)
+        best = lambda cost: solve(diff((p - cost)*(a - b*p), p), p)[0]
+        return {"b": simplify(best(c + r) - best(c))}
+
+# Rating: sees that one variable can be removed and that a general power still differentiates term by term; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.differentiation.optimization.one-number-to-a-power
+  title: "Sharing a Number When One Part Has a Power"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1630
+  responseSkills: { calculation: 1560, reasoning: 1610, proof: 1620 }
+  variants:
+    - { S: 20, n: 4, x: 16 }
+    - { S: 24, n: 5, x: 20 }
+    - { S: 30, n: 9, x: 27 }
+    - { S: 28, n: 6, x: 24 }
+  stem: |
+    Two numbers $x \ge 0$ and $y \ge 0$ add to $S$, where $S$ is a positive constant.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ be a positive whole number. Prove that the product $x^ny$ is greatest when $x$ is exactly $n$ times as large as $y$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: one, description: "Writes the product in terms of one variable (e.g. Sxⁿ − xⁿ⁺¹)", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Differentiates and finds the stationary point inside the domain (e.g. x = nS/(n + 1))", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Justifies that this gives the greatest value (e.g. the product is 0 at both ends and positive between them, or a sign check)", points: 1, dimension: proof }
+          - { id: ratio, description: "Finds the other number and concludes that x = ny", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find $x$ when $S = {{S}}$ and $x^{ {{n}} }y$ is as large as possible. $x =$
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    **(a)** Since $y = S - x$, the product is
+    $$P = x^n(S - x) = Sx^n - x^{n + 1}, \qquad 0 \le x \le S.$$
+
+    Differentiate each term with the power rule:
+    $$\frac{dP}{dx} = nSx^{n - 1} - (n + 1)x^n = x^{n - 1}\left(nS - (n + 1)x\right).$$
+
+    For $x > 0$, this is 0 only when $x = \dfrac{nS}{n + 1}$, which is between 0 and $S$. The product is 0 at both ends of the domain and positive in between. So its greatest value is at this stationary point, the only one between the ends.
+
+    The other number is
+    $$y = S - \frac{nS}{n + 1} = \frac{S}{n + 1}.$$
+
+    So $x = ny$.
+
+    **(b)** Here $x$ is {{n}} times $y$, so $x$ is $\dfrac{ {{n}} }{ {{n}} + 1}$ of the total: $x = \dfrac{ {{n}} \times {{S}} }{ {{n}} + 1} = {{x}}$.
+  verify: |
+    def answers(S, n, **rest):
+        x = symbols("x", real=True)
+        P = x**n*(S - x)
+        c = [r for r in solve(diff(P, x), x) if 0 <= r <= S]
+        return {"b": max(c, key=lambda r: P.subs(x, r))}
+
+# Rating: builds a cubic from independent events, then a routine optimum; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.optimization.only-one-sensor-at-a-time
+  title: "Three Sensors Sharing One Channel"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1460, reading: 1450 }
+  stem: |
+    Three sensors send their readings over the same radio channel. In each second, each sensor decides at random whether to send. It sends with probability $p$, whatever the other sensors do. If two or more send in the same second, the messages are lost. So a reading gets through only when *exactly one* sensor sends.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a reading gets through in a given second, in terms of $p$.
+      rating: 1420
+      answer: { type: expression, key: '3p(1 - p)^2', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: |
+        Find the exact value of $p$ for which this probability is greatest. $p =$
+      rating: 1480
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the exact greatest probability.
+      rating: 1450
+      answer: { type: numeric, key: '\frac{4}{9}', form: [exact] }
+  solution: |
+    **(a)** Any one of the three sensors can be the one that sends. It sends with probability $p$, and the other two don't with probability $(1 - p)^2$. So the probability is
+    $$Q = 3p(1 - p)^2.$$
+
+    **(b)** Here $0 \le p \le 1$. Expand and differentiate:
+    $$Q = 3p - 6p^2 + 3p^3, \qquad \frac{dQ}{dp} = 3 - 12p + 9p^2 = 3(1 - 3p)(1 - p).$$
+    This is 0 at $p = \dfrac{1}{3}$ and at $p = 1$. At both ends of the interval, $p = 0$ and $p = 1$, $Q = 0$. Between them $Q$ is positive, so the greatest value is at $p = \dfrac{1}{3}$.
+
+    **(c)** $Q = 3 \times \dfrac{1}{3} \times \left(\dfrac{2}{3}\right)^2 = \dfrac{4}{9}$.
+
+    (If the sensors send more often than this, too many messages are lost. If they send less often, the channel is often silent.)
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        Q = 0
+        for x in (0, 1):
+            for y in (0, 1):
+                for z in (0, 1):
+                    if x + y + z == 1:
+                        w = 1
+                        for t in (x, y, z):
+                            w *= p if t else 1 - p
+                        Q += w
+        best = maximum(Q, p, Interval(0, 1))
+        at = [s for s in solve(diff(Q, p), p) if Q.subs(p, s) == best]
+        assert len(at) == 1
+        return {"a": Q, "b": at[0], "c": best}
+
+# Rating: a constraint from Pythagoras, then a cubic with a surd optimum; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.optimization.cylinder-in-a-sphere
+  title: "The Largest Cylinder Inside a Sphere"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Setting up the function"
+  rating: 1530
+  responseSkills: { calculation: 1500, reasoning: 1500 }
+  variants:
+    - { R: 3, R2: 9, h: '2\sqrt{3}', q: '12', s: '6', V: '12\sqrt{3}\pi' }
+    - { R: 6, R2: 36, h: '4\sqrt{3}', q: '48', s: '24', V: '96\sqrt{3}\pi' }
+    - { R: 9, R2: 81, h: '6\sqrt{3}', q: '108', s: '54', V: '324\sqrt{3}\pi' }
+    - { R: 12, R2: 144, h: '8\sqrt{3}', q: '192', s: '96', V: '768\sqrt{3}\pi' }
+  stem: |
+    A solid cylinder is cut from a wooden ball with a radius of {{R}} cm. The whole edge of the cylinder's top and the whole edge of its base are on the surface of the ball. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        The cylinder is $h$ cm high. Find its volume in cm³, in terms of $h$.
+      rating: 1490
+      answer: { type: expression, key: '\pi h\left({{R2}} - \frac{h^2}{4}\right)', vars: { h: { domain: [0, 6] } } }
+    - id: b
+      prompt: |
+        Find the height that gives the greatest volume, in centimeters.
+      rating: 1500
+      answer: { type: numeric, key: '{{h}}', form: [exact] }
+    - id: c
+      prompt: |
+        Find the greatest volume, in cm³.
+      rating: 1530
+      answer: { type: numeric, key: '{{V}}', form: [exact] }
+  solution: |
+    **(a)** Let the cylinder's radius be $r$ cm. The center of the ball is halfway up the cylinder. Join it to a point on the top edge. This line is a radius of the ball, so by Pythagoras
+    $$r^2 + \left(\frac{h}{2}\right)^2 = {{R2}}, \qquad \text{so} \qquad r^2 = {{R2}} - \frac{h^2}{4}.$$
+    The volume is $V = \pi r^2h = \pi h\left({{R2}} - \dfrac{h^2}{4}\right)$.
+
+    **(b)** The height is between 0 and the diameter of the ball. Expand and differentiate:
+    $$V = \pi\left({{R2}}h - \frac{h^3}{4}\right), \qquad \frac{dV}{dh} = \pi\left({{R2}} - \frac{3h^2}{4}\right).$$
+    This is 0 when $h^2 = \dfrac{4 \times {{R2}} }{3} = {{q}}$, so $h = {{h}}$. The derivative is positive for smaller heights and negative for larger ones, so this gives the greatest volume.
+
+    **(c)** With $h^2 = {{q}}$, $r^2 = {{R2}} - \dfrac{ {{q}} }{4} = {{s}}$. So the greatest volume is $\pi \times {{s}} \times {{h}} = {{V}}$ cm³.
+  verify: |
+    def answers(R, **rest):
+        r, h = symbols("r h", positive=True)
+        # parametrize by the radius instead of the height
+        W = pi*r**2*2*sqrt(R**2 - r**2)
+        rs = [s for s in solve(diff(W, r), r) if s.is_positive and s < R]
+        assert len(rs) == 1
+        best = simplify(W.subs(r, rs[0]))
+        return {"a": pi*h*(R**2 - (h/2)**2), "b": simplify(2*sqrt(R**2 - rs[0]**2)), "c": best}
+
+# Rating: the best area depends on what is measured, and a limit moves the best value to an end; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.optimization.inside-a-running-track
+  title: "The Field Inside a Running Track"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { P: 400, S: 80, L: 100, r: '\frac{120}{\pi}', M: 240, H: 200, q: '\frac{100}{\pi}' }
+    - { P: 300, S: 60, L: 75, r: '\frac{90}{\pi}', M: 180, H: 150, q: '\frac{75}{\pi}' }
+    - { P: 360, S: 70, L: 90, r: '\frac{110}{\pi}', M: 220, H: 180, q: '\frac{90}{\pi}' }
+    - { P: 500, S: 90, L: 125, r: '\frac{160}{\pi}', M: 320, H: 250, q: '\frac{125}{\pi}' }
+  stem: |
+    The inside edge of a running track is made of two straight parts and two semicircles, as shown. The edge is {{P}} m long altogether. Each semicircle has a radius of $r$ meters.
+
+    ```diagram
+    view: [-4.4, 4.4, -1.9, 1.9]
+    width: 340
+    alt: "A rectangle with a semicircle joined to its left side and another to its right side. The radius of the right semicircle is marked r."
+    points: { A: [-2.2, -1.4], B: [2.2, -1.4], C: [2.2, 1.4], D: [-2.2, 1.4], M: [2.2, 0] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: C, to: D, color: accent }
+      - { type: segment, from: B, to: M, color: muted, dashed: true }
+      - { type: segment, from: M, to: C, color: ink, label: 'r' }
+      - { type: segment, from: A, to: D, color: muted, dashed: true }
+      - { type: parametric, x: '2.2 + 1.4cos(t)', y: '1.4sin(t)', t: ['-pi/2', 'pi/2'], color: accent }
+      - { type: parametric, x: '-2.2 - 1.4cos(t)', y: '1.4sin(t)', t: ['-pi/2', 'pi/2'], color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        The *rectangle* between the two dashed lines should have the greatest possible area. How long should each straight part be, in meters?
+      rating: 1500
+      answer: { type: numeric, key: '{{L}}' }
+    - id: b
+      prompt: |
+        Instead, the *whole region* inside the edge should have the greatest possible area, but each straight part must be at least {{S}} m long. Find the exact value of $r$. $r =$
+      rating: 1570
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    Let each straight part be $L$ meters long. The two semicircles make one full circle, so
+    $$2L + 2\pi r = {{P}}, \qquad \text{so} \qquad L = {{H}} - \pi r.$$
+
+    **(a)** The rectangle is $L$ by $2r$, so its area is
+    $$2r({{H}} - \pi r) = {{P}}r - 2\pi r^2.$$
+    Its derivative, ${{P}} - 4\pi r$, is 0 when $r = {{q}}$. The graph is a parabola that opens downward, so this gives the greatest area. Then $L = {{H}} - \pi \times {{q}} = {{L}}$ m.
+
+    **(b)** Add the area of the circle:
+    $$A = {{P}}r - 2\pi r^2 + \pi r^2 = {{P}}r - \pi r^2, \qquad \frac{dA}{dr} = {{P}} - 2\pi r = 2({{H}} - \pi r) = 2L.$$
+    So $\dfrac{dA}{dr}$ is positive as long as $L$ is positive. The area keeps increasing with $r$, and the best value is at the end of the domain, where the straight parts are as short as possible. With $L = {{S}}$,
+    $$2\pi r = {{P}} - 2 \times {{S}} = {{M}}, \qquad \text{so} \qquad r = {{r}}.$$
+
+    (With no limit on $L$, the best shape would be a circle, with no straight parts at all.)
+  verify: |
+    def answers(P, S, **rest):
+        L = symbols("L", nonnegative=True)
+        r = (P - 2*L)/(2*pi)
+        rect = 2*r*L
+        s = solve(diff(rect, L), L)
+        assert len(s) == 1
+        whole = rect + pi*r**2
+        # on S <= L <= P/2 the whole area falls as L grows, so the least L is best
+        vals = [N(whole.subs(L, S + (Rational(P, 2) - S)*Rational(j, 40))) for j in range(41)]
+        assert vals[0] == max(vals)
+        return {"a": s[0], "b": r.subs(L, S)}
+
+# Rating: the variable is the coefficient, with the distance held fixed, then a condition on the greatest value; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.differentiation.optimization.water-on-a-wall
+  title: "How High Up a Wall Can the Water Reach?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { c: 20, d: 5, k: '2', h: '3.75', A: '5k - \frac{25(1 + k^2)}{20}', B: '\frac{5}{4}', D: '5 - \frac{5k}{2}', q: 5, m: 10 }
+    - { c: 40, d: 10, k: '2', h: '7.5', A: '10k - \frac{100(1 + k^2)}{40}', B: '\frac{5}{2}', D: '10 - 5k', q: 10, m: 20 }
+    - { c: 40, d: 8, k: '2.5', h: '8.4', A: '8k - \frac{64(1 + k^2)}{40}', B: '\frac{8}{5}', D: '8 - \frac{16k}{5}', q: 10, m: 20 }
+    - { c: 20, d: 4, k: '2.5', h: '4.2', A: '4k - \frac{16(1 + k^2)}{20}', B: '\frac{4}{5}', D: '4 - \frac{8k}{5}', q: 5, m: 10 }
+  stem: |
+    Water leaves a hose at ground level and follows the curve
+    $$y = kx - \frac{(1 + k^2)x^2}{ {{c}} },$$
+    where $x$ and $y$ are the horizontal and vertical distances from the end of the hose, in meters. The positive number $k$ is the gradient at which the water leaves the hose. It can be changed by turning the hose.
+  parts:
+    - id: a
+      prompt: |
+        A vertical wall is {{d}} m from the end of the hose. Which value of $k$ makes the water hit the wall as high as possible? $k =$
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How high up this wall can the water reach, in meters?
+      rating: 1550
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        Another wall is $d$ meters from the end of the hose. For the water to reach this wall at all, what is the greatest possible value of $d$? $d =$
+      rating: 1580
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** At the wall, $x = {{d}}$. This is fixed, and $k$ is the variable. The height is
+    $$y = {{A}}, \qquad \text{so} \qquad \frac{dy}{dk} = {{D}}.$$
+    This is 0 when $k = {{k}}$. As a function of $k$, $y$ is a parabola that opens downward, so this gives the greatest height.
+
+    **(b)** Put $k = {{k}}$ into the height: $y = {{d}} \times {{k}} - {{B}}\left(1 + {{k}}^2\right) = {{h}}$ m.
+
+    **(c)** At a distance of $d$, the height is $y = kd - \dfrac{(1 + k^2)d^2}{ {{c}} }$, and
+    $$\frac{dy}{dk} = d - \frac{2kd^2}{ {{c}} } = 0 \qquad \text{when} \qquad k = \frac{ {{c}} }{2d}.$$
+    The greatest height is then
+    $$\frac{ {{c}} }{2} - \frac{d^2}{ {{c}} } - \frac{ {{c}} }{4} = {{q}} - \frac{d^2}{ {{c}} }.$$
+    The water reaches the wall only if this isn't negative. So $d^2 \le {{q}} \times {{c}}$, and the greatest value is $d = {{m}}$.
+  verify: |
+    def answers(c, d, **rest):
+        k, t = symbols("k t", positive=True)
+        y = lambda x: k*x - (1 + k**2)*x**2/c
+        s = solve(diff(y(d), k), k)
+        assert len(s) == 1
+        # discriminant in k: the water can hit the foot of a wall at distance t
+        reach = solve(discriminant(expand(y(t)*c), k), t)
+        assert len(reach) == 1
+        return {"a": s[0], "b": y(d).subs(k, s[0]), "c": reach[0]}
+
+# Rating: one idea, making the bottom of a fraction as large as possible, with the setup guided by part (a); nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.cutting-off-a-corner
+  title: "The Smallest Corner Cut Off by a Path"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    Two straight roads meet at right angles at $O$. Take them as the positive $x$-axis and the positive $y$-axis. A tree stands at $P(p, q)$, where $p$ and $q$ are positive. A straight path through $P$ goes from $A$ on the $x$-axis to $B$ on the $y$-axis, and cuts off the triangle $OAB$.
+
+    Let $t$ be the length $AP$ as a fraction of the length $AB$, so $0 < t < 1$. For example, $t = \dfrac{1}{4}$ means that $P$ is a quarter of the way from $A$ to $B$.
+  parts:
+    - id: a
+      prompt: |
+        Show that $OB = \dfrac{q}{t}$ and $OA = \dfrac{p}{1 - t}$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: height, description: "Shows that q = t × OB (e.g. by similar triangles, or by going a fraction t of the way from A to B)", points: 1, dimension: reasoning }
+          - { id: across, description: "Shows that p = (1 − t) × OA in a similar way", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the area of the triangle is never less than $2pq$, and describe where $P$ is on the path when the area is exactly $2pq$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: area, description: "Writes the area in terms of t, pq/(2t(1 − t))", points: 1, dimension: reasoning }
+          - { id: bottom, description: "Sees that the area is least when t(1 − t) is greatest", points: 1, dimension: reasoning }
+          - { id: optimum, description: "Shows that the greatest value of t(1 − t) is 1/4, with a reason why it is the greatest", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the area is at least 2pq, with equality when P is the midpoint of AB", points: 1, dimension: proof }
+  solution: |
+    **(a)** Going from $A$ to $B$, the height rises steadily from 0 to $OB$. At $P$ we are a fraction $t$ of the way, so the height is $t \times OB$. This height is $q$, so $OB = \dfrac{q}{t}$.
+
+    Going the other way, from $B$ to $A$, the distance from the $y$-axis grows steadily from 0 to $OA$. $P$ is a fraction $1 - t$ of the way from $B$ to $A$, so $p = (1 - t) \times OA$ and $OA = \dfrac{p}{1 - t}$.
+
+    **(b)** The area of the triangle is
+    $$\frac{1}{2} \times OA \times OB = \frac{pq}{2t(1 - t)}.$$
+    The top is a positive constant. So the area is least when the bottom is greatest, which means when $f(t) = t(1 - t)$ is greatest.
+
+    $f(t) = t - t^2$ has $f'(t) = 1 - 2t$, which is 0 at $t = \dfrac{1}{2}$. The graph of $f$ is a parabola that opens downward, so $f\left(\dfrac{1}{2}\right) = \dfrac{1}{4}$ is its greatest value. So for every $t$ between 0 and 1, $t(1 - t) \le \dfrac{1}{4}$, and
+    $$\text{area} = \frac{pq}{2t(1 - t)} \ge \frac{pq}{2 \times \frac{1}{4}} = 2pq.$$
+    The area is exactly $2pq$ only when $t = \dfrac{1}{2}$, so $P$ is then the midpoint of the path $AB$.
+
+# Rating: optimizes the derivative of a given function, and tells it apart from the function itself; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.where-a-little-more-matters-most
+  title: "Where a Little More Matters Most"
+  skills: { primary: meth.differentiation.optimization, secondary: [meth.differentiation.rates-of-change] }
+  subsection: "Finding the optimum"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470, reading: 1450, synthesis: 1470 }
+  variants:
+    - { C: 60, h: 30, M: 90, s: 900, m: 1800 }
+    - { C: 40, h: 20, M: 60, s: 400, m: 800 }
+    - { C: 80, h: 40, M: 120, s: 1600, m: 3200 }
+    - { C: 20, h: 10, M: 30, s: 100, m: 200 }
+  stem: |
+    A medicine lowers a patient's temperature. The size of the effect of a dose of $D$ mg is
+    $$R = {{h}}D^2 - \frac{D^3}{3}, \qquad 0 \le D \le {{M}}.$$
+
+    The *sensitivity* at a dose is $\dfrac{dR}{dD}$. When it is large, a small mistake in the dose changes the effect a lot.
+  parts:
+    - id: a
+      prompt: |
+        Which dose has the greatest effect? Answer in milligrams.
+      rating: 1390
+      answer: { type: numeric, key: '{{C}}' }
+    - id: b
+      prompt: |
+        At which dose is the sensitivity greatest? Answer in milligrams.
+      rating: 1470
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        A doctor wants the effect to change as little as possible if the dose is slightly wrong. Is the dose in part (a) or the dose in part (b) better for this? Explain.
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: flat, description: "Chooses part (a), because the sensitivity (the derivative) is 0 there, so a small change in D hardly changes R", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{dR}{dD} = {{C}}D - D^2 = D({{C}} - D)$. This is positive for $0 < D < {{C}}$ and negative for ${{C}} < D < {{M}}$. So the effect rises and then falls, and it is greatest at $D = {{C}}$ mg.
+
+    **(b)** Let $S = {{C}}D - D^2$ be the sensitivity. Now $S$ is the function to optimize:
+    $$\frac{dS}{dD} = {{C}} - 2D = 0, \qquad D = {{h}}.$$
+    $S$ is a parabola with a negative number in front of $D^2$, so this is its greatest value on the whole interval. The dose is {{h}} mg, half of the dose in part (a).
+
+    **(c)** The dose in part (a). The derivative is 0 there, so the graph of $R$ is flat, and a small change in the dose hardly changes the effect. At the dose in part (b) the graph is at its steepest, so a small mistake matters most.
+  verify: |
+    def answers(h, M, **rest):
+        D = symbols("D", real=True)
+        R = h*D**2 - D**3/3
+        def best(f):
+            pts = [0, M] + [s for s in solve(diff(f, D), D) if 0 <= s <= M]
+            return max(pts, key=lambda t: f.subs(D, t))
+        return {"a": best(R), "b": best(diff(R, D))}
+
+# Rating: sets up a cubic that turns into a quadratic, then compares a stationary point with both ends; nearest anchor: the angle between two vectors (1450).
+- id: meth.differentiation.optimization.two-cubes-from-one-wire
+  title: "Two Wire Cubes From One Wire"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1430 }
+  variants:
+    - { W: 120, S: 10, m: 2, t: 8, A: 1000, B: 300, C: 30, E: 60, h: 5, l: 250, g: 520, w: 24, c: 8, d: 512 }
+    - { W: 72, S: 6, m: 1, t: 5, A: 216, B: 108, C: 18, E: 36, h: 3, l: 54, g: 126, w: 12, c: 1, d: 125 }
+    - { W: 96, S: 8, m: 2, t: 6, A: 512, B: 192, C: 24, E: 48, h: 4, l: 128, g: 224, w: 24, c: 8, d: 216 }
+    - { W: 144, S: 12, m: 3, t: 9, A: 1728, B: 432, C: 36, E: 72, h: 6, l: 432, g: 756, w: 36, c: 27, d: 729 }
+  stem: |
+    A wire {{W}} cm long is used to make the frames of two cubes, with one piece of wire along each edge. All of the wire is used. The edges of one cube are $x$ cm long. Every edge of both cubes must be at least {{m}} cm long.
+  parts:
+    - id: a
+      prompt: |
+        Find the total volume of the two cubes in cm³, in terms of $x$. Expand and simplify your answer.
+      rating: 1440
+      answer: { type: expression, key: '{{A}} - {{B}}x + {{C}}x^2', vars: { x: { domain: [0, 10] } }, form: [expanded] }
+    - id: b
+      prompt: |
+        Find the least possible total volume, in cubic centimeters.
+      rating: 1420
+      answer: { type: numeric, key: '{{l}}' }
+    - id: c
+      prompt: |
+        Find the greatest possible total volume, in cubic centimeters.
+      rating: 1470
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** A cube has 12 edges. If the edges of the other cube are $y$ cm long, $12x + 12y = {{W}}$, so $y = {{S}} - x$. The total volume is
+    $$V = x^3 + ({{S}} - x)^3 = x^3 + {{A}} - {{B}}x + {{C}}x^2 - x^3 = {{A}} - {{B}}x + {{C}}x^2.$$
+    The cubes $x^3$ and $-x^3$ cancel, and leave a quadratic.
+
+    **(b)** Both edges are at least {{m}} cm, so ${{m}} \le x \le {{t}}$. Differentiate:
+    $$\frac{dV}{dx} = {{E}}x - {{B}} = 0, \qquad x = {{h}}.$$
+    The parabola opens upward, so this gives the least volume. The cubes are equal, and $V = 2 \times {{h}}^3 = {{l}}$ cm³.
+
+    **(c)** $V$ falls until $x = {{h}}$ and then rises, so the greatest value is at an end. At $x = {{m}}$ and at $x = {{t}}$ the cubes are the same two, with edges of {{m}} cm and {{t}} cm:
+    $$V = {{c}} + {{d}} = {{g}} \text{ cm}^3.$$
+  verify: |
+    def answers(W, m, **rest):
+        x = symbols("x", real=True)
+        other = Rational(W, 12) - x
+        V = expand(x**3 + other**3)
+        ends = [m, Rational(W, 12) - m]
+        pts = ends + [s for s in solve(diff(V, x), x) if ends[0] <= s <= ends[1]]
+        vals = [V.subs(x, p) for p in pts]
+        return {"a": V, "b": min(vals), "c": max(vals)}
+
+# Rating: sets up a quadratic with margins, then proves that the best shape doesn't depend on them; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.largest-print-inside-a-frame
+  title: "The Largest Picture Inside a Frame"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Areas and volumes"
+  rating: 1510
+  responseSkills: { calculation: 1450, reasoning: 1500, proof: 1500 }
+  variants:
+    - { P: 200, H: 100, s: 3, t: 5, S: 6, U: 10, K: 90, T: 84, w: 48, h: 52, a: 42, A: 1764, b: 96, z: 540 }
+    - { P: 240, H: 120, s: 4, t: 6, S: 8, U: 12, K: 108, T: 100, w: 58, h: 62, a: 50, A: 2500, b: 116, z: 864 }
+    - { P: 160, H: 80, s: 2, t: 3, S: 4, U: 6, K: 74, T: 70, w: 39, h: 41, a: 35, A: 1225, b: 78, z: 296 }
+    - { P: 260, H: 130, s: 5, t: 10, S: 10, U: 20, K: 110, T: 100, w: 60, h: 70, a: 50, A: 2500, b: 120, z: 1100 }
+  stem: |
+    A rectangular sheet has a perimeter of {{P}} cm. A rectangular picture is printed on it, with empty margins {{s}} cm wide on the left and right, and {{t}} cm high at the top and bottom. The picture should have the greatest possible area.
+  parts:
+    - id: a
+      prompt: |
+        How wide should the sheet be, in centimeters?
+      rating: 1450
+      answer: { type: numeric, key: '{{w}}' }
+    - id: b
+      prompt: |
+        Find the greatest possible area of the picture, in square centimeters.
+      rating: 1430
+      answer: { type: numeric, key: '{{A}}' }
+    - id: c
+      prompt: |
+        Now let the perimeter be any length, the side margins $s$ cm and the top and bottom margins $t$ cm. The sheet is large enough to have a picture. Prove that the largest picture is always a square.
+      marks: 3
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: total, description: "Shows that the width and height of the picture add to a constant, or writes the area in terms of one variable", points: 1, dimension: reasoning }
+          - { id: optimum, description: "Finds where the area is greatest and justifies that it is a maximum", points: 1, dimension: reasoning }
+          - { id: square, description: "Concludes that the width and the height of the picture are equal there", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the sheet be $w$ cm wide. Its width and height add to {{H}} cm, so it is ${{H}} - w$ cm high. The picture is $w - {{S}}$ cm wide and ${{H}} - w - {{U}} = {{K}} - w$ cm high. Its area is
+    $$A = (w - {{S}})({{K}} - w) = -w^2 + {{b}}w - {{z}}.$$
+
+    So $\dfrac{dA}{dw} = -2w + {{b}}$, which is 0 when $w = {{w}}$. The parabola opens downward, so this is the greatest area. The sheet should be {{w}} cm wide (and {{h}} cm high).
+
+    **(b)** The picture is ${{w}} - {{S}} = {{a}}$ cm wide and ${{h}} - {{U}} = {{a}}$ cm high, so its area is ${{a}}^2 = {{A}}$ cm².
+
+    **(c)** Let the width and height of the sheet add to $H$, which is half of its perimeter. The picture is $2s$ less wide and $2t$ less high, so its own width $u$ and height $v$ add to
+    $$u + v = H - 2s - 2t.$$
+    This is a constant. Call it $k$. The area of the picture is $u(k - u) = ku - u^2$, with derivative $k - 2u$. This is positive for $u < \dfrac{k}{2}$ and negative for $u > \dfrac{k}{2}$, so the area is greatest when $u = \dfrac{k}{2}$. Then $v = k - \dfrac{k}{2} = \dfrac{k}{2}$ too, and the picture is a square.
+
+    The margins change the size of the square, but not the fact that it is a square.
+  verify: |
+    def answers(P, s, t, **rest):
+        w = symbols("w", real=True)
+        A = (w - 2*s)*(Rational(P, 2) - w - 2*t)
+        best = solve(diff(A, w), w)[0]
+        assert diff(A, w, 2) < 0 and 2*s < best < Rational(P, 2) - 2*t
+        return {"a": best, "b": A.subs(w, best)}
+
+# Rating: optimizes with one part held fixed, then sees that every pair must balance at once; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.optimization.three-generators-share-the-load
+  title: "Three Generators Share the Load"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Finding the optimum"
+  rating: 1670
+  responseSkills: { calculation: 1610, reasoning: 1660, proof: 1650 }
+  variants:
+    - { p: 1, q: 2, r: 3, E: 'x^2', e: 'x', f: '2y', g: '3z', T: 66, k: 36, x: 36, y: 18, z: 12, h: 'k' }
+    - { p: 1, q: 3, r: 6, E: 'x^2', e: 'x', f: '3y', g: '6z', T: 90, k: 60, x: 60, y: 20, z: 10, h: 'k' }
+    - { p: 2, q: 3, r: 6, E: '2x^2', e: '2x', f: '3y', g: '6z', T: 60, k: 60, x: 30, y: 20, z: 10, h: '\frac{k}{2}' }
+    - { p: 1, q: 2, r: 4, E: 'x^2', e: 'x', f: '2y', g: '4z', T: 70, k: 40, x: 40, y: 20, z: 10, h: 'k' }
+  stem: |
+    Three generators supply a town. It costs ${{E}}$ dollars an hour for the first to supply $x$ units of power, ${{q}}y^2$ dollars an hour for the second to supply $y$ units, and ${{r}}z^2$ dollars an hour for the third to supply $z$ units. The amounts can't be negative.
+  parts:
+    - id: a
+      prompt: |
+        For a while, the third generator is off, and the other two must supply a fixed total of $S$ units, where $S > 0$. Prove that the cost is least when ${{e}} = {{f}}$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: one, description: "Writes the cost in terms of one variable, using x + y = S", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Finds where the derivative is 0 and shows that it means the given condition", points: 1, dimension: reasoning }
+          - { id: least, description: "Justifies that this is the least cost, e.g. from the sign of the derivative or a parabola that opens upward", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Now all three generators are used, and they must supply {{T}} units altogether. You may assume that there is a cheapest way to do this. Find $x$, $y$ and $z$ for the cheapest way, in that order.
+      rating: 1670
+      answer: { type: list, key: ['{{x}}', '{{y}}', '{{z}}'] }
+  solution: |
+    **(a)** With $y = S - x$, the cost is $C = {{E}} + {{q}}(S - x)^2$. By expanding or with the chain rule,
+    $$\frac{dC}{dx} = 2\left({{e}} - {{q}}(S - x)\right) = 2({{e}} - {{f}}).$$
+    This is 0 when ${{e}} = {{f}}$. As a function of $x$, the cost is a parabola that opens upward, so this gives the least cost. (Both amounts are positive there, because $x$ and $y$ have the same sign and add to $S$.)
+
+    **(b)** Look at the cheapest way, and keep the third generator's share as it is. The first two then supply a fixed total between them. If ${{e}}$ weren't equal to ${{f}}$, part (a) says that sharing this total differently would cost less, which is impossible for the cheapest way. So ${{e}} = {{f}}$.
+
+    The same argument works for any two of the generators, whatever the third one supplies. So
+    $${{e}} = {{f}} = {{g}}.$$
+
+    Call this common value $k$. Then $x = {{h}}$, $y = \dfrac{k}{ {{q}} }$ and $z = \dfrac{k}{ {{r}} }$, and these add to {{T}}. So $k = {{k}}$, which gives $x = {{x}}$, $y = {{y}}$ and $z = {{z}}$.
+  verify: |
+    def answers(p, q, r, T, **rest):
+        x, y = symbols("x y", real=True)
+        C = lambda a, b: p*a**2 + q*b**2 + r*(T - a - b)**2
+        s = solve([diff(C(x, y), x), diff(C(x, y), y)], [x, y])
+        a, b = s[x], s[y]
+        # no whole-number split is cheaper
+        assert all(C(i, j) >= C(a, b) for i in range(T + 1) for j in range(T + 1 - i))
+        return {"b": [a, b, T - a - b]}
+
+# Rating: finds when a stationary point leaves the interval, then compares the two ends; nearest anchor: a projection used for a distance (1500).
+- id: meth.differentiation.optimization.which-end-wins
+  title: "Which Constants Put the Best Value at an End?"
+  skills: { primary: meth.differentiation.optimization }
+  subsection: "Checking the endpoints"
+  rating: 1520
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { L: 6, T: 12, Q: 36 }
+    - { L: 5, T: 10, Q: 25 }
+    - { L: 8, T: 16, Q: 64 }
+    - { L: 4, T: 8, Q: 16 }
+  stem: |
+    Let $f(x) = x^2 - ax$ for $0 \le x \le {{L}}$, where $a$ is a constant. (If two places tie for the greatest or least value, both count.)
+  parts:
+    - id: a
+      prompt: |
+        For which values of $a$ is the **least** value of $f(x)$ at the right end, $x = {{L}}$?
+      rating: 1500
+      answer: { type: interval, variable: a, key: '[{{T}}, \infty)' }
+    - id: b
+      prompt: |
+        For which values of $a$ is the **greatest** value of $f(x)$ at the left end, $x = 0$?
+      rating: 1520
+      answer: { type: interval, variable: a, key: '[{{L}}, \infty)' }
+  solution: |
+    $f'(x) = 2x - a$, so the parabola falls until $x = \dfrac{a}{2}$ and then rises.
+
+    **(a)** If $\dfrac{a}{2}$ is less than {{L}}, the graph is rising just before $x = {{L}}$, so there are lower points to its left. If $\dfrac{a}{2} \ge {{L}}$, the graph falls all the way across the interval, and the least value is at $x = {{L}}$. So $a \ge {{T}}$.
+
+    **(b)** A parabola that opens upward has its greatest value on an interval at one of the ends. So compare them:
+    $$f(0) = 0, \qquad f({{L}}) = {{Q}} - {{L}}a.$$
+    The left end is at least as high when $0 \ge {{Q}} - {{L}}a$, which gives $a \ge {{L}}$.
+
+    So for $a$ between {{L}} and {{T}}, the greatest value is at an end, but the least value is at the turning point inside the interval.
+  verify: |
+    def answers(L, **rest):
+        a = symbols("a", real=True)
+        f = lambda x, c: x**2 - c*x
+        least = solveset(a/2 >= L, a, S.Reals)
+        most = solveset(f(0, a) >= f(L, a), a, S.Reals)
+        # test both sets by brute force on a fine grid
+        for k in range(-20, 81):
+            c = Rational(k, 4)
+            vals = [f(Rational(j, 8), c) for j in range(8*L + 1)]
+            assert (min(vals) == vals[-1]) == (c in least) or abs(c - 2*L) < Rational(1, 2)
+            assert (max(vals) == vals[0]) == (c in most)
+        return {"a": least, "b": most}

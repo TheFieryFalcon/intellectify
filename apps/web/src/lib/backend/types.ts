@@ -81,6 +81,10 @@ export interface Profile {
   peeks?: Record<string, number>;
   /** Iterate Mode per course (docs/proposal-iterate-mode.md): on or off, and when it was last changed. */
   iterate?: Record<string, IterateSetting>;
+  /** The courses the student is signed up to, in sign-up order (SPEC §2.2); missing means Specialist alone. */
+  courses?: string[];
+  /** The course that opens after sign-in (SPEC §2.2); missing, or one not signed up to, means the first course. */
+  defaultCourse?: string;
   /** When the student agreed to the monthly problems' honor pledge (SPEC §8.6); missing until then. */
   monthlyPledge?: number;
   /** Lemmas hub tab notes the student dismissed (SPEC §13.11), so they stay dismissed on every device. */
@@ -178,7 +182,7 @@ export interface PublicProfile {
   displayName: string;
   xp: number;
   stats: ActivityStats | null;
-  daily: { streak: number; best: number; last: string | null } | null;
+  daily: (PublicStreak & { /** By course; missing until the student's next visit after streaks became per course. */ courses?: Record<string, PublicStreak> }) | null;
   /** Earned achievement ids and their points, per course. */
   achievements: Record<string, { ids: string[]; points: number }>;
   courses: Record<string, PublicCourse>;
@@ -189,6 +193,12 @@ export interface PublicProfile {
   banned?: boolean;
   /** The Lemma economy's public side (SPEC §13.10): what's equipped, the collection, and two board values. */
   economy?: PublicEconomy;
+}
+
+export interface PublicStreak {
+  streak: number;
+  best: number;
+  last: string | null;
 }
 
 export interface PublicEconomy {
@@ -277,11 +287,24 @@ export interface MonthlySubmission {
 
 export type DailyState = "solved" | "tried" | "revealed";
 
-export interface DailyRecord {
-  /** Perth date of the last solved daily problem. */
+/** One course's daily streak (SPEC §8.5). */
+export interface CourseStreak {
+  /** Perth date of the last solve that counted. */
   lastSolved: string | null;
   streak: number;
   best: number;
+  /** The year group whose problem counts, by day: fixed by the first try at the student's own, so a later change of year can't save a streak. */
+  years?: Record<string, 11 | 12>;
+}
+
+export interface DailyRecord {
+  /** Perth date of the last solved daily problem in any course. */
+  lastSolved: string | null;
+  /** The longest streak alive after the last solve, and the best ever, over every course. */
+  streak: number;
+  best: number;
+  /** Streaks by course. Missing on a record from when one streak covered every course (see courseStreak). */
+  courses?: Record<string, CourseStreak>;
   /**
    * Recent daily problems by "<day>:<course>:<year group>": solved; tried without solving; or revealed
    * (the solution was shown before solving, so that day's problem can no longer count as solved).
@@ -472,7 +495,7 @@ export interface Backend {
   /** Save the solution peeks (replaces the whole map). */
   savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
   /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
+  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "courses" | "defaultCourse" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
   /** Add a dismissed hub note to the account (only ever adds, so two devices can't undo each other). */
   dismissHubNote(uid: string, id: string): Promise<void>;
 
@@ -522,7 +545,11 @@ export interface Backend {
 
   /** Achievement stats and earned achievements for one course (SPEC §12.1). */
   loadAchievements(uid: string, course: string): Promise<AchievementRecord | null>;
-  saveAchievements(uid: string, course: string, record: AchievementRecord): Promise<void>;
+  /**
+   * Change the saved record in one step: `update` gets what is saved right now (perhaps by another device) and
+   * returns the new record, so no device ever saves over another's. It may run more than once. Rejects offline.
+   */
+  updateAchievements(uid: string, course: string, update: (saved: AchievementRecord | null) => AchievementRecord): Promise<AchievementRecord>;
 
   /** Self-marked past papers for one course (SPEC §8.7). Missing means none marked yet. */
   loadPastPaperMarks(uid: string, course: string): Promise<PastPaperMarks>;

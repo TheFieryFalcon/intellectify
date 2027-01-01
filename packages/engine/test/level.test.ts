@@ -35,23 +35,42 @@ describe("level curve", () => {
 });
 
 describe("XP sources", () => {
-  it("pays more for harder questions and a little for effort", () => {
-    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 1))).toEqual([7, 11, 16, 24, 40]);
-    expect(XP.question(4, 0)).toBe(3);
-    expect(XP.question(3, 0.5)).toBe(8);
+  it("pays more XP a minute at higher tiers, by usual solve time (SPEC §4, §12.4)", () => {
+    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 1))).toEqual([1, 5, 20, 65, 150]);
+    expect([1, 2, 3, 4, 5].map((t) => XP.freeResponse(t, 1))).toEqual([5, 18, 45, 150, 375]);
+    // Minutes per question at the middle of each tier's usual time, auto-marked and written.
+    const perMinute = (xp: (t: number) => number, minutes: number[]) => minutes.map((m, i) => xp(i + 1) / m);
+    for (const rates of [
+      perMinute((t) => XP.question(t, 1), [0.25, 1, 3.5, 10, 20]),
+      perMinute((t) => XP.freeResponse(t, 1), [1, 3.5, 7.5, 22.5, 50]),
+    ]) {
+      for (let i = 1; i < rates.length; i++) expect(rates[i]!).toBeGreaterThan(rates[i - 1]!);
+    }
+  });
+  it("pays a tenth for a wrong answer, rounded down, and at least 1 for a right one", () => {
+    expect([1, 2, 3, 4, 5].map((t) => XP.question(t, 0))).toEqual([0, 0, 2, 6, 15]);
+    expect(XP.question(1, 0.3)).toBe(1);
+    expect(XP.question(3, 0.5)).toBe(10);
+    expect(XP.question(4, 0.05)).toBe(6);
+    expect(XP.question(6, 1)).toBe(150);
+  });
+  it("pays rank-ups mostly at the top ranks, more in total than before", () => {
+    const ranks = [1, 2, 3, 4, 5].map((r) => XP.rankUp(r));
+    expect(ranks).toEqual([13, 27, 80, 240, 400]);
+    expect(ranks.reduce((a, b) => a + b)).toBeGreaterThanOrEqual(27 + 53 + 107 + 187 + 333);
+    expect([1, 2, 3, 4, 5].map((r) => XP.responseRankUp(r))).toEqual([4, 9, 27, 80, 133]);
   });
   it("pays two thirds of the earlier values (SPEC §12.4)", () => {
     expect([XP.tutorialFirstRead, XP.sectionQuiz, XP.unitQuiz, XP.sectionChallenge, XP.monthlyMilestone]).toEqual([27, 33, 67, 133, 67]);
     expect([XP.discussionPost, XP.confirmedReport, XP.firstVisitOfDay]).toEqual([13, 33, 13]);
-    expect([1, 2, 3, 4, 5].map((r) => XP.rankUp(r))).toEqual([27, 53, 107, 187, 333]);
     expect([1, 3, 5].map((t) => XP.daily(t))).toEqual([27, 40, 53]);
-    expect(XP.freeResponse(3, 1)).toBe(48);
+    expect(XP.freeResponse(3, 1)).toBe(45);
     expect(XP.achievement(30)).toBe(80);
   });
 });
 
 describe("pace (SPEC §12.4)", () => {
-  it("puts Solarium at about 750 hours of 400 XP/hour", () => {
-    expect(Math.abs(xpForLevel(500) / 400 - 750)).toBeLessThan(5); // ≈753 hours with the early extra
+  it("puts Solarium at about 670 hours of 450 XP/hour", () => {
+    expect(Math.abs(xpForLevel(500) / 450 - 670)).toBeLessThan(5); // ≈670 hours with the early extra
   });
 });

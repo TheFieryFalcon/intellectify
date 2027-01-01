@@ -1,0 +1,2338 @@
+# Practical problems with binomial distributions (3.3.16): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.binomial-problems.solar-panels
+  title: "Solar Panels That Still Work"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1200
+  responseSkills: { calculation: 1150, reading: 1170 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, p: '0.85', x: 17, q: '0.15', y: 3, m: '17', k: '1140 \times 0.85^{17} \times 0.15^3', d: '0.2428' }
+    - { n: 16, p: '0.75', x: 13, q: '0.25', y: 3, m: '12', k: '560 \times 0.75^{13} \times 0.25^3', d: '0.2079' }
+    - { n: 25, p: '0.8', x: 21, q: '0.2', y: 4, m: '20', k: '12650 \times 0.8^{21} \times 0.2^4', d: '0.1867' }
+    - { n: 12, p: '0.9', x: 10, q: '0.1', y: 2, m: '10.8', k: '66 \times 0.9^{10} \times 0.1^2', d: '0.2301' }
+  stem: |
+    After 25 years, a solar panel still works with probability {{p}}, independently of other panels. A roof has {{n}} panels.
+  parts:
+    - id: a
+      prompt: How many panels are expected to work after 25 years?
+      rating: 1080
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the probability that exactly {{x}} of them work after 25 years.
+      rating: 1200
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number that still work. $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** $E(X) = {{n}} \times {{p}} = {{m}}$.
+
+    **(b)** $P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{d}}$.
+  verify: |
+    def answers(n, p, x, **rest):
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        return {"a": sum(k*w for k, w in enumerate(P)), "b": P[x]}
+
+- id: meth.discrete.binomial-problems.calls-to-make
+  title: "How Many Calls Should Be Made?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1140
+  responseSkills: { calculation: 1090, reading: 1120 }
+  variants:
+    - { c: 8, m: 30, p: '0.08', k: 375 }
+    - { c: 15, m: 60, p: '0.15', k: 400 }
+    - { c: 4, m: 25, p: '0.04', k: 625 }
+    - { c: 12, m: 45, p: '0.12', k: 375 }
+  stem: |
+    A charity knows that {{c}}% of the people it calls give money. How many people should it call to expect {{m}} gifts?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    If it calls $n$ people, the number of gifts is $\text{Bin}(n, {{p}})$, with mean ${{p}}n$. So ${{p}}n = {{m}}$, which gives $n = {{m}} \div {{p}} = {{k}}$.
+  verify: |
+    def answers(c, m, **rest):
+        n = symbols("n")
+        return {"a": solve(n*Rational(c, 100) - m, n)[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.binomial-problems.p-from-all-of-them
+  title: "Working Back From All of Them"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1340
+  responseSkills: { calculation: 1290, reasoning: 1320 }
+  variants:
+    - { n: 3, a: '0.512', m: 5, x: 4, p: '0.8', q: '0.2', y: 1, k: '0.4096' }
+    - { n: 2, a: '0.49', m: 4, x: 2, p: '0.7', q: '0.3', y: 2, k: '0.2646' }
+    - { n: 4, a: '0.0625', m: 6, x: 3, p: '0.5', q: '0.5', y: 3, k: '0.3125' }
+    - { n: 3, a: '0.216', m: 4, x: 3, p: '0.6', q: '0.4', y: 1, k: '0.3456' }
+  stem: |
+    A goalkeeper saves each penalty with the same probability, independently. The probability of saving all of {{n}} penalties is {{a}}. Find the probability of saving exactly {{x}} of {{m}} penalties.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $p$ be the probability of saving one penalty. Saving all {{n}} has probability $p^{ {{n}} } = {{a}}$, so $p = {{p}}$.
+
+    Let $X$ be the number saved out of {{m}}. $X \sim \text{Bin}({{m}}, {{p}})$, so
+    $$P(X = {{x}}) = \binom{ {{m}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } = {{k}}.$$
+  verify: |
+    def answers(n, a, m, x, **rest):
+        p = Rational(str(a))**Rational(1, n)
+        return {"a": simplify(binomial(m, x)*p**x*(1 - p)**(m - x))}
+
+- id: meth.discrete.binomial-problems.exactly-two-given-some
+  title: "Given That Someone Has the Card"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1360
+  responseSkills: { calculation: 1310, reasoning: 1340 }
+  variants:
+    - { c: 40, n: 4, x: 2, p: '0.4', q: '0.6', y: 2, A: '0.3456', B: '0.8704', k: '\frac{27}{68}', d: '0.3971' }
+    - { c: 30, n: 5, x: 2, p: '0.3', q: '0.7', y: 3, A: '0.3087', B: '0.83193', k: '\frac{10290}{27731}', d: '0.3711' }
+    - { c: 25, n: 4, x: 1, p: '0.25', q: '0.75', y: 3, A: '0.421875', B: '0.68359375', k: '\frac{108}{175}', d: '0.6171' }
+    - { c: 60, n: 3, x: 2, p: '0.6', q: '0.4', y: 1, A: '0.432', B: '0.936', k: '\frac{6}{13}', d: '0.4615' }
+  stem: |
+    {{c}}% of a store's customers have a loyalty card. Of {{n}} customers chosen at random, at least one has a card. Find the probability that exactly {{x}} of them have one.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the number with a card. $X \sim \text{Bin}({{n}}, {{p}})$. We want $P(X = {{x}} \mid X \ge 1)$.
+
+    If $X = {{x}}$, then $X \ge 1$ is true as well, so the top is just $P(X = {{x}})$:
+    $$\frac{P(X = {{x}})}{P(X \ge 1)} = \frac{\binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } }{1 - {{q}}^{ {{n}} } } = \frac{ {{A}} }{ {{B}} } \approx {{d}}.$$
+  verify: |
+    from itertools import product
+    def answers(n, c, x, **rest):
+        p = Rational(c, 100)
+        w = {j: sum(1 for z in product([0, 1], repeat=n) if sum(z) == j)*p**j*(1 - p)**(n - j) for j in range(n + 1)}
+        return {"a": w[x]/(1 - w[0])}
+
+- id: meth.discrete.binomial-problems.accept-the-batch
+  title: "Should the Batch Be Accepted?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1330
+  responseSkills: { calculation: 1280, reading: 1310 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, x: 1, c: 5, p: '0.05', k: '0.73583952494385', d: '0.7358', l: '0.39842752676877', e: '0.3984' }
+    - { n: 25, x: 2, c: 8, p: '0.08', k: '0.67683323573498', d: '0.6768', l: '0.31005949078166', e: '0.3101' }
+    - { n: 30, x: 1, c: 4, p: '0.04', k: '0.66117969726909', d: '0.6612', l: '0.28904038557059', e: '0.2890' }
+    - { n: 40, x: 3, c: 6, p: '0.06', k: '0.78274297137422', d: '0.7827', l: '0.47957609789723', e: '0.4796' }
+  stem: |
+    A factory tests {{n}} light bulbs from a very large batch, and accepts the batch if at most {{x}} of them are faulty. In fact, {{c}}% of the bulbs in the batch are faulty.
+  parts:
+    - id: a
+      prompt: Find the probability that the batch is accepted.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Three such batches are tested. Find the probability that all three are accepted.
+      rating: 1330
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of faulty bulbs among the {{n}} tested. The batch is very large, so $X \sim \text{Bin}({{n}}, {{p}})$ is a very good model.
+
+    **(a)** $P(X \le {{x}}) \approx {{d}}$.
+
+    **(b)** The batches are independent, so the probability is $\left(P(X \le {{x}})\right)^3 \approx {{e}}$. (Cube the full calculator value, not the rounded one.)
+  verify: |
+    def answers(n, x, c, **rest):
+        p = Rational(c, 100)
+        a = sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(x + 1))
+        return {"a": N(a, 15), "b": N(a**3, 15)}
+
+- id: meth.discrete.binomial-problems.lucky-turns
+  title: "Lucky Turns in a Board Game"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1330 }
+  requiresCalculator: true
+  variants:
+    - { e: 'both dice show the same number', kind: 'double', z: 0, n: 10, x: 2, w: 6, why: 'There are 6 doubles among the 36 equally likely results.', p: '\frac{1}{6}', red: ' = \frac{1}{6}', k: '0.51548325133046', d: '0.5155' }
+    - { e: 'the total is 7', kind: 'sum', z: 7, n: 12, x: 3, w: 6, why: 'There are 6 results with a total of 7: $(1, 6), (2, 5), \dots, (6, 1)$.', p: '\frac{1}{6}', red: ' = \frac{1}{6}', k: '0.3225738051', d: '0.3226' }
+    - { e: 'the total is 9 or more', kind: 'atleast', z: 9, n: 8, x: 3, w: 10, why: 'There are 4, 3, 2 and 1 results with totals of 9, 10, 11 and 12, so 10 out of 36.', p: '\frac{5}{18}', red: ' = \frac{5}{18}', k: '0.39160964735197', d: '0.3916' }
+    - { e: 'the total is 6', kind: 'sum', z: 6, n: 15, x: 3, w: 5, why: 'There are 5 results with a total of 6: $(1, 5), (2, 4), \dots, (5, 1)$.', p: '\frac{5}{36}', red: '', k: '0.34713187178966', d: '0.3471' }
+  stem: |
+    In a board game, two fair dice are rolled on each turn. A turn is lucky if {{e}}. Find the probability that at least {{x}} of {{n}} turns are lucky.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    First find the probability that one turn is lucky. {{why}} So $p = \dfrac{ {{w}} }{36}{{red}}$.
+
+    Let $X$ be the number of lucky turns out of {{n}}. $X \sim \text{Bin}\left({{n}}, {{p}}\right)$, and $P(X \ge {{x}}) \approx {{d}}$.
+  verify: |
+    def answers(kind, z, n, x, **rest):
+        ok = {"double": lambda i, j: i == j, "sum": lambda i, j: i + j == z, "atleast": lambda i, j: i + j >= z}[kind]
+        p = Rational(sum(1 for i in range(1, 7) for j in range(1, 7) if ok(i, j)), 36)
+        return {"a": sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(x, n + 1))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.binomial-problems.enough-tries-for-one
+  title: "Enough Attempts for at Least One Success"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.2', a: '0.95', q: '0.8', b: '0.05', j: 13, u: '0.0550', k: 14, v: '0.0440' }
+    - { p: '0.15', a: '0.9', q: '0.85', b: '0.1', j: 14, u: '0.1028', k: 15, v: '0.0874' }
+    - { p: '0.3', a: '0.99', q: '0.7', b: '0.01', j: 12, u: '0.0138', k: 13, v: '0.0097' }
+    - { p: '0.08', a: '0.8', q: '0.92', b: '0.2', j: 19, u: '0.2051', k: 20, v: '0.1887' }
+  stem: |
+    A drilling company finds water with probability {{p}} at each place it drills, independently of the other places. How many places must it plan to drill, at least, so that the probability of finding water at one or more of them is at least {{a}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    If it drills in $n$ places, the probability of finding no water is ${{q}}^n$. So we need
+    $$1 - {{q}}^n \ge {{a}}, \qquad \text{which is} \qquad {{q}}^n \le {{b}}.$$
+
+    ${{q}}^n$ gets smaller as $n$ grows. By calculator, ${{q}}^{ {{j}} } \approx {{u}}$ is too big and ${{q}}^{ {{k}} } \approx {{v}}$ is small enough. So it must plan for at least {{k}} places.
+  verify: |
+    def answers(p, a, **rest):
+        q, a = 1 - Rational(str(p)), Rational(str(a))
+        n = 1
+        while 1 - q**n < a: n += 1
+        return {"a": n}
+
+- id: meth.discrete.binomial-problems.too-many-tickets
+  title: "Selling More Tickets Than Seats"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430 }
+  requiresCalculator: true
+  variants:
+    - { s: 20, n: 22, p: '0.9', s1: 21, s0: 19, k: '0.33919886630769', d: '0.3392', u: '0.3800', v: '0.6608', l: '0.57499759339853', e: '0.5750' }
+    - { s: 30, n: 33, p: '0.9', s1: 31, s0: 29, k: '0.34565750457611', d: '0.3457', u: '0.4231', v: '0.6543', l: '0.64653654444413', e: '0.6465' }
+    - { s: 40, n: 42, p: '0.95', s1: 41, s0: 39, k: '0.37236397364739', d: '0.3724', u: '0.3510', v: '0.6276', l: '0.55926300372857', e: '0.5593' }
+    - { s: 24, n: 27, p: '0.85', s1: 25, s0: 23, k: '0.20744858134226', d: '0.2074', u: '0.5928', v: '0.7926', l: '0.74798498481793', e: '0.7480' }
+  stem: |
+    A tour bus has {{s}} seats. The company sells {{n}} tickets, because each person who buys a ticket turns up with probability only {{p}}, independently of the others.
+  parts:
+    - id: a
+      prompt: Find the probability that there aren't enough seats.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Everyone who turns up gets a seat. Find the probability that there is at least one empty seat.
+      rating: 1440
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of people who turn up. $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** There aren't enough seats if $X \ge {{s1}}$. $P(X \ge {{s1}}) \approx {{d}}$.
+
+    **(b)** Everyone gets a seat if $X \le {{s}}$, and then there is an empty seat if $X \le {{s0}}$. So the probability is
+    $$P(X \le {{s0}} \mid X \le {{s}}) = \frac{P(X \le {{s0}})}{P(X \le {{s}})} \approx \frac{ {{u}} }{ {{v}} } \approx {{e}}.$$
+  verify: |
+    def answers(s, n, p, **rest):
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        return {"a": sum(P[s + 1:]), "b": sum(P[:s])/sum(P[:s + 1])}
+
+- id: meth.discrete.binomial-problems.enough-for-two
+  title: "Enough Volunteers for Two Matches"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.1', a: '0.9', q: '0.9', j: 37, u: '0.8964', k: 38, v: '0.9047' }
+    - { p: '0.2', a: '0.95', q: '0.8', j: 21, u: '0.9424', k: 22, v: '0.9520' }
+    - { p: '0.15', a: '0.8', q: '0.85', j: 18, u: '0.7759', k: 19, v: '0.8015' }
+    - { p: '0.08', a: '0.9', q: '0.92', j: 47, u: '0.8990', k: 48, v: '0.9055' }
+  stem: |
+    A hospital needs at least two people with a certain blood type. Each volunteer has this type with probability {{p}}, independently of the others. Find the smallest number of volunteers that must be tested so that the probability of finding at least two is at least {{a}}.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the number with this type out of $n$ volunteers. $X \sim \text{Bin}(n, {{p}})$. The complement of "at least two" is "none or one":
+    $$P(X \ge 2) = 1 - {{q}}^n - n \times {{p}} \times {{q}}^{n-1}.$$
+
+    This can't be solved exactly, so use a calculator and try values of $n$.
+
+    - $n = {{j}}$ gives ${{u}}$, which is too small.
+    - $n = {{k}}$ gives ${{v}}$, which is enough.
+
+    Testing more volunteers can only make the probability larger, so the smallest number is {{k}}.
+  verify: |
+    def answers(p, a, **rest):
+        p, a = Rational(str(p)), Rational(str(a))
+        f = lambda n: 1 - (1 - p)**n - n*p*(1 - p)**(n - 1)
+        n = 2
+        while f(n) < a: n += 1
+        return {"a": n}
+
+- id: meth.discrete.binomial-problems.already-past-the-first-target
+  title: "Already Past the First Target"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, p: '0.6', a: 10, b: 14, b1: 13, u: '0.2500', v: '0.8725', k: '0.28655216053548', d: '0.2866', s: '0.6225', t: '0.7500', l: '0.82996925239362', e: '0.8300' }
+    - { n: 15, p: '0.7', a: 9, b: 12, b1: 11, u: '0.2969', v: '0.8689', k: '0.34167622764414', d: '0.3417', s: '0.5720', t: '0.7031', l: '0.81348799381455', e: '0.8135' }
+    - { n: 25, p: '0.4', a: 8, b: 12, b1: 11, u: '0.2677', v: '0.8464', k: '0.31628374424231', d: '0.3163', s: '0.5787', t: '0.7323', l: '0.7903107021558', e: '0.7903' }
+    - { n: 18, p: '0.5', a: 7, b: 11, b1: 10, u: '0.2403', v: '0.8811', k: '0.27278710102007', d: '0.2728', s: '0.6407', t: '0.7597', l: '0.84342673496033', e: '0.8434' }
+  stem: |
+    A call center solves each customer's problem on the first call with probability {{p}}, independently. Out of {{n}} customers today, $X$ had their problem solved on the first call. Find each probability.
+  parts:
+    - id: a
+      prompt: $P(X \ge {{b}} \mid X \ge {{a}})$
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: $P(X \ge {{a}} \mid X < {{b}})$
+      rating: 1420
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** If $X \ge {{b}}$, then $X \ge {{a}}$ is certainly true. So
+    $$\frac{P(X \ge {{b}})}{P(X \ge {{a}})} \approx \frac{ {{u}} }{ {{v}} } \approx {{d}}.$$
+
+    **(b)** This time both conditions matter. $X \ge {{a}}$ and $X < {{b}}$ together mean ${{a}} \le X \le {{b1}}$:
+    $$\frac{P({{a}} \le X \le {{b1}})}{P(X \le {{b1}})} \approx \frac{ {{s}} }{ {{t}} } \approx {{e}}.$$
+  verify: |
+    def answers(n, p, a, b, **rest):
+        p = Rational(str(p))
+        P = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        A = {k for k in range(n + 1) if k >= a}
+        B = {k for k in range(n + 1) if k >= b}
+        W = lambda S: sum(P[k] for k in S)
+        C = set(range(n + 1)) - B
+        return {"a": W(A & B)/W(A), "b": W(A & C)/W(C)}
+
+- id: meth.discrete.binomial-problems.boxes-of-tiles
+  title: "Perfect Cartons in a Delivery"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450, reading: 1440 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.02', n: 10, x: 8, q: '0.98', r: '0.7847', k: '0.6313095999631', d: '0.6313', s: '1.2997553124559', e: '1.30' }
+    - { p: '0.03', n: 8, x: 6, q: '0.97', r: '0.6938', k: '0.5361520046162', d: '0.5362', s: '1.3036107980029', e: '1.30' }
+    - { p: '0.01', n: 20, x: 18, q: '0.99', r: '0.8864', k: '0.59918441505988', d: '0.5992', s: '1.4192021061773', e: '1.42' }
+    - { p: '0.05', n: 10, x: 6, q: '0.95', r: '0.5404', k: '0.47937574346213', d: '0.4794', s: '1.5759792616778', e: '1.58' }
+  stem: |
+    Each egg is cracked with probability {{p}}, independently. Eggs are sold in cartons of 12. A carton is *perfect* if none of its eggs is cracked. A cafe buys {{n}} cartons.
+  parts:
+    - id: a
+      prompt: Find the probability that a carton is perfect.
+      rating: 1290
+      answer: { type: numeric, key: '{{q}}^{12}', rounding: probability }
+    - id: b
+      prompt: Find the probability that at least {{x}} of the {{n}} cartons are perfect.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: Find the standard deviation of the number of perfect cartons.
+      rating: 1470
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    There are two kinds of trial here: eggs in a carton, and cartons in the delivery.
+
+    **(a)** All 12 eggs must be uncracked: ${{q}}^{12} \approx {{r}}$.
+
+    **(b)** Let $Y$ be the number of perfect cartons. Now a trial is a carton, and a success is a perfect one. So $Y \sim \text{Bin}({{n}}, {{r}}\dots)$, using the full value from part (a). By calculator, $P(Y \ge {{x}}) \approx {{d}}$.
+
+    **(c)** $\sqrt{ {{n}} \times {{r}} \times (1 - {{r}})} \approx {{e}}$.
+  verify: |
+    def answers(p, n, x, **rest):
+        r = (1 - Rational(str(p)))**12
+        P = [binomial(n, k)*r**k*(1 - r)**(n - k) for k in range(n + 1)]
+        return {"a": r, "b": N(sum(P[x:]), 15), "c": N(sqrt(n*r*(1 - r)), 15)}
+
+- id: meth.discrete.binomial-problems.p-from-at-least-one
+  title: "The Success Rate Behind At Least One"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  variants:
+    - { n: 4, a: '0.7599', b: '0.2401', q: '0.7', p: '0.3', m: 3, c: '0.4116', k: '0.3483' }
+    - { n: 3, a: '0.488', b: '0.512', q: '0.8', p: '0.2', m: 2, c: '0.384', k: '0.104' }
+    - { n: 2, a: '0.64', b: '0.36', q: '0.6', p: '0.4', m: 1, c: '0.48', k: '0.16' }
+    - { n: 4, a: '0.5904', b: '0.4096', q: '0.8', p: '0.2', m: 3, c: '0.4096', k: '0.1808' }
+  stem: |
+    A fishing guide promises that the probability of catching at least one fish in {{n}} casts is {{a}}. Every cast is independent, with the same probability of catching a fish.
+  parts:
+    - id: a
+      prompt: Find the probability of catching a fish with one cast.
+      rating: 1390
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find the probability of catching more than one fish in {{n}} casts.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Let $p$ be the probability for one cast. The probability of no fish is $(1 - p)^{ {{n}} } = 1 - {{a}} = {{b}}$. So $1 - p = {{q}}$ and $p = {{p}}$.
+
+    **(b)** Take the probability of exactly one fish away from the probability of at least one:
+    $${{a}} - {{n}} \times {{p}} \times {{q}}^{ {{m}} } = {{a}} - {{c}} = {{k}}.$$
+  verify: |
+    def answers(n, a, **rest):
+        a = Rational(str(a))
+        p = simplify(1 - (1 - a)**Rational(1, n))
+        return {"a": p, "b": sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(2, n + 1))}
+
+- id: meth.discrete.binomial-problems.money-back
+  title: "A Money-Back Promise"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation] }
+  subsection: "Binomial within a larger problem"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460, synthesis: 1480 }
+  requiresCalculator: true
+  variants:
+    - { n: 10, p: '0.02', c: 3, s: 8, g: 5, q: '0.98', m: 9, k: '0.016177640686423', d: '0.0162', e: '4.8705788745086', f: '4.87' }
+    - { n: 12, p: '0.03', c: 5, s: 12, g: 7, q: '0.97', m: 11, k: '0.048649133892853', d: '0.0486', e: '6.4162103932858', f: '6.42' }
+    - { n: 8, p: '0.05', c: 4, s: 10, g: 6, q: '0.95', m: 7, k: '0.057244650273438', d: '0.0572', e: '5.4275534972656', f: '5.43' }
+    - { n: 20, p: '0.01', c: 6, s: 15, g: 9, q: '0.99', m: 19, k: '0.016859337635652', d: '0.0169', e: '8.7471099354652', f: '8.75' }
+  stem: |
+    A company sells packs of {{n}} batteries. Each battery is faulty with probability {{p}}, independently. A pack costs the company \${{c}} to make and sells for \${{s}}. If a pack has more than one faulty battery, the customer gets the full price back (and keeps the pack).
+  parts:
+    - id: a
+      prompt: Find the probability that a customer gets the money back.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the expected profit per pack, in dollars.
+      rating: 1480
+      answer: { type: numeric, key: '{{e}}', rounding: money }
+  solution: |
+    **(a)** Let $X$ be the number of faulty batteries in a pack. $X \sim \text{Bin}({{n}}, {{p}})$, and
+    $$P(X > 1) = 1 - {{q}}^{ {{n}} } - {{n}} \times {{p}} \times {{q}}^{ {{m}} } \approx {{d}}.$$
+
+    **(b)** The profit is ${{s}} - {{c}} = {{g}}$ dollars if there is no refund, and $-{{c}}$ dollars if there is. Another way to see it: every pack makes \${{g}}, but \${{s}} is given back with probability {{d}}. So the expected profit is
+    $${{g}} - {{s}} \times {{d}} \approx {{f}} \text{ dollars}.$$
+  verify: |
+    def answers(n, p, c, s, **rest):
+        p = Rational(str(p))
+        r = sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(2, n + 1))
+        return {"a": r, "b": (s - c)*(1 - r) + (-c)*r}
+
+- id: meth.discrete.binomial-problems.can-you-believe-it
+  title: "Can You Believe the Label?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1470
+  responseSkills: { reasoning: 1470, calculation: 1420, clarity: 1430 }
+  requiresCalculator: true
+  stem: |
+    A packet of seeds says "90% of these seeds grow". A gardener plants 20 of them, and only 15 grow.
+  parts:
+    - id: a
+      prompt: Suppose that the label is right. Find the probability that 15 or fewer seeds out of 20 grow.
+      marks: 1
+      rating: 1310
+      rubric:
+        criteria:
+          - { id: value, description: "Finds P(X ≤ 15) ≈ 0.0432 for X ~ Bin(20, 0.9)", points: 1, dimension: calculation }
+    - id: b
+      prompt: Does this result make you doubt the label? Explain, and say why the probability of *exactly* 15 isn't the best one to use.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: doubt, description: "Says that a result this low would be unusual (about 4% of the time) if the label were right, so there is some reason to doubt it", points: 1, dimension: reasoning }
+          - { id: not-proof, description: "Says that this isn't proof, because it could still happen by chance", points: 1, dimension: clarity }
+          - { id: exact, description: "Explains that any single value has a fairly small probability, so what matters is how likely a result this low or lower is", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If the label is right, the number that grow is $X \sim \text{Bin}(20, 0.9)$. By calculator, $P(X \le 15) \approx 0.0432$.
+
+    **(b)** If the label is right, we would expect 18 seeds to grow, and 15 or fewer would grow only about 4 times in every 100 packets. So this result is unusual, and it gives some reason to doubt the label. It isn't proof. A true label would still give a result like this now and then.
+
+    The probability of exactly 15 is about $0.0319$. But a single value can have a small probability even when nothing is strange. Even the most likely result, 18, has a probability of only about $0.29$, and with many more seeds every single value would be unlikely. The question is whether 15 is surprisingly *low*. So we need the probability of a result as low as this or lower.
+
+- id: meth.discrete.binomial-problems.weekdays-and-weekends
+  title: "Weekdays, Weekends and One Late Train"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.1', r: '0.2', q: '0.9', t: '0.8', A: '0.2100', B: '0.1890', k: '0.3989088', d: '0.3989', l: '0.52631578947368', e: '0.5263' }
+    - { p: '0.15', r: '0.05', q: '0.85', t: '0.95', A: '0.3533', B: '0.0422', k: '0.39548498515625', d: '0.3955', l: '0.8934169279', e: '0.8934' }
+    - { p: '0.2', r: '0.1', q: '0.8', t: '0.9', A: '0.3318', B: '0.0590', k: '0.3907584', d: '0.3908', l: '0.84905660377358', e: '0.8491' }
+    - { p: '0.05', r: '0.3', q: '0.95', t: '0.7', A: '0.0998', B: '0.3250', k: '0.424765009375', d: '0.4248', l: '0.23489932885906', e: '0.2349' }
+  stem: |
+    A train is late with probability {{p}} on each weekday and {{r}} on each day of the weekend, independently. Consider one week, with 5 weekdays and 2 days of the weekend.
+  parts:
+    - id: a
+      prompt: Find the probability that the train is late on exactly one day of the week.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The train was late on exactly one day. Find the probability that it was a weekday.
+      rating: 1480
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    The seven days don't all have the same probability, so one binomial distribution won't do. Use two: $X \sim \text{Bin}(5, {{p}})$ for late weekdays and $Y \sim \text{Bin}(2, {{r}})$ for late days at the weekend.
+
+    **(a)** There are two ways to have exactly one late day.
+
+    - $X = 1$ and $Y = 0$: $5 \times {{p}} \times {{q}}^4 \times {{t}}^2 \approx {{A}}$.
+    - $X = 0$ and $Y = 1$: ${{q}}^5 \times 2 \times {{r}} \times {{t}} \approx {{B}}$.
+
+    The probability is about ${{d}}$.
+
+    **(b)** The first way is the one with a late weekday: $\dfrac{ {{A}} }{ {{d}} } \approx {{e}}$.
+  verify: |
+    from itertools import product
+    def answers(p, r, **rest):
+        p, r = Rational(str(p)), Rational(str(r))
+        pr = [p]*5 + [r]*2
+        one = wd = 0
+        for z in product([0, 1], repeat=7):
+            if sum(z) == 1:
+                w = 1
+                for i, s in enumerate(z): w *= pr[i] if s else 1 - pr[i]
+                one += w
+                if z.index(1) < 5: wd += w
+        return {"a": one, "b": wd/one}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.binomial-problems.p-that-fits-best
+  title: "The p That Makes the Result Most Likely"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Finding n or p"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, synthesis: 1590 }
+  variants:
+    - { n: 10, x: 7, y: 3, x1: 6, y1: 2, k: '\frac{7}{10}', red: '' }
+    - { n: 12, x: 8, y: 4, x1: 7, y1: 3, k: '\frac{2}{3}', red: ' = \frac{2}{3}' }
+    - { n: 20, x: 9, y: 11, x1: 8, y1: 10, k: '\frac{9}{20}', red: '' }
+    - { n: 15, x: 6, y: 9, x1: 5, y1: 8, k: '\frac{2}{5}', red: ' = \frac{2}{5}' }
+  stem: |
+    A new type of coin is tossed {{n}} times and lands heads {{x}} times. Let $L(p)$ be the probability of getting exactly {{x}} heads in {{n}} tosses, if the probability of heads is $p$. Then
+    $$L(p) = \binom{ {{n}} }{ {{x}} }p^{ {{x}} }(1 - p)^{ {{y}} }.$$
+  parts:
+    - id: a
+      prompt: Find the value of $p$ with $0 < p < 1$ that makes $L(p)$ greatest.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Differentiate with the product rule. The number $\binom{ {{n}} }{ {{x}} }$ is a constant, so call it $C$:
+    $$L'(p) = C\left({{x}}p^{ {{x1}} }(1 - p)^{ {{y}} } - {{y}}p^{ {{x}} }(1 - p)^{ {{y1}} }\right).$$
+
+    Take out the common factors:
+    $$L'(p) = Cp^{ {{x1}} }(1 - p)^{ {{y1}} }\left({{x}}(1 - p) - {{y}}p\right) = Cp^{ {{x1}} }(1 - p)^{ {{y1}} }({{x}} - {{n}}p).$$
+
+    For $0 < p < 1$, everything outside the last bracket is positive. So $L'(p)$ is positive for $p < \dfrac{ {{x}} }{ {{n}} }$, 0 at $p = \dfrac{ {{x}} }{ {{n}} }$ and negative after it. $L$ is greatest at $p = \dfrac{ {{x}} }{ {{n}} }{{red}}$.
+
+    This is the relative frequency of heads. It gives a good reason to use a relative frequency as an estimate of a probability: it is the value that makes the result we saw as likely as possible.
+  verify: |
+    def answers(n, x, **rest):
+        p = symbols("p")
+        L = p**x*(1 - p)**(n - x)
+        s = [r for r in roots(Poly(expand(diff(L, p)), p)) if r.is_real and 0 < r < 1]
+        assert len(s) == 1 and all(L.subs(p, s[0]) > L.subs(p, Rational(i, 100)) for i in range(1, 100) if Rational(i, 100) != s[0])
+        return {"a": s[0]}
+
+- id: meth.discrete.binomial-problems.testing-in-groups
+  title: "Testing Blood Samples in Groups"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation] }
+  subsection: "Binomial within a larger problem"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, reading: 1580, synthesis: 1600 }
+  requiresCalculator: true
+  variants:
+    - { c: 2, N: 1200, g: 10, g1: 4, g2: 8, g3: 20, p: '0.02', q: '0.98', e: '1 + 10\left(1 - 0.98^{10}\right)', ea: '2.83', m: 120, t: '120\left(1 + 10\left(1 - 0.98^{10}\right)\right)', ta: '340', r1: '393', r2: '329', r3: '459', gb: 8, o: 'b' }
+    - { c: 1, N: 1000, g: 20, g1: 5, g2: 10, g3: 25, p: '0.01', q: '0.99', e: '1 + 20\left(1 - 0.99^{20}\right)', ea: '4.64', m: 50, t: '50\left(1 + 20\left(1 - 0.99^{20}\right)\right)', ta: '232', r1: '249', r2: '196', r3: '262', gb: 10, o: 'b' }
+    - { c: 5, N: 600, g: 10, g1: 3, g2: 5, g3: 12, p: '0.05', q: '0.95', e: '1 + 10\left(1 - 0.95^{10}\right)', ea: '5.01', m: 60, t: '60\left(1 + 10\left(1 - 0.95^{10}\right)\right)', ta: '301', r1: '286', r2: '256', r3: '326', gb: 5, o: 'b' }
+    - { c: 3, N: 1200, g: 8, g1: 3, g2: 6, g3: 15, p: '0.03', q: '0.97', e: '1 + 8\left(1 - 0.97^8\right)', ea: '2.73', m: 150, t: '150\left(1 + 8\left(1 - 0.97^8\right)\right)', ta: '410', r1: '505', r2: '400', r3: '520', gb: 6, o: 'b' }
+  stem: |
+    A disease affects {{c}}% of a large population. A laboratory has {{N}} blood samples to test. To save tests, it mixes the samples in groups of $g$ and does one test on each mixture. If the mixture shows no disease, all $g$ people are healthy. If it shows disease, each of the $g$ samples is then tested separately. Assume that people are independent.
+  parts:
+    - id: a
+      prompt: Find the expected number of tests for one group when $g = {{g}}$.
+      rating: 1560
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: Find the expected total number of tests for all {{N}} samples when $g = {{g}}$. Give your answer to the nearest whole number.
+      rating: 1580
+      answer: { type: numeric, key: '{{t}}', places: 0 }
+    - id: c
+      prompt: Which of these group sizes gives the smallest expected total?
+      rating: 1610
+      options:
+        - { id: a, text: '{{g1}}' }
+        - { id: b, text: '{{g2}}' }
+        - { id: c, text: '{{g3}}' }
+      answer: { type: mcq, key: '{{o}}' }
+  solution: |
+    The number of people in a group with the disease is $X \sim \text{Bin}(g, {{p}})$. The mixture shows no disease if $X = 0$, which has probability ${{q}}^g$.
+
+    - If $X = 0$, there is 1 test.
+    - If $X \ge 1$, there are $1 + g$ tests.
+
+    So there is always 1 test, and $g$ more with probability $1 - {{q}}^g$. The expected number for one group is $1 + g\left(1 - {{q}}^g\right)$.
+
+    **(a)** With $g = {{g}}$, this is $1 + {{g}}\left(1 - {{q}}^{ {{g}} }\right) \approx {{ea}}$.
+
+    **(b)** There are ${{N}} \div {{g}} = {{m}}$ groups, so expect ${{m}} \times {{ea}} \approx {{ta}}$ tests, instead of {{N}}.
+
+    **(c)** For any $g$, the expected total is ${{N}}\left(\dfrac{1}{g} + 1 - {{q}}^g\right)$. This gives about {{r1}} for $g = {{g1}}$, {{r2}} for $g = {{g2}}$ and {{r3}} for $g = {{g3}}$. The best of the three is {{gb}}. Small groups need many first tests, and large groups nearly always contain someone with the disease.
+  verify: |
+    def answers(c, N, g, g1, g2, g3, **rest):
+        q = 1 - Rational(c, 100)
+        one = lambda z: 1*q**z + (1 + z)*(1 - q**z)
+        tot = {k: Rational(N, z)*one(z) for k, z in zip("abc", (g1, g2, g3))}
+        return {"a": one(g), "b": Rational(N, g)*one(g), "c": min(tot, key=lambda k: tot[k])}
+
+- id: meth.discrete.binomial-problems.which-machine
+  title: "Which Machine Made the Sample?"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.probability.conditional] }
+  subsection: "Conditional binomial probabilities"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1580 }
+  requiresCalculator: true
+  variants:
+    - { a: 70, p: '0.05', r: '0.2', n: 10, x: 2, y: 8, A: '0.7', B: '0.3', p1: '0.95', r1: '0.8', u: '0.0522', v: '0.0906', k: '0.36575100959666', d: '0.3658', ch: 'make machine $A$ less likely' }
+    - { a: 60, p: '0.1', r: '0.3', n: 8, x: 1, y: 7, A: '0.6', B: '0.4', p1: '0.9', r1: '0.7', u: '0.2296', v: '0.0791', k: '0.74384573693382', d: '0.7438', ch: 'make machine $A$ more likely' }
+    - { a: 50, p: '0.02', r: '0.1', n: 20, x: 1, y: 19, A: '0.5', B: '0.5', p1: '0.98', r1: '0.9', u: '0.1362', v: '0.1351', k: '0.50214009843886', d: '0.5021', ch: 'make machine $A$ more likely' }
+    - { a: 80, p: '0.04', r: '0.15', n: 12, x: 2, y: 10, A: '0.8', B: '0.2', p1: '0.96', r1: '0.85', u: '0.0562', v: '0.0585', k: '0.4899393657969', d: '0.4899', ch: 'make machine $A$ less likely' }
+  stem: |
+    Machine $A$ makes {{a}}% of a factory's boxes of pens and machine $B$ makes the rest. Each pen from $A$ is faulty with probability {{p}}, and each pen from $B$ is faulty with probability {{r}}, independently. A box chosen at random has {{n}} pens, all from the same machine. Exactly {{x}} of them are faulty. Find the probability that the box came from machine $A$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Find the probability of {{x}} faulty pens for each machine, and multiply by the probability of that machine.
+
+    - $A$: ${{A}} \times \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{p1}}^{ {{y}} } \approx {{u}}$.
+    - $B$: ${{B}} \times \binom{ {{n}} }{ {{x}} } \times {{r}}^{ {{x}} } \times {{r1}}^{ {{y}} } \approx {{v}}$.
+
+    These are the only two ways to get a box with {{x}} faulty pens. So
+    $$P(A \mid X = {{x}}) \approx \frac{ {{u}} }{ {{u}} + {{v}} } \approx {{d}}.$$
+
+    Before the box was opened, the probability was {{A}}. The faulty pens {{ch}}.
+  verify: |
+    def answers(a, p, r, n, x, **rest):
+        a, p, r = Rational(a, 100), Rational(str(p)), Rational(str(r))
+        f = lambda s: binomial(n, x)*s**x*(1 - s)**(n - x)
+        return {"a": a*f(p)/(a*f(p) + (1 - a)*f(r))}
+
+- id: meth.discrete.binomial-problems.exactly-two-of-four
+  title: "Two Possible Success Rates"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: '0.2646', b: '0.0441', c: '0.21', p: '0.3', q: '0.7' }
+    - { a: '0.1536', b: '0.0256', c: '0.16', p: '0.2', q: '0.8' }
+    - { a: '0.3456', b: '0.0576', c: '0.24', p: '0.4', q: '0.6' }
+    - { a: '0.0486', b: '0.0081', c: '0.09', p: '0.1', q: '0.9' }
+  stem: |
+    A child throws 4 balls at a target. Each ball hits with the same probability, independently. The probability that exactly 2 of the 4 hit is {{a}}, and the child is more likely to miss than to hit with each ball. Find the probability that a ball hits.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    Let $p$ be the probability of a hit. Then
+    $$\binom{4}{2}p^2(1 - p)^2 = 6\left(p(1 - p)\right)^2 = {{a}}, \qquad \text{so} \qquad \left(p(1 - p)\right)^2 = {{b}}.$$
+
+    Since $p(1 - p)$ isn't negative, $p(1 - p) = {{c}}$. This is only a quadratic: $p^2 - p + {{c}} = 0$, or $(p - {{p}})(p - {{q}}) = 0$.
+
+    The child is more likely to miss, so $p < 0.5$. Therefore $p = {{p}}$.
+  verify: |
+    def answers(a, **rest):
+        p = symbols("p")
+        s = [r for r in solve(6*p**2*(1 - p)**2 - Rational(str(a)), p) if r.is_real and 0 < r < Rational(1, 2)]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.discrete.binomial-problems.two-engines-or-four
+  title: "Two Engines or Four?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1650
+  responseSkills: { proof: 1650, reasoning: 1640 }
+  stem: |
+    A drone can stay in the air if at least half of its engines work. Each engine works with probability $p$, where $0 < p < 1$, independently of the others.
+  parts:
+    - id: a
+      prompt: Let $q = 1 - p$. Show that a drone with 2 engines fails with probability $q^2$, and that a drone with 4 engines fails with probability $4q^3 - 3q^4$.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: two, description: "Says that the 2-engine drone fails only if both engines fail, q²", points: 1, dimension: reasoning }
+          - { id: four, description: "Finds that the 4-engine drone fails if 3 or 4 engines fail: 4q³(1 − q) + q⁴ = 4q³ − 3q⁴", points: 1, dimension: reasoning }
+    - id: b
+      prompt: For which values of $p$ is the drone with 4 engines safer? Prove your answer.
+      marks: 3
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: compare, description: "Sets up 4q³ − 3q⁴ < q² (or the difference) and takes out the factor q²", points: 1, dimension: proof }
+          - { id: factor, description: "Factorizes the quadratic: 3q² − 4q + 1 = (3q − 1)(q − 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deduces q < 1/3, so p > 2/3", points: 1, dimension: proof }
+  solution: |
+    **(a)** With 2 engines, at least 1 must work. So the drone fails only if both engines fail: $q^2$.
+
+    With 4 engines, at least 2 must work. So it fails if 3 or 4 engines fail. The number that fail is $\text{Bin}(4, q)$, so the probability is
+    $$4q^3(1 - q) + q^4 = 4q^3 - 3q^4.$$
+
+    **(b)** The 4-engine drone is safer if it is less likely to fail: $4q^3 - 3q^4 < q^2$. Since $q^2 > 0$, divide by it:
+    $$4q - 3q^2 < 1, \qquad \text{so} \qquad 3q^2 - 4q + 1 > 0, \qquad \text{so} \qquad (3q - 1)(q - 1) > 0.$$
+
+    $q$ is less than 1, so $q - 1$ is negative. The product is positive only if $3q - 1$ is negative too, which means $q < \frac{1}{3}$. So the drone with 4 engines is safer exactly when $p > \frac{2}{3}$.
+
+    If the engines are poor, having more of them that must work makes things worse.
+
+- id: meth.discrete.binomial-problems.length-of-a-series
+  title: "How Long Will the Series Last?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, reading: 1540 }
+  requiresCalculator: true
+  variants:
+    - { p: '0.6', n: 6, m: 5, q: '0.4', f: 2, N: 10, u: '0.2074', v: '0.0922', k: '0.29952', d: '0.2995', l: '0.69230769230769', e: '0.6923' }
+    - { p: '0.7', n: 5, m: 4, q: '0.3', f: 1, N: 4, u: '0.2881', v: '0.0227', k: '0.3108', d: '0.3108', l: '0.92702702702703', e: '0.9270' }
+    - { p: '0.55', n: 7, m: 6, q: '0.45', f: 3, N: 20, u: '0.1668', v: '0.1364', k: '0.3032184375', d: '0.3032', l: '0.55', e: '0.5500' }
+    - { p: '0.8', n: 6, m: 5, q: '0.2', f: 2, N: 10, u: '0.1638', v: '0.0102', k: '0.17408', d: '0.1741', l: '0.94117647058824', e: '0.9412' }
+  stem: |
+    Two teams play a series. The first team to win 4 games wins the series, and then it stops. Team $A$ wins each game with probability {{p}}, independently, and there are no draws.
+  parts:
+    - id: a
+      prompt: Find the probability that the series lasts exactly {{n}} games.
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The series lasted exactly {{n}} games. Find the probability that team $A$ won it.
+      rating: 1580
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    The series ends in game {{n}} if one team has won exactly 3 of the first {{m}} games and then wins game {{n}}.
+
+    - **Team $A$ wins:** $\binom{ {{m}} }{3} \times {{p}}^3 \times {{q}}^{ {{f}} } \times {{p}} = {{N}} \times {{p}}^4 \times {{q}}^{ {{f}} } \approx {{u}}$.
+    - **Team $B$ wins:** $\binom{ {{m}} }{3} \times {{q}}^3 \times {{p}}^{ {{f}} } \times {{q}} = {{N}} \times {{q}}^4 \times {{p}}^{ {{f}} } \approx {{v}}$.
+
+    **(a)** Add them: about {{d}}.
+
+    **(b)** $\dfrac{ {{u}} }{ {{d}} } \approx {{e}}$.
+  verify: |
+    from itertools import product
+    def answers(p, n, **rest):
+        p = Rational(str(p))
+        A = B = 0
+        for z in product([1, 0], repeat=n):
+            if (sum(z) == 4 and z[-1] == 1) or (n - sum(z) == 4 and z[-1] == 0):
+                w = p**sum(z)*(1 - p)**(n - sum(z))
+                if z[-1]: A += w
+                else: B += w
+        return {"a": A + B, "b": A/(A + B)}
+
+- id: meth.discrete.binomial-problems.hatch-then-survive
+  title: "Turtles That Hatch and Reach the Sea"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, reading: 1530 }
+  requiresCalculator: true
+  variants:
+    - { n: 20, h: '0.8', r: '0.5', x: 7, y: 13, p: '0.4', q: '0.6', r1: '0.5', s: '0.4', k: '77520 \times 0.4^7 \times 0.6^{13}', d: '0.1659', l: '\frac{2}{3}' }
+    - { n: 15, h: '0.6', r: '0.5', x: 5, y: 10, p: '0.3', q: '0.7', r1: '0.5', s: '0.3', k: '3003 \times 0.3^5 \times 0.7^{10}', d: '0.2061', l: '\frac{3}{7}' }
+    - { n: 12, h: '0.9', r: '0.7', x: 8, y: 4, p: '0.63', q: '0.37', r1: '0.3', s: '0.27', k: '495 \times 0.63^8 \times 0.37^4', d: '0.2302', l: '\frac{27}{37}' }
+    - { n: 18, h: '0.75', r: '0.4', x: 6, y: 12, p: '0.3', q: '0.7', r1: '0.6', s: '0.45', k: '18564 \times 0.3^6 \times 0.7^{12}', d: '0.1873', l: '\frac{9}{14}' }
+  stem: |
+    A turtle's nest has {{n}} eggs. Each egg hatches with probability {{h}}, and each baby turtle that hatches reaches the sea with probability {{r}}. All of these are independent.
+  parts:
+    - id: a
+      prompt: Find the probability that exactly {{x}} baby turtles from the nest reach the sea.
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Exactly {{x}} baby turtles reached the sea. Find the probability that one particular egg, chosen from the {{y}} whose turtles did not reach the sea, had hatched.
+      rating: 1560
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    **(a)** We don't need to know how many eggs hatch. Follow one egg all the way. It becomes a turtle that reaches the sea with probability ${{h}} \times {{r}} = {{p}}$. So the number that reach the sea is $\text{Bin}({{n}}, {{p}})$, and
+    $$P(X = {{x}}) = \binom{ {{n}} }{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{ {{y}} } \approx {{d}}.$$
+
+    **(b)** What happens to one egg is independent of the others. An egg fails to give a turtle that reaches the sea with probability ${{q}}$. One way for this to happen is to hatch and then be lost, with probability ${{h}} \times {{r1}} = {{s}}$. So
+    $$P(\text{hatched} \mid \text{didn't reach the sea}) = \frac{ {{s}} }{ {{q}} } = {{l}}.$$
+  verify: |
+    def answers(n, h, r, x, **rest):
+        h, r = Rational(str(h)), Rational(str(r))
+        # condition on the number of eggs that hatch
+        tot = sum(binomial(n, j)*h**j*(1 - h)**(n - j)*binomial(j, x)*r**x*(1 - r)**(j - x) for j in range(x, n + 1))
+        return {"a": tot, "b": h*(1 - r)/((1 - h) + h*(1 - r))}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.binomial-problems.how-many-were-there
+  title: "How Many Were There to Begin With?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750 }
+  variants:
+    - { p: '0.3', x: 12, x1: 11, q: '0.7', c: '11.7', a: 39, b: 40 }
+    - { p: '0.4', x: 14, x1: 13, q: '0.6', c: '13.6', a: 34, b: 35 }
+    - { p: '0.25', x: 10, x1: 9, q: '0.75', c: '9.75', a: 39, b: 40 }
+    - { p: '0.2', x: 9, x1: 8, q: '0.8', c: '8.8', a: 44, b: 45 }
+  stem: |
+    A camera photographs each whale that passes with probability {{p}}, independently. One day it photographed {{x}} whales. Nobody knows the number $n$ that passed. For each possible $n$, let $P_n$ be the probability of photographing exactly {{x}} whales if $n$ passed.
+  parts:
+    - id: a
+      prompt: Find $\dfrac{P_{n+1} }{P_n}$ in terms of $n$, for $n \ge {{x}}$.
+      rating: 1670
+      answer: { type: expression, key: '\frac{ {{q}}(n + 1)}{n - {{x1}} }', vars: { n: { domain: [30, 90] } } }
+    - id: b
+      prompt: Two values of $n$ make $P_n$ greatest. Find them.
+      rating: 1750
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    **(a)** $P_n = \binom{n}{ {{x}} } \times {{p}}^{ {{x}} } \times {{q}}^{n - {{x}} }$. In the ratio, ${{p}}^{ {{x}} }$ cancels, and the powers of {{q}} leave one factor of {{q}}. For the combinations,
+    $$\binom{n + 1}{ {{x}} } \div \binom{n}{ {{x}} } = \frac{(n + 1)!}{(n + 1 - {{x}})!} \times \frac{(n - {{x}})!}{n!} = \frac{n + 1}{n + 1 - {{x}} } = \frac{n + 1}{n - {{x1}} }.$$
+
+    So $\dfrac{P_{n+1} }{P_n} = \dfrac{ {{q}}(n + 1)}{n - {{x1}} }$.
+
+    **(b)** $P_n$ goes up from $n$ to $n + 1$ while this ratio is more than 1:
+    $${{q}}(n + 1) > n - {{x1}}, \qquad \text{so} \qquad {{c}} > {{p}}n \qquad \text{and} \qquad n < {{a}}.$$
+
+    When $n = {{a}}$, the ratio is exactly 1, so $P_{ {{b}} } = P_{ {{a}} }$. For larger $n$ the probabilities go down. So the two best values are {{a}} and {{b}}.
+
+    This agrees with common sense: if the camera catches a fraction {{p}} of the whales, then {{x}} photographs suggest about ${{x}} \div {{p}} = {{b}}$ whales.
+  verify: |
+    def answers(p, x, **rest):
+        n = symbols("n")
+        p = Rational(str(p))
+        P = {m: binomial(m, x)*p**x*(1 - p)**(m - x) for m in range(x, 12*x)}
+        ratio = (n + 1)*(1 - p)/(n + 1 - x)
+        assert all(P[m + 1]/P[m] == ratio.subs(n, m) for m in range(x, x + 20))
+        top = max(P.values())
+        return {"a": ratio, "b": [m for m in P if P[m] == top]}
+
+- id: meth.discrete.binomial-problems.sharing-the-prize
+  title: "Sharing the Prize of an Unfinished Game"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, reading: 1670 }
+  variants:
+    - { g: 5, M: 64, s: 3, t: 2, a: 2, b: 3, a1: 1, b1: 2, r: 4, r1: 3, u: 11, v: 16, red: '', p: '\frac{11}{16}', k0: '44', k: '44.00' }
+    - { g: 6, M: 80, s: 4, t: 2, a: 2, b: 4, a1: 1, b1: 3, r: 5, r1: 4, u: 26, v: 32, red: ' = \frac{13}{16}', p: '\frac{13}{16}', k0: '65', k: '65.00' }
+    - { g: 7, M: 160, s: 5, t: 3, a: 2, b: 4, a1: 1, b1: 3, r: 5, r1: 4, u: 26, v: 32, red: ' = \frac{13}{16}', p: '\frac{13}{16}', k0: '130', k: '130.00' }
+    - { g: 4, M: 48, s: 1, t: 2, a: 3, b: 2, a1: 2, b1: 1, r: 4, r1: 3, u: 5, v: 16, red: '', p: '\frac{5}{16}', k0: '15', k: '15.00' }
+  stem: |
+    Two players toss a fair coin again and again. Player $A$ gets a point for each head and player $B$ gets a point for each tail. The first to reach {{g}} points wins \${{M}}. The game has to stop early, when $A$ has {{s}} points and $B$ has {{t}}. They agree to share the money in proportion to each player's probability of winning if the game had gone on.
+  parts:
+    - id: a
+      prompt: What is the greatest number of tosses that could still have been needed to finish the game?
+      rating: 1480
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: How many dollars should player $A$ get?
+      rating: 1710
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    $A$ needs {{a}} more points and $B$ needs {{b}} more.
+
+    **(a)** The game is still going as long as $A$ has won at most {{a1}} and $B$ at most {{b1}} of the new tosses. That is at most ${{a1}} + {{b1}} = {{r1}}$ tosses. So toss number {{r}}, at the latest, finishes the game.
+
+    **(b)** The game might stop sooner, which makes the cases awkward. So imagine that the coin is tossed {{r}} more times anyway. This can't change who wins: if $A$ gets at least {{a}} heads in the {{r}} tosses, then $B$ gets at most {{b1}} tails, so $A$ would have reached {{g}} first. If not, then $B$ would have.
+
+    Let $X$ be the number of heads in {{r}} tosses. $X \sim \text{Bin}\left({{r}}, \frac{1}{2}\right)$, and
+    $$P(A \text{ wins}) = P(X \ge {{a}}) = \frac{ {{u}} }{ {{v}} }{{red}}.$$
+
+    So player $A$ should get ${{M}} \times {{p}} = {{k0}}$ dollars, which is \${{k}}.
+  verify: |
+    from functools import lru_cache
+    def answers(g, M, s, t, **rest):
+        @lru_cache(None)
+        def win(a, b):
+            if a == g: return Integer(1)
+            if b == g: return Integer(0)
+            return (win(a + 1, b) + win(a, b + 1))/2
+        @lru_cache(None)
+        def longest(a, b):
+            return 0 if g in (a, b) else 1 + max(longest(a + 1, b), longest(a, b + 1))
+        return {"a": longest(s, t), "b": M*win(s, t)}
+
+- id: meth.discrete.binomial-problems.a-fourth-judge
+  title: "The Fourth Judge Who Changes Nothing"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1770
+  responseSkills: { proof: 1770, reasoning: 1760, clarity: 1710 }
+  stem: |
+    Each judge on a panel makes the right decision with probability $p$, independently. The panel goes with the majority. If the votes are tied, the panel tosses a fair coin to decide.
+  parts:
+    - id: a
+      prompt: Prove that a panel of 2 judges is right with probability $p$, exactly the same as a single judge.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: cases, description: "Adds the case of both right and half of the case of a tie: p² + ½ × 2p(1 − p)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies this to p", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that a panel of 4 judges is right with exactly the same probability as a panel of 3, and explain in words why the fourth judge doesn't help.
+      marks: 5
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: three, description: "Finds the probability for 3 judges, 3p²(1 − p) + p³", points: 1, dimension: reasoning }
+          - { id: four, description: "Finds the probability for 4 judges, p⁴ + 4p³(1 − p) + ½ × 6p²(1 − p)²", points: 1, dimension: reasoning }
+          - { id: equal, description: "Shows that they are equal (both 3p² − 2p³), or compares them through the cases where the fourth vote matters", points: 2, dimension: proof }
+          - { id: words, description: "Explains that the fourth vote can only turn a 2–1 decision into a tie, which makes some right decisions wrong and equally many wrong ones right on average", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Both judges are right with probability $p^2$. They disagree with probability $2p(1 - p)$, and then the coin gives the right decision half the time. So the panel is right with probability
+    $$p^2 + \frac{1}{2} \times 2p(1 - p) = p^2 + p - p^2 = p.$$
+
+    **(b)** **Three judges** can't tie. They are right if 2 or 3 of them are right:
+    $$3p^2(1 - p) + p^3 = 3p^2 - 2p^3.$$
+
+    **Four judges** are right if 4 or 3 of them are right, and half the time if exactly 2 are:
+    $$p^4 + 4p^3(1 - p) + \frac{1}{2} \times 6p^2(1 - p)^2 = p^4 + 4p^3 - 4p^4 + 3p^2 - 6p^3 + 3p^4.$$
+
+    Collect terms. The $p^4$ terms give $1 - 4 + 3 = 0$, and the $p^3$ terms give $4 - 6 = -2$. So this is $3p^2 - 2p^3$, the same as for three judges.
+
+    **In words:** add a fourth judge to a panel of three. If the first three all agree, the fourth vote changes nothing. If they are split 2 to 1, the fourth vote either agrees with the two, which changes nothing, or makes a tie, and then the coin changes the decision half the time.
+
+    - A *right* 2–1 decision is spoiled if the fourth judge is wrong and the coin goes the wrong way. This has probability $3p^2(1 - p) \times (1 - p) \times \frac{1}{2}$.
+    - A *wrong* 2–1 decision is rescued if the fourth judge is right and the coin goes the right way. This has probability $3p(1 - p)^2 \times p \times \frac{1}{2}$.
+
+    Both are $\frac{3}{2}p^2(1 - p)^2$. So, on average, the fourth judge spoils as many decisions as are rescued.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: the known trials drop out, leaving a smaller binomial, then compare with the start; nearest anchor: at least one of a group (1380).
+- id: meth.discrete.binomial-problems.a-good-start
+  title: "After a Perfect Start"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { n: 10, p: '0.7', s: 4, t: 8, m: 6, r: 4, k: '0.74431', d: '0.7443', l: '0.38278278639', e: '0.3828' }
+    - { n: 12, p: '0.8', s: 5, t: 10, m: 7, r: 5, k: '0.851968', d: '0.8520', l: '0.55834574848', e: '0.5583' }
+    - { n: 9, p: '0.6', s: 3, t: 7, m: 6, r: 4, k: '0.54432', d: '0.5443', l: '0.231787008', e: '0.2318' }
+    - { n: 15, p: '0.75', s: 6, t: 12, m: 9, r: 6, k: '0.8342742919921875', d: '0.8343', l: '0.46128687635064125', e: '0.4613' }
+  stem: |
+    In a basketball trial, a player takes {{n}} free throws and passes with at least {{t}} goals. Each throw is a goal with probability {{p}}, independently.
+  parts:
+    - id: a
+      prompt: Find the probability that the player passes.
+      rating: 1290
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: b
+      prompt: The first {{s}} throws are all goals. Find the probability that the player passes.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the number of goals. $X \sim \text{Bin}({{n}}, {{p}})$, and $P(X \ge {{t}}) \approx {{e}}$.
+
+    **(b)** The first {{s}} throws are finished, so only {{m}} throws are still random. The player needs at least ${{t}} - {{s}} = {{r}}$ goals from them. The throws are independent, so the good start doesn't change the later ones.
+
+    Let $Y$ be the number of goals in the last {{m}} throws. $Y \sim \text{Bin}({{m}}, {{p}})$, and $P(Y \ge {{r}}) \approx {{d}}$.
+
+    (This isn't $P(X \ge {{t}} \mid X \ge {{s}})$. The condition here says *which* throws were goals, not only how many.)
+  verify: |
+    def answers(n, p, s, t, **rest):
+        p = Rational(p)
+        def pr(k):
+            return binomial(n, k)*p**k*(1 - p)**(n - k)
+        whole = sum(pr(k) for k in range(t, n + 1))
+        # P(first s goals and at least t in total) / P(first s goals), counting orders of the other throws
+        both = sum(binomial(n - s, k - s)*p**k*(1 - p)**(n - k) for k in range(t, n + 1))
+        return {"a": whole, "b": both/p**s}
+
+# Rating: both tails of a fair coin, then a second binomial over the class; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.binomial-problems.a-class-of-coin-tossers
+  title: "One Strange Coin in a Whole Class"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { n: 20, m: 10, h: 15, g: 5, c: 30, a: '0.04138946533203125', A: '0.0414', k: '0.7186376901', K: '0.7186', E: '1.24' }
+    - { n: 16, m: 8, h: 12, g: 4, c: 25, a: '0.076812744140625', A: '0.0768', k: '0.8644045815', K: '0.8644', E: '1.92' }
+    - { n: 30, m: 15, h: 21, g: 9, c: 25, a: '0.04277394525706768', A: '0.0428', k: '0.6647546373', K: '0.6648', E: '1.07' }
+  stem: |
+    A class of {{c}} students has {{c}} fair coins. Each student tosses a coin {{n}} times. A result is called *strange* if it has {{h}} or more heads, or {{h}} or more tails.
+  parts:
+    - id: a
+      prompt: Find the probability that one student's result is strange.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that at least one student in the class gets a strange result.
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: One student gets a strange result and says, "My coin can't be fair." Which reply is best?
+      rating: 1480
+      options:
+        - { id: a, text: "You're right, because a fair coin can't give a strange result" }
+        - { id: b, text: "You're right, because a strange result has a small probability for each student" }
+        - { id: c, text: "With this many students, a strange result somewhere in the class is likely even if every coin is fair" }
+        - { id: d, text: "A strange result is as likely as any other result" }
+      answer: { type: mcq, key: c }
+  solution: |
+    **(a)** Let $X$ be the number of heads. $X \sim \text{Bin}({{n}}, 0.5)$. Getting {{h}} or more tails is the same as $X \le {{g}}$. Heads and tails are equally likely, so both ends have the same probability:
+    $$P(\text{strange}) = 2 \times P(X \ge {{h}}) \approx {{A}}.$$
+
+    **(b)** Let $Y$ be the number of strange results in the class. $Y \sim \text{Bin}({{c}}, {{A}}\ldots)$, using the full calculator value. So
+    $$P(Y \ge 1) = 1 - P(Y = 0) \approx {{K}}.$$
+
+    **(c)** For one student chosen in advance, a strange result would be surprising. But with {{c}} students, the probability that it happens to *someone* is about {{K}}, even though every coin is fair. So one strange result in the class is no reason to doubt that coin. The best reply is the one about the number of students.
+  verify: |
+    def answers(n, h, c, **rest):
+        a = sum(binomial(n, k) for k in range(n + 1) if k >= h or n - k >= h)/Integer(2)**n
+        # as a decimal: the exact fraction has over 200 digits, which the checker can't read
+        k = N(1 - (1 - a)**c, 20)
+        return {"a": a, "b": k, "c": "c" if k > Rational(1, 2) else "b"}
+
+# Rating: turning "wins the series" into a count over the six games left, then a symmetry; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.binomial-problems.winning-the-first-game
+  title: "How Much Is the First Game Worth?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { w: 4, N: 7, m: 6, r: 3, r1: 2, T: 64, S: 42, sum: '20 + 15 + 6 + 1', k: '\frac{21}{32}' }
+    - { w: 3, N: 5, m: 4, r: 2, r1: 1, T: 16, S: 11, sum: '6 + 4 + 1', k: '\frac{11}{16}' }
+    - { w: 5, N: 9, m: 8, r: 4, r1: 3, T: 256, S: 163, sum: '70 + 56 + 28 + 8 + 1', k: '\frac{163}{256}' }
+  stem: |
+    Two equally good teams play a series. The first team to win {{w}} games wins the series. Each team wins each game with probability $\dfrac{1}{2}$, independently.
+  parts:
+    - id: a
+      prompt: Team $A$ wins the first game. Find the exact probability that team $A$ wins the series.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: You hear only that team $A$ won the series. Find the exact probability that team $A$ won the first game.
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The series can last at most {{N}} games. Imagine that all {{N}} are played, even after it has been decided. This doesn't change who wins: team $A$ wins the series exactly when it wins at least {{w}} of the {{N}} games.
+
+    Team $A$ already has one win, so it needs at least {{r}} wins from the other {{m}} games. Let $X$ be its number of wins in those games. $X \sim \text{Bin}({{m}}, 0.5)$, so
+    $$P(X \ge {{r}}) = \frac{ {{sum}} }{ {{T}} } = \frac{ {{S}} }{ {{T}} } = {{k}}.$$
+
+    **(b)** Let $F$ be the event that team $A$ wins the first game, and $S$ the event that it wins the series. The teams are equally good, so $P(F) = P(S) = \dfrac{1}{2}$. Then
+    $$P(F \mid S) = \frac{P(F) \times P(S \mid F)}{P(S)} = P(S \mid F) = {{k}}.$$
+  verify: |
+    def answers(w, **rest):
+        half = Rational(1, 2)
+        def win(a, b):
+            # probability that A wins the series from a wins to b, playing only until it is decided
+            if a == w: return Integer(1)
+            if b == w: return Integer(0)
+            return half*win(a + 1, b) + half*win(a, b + 1)
+        first = win(1, 0)
+        return {"a": first, "b": half*first/win(0, 0)}
+
+# Rating: deciding one spare at a time, by the probability that it is used; nearest anchor: the slowest interception speed (1650).
+- id: meth.discrete.binomial-problems.how-many-spares
+  title: "How Many Spare Batteries to Take"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1710
+  requiresCalculator: true
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  variants:
+    - { n: 20, p: '0.1', c: 50, s: 200, j: 2, o: second, k: 3, k1: 4, u: '0.6082530018748327', U: '0.6083', t: '0.25', v: '0.3231', w: '0.1330' }
+    - { n: 12, p: '0.25', c: 30, s: 100, j: 2, o: second, k: 4, k1: 5, u: '0.8416182398796082', U: '0.8416', t: '0.3', v: '0.3512', w: '0.1576' }
+    - { n: 15, p: '0.2', c: 80, s: 200, j: 2, o: second, k: 3, k1: 4, u: '0.8328742325780487', U: '0.8329', t: '0.4', v: '0.6020', w: '0.3518' }
+  stem: |
+    A boat uses {{n}} batteries. On a long trip, each battery fails with probability {{p}}, independently, and has to be replaced. A spare battery costs \${{c}} before the trip, and is worth nothing afterward if it isn't used. If a battery fails and there is no spare left for it, a new one has to be flown in, which costs \${{s}}. Spare batteries never fail.
+  parts:
+    - id: a
+      prompt: The crew takes some spares. Find the probability that the {{o}} spare is used.
+      rating: 1420
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: b
+      prompt: How many spares should the crew take to make the expected total cost as small as possible?
+      rating: 1710
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the number of batteries that fail. $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    **(a)** The {{o}} spare is used if at least {{j}} batteries fail: $P(X \ge {{j}}) \approx {{U}}$.
+
+    **(b)** Think about adding one spare at a time. The $k$th spare costs \${{c}}. It is used exactly when $X \ge k$, and then it saves \${{s}}. So adding it lowers the expected cost if
+    $${{s}} \times P(X \ge k) > {{c}}, \qquad \text{that is,} \qquad P(X \ge k) > {{t}}.$$
+
+    As $k$ increases, $P(X \ge k)$ gets smaller. By calculator, $P(X \ge {{k}}) \approx {{v}}$, which is more than {{t}}, but $P(X \ge {{k1}}) \approx {{w}}$, which is less. So every spare up to number {{k}} is worth its cost, and no later one is. The crew should take {{k}} spares.
+  verify: |
+    def answers(n, p, c, s, j, **rest):
+        p = Rational(p)
+        pr = [binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(n + 1)]
+        costs = [c*m + s*sum((k - m)*pr[k] for k in range(m + 1, n + 1)) for m in range(n + 1)]
+        best = min(costs)
+        assert costs.count(best) == 1
+        return {"a": sum(pr[j:]), "b": costs.index(best)}
+
+# Rating: comparing two conditional probabilities comes down to factoring 1 − q⁴; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.binomial-problems.at-least-one-or-the-first-one
+  title: "At Least One, or the First One?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    Four seeds are planted. Each one grows with probability $p$, where $0 < p < 1$, independently of the others. Let $q = 1 - p$, and let $X$ be the number of seeds that grow.
+  parts:
+    - id: a
+      prompt: Show that if the first seed grows, the probability that no other seed grows is $q^3$.
+      marks: 1
+      rating: 1350
+      rubric:
+        criteria:
+          - { id: others, description: "Uses independence to find the probability that all three other seeds fail", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Show that $P(X = 1 \mid X \ge 1) = \dfrac{4pq^3}{1 - q^4}$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: parts, description: "Finds the probability of exactly one and of at least one seed growing", points: 1, dimension: reasoning }
+          - { id: divide, description: "Explains that the event on top is X = 1 alone, and divides", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Anna is told only that at least one seed grew. Ben is told that the first seed grew. Prove that, whatever the value of $p$, Ben has the higher probability that at least two seeds grew. You may use that $1 - q^4 = (1 - q)(1 + q + q^2 + q^3)$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: compare, description: "Turns the claim into a comparison of the probabilities in (a) and (b), using complements", points: 1, dimension: reasoning }
+          - { id: factor, description: "Uses the factorization to cancel p, or to compare 1 − q⁴ with 4p", points: 1, dimension: proof }
+          - { id: bound, description: "Shows that 1 + q + q² + q³ is less than 4 because 0 < q < 1, and concludes with the inequality the right way round", points: 1, dimension: proof }
+  solution: |
+    **(a)** The seeds are independent, so the first one growing doesn't affect the others. The probability that the other three all fail is $q \times q \times q = q^3$.
+
+    **(b)** $X \sim \text{Bin}(4, p)$, so $P(X = 1) = 4pq^3$ and $P(X \ge 1) = 1 - P(X = 0) = 1 - q^4$. If $X = 1$ then $X \ge 1$ is certainly true, so "both" is the same as $X = 1$. Therefore
+    $$P(X = 1 \mid X \ge 1) = \frac{4pq^3}{1 - q^4}.$$
+
+    **(c)** Both people know that at least one seed grew. So for each of them, the probability that at least two grew is 1 minus the probability that exactly one did. For Ben, exactly one grew if no other seed did, which has probability $q^3$. For Anna, it has the probability in (b). So we have to prove that
+    $$\frac{4pq^3}{1 - q^4} > q^3.$$
+
+    Since $1 - q = p$, the bottom is $1 - q^4 = p(1 + q + q^2 + q^3)$. Canceling $p$, which isn't 0,
+    $$\frac{4pq^3}{1 - q^4} = \frac{4}{1 + q + q^2 + q^3} \times q^3.$$
+
+    Since $0 < q < 1$, each of $q$, $q^2$ and $q^3$ is less than 1. So $1 + q + q^2 + q^3 < 4$, and the fraction in front of $q^3$ is more than 1. Therefore Anna's probability that only one seed grew is more than $q^3$, which is Ben's. So Ben has the higher probability that at least two seeds grew.
+
+# Rating: a binomial count on the guessed questions only, then a search for the smallest number; nearest anchor: Tier 3 questions near 1450.
+- id: meth.discrete.binomial-problems.how-many-answers-to-know
+  title: "How Many Answers Do You Need to Know?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { N: 10, M: 6, o: 4, s: 3, r: 3, g: 7, k: '0.243591308594', d: '0.2436', j: 5, i: 4, ri: 2, gi: 6, di: '0.4661', rj: 1, gj: 5, dj: '0.7627' }
+    - { N: 12, M: 7, o: 5, s: 4, r: 3, g: 8, k: '0.20308224', d: '0.2031', j: 6, i: 5, ri: 2, gi: 7, di: '0.4233', rj: 1, gj: 6, dj: '0.7379' }
+    - { N: 20, M: 12, o: 4, s: 8, r: 4, g: 12, k: '0.351221382618', d: '0.3512', j: 9, i: 8, ri: 4, gi: 12, di: '0.3512', rj: 3, gj: 11, dj: '0.5448' }
+    - { N: 15, M: 9, o: 3, s: 5, r: 4, g: 10, k: '0.440735660214', d: '0.4407', j: 6, i: 5, ri: 4, gi: 10, di: '0.4407', rj: 3, gj: 9, dj: '0.6228' }
+  stem: |
+    A test has {{N}} multiple choice questions, each with {{o}} options. A student needs at least {{M}} right answers to pass. The student is certain of the answers to some of the questions, and guesses the others at random.
+  parts:
+    - id: a
+      prompt: The student is certain of {{s}} answers. Find the probability that the student passes.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: What is the smallest number of answers that the student must be certain of, to have at least a 50% chance of passing?
+      rating: 1450
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** The {{s}} known answers are right, so the student needs at least ${{M}} - {{s}} = {{r}}$ more from the {{g}} guesses. Let $X$ be the number of right guesses, so $X \sim \text{Bin}\left({{g}}, \dfrac{1}{ {{o}} }\right)$. Then $P(X \ge {{r}}) \approx {{d}}$.
+
+    **(b)** With each extra answer that the student knows, there is one guess fewer, and one right answer fewer to find by guessing. Try each number in turn.
+
+    - With {{i}} known answers: at least {{ri}} right out of {{gi}} guesses, with probability about ${{di}}$, which is too small.
+    - With {{j}} known answers: at least {{rj}} right out of {{gj}} guesses, with probability about ${{dj}}$, which is enough.
+
+    So the student must be certain of {{j}} answers.
+  verify: |
+    def answers(N, M, o, s, **rest):
+        p = Rational(1, o)
+        def passes(c):
+            n = N - c
+            return 1 - sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(0, M - c))
+        c = 0
+        while passes(c) < Rational(1, 2): c += 1
+        return {"a": passes(s), "b": c}
+
+# Rating: sees that couples make one trial out of two people, and compares the two models; nearest anchor: Tier 3 questions near 1470.
+- id: meth.discrete.binomial-problems.when-people-come-in-pairs
+  title: "When Ticket Holders Come in Pairs"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { S: 18, n: 20, p: '0.9', c: 10, t: 19, u: 10, k: '0.391746998125', d: '0.3917', l: '0.3486784401', e: '0.3487' }
+    - { S: 16, n: 20, p: '0.8', c: 10, t: 17, u: 9, k: '0.411448861957', d: '0.4114', l: '0.3758096384', e: '0.3758' }
+    - { S: 9, n: 12, p: '0.6', c: 6, t: 10, u: 5, k: '0.08344332288', d: '0.0834', l: '0.23328', e: '0.2333' }
+    - { S: 24, n: 30, p: '0.7', c: 15, t: 25, u: 13, k: '0.076594752008', d: '0.0766', l: '0.126827714623', e: '0.1268' }
+  stem: |
+    A small theater has {{S}} seats. It sells {{n}} tickets for a show, because each ticket holder comes with probability only {{p}}.
+  parts:
+    - id: a
+      prompt: Suppose that the ticket holders all decide independently. Find the probability that there aren't enough seats.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Suppose instead that the tickets were sold to {{c}} couples. In each couple, both people come (with probability {{p}}) or neither does. The couples decide independently. Find the probability that there aren't enough seats.
+      rating: 1480
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the number of people who come, so $X \sim \text{Bin}({{n}}, {{p}})$. There aren't enough seats if {{t}} or more come: $P(X \ge {{t}}) \approx {{d}}$.
+
+    **(b)** The people aren't independent now, so $X$ isn't binomial. But the *couples* are independent. Let $Y$ be the number of couples who come, so $Y \sim \text{Bin}({{c}}, {{p}})$, and $2Y$ people come.
+
+    There aren't enough seats if $2Y > {{S}}$, which means that $Y \ge {{u}}$. The probability is $P(Y \ge {{u}}) \approx {{e}}$.
+
+    The mean number of people is the same in both parts, but the probabilities are different. Coming in pairs changes the spread.
+  verify: |
+    def answers(S, n, p, c, **rest):
+        p = Rational(str(p))
+        tail = lambda N, size: sum(binomial(N, i)*p**i*(1 - p)**(N - i) for i in range(N + 1) if size*i > S)
+        return {"a": tail(n, 1), "b": tail(c, 2)}
+
+# Rating: a conditional probability in which p cancels, with a count of neighboring pairs; nearest anchor: Tier 4 questions near 1580.
+- id: meth.discrete.binomial-problems.two-late-days-together
+  title: "Two Late Days Side by Side"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { n: 10, p: '0.15', m: 9, c: 45, e: 8, k: '\frac{1}{5}' }
+    - { n: 7, p: '0.2', m: 6, c: 21, e: 5, k: '\frac{2}{7}' }
+    - { n: 12, p: '0.1', m: 11, c: 66, e: 10, k: '\frac{1}{6}' }
+    - { n: 15, p: '0.08', m: 14, c: 105, e: 13, k: '\frac{2}{15}' }
+  stem: |
+    A bus is late on each day with probability {{p}}, independently of the other days. Over {{n}} days in a row, it was late on exactly two days. Find the exact probability that these two days were next to each other.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let $p = {{p}}$ and $q = 1 - p$. The probability of exactly two late days is
+    $$\binom{ {{n}} }{2}p^2q^{ {{e}} } = {{c}}p^2q^{ {{e}} }.$$
+
+    Now count the ways for the two days to be next to each other. The first of them can be any day from day 1 to day {{m}}, so there are {{m}} ways. Each way has the same probability, $p^2q^{ {{e}} }$. So
+    $$P(\text{next to each other} \mid \text{exactly two late}) = \frac{ {{m}}p^2q^{ {{e}} } }{ {{c}}p^2q^{ {{e}} } } = \frac{ {{m}} }{ {{c}} } = {{k}}.$$
+
+    The value of $p$ cancels. Once we know that there were exactly two late days, every pair of days is equally likely.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        both = total = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                w = p**2*(1 - p)**(n - 2)
+                total += w
+                both += w if j == i + 1 else 0
+        return {"a": both/total}
+
+# Rating: turns a waiting time into a binomial count, then a conditional count with the last trial fixed; nearest anchor: Tier 4 setups near 1580.
+- id: meth.discrete.binomial-problems.when-the-third-one-comes
+  title: "The Third Goal Comes at Last"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { n: 8, p: '0.4', q: '0.6', m: 7, e: 5, e2: 6, c: 21, k: '0.31539456', d: '0.3154', l: '\frac{2}{7}' }
+    - { n: 9, p: '0.3', q: '0.7', m: 8, e: 6, e2: 7, c: 28, k: '0.462831166', d: '0.4628', l: '\frac{1}{4}' }
+    - { n: 7, p: '0.5', q: '0.5', m: 6, e: 4, e2: 5, c: 15, k: '0.2265625', d: '0.2266', l: '\frac{1}{3}' }
+    - { n: 11, p: '0.25', q: '0.75', m: 10, e: 8, e2: 9, c: 45, k: '0.455200910568', d: '0.4552', l: '\frac{1}{5}' }
+  stem: |
+    A hockey player practices until scoring 3 goals, and then stops. Each shot is a goal with probability {{p}}, independently of the others.
+  parts:
+    - id: a
+      prompt: Find the probability that the player needs more than {{n}} shots.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: On another day, the player stopped after exactly {{n}} shots. Find the exact probability that the first shot was a goal.
+      rating: 1590
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+  solution: |
+    **(a)** The player needs more than {{n}} shots exactly when the first {{n}} shots give fewer than 3 goals. Let $X$ be the number of goals in {{n}} shots, so $X \sim \text{Bin}({{n}}, {{p}})$. The probability is
+    $$P(X \le 2) \approx {{d}}.$$
+
+    **(b)** Shot {{n}} was the third goal, so the other 2 goals were on 2 of the first {{m}} shots. There are $\binom{ {{m}} }{2} = {{c}}$ ways to choose them. Each way has the same probability, ${{p}}^3 \times {{q}}^{ {{e}} }$, so all {{c}} are equally likely.
+
+    If the first shot was a goal, the other goal was on one of the remaining {{e2}} shots, which gives {{e2}} ways. So the probability is
+    $$\frac{ {{e2}} }{ {{c}} } = {{l}}.$$
+  verify: |
+    from itertools import combinations
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        fewer = sum(len(list(combinations(range(n), g)))*p**g*(1 - p)**(n - g) for g in range(3))
+        ways = [g for g in combinations(range(1, n + 1), 3) if g[-1] == n]
+        return {"a": fewer, "b": Rational(sum(1 for g in ways if g[0] == 1), len(ways))}
+
+# Rating: mixes two binomial variables through E(X²), then compares with a third; nearest anchor: Specialist questions near 1670.
+- id: meth.discrete.binomial-problems.same-average-more-spread
+  title: "The Same Average With More Spread"
+  skills: { primary: meth.discrete.binomial-problems, secondary: [meth.discrete.expectation] }
+  subsection: "Binomial within a larger problem"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1760, synthesis: 1750 }
+  stem: |
+    A factory has two machines that make light bulbs. Machine $A$ makes a faulty bulb with probability $a$ and machine $B$ with probability $b$, where $a \ne b$, and bulbs are independent of each other. Every box holds $n$ bulbs from the *same* machine, where $n \ge 2$, and each machine fills half of the boxes.
+
+    Let $X$ be the number of faulty bulbs in a box chosen at random. Let $m = \dfrac{a + b}{2}$, which is the probability that a bulb chosen at random is faulty.
+  parts:
+    - id: a
+      prompt: Show that $E(X) = nm$.
+      marks: 1
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: mean, description: "Averages the two binomial means na and nb, each with probability 1/2, to get nm", points: 1, dimension: reasoning }
+    - id: b
+      prompt: A manager assumes that $X \sim \text{Bin}(n, m)$. Prove that the true variance of $X$ is greater than the variance of this binomial distribution.
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: square, description: "Finds the mean of the square for one machine from its mean and variance, such as na(1 − a) + n²a²", points: 1, dimension: reasoning }
+          - { id: mix, description: "Averages over the two machines to find E(X²), and subtracts (nm)² to write Var(X)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Finds the difference between Var(X) and nm(1 − m) in a form whose sign is clear, such as n(n − 1)(a − b)²/4", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that it is positive, using a ≠ b and n ≥ 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** For a box from $A$ the number of faulty bulbs is $\text{Bin}(n, a)$, with mean $na$. For a box from $B$ the mean is $nb$. Each has probability $\dfrac{1}{2}$, so $E(X) = \dfrac{1}{2}na + \dfrac{1}{2}nb = nm$.
+
+    **(b)** For any random variable, the mean of the square is the variance plus the square of the mean. For a box from $A$ this is $na(1 - a) + n^2a^2 = na + n(n - 1)a^2$. In the same way it is $nb + n(n - 1)b^2$ for a box from $B$. So
+    $$E(X^2) = \frac{1}{2}\left(na + n(n - 1)a^2 + nb + n(n - 1)b^2\right) = nm + n(n - 1)\frac{a^2 + b^2}{2},$$
+    $$\text{Var}(X) = nm + n(n - 1)\frac{a^2 + b^2}{2} - n^2m^2.$$
+
+    The binomial variance can be written with the same terms: $nm(1 - m) = nm + n(n - 1)m^2 - n^2m^2$. Subtract:
+    $$\text{Var}(X) - nm(1 - m) = n(n - 1)\left(\frac{a^2 + b^2}{2} - m^2\right).$$
+
+    Since $m = \dfrac{a + b}{2}$, the bracket is
+    $$\frac{2a^2 + 2b^2 - (a^2 + 2ab + b^2)}{4} = \frac{(a - b)^2}{4}.$$
+
+    So the difference is $\dfrac{n(n - 1)(a - b)^2}{4}$. This is positive, because $n \ge 2$ and $a \ne b$. So the true variance is greater.
+
+    The bulbs in one box aren't independent if we don't know the machine: one faulty bulb makes it more likely that the box came from the worse machine.
+
+# ─────────────── Extra questions, added 2026-12-24 15:09 UTC ───────────────
+# Rating: combines two rounds with the complement, then works back; nearest anchor: a tape-together arrangement (1450).
+- id: meth.discrete.binomial-problems.better-of-two-rounds
+  title: "Only the Better Round Counts"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1470, reading: 1440 }
+  variants:
+    - { n: 10, p: '0.6', t: 8, a: '0.1672897536', A: '0.1673', b: '0.30659364554', B: '0.3066', c: '0.545639989717', C: '0.5456', s: '0.8327' }
+    - { n: 12, p: '0.7', t: 10, a: '0.252815347855', A: '0.2528', b: '0.4417150956', B: '0.4417', c: '0.572349350008', C: '0.5723', s: '0.7472' }
+    - { n: 8, p: '0.5', t: 6, a: '0.14453125', A: '0.1445', b: '0.268173217773', B: '0.2682', c: '0.538947368421', C: '0.5389', s: '0.8555' }
+    - { n: 15, p: '0.6', t: 12, a: '0.090501902402', A: '0.0905', b: '0.172813210465', B: '0.1728', c: '0.52369782471', C: '0.5237', s: '0.9095' }
+  stem: |
+    An archer shoots two rounds of {{n}} arrows. Each arrow hits the center with probability {{p}}, independently of the others. The archer's score is the number of center hits in the *better* round. The archer qualifies with a score of {{t}} or more. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability of {{t}} or more center hits in one round.
+      rating: 1300
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the probability that the archer qualifies.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: The archer qualified. Find the probability that the first round had {{t}} or more center hits.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+  solution: |
+    **(a)** Let $X \sim \text{Bin}({{n}}, {{p}})$ be the number of center hits in one round. Then $P(X \ge {{t}}) \approx {{A}}$.
+
+    **(b)** The better round has {{t}} or more hits unless *both* rounds have fewer. One round has fewer with probability about ${{s}}$, so
+    $$P(\text{qualifies}) \approx 1 - {{s}}^2 \approx {{B}}.$$
+
+    **(c)** If the first round had {{t}} or more, then the archer qualified. So the probability that both happen is the answer to (a):
+    $$P(\text{first round} \mid \text{qualifies}) \approx \frac{ {{A}} }{ {{B}} } \approx {{C}}.$$
+
+    Use the unrounded values on your calculator. The answer is more than a half, because both rounds may have been good.
+  verify: |
+    def answers(n, p, t, **rest):
+        p = Rational(p)
+        a = sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(t, n + 1))
+        b = a + (1 - a)*a
+        return {"a": N(a, 15), "b": N(b, 15), "c": N(a/b, 15)}
+
+# Rating: turns a ratio of two binomial probabilities into an equation for p; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.p-from-a-ratio
+  title: "When Three Is More Likely Than Two"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1490
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1450 }
+  variants:
+    - { n: 11, i: 2, j: 3, u: 9, w: 8, x: 55, y: 165, r: 3, m: 2, M: twice, p: '0.4', k: '0.1773674496', K: '0.1774' }
+    - { n: 15, i: 3, j: 4, u: 12, w: 11, x: 455, y: 1365, r: 3, m: 2, M: twice, p: '0.4', k: '0.126775803249', K: '0.1268' }
+    - { n: 14, i: 2, j: 3, u: 12, w: 11, x: 91, y: 364, r: 4, m: 4, M: 4 times, p: '0.5', k: '0.022216796875', K: '0.0222' }
+    - { n: 15, i: 3, j: 4, u: 12, w: 11, x: 455, y: 1365, r: 3, m: 3, M: 3 times, p: '0.5', k: '0.0416564941406', K: '0.0417' }
+  stem: |
+    A new vaccine causes a sore arm with the same probability, $p$, for each person, independently. Here $0 < p < 1$. In a group of {{n}} people, exactly {{j}} sore arms is {{M}} as likely as exactly {{i}} sore arms.
+  parts:
+    - id: a
+      prompt: Find $p$.
+      marks: 3
+      rating: 1490
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: Find the probability of exactly {{j}} sore arms, correct to 4 decimal places.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** Let $q = 1 - p$. The number of sore arms is $X \sim \text{Bin}({{n}}, p)$, so
+    $$\begin{aligned} P(X = {{j}}) &= \binom{ {{n}} }{ {{j}} }p^{{j}}q^{ {{w}} } = {{y}}p^{{j}}q^{ {{w}} }, \\ P(X = {{i}}) &= \binom{ {{n}} }{ {{i}} }p^{{i}}q^{ {{u}} } = {{x}}p^{{i}}q^{ {{u}} }. \end{aligned}$$
+
+    The first is {{m}} times the second. Divide both by ${{x}}p^{{i}}q^{ {{w}} }$, which isn't 0:
+    $${{r}}p = {{m}}q = {{m}}(1 - p).$$
+    So $({{r}} + {{m}})p = {{m}}$ and $p = {{p}}$.
+
+    **(b)** With this value of $p$, a calculator gives $P(X = {{j}}) \approx {{K}}$.
+  verify: |
+    def answers(n, i, j, m, **rest):
+        p = symbols("p", positive=True)
+        P = lambda k: binomial(n, k)*p**k*(1 - p)**(n - k)
+        s = [v for v in solve(cancel(P(j)/P(i)) - m, p) if 0 < v < 1]
+        assert len(s) == 1
+        return {"a": s[0], "b": N(P(j).subs(p, s[0]), 15)}
+
+# Rating: finds the chance of an error in one digit, then uses it in a second binomial step; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.saying-everything-three-times
+  title: "Saying Everything Three Times"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1520, reading: 1490 }
+  variants:
+    - { n: 8, p: '0.1', q: '0.9', a: '0.43046721', A: '0.4305', e: '0.028', g: '0.972', b: '0.796764763525', B: '0.7968' }
+    - { n: 20, p: '0.05', q: '0.95', a: '0.358485922409', A: '0.3585', e: '0.00725', g: '0.99275', b: '0.864565526779', B: '0.8646' }
+    - { n: 6, p: '0.2', q: '0.8', a: '0.262144', A: '0.2621', e: '0.104', g: '0.896', b: '0.517425773985', B: '0.5174' }
+    - { n: 50, p: '0.02', q: '0.98', a: '0.364169680087', A: '0.3642', e: '0.001184', g: '0.998816', b: '0.942485189268', B: '0.9425' }
+  stem: |
+    A spacecraft sends a message of {{n}} digits, each of them 0 or 1. Each digit it sends is received wrongly (a 0 as a 1, or a 1 as a 0) with probability {{p}}, independently of the others.
+  parts:
+    - id: a
+      prompt: The message is sent once. Find the probability that every digit is received correctly, correct to 4 decimal places.
+      rating: 1310
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Now every digit is sent three times. For each digit, the receiver uses whichever of 0 and 1 arrives at least twice. Find the probability that the receiver ends up with the wrong value for one particular digit. Give the exact value.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{e}}', places: 6 }
+    - id: c
+      prompt: Find the probability that the receiver ends up with the whole message right in this way, correct to 4 decimal places.
+      rating: 1520
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** All {{n}} digits are right with probability ${{q}}^{ {{n}} } \approx {{A}}$.
+
+    **(b)** The receiver uses the wrong value when 2 or 3 of the three copies are wrong. The number of wrong copies is $Y \sim \text{Bin}(3, {{p}})$, so
+    $$P(Y \ge 2) = 3 \times {{p}}^2 \times {{q}} + {{p}}^3 = {{e}}.$$
+
+    **(c)** Each digit ends up right with probability $1 - {{e}} = {{g}}$, and there are {{n}} of them:
+    $${{g}}^{ {{n}} } \approx {{B}}.$$
+
+    The message takes three times as long to send, but it is much more likely to be right.
+  verify: |
+    def answers(n, p, **rest):
+        p = Rational(p)
+        e = sum(binomial(3, k)*p**k*(1 - p)**(3 - k) for k in (2, 3))
+        return {"a": N((1 - p)**n, 15), "b": e, "c": N((1 - e)**n, 15)}
+
+# Rating: chooses a complement for two groups and a new binomial for the joined group; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.binomial-problems.sharing-the-spare-beds
+  title: "Two Small Hospitals or One Large One"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1530, reading: 1500 }
+  variants:
+    - { n: 10, m: 20, p: '0.3', b: 4, d: 8, g: '0.8497', a: '0.277956093418', A: '0.2780', c: '0.113331462877', C: '0.1133' }
+    - { n: 12, m: 24, p: '0.25', b: 5, d: 10, g: '0.9456', a: '0.105844861475', A: '0.1058', c: '0.021338241783', C: '0.0213' }
+    - { n: 8, m: 16, p: '0.4', b: 4, d: 8, g: '0.8263', a: '0.317179392164', A: '0.3172', c: '0.142269717938', C: '0.1423' }
+    - { n: 15, m: 30, p: '0.2', b: 5, d: 10, g: '0.9389', a: '0.118375582177', A: '0.1184', c: '0.025616255335', C: '0.0256' }
+  stem: |
+    Two hospitals each see {{n}} emergency patients a night. Each patient needs a bed with probability {{p}}, independently of the others. Each hospital keeps {{b}} beds free. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability that at least one of the hospitals doesn't have enough beds on a given night.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: The hospitals agree to share, so that a patient can use a free bed in either one. Find the probability that there aren't enough beds on a given night.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{c}}', rounding: probability }
+    - id: c
+      prompt: Why does sharing make such a difference?
+      rating: 1530
+      options:
+        - { id: a, text: "Sharing gives the hospitals more beds in total." }
+        - { id: b, text: "On many nights when one hospital has too many patients, the other has beds to spare." }
+        - { id: c, text: "Sharing lowers the expected number of patients who need a bed." }
+        - { id: d, text: "In a larger group, each patient is less likely to need a bed." }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** At one hospital, the number of patients who need a bed is $X \sim \text{Bin}({{n}}, {{p}})$. The beds are enough with probability $P(X \le {{b}}) \approx {{g}}$. Both hospitals have enough with probability about ${{g}}^2$, so
+    $$P(\text{at least one doesn't}) \approx 1 - {{g}}^2 \approx {{A}}.$$
+    Use the unrounded value of $P(X \le {{b}})$ on your calculator.
+
+    **(b)** Together there are {{m}} patients and {{d}} beds. Let $Y \sim \text{Bin}({{m}}, {{p}})$. Then $P(Y > {{d}}) \approx {{C}}$.
+
+    **(c)** The number of beds, the expected number of patients who need one and the probability for each patient are all the same as before. What changes is that a busy night at one hospital can be covered by a quiet night at the other. Only the total has to be small enough.
+  verify: |
+    def answers(n, p, b, **rest):
+        p = Rational(p)
+        F = lambda n, k: sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(k + 1))
+        return {"a": N(1 - F(n, b)**2, 15), "b": N(1 - F(2*n, 2*b), 15), "c": "b"}
+
+# Rating: writes a probability in terms of pq with a given identity, and finds a maximum below its greatest value; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.binomial-problems.when-a-bent-coin-is-better
+  title: "When a Bent Coin Is Better Than a Fair One"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1760
+  responseSkills: { proof: 1690, reasoning: 1750, calculation: 1710 }
+  stem: |
+    A group of friends wants to choose one person at random. Each of them tosses the same coin once. If exactly one person's result is different from everyone else's, that person is chosen. Otherwise they all toss again.
+
+    The coin shows heads with probability $p$. Let $q = 1 - p$ and $u = pq$. The greatest possible value of $u$ is $\dfrac{1}{4}$, when the coin is fair. You may use the facts that $p^2 + q^2 = 1 - 2u$ and $p^3 + q^3 = 1 - 3u$.
+  parts:
+    - id: a
+      prompt: |
+        There are 4 friends. Prove that somebody is chosen in the first round with probability $4u(1 - 2u)$, and that a fair coin makes this probability as large as possible.
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: cases, description: "Adds the probabilities of exactly 1 head and exactly 1 tail (e.g. 4pq³ + 4p³q)", points: 1, dimension: reasoning }
+          - { id: factor, description: "Takes out pq and uses a given fact to reach the expression in u", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Shows that no possible value of u gives more than u = 1/4 does (e.g. the derivative 4 − 16u is positive before it, or 4u(1 − 2u) = 1/2 − 8(u − 1/4)²)", points: 1, dimension: proof }
+          - { id: fair, description: "Concludes that u = 1/4, a fair coin, is best", points: 1, dimension: proof }
+    - id: b
+      prompt: Now there are 5 friends. Find the greatest possible probability that somebody is chosen in the first round.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '\frac{5}{12}', form: [exact] }
+    - id: c
+      prompt: Find the exact value of $p$ less than $\dfrac{1}{2}$ that gives this greatest probability.
+      marks: 2
+      rating: 1760
+      answer: { type: numeric, key: '\frac{3 - \sqrt{3} }{6}', form: [exact] }
+  solution: |
+    **(a)** Somebody is chosen when there is exactly 1 head or exactly 1 tail (3 heads) among the 4 tosses:
+    $$4pq^3 + 4p^3q = 4pq(q^2 + p^2) = 4u(1 - 2u).$$
+
+    Let $P = 4u - 8u^2$. Then $\dfrac{dP}{du} = 4 - 16u$, which is positive for $u < \dfrac{1}{4}$. So $P$ increases with $u$ all the way up to the greatest value that $u$ can have, $\dfrac{1}{4}$. That is the fair coin.
+
+    **(b)** With 5 friends, somebody is chosen when there is exactly 1 head or exactly 1 tail (4 heads):
+    $$P = 5pq^4 + 5p^4q = 5pq(q^3 + p^3) = 5u(1 - 3u).$$
+
+    Now $\dfrac{dP}{du} = 5 - 30u$, which is 0 at $u = \dfrac{1}{6}$. This is less than $\dfrac{1}{4}$, so it is possible. The derivative is positive before it and negative after it, so $P$ is greatest there:
+    $$P = 5 \times \frac{1}{6} \times \left(1 - \frac{1}{2}\right) = \frac{5}{12}.$$
+
+    A fair coin gives only $5 \times \dfrac{1}{4} \times \dfrac{1}{4} = \dfrac{5}{16}$.
+
+    **(c)** We need $p(1 - p) = \dfrac{1}{6}$, which is $6p^2 - 6p + 1 = 0$. The solutions are
+    $$p = \frac{6 \pm \sqrt{36 - 24} }{12} = \frac{3 \pm \sqrt{3} }{6}.$$
+    The one less than $\dfrac{1}{2}$ is $p = \dfrac{3 - \sqrt{3} }{6} \approx 0.21$.
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        q = 1 - p
+        f4 = 4*p*q**3 + 4*p**3*q
+        assert expand(f4 - 4*p*q*(1 - 2*p*q)) == 0
+        assert all(N(f4.subs(p, Rational(k, 40))) < N(f4.subs(p, Rational(1, 2))) for k in range(1, 20))
+        f5 = 5*p*q**4 + 5*p**4*q
+        crit = [r for r in solve(diff(f5, p), p) if r.is_real and 0 < r < 1]
+        best = max(crit, key=lambda r: N(f5.subs(p, r)))
+        top = simplify(f5.subs(p, best))
+        low = [r for r in crit if r < Rational(1, 2) and simplify(f5.subs(p, r) - top) == 0]
+        return {"b": top, "c": low[0]}
+
+# Rating: finds a cut-off by comparing two cumulative probabilities; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.binomial-problems.enough-special-meals
+  title: "How Many Special Meals on the Flight?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1420, reading: 1430 }
+  requiresCalculator: true
+  variants:
+    - { n: 40, c: 15, p: '0.15', a: '0.95', m: 6, j: 9, u: '0.9328', k: 10, v: '0.9701' }
+    - { n: 60, c: 10, p: '0.1', a: '0.95', m: 6, j: 9, u: '0.9269', k: 10, v: '0.9658' }
+    - { n: 30, c: 20, p: '0.2', a: '0.9', m: 6, j: 8, u: '0.8713', k: 9, v: '0.9389' }
+    - { n: 80, c: 5, p: '0.05', a: '0.95', m: 4, j: 6, u: '0.8947', k: 7, v: '0.9534' }
+  stem: |
+    On a flight, each of the {{n}} passengers wants a gluten-free meal with probability {{p}}, independently of the others. What is the smallest number of gluten-free meals that the airline should load, so that there are enough with a probability of at least {{a}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the number of passengers who want a gluten-free meal. Then $X \sim \text{Bin}({{n}}, {{p}})$.
+
+    With $m$ meals loaded, there are enough when $X \le m$. So we need the smallest $m$ with $P(X \le m) \ge {{a}}$. Use a calculator:
+
+    - $P(X \le {{j}}) \approx {{u}}$, which is too small
+    - $P(X \le {{k}}) \approx {{v}}$, which is large enough.
+
+    So the airline should load {{k}} meals. The expected number of these passengers is only {{m}}, but loading that many would often leave too few.
+  verify: |
+    def answers(n, p, a, **rest):
+        p, a = Rational(str(p)), Rational(str(a))
+        total, m = 0, -1
+        while total < a:
+            m += 1
+            total += binomial(n, m)*p**m*(1 - p)**(n - m)
+        return {"a": m}
+
+# Rating: matches two distributions value by value, then conditions; nearest anchor: a projection used to find a distance (1500).
+- id: meth.discrete.binomial-problems.level-after-the-shootout
+  title: "Level at the End of a Shootout"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  requiresCalculator: true
+  words: { p1: person, p2: person }
+  variants:
+    - { a: '0.8', b: '0.6', a0: '0.008', a1: '0.096', a2: '0.384', a3: '0.512', b0: '0.064', b1: '0.288', b2: '0.432', b3: '0.216', s: '0.30464', S: '0.3046', w: '0.1106', k: '0.363025210084', K: '0.3630' }
+    - { a: '0.7', b: '0.5', a0: '0.027', a1: '0.189', a2: '0.441', a3: '0.343', b0: '0.125', b1: '0.375', b2: '0.375', b3: '0.125', s: '0.2825', S: '0.2825', w: '0.0429', k: '0.151769911504', K: '0.1518' }
+    - { a: '0.9', b: '0.6', a0: '0.001', a1: '0.027', a2: '0.243', a3: '0.729', b0: '0.064', b1: '0.288', b2: '0.432', b3: '0.216', s: '0.27028', S: '0.2703', w: '0.1575', k: '0.582595826550', K: '0.5826' }
+  stem: |
+    {{p1}} and {{p2}} each take 3 shots at a goal. {{p1}} scores with each shot with probability {{a}}, and {{p2}} with probability {{b}}. All the shots are independent. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: Find the probability that they score the same number of goals.
+      rating: 1470
+      answer: { type: numeric, key: '{{s}}', rounding: probability }
+    - id: b
+      prompt: They scored the same number of goals. Find the probability that neither of them missed a shot.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The number of goals is $\text{Bin}(3, {{a}})$ for {{p1}} and $\text{Bin}(3, {{b}})$ for {{p2}}.
+
+    | Goals | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | {{p1}} | {{a0}} | {{a1}} | {{a2}} | {{a3}} |
+    | {{p2}} | {{b0}} | {{b1}} | {{b2}} | {{b3}} |
+
+    They can be level at 0, 1, 2 or 3 goals. The two players are independent, so multiply down each column, and then add the four products:
+    $${{a0}} \times {{b0}} + {{a1}} \times {{b1}} + {{a2}} \times {{b2}} + {{a3}} \times {{b3}} \approx {{S}}.$$
+
+    **(b)** If neither missed, both scored 3. This is the last product in the sum:
+    $$\frac{ {{a3}} \times {{b3}} }{ {{s}} } \approx {{K}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        f = lambda p, k: binomial(3, k)*p**k*(1 - p)**(3 - k)
+        same = sum(f(a, k)*f(b, k) for k in range(4))
+        return {"a": same, "b": f(a, 3)*f(b, 3)/same}
+
+# Rating: a mixture over the number of tosses, adding a geometric series; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.binomial-problems.a-die-decides-the-tosses
+  title: "A Die Decides How Many Tosses"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1530
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  variants:
+    - { s: 4, t: '\frac{15}{16}', P: '\frac{15}{64}', k: '\frac{8}{15}' }
+    - { s: 6, t: '\frac{63}{64}', P: '\frac{21}{128}', k: '\frac{32}{63}' }
+    - { s: 8, t: '\frac{255}{256}', P: '\frac{255}{2048}', k: '\frac{128}{255}' }
+  stem: |
+    A fair die has {{s}} sides, numbered 1 to {{s}}. A player rolls it once, and then tosses a fair coin as many times as the number rolled.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the player tosses no heads.
+      rating: 1510
+      answer: { type: numeric, key: '{{P}}', form: [exact] }
+    - id: b
+      prompt: The player tossed no heads. Find the exact probability that the number rolled was 1.
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The number of tosses isn't fixed, so the number of heads isn't binomial. But once the die shows $n$, the number of heads is $\text{Bin}\left(n, \frac{1}{2}\right)$, and the probability of no heads is $\left(\frac{1}{2}\right)^n$.
+
+    Each roll has probability $\dfrac{1}{ {{s}} }$, so the probability of no heads is
+    $$\frac{1}{ {{s}} }\left(\frac{1}{2} + \frac{1}{4} + \cdots + \frac{1}{2^{{s}} }\right) = \frac{1}{ {{s}} } \times {{t}} = {{P}}.$$
+
+    (The bracket is a geometric series. Its sum is $1 - \frac{1}{2^{{s}} }$.)
+
+    **(b)** The probability of rolling 1 and then tossing no heads is $\dfrac{1}{ {{s}} } \times \dfrac{1}{2}$. So
+    $$P(\text{rolled 1} \mid \text{no heads}) = \frac{\frac{1}{ {{s}} } \times \frac{1}{2} }{\frac{1}{ {{s}} } \times {{t}} } = \frac{1}{2} \div {{t}} = {{k}}.$$
+
+    This is much more than $\dfrac{1}{ {{s}} }$. Tossing no heads is easier with fewer tosses, so it suggests a small number on the die.
+  verify: |
+    def answers(s, **rest):
+        from itertools import product
+        joint = {n: Rational(sum(1 for r in product("HT", repeat=n) if "H" not in r), s*2**n) for n in range(1, s + 1)}
+        total = sum(joint.values())
+        return {"a": total, "b": joint[1]/total}
+
+# Rating: sees that one more ticket only costs money when that person comes and the seats are full; nearest anchor: Specialist questions near 1560 to 1600.
+- id: meth.discrete.binomial-problems.one-more-ticket-than-seats
+  title: "Is One More Ticket Worth Selling?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1560 }
+  requiresCalculator: true
+  variants:
+    - { s: 10, t: 11, p: '0.9', f: 200, c: 500, e: '43.0947019550', E: '43.09', k: 11, j: 12, u: '0.6974', w: '-113.81', y: '' }
+    - { s: 12, t: 13, p: '0.8', f: 100, c: 300, e: '83.5073255834', E: '83.51', k: 14, j: 15, u: '0.4481', w: '-7.53', y: ', and the 14th ticket still adds about \$43.92' }
+    - { s: 20, t: 21, p: '0.95', f: 300, c: 700, e: '61.6068615983', E: '61.61', k: 21, j: 22, u: '0.7170', w: '-176.79', y: '' }
+  stem: |
+    A small plane has {{s}} seats. Each person who buys a ticket comes with probability {{p}}, independently of the others. A ticket costs \${{f}}, and the money isn't returned to people who don't come. If more than {{s}} people come, the company pays \${{c}} to each person without a seat.
+
+    Selling {{s}} tickets is safe. The company thinks about selling more.
+  parts:
+    - id: a
+      prompt: By how many dollars does the company's expected income rise if it sells {{t}} tickets in place of {{s}}? Give your answer to the nearest cent.
+      rating: 1520
+      answer: { type: numeric, key: '{{e}}', rounding: money }
+    - id: b
+      prompt: How many tickets should the company sell for the greatest expected income?
+      rating: 1590
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The extra ticket brings in \${{f}}. The company has to pay only if all {{t}} people come, which has probability ${{p}}^{ {{t}} }$. So the expected income rises by
+    $${{f}} - {{c}} \times {{p}}^{ {{t}} } \approx {{E}} \text{ dollars}.$$
+
+    **(b)** Look at the tickets one at a time. One more ticket always brings in \${{f}}. It adds another payment of \${{c}} only when its buyer comes *and* at least {{s}} of the other people come. So the $n$th ticket adds
+    $${{f}} - {{c}} \times {{p}} \times P(X \ge {{s}}), \qquad X \sim \text{Bin}(n - 1, {{p}}).$$
+
+    As $n$ grows, $P(X \ge {{s}})$ grows, so each ticket adds less than the one before. Sell tickets until one would add a negative amount.
+
+    From (a), ticket {{t}} adds a positive amount{{y}}. For ticket {{j}}, $P(X \ge {{s}}) \approx {{u}}$, so it adds
+    $${{f}} - {{c}} \times {{p}} \times {{u}} \approx {{w}} \text{ dollars},$$
+    which is a loss. So the company should sell {{k}} tickets.
+  verify: |
+    def answers(s, p, f, c, **rest):
+        p = Rational(str(p))
+        def income(n):
+            return f*n - c*sum((k - s)*binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(s + 1, n + 1))
+        v = {n: income(n) for n in range(s, s + 12)}
+        return {"a": v[s + 1] - v[s], "b": max(v, key=lambda n: v[n])}
+
+# Rating: one idea, comparing binomial probabilities next to each other through their ratio; nearest anchor: Specialist proofs near 1650.
+- id: meth.discrete.binomial-problems.a-walk-that-ends-where-it-began
+  title: "Where Does a Random Walk Usually End?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720 }
+  stem: |
+    A robot starts at 0 on a number line. Every second it tosses a fair coin. For heads it moves 1 unit to the right, and for tails it moves 1 unit to the left.
+  parts:
+    - id: a
+      prompt: Find the exact probability that the robot is at 0 after 10 seconds.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{63}{256}', form: [exact] }
+    - id: b
+      prompt: |
+        Prove that after $2m$ seconds, where $m$ is a positive whole number, 0 is a more likely place for the robot than any other.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: link, description: "Links the place to the number of heads, so that 0 means exactly m heads out of 2m", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Compares the probabilities of k + 1 heads and k heads (e.g. their ratio is (2m − k)/(k + 1))", points: 1, dimension: reasoning }
+          - { id: peak, description: "Shows that the probabilities rise up to m heads and fall after it, so m heads is the most likely", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that the probability of being at 0 after $2m + 2$ seconds is less than the probability after $2m$ seconds.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: form, description: "Finds the ratio of the two probabilities in terms of m (e.g. (2m + 1)/(2m + 2))", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that the ratio is less than 1 and draws the conclusion", points: 1, dimension: proof }
+  solution: |
+    Let $X$ be the number of heads after $n$ seconds, so $X \sim \text{Bin}\left(n, \frac{1}{2}\right)$. The robot has moved $X$ units right and $n - X$ units left, so it is at $2X - n$.
+
+    **(a)** With $n = 10$, it is at 0 when $X = 5$:
+    $$\binom{10}{5}\left(\frac{1}{2}\right)^{10} = \frac{252}{1024} = \frac{63}{256}.$$
+
+    **(b)** With $n = 2m$, the robot is at 0 when $X = m$. Every result has the same power of $\frac{1}{2}$, so compare the numbers of ways:
+    $$\frac{P(X = k + 1)}{P(X = k)} = \frac{\binom{2m}{k + 1} }{\binom{2m}{k} } = \frac{k!\,(2m - k)!}{(k + 1)!\,(2m - k - 1)!} = \frac{2m - k}{k + 1}.$$
+
+    If $k \le m - 1$, the top is at least $m + 1$ and the bottom is at most $m$, so the ratio is more than 1. The probabilities rise all the way up to $X = m$.
+
+    If $k \ge m$, the top is at most $m$ and the bottom is at least $m + 1$, so the ratio is less than 1. The probabilities fall after $X = m$.
+
+    So $X = m$ is more likely than any other value, and 0 is the most likely place.
+
+    **(c)** The probability of being at 0 after $2m$ seconds is
+    $$p_m = \binom{2m}{m}\left(\frac{1}{2}\right)^{2m} = \frac{(2m)!}{m!\,m!} \times \frac{1}{4^m}.$$
+
+    So
+    $$\frac{p_{m+1} }{p_m} = \frac{(2m + 2)(2m + 1)}{(m + 1)(m + 1)} \times \frac{1}{4} = \frac{2(2m + 1)}{4(m + 1)} = \frac{2m + 1}{2m + 2}.$$
+
+    This is less than 1, so $p_{m+1} < p_m$.
+
+    The start is always the most likely place, but it gets less and less likely as the possible places spread out.
+  verify: |
+    def answers():
+        for m in range(1, 15):
+            row = [binomial(2*m, k) for k in range(2*m + 1)]
+            assert row.count(max(row)) == 1 and row.index(max(row)) == m
+            assert binomial(2*m + 2, m + 1)/Integer(4) < binomial(2*m, m)
+        spots = {0: Integer(1)}
+        for _ in range(10):
+            new = {}
+            for x, q in spots.items():
+                for y in (x - 1, x + 1):
+                    new[y] = new.get(y, 0) + q/2
+            spots = new
+        return {"a": spots[0]}
+
+# Extra questions, 25 December 2026
+
+# Rating: finds that the unknown probability cancels from a condition on a total; nearest anchor: groups with no labels (1590).
+- id: meth.discrete.binomial-problems.a-probability-you-dont-need
+  title: "A Probability You Don't Need"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Conditional binomial probabilities"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1540 }
+  variants:
+    - { m: 8, n: 12, T: 20, k: 3, j: 2, i: 1, a: 28, b: 12, c: 1140, K: '0.2947', s: 17, u: 6, v: 11 }
+    - { m: 10, n: 20, T: 30, k: 4, j: 2, i: 2, a: 45, b: 190, c: 27405, K: '0.3120', s: 26, u: 8, v: 18 }
+    - { m: 6, n: 9, T: 15, k: 3, j: 2, i: 1, a: 15, b: 9, c: 455, K: '0.2967', s: 12, u: 4, v: 8 }
+    - { m: 12, n: 18, T: 30, k: 4, j: 3, i: 1, a: 220, b: 18, c: 27405, K: '0.1445', s: 26, u: 9, v: 17 }
+  stem: |
+    Two buses take a school to camp, with {{m}} students on the first bus and {{n}} on the second. Each student forgets to bring a hat with the same probability, independently of the others. Nobody knows what this probability is.
+
+    Altogether, exactly {{k}} students forgot their hats. Find the probability that exactly {{j}} of them were on the first bus. Give your answer correct to 4 decimal places.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '\frac{ {{a}} \times {{b}} }{ {{c}} }', rounding: probability }
+  solution: |
+    Let $p$ be the unknown probability, and $q = 1 - p$.
+
+    For exactly {{j}} on the first bus and {{k}} altogether, there must be {{j}} on the first bus and {{i}} on the second. The buses are independent, so this has probability
+    $$\binom{ {{m}} }{ {{j}} }p^{{j}}q^{{u}} \times \binom{ {{n}} }{ {{i}} }p^{{i}}q^{ {{v}} } = {{a}} \times {{b}} \times p^{{k}}q^{ {{s}} }.$$
+
+    The condition is that exactly {{k}} of all {{T}} students forgot their hats:
+    $$\binom{ {{T}} }{ {{k}} }p^{{k}}q^{ {{s}} } = {{c}}\,p^{{k}}q^{ {{s}} }.$$
+
+    Divide. The powers of $p$ and $q$ are the same on the top and the bottom, so they cancel:
+    $$\frac{ {{a}} \times {{b}} }{ {{c}} } \approx {{K}}.$$
+
+    So $p$ isn't needed. Once we know that {{k}} students forgot their hats, every group of {{k}} students is equally likely to be the one that did.
+  verify: |
+    def answers(m, n, k, j, **rest):
+        p = symbols("p", positive=True)
+        P = lambda N0, x: binomial(N0, x)*p**x*(1 - p)**(N0 - x)
+        total = sum(P(m, x)*P(n, k - x) for x in range(0, k + 1))
+        r = cancel(P(m, j)*P(n, k - j)/total)
+        assert not r.free_symbols
+        return {"a": r}
+
+# Rating: an "all work" inequality that rounds down, then again with a probability worked out first; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.how-many-parts-at-most
+  title: "How Many Parts Can a Machine Have?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  variants:
+    - { r: '0.99', f: '0.01', a: '0.9', d: '0.9999', n: 10, x: '0.9044', X: 11, y: '0.8953', N: 1053, t: '1053.6' }
+    - { r: '0.98', f: '0.02', a: '0.9', d: '0.9996', n: 5, x: '0.9039', X: 6, y: '0.8858', N: 263, t: '263.3' }
+    - { r: '0.95', f: '0.05', a: '0.8', d: '0.9975', n: 4, x: '0.8145', X: 5, y: '0.7738', N: 89, t: '89.1' }
+    - { r: '0.97', f: '0.03', a: '0.75', d: '0.9991', n: 9, x: '0.7602', X: 10, y: '0.7374', N: 319, t: '319.5' }
+  stem: |
+    Each part of a machine works for a whole year with probability {{r}}, independently of the other parts. The machine works only if *all* of its parts work. It must work for a whole year with a probability of at least {{a}}.
+  parts:
+    - id: a
+      prompt: What is the greatest number of parts that the machine can have?
+      rating: 1400
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Now every part is replaced by a pair of these parts. A pair works if at least one of its two parts works, and the machine works if all of its pairs work. What is the greatest number of pairs that the machine can have?
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** With $n$ parts, the probability that all of them work is ${{r}}^n$. We need ${{r}}^n \ge {{a}}$. The left side gets smaller as $n$ grows, so look for the last $n$ that works:
+    $${{r}}^{ {{n}} } \approx {{x}}, \qquad {{r}}^{ {{X}} } \approx {{y}}.$$
+
+    So the machine can have at most {{n}} parts.
+
+    **(b)** A pair fails only if both parts fail, which has probability ${{f}}^2$. So a pair works with probability $1 - {{f}}^2 = {{d}}$.
+
+    With $n$ pairs we need ${{d}}^n \ge {{a}}$. Solving ${{d}}^n = {{a}}$ on a calculator gives $n \approx {{t}}$. The probability falls as $n$ grows, so round *down*: at most {{N}} pairs.
+
+    Using twice as many parts allows a much larger machine.
+  verify: |
+    def answers(r, a, **rest):
+        r, a = Rational(str(r)), Rational(str(a))
+        def most(p):
+            n, v = 0, Integer(1)
+            p = Float(p, 60)
+            while v*p >= a:
+                v, n = v*p, n + 1
+            return n
+        return {"a": most(r), "b": most(1 - (1 - r)**2)}
+
+# Rating: chooses a cut-off from one distribution and tests it on another; nearest anchor: a circle through two corners (1550).
+- id: meth.discrete.binomial-problems.two-ways-to-be-wrong
+  title: "Two Ways to Be Wrong"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1550, reading: 1550 }
+  variants:
+    - { n: 50, g: '0.02', b: '0.1', G: 2, B: 10, c: 3, i: 2, u: '0.0784', v: '0.0178', k: '0.250293905953', K: '0.2503' }
+    - { n: 80, g: '0.01', b: '0.05', G: 1, B: 5, c: 2, i: 1, u: '0.1908', v: '0.0466', k: '0.230620504916', K: '0.2306' }
+    - { n: 40, g: '0.05', b: '0.2', G: 5, B: 20, c: 4, i: 3, u: '0.1381', v: '0.0480', k: '0.0759144954499', K: '0.0759' }
+    - { n: 100, g: '0.02', b: '0.06', G: 2, B: 6, c: 5, i: 4, u: '0.0508', v: '0.0155', k: '0.440692724174', K: '0.4407' }
+  stem: |
+    A store buys phone chargers in very large deliveries. In a *good* delivery {{G}}% of the chargers are faulty, and in a *bad* delivery {{B}}% are faulty. The store tests {{n}} chargers chosen at random, and sends the delivery back if more than $c$ of them are faulty, where $c$ is a whole number.
+  parts:
+    - id: a
+      prompt: The store wants to send back a good delivery with a probability of at most 0.05. Find the smallest value of $c$ that it can use.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: The store uses this value of $c$. Find the probability that it keeps a bad delivery, correct to 4 decimal places.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** For a good delivery, the number of faulty chargers in the test is $X \sim \text{Bin}({{n}}, {{g}})$. We need $P(X > c) \le 0.05$. This probability gets smaller as $c$ grows, so find the first $c$ that works:
+    $$P(X > {{i}}) \approx {{u}}, \qquad P(X > {{c}}) \approx {{v}}.$$
+
+    So $c = {{c}}$.
+
+    **(b)** For a bad delivery, the number of faulty chargers is $Y \sim \text{Bin}({{n}}, {{b}})$. The store keeps the delivery if $Y \le {{c}}$:
+    $$P(Y \le {{c}}) \approx {{K}}.$$
+
+    So there are two ways to be wrong. A smaller $c$ would catch more of the bad deliveries, but it would also send back more of the good ones. Only a larger test makes both mistakes less likely.
+  verify: |
+    def answers(n, g, b, **rest):
+        g, b = Rational(str(g)), Rational(str(b))
+        upto = lambda p, c: sum(binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(c + 1))
+        c = 0
+        while 1 - upto(g, c) > Rational(1, 20):
+            c += 1
+        return {"a": c, "b": N(upto(b, c), 15)}
+
+# Rating: sees that one vote matters only in a tie, then a second binomial step; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.your-vote-decides
+  title: "When Does Your Vote Decide?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1450 }
+  variants:
+    - { n: 20, h: 10, o: 21, k: '0.176197052002', K: '0.1762', p: '0.6', u: '0.117141550536', U: '0.1171', m: 4, w: '0.539432416903', W: '0.5394' }
+    - { n: 10, h: 5, o: 11, k: '0.24609375', K: '0.2461', p: '0.7', u: '0.1029193452', U: '0.1029', m: 3, w: '0.571498811245', W: '0.5715' }
+    - { n: 12, h: 6, o: 13, k: '0.2255859375', K: '0.2256', p: '0.6', u: '0.176579149824', U: '0.1766', m: 5, w: '0.721473736270', W: '0.7215' }
+    - { n: 16, h: 8, o: 17, k: '0.196380615234', K: '0.1964', p: '0.7', u: '0.0486780199976', U: '0.0487', m: 6, w: '0.730659026764', W: '0.7307' }
+  stem: |
+    You are one of the {{o}} members of a club. The club votes "yes" or "no" on each question, and the side with more votes wins. Your vote *decides* the result if changing it would change which side wins. The other {{n}} members vote independently of each other. Give each probability correct to 4 decimal places.
+  parts:
+    - id: a
+      prompt: On most questions, each of the others votes "yes" with probability 0.5. Find the probability that your vote decides the result.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: On one question, each of the others votes "yes" with probability {{p}}. Find the probability that your vote decides the result.
+      rating: 1390
+      answer: { type: numeric, key: '{{u}}', rounding: probability }
+    - id: c
+      prompt: The club votes on {{m}} questions like the ones in part (a), and the votes on different questions are independent. Find the probability that your vote decides at least one of them.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    **(a)** Suppose that the other {{n}} votes aren't equal. There is an even number of them, so one side is at least 2 votes ahead, and your vote can't change the winner. So your vote decides the result exactly when the others split {{h}} to {{h}}.
+
+    Let $X$ be the number of the others who vote "yes". $X \sim \text{Bin}({{n}}, 0.5)$, and
+    $$P(X = {{h}}) = \binom{ {{n}} }{ {{h}} } \times 0.5^{ {{n}} } \approx {{K}}.$$
+
+    **(b)** Now $X \sim \text{Bin}({{n}}, {{p}})$, and $P(X = {{h}}) \approx {{U}}$.
+
+    **(c)** Each question is a trial, and a success is a question that your vote decides. The probability of no successes in {{m}} trials is $(1 - {{K}}\ldots)^{{m}}$, using the full value from part (a). So the probability of at least one is
+    $$1 - (1 - {{K}}\ldots)^{{m}} \approx {{W}}.$$
+  verify: |
+    def answers(n, p, m, **rest):
+        def decides(p):
+            total = 0
+            for yes in range(n + 1):
+                if (2*(yes + 1) > n + 1) != (2*yes > n + 1):
+                    total += binomial(n, yes)*p**yes*(1 - p)**(n - yes)
+            return total
+        a = decides(Rational(1, 2))
+        return {"a": N(a, 15), "b": N(decides(Rational(str(p))), 15), "c": N(1 - (1 - a)**m, 15)}
+
+# Rating: one idea, comparing a probability with an expected value term by term; nearest: Specialist proofs near 1640. Methods Tier 5 (§7).
+- id: meth.discrete.binomial-problems.no-more-than-the-mean
+  title: "A Quick Limit on a Small Risk"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1700
+  responseSkills: { calculation: 1400, reasoning: 1690, proof: 1700 }
+  variants:
+    - { p: '0.00002', c: 1, C: '0.01', k: 500 }
+    - { p: '0.00005', c: 2, C: '0.02', k: 400 }
+    - { p: '0.0004', c: 5, C: '0.05', k: 125 }
+  stem: |
+    Let $X \sim \text{Bin}(n, p)$, where $0 < p < 1$.
+  parts:
+    - id: a
+      prompt: By comparing the sums for $P(X \ge 1)$ and $E(X)$, prove that $P(X \ge 1) \le np$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: sums, description: "Writes P(X ≥ 1) as the sum of P(X = x), and E(X) as the sum of x P(X = x), for x from 1 to n", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares the sums term by term, using x ≥ 1 and that probabilities aren't negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(X ≥ 1) ≤ E(X), and uses E(X) = np", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that $(1 - p)^n \ge 1 - np$.
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: complement, description: "Uses P(X ≥ 1) = 1 − (1 − p)ⁿ in part (a), and rearranges", points: 1, dimension: proof }
+    - id: c
+      prompt: Each time a safety switch is used, it fails with probability {{p}}, independently of the other times. What is the greatest number of uses for which part (a) guarantees that the probability of any failure is at most {{c}}%?
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Write both as sums. The value $x = 0$ adds nothing to the mean, so
+    $$P(X \ge 1) = \sum_{x = 1}^n P(X = x), \qquad E(X) = \sum_{x = 1}^n x \times P(X = x).$$
+
+    In each term $x \ge 1$, and $P(X = x)$ isn't negative. So $P(X = x) \le x \times P(X = x)$. Every term of the first sum is at most the matching term of the second. So
+    $$P(X \ge 1) \le E(X) = np.$$
+
+    **(b)** "At least one" is the complement of "none", so $P(X \ge 1) = 1 - (1 - p)^n$. By (a), $1 - (1 - p)^n \le np$. Rearrange to get
+    $$(1 - p)^n \ge 1 - np.$$
+
+    **(c)** With $n$ uses, (a) says that the probability of at least one failure is at most ${{p}}n$. This is at most {{C}} when
+    $$n \le \frac{ {{C}} }{ {{p}} } = {{k}}.$$
+
+    So it is guaranteed for up to {{k}} uses, and no power has to be worked out.
+  verify: |
+    def answers(p, c, **rest):
+        p = Rational(p)
+        n = floor(Rational(c, 100)/p)
+        assert 1 - (1 - p)**n <= n*p
+        return {"c": n}
+
+# Rating: solves an "at least one" inequality and compares it with a common guess; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.who-shares-your-birthday
+  title: "Who Shares Your Birthday?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1420 }
+  stem: |
+    Suppose that each person you meet has your birthday with probability $\dfrac{1}{365}$, independently of the others.
+  parts:
+    - id: a
+      prompt: You are in a class with 30 *other* students. Find the probability that at least one of them has your birthday, correct to 4 decimal places.
+      marks: 1
+      rating: 1380
+      answer: { type: numeric, key: '0.079008598', rounding: probability }
+    - id: b
+      prompt: How many other people must there be, at least, so that the probability that somebody has your birthday is 0.5 or more?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '253' }
+    - id: c
+      prompt: A friend says, "With 183 people you have covered half of the 365 days, so 183 is enough." What is wrong with this?
+      marks: 1
+      rating: 1460
+      options:
+        - { id: A, text: "Several of the 183 people may share a birthday with each other, so they cover fewer than 183 days" }
+        - { id: B, text: "The expected number of people with your birthday is less than 1 for any group" }
+        - { id: C, text: "The 183 people aren't independent, because there are only 365 days" }
+        - { id: D, text: "Nothing is wrong, because 183 people give a probability of just over 0.5" }
+      answer: { type: mcq, key: A }
+  solution: |
+    **(a)** Let $X$ be the number of the 30 students with your birthday. $X \sim \text{Bin}\left(30, \dfrac{1}{365}\right)$, and
+    $$P(X \ge 1) = 1 - \left(\frac{364}{365}\right)^{30} \approx 0.0790.$$
+
+    **(b)** With $n$ people we need
+    $$1 - \left(\frac{364}{365}\right)^n \ge 0.5, \qquad \left(\frac{364}{365}\right)^n \le 0.5.$$
+
+    Solving $\left(\dfrac{364}{365}\right)^n = 0.5$ on a calculator gives $n \approx 252.65$. The left side falls as $n$ grows, so the smallest number is 253.
+
+    **(c)** The friend counts 183 different days. But some of the 183 people probably share a birthday with each other, so together they cover fewer days. With 183 people the probability is only $1 - \left(\dfrac{364}{365}\right)^{183} \approx 0.39$.
+  verify: |
+    def answers():
+        q = Rational(364, 365)
+        n = 1
+        while 1 - N(q, 40)**n < Rational(1, 2):
+            n += 1
+        assert 1 - N(q, 40)**183 < Rational(2, 5)
+        return {"a": N(1 - q**30, 15), "b": n, "c": "A"}
+
+# Rating: finds a cut-off from a list of binomial tail probabilities; nearest anchor: vowels together (1450).
+- id: meth.discrete.binomial-problems.can-they-taste-the-difference
+  title: "Can They Taste the Difference?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1460 }
+  variants:
+    - { n: 12, k: 6, a: 0.177722456, A: '0.1777', r: 8, b: 7, x: '0.0664', y: '0.0188' }
+    - { n: 9, k: 5, a: 0.144845806, A: '0.1448', r: 6, b: 5, x: '0.1448', y: '0.0424' }
+    - { n: 15, k: 7, a: 0.203038949, A: '0.2030', r: 9, b: 8, x: '0.0882', y: '0.0308' }
+    - { n: 18, k: 8, a: 0.223260162, A: '0.2233', r: 10, b: 9, x: '0.1076', y: '0.0433' }
+  stem: |
+    A company has made its cola cheaper to produce, and wants to know if people can taste the change. Each of {{n}} people gets three cups. Two hold the same cola and the third holds the other kind. The person has to say which cup is different.
+
+    Suppose that nobody can taste any change, so everyone guesses, independently of the others.
+  parts:
+    - id: a
+      prompt: Find the probability that {{k}} or more of the {{n}} people choose the right cup, correct to 4 decimal places.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The company will decide that people *can* taste the change if at least $r$ of the {{n}} choose the right cup. If everyone is guessing, it wants the probability of this decision to be less than 0.05. What is the smallest $r$ it can use?
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    **(a)** A person who guesses is right with probability $\dfrac{1}{3}$. Let $X$ be the number who are right, so $X \sim \text{Bin}\left({{n}}, \dfrac{1}{3}\right)$. Then
+    $$P(X \ge {{k}}) \approx {{A}}.$$
+
+    So this would often happen by luck alone.
+
+    **(b)** We need $P(X \ge r) < 0.05$. This probability falls as $r$ grows, so look for the first $r$ that works:
+    $$P(X \ge {{b}}) \approx {{x}}, \qquad P(X \ge {{r}}) \approx {{y}}.$$
+
+    The smallest is $r = {{r}}$.
+  verify: |
+    def answers(n, k, **rest):
+        p = Rational(1, 3)
+        tail = lambda r: sum(binomial(n, i)*p**i*(1 - p)**(n - i) for i in range(r, n + 1))
+        r = next(r for r in range(n + 2) if tail(r) < Rational(1, 20))
+        return {"a": N(tail(k), 15), "b": r}
+
+# Rating: works out two kinds of mistake for two rules, turning each into the right binomial event; nearest anchor: distance to a line by a projection (1500).
+- id: meth.discrete.binomial-problems.three-smoke-alarms
+  title: "Three Smoke Alarms, Two Kinds of Mistake"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial models in context"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500, reading: 1470 }
+  stem: |
+    A smoke alarm can make two kinds of mistake. In a fire, it stays silent with probability 0.1. On a night with no fire, it goes off with probability 0.02.
+
+    A hotel has three of these alarms, which work independently. It is choosing between two rules for calling the fire service.
+    - **Rule 1:** call if *any* of the alarms goes off.
+    - **Rule 2:** call if *at least two* of the alarms go off.
+  parts:
+    - id: a
+      prompt: There is a fire. Find the exact probability that nobody is called under Rule 1.
+      marks: 1
+      rating: 1340
+      answer: { type: numeric, key: '0.001', rounding: probability }
+    - id: b
+      prompt: There is a fire. Find the exact probability that nobody is called under Rule 2.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '0.028', rounding: probability }
+    - id: c
+      prompt: There is no fire tonight. How many times as likely is a false call under Rule 1 as under Rule 2? Answer correct to 1 decimal place.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '49.668918919', places: 1 }
+  solution: |
+    **(a)** Under Rule 1, nobody is called only if all three alarms stay silent: $0.1^3 = 0.001$.
+
+    **(b)** Under Rule 2, nobody is called if at least two alarms stay silent. The number of silent alarms is $\text{Bin}(3, 0.1)$, so the probability is
+    $$\binom{3}{2} \times 0.1^2 \times 0.9 + 0.1^3 = 0.027 + 0.001 = 0.028.$$
+
+    **(c)** With no fire, the number of alarms that go off is $\text{Bin}(3, 0.02)$.
+    - Rule 1 gives a false call with probability $1 - 0.98^3 = 0.058808$.
+    - Rule 2 gives a false call with probability $\dbinom{3}{2} \times 0.02^2 \times 0.98 + 0.02^3 = 0.001184$.
+
+    The ratio is $\dfrac{0.058808}{0.001184} \approx 49.7$.
+
+    Rule 2 almost stops the false calls, but it is 28 times as likely as Rule 1 to miss a real fire. No rule is better for both kinds of mistake.
+  verify: |
+    def answers():
+        def calls(p, need):
+            total = Integer(0)
+            for a in (0, 1):
+                for b in (0, 1):
+                    for c in (0, 1):
+                        if a + b + c >= need:
+                            total += prod([p if s else 1 - p for s in (a, b, c)])
+            return total
+        ring, false = Rational(9, 10), Rational(1, 50)
+        return {"a": 1 - calls(ring, 1), "b": 1 - calls(ring, 2), "c": N(calls(false, 1)/calls(false, 2), 15)}
+
+# Rating: rewrites a power so that two probabilities can be compared term against term; nearest anchor: Tier 4 proofs near 1600.
+- id: meth.discrete.binomial-problems.more-tickets-or-better-tickets
+  title: "Twice as Many Tickets, or Twice the Chance?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Finding n or p"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1600 }
+  stem: |
+    Each ticket in a game wins a prize with probability $p$, where $0 < p < \dfrac{1}{2}$, independently of the others. A player has $n$ tickets and may choose one of two offers.
+    - **Offer A:** get $n$ extra tickets, so there are $2n$ tickets.
+    - **Offer B:** keep the $n$ tickets, but each one now wins with probability $2p$.
+  parts:
+    - id: a
+      prompt: Show that the expected number of winning tickets is the same for both offers.
+      marks: 1
+      rating: 1290
+      rubric:
+        criteria:
+          - { id: means, description: "Finds that both expected values are 2np", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that Offer B always gives the higher probability of winning at least one prize.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: none, description: "Writes the probability of no prize for each offer: (1 − p)^(2n) and (1 − 2p)^n", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares them by writing (1 − p)^(2n) as ((1 − p)²)^n and expanding the square to 1 − 2p + p²", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that Offer B is less likely to give no prize, so more likely to give at least one (using the fact that both bases are positive)", points: 1, dimension: proof }
+    - id: c
+      prompt: Offer B wins at least one prize more often, but the expected number of wins is the same. Explain how both can be true.
+      marks: 1
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: several, description: "Explains that Offer A must make up for it by winning several prizes more often", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** For Offer A the number of winning tickets is $\text{Bin}(2n, p)$, with mean $2np$. For Offer B it is $\text{Bin}(n, 2p)$, with mean $n \times 2p = 2np$.
+
+    **(b)** Compare the probabilities of winning *nothing*. They are
+    $$(1 - p)^{2n} \text{ for Offer A}, \qquad (1 - 2p)^n \text{ for Offer B}.$$
+
+    Write the first one as a power with index $n$ too:
+    $$(1 - p)^{2n} = \left((1 - p)^2\right)^n = \left(1 - 2p + p^2\right)^n.$$
+
+    Since $p^2 > 0$, we have $1 - 2p + p^2 > 1 - 2p$. Both are positive, because $p < \dfrac{1}{2}$. So the same is true of their $n$th powers:
+    $$(1 - p)^{2n} > (1 - 2p)^n.$$
+
+    Offer B is less likely to win nothing. So it is more likely to win at least one prize.
+
+    **(c)** Both offers win the same number of prizes on average. Offer A wins nothing more often, so when it does win, it must win more prizes on average. With more tickets, there is more room for several wins at once.
+
+# Rating: sets up a square of an earlier probability, then shows that a bound passes from each hour to the next; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.binomial-problems.will-the-family-die-out
+  title: "Will the Whole Family Die Out?"
+  skills: { primary: meth.discrete.binomial-problems }
+  subsection: "Binomial within a larger problem"
+  rating: 1730
+  responseSkills: { calculation: 1620, reasoning: 1710, proof: 1730 }
+  stem: |
+    A scientist starts with one cell. At the end of every hour, each living cell dies with probability $\dfrac{1}{4}$ or splits into two living cells with probability $\dfrac{3}{4}$, independently of the other cells.
+
+    Let $x_n$ be the probability that no cells are left after $n$ hours. So $x_1 = \dfrac{1}{4}$.
+  parts:
+    - id: a
+      prompt: Find $x_2$ as a fraction.
+      marks: 2
+      rating: 1510
+      answer: { type: numeric, key: '\frac{19}{64}', form: [exact] }
+    - id: b
+      prompt: Explain why $x_{n + 1} = \dfrac{1}{4} + \dfrac{3}{4}\left(x_n\right)^2$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: first-hour, description: "Splits by what the first cell does in the first hour: it dies, or it splits into two", points: 1, dimension: reasoning }
+          - { id: square, description: "Explains that both new cells' families must then die out within the next n hours, independently, with probability x_n each", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Prove that $x_n < \dfrac{1}{3}$ for every $n$. What does this tell you about the cells?
+
+        (Hint: suppose that one of the numbers $x_1, x_2, x_3, \ldots$ is less than $\dfrac{1}{3}$. What about the next one?)
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: next, description: "Shows that if x_n < 1/3, then x_(n+1) < 1/4 + 3/4 × 1/9 = 1/3", points: 1, dimension: proof }
+          - { id: chain, description: "Starts from x_1 = 1/4 < 1/3 and passes the bound along to every later number", points: 1, dimension: proof }
+          - { id: meaning, description: "Says what it means: however long you wait, there is a probability of more than 2/3 that some cells are left", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The family can be gone after 2 hours in two ways.
+    - The first cell dies in the first hour, with probability $\dfrac{1}{4}$.
+    - It splits, with probability $\dfrac{3}{4}$, and then both new cells die, with probability $\left(\dfrac{1}{4}\right)^2 = \dfrac{1}{16}$.
+
+    So $x_2 = \dfrac{1}{4} + \dfrac{3}{4} \times \dfrac{1}{16} = \dfrac{19}{64}$.
+
+    **(b)** Look at the first of the $n + 1$ hours. The first cell dies with probability $\dfrac{1}{4}$, and then nothing is left.
+
+    With probability $\dfrac{3}{4}$ it splits into two. There are $n$ hours to go, and each new cell starts a family of its own, just like the first cell did. Each family is gone after $n$ hours with probability $x_n$. The two families are independent, so both are gone with probability $\left(x_n\right)^2$. Add the two cases:
+    $$x_{n + 1} = \frac{1}{4} + \frac{3}{4}\left(x_n\right)^2.$$
+
+    **(c)** Suppose that $x_n < \dfrac{1}{3}$. Since $x_n$ isn't negative, $\left(x_n\right)^2 < \dfrac{1}{9}$, and
+    $$x_{n + 1} < \frac{1}{4} + \frac{3}{4} \times \frac{1}{9} = \frac{1}{4} + \frac{1}{12} = \frac{1}{3}.$$
+
+    So whenever one of the numbers is less than $\dfrac{1}{3}$, the next one is too. The first one is, because $x_1 = \dfrac{1}{4}$. So $x_2$ is, and then $x_3$, and so on forever.
+
+    However long you wait, the probability that all the cells are gone is less than $\dfrac{1}{3}$. So the probability that some are left is always more than $\dfrac{2}{3}$.
+  verify: |
+    def answers():
+        # Follow the number of living cells hour by hour
+        d, s = Rational(1, 4), Rational(3, 4)
+        cells = {1: Integer(1)}
+        for hour in range(2):
+            new = {}
+            for m, p in cells.items():
+                for j in range(m + 1):
+                    new[2*j] = new.get(2*j, 0) + p*binomial(m, j)*s**j*d**(m - j)
+            cells = new
+        return {"a": cells[0]}

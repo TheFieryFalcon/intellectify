@@ -177,17 +177,17 @@ describe("XP repeat rules (§9.2)", () => {
   };
   it("auto-marked: same generation 0, a new one half, full after 30 days", async () => {
     const s = await store();
-    expect(await s.grantQuestion("q1", 3, 1, "q1#0:")).toBe(16);
+    expect(await s.grantQuestion("q1", 3, 1, "q1#0:")).toBe(20);
     expect(await s.grantQuestion("q1", 3, 1, "q1#0:")).toBe(0);
-    expect(await s.grantQuestion("q1", 3, 1, "q1#1:")).toBe(8);
+    expect(await s.grantQuestion("q1", 3, 1, "q1#1:")).toBe(10);
     vi.setSystemTime(Date.now() + XP_REPEAT_WINDOW_MS + 1000);
-    expect(await s.grantQuestion("q1", 3, 1, "q1#0:")).toBe(16);
+    expect(await s.grantQuestion("q1", 3, 1, "q1#0:")).toBe(20);
   });
   it("written: a fifth within 30 days, full after", async () => {
     const s = await store();
-    expect(await s.grantWritten("proof-1", 3, 1)).toBe(48);
-    expect(await s.grantWritten("proof-1", 3, 1)).toBe(10);
+    expect(await s.grantWritten("proof-1", 3, 1)).toBe(45);
+    expect(await s.grantWritten("proof-1", 3, 1)).toBe(9);
     vi.setSystemTime(Date.now() + XP_REPEAT_WINDOW_MS + 1000);
-    expect(await s.grantWritten("proof-1", 3, 1)).toBe(48);
+    expect(await s.grantWritten("proof-1", 3, 1)).toBe(45);
   });
 });

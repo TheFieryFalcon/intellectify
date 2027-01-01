@@ -107,6 +107,7 @@ Reply with exactly one fenced \`\`\`yaml block holding a YAML list of the new qu
 - Written questions: every part has a \`rubric\` instead of an \`answer\`; criteria name response-skill dimensions, and each dimension is in \`responseSkills\`. No \`verify\` is needed when nothing is computed.
 - Work each answer out yourself before writing it down, and make the solution a complete worked solution a student can follow.
 - Use only terms the student has been taught (the glossary you are given and ordinary language); describe anything else in plain words without naming it.
+- The app shuffles the options of a choice question, so a solution never points at one by its letter or place ("option b", "the first statement"): name what the option says.
 - No new problem may repeat an existing one in different words.
 - Use WA terminology, as the SCSA syllabus and WA textbooks and exams use it: gradient, not slope; auxiliary angle method, not harmonic form; dilation, not stretch; angle at the center and at the circumference, not central or inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; $\\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid. American spelling still applies to ordinary words.
 
@@ -222,7 +223,7 @@ export function userPrompt(ctx: SkillContext, job: Job): string {
 - Name: ${k.name}
 - Summary: ${k.summary}
 - Size: ${k.size}
-- Syllabus dot points: ${k.dotPoints.join(", ")}
+- Syllabus dot points: ${k.dotPoints.join(", ") || "science inquiry skills"}
 - Subsections (existing questions in each; favor the emptiest): ${k.subsections.map((n) => `"${n}" (${bySub(n)})`).join(", ") || "none listed"}
 - Suggested first: ${ctx.prereqs.map((p) => `${p.id} (${p.name})`).join(", ") || "none"}
 

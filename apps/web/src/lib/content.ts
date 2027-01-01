@@ -101,6 +101,9 @@ export interface SkillIndexEntry {
 }
 
 /** Flat lookup of skills with their unit and section. */
+/** Where the syllabus covers a skill: its dot points, or "Science inquiry skills" for one that has none (SPEC §3). */
+export const syllabusLabel = (k: { dotPoints: string[]; reviewDotPoints: string[] }): string => [...k.dotPoints, ...k.reviewDotPoints].join(", ") || "Science inquiry skills";
+
 export function indexSkills(course: CourseBundle): Map<string, SkillIndexEntry> {
   const map = new Map<string, SkillIndexEntry>();
   for (const u of course.units)

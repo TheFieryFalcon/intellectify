@@ -1,0 +1,3213 @@
+# Normal probabilities and quantiles (4.2.7): practice, Tiers 1–5.
+# Normal probabilities are computed exactly with erf; answers round to 4 decimal places (probabilities) or 2.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.continuous.normal-probabilities.between-two-values
+  title: "A Normal Probability Between Two Values"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1130
+  requiresCalculator: true
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { m: 60, v: 64, s: 8, a: 50, b: 70, k: '0.788700452666289', r: '0.7887' }
+    - { m: 25, v: 9, s: 3, a: 26, b: 31, k: '0.346691208233584', r: '0.3467' }
+    - { m: 140, v: 400, s: 20, a: 105, b: 150, k: '0.651403304410196', r: '0.6514' }
+    - { m: 9, v: 4, s: 2, a: 5, b: 8, k: '0.285787406777808', r: '0.2858' }
+  stem: |
+    $X \sim N({{m}}, {{v}})$. Find $P({{a}} < X < {{b}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The standard deviation is $\sqrt{ {{v}} } = {{s}}$. Use the normal cdf command with lower boundary {{a}}, upper boundary {{b}}, $\sigma = {{s}}$ and $\mu = {{m}}$. The probability is about ${{r}}$.
+  verify: |
+    def answers(m, v, a, b, **rest):
+        Phi = lambda x: (1 + erf((x - m)/sqrt(2*v)))/2
+        return {"a": N(Phi(b) - Phi(a), 30)}
+
+- id: meth.continuous.normal-probabilities.value-from-an-area
+  title: "The Value With a Given Area to Its Left"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1170
+  requiresCalculator: true
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { m: 80, v: 36, s: 6, p: '0.75', k: '84.0469385012', r: '84.05' }
+    - { m: 15, v: 4, s: 2, p: '0.3', k: '13.9511989746', r: '13.95' }
+    - { m: 230, v: 144, s: 12, p: '0.92', k: '246.860858724', r: '246.86' }
+  stem: |
+    $X \sim N({{m}}, {{v}})$. Find the value $k$ for which $P(X < k) = {{p}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The standard deviation is {{s}}. The area to the left of $k$ is ${{p}}$, so use the inverse normal command with this area, $\sigma = {{s}}$ and $\mu = {{m}}$: $k \approx {{r}}$.
+  verify: |
+    def answers(m, v, p, **rest):
+        return {"a": N(m + sqrt(2*v)*erfinv(2*Rational(p) - 1), 30)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.continuous.normal-probabilities.cup-overflows
+  title: "When the Coffee Machine Overfills"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1260
+  requiresCalculator: true
+  responseSkills: { calculation: 1210, reading: 1230 }
+  variants:
+    - { m: 240, s: 6, c: 250, lo: 230, k: '0.0477903522728147', r: '0.0478', p: '0.0477903522728147', q: '0.0478' }
+    - { m: 195, s: 5, c: 205, lo: 188, k: '0.0227501319481792', r: '0.0228', p: '0.080756659233771', q: '0.0808' }
+    - { m: 340, s: 9, c: 350, lo: 325, k: '0.133260262902505', r: '0.1333', p: '0.0477903522728147', q: '0.0478' }
+  stem: |
+    A machine pours coffee into cups that hold {{c}} mL. The volume that it pours is normally distributed with mean {{m}} mL and standard deviation {{s}} mL.
+  parts:
+    - id: a
+      prompt: The probability that a cup overflows
+      rating: 1240
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The probability that it pours less than {{lo}} mL
+      rating: 1260
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    Let $X \sim N({{m}}, {{s}}^2)$ be the volume in milliliters.
+
+    **(a)** The cup overflows when $X > {{c}}$. The lower boundary is {{c}} and the upper boundary is $\infty$: $P(X > {{c}}) \approx {{r}}$.
+
+    **(b)** $P(X < {{lo}}) \approx {{q}}$
+  verify: |
+    def answers(m, s, c, lo, **rest):
+        Phi = lambda x: (1 + erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(1 - Phi(Integer(c)), 30), "b": N(Phi(Integer(lo)), 30)}
+
+- id: meth.continuous.normal-probabilities.fastest-few
+  title: "The Cut-Off for the Fastest Runners"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1290
+  requiresCalculator: true
+  responseSkills: { calculation: 1240, reading: 1270 }
+  variants:
+    - { m: 52, s: 7, f: 10, a: '0.1', l: 25, b: '0.75', k: '43.0291390412', r: '43.03', j: '56.7214282514', t: '56.72' }
+    - { m: 28, s: 4, f: 5, a: '0.05', l: 20, b: '0.8', k: '21.4205854922', r: '21.42', j: '31.3664849343', t: '31.37' }
+    - { m: 65, s: 9, f: 15, a: '0.15', l: 30, b: '0.7', k: '55.6720994946', r: '55.67', j: '69.7196046144', t: '69.72' }
+  stem: |
+    The times to finish a fun run are normally distributed with mean {{m}} minutes and standard deviation {{s}} minutes.
+  parts:
+    - id: a
+      prompt: The fastest {{f}}% of runners get a medal. What is the longest time that gets a medal, in minutes?
+      rating: 1270
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: The slowest {{l}}% of runners take longer than what time, in minutes?
+      rating: 1290
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** Fast runners have *short* times, so the area to the left is ${{a}}$. The inverse normal gives about ${{r}}$ minutes.
+
+    **(b)** The slowest {{l}}% are on the right, so the area to the left is ${{b}}$. This gives about ${{t}}$ minutes.
+  verify: |
+    def answers(m, s, f, l, **rest):
+        q = lambda p: N(m + s*sqrt(2)*erfinv(2*p - 1), 30)
+        return {"a": q(Rational(f, 100)), "b": q(1 - Rational(l, 100))}
+
+- id: meth.continuous.normal-probabilities.middle-of-the-range
+  title: "The Middle Part of a Normal Distribution"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1340
+  requiresCalculator: true
+  responseSkills: { calculation: 1290, reasoning: 1320 }
+  variants:
+    - { m: 38, s: 5, c: 90, e: 5, l: '0.05', u: '0.95', k: '29.7757318652', r: '29.78', j: '46.2242681348', t: '46.22' }
+    - { m: 38, s: 5, c: 70, e: 15, l: '0.15', u: '0.85', k: '32.8178330525', r: '32.82', j: '43.1821669475', t: '43.18' }
+    - { m: 45, s: 8, c: 60, e: 20, l: '0.2', u: '0.8', k: '38.2670301314', r: '38.27', j: '51.7329698686', t: '51.73' }
+  stem: |
+    The ages of the people in a choir are normally distributed with mean {{m}} years and standard deviation {{s}} years. The middle {{c}}% of the ages are between $a$ and $b$ years, where $a < b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    The other {{e}}% + {{e}}% is split equally between the two ends. So the area to the left of $a$ is ${{l}}$ and the area to the left of $b$ is ${{u}}$. The inverse normal gives $a \approx {{r}}$ and $b \approx {{t}}$.
+
+    These are the same distance from the mean, {{m}}.
+  verify: |
+    def answers(m, s, c, **rest):
+        d = s*sqrt(2)*erfinv(Rational(c, 100))
+        return {"a": N(m - d, 30), "b": N(m + d, 30)}
+
+- id: meth.continuous.normal-probabilities.how-many-packets
+  title: "How Many Packets Are Too Light?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1310
+  requiresCalculator: true
+  responseSkills: { calculation: 1260, reading: 1280 }
+  variants:
+    - { m: 505, s: 4, c: 500, n: 2000, r: '0.1056', k: '211.299547334', w: '211' }
+    - { m: 254, s: 3, c: 250, n: 5000, r: '0.0912', k: '456.05609863', w: '456' }
+    - { m: 1012, s: 9, c: 1000, n: 800, r: '0.0912', k: '72.9689757807', w: '73' }
+  stem: |
+    The masses of packets of rice are normally distributed with mean {{m}} g and standard deviation {{s}} g. How many of a batch of {{n}} packets would you expect to have a mass of less than {{c}} g? Give your answer to the nearest whole number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', places: 0 }
+  solution: |
+    For one packet, $P(X < {{c}}) \approx {{r}}$.
+
+    Multiply the full calculator value by {{n}}. Expect about {{w}} packets.
+  verify: |
+    def answers(m, s, c, n, **rest):
+        return {"a": N(n*(1 + erf(Integer(c - m)/(s*sqrt(2))))/2, 30)}
+
+- id: meth.continuous.normal-probabilities.find-sigma
+  title: "The Standard Deviation From One Probability"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1370
+  requiresCalculator: true
+  responseSkills: { calculation: 1320 }
+  variants:
+    - { m: 72, x: 80, sg: '>', p: '0.12', a: '0.88', z: '1.1750', d: 8, k: '6.80858717222927', r: '6.81' }
+    - { m: 40, x: 35, sg: '<', p: '0.2', a: '0.2', z: '-0.8416', d: -5, k: '5.94091474946945', r: '5.94' }
+    - { m: 150, x: 162, sg: '<', p: '0.93', a: '0.93', z: '1.4758', d: 12, k: '8.1312325193', r: '8.13' }
+  stem: |
+    $X$ is normally distributed with mean {{m}}, and $P(X {{sg}} {{x}}) = {{p}}$. Find the standard deviation of $X$.
+  parts:
+    - id: a
+      prompt: $\sigma =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The area to the left of {{x}} is ${{a}}$. The standard score with this area to its left is $z \approx {{z}}$. So
+    $$\frac{ {{x}} - {{m}} }{\sigma} = {{z}}, \qquad \sigma = \frac{ {{d}} }{ {{z}} } \approx {{r}}.$$
+  verify: |
+    def answers(m, x, sg, p, **rest):
+        s = symbols("s", positive=True)
+        left = Rational(p) if sg == "<" else 1 - Rational(p)
+        r = nsolve((1 + erf((x - m)/(s*sqrt(2))))/2 - left, s, abs(x - m), prec=30)
+        return {"a": r}
+
+- id: meth.continuous.normal-probabilities.find-mu
+  title: "The Mean From One Probability"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1360
+  requiresCalculator: true
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { s: 5, x: 90, p: '0.3', a: '0.7', z: '0.5244', k: '87.3779974365', r: '87.38' }
+    - { s: 12, x: 200, p: '0.85', a: '0.15', z: '-1.0364', k: '212.437200674', r: '212.44' }
+    - { s: 3, x: 26, p: '0.04', a: '0.96', z: '1.7507', k: '20.7479417862435', r: '20.75' }
+  stem: |
+    $X$ is normally distributed with standard deviation {{s}}, and $P(X > {{x}}) = {{p}}$. Find the mean of $X$.
+  parts:
+    - id: a
+      prompt: $\mu =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The area to the left of {{x}} is ${{a}}$, so its standard score is $z \approx {{z}}$. Then
+    $$\frac{ {{x}} - \mu}{ {{s}} } = {{z}}, \qquad \mu = {{x}} - {{s}} \times ({{z}}) \approx {{r}}.$$
+  verify: |
+    def answers(s, x, p, **rest):
+        m = symbols("m", real=True)
+        return {"a": nsolve((1 - erf((x - m)/(s*sqrt(2))))/2 - Rational(p), m, x, prec=30)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.continuous.normal-probabilities.both-unknown
+  title: "Two Facts Fix a Normal Distribution"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { x: 20, p: 10, a: '0.1', y: 35, q: 5, b: '0.95', z: '-1.2816', w: '1.6449', s: '5.125742682', m: '26.5689035587', S: '5.13', M: '26.57' }
+    - { x: 48, p: 25, a: '0.25', y: 60, q: 15, b: '0.85', z: '-0.6745', w: '1.0364', s: '7.0137574983', m: '52.730707543', S: '7.01', M: '52.73' }
+    - { x: 110, p: 2, a: '0.02', y: 150, q: 30, b: '0.7', z: '-2.0537', w: '0.5244', s: '15.5150045369', m: '141.863923666', S: '15.52', M: '141.86' }
+  stem: |
+    The times that customers spend in a shop are normally distributed. {{p}}% of them spend less than {{x}} minutes, and {{q}}% spend more than {{y}} minutes. Find the mean and standard deviation, in minutes.
+  parts:
+    - id: a
+      prompt: $\mu =$
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $\sigma =$
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    The areas to the left of {{x}} and {{y}} are ${{a}}$ and ${{b}}$. Their standard scores are about ${{z}}$ and ${{w}}$. So
+    $$\mu + ({{z}})\sigma = {{x}}, \qquad \mu + {{w}}\sigma = {{y}}.$$
+
+    Solve these together: $\sigma \approx {{S}}$ and $\mu \approx {{M}}$.
+  verify: |
+    def answers(x, p, y, q, **rest):
+        z = lambda a: sqrt(2)*erfinv(2*a - 1)
+        z1, z2 = N(z(Rational(p, 100)), 40), N(z(1 - Rational(q, 100)), 40)
+        s = (y - x)/(z2 - z1)
+        m = x - z1*s
+        assert abs(N((1 + erf((y - m)/(s*sqrt(2))))/2) - (1 - Rational(q, 100))) < 1e-9
+        return {"a": m, "b": s}
+
+- id: meth.continuous.normal-probabilities.already-tall
+  title: "Given That It Is Already Tall"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { m: 34, s: 5, a: 38, b: 42, t: '0.0548', u: '0.2119', k: '0.258663654860729', r: '0.2587' }
+    - { m: 60, s: 9, a: 55, b: 70, t: '0.1333', u: '0.7107', k: '0.187494397471173', r: '0.1875' }
+    - { m: 82, s: 6, a: 85, b: 90, t: '0.0912', u: '0.3085', k: '0.295624383673044', r: '0.2956' }
+  stem: |
+    The heights of the sunflowers in a field are normally distributed with mean {{m}} cm and standard deviation {{s}} cm. A sunflower chosen at random is taller than {{a}} cm. Find the probability that it is taller than {{b}} cm.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    A sunflower that is taller than {{b}} cm is also taller than {{a}} cm. So
+    $$P(X > {{b}} \mid X > {{a}}) = \frac{P(X > {{b}})}{P(X > {{a}})} \approx \frac{ {{t}} }{ {{u}} } \approx {{r}},$$
+    keeping the full calculator values until the end.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        up = lambda x: (1 - erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(up(b)/up(a), 30)}
+
+- id: meth.continuous.normal-probabilities.among-the-accepted
+  title: "Among the Bolts That Pass"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { m: 80, s: 2, lo: 77, hi: 84, c: 81, p: '0.9104', t: '0.2858', k: '0.313899399934357', r: '0.3139', P: '0.910442666782963' }
+    - { m: 120, s: 5, lo: 112, hi: 126, c: 118, p: '0.8301', t: '0.5404', k: '0.650923826', r: '0.6509', P: '0.830131038078734' }
+  stem: |
+    The lengths of bolts are normally distributed with mean {{m}} mm and standard deviation {{s}} mm. A bolt passes inspection if its length is between {{lo}} mm and {{hi}} mm.
+  parts:
+    - id: a
+      prompt: The probability that a bolt passes
+      rating: 1260
+      answer: { type: numeric, key: '{{P}}', rounding: probability }
+    - id: b
+      prompt: The probability that a bolt that passes is longer than {{c}} mm
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $P({{lo}} < X < {{hi}}) \approx {{p}}$
+
+    **(b)** The bolt passes *and* is longer than {{c}} mm if its length is from {{c}} to {{hi}} mm:
+    $$P(X > {{c}} \mid {{lo}} < X < {{hi}}) = \frac{P({{c}} < X < {{hi}})}{P({{lo}} < X < {{hi}})} \approx \frac{ {{t}} }{ {{p}} } \approx {{r}}.$$
+  verify: |
+    def answers(m, s, lo, hi, c, **rest):
+        F = lambda x: (1 + erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(F(hi) - F(lo), 30), "b": N((F(hi) - F(c))/(F(hi) - F(lo)), 30)}
+
+- id: meth.continuous.normal-probabilities.mangoes-in-a-box
+  title: "Heavy Mangoes in a Box"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.binomial] }
+  subsection: "Normal within a larger problem"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440, synthesis: 1460 }
+  variants:
+    - { m: 400, s: 30, c: 430, n: 10, p: '0.1587', k: '0.14300872373975', r: '0.1430', j: '0.487143111807887', t: '0.4871' }
+    - { m: 350, s: 25, c: 370, n: 12, p: '0.2119', k: '0.245467744874103', r: '0.2455', j: '0.757248133572156', t: '0.7572' }
+  stem: |
+    The masses of mangoes are normally distributed with mean {{m}} g and standard deviation {{s}} g. A box holds {{n}} mangoes chosen at random.
+  parts:
+    - id: a
+      prompt: The probability that exactly 3 of them are heavier than {{c}} g
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The probability that at least 2 of them are heavier than {{c}} g
+      rating: 1460
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **One mango.** Its mass is $X \sim N({{m}}, {{s}}^2)$, and $p = P(X > {{c}}) \approx {{p}}$.
+
+    **The box.** Let $Y$ be the number heavier than {{c}} g. The masses are independent, so $Y \sim \text{Bin}({{n}}, p)$. Use the full value of $p$ from the calculator.
+
+    **(a)** $P(Y = 3) \approx {{r}}$
+
+    **(b)** $P(Y \ge 2) = 1 - P(Y \le 1) \approx {{t}}$
+  verify: |
+    def answers(m, s, c, n, **rest):
+        p = N((1 - erf(Integer(c - m)/(s*sqrt(2))))/2, 40)
+        f = lambda j: binomial(n, j)*p**j*(1 - p)**(n - j)
+        return {"a": f(3), "b": sum(f(j) for j in range(2, n + 1))}
+
+- id: meth.continuous.normal-probabilities.interquartile-range
+  title: "The Middle Half of a Normal Distribution"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1410
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  stem: |
+    For $X \sim N(\mu, \sigma^2)$, 25% of the values are below $\mu - k\sigma$ and 25% are above $\mu + k\sigma$.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1370
+      answer: { type: numeric, key: '0.674489750196082' }
+    - id: b
+      prompt: The masses of some kittens are normally distributed. The middle half of the masses are from 880 g to 1000 g. Find their standard deviation, in grams.
+      rating: 1410
+      answer: { type: numeric, key: '88.9561331103' }
+  solution: |
+    **(a)** $k$ is the standard score with an area of $0.75$ to its left, so $k \approx 0.6745$, or $0.67$ to 2 decimal places.
+
+    **(b)** The mean is halfway, at 940 g. The upper boundary, 1000 g, is $k$ standard deviations above it:
+    $$k\sigma = 60, \qquad \sigma = \frac{60}{0.6745} \approx 88.96 \text{ g}.$$
+    Use the full value of $k$ here, not the rounded one.
+  verify: |
+    def answers():
+        z = symbols("z", positive=True)
+        k = nsolve((1 + erf(z/sqrt(2)))/2 - Rational(3, 4), z, 0.7, prec=30)
+        return {"a": k, "b": Rational(1000 - 880, 2)/k}
+
+- id: meth.continuous.normal-probabilities.setting-the-filler
+  title: "Setting a Filling Machine"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reading: 1410 }
+  variants:
+    - { c: 750, s: 6, p: 1, z: '-2.3263', k: '763.958087244', r: '763.96', d: 8, j: '3.43886659827195', t: '3.44', n: 758 }
+    - { c: 330, s: 4, p: 2, z: '-2.0537', k: '338.214995643', r: '338.21', d: 5, j: '2.43457219824491', t: '2.43', n: 335 }
+    - { c: 1000, s: 10, p: 3, z: '-1.8808', k: '1018.80793608', r: '1018.81', d: 12, j: '6.3802854008', t: '6.38', n: 1012 }
+  stem: |
+    A machine fills bottles labeled {{c}} mL. The volume in a bottle is normally distributed. The owner wants only {{p}}% of the bottles to have less than {{c}} mL.
+  parts:
+    - id: a
+      prompt: The standard deviation is {{s}} mL. What must the mean be set to, in milliliters?
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: A better machine lets the owner use a mean of {{n}} mL. What is the greatest standard deviation that it can have, in milliliters?
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    The standard score with {{p}}% of the area to its left is $z \approx {{z}}$.
+
+    **(a)** $\dfrac{ {{c}} - \mu}{ {{s}} } = {{z}}$, so $\mu = {{c}} - {{s}} \times ({{z}}) \approx {{r}}$ mL.
+
+    **(b)** $\dfrac{ {{c}} - {{n}} }{\sigma} = {{z}}$, so $\sigma = \dfrac{-{{d}} }{ {{z}} } \approx {{t}}$ mL. A larger standard deviation would put more than {{p}}% of the bottles below {{c}} mL.
+  verify: |
+    def answers(c, s, p, n, **rest):
+        m, t = symbols("m t", positive=True)
+        F = lambda mu, sd: (1 + erf((c - mu)/(sd*sqrt(2))))/2 - Rational(p, 100)
+        return {"a": nsolve(F(m, s), m, c + 2*s, prec=30), "b": nsolve(F(n, t), t, (n - c)/2, prec=30)}
+
+- id: meth.continuous.normal-probabilities.within-a-tolerance
+  title: "Parts Within a Tolerance"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { m: 50, d: '0.4', lo: '49.6', hi: '50.4', p: 96, a: '0.98', z: '2.0537', k: '0.194765775859593', r: '0.195' }
+    - { m: 20, d: '0.3', lo: '19.7', hi: '20.3', p: 90, a: '0.95', z: '1.6449', k: '0.182387049573531', r: '0.182' }
+    - { m: 75, d: '1.5', lo: '73.5', hi: '76.5', p: 98, a: '0.99', z: '2.3263', k: '0.64478748717599', r: '0.645' }
+  stem: |
+    The diameters of metal discs are normally distributed with mean {{m}} mm. Exactly {{p}}% of them are between {{lo}} mm and {{hi}} mm. Find the standard deviation in millimeters, correct to 3 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', places: 3 }
+  solution: |
+    The interval is symmetrical about the mean, so the other $100 - {{p}}$ percent is split equally between the two ends. The area to the left of {{hi}} is ${{a}}$, and its standard score is $z \approx {{z}}$. So
+    $$\sigma = \frac{ {{hi}} - {{m}} }{ {{z}} } = \frac{ {{d}} }{ {{z}} } \approx {{r}} \text{ mm}.$$
+  verify: |
+    def answers(d, p, **rest):
+        t = symbols("t", positive=True)
+        d = Rational(d)
+        return {"a": nsolve(erf(d/(t*sqrt(2))) - Rational(p, 100), t, d/2, prec=30)}
+
+- id: meth.continuous.normal-probabilities.grades-by-percentage
+  title: "Grades From a Normal Distribution"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reading: 1390 }
+  stem: |
+    Exam scores are normally distributed with mean 58 and standard deviation 14. The top 15% of students get an A, the next 25% get a B, and the next 40% get a C. All the others get a D.
+  parts:
+    - id: a
+      prompt: The lowest score that gets an A
+      rating: 1330
+      answer: { type: numeric, key: '72.510067453' }
+    - id: b
+      prompt: The lowest score that gets a B
+      rating: 1380
+      answer: { type: numeric, key: '61.546859444' }
+    - id: c
+      prompt: The lowest score that gets a C
+      rating: 1400
+      answer: { type: numeric, key: '46.21730273' }
+  solution: |
+    Add the percentages from the top, then find the area to the left of each boundary.
+
+    **(a)** 15% are above, so the area to the left is $0.85$. The score is about $72.51$.
+
+    **(b)** $15 + 25 = 40\%$ are above, so the area to the left is $0.6$. The score is about $61.55$.
+
+    **(c)** $15 + 25 + 40 = 80\%$ are above, so the area to the left is $0.2$. The score is about $46.22$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        up = lambda t: nsolve((1 - erf((x - 58)/(14*sqrt(2))))/2 - t, x, 58, prec=30)
+        return {"a": up(Rational(15, 100)), "b": up(Rational(40, 100)), "c": up(Rational(80, 100))}
+
+- id: meth.continuous.normal-probabilities.two-factories
+  title: "Batteries From Two Factories"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.probability.conditional] }
+  subsection: "Conditional normal probabilities"
+  rating: 1510
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1490, synthesis: 1510 }
+  stem: |
+    A shop gets 60% of its batteries from factory $F$ and the rest from factory $G$. Their lives in hours are $N(30, 16)$ for factory $F$ and $N(34, 25)$ for factory $G$. One battery is chosen at random.
+  parts:
+    - id: a
+      prompt: The probability that it lasts longer than 36 hours
+      rating: 1450
+      answer: { type: numeric, key: '0.177915624117185', rounding: probability }
+    - id: b
+      prompt: The battery lasts longer than 36 hours. Find the probability that it came from factory $G$.
+      rating: 1510
+      answer: { type: numeric, key: '0.774700389804366', rounding: probability }
+  solution: |
+    The standard deviations are 4 and 5. For each factory, find the probability of more than 36 hours:
+
+    - from $F$: about $0.0668$;
+    - from $G$: about $0.3446$.
+
+    **(a)** Multiply along the two paths of a tree diagram and add:
+    $$0.6 \times 0.0668 + 0.4 \times 0.3446 \approx 0.1779.$$
+
+    **(b)** Of this total, the path through $G$ is $0.4 \times 0.3446$. So the probability is
+    $$\frac{0.4 \times 0.3446}{0.1779} \approx 0.7747,$$
+    using full calculator values.
+  verify: |
+    def answers():
+        up = lambda x, m, v: (1 - erf((x - m)/sqrt(Integer(2*v))))/2
+        f, g = Rational(6, 10)*up(36, 30, 16), Rational(4, 10)*up(36, 34, 25)
+        return {"a": N(f + g, 30), "b": N(g/(f + g), 30)}
+
+- id: meth.continuous.normal-probabilities.income-from-eggs
+  title: "What Is a Tray of Eggs Worth?"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.expectation] }
+  subsection: "Normal within a larger problem"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reading: 1450, synthesis: 1480 }
+  stem: |
+    The masses of eggs are normally distributed with mean 57 g and standard deviation 5 g. An egg under 50 g sells for 20 cents, an egg from 50 g to 60 g sells for 35 cents, and an egg over 60 g sells for 45 cents.
+  parts:
+    - id: a
+      prompt: The probability that an egg sells for 35 cents
+      rating: 1280
+      answer: { type: numeric, key: '0.644990223016155', rounding: probability }
+    - id: b
+      prompt: The expected income from a tray of 30 eggs, in dollars
+      rating: 1480
+      answer: { type: numeric, key: '10.9593543867', rounding: money }
+  solution: |
+    **(a)** $P(50 < X < 60) \approx 0.6450$
+
+    **(b)** The price of an egg is a discrete random variable with three values.
+
+    | Price (cents) | 20 | 35 | 45 |
+    |---|---|---|---|
+    | Probability | $0.0808$ | $0.6450$ | $0.2743$ |
+
+    Its mean is about $36.53$ cents. For 30 eggs, multiply the full value by 30: about \$10.96.
+  verify: |
+    def answers():
+        F = lambda x: (1 + erf((x - 57)/(5*sqrt(2))))/2
+        lo, mid, hi = F(50), F(60) - F(50), 1 - F(60)
+        return {"a": N(mid, 30), "b": N(Rational(30, 100)*(20*lo + 35*mid + 45*hi), 30)}
+
+- id: meth.continuous.normal-probabilities.same-percentile
+  title: "The Same Percentile in Another Group"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  words: { who: person }
+  stem: |
+    The times for a 5 km race are normally distributed. For runners under 40 the mean is 26 minutes and the standard deviation is 4 minutes. For runners aged 40 or over the mean is 30 minutes and the standard deviation is 5 minutes. {{who}}, aged 35, runs it in 23 minutes.
+  parts:
+    - id: a
+      prompt: The percentage of runners under 40 who are faster than {{who}}
+      rating: 1310
+      answer: { type: numeric, key: '22.6627352377' }
+    - id: b
+      prompt: The time, in minutes, that would beat the same percentage of runners aged 40 or over
+      rating: 1390
+      answer: { type: numeric, key: '26.25' }
+    - id: c
+      prompt: The percentage of runners aged 40 or over who are faster than {{who}}
+      rating: 1420
+      answer: { type: numeric, key: '8.0756659233771' }
+  solution: |
+    A faster runner has a *shorter* time.
+
+    **(a)** $P(X < 23) \approx 0.2266$ for the younger group, so about $22.66$%.
+
+    **(b)** The same percentage means the same standard score. For 23 minutes it is $\dfrac{23 - 26}{4} = -0.75$. In the older group, this is $30 - 0.75 \times 5 = 26.25$ minutes.
+
+    **(c)** $P(Y < 23) \approx 0.0808$ for the older group, so about $8.08$%.
+  verify: |
+    def answers():
+        F = lambda x, m, s: (1 + erf((x - m)/(s*sqrt(2))))/2
+        x = symbols("x")
+        return {"a": N(100*F(23, 26, 4), 30), "b": solve((x - 30)/5 - Rational(23 - 26, 4), x)[0], "c": N(100*F(23, 30, 5), 30)}
+
+- id: meth.continuous.normal-probabilities.no-calculator-needed
+  title: "Normal Probabilities From Symmetry Alone"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { m: 40, a: 30, p: '0.2', b: 50, q: '0.8', r: '0.6', k: '0.75', t: '0.3' }
+    - { m: 65, a: 57, p: '0.15', b: 73, q: '0.85', r: '0.7', k: '\frac{14}{17}', t: '0.35' }
+    - { m: 12, a: 9, p: '0.3', b: 15, q: '0.7', r: '0.4', k: '\frac{4}{7}', t: '0.2' }
+  stem: |
+    $X$ is normally distributed with mean {{m}}, and $P(X < {{a}}) = {{p}}$. No calculator is needed.
+  parts:
+    - id: a
+      prompt: $P(X < {{b}}) =$
+      rating: 1310
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: b
+      prompt: $P({{a}} < X < {{m}}) =$
+      rating: 1330
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+    - id: c
+      prompt: $P(X > {{a}} \mid X < {{b}}) =$
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    {{a}} and {{b}} are the same distance from the mean, {{m}}.
+
+    **(a)** By symmetry $P(X > {{b}}) = P(X < {{a}}) = {{p}}$. So $P(X < {{b}}) = 1 - {{p}} = {{q}}$.
+
+    **(b)** Half of the area is to the left of the mean: $0.5 - {{p}} = {{t}}$.
+
+    **(c)** $P({{a}} < X < {{b}}) = {{q}} - {{p}} = {{r}}$. So the probability is ${{r}} \div {{q}} = {{k}}$.
+  verify: |
+    def answers(m, a, p, b, **rest):
+        p = Rational(p)
+        s = (a - m)/N(sqrt(2)*erfinv(2*p - 1), 40)
+        F = lambda x: (1 + erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(F(b), 25), "b": N(F(m) - F(a), 25), "c": N((F(b) - F(a))/F(b), 25)}
+
+- id: meth.continuous.normal-probabilities.tallest-of-the-tall
+  title: "The Longest Tenth of the Long Ones"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1530
+  requiresCalculator: true
+  responseSkills: { calculation: 1480, reasoning: 1520 }
+  variants:
+    - { m: 24, s: 3, a: 28, w: 10, f: '0.1', u: '0.0912', t: '0.00912', k: '31.0819923909', r: '31.08' }
+    - { m: 50, s: 6, a: 55, w: 10, f: '0.1', u: '0.2023', t: '0.02023', k: '62.2937814902', r: '62.29' }
+    - { m: 35, s: 4, a: 36, w: 10, f: '0.1', u: '0.4013', t: '0.04013', k: '41.996747204', r: '42.00' }
+  stem: |
+    The lengths of carrots are normally distributed with mean {{m}} cm and standard deviation {{s}} cm. Carrots longer than {{a}} cm are sold as "large". The longest {{w}}% *of the large carrots* go to a competition. How long must a carrot be to go to the competition, in centimeters?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The proportion of all carrots that are large is $P(X > {{a}}) \approx {{u}}$.
+
+    Let $k$ be the length needed. We want $P(X > k \mid X > {{a}}) = {{f}}$. Since $k > {{a}}$,
+    $$\frac{P(X > k)}{P(X > {{a}})} = {{f}}, \qquad P(X > k) = {{f}} \times {{u}} \approx {{t}}.$$
+
+    The area to the left of $k$ is $1 - {{t}}$. The inverse normal gives $k \approx {{r}}$ cm.
+  verify: |
+    def answers(m, s, a, w, **rest):
+        x = symbols("x")
+        up = lambda v: (1 - erf((v - m)/(s*sqrt(2))))/2
+        return {"a": nsolve(up(x)/N(up(a), 40) - Rational(w, 100), x, a + s, prec=30)}
+
+- id: meth.continuous.normal-probabilities.enough-to-find-one
+  title: "How Many Pearls Must Be Opened?"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.binomial] }
+  subsection: "Normal within a larger problem"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1510, synthesis: 1520 }
+  stem: |
+    The diameters of pearls are normally distributed with mean 11 mm and standard deviation $1.6$ mm. A jeweler needs one pearl with a diameter of more than 14 mm.
+  parts:
+    - id: a
+      prompt: The probability that a pearl is large enough
+      rating: 1250
+      answer: { type: numeric, key: '0.0303963617652614', rounding: probability }
+    - id: b
+      prompt: The least number of pearls to look at for a probability of more than $0.95$ that at least one is large enough
+      rating: 1520
+      answer: { type: numeric, key: '98' }
+  solution: |
+    **(a)** $P(X > 14) \approx 0.0304$. Call this $p$.
+
+    **(b)** For $n$ pearls, the probability that none is large enough is $(1 - p)^n$. So we need
+    $$1 - (1 - p)^n > 0.95, \qquad (1 - p)^n < 0.05.$$
+
+    Take logarithms. $\ln(1 - p)$ is negative, so dividing by it changes the direction:
+    $$n > \frac{\ln 0.05}{\ln(1 - p)} \approx 97.05.$$
+    So the least number is 98.
+  verify: |
+    def answers():
+        p = N((1 - erf(3/(Rational(8, 5)*sqrt(2))))/2, 30)
+        n = 1
+        while 1 - (1 - p)**n <= Rational(95, 100):
+            n += 1
+        return {"a": p, "b": n}
+
+- id: meth.continuous.normal-probabilities.same-reject-rate
+  title: "Two Machines With the Same Reject Rate"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { c: 490, m: 500, s: 4, t: 6, z: '-2.5', k: 505 }
+    - { c: 240, m: 252, s: 8, t: 10, z: '-1.5', k: 255 }
+    - { c: 985, m: 1000, s: 5, t: 7, z: '-3', k: 1006 }
+  stem: |
+    Machine $A$ makes tiles whose masses are $N({{m}}, {{s}}^2)$, in grams. The masses from machine $B$ are normally distributed with standard deviation {{t}} g. Tiles under {{c}} g are rejected. What must the mean for machine $B$ be, in grams, so that both machines have the same proportion rejected?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The proportions are equal when {{c}} has the same standard score for both machines. For machine $A$ this is $\dfrac{ {{c}} - {{m}} }{ {{s}} } = {{z}}$. So for machine $B$,
+    $$\frac{ {{c}} - \mu}{ {{t}} } = {{z}}, \qquad \mu = {{c}} - ({{z}}) \times {{t}} = {{k}}.$$
+    There is no need to find the proportion itself.
+  verify: |
+    def answers(c, m, s, t, **rest):
+        u = symbols("u")
+        F = lambda a, b: (1 + erf((c - a)/(b*sqrt(2))))/2
+        r = solve((c - u)/t - Rational(c - m, s), u)[0]
+        assert abs(N(F(r, t) - F(m, s), 20)) < 1e-15
+        return {"a": r}
+
+- id: meth.continuous.normal-probabilities.checking-a-claim
+  title: "Is the Maker's Claim Believable?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1450, clarity: 1400 }
+  stem: |
+    A maker claims that the lives of its light bulbs are normally distributed with mean 1200 hours and standard deviation 50 hours. A customer's bulb lasts only 1065 hours.
+  parts:
+    - id: a
+      prompt: If the claim is true, what is the probability that a bulb lasts 1065 hours or less?
+      rating: 1250
+      answer: { type: numeric, key: '0.00346697380304067', rounding: probability }
+    - id: b
+      prompt: Does this one bulb give good reason to doubt the claim? Explain.
+      marks: 2
+      rating: 1420
+      rubric:
+        criteria:
+          - { id: rare, description: "Says that such a short life is very unlikely (about 3 in 1000) if the claim is true, so there is reason to doubt it", points: 1, dimension: reasoning }
+          - { id: limits, description: "Explains clearly that it isn't proof: unlikely results do happen, for example when very many bulbs are sold", points: 1, dimension: clarity }
+    - id: c
+      prompt: A shop sells 5000 of these bulbs. If the claim is true, how many of them would you expect to last 1065 hours or less, to the nearest whole number?
+      rating: 1450
+      answer: { type: numeric, key: '17.3348690152', places: 0 }
+  solution: |
+    **(a)** $P(X \le 1065) \approx 0.0035$
+
+    **(b)** If the claim is true, only about 3 or 4 bulbs in 1000 fail this early. For a single bulb chosen at random, this is a surprising result, so it gives reason to doubt the claim. But it doesn't prove that the claim is false. Unlikely results do happen, and testing more bulbs would give better evidence.
+
+    **(c)** $5000 \times P(X \le 1065) \approx 17$. So even if the claim is true, some of the shop's customers will have a bulb like this one.
+  verify: |
+    def answers():
+        p = (1 + erf(Rational(1065 - 1200, 50)/sqrt(2)))/2
+        return {"a": N(p, 30), "c": N(5000*p, 30)}
+
+- id: meth.continuous.normal-probabilities.one-on-each-side
+  title: "One Above and One Below"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { m: 20, s: 4, c: 23, p: '0.7734', q: '0.2266', k: '0.350534791063038', r: '0.3505' }
+    - { m: 75, s: 10, c: 70, p: '0.3085', q: '0.6915', k: '0.426684251845794', r: '0.4267' }
+    - { m: 5, s: 2, c: 8, p: '0.9332', q: '0.0668', k: '0.124687998254961', r: '0.1247' }
+  stem: |
+    Two independent values are taken from $X \sim N({{m}}, {{s}}^2)$. Find the probability that {{c}} is between them.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    {{c}} is between them when one value is below {{c}} and the other is above it. $P(X < {{c}}) \approx {{p}}$ and $P(X > {{c}}) \approx {{q}}$.
+
+    Either value can be the lower one, so there are two ways:
+    $$2 \times {{p}} \times {{q}} \approx {{r}}.$$
+  verify: |
+    def answers(m, s, c, **rest):
+        p = (1 + erf((c - m)/(s*sqrt(2))))/2
+        return {"a": N(1 - p**2 - (1 - p)**2, 30)}
+
+- id: meth.continuous.normal-probabilities.rounded-to-a-kilogram
+  title: "A Mass Recorded as 70 kg"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reading: 1460 }
+  stem: |
+    The masses of the players in a sport are normally distributed with mean 76 kg and standard deviation 5 kg. Each mass is recorded to the nearest kilogram.
+  parts:
+    - id: a
+      prompt: The probability that a player's mass is recorded as 70 kg
+      rating: 1400
+      answer: { type: numeric, key: '0.0388655763607723', rounding: probability }
+    - id: b
+      prompt: A player's mass is recorded as 70 kg. Find the probability that it is really more than 70 kg.
+      rating: 1470
+      answer: { type: numeric, key: '0.529939155757965', rounding: probability }
+  solution: |
+    **(a)** The recorded value is 70 when the exact mass is between $69.5$ and $70.5$. So the probability is $P(69.5 < X < 70.5) \approx 0.0389$. (The probability of a mass of *exactly* 70 kg is 0.)
+
+    **(b)** $$P(X > 70 \mid 69.5 < X < 70.5) = \frac{P(70 < X < 70.5)}{P(69.5 < X < 70.5)} \approx 0.5299.$$
+    This is a little more than a half, because the density is increasing there: 70 is below the mean.
+  verify: |
+    def answers():
+        F = lambda x: (1 + erf((x - 76)/(5*sqrt(2))))/2
+        a, b, c = F(Rational(139, 2)), F(70), F(Rational(141, 2))
+        return {"a": N(c - a, 30), "b": N((c - b)/(c - a), 30)}
+
+- id: meth.continuous.normal-probabilities.when-to-leave
+  title: "The Latest Time to Leave"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reading: 1420 }
+  words: { who: person }
+  stem: |
+    The time that {{who}} takes to drive to work is normally distributed with mean 32 minutes and standard deviation 5 minutes. Work starts at 9:00 am.
+  parts:
+    - id: a
+      prompt: The probability of being late after leaving at 8:20 am
+      rating: 1290
+      answer: { type: numeric, key: '0.0547992917', rounding: probability }
+    - id: b
+      prompt: How many minutes before 9:00 am must {{who}} leave to be on time with probability $0.99$?
+      rating: 1400
+      answer: { type: numeric, key: '43.6317393702' }
+    - id: c
+      prompt: "{{who}} leaves at 8:20 am, and at 9:00 am has not arrived. Find the probability of arriving by 9:05 am."
+      rating: 1430
+      answer: { type: numeric, key: '0.914940724977357', rounding: probability }
+  solution: |
+    Let $T$ be the driving time in minutes.
+
+    **(a)** There are 40 minutes until 9:00 am, so this is $P(T > 40) \approx 0.0548$.
+
+    **(b)** The time $k$ allowed must satisfy $P(T < k) = 0.99$. The inverse normal gives $k \approx 43.63$ minutes.
+
+    **(c)** We know that $T > 40$, and we want $T < 45$:
+    $$P(T < 45 \mid T > 40) = \frac{P(40 < T < 45)}{P(T > 40)} \approx \frac{0.0501}{0.0548} \approx 0.9149.$$
+  verify: |
+    def answers():
+        F = lambda x: (1 + erf((x - 32)/(5*sqrt(2))))/2
+        x = symbols("x")
+        return {"a": N(1 - F(40), 30), "b": nsolve(F(x) - Rational(99, 100), x, 43, prec=30), "c": N((F(45) - F(40))/(1 - F(40)), 30)}
+
+- id: meth.continuous.normal-probabilities.errors-in-measuring
+  title: "How Often Is a Measurement Far Out?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1420
+  requiresCalculator: true
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { s: '0.8', d: 1, z: '1.25', k: '0.211299547333711', r: '0.2113', j: '0.62204840403601', t: '0.6220', q: '0.7887' }
+    - { s: '1.5', d: 2, z: '1.3333', k: '0.182422439451736', r: '0.1824', j: '0.668433067512051', t: '0.6684', q: '0.8176' }
+    - { s: '2.5', d: 4, z: '1.6', k: '0.1095985834', r: '0.1096', j: '0.792814682684861', t: '0.7928', q: '0.8904' }
+  stem: |
+    A laser measures distances. The error $E$, which is the measured distance minus the true distance, is normally distributed with mean 0 mm and standard deviation {{s}} mm.
+  parts:
+    - id: a
+      prompt: The probability that a measurement is wrong by more than {{d}} mm, in either direction
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: The probability that two independent measurements are *both* within {{d}} mm of the true distance
+      rating: 1420
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** The error can be above {{d}} or below $-{{d}}$, and these two areas are equal by symmetry. So the probability is $2 \times P(E > {{d}}) \approx {{r}}$.
+
+    **(b)** One measurement is within {{d}} mm with probability $1 - {{r}} = {{q}}$. For both, square the full value: about ${{t}}$.
+  verify: |
+    def answers(s, d, **rest):
+        inside = erf(d/(Rational(s)*sqrt(2)))
+        return {"a": N(1 - inside, 30), "b": N(inside**2, 30)}
+
+- id: meth.continuous.normal-probabilities.rebuilding-from-counts
+  title: "Rebuilding a Distribution From Two Counts"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1480, reading: 1470 }
+  stem: |
+    A scientist measured the lengths of 800 insects. The lengths were normally distributed, but only two counts from the records are left: 96 insects were shorter than 14 mm, and 200 were longer than 21 mm. Use these to estimate the following.
+  parts:
+    - id: a
+      prompt: The standard deviation, in millimeters
+      rating: 1450
+      answer: { type: numeric, key: '3.78485470891024' }
+    - id: b
+      prompt: The mean, in millimeters
+      rating: 1460
+      answer: { type: numeric, key: '18.4471542928587' }
+    - id: c
+      prompt: How many of the 800 insects were longer than 25 mm, to the nearest whole number
+      rating: 1500
+      answer: { type: numeric, key: '33.3569207289', places: 0 }
+  solution: |
+    The relative frequencies are $\dfrac{96}{800} = 0.12$ below 14 mm and $\dfrac{200}{800} = 0.25$ above 21 mm. The areas to the left of 14 and 21 are $0.12$ and $0.75$, with standard scores of about $-1.1750$ and $0.6745$. So
+    $$\mu + (-1.1750)\sigma = 14, \qquad \mu + 0.6745\sigma = 21.$$
+
+    **(a)** Subtract: $1.8495\sigma = 7$, so $\sigma \approx 3.78$ mm.
+
+    **(b)** $\mu \approx 18.45$ mm
+
+    **(c)** With the full values, $P(X > 25) \approx 0.0417$. Multiply by 800: about 33 insects.
+  verify: |
+    def answers():
+        z = lambda p: N(sqrt(2)*erfinv(2*p - 1), 40)
+        z1, z2 = z(Rational(96, 800)), z(1 - Rational(200, 800))
+        s = (21 - 14)/(z2 - z1)
+        m = 21 - z2*s
+        return {"a": s, "b": m, "c": N(400*(1 - erf((25 - m)/(s*sqrt(2)))), 25)}
+
+- id: meth.continuous.normal-probabilities.find-the-mistake
+  title: "Two Mistakes in One Solution"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1400 }
+  words: { who: person }
+  stem: |
+    The question is: "$X \sim N(90, 25)$. Find the value $k$ that is exceeded by 8% of the values of $X$." {{who}} uses the inverse normal command with area $0.08$, $\mu = 90$ and $\sigma = 25$, and gets $k \approx 54.87$.
+  parts:
+    - id: a
+      prompt: How could {{who}} tell from a sketch that this answer is wrong?
+      marks: 1
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: side, description: "Says that only 8% of values are above k, so k must be above the mean of 90", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Describe the two mistakes.
+      marks: 2
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: variance, description: "Says that 25 is the variance, so the standard deviation is 5", points: 1, dimension: reasoning }
+          - { id: area, description: "Says that the command needs the area to the left, which is 0.92", points: 1, dimension: reasoning }
+    - id: c
+      prompt: The correct value of $k$
+      rating: 1400
+      answer: { type: numeric, key: '97.0253578015' }
+  solution: |
+    **(a)** Only 8% of the values are above $k$. Half of the values are above the mean, 90. So $k$ must be to the *right* of 90, but the answer is to the left.
+
+    **(b)** In $N(90, 25)$ the second number is the variance, so $\sigma = \sqrt{25} = 5$, not 25. Also, the command needs the area to the left of $k$. That is $1 - 0.08 = 0.92$, not $0.08$.
+
+    **(c)** With area $0.92$, $\mu = 90$ and $\sigma = 5$, $k \approx 97.03$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        return {"c": nsolve((1 - erf((x - 90)/sqrt(Integer(50))))/2 - Rational(8, 100), x, 95, prec=30)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.continuous.normal-probabilities.spread-from-a-condition
+  title: "The Spread From a Conditional Probability"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Spots of light on a screen are $X$ mm from its left edge, where $X$ is normally distributed. $P(X < 30) = 0.2$, and of the spots that are at least 30 mm from the edge, one quarter are more than 48 mm from it.
+  parts:
+    - id: a
+      prompt: $P(X > 48) =$
+      rating: 1480
+      answer: { type: numeric, key: '0.2', rounding: probability }
+    - id: b
+      prompt: The mean of $X$
+      rating: 1550
+      answer: { type: numeric, key: '39' }
+    - id: c
+      prompt: The standard deviation of $X$
+      rating: 1570
+      answer: { type: numeric, key: '10.693646549045' }
+  solution: |
+    **(a)** $P(X \ge 30) = 0.8$, and $P(X > 48 \mid X \ge 30) = 0.25$. So $P(X > 48) = 0.25 \times 0.8 = 0.2$.
+
+    **(b)** The areas below 30 and above 48 are equal. By symmetry the mean is halfway between them: $\mu = 39$.
+
+    **(c)** The area to the left of 48 is $0.8$, so its standard score is about $0.8416$. Then
+    $$\sigma = \frac{48 - 39}{0.8416} \approx 10.69.$$
+  verify: |
+    def answers():
+        p = Rational(1, 4)*(1 - Rational(2, 10))
+        z1 = N(sqrt(2)*erfinv(2*Rational(2, 10) - 1), 40)
+        z2 = N(sqrt(2)*erfinv(2*(1 - p) - 1), 40)
+        s = (48 - 30)/(z2 - z1)
+        return {"a": p, "b": 30 - z1*s, "c": s}
+
+- id: meth.continuous.normal-probabilities.every-link-must-hold
+  title: "Every Link Must Hold"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1590
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { m: 80, s: 5, n: 20, p: '0.95', q: '0.997439', k: '66.0039426376', r: '66.00', z: '-2.7992' }
+    - { m: 60, s: 4, n: 12, p: '0.9', q: '0.991258', k: '50.494460986', r: '50.49', z: '-2.3764' }
+    - { m: 150, s: 10, n: 50, p: '0.99', q: '0.999799', k: '114.6121495474', r: '114.61', z: '-3.5388' }
+  stem: |
+    A chain has {{n}} links. The load that a link can hold is normally distributed with mean {{m}} kg and standard deviation {{s}} kg, and the links are independent. The chain holds a load only if every link does. What is the greatest load, in kilograms, that a chain holds with a probability of at least ${{p}}$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the load that one link can hold, and $w$ the load on the chain. The chain holds if all {{n}} links have $X \ge w$. So
+    $$\left(P(X \ge w)\right)^{ {{n}} } = {{p}}, \qquad P(X \ge w) = {{p}}^{\frac{1}{ {{n}} }} \approx {{q}}.$$
+
+    The area to the left of $w$ is $1 - {{q}}$, which has a standard score of about ${{z}}$. So $w = {{m}} + ({{z}}) \times {{s}} \approx {{r}}$ kg. A heavier load would make the probability smaller, so this is the greatest.
+  verify: |
+    def answers(m, s, n, p, **rest):
+        w = symbols("w")
+        up = (1 - erf((w - m)/(s*sqrt(2))))/2
+        r = nsolve(up**n - Rational(p), w, m - 3*s, prec=30)
+        return {"a": r}
+
+- id: meth.continuous.normal-probabilities.largest-of-five
+  title: "The Largest of Five"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The masses of pumpkins are normally distributed with mean 6 kg and standard deviation $1.5$ kg. Five are chosen at random, and $M$ is the mass of the heaviest, in kilograms.
+  parts:
+    - id: a
+      prompt: $P(M < 8) =$
+      rating: 1540
+      answer: { type: numeric, key: '0.619890218409546', rounding: probability }
+    - id: b
+      prompt: The median of $M$
+      rating: 1600
+      answer: { type: numeric, key: '7.69349630294415' }
+  solution: |
+    **(a)** The heaviest is under 8 kg only if all five are. $P(X < 8) \approx 0.9088$, so the probability is $0.9088^5 \approx 0.6199$.
+
+    **(b)** The median $m$ satisfies $P(M < m) = 0.5$, so
+    $$\left(P(X < m)\right)^5 = 0.5, \qquad P(X < m) = 0.5^{\frac{1}{5}} \approx 0.8706.$$
+    The inverse normal gives $m \approx 7.69$ kg. This is well above 6 kg, because the heaviest of five is usually heavier than average.
+  verify: |
+    def answers():
+        x = symbols("x")
+        F = lambda v: (1 + erf((v - 6)/(Rational(3, 2)*sqrt(2))))/2
+        return {"a": N(F(8)**5, 30), "b": nsolve(F(x)**5 - Rational(1, 2), x, 7.7, prec=30)}
+
+- id: meth.continuous.normal-probabilities.fix-the-long-ones
+  title: "Long Pipes Can Be Cut but Short Ones Can't Be Stretched"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.expectation] }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reading: 1540, synthesis: 1560 }
+  stem: |
+    A factory makes pipes with lengths that are normally distributed with standard deviation 3 mm. Pipes from 495 mm to 505 mm are sold for a profit of \$8. Longer pipes are cut down and sold for a profit of \$5. Shorter pipes are thrown away, a loss of \$10.
+  parts:
+    - id: a
+      prompt: The mean length is 500 mm. Find the expected profit per pipe, in dollars.
+      rating: 1490
+      answer: { type: numeric, key: '6.99640260227089', rounding: money }
+    - id: b
+      prompt: Find the expected profit per pipe if the mean is changed to 502 mm, in dollars.
+      rating: 1500
+      answer: { type: numeric, key: '7.3473583229', rounding: money }
+    - id: c
+      prompt: The mean is 502 mm. Of the pipes that are sold, what proportion had to be cut?
+      rating: 1560
+      answer: { type: numeric, key: '0.160227943855895', rounding: probability }
+  solution: |
+    Let $X$ be the length in millimeters.
+
+    **(a)** With $\mu = 500$, $P(X < 495) = P(X > 505) \approx 0.0478$ and $P(495 < X < 505) \approx 0.9044$. The expected profit is
+    $$8 \times 0.9044 + 5 \times 0.0478 - 10 \times 0.0478 \approx 7.00,$$
+    in dollars.
+
+    **(b)** With $\mu = 502$, the three probabilities (short, right, long) are about $0.0098$, $0.8315$ and $0.1587$. The expected profit is about \$7.35.
+
+    **(c)** The pipes that are sold are those with $X \ge 495$:
+    $$P(X > 505 \mid X \ge 495) = \frac{0.1587}{0.9902} \approx 0.1602.$$
+  verify: |
+    def answers():
+        def run(m):
+            F = lambda x: (1 + erf((x - m)/(3*sqrt(2))))/2
+            return F(495), F(505) - F(495), 1 - F(505)
+        E = lambda t: 8*t[1] + 5*t[2] - 10*t[0]
+        s, g, l = run(502)
+        return {"a": N(E(run(500)), 30), "b": N(E((s, g, l)), 30), "c": N(l/(g + l), 30)}
+
+- id: meth.continuous.normal-probabilities.faster-or-steadier
+  title: "The Quicker Route or the Steadier One?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { m: 26, s: 6, n: 30, u: 2, k: 32, z: 1, a: '3t - 90' }
+    - { m: 40, s: 10, n: 49, u: 4, k: 55, z: '1.5', a: '2.5t - 122.5' }
+    - { m: 18, s: 5, n: 24, u: 2, k: 28, z: 2, a: '2.5t - 60' }
+  stem: |
+    The driving times for two routes, in minutes, are $N({{m}}, {{s}}^2)$ for route $A$ and $N({{n}}, {{u}}^2)$ for route $B$. You have $t$ minutes to arrive. For which values of $t$ does route $B$ give you a better chance of arriving in time than route $A$?
+  parts:
+    - id: a
+      answer: { type: interval, variable: t, key: '({{k}}, \infty)' }
+  solution: |
+    The probability of arriving in time is the area to the left of $t$. This area is larger when the standard score of $t$ is larger. So route $B$ is better when
+    $$\frac{t - {{n}} }{ {{u}} } > \frac{t - {{m}} }{ {{s}} }.$$
+
+    Multiply both sides by {{s}}: ${{a}} > t - {{m}}$, which gives $t > {{k}}$.
+
+    At $t = {{k}}$ both standard scores are ${{z}}$. With less time than this, the quicker route is better. With more time, the steadier route is.
+  verify: |
+    def answers(m, s, n, u, **rest):
+        t = symbols("t", real=True)
+        k = solve((t - n)/u - (t - m)/s, t)[0]
+        F = lambda x, a, b: N(erf((x - a)/(b*sqrt(2))), 20)
+        assert F(k + 1, n, u) > F(k + 1, m, s) and F(k - 1, n, u) < F(k - 1, m, s)
+        return {"a": Interval.open(k, oo)}
+
+- id: meth.continuous.normal-probabilities.more-spread-more-failures
+  title: "More Spread, More Failures"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550 }
+  stem: |
+    $X \sim N(\mu, \sigma^2)$, and $c$ is a number greater than $\mu$. The mean $\mu$ stays the same, but $\sigma$ can change.
+  parts:
+    - id: a
+      prompt: Prove that $P(X > c)$ increases when $\sigma$ increases.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: standardize, description: "Writes P(X > c) as P(Z > (c − μ)/σ)", points: 1, dimension: reasoning }
+          - { id: score, description: "Shows that the standard score is positive and decreases as σ increases", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the area to its right increases", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $P(X > c)$ is always less than $\frac{1}{2}$, however large $\sigma$ is, but gets as close to $\frac{1}{2}$ as you like.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: below, description: "Uses that the standard score is always positive, so the area is less than the half to the right of 0", points: 1, dimension: proof }
+          - { id: approach, description: "Uses that the standard score approaches 0 as σ increases without limit", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Standardize: $P(X > c) = P(Z > z)$, where $z = \dfrac{c - \mu}{\sigma}$ and $Z$ has the standard normal distribution.
+
+    The top, $c - \mu$, is a fixed positive number. So when $\sigma$ increases, $z$ decreases. The boundary $z$ moves to the left, so there is more area to its right. So $P(X > c)$ increases.
+
+    **(b)** $z$ is always positive, so the area to the right of $z$ is less than the area to the right of 0, which is $\frac{1}{2}$.
+
+    As $\sigma$ increases without limit, $z = \dfrac{c - \mu}{\sigma}$ approaches 0. So the area to the right of $z$ approaches the area to the right of 0, which is $\frac{1}{2}$.
+
+- id: meth.continuous.normal-probabilities.equal-shares
+  title: "Three Equal Groups"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    The masses of oranges are normally distributed. A grower uses two masses as boundaries, 152 g and 170 g, to sort them into small, medium and large. The three groups have equal numbers.
+  parts:
+    - id: a
+      prompt: The standard deviation of the masses, in grams
+      rating: 1510
+      answer: { type: numeric, key: '20.8948910708' }
+    - id: b
+      prompt: The large oranges are sorted again into two equal groups. What mass is the boundary, in grams?
+      rating: 1550
+      answer: { type: numeric, key: '181.214168243' }
+  solution: |
+    **(a)** A third of the area is below 152 and a third is above 170. By symmetry the mean is halfway, at 161 g. The area to the left of 170 is $\dfrac{2}{3}$, so its standard score is about $0.4307$ and
+    $$\sigma = \frac{170 - 161}{0.4307} \approx 20.89 \text{ g}.$$
+
+    **(b)** The boundary has half of the top third above it, which is $\dfrac{1}{6}$ of all the oranges. So the area to its left is $\dfrac{5}{6}$, with a standard score of about $0.9674$. The boundary is $161 + 0.9674\sigma \approx 181.21$ g.
+
+    This isn't the middle of a range, because there are fewer and fewer oranges at larger masses.
+  verify: |
+    def answers():
+        s, x = symbols("s x", positive=True)
+        up = lambda v, sd: (1 - erf((v - 161)/(sd*sqrt(2))))/2
+        S0 = nsolve(up(170, s) - Rational(1, 3), s, 20, prec=30)
+        return {"a": S0, "b": nsolve(up(x, S0) - Rational(1, 6), x, 180, prec=30)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.continuous.normal-probabilities.best-window
+  title: "Where a Fixed Interval Catches the Most"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.integrals.fundamental-theorem] }
+  subsection: "Probabilities between values"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, synthesis: 1740 }
+  stem: |
+    $X \sim N(\mu, \sigma^2)$ has density function $f$ and cumulative distribution function $F$. An interval from $a$ to $a + w$ has a fixed width $w > 0$, but $a$ can be any number. Let $A(a) = P(a < X < a + w)$.
+  parts:
+    - id: a
+      prompt: Write $A(a)$ in terms of $F$, and use it to show that $A'(a) = f(a + w) - f(a)$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: write, description: "Writes A(a) = F(a + w) − F(a)", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates using F′ = f and the chain rule", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $A(a)$ is greatest when the interval is centered on the mean. (The graph of $f$ is symmetrical about $\mu$, and falls on both sides as you move away from $\mu$.)
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: equal, description: "Shows that A′(a) = 0 only when a and a + w are the same distance from μ (a = μ − w/2)", points: 2, dimension: reasoning }
+          - { id: sign, description: "Shows that A′ is positive for smaller a and negative for larger a, by comparing distances from μ", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that this gives the greatest value over all a", points: 1, dimension: proof }
+  solution: |
+    **(a)** $A(a) = F(a + w) - F(a)$. Differentiate with respect to $a$. By the chain rule the derivative of $F(a + w)$ is $f(a + w) \times 1$. So $A'(a) = f(a + w) - f(a)$.
+
+    **(b)** The height $f(x)$ depends only on how far $x$ is from $\mu$, and a smaller distance gives a greater height. So the sign of $A'(a)$ depends on which end of the interval is closer to $\mu$. The two ends are equally close when $\mu$ is the midpoint of the interval, which is $a = \mu - \dfrac{w}{2}$.
+
+    - **If $a = \mu - \frac{w}{2}$,** the heights are equal, so $A'(a) = 0$.
+    - **If $a < \mu - \frac{w}{2}$,** the midpoint of the interval is to the left of $\mu$. So the right end, $a + w$, is closer to $\mu$. So $f(a + w) > f(a)$ and $A'(a) > 0$.
+    - **If $a > \mu - \frac{w}{2}$,** the left end is closer, so $A'(a) < 0$.
+
+    So $A$ increases until $a = \mu - \dfrac{w}{2}$ and decreases after it. Its greatest value is there, when the interval is centered on the mean.
+
+- id: meth.continuous.normal-probabilities.average-of-the-above-average
+  title: "The Average of the Above-Average"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.continuous.expectation] }
+  subsection: "Conditional normal probabilities"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1740, synthesis: 1750 }
+  stem: |
+    The density function of the standard normal distribution $Z$ is $\phi(z) = \dfrac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}}$. Look only at the values of $Z$ that are above 0. These have the density function $2\phi(z)$ for $z > 0$, because they are half of all the values.
+  parts:
+    - id: a
+      prompt: Differentiate $-2\phi(z)$. The result is $k(z)\,\phi(z)$. Find $k(z)$.
+      rating: 1500
+      answer: { type: expression, key: '2z', vars: { z: { domain: [-2, 2] } } }
+    - id: b
+      prompt: As $b$ increases without limit, $\phi(b)$ approaches 0. Find the exact mean of the values of $Z$ that are above 0.
+      rating: 1720
+      answer: { type: numeric, key: '\sqrt{\frac{2}{\pi}}', form: [exact] }
+    - id: c
+      prompt: Heights in a town are normally distributed with mean 170 cm and standard deviation 8 cm. Find the mean height of the people who are taller than 170 cm, in centimeters.
+      rating: 1750
+      answer: { type: numeric, key: '176.3830764864' }
+  solution: |
+    **(a)** By the chain rule, $\phi'(z) = -z\,\phi(z)$. So the derivative of $-2\phi(z)$ is $2z\,\phi(z)$, and $k(z) = 2z$.
+
+    **(b)** Multiply the density function by $z$ and integrate. By (a), the antiderivative is $-2\phi(z)$:
+    $$\int_0^b z \times 2\phi(z)\,dz = \Big[-2\phi(z)\Big]_0^b = 2\phi(0) - 2\phi(b).$$
+
+    As $b$ increases, $\phi(b)$ approaches 0. So the mean is $2\phi(0) = \dfrac{2}{\sqrt{2\pi}} = \sqrt{\dfrac{2}{\pi}} \approx 0.80$.
+
+    **(c)** A height is $170 + 8Z$. The people taller than 170 cm are those with $Z > 0$, whose standard scores have mean $\sqrt{\dfrac{2}{\pi}}$. So their mean height is $170 + 8\sqrt{\dfrac{2}{\pi}} \approx 176.38$ cm.
+  verify: |
+    def answers():
+        z = symbols("z", real=True)
+        f = exp(-z**2/2)/sqrt(2*pi)
+        m = integrate(2*z*f, (z, 0, oo))
+        return {"a": simplify(diff(-2*f, z)/f), "b": m, "c": N(170 + 8*m, 30)}
+
+- id: meth.continuous.normal-probabilities.cost-of-each-mistake
+  title: "When One Mistake Costs More Than the Other"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1780
+  requiresCalculator: true
+  responseSkills: { calculation: 1730, reasoning: 1770 }
+  stem: |
+    A machine makes rods whose lengths are normally distributed. The mean $\mu$ mm can be set, and the standard deviation is always 2 mm. A rod shorter than 97 mm costs the factory \$9. A rod longer than 103 mm costs it \$1. Other rods cost nothing.
+
+    Let $f(x) = ce^{-\frac{(x - \mu)^2}{8}}$ be the density function of the lengths, where $c$ is a positive constant.
+  parts:
+    - id: a
+      prompt: When $\mu$ increases a little, the mean cost per rod changes at a rate of $f(103) - 9f(97)$ dollars per millimeter. Find the exact value of $\mu$ at which this rate is 0.
+      rating: 1760
+      answer: { type: numeric, key: '100 + \frac{2\ln 9}{3}', form: [exact] }
+    - id: b
+      prompt: The value in (a) gives the least mean cost. Find this mean cost per rod in cents, correct to 2 decimal places.
+      rating: 1780
+      answer: { type: numeric, key: '33.6510851365' }
+    - id: c
+      prompt: How many times as large is the mean cost per rod if $\mu$ is set to 100?
+      rating: 1700
+      answer: { type: numeric, key: '1.98529114285256' }
+  solution: |
+    **(a)** We need $f(103) = 9f(97)$. The $c$ cancels:
+    $$e^{-\frac{(103 - \mu)^2}{8}} = 9e^{-\frac{(97 - \mu)^2}{8}}.$$
+
+    Take $\ln$ of both sides and multiply by 8:
+    $$(97 - \mu)^2 - (103 - \mu)^2 = 8\ln 9.$$
+
+    The left side is a difference of two squares: $(97 - 103)(97 + 103 - 2\mu) = -6(200 - 2\mu) = 12\mu - 1200$. So
+    $$\mu = 100 + \frac{8\ln 9}{12} = 100 + \frac{2\ln 9}{3} \approx 101.46.$$
+
+    **(b)** The mean cost in dollars is $9P(X < 97) + P(X > 103)$. With this $\mu$ (use the full value) and $\sigma = 2$, the probabilities are about $0.01279$ and $0.2214$. The mean cost is about \$0.3365, which is $33.65$ cents.
+
+    **(c)** At $\mu = 100$, both probabilities are about $0.0668$, so the mean cost is $10 \times 0.0668 \approx 0.67$ dollars. This is about $1.99$ times as large. It is worth making more long rods to avoid the expensive short ones.
+  verify: |
+    def answers():
+        u = symbols("u", real=True)
+        F = lambda x, m: (1 + erf((x - m)/(2*sqrt(2))))/2
+        cost = lambda m: 9*F(97, m) + 1 - F(103, m)
+        r = nsolve(diff(cost(u), u), u, 101, prec=30)
+        assert cost(r).evalf() < cost(r + Rational(1, 10)).evalf() and cost(r).evalf() < cost(r - Rational(1, 10)).evalf()
+        best = N(cost(r), 30)
+        return {"a": r, "b": 100*best, "c": N(cost(100), 30)/best}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: two conditional normal probabilities and what they say about age; nearest anchor: a three-set Venn count (1420).
+- id: meth.continuous.normal-probabilities.old-pump-or-new
+  title: "Is a Pump That Has Lasted Longer More Reliable?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1440
+  requiresCalculator: true
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { m: 1000, s: 100, a: 900, d: 100, b: 1000, c: 1100, A: '0.8413', B: '0.5', C: '0.1587', k: '0.59428670867253', j: '0.317310507862914', r: '0.5943', t: '0.3173' }
+    - { m: 500, s: 40, a: 450, d: 50, b: 500, c: 550, A: '0.8944', B: '0.5', C: '0.1056', k: '0.559065101431249', j: '0.211299547333711', r: '0.5591', t: '0.2113' }
+    - { m: 2000, s: 150, a: 1850, d: 150, b: 2000, c: 2150, A: '0.8413', B: '0.5', C: '0.1587', k: '0.59428670867253', j: '0.317310507862914', r: '0.5943', t: '0.3173' }
+  stem: |
+    The number of hours that a pump works before it breaks is normally distributed with mean {{m}} and standard deviation {{s}}.
+  parts:
+    - id: a
+      prompt: A pump is still working after {{a}} hours. Find the probability that it works for at least {{d}} hours more.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Another pump is still working after {{b}} hours. Find the probability that it works for at least {{d}} hours more.
+      rating: 1410
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+    - id: c
+      prompt: '{{who}} says, "A pump that has worked for longer has shown that it is reliable. So it is more likely to work for another {{d}} hours." Do your answers support this? Explain.'
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares the two probabilities and says that the one for the older pump is smaller", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the answers don't support the claim", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    Let $X$ be the number of hours that a pump works.
+
+    **(a)** The pump has to reach ${{a}} + {{d}} = {{b}}$ hours:
+    $$P(X > {{b}} \mid X > {{a}}) = \frac{P(X > {{b}})}{P(X > {{a}})} \approx \frac{ {{B}} }{ {{A}} } \approx {{r}}.$$
+
+    **(b)** This pump has to reach {{c}} hours:
+    $$P(X > {{c}} \mid X > {{b}}) = \frac{P(X > {{c}})}{P(X > {{b}})} \approx \frac{ {{C}} }{ {{B}} } \approx {{t}}.$$
+
+    **(c)** No. The older pump is *less* likely to work for another {{d}} hours: ${{t}}$ is less than ${{r}}$. In this model, most pumps break at around {{m}} hours. A pump that is still working at that age is close to the end of its life, however well it has worked so far.
+  verify: |
+    def answers(m, s, a, d, **rest):
+        up = lambda x: (1 - erf((x - m)/(s*sqrt(2))))/2
+        return {"a": N(up(a + d)/up(a), 30), "b": N(up(a + 2*d)/up(a + d), 30)}
+
+# Rating: turns equal areas into a sum with the mean in the middle, then a quadratic; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.balanced-tails
+  title: "Two Tails With Equal Areas"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: 6, t: 12, a: 3, b: -4, c: 4, a2: 9, b2: 16 }
+    - { m: 10, t: 20, a: 4, b: -5, c: 5, a2: 16, b2: 25 }
+    - { m: 15, t: 30, a: 5, b: -6, c: 6, a2: 25, b2: 36 }
+    - { m: 3, t: 6, a: 2, b: -3, c: 3, a2: 4, b2: 9 }
+  stem: |
+    $X$ is normally distributed with mean {{m}}. Find every value of $k$ for which $P(X < k^2) = P(X > k)$. No calculator is needed.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    The normal curve is symmetrical about its mean. The area to the left of one value equals the area to the right of another only when the two values are the same distance from the mean, on opposite sides (or both at the mean). So the mean is halfway between $k^2$ and $k$:
+    $$\frac{k^2 + k}{2} = {{m}}, \qquad k^2 + k - {{t}} = 0, \qquad (k - {{a}})(k + {{c}}) = 0.$$
+
+    So $k = {{a}}$ or $k = {{b}}$.
+
+    Check: for $k = {{a}}$ the two values are {{a2}} and {{a}}, and for $k = {{b}}$ they are {{b2}} and ${{b}}$. Each pair has {{m}} in the middle.
+  verify: |
+    def answers(m, **rest):
+        k = symbols("k", real=True)
+        F = lambda x, s: (1 + erf((x - m)/(s*sqrt(2))))/2
+        ks = solve(k**2 - m - (m - k), k)
+        for s in (1, 7):
+            assert all(abs(N(F(v**2, s) - (1 - F(v, s)), 30)) < 1e-20 for v in ks)
+        return {"a": ks}
+
+# Rating: writes two quantiles with one unknown mean and sets one as twice the other; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.continuous.normal-probabilities.twice-the-percentile
+  title: "Is the 90th Percentile Twice the 45th?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { m: 100, s: 15, a: '98.1150797972', b: '119.223273483', A: '98.12', B: '119.22', k: '22.9931138888', r: '22.99' }
+    - { m: 60, s: 10, a: '58.7433865314', b: '72.8155156554', A: '58.74', B: '72.82', k: '15.3287425925', r: '15.33' }
+    - { m: 200, s: 20, a: '197.486773063', b: '225.631031311', A: '197.49', B: '225.63', k: '30.6574851851', r: '30.66' }
+  words: { who: person }
+  stem: |
+    {{who}} says, "90 is twice 45, so the 90th percentile of a normal distribution is always twice the 45th percentile."
+  parts:
+    - id: a
+      prompt: For a normal distribution with mean {{m}} and standard deviation {{s}}, find the 45th percentile.
+      rating: 1350
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find the 90th percentile of the same distribution.
+      rating: 1350
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: For one other mean, and still with a standard deviation of {{s}}, the 90th percentile really is twice the 45th. Find this mean.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a), (b)** The inverse normal gives ${{A}}$ for an area of $0.45$ to the left, and ${{B}}$ for an area of $0.9$. The second is nowhere near twice the first. A percentile measures the area to the left of a value, and the value itself isn't proportional to that area.
+
+    **(c)** On the standard normal distribution, the two percentiles are about $-0.12566$ and $1.28155$. So with mean $\mu$ they are $\mu - 0.12566 \times {{s}}$ and $\mu + 1.28155 \times {{s}}$. One is twice the other:
+    $$\mu + 1.28155 \times {{s}} = 2(\mu - 0.12566 \times {{s}}).$$
+
+    So $\mu = (1.28155 + 2 \times 0.12566) \times {{s}} \approx {{r}}$.
+  verify: |
+    def answers(m, s, **rest):
+        z = lambda a: N(sqrt(2)*erfinv(2*a - 1), 40)
+        lo, hi = z(Rational(45, 100)), z(Rational(90, 100))
+        u = symbols("u")
+        return {"a": m + lo*s, "b": m + hi*s, "c": solve(u + hi*s - 2*(u + lo*s), u)[0]}
+
+# Rating: three areas, then the number of orders for one of each; nearest anchor: groups with an order to count, below derangements of 5 (1600).
+- id: meth.continuous.normal-probabilities.one-of-each-size
+  title: "One Potato of Each Size"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1550
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { m: 150, s: 20, a: 140, b: 170, p: '0.30854', q: '0.53281', r: '0.15866', k: '0.156488998291838', t: '0.1565' }
+    - { m: 60, s: 5, a: 55, b: 64, p: '0.15866', q: '0.62949', r: '0.21186', k: '0.126950270154649', t: '0.1270' }
+    - { m: 200, s: 30, a: 185, b: 230, p: '0.30854', q: '0.53281', r: '0.15866', k: '0.156488998291838', t: '0.1565' }
+  stem: |
+    The masses of the potatoes from a farm are normally distributed with mean {{m}} g and standard deviation {{s}} g. A potato is *small* if its mass is less than {{a}} g, *large* if it is more than {{b}} g, and *medium* otherwise. Three potatoes are chosen at random from a very large pile. Find the probability that one is small, one is medium and one is large.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Let $X$ be the mass of a potato. For one potato,
+    $$P(\text{small}) = P(X < {{a}}) \approx {{p}}, \qquad P(\text{large}) = P(X > {{b}}) \approx {{r}},$$
+    $$P(\text{medium}) = P({{a}} \le X \le {{b}}) \approx {{q}}.$$
+
+    The potatoes are independent. The probability of small, then medium, then large is the product of these three. But the three sizes can come in any order, and there are $3 \times 2 \times 1 = 6$ orders, each with the same probability. So the probability is
+    $$6 \times {{p}} \times {{q}} \times {{r}} \approx {{t}}.$$
+
+    This isn't a binomial probability, because each potato has three possible results and not two.
+  verify: |
+    def answers(m, s, a, b, **rest):
+        from itertools import product
+        F = lambda x: N((1 + erf((x - m)/(s*sqrt(2))))/2, 30)
+        size = [F(a), F(b) - F(a), 1 - F(b)]
+        return {"a": sum(size[i]*size[j]*size[l] for i, j, l in product(range(3), repeat=3) if {i, j, l} == {0, 1, 2})}
+
+# Rating: writes the probability with F and differentiates in σ, which the student hasn't been shown; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.not-too-steady
+  title: "When Being Less Accurate Wins the Prize"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.logarithms.natural-log] }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1720 }
+  stem: |
+    A ball is rolled at a line on the ground. It stops $X$ meters past the line, where $X \sim N(0, \sigma^2)$. (A negative value means that it stops before the line.) The player wins a prize if the ball stops between 1 m and 2 m past the line. A very steady player, with a tiny $\sigma$, almost never wins. A wild player, with a huge $\sigma$, almost never wins either.
+
+    Let $F$ be the cumulative distribution function of the standard normal distribution. You may use the fact that $F'(z) = ce^{-\frac{z^2}{2} }$, where $c$ is a constant.
+  parts:
+    - id: a
+      prompt: Find the exact value of $\sigma$ that gives the greatest probability of winning.
+      rating: 1720
+      answer: { type: numeric, key: '\sqrt{\frac{3}{2\ln 2}}', form: [exact] }
+    - id: b
+      prompt: Find this greatest probability.
+      rating: 1400
+      answer: { type: numeric, key: '0.161337284417384', rounding: probability }
+  solution: |
+    **(a)** The standard scores of 1 and 2 are $\dfrac{1}{\sigma}$ and $\dfrac{2}{\sigma}$. So the probability of winning is
+    $$W = P(1 < X < 2) = F\left(\frac{2}{\sigma}\right) - F\left(\frac{1}{\sigma}\right).$$
+
+    This is a function of $\sigma$. Differentiate it with the chain rule. The derivative of $\dfrac{2}{\sigma}$ is $-\dfrac{2}{\sigma^2}$, so
+    $$\frac{dW}{d\sigma} = -\frac{2}{\sigma^2}ce^{-\frac{4}{2\sigma^2} } + \frac{1}{\sigma^2}ce^{-\frac{1}{2\sigma^2} } = \frac{c}{\sigma^2}e^{-\frac{2}{\sigma^2} }\left(e^{\frac{3}{2\sigma^2} } - 2\right).$$
+
+    Everything outside the bracket is positive. The bracket is 0 when
+    $$e^{\frac{3}{2\sigma^2} } = 2, \qquad \frac{3}{2\sigma^2} = \ln 2, \qquad \sigma^2 = \frac{3}{2\ln 2}.$$
+
+    For a smaller $\sigma$ the bracket is positive, and for a larger $\sigma$ it is negative. So $W$ rises and then falls, and it is greatest when $\sigma = \sqrt{\dfrac{3}{2\ln 2} } \approx 1.47$.
+
+    **(b)** With this $\sigma$, the calculator gives $P(1 < X < 2) \approx 0.1613$.
+  verify: |
+    def answers():
+        s = symbols("s", positive=True)
+        W = (erf(2/(s*sqrt(2))) - erf(1/(s*sqrt(2))))/2
+        r = nsolve(diff(W, s), s, 1.4, prec=40)
+        assert all(N(W.subs(s, r), 30) > N(W.subs(s, v), 30) for v in (r - 0.1, r + 0.1, 0.3, 10))
+        return {"a": r, "b": N(W.subs(s, r), 30)}
+
+# Rating: finds the mean from symmetry, then the spread from one tail; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.equal-tails-give-the-mean
+  title: "What Two Equal Tails Tell You"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 12, b: 20, P: 30, p: '0.3', c: 10, d: 14, m: 16, z: '-0.5244', t: -4, s: '7.62775760715', sr: '7.63', k: '0.180825723413', r: '0.1808' }
+    - { a: 41, b: 53, P: 25, p: '0.25', c: 38, d: 44, m: 47, z: '-0.6745', t: -6, s: '8.89561331103', sr: '8.90', k: '0.212133677982', r: '0.2121' }
+    - { a: 150, b: 190, P: 16, p: '0.16', c: 160, d: 200, m: 170, z: '-0.9945', t: -20, s: '20.1114600605', sr: '20.11', k: '0.622595560459', r: '0.6226' }
+    - { a: 65, b: 77, P: 20, p: '0.2', c: 68, d: 80, m: 71, z: '-0.8416', t: -6, s: '7.12909769936', sr: '7.13', k: '0.559656593569', r: '0.5597' }
+  stem: |
+    $X$ is normally distributed, with $P(X < {{a}}) = {{p}}$ and $P(X > {{b}}) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $X$.
+      rating: 1370
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find $P({{c}} < X < {{d}})$.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** The two tails have the same area, and a normal curve is symmetrical. So {{a}} and {{b}} are the same distance from the mean, one on each side. The mean is $\dfrac{ {{a}} + {{b}} }{2} = {{m}}$.
+
+    **(b)** The standard score with an area of ${{p}}$ to its left is $z \approx {{z}}$. So
+    $${{z}} = \frac{ {{a}} - {{m}} }{\sigma}, \qquad \sigma = \frac{ {{t}} }{ {{z}} } \approx {{sr}}.$$
+
+    With $\mu = {{m}}$ and the full calculator value of $\sigma$, $P({{c}} < X < {{d}}) \approx {{r}}$.
+  verify: |
+    def answers(a, b, P, c, d, **rest):
+        z = sqrt(2)*erfinv(2*Rational(P, 100) - 1)
+        m, s = symbols("m s", positive=True)
+        r = solve([m + z*s - a, m - z*s - b], [m, s], dict=True)[0]
+        cdf = lambda x: (1 + erf((x - r[m])/(r[s]*sqrt(2))))/2
+        return {"a": nsimplify(simplify(r[m])), "b": N(cdf(d) - cdf(c), 20)}
+
+# Rating: turns a target for the mean profit into a probability, then a quantile; nearest anchor: a projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.longest-guarantee
+  title: "The Longest Guarantee a Shop Can Afford"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1470 }
+  variants:
+    - { g: 60, r: 400, h: 50, m: 6, s: '1.2', d: 10, q: '0.025', k: '3.64804321855', t: '3.65' }
+    - { g: 30, r: 250, h: 25, m: 8, s: '1.5', d: 5, q: '0.02', k: '4.91937663405', t: '4.92' }
+    - { g: 45, r: 300, h: 36, m: 5, s: '0.9', d: 9, q: '0.03', k: '3.30728575266', t: '3.31' }
+    - { g: 80, r: 500, h: 75, m: 7, s: '1.1', d: 5, q: '0.01', k: '4.44101733856', t: '4.44' }
+  stem: |
+    The number of years that a coffee machine lasts is normally distributed with mean {{m}} and standard deviation ${{s}}$. A shop makes a profit of \${{g}} on each machine that it sells. It also gives a guarantee: if a machine fails within $T$ years, the shop pays \${{r}} to replace it, once only.
+  parts:
+    - id: a
+      prompt: |
+        The shop wants a mean profit of exactly \${{h}} per machine, after paying for replacements. What proportion of the machines can fail within the guarantee?
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $T$, correct to 2 decimal places.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $q$ be the proportion that fail within $T$ years. Each machine costs the shop a mean of ${{r}}q$ dollars in replacements. So
+    $${{g}} - {{r}}q = {{h}}, \qquad q = \frac{ {{d}} }{ {{r}} } = {{q}}.$$
+
+    **(b)** Let $X$ be the life of a machine in years. We need $P(X < T) = {{q}}$. The inverse normal, with an area of ${{q}}$ to the left, gives $T \approx {{t}}$.
+
+    A longer guarantee would bring the mean profit below \${{h}}.
+  verify: |
+    def answers(g, r, h, m, s, **rest):
+        q = symbols("q", positive=True)
+        v = solve(g - r*q - h, q)[0]
+        T = m + Rational(str(s))*sqrt(2)*erfinv(2*v - 1)
+        return {"a": v, "b": N(T, 20)}
+
+# Rating: chooses the right condition for each of two similar statements; nearest anchor: a projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.both-of-them-heavy
+  title: "The First One, or at Least One?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1520
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1520, reading: 1490 }
+  variants:
+    - { m: 8, s: '1.5', c: 9, p: '0.252492537547', pr: '0.2525', q: '0.0638', u: '0.4412', k: '0.144487244245', r: '0.1445' }
+    - { m: 6, s: '0.8', c: '6.5', p: '0.265985529049', pr: '0.2660', q: '0.0707', u: '0.4612', k: '0.153392911942', r: '0.1534' }
+    - { m: 5, s: '1.2', c: '6.2', p: '0.158655253931', pr: '0.1587', q: '0.0252', u: '0.2921', k: '0.0861627103073', r: '0.0862' }
+    - { m: 9, s: 2, c: 10, p: '0.308537538726', pr: '0.3085', q: '0.0952', u: '0.5219', k: '0.182408741423', r: '0.1824' }
+  stem: |
+    The masses of watermelons are normally distributed with mean {{m}} kg and standard deviation ${{s}}$ kg. Two are chosen at random, and their masses are independent. A watermelon is *heavy* if its mass is more than ${{c}}$ kg.
+  parts:
+    - id: a
+      prompt: |
+        The first watermelon is heavy. Find the probability that both are heavy.
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Instead, suppose you know only that *at least one* of the two is heavy. Find the probability that both are heavy.
+      marks: 3
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The probability that one watermelon is heavy is $p = P(X > {{c}}) \approx {{pr}}$.
+
+    **(a)** The first is heavy, so both are heavy exactly when the second one is. The masses are independent, so this has probability $p \approx {{pr}}$.
+
+    **(b)** Use the formula for conditional probability. If both are heavy, then at least one is, so the top is just $P(\text{both})$:
+    $$P(\text{both} \mid \text{at least one}) = \frac{p^2}{1 - (1 - p)^2} \approx \frac{ {{q}} }{ {{u}} } \approx {{r}}.$$
+
+    This is smaller than in part (a). "At least one is heavy" can happen in more ways than "the first is heavy", so it says less.
+  verify: |
+    def answers(m, s, c, **rest):
+        s, c = Rational(str(s)), Rational(str(c))
+        p = (1 - erf((c - m)/(s*sqrt(2))))/2
+        both, one = p*p, 2*p*(1 - p)
+        return {"a": N(p, 20), "b": N(both/(both + one), 20)}
+
+# Rating: finds an unknown proportion from an overall percentage, then reverses the condition; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.continuous.normal-probabilities.escaped-fish
+  title: "How Many of the Fish Have Escaped From a Farm?"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.probability.conditional] }
+  subsection: "Conditional normal probabilities"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  variants:
+    - { m: 52, s: 4, n: 45, u: 5, c: 55, P: 12, p: '0.12', f: '0.2266', g: '0.0228', t: '0.0972', d: '0.2039', w: '0.477002128278', wr: '0.4770', k: '0.900847745081', r: '0.9008' }
+    - { m: 48, s: 5, n: 42, u: 4, c: 50, P: 20, p: '0.2', f: '0.3446', g: '0.0228', t: '0.1772', d: '0.3218', w: '0.550759406928', wr: '0.5508', k: '0.948898586156', r: '0.9489' }
+    - { m: 60, s: 6, n: 50, u: 5, c: 62, P: 15, p: '0.15', f: '0.3694', g: '0.0082', t: '0.1418', d: '0.3612', w: '0.392539504911', wr: '0.3925', k: '0.966802138458', r: '0.9668' }
+    - { m: 38, s: 3, n: 33, u: 4, c: 40, P: 14, p: '0.14', f: '0.2525', g: '0.0401', t: '0.0999', d: '0.2124', w: '0.470457339684', wr: '0.4705', k: '0.848478339316', r: '0.8485' }
+  stem: |
+    A bay has wild fish, and fish of the same kind that have escaped from a farm. The two look the same. The lengths of the farmed fish, in centimeters, are normally distributed with mean {{m}} and standard deviation {{s}}. The lengths of the wild fish are normally distributed with mean {{n}} and standard deviation {{u}}. In a very large catch, {{P}}% of all the fish are longer than {{c}} cm.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the proportion of the fish in the bay that have escaped from the farm.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+    - id: b
+      prompt: |
+        A fish from the bay is longer than {{c}} cm. Estimate the probability that it has escaped from the farm.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Find the probability of a length over {{c}} cm for each kind of fish:
+
+    - farmed: ${{f}}$
+    - wild: ${{g}}$
+
+    **(a)** Let $w$ be the proportion of farmed fish. A long fish is either farmed or wild, so
+    $${{f}}w + {{g}}(1 - w) = {{p}}, \qquad {{d}}w = {{t}}, \qquad w \approx {{wr}}.$$
+    (Use the full calculator values.)
+
+    **(b)** The probability that a fish is farmed *and* long is ${{f}} \times {{wr}}$. Divide by the probability that a fish is long:
+    $$\frac{ {{f}} \times {{wr}} }{ {{p}} } \approx {{r}}.$$
+  verify: |
+    def answers(m, s, n, u, c, P, **rest):
+        up = lambda a, b: (1 - erf((c - a)/(b*sqrt(2))))/2
+        w = symbols("w")
+        v = solve(w*N(up(m, s), 30) + (1 - w)*N(up(n, u), 30) - Rational(P, 100), w)[0]
+        return {"a": v, "b": v*N(up(m, s), 30)/Rational(P, 100)}
+
+# Rating: compares two strips of equal width under a falling curve; nearest anchor: Specialist questions near 1620.
+- id: meth.continuous.normal-probabilities.twice-as-wide
+  title: "Twice as Wide Isn't Twice as Likely"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1700
+  responseSkills: { proof: 1700, reasoning: 1690 }
+  stem: |
+    $X$ is normally distributed with mean $\mu$. For $w > 0$, let $A(w) = P(\mu - w < X < \mu + w)$. The graph of the density function is symmetrical about $x = \mu$, and it falls on both sides as you move away from $\mu$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $A(2w) < 2A(w)$ for every $w > 0$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: half, description: "Uses symmetry to work with one side of the mean only (or treats both sides in the same way)", points: 1, dimension: reasoning }
+          - { id: strips, description: "Splits the area from μ to μ + 2w into two strips, each w wide", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that the outer strip has less area, because the curve is lower at every point of it", points: 1, dimension: proof }
+          - { id: conclude, description: "Combines these to get A(2w) < 2A(w)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Describe what happens to $\dfrac{A(2w)}{A(w)}$ when $w$ is very close to 0, and when $w$ is very large. Give reasons.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: small, description: "States that it is close to 2 for small w, because the curve is almost flat near the mean", points: 1, dimension: reasoning }
+          - { id: large, description: "States that it is close to 1 for large w, because both areas are close to 1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** By symmetry, $A(w)$ is twice the area under the curve from $\mu$ to $\mu + w$. Call this area $S$, so $A(w) = 2S$.
+
+    The area from $\mu$ to $\mu + 2w$ is made of two strips, each $w$ wide: one from $\mu$ to $\mu + w$, with area $S$, and one from $\mu + w$ to $\mu + 2w$. Call the area of the second strip $T$. By symmetry again, $A(2w) = 2(S + T)$.
+
+    Slide the second strip $w$ to the left, so that it lies over the first. The curve falls as you move away from $\mu$, so every height in the second strip is less than the matching height in the first. So $T < S$, and
+    $$A(2w) = 2(S + T) < 2(S + S) = 4S = 2A(w).$$
+
+    **(b)** When $w$ is very close to 0, the curve is almost flat from $\mu$ to $\mu + 2w$. The two strips have almost the same area, so the ratio is close to 2.
+
+    When $w$ is very large, both intervals hold almost all of the area. Both $A(w)$ and $A(2w)$ are close to 1, so the ratio is close to 1.
+
+# Third batch of extra questions, 24 December 2026
+# Rating: finds a standard score without a mean or a spread, then doubles it; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.twice-as-far-out
+  title: "Twice as Far From an Unknown Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { p: '0.3', b: '0.8', z: '0.8416', w: '1.6832', k: '0.0461640814345347', r: '0.0462' }
+    - { p: '0.2', b: '0.7', z: '0.5244', w: '1.0488', k: '0.147134852720614', r: '0.1471' }
+    - { p: '0.4', b: '0.9', z: '1.2816', w: '2.5631', k: '0.00518706140366997', r: '0.0052' }
+    - { p: '0.25', b: '0.75', z: '0.6745', w: '1.3490', k: '0.088671775326176', r: '0.0887' }
+  stem: |
+    $X$ is normally distributed with mean $\mu$. The mean and standard deviation aren't given. For a certain number $a > 0$, $P(\mu < X < \mu + a) = {{p}}$. Find $P(X > \mu + 2a)$.
+  parts:
+    - id: a
+      marks: 2
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Half of the area is below the mean, so the area to the left of $\mu + a$ is $0.5 + {{p}} = {{b}}$. The standard score with this area to its left is about ${{z}}$. So $a$ is about ${{z}}$ standard deviations.
+
+    Then $2a$ is about $2 \times {{z}} \approx {{w}}$ standard deviations, and
+    $$P(X > \mu + 2a) \approx P(Z > {{w}}) \approx {{r}}.$$
+
+    We never need $\mu$ or $\sigma$. (Doubling the distance doubles the standard score, but it doesn't double the area.)
+  verify: |
+    def answers(p, **rest):
+        z = sqrt(2)*erfinv(2*Rational(p))
+        return {"a": N((1 - erf(2*z/sqrt(2)))/2, 25)}
+
+# Rating: changes a statement about an area into one about a length, in both directions; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.areas-of-square-tiles
+  title: "From the Sides of Square Tiles to Their Areas"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reasoning: 1440, reading: 1420 }
+  variants:
+    - { m: 10, s: '0.2', A: 104, r: '10.198', k: '0.161039374779378', kr: '0.1610', c: '10.3290', q: '106.687636246', qr: '106.69' }
+    - { m: 20, s: '0.3', A: 412, r: '20.298', k: '0.160449919011451', kr: '0.1604', c: '20.4935', q: '419.981742434', qr: '419.98' }
+    - { m: 15, s: '0.25', A: 231, r: '15.199', k: '0.21338336456929', kr: '0.2134', c: '15.4112', q: '237.505498668', qr: '237.51' }
+    - { m: 30, s: '0.4', A: 930, r: '30.496', k: '0.107533307752465', kr: '0.1075', c: '30.6579', q: '939.909373999', qr: '939.91' }
+  stem: |
+    A machine cuts square tiles. The side of a tile is normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the area of a tile is more than {{A}} cm².
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        5% of the tiles have an area of more than $k$ cm². Find $k$.
+      rating: 1450
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    Let the side be $X$ cm, so the area is $X^2$ cm². The *side* is normally distributed, not the area, so change each statement into one about the side.
+
+    **(a)** $X^2 > {{A}}$ means that $X > \sqrt{ {{A}} } \approx {{r}}$. (A side can't be negative.) So the probability is $P(X > \sqrt{ {{A}} }) \approx {{kr}}$.
+
+    **(b)** The longest 5% of the sides give the largest 5% of the areas. The side with 95% of the area under the curve to its left is about ${{c}}$ cm. Its square is
+    $$k \approx {{c}}^2 \approx {{qr}}.$$
+    (Use the full calculator value of the side.)
+  verify: |
+    def answers(m, s, A, **rest):
+        s = Rational(s)
+        z = (sqrt(Integer(A)) - m)/s
+        c = m + s*sqrt(2)*erfinv(Rational(9, 10))
+        return {"a": N((1 - erf(z/sqrt(2)))/2, 25), "b": N(c**2, 25)}
+
+# Rating: a quantile gives the greatest mean, then a moving mean reaches it; nearest anchor: μ and σ from two probabilities for a sample mean (1480).
+- id: meth.continuous.normal-probabilities.machine-that-creeps-up
+  title: "When Must the Machine Be Reset?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1480 }
+  variants:
+    - { m: 500, d: '0.4', s: 3, L: 510, M: '503.020956378', Mr: '503.02', t: '7.55', k: 7, n: 8 }
+    - { m: 250, d: '0.3', s: 2, L: 256, M: '251.347304252', Mr: '251.35', t: '4.49', k: 4, n: 5 }
+    - { m: 750, d: '0.5', s: 4, L: 762, M: '752.694608504', Mr: '752.69', t: '5.39', k: 5, n: 6 }
+    - { m: 330, d: '0.2', s: '1.5', L: 336, M: '332.510478189', Mr: '332.51', t: '12.55', k: 12, n: 13 }
+  stem: |
+    A machine fills bottles. The volume in a bottle is normally distributed with standard deviation ${{s}}$ mL. Just after the machine is reset, the mean is {{m}} mL. On each day after that, the mean is ${{d}}$ mL higher than on the day before. A bottle overflows if it gets more than {{L}} mL.
+
+    The machine may run only while at most 1% of the bottles overflow.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest mean, in milliliters, for which at most 1% of the bottles overflow.
+      rating: 1440
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        The mean is {{m}} mL on day 0, when the machine is reset. What is the last day on which it may run before it must be reset again?
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** When exactly 1% of the bottles overflow, 99% of the area is to the left of {{L}}. The standard score of {{L}} is then about $2.3263$, so
+    $$\frac{ {{L}} - \mu}{ {{s}} } \approx 2.3263, \qquad \mu \approx {{L}} - 2.3263 \times {{s}} \approx {{Mr}}.$$
+
+    With a larger mean, more bottles overflow. So the greatest mean is about ${{Mr}}$ mL.
+
+    **(b)** On day $t$ the mean is ${{m}} + {{d}}t$. It must be at most ${{Mr}}$:
+    $${{m}} + {{d}}t \le {{Mr}}, \qquad t \le {{t}} \text{ (to 2 decimal places)}.$$
+
+    The day must be a whole number, so the last day is day {{k}}. On day {{n}} the mean is already too high.
+  verify: |
+    def answers(m, d, s, L, **rest):
+        d, s = Rational(str(d)), Rational(str(s))
+        over = lambda mu: N((1 - erf((L - mu)/(s*sqrt(2))))/2, 25)
+        M = N(L - s*sqrt(2)*erfinv(Rational(98, 100)), 25)
+        day = max(t for t in range(0, 100) if over(m + d*t) <= Rational(1, 100))
+        return {"a": M, "b": day}
+
+# Rating: an "at least once" probability solved backward, then turned into a height; nearest existing questions: enough-to-find-one (1520) and every-link-must-hold (1590).
+- id: meth.continuous.normal-probabilities.wall-against-a-river
+  title: "How High Should a Flood Wall Be?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1490, reasoning: 1530, reading: 1500 }
+  variants:
+    - { m: '4.2', s: '0.5', P: 1, c: '0.99', n: 50, R: 5, g: '0.95', h: '5.36317393702', hr: '5.36', k: '0.394993932862', kr: '0.3950', q: '0.99897', H: '5.741', x: '0.378222397058', xr: '0.38' }
+    - { m: '6.5', s: '0.8', P: 2, c: '0.98', n: 30, R: 10, g: '0.9', h: '8.14299912851', hr: '8.14', k: '0.454515680618', kr: '0.4545', q: '0.99649', H: '8.657', x: '0.514030773596', xr: '0.51' }
+    - { m: '3.8', s: '0.4', P: 1, c: '0.99', n: 40, R: 4, g: '0.96', h: '4.73053914962', hr: '4.73', k: '0.331028241430', kr: '0.3310', q: '0.99898', H: '5.034', x: '0.303195947482', xr: '0.30' }
+    - { m: '5.4', s: '0.6', P: 2, c: '0.98', n: 25, R: 5, g: '0.95', h: '6.63224934638', hr: '6.63', k: '0.396535270221', kr: '0.3965', q: '0.99795', H: '7.122', x: '0.490003221951', xr: '0.49' }
+  stem: |
+    The highest level that a river reaches in a year is normally distributed with mean ${{m}}$ m and standard deviation ${{s}}$ m, and different years are independent. A town plans a wall just high enough for the river to rise above it in only {{P}}% of years.
+  parts:
+    - id: a
+      prompt: |
+        How high is this wall, in meters?
+      rating: 1300
+      answer: { type: numeric, key: '{{h}}' }
+    - id: b
+      prompt: |
+        Find the probability that the river rises above this wall at least once in {{n}} years.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        The town decides that the probability in part (b) must be only {{R}}%. How much higher must the wall be, in meters?
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    **(a)** In ${{c}}$ of all years the river stays below the top of the wall. The level with this area to its left is about ${{hr}}$ m.
+
+    **(b)** The river stays below the wall every year with probability ${{c}}^{ {{n}} }$. So the probability that it rises above the wall at least once is
+    $$1 - {{c}}^{ {{n}} } \approx {{kr}}.$$
+
+    **(c)** Let $q$ be the probability that the river stays below the new wall in one year. It must stay below it in all {{n}} years with probability ${{g}}$:
+    $$q^{ {{n}} } = {{g}}, \qquad q = {{g}}^{\frac{1}{ {{n}} }} \approx {{q}}.$$
+
+    The level with this area to its left is about ${{H}}$ m. With the full calculator values, this is about ${{xr}}$ m higher than the first wall.
+
+    The risk in any one year has to be very small. But the area far from the mean shrinks so quickly that a little extra height is enough.
+  verify: |
+    def answers(m, s, P, n, R, **rest):
+        m, s = Rational(m), Rational(s)
+        level = lambda q: m + s*sqrt(2)*erfinv(2*q - 1)
+        h = N(level(1 - Rational(P, 100)), 30)
+        q = N(1 - Rational(R, 100), 40)**Rational(1, n)
+        return {"a": h, "b": 1 - (1 - Rational(P, 100))**n, "c": N(level(q), 30) - h}
+
+# Rating: one idea, comparing two areas strip by strip after sliding one onto the other; nearest anchor: Specialist questions near 1660.
+- id: meth.continuous.normal-probabilities.how-fast-the-area-runs-out
+  title: "How Fast Does the Area Run Out?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    The density function of the standard normal distribution $Z$ is
+    $$\phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Show that $\phi(z + 1) = e^{-z - \frac{1}{2}} \times \phi(z)$.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands (z + 1)² in the index", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits the power into a product and recognizes φ(z)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $c$ be any real number. Prove that
+        $$P(Z > c + 1) < e^{-c - \frac{1}{2}} \times P(Z > c).$$
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: slide, description: "Writes P(Z > c + 1) as the area under y = φ(z + 1) to the right of z = c (sliding the curve 1 to the left)", points: 1, dimension: proof }
+          - { id: factor, description: "Uses part (a), and says that the factor is less than its value at z = c for every z > c", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Compares the two curves at every z > c, and so the two areas, to reach the result", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Deduce that of all the values of $Z$ above 2, less than 10% are above 3. Don't use the normal functions of a calculator.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: deduce, description: "Uses part (b) with c = 2 to get a fraction less than e^(−2.5) ≈ 0.082, which is less than 0.1", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Expand the square: $-\dfrac{(z + 1)^2}{2} = -\dfrac{z^2}{2} - z - \dfrac{1}{2}$. So
+    $$\phi(z + 1) = \frac{1}{\sqrt{2\pi}}\,e^{-\frac{z^2}{2}} \times e^{-z - \frac{1}{2}} = e^{-z - \frac{1}{2}} \times \phi(z).$$
+
+    **(b)** $P(Z > c + 1)$ is the area under $y = \phi(z)$ to the right of $z = c + 1$. Slide the curve 1 to the left. It becomes $y = \phi(z + 1)$, and the same area is now to the right of $z = c$.
+
+    By part (a), the height of the new curve is $e^{-z - \frac{1}{2}} \times \phi(z)$. When $z > c$, $e^{-z - \frac{1}{2}} < e^{-c - \frac{1}{2}}$, because $e$ to a smaller power is smaller. So for every $z > c$,
+    $$\phi(z + 1) < e^{-c - \frac{1}{2}} \times \phi(z).$$
+
+    The right side is $\phi(z)$ times a constant, so the area under it to the right of $c$ is $e^{-c - \frac{1}{2}} \times P(Z > c)$. The new curve is below it everywhere to the right of $c$, so its area is less:
+    $$P(Z > c + 1) < e^{-c - \frac{1}{2}} \times P(Z > c).$$
+
+    **(c)** The proportion of the values above 2 that are also above 3 is $\dfrac{P(Z > 3)}{P(Z > 2)}$. By part (b) with $c = 2$, this is less than $e^{-2.5} \approx 0.082$, which is less than 10%.
+
+# Rating: turns "expected to be one person" into a tail area, twice; nearest anchor: a three-set count (1420).
+- id: meth.continuous.normal-probabilities.tallest-in-town
+  title: "The Tallest Person in a Town and in a City"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1460
+  requiresCalculator: true
+  responseSkills: { calculation: 1410, reading: 1440, reasoning: 1450 }
+  variants:
+    - { m: 170, s: '8', a: '194.721858449', ar: '194.72', br: '208.03', d: '13.305536021', dr: '13.31' }
+    - { m: 175, s: '7', a: '196.631626143', ar: '196.63', br: '208.27', d: '11.642344019', dr: '11.64' }
+    - { m: 168, s: '9', a: '195.812090756', ar: '195.81', br: '210.78', d: '14.968728024', dr: '14.97' }
+    - { m: 172, s: '7.5', a: '195.176742296', ar: '195.18', br: '207.65', d: '12.47394002', dr: '12.47' }
+  stem: |
+    The heights of the adults in a country are normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm. One way to estimate the height of the tallest of $n$ adults is to find the height that you would expect exactly *one* of them to be above.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the height of the tallest adult in a town of 1000 adults, in centimeters.
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        A city has 1000 times as many adults as the town. How many centimeters taller than your answer to part (a) would you expect its tallest adult to be?
+      rating: 1460
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    Let $X \sim N({{m}}, {{s}}^2)$ be the height of an adult.
+
+    **(a)** Expecting one person out of 1000 to be taller than $h$ means that
+    $$1000 \times P(X > h) = 1, \qquad P(X > h) = 0.001.$$
+
+    So the area to the left of $h$ is $0.999$, and the inverse normal command gives $h \approx {{ar}}$.
+
+    **(b)** The city has $1\,000\,000$ adults, so now $P(X > h) = 0.000001$ and $h \approx {{br}}$. Keep all the decimal places. The difference is about ${{dr}}$ cm.
+
+    With a thousand times as many people, the tallest is only a little taller, because the curve falls away so quickly.
+  verify: |
+    def answers(m, s, **rest):
+        def height(n):
+            lo, hi = Float(0, 40), Float(12, 40)
+            for _ in range(110):
+                mid = (lo + hi)/2
+                if n*erfc(mid/sqrt(Integer(2))).evalf(40)/2 > 1:
+                    lo = mid
+                else:
+                    hi = mid
+            return m + Rational(str(s))*lo
+        return {"a": N(height(1000), 20), "b": N(height(1000000) - height(1000), 20)}
+
+# Rating: a two-stage probability with a normal area at each stage, then a condition run backward; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.second-try-after-training
+  title: "A Second Try After Some Training"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1470
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1460, reading: 1440 }
+  variants:
+    - { c: 60, m: 55, s: 10, n: 64, t: 8, x: '0.3085', y: '0.6915', a: '0.786657874077', ar: '0.7867', f: '0.4781', b: '0.607786880557', br: '0.6078' }
+    - { c: 50, m: 53, s: 12, n: 58, t: 10, x: '0.5987', y: '0.7881', a: '0.914983768679', ar: '0.9150', f: '0.3163', b: '0.34566453944', br: '0.3457' }
+    - { c: 70, m: 62, s: 9, n: 71, t: 7, x: '0.1870', y: '0.5568', a: '0.639691093883', ar: '0.6397', f: '0.4527', b: '0.707622318751', br: '0.7076' }
+    - { c: 80, m: 75, s: 15, n: 84, t: 10, x: '0.3694', y: '0.6554', a: '0.782723195187', ar: '0.7827', f: '0.4133', b: '0.528005120516', br: '0.5280' }
+  stem: |
+    To join a fire service, people take a fitness test and need a score of at least {{c}}. Scores on the first try are normally distributed with mean {{m}} and standard deviation {{s}}. Everybody who fails trains for a month and has one more try. Scores on the second try are normally distributed with mean {{n}} and standard deviation {{t}}, whatever the first score was.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a person passes, on the first or the second try.
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        A person has passed. Find the probability that this took two tries.
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    The probability of passing on the first try is $P(X \ge {{c}})$ with $X \sim N({{m}}, {{s}}^2)$, which is about ${{x}}$. For the second try, use $N({{n}}, {{t}}^2)$: about ${{y}}$.
+
+    **(a)** A person passes on the first try, or fails it and then passes the second:
+    $${{x}} + (1 - {{x}}) \times {{y}} \approx {{ar}}.$$
+
+    **(b)** The probability of failing first and then passing is about $(1 - {{x}}) \times {{y}} \approx {{f}}$. So
+    $$P(\text{two tries} \mid \text{passes}) \approx \frac{ {{f}} }{ {{ar}} } \approx {{br}}.$$
+  verify: |
+    def answers(c, m, s, n, t, **rest):
+        z = Symbol("z")
+        area = lambda mu, sd: Rational(1, 2) - erf(Rational(c - mu, sd)/sqrt(Integer(2)))/2
+        x, y = area(m, s), area(n, t)
+        fail = (1 - x)*(1 - y)
+        passed = 1 - fail
+        return {"a": N(passed, 20), "b": N(1 - x/passed, 20)}
+
+# Rating: sees that equal steps in X are equal steps in the standard score, with no values given; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.equal-steps-unknown-values
+  title: "Equal Steps With No Values Given"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { p: '0.2', q: '0.6', u: '-0.842', v: '0.253', w: '1.095', x: '1.348', y: '-1.937', a: '0.911221525884', ar: '0.9112', b: '0.026397766948', br: '0.0264' }
+    - { p: '0.3', q: '0.5', u: '-0.524', v: '0.000', w: '0.524', x: '0.524', y: '-1.049', a: '0.7', ar: '0.7000', b: '0.147134852721', br: '0.1471' }
+    - { p: '0.1', q: '0.4', u: '-1.282', v: '-0.253', w: '1.028', x: '0.775', y: '-2.310', a: '0.780788024479', ar: '0.7808', b: '0.010450832494', br: '0.0105' }
+    - { p: '0.25', q: '0.7', u: '-0.674', v: '0.524', w: '1.199', x: '1.723', y: '-1.873', a: '0.957582022479', ar: '0.9576', b: '0.030507963991', br: '0.0305' }
+  stem: |
+    $X$ is normally distributed. For certain numbers $k$ and $d$, with $d > 0$,
+    $$P(X < k) = {{p}} \qquad \text{and} \qquad P(X < k + d) = {{q}}.$$
+    The mean, the standard deviation, $k$ and $d$ are all unknown.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X < k + 2d)$.
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X < k - d)$.
+      rating: 1560
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    Use standard scores. The inverse normal command with $\mu = 0$ and $\sigma = 1$ gives the standard scores of $k$ and $k + d$:
+    $$z_1 \approx {{u}}, \qquad z_2 \approx {{v}}.$$
+
+    Moving $d$ to the right always adds $\dfrac{d}{\sigma}$ to the standard score, wherever you start. Here this step is $z_2 - z_1 \approx {{w}}$. So the standard scores of $k - d$, $k$, $k + d$ and $k + 2d$ are equally spaced.
+
+    **(a)** The standard score of $k + 2d$ is about ${{v}} + {{w}} = {{x}}$, and $P(Z < {{x}}) \approx {{ar}}$.
+
+    **(b)** The standard score of $k - d$ is about ${{y}}$, and $P(Z < {{y}}) \approx {{br}}$.
+
+    Keep all the decimal places until the end.
+  verify: |
+    def answers(p, q, **rest):
+        Phi = lambda x: erfc(-x/sqrt(Integer(2))).evalf(40)/2
+        def score(area):
+            lo, hi = Float(-9, 40), Float(9, 40)
+            for _ in range(110):
+                mid = (lo + hi)/2
+                if Phi(mid) < area:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        # Any scale will do, so choose k = 0 and d = 1 and solve for the mean and standard deviation.
+        z1, z2 = score(Rational(str(p))), score(Rational(str(q)))
+        sd = 1/(z2 - z1)
+        mu = -z1*sd
+        return {"a": N(Phi((2 - mu)/sd), 20), "b": N(Phi((-1 - mu)/sd), 20)}
+
+# Rating: solves for a moving interval with technology and needs the symmetry to get the second one; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.two-places-for-an-interval
+  title: "Two Places for the Same Interval"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { m: 50, s: 6, w: 10, p: '0.5', T: 90, a: '41.014188194', ar: '41.01', b: '48.985811806', br: '48.99' }
+    - { m: 80, s: 10, w: 12, p: '0.3', T: 148, a: '64.398294237', ar: '64.40', b: '83.601705763', br: '83.60' }
+    - { m: 120, s: 15, w: 30, p: '0.6', T: 210, a: '95.963774688', ar: '95.96', b: '114.036225312', br: '114.04' }
+    - { m: 30, s: 4, w: 5, p: '0.4', T: 55, a: '25.105994647', ar: '25.11', b: '29.894005353', br: '29.89' }
+  stem: |
+    $X \sim N({{m}}, {{s}}^2)$. There are two values of $k$ for which
+    $$P(k < X < k + {{w}}) = {{p}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Without finding either value, explain why the two values of $k$ add to ${{T}}$.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: mirror, description: "Uses the symmetry of the normal curve: the mirror image of one interval in the line x = μ has the same width and the same probability, so it is the other interval", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that the start of one interval and the end of the other are the same distance from the mean, so they add to 2μ, and deduces the total of the two starts", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the smaller value of $k$, correct to 2 decimal places.
+      rating: 1520
+      answer: { type: numeric, key: '{{a}}' }
+    - id: c
+      prompt: |
+        Find the larger value of $k$, correct to 2 decimal places.
+      rating: 1540
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The normal curve is symmetrical about $x = {{m}}$. Reflect the interval from $k$ to $k + {{w}}$ in this line. The image has the same width and the same area above it, so it is the other interval. Let it go from $j$ to $j + {{w}}$. The reflection swaps the ends, so $k$ and $j + {{w}}$ are the same distance from {{m}}, on opposite sides:
+    $$k + (j + {{w}}) = 2 \times {{m}}, \qquad k + j = {{T}}.$$
+
+    **(b)** Use `solve`, or the graph of $y = P(x < X < x + {{w}})$ and the line $y = {{p}}$. The smaller value is $k \approx {{ar}}$.
+
+    **(c)** By part (a), the larger value is ${{T}} - k \approx {{br}}$. A calculator may show only one of the two, so it helps to know that the other must exist.
+  verify: |
+    def answers(m, s, w, p, **rest):
+        P = lambda k: (erf((k + w - m)/(s*sqrt(Integer(2)))) - erf((k - m)/(s*sqrt(Integer(2))))).evalf(30)/2
+        goal = Rational(str(p))
+        def cross(lo, hi):
+            up = P(lo) < goal
+            for _ in range(80):
+                mid = (lo + hi)/2
+                if (P(mid) < goal) == up:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        center = Float(m - Rational(w, 2), 30)
+        return {"b": N(cross(center - 8*s, center), 20), "c": N(cross(center, center + 8*s), 20)}
+
+# Rating: turns a statement about F(X) into one about X, because F is increasing; nearest anchor: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.every-percentile-is-equally-likely
+  title: "Is Every Percentile Equally Likely?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { proof: 1720, reasoning: 1710, calculation: 1500 }
+  stem: |
+    $X$ is normally distributed, and $F(x) = P(X < x)$ is its cumulative distribution function. $F$ is an increasing function, and it takes every value between 0 and 1. If $x$ is a person's score, then $F(x)$ is the proportion of all people with a lower score. Choose a person at random and let $U = F(X)$, so $U$ is the proportion of people who scored lower than this person.
+  parts:
+    - id: a
+      prompt: |
+        Most scores are close to the mean, so {{who}} says, "Most values of $U$ must be close to $0.5$." Prove that this is wrong, by showing that $P(U < u) = u$ for every $u$ with $0 < u < 1$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: point, description: "For a given u, introduces the value x₀ with F(x₀) = u", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses the fact that F is increasing to show that U < u means exactly that X < x₀", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that P(U < u) = P(X < x₀) = F(x₀) = u", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A computer makes random numbers $R$ that are equally likely to be anywhere from 0 to 1, so $P(R < r) = r$ for $0 < r < 1$. It turns each one into a score: the value of $Y$ for which $F(Y) = R$. Prove that $Y$ has the same distribution as $X$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: turn, description: "Shows that Y < y means exactly that R < F(y), because F is increasing", points: 1, dimension: reasoning }
+          - { id: equal, description: "Concludes that P(Y < y) = F(y) = P(X < y) for every y", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The computer uses this method with $X \sim N(50, 10^2)$. Which score does it make from the random number $0.3$? Give your answer correct to 2 decimal places.
+      rating: 1400
+      answer: { type: numeric, key: '44.7559948729' }
+  words: { who: person }
+  solution: |
+    **(a)** Take any $u$ between 0 and 1. $F$ takes every value between 0 and 1, so there is a number $x_0$ with $F(x_0) = u$. Since $F$ is increasing, $F(X) < F(x_0)$ happens exactly when $X < x_0$. So
+    $$P(U < u) = P(F(X) < F(x_0)) = P(X < x_0) = F(x_0) = u.$$
+
+    So $U$ is equally likely to be anywhere from 0 to 1. For example, $U$ is between $0.4$ and $0.5$ with probability $0.1$, and between $0.9$ and $1$ with probability $0.1$ too. Many scores are close to the mean, but the people there are crowded together, so a small change in the score passes many people.
+
+    **(b)** Take any number $y$. Since $F$ is increasing, $Y < y$ happens exactly when $F(Y) < F(y)$, which is $R < F(y)$. So
+    $$P(Y < y) = P(R < F(y)) = F(y) = P(X < y).$$
+
+    This is true for every $y$, so $Y$ and $X$ have the same distribution.
+
+    **(c)** We need $P(X < y) = 0.3$. The inverse normal command, with area $0.3$, $\sigma = 10$ and $\mu = 50$, gives $y \approx 44.76$.
+  verify: |
+    def answers():
+        lo, hi = Float(0, 30), Float(100, 30)
+        for _ in range(90):
+            mid = (lo + hi)/2
+            if erfc(-(mid - 50)/(10*sqrt(Integer(2)))).evalf(30)/2 < Rational(3, 10):
+                lo = mid
+            else:
+                hi = mid
+        return {"c": N(lo, 20)}
+
+# Rating: replaces two unknowns by one through a fixed ratio; nearest anchor: a typical exam question near 1470.
+- id: meth.continuous.normal-probabilities.spread-that-grows-with-the-mean
+  title: "Spread That Grows With the Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { R: 10, r: '0.1', c: 180, Q: 5, a: '0.95', z: '1.6449', f: '1.1645', m: '154.574720959', mr: '154.57', y: '-1', b: '0.158655253931', br: '0.1587' }
+    - { R: 8, r: '0.08', c: 150, Q: 10, a: '0.9', z: '1.2816', f: '1.1025', m: '136.051444649', mr: '136.05', y: '-1.25', b: '0.105649773667', br: '0.1056' }
+    - { R: 12, r: '0.12', c: 220, Q: 2, a: '0.98', z: '2.0537', f: '1.2464', m: '176.5012821', mr: '176.50', y: '-0.8333', b: '0.202328380964', br: '0.2023' }
+    - { R: 15, r: '0.15', c: 90, Q: 20, a: '0.8', z: '0.8416', f: '1.1262', m: '79.911693314', mr: '79.91', y: '-0.6667', b: '0.252492537547', br: '0.2525' }
+  stem: |
+    A farm grows many kinds of apple. For every kind, the masses are normally distributed, and the standard deviation is {{R}}% of the mean.
+  parts:
+    - id: a
+      prompt: |
+        For one kind, {{Q}}% of the apples have a mass of more than {{c}} g. Find the mean mass of this kind, in grams.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        For *any* kind, what proportion of the apples have a mass of less than 90% of the mean for their kind?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Let the mean be $\mu$, so the standard deviation is ${{r}}\mu$. The area below {{c}} is ${{a}}$, and the standard score with this area below it is ${{z}}$. So
+    $$\frac{ {{c}} - \mu}{ {{r}}\mu} = {{z}}, \qquad {{c}} = \mu + {{r}}\mu \times {{z}} = {{f}}\mu, \qquad \mu \approx {{mr}} \text{ g}.$$
+
+    **(b)** The standard score of $0.9\mu$ is
+    $$\frac{0.9\mu - \mu}{ {{r}}\mu} = \frac{-0.1}{ {{r}} } \approx {{y}}.$$
+    The mean cancels, so the proportion is the same for every kind: $P(Z < {{y}}) \approx {{br}}$.
+  verify: |
+    def answers(R, c, Q, **rest):
+        z = N(sqrt(2)*erfinv(1 - 2*Rational(Q, 100)), 30)
+        r = Rational(R, 100)
+        m = symbols("m")
+        mean = solve(m + z*r*m - c, m)[0]
+        cdf = lambda x, u, s: (1 + erf((x - u)/(s*sqrt(2))))/2
+        return {"a": mean, "b": N(cdf(Rational(9, 10)*70, 70, r*70), 20)}
+
+# Rating: adds two tails and then conditions on them; nearest anchor: a typical exam question near 1440.
+- id: meth.continuous.normal-probabilities.too-long-or-too-short
+  title: "Too Long or Too Short?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { m: '50.3', s: '0.5', lo: '49', hi: '51', mid: '50', a: '0.0047', b: '0.0808', t: '0.0854178472575', tr: '0.0854', k: '0.9454307481', kr: '0.9454' }
+    - { m: '100.4', s: '0.8', lo: '98.5', hi: '101.5', mid: '100', a: '0.0088', b: '0.0846', t: '0.0933401974471', tr: '0.0933', k: '0.905994680366', kr: '0.9060' }
+    - { m: '20.1', s: '0.2', lo: '19.6', hi: '20.4', mid: '20', a: '0.0062', b: '0.0668', t: '0.0730168665946', tr: '0.0730', k: '0.914955740839', kr: '0.9150' }
+    - { m: '299', s: '1.5', lo: '297', hi: '303', mid: '300', a: '0.0912', b: '0.0038', t: '0.0950416002935', tr: '0.0950', k: '0.0403021472257', kr: '0.0403' }
+  stem: |
+    A machine cuts rods. Their lengths are normally distributed with mean ${{m}}$ mm and standard deviation ${{s}}$ mm. A rod is rejected if it is shorter than ${{lo}}$ mm or longer than ${{hi}}$ mm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a rod is rejected.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+    - id: b
+      prompt: |
+        A rod has been rejected. Find the probability that it is too long.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: |
+        The owner resets the machine, with the same standard deviation, so that a rejected rod is equally likely to be too long or too short. What is the new mean, in millimeters?
+      rating: 1400
+      answer: { type: numeric, key: '{{mid}}' }
+  solution: |
+    **(a)** Let $X$ be the length. There are two separate ways to be rejected:
+    $$P(X < {{lo}}) + P(X > {{hi}}) \approx {{a}} + {{b}}.$$
+    With full calculator values, the total is about ${{tr}}$.
+
+    **(b)** A rod that is too long is always rejected. So
+    $$P(\text{too long} \mid \text{rejected}) = \frac{P(X > {{hi}})}{P(\text{rejected})} \approx {{kr}},$$
+    with full calculator values.
+
+    **(c)** The two tails must have equal areas. The normal curve is symmetrical about its mean, so the mean must be halfway between ${{lo}}$ and ${{hi}}$, at ${{mid}}$ mm.
+  verify: |
+    def answers(m, s, lo, hi, **rest):
+        m, s, lo, hi = (Rational(str(v)) for v in (m, s, lo, hi))
+        below = lambda x, u: N(erfc((u - x)/(s*sqrt(2)))/2, 25)
+        above = lambda x, u: N(erfc((x - u)/(s*sqrt(2)))/2, 25)
+        u = symbols("u")
+        new = solve((u - lo) - (hi - u), u)[0]
+        assert abs(below(lo, new) - above(hi, new)) < 1e-20
+        total = below(lo, m) + above(hi, m)
+        return {"a": total, "b": above(hi, m)/total, "c": new}
+
+# Rating: sets two standard scores equal in size, then reverses a condition; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.equally-wrong-both-ways
+  title: "A Test That Is Equally Wrong Both Ways"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { m: 50, s: 8, n: 80, t: 12, w: 10, wd: '0.1', wc: '0.9', c: 62, z: '1.5', e: '0.0668072012689', er: '0.0668', o: '0.9332', sum: 20, num: 1240, g: '0.608158083063', gr: '0.6082' }
+    - { m: 40, s: 5, n: 70, t: 10, w: 5, wd: '0.05', wc: '0.95', c: 50, z: '2', e: '0.0227501319482', er: '0.0228', o: '0.9772', sum: 15, num: 750, g: '0.693329706525', gr: '0.6933' }
+    - { m: 100, s: 12, n: 140, t: 20, w: 25, wd: '0.25', wc: '0.75', c: 115, z: '1.25', e: '0.105649773667', er: '0.1056', o: '0.8944', sum: 32, num: 3680, g: '0.738339437426', gr: '0.7383' }
+    - { m: 30, s: 4, n: 51, t: 10, w: 2, wd: '0.02', wc: '0.98', c: 36, z: '1.5', e: '0.0668072012689', er: '0.0668', o: '0.9332', sum: 14, num: 504, g: '0.221832474305', gr: '0.2218' }
+  stem: |
+    A blood test measures the level of a protein. For healthy people the level is normally distributed with mean {{m}} and standard deviation {{s}}. For people with a certain disease it is normally distributed with mean {{n}} and standard deviation {{t}}. The test is *positive* if the level is above a number $c$.
+
+    The doctors choose $c$ so that the probability of a positive test for a healthy person is the same as the probability of a negative test for a person with the disease.
+  parts:
+    - id: a
+      prompt: |
+        $c =$
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Find the probability that the test gives the wrong result for a healthy person.
+      rating: 1450
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        {{w}}% of the people who take the test have the disease. A person's test is positive. Find the probability that this person has the disease.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{g}}', rounding: probability }
+  solution: |
+    **(a)** For a healthy person, a wrong result is an area *above* $c$. For a person with the disease, it is an area *below* $c$. The two areas are equal, so $c$ is the same number of standard deviations above the first mean as it is below the second:
+    $$\frac{c - {{m}} }{ {{s}} } = \frac{ {{n}} - c}{ {{t}} }.$$
+
+    Multiply both sides by ${{s}} \times {{t}}$ and solve: ${{t}}c - {{m}} \times {{t}} = {{n}} \times {{s}} - {{s}}c$, so ${{sum}}c = {{num}}$ and $c = {{c}}$.
+
+    **(b)** The standard score of {{c}} for healthy people is $\dfrac{ {{c}} - {{m}} }{ {{s}} } = {{z}}$. The probability of a wrong result is $P(Z > {{z}}) \approx {{er}}$.
+
+    **(c)** A positive test comes from a person with the disease (probability ${{wd}}$, positive with probability $1 - {{er}} = {{o}}$) or from a healthy person (probability ${{wc}}$, positive with probability ${{er}}$). So
+    $$P(\text{disease} \mid \text{positive}) = \frac{ {{wd}} \times {{o}} }{ {{wd}} \times {{o}} + {{wc}} \times {{er}} } \approx {{gr}}.$$
+
+    The test makes the same small proportion of mistakes in both groups. But there are many more healthy people, so many of the positive tests are theirs.
+  verify: |
+    def answers(m, s, n, t, w, **rest):
+        c = symbols("c")
+        cut = solve(Rational(1, s)*(c - m) - Rational(1, t)*(n - c), c)[0]
+        above = lambda x, u, d: N(erfc((x - u)/(d*sqrt(2)))/2, 25)
+        wrong = above(cut, m, s)
+        right = above(cut, n, t)
+        assert abs(1 - right - wrong) < 1e-20
+        w = Rational(w, 100)
+        return {"a": cut, "b": wrong, "c": w*right/(w*right + (1 - w)*wrong)}
+
+# Rating: turns a time into a speed, which reverses the inequality, and tests for symmetry; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.normal-speeds-strange-times
+  title: "Normal Speeds, Strange Times"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1570
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { d: 120, m: 80, s: 8, t: '1.6', x: 75, ex: '=', p: '0.265985529049', pr: '0.2660', u: '66.84', v: '93.16', l: '1.28812267466', lr: '1.2881', h: '1.79530068419', hr: '1.7953', M: '1.5', e: '0.212', f: '0.295' }
+    - { d: 90, m: 60, s: 5, t: '1.6', x: '56.25', ex: '=', p: '0.226627352377', pr: '0.2266', u: '51.78', v: '68.22', l: '1.31917868026', lr: '1.3192', h: '1.73826610958', hr: '1.7383', M: '1.5', e: '0.181', f: '0.238' }
+    - { d: 200, m: 100, s: 10, t: '2.5', x: 80, ex: '=', p: '0.0227501319482', pr: '0.0228', u: '83.55', v: '116.45', l: '1.71749689955', lr: '1.7175', h: '2.39373424558', hr: '2.3937', M: '2', e: '0.283', f: '0.394' }
+    - { d: 300, m: 75, s: 6, t: '4.4', x: '68.18', ex: '\approx', p: '0.127902203988', pr: '0.1279', u: '65.13', v: '84.87', l: '3.5348545357', lr: '3.5349', h: '4.60611016026', hr: '4.6061', M: '4', e: '0.465', f: '0.606' }
+  stem: |
+    Trucks drive {{d}} km from a mine to a port, each at its own steady speed. The speeds are normally distributed with mean {{m}} km/h and standard deviation {{s}} km/h. Let $T$ be the time that a truck takes, in hours.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(T > {{t}})$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        5% of the trucks take less than $a$ hours. Find $a$, correct to 4 decimal places.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{l}}', places: 4 }
+    - id: c
+      prompt: |
+        5% of the trucks take more than $b$ hours. Find $b$, correct to 4 decimal places.
+      rating: 1530
+      answer: { type: numeric, key: '{{h}}', places: 4 }
+    - id: d
+      prompt: |
+        Half of the trucks take longer than ${{M}}$ hours. Use this and your answers to (b) and (c) to explain why $T$ isn't normally distributed.
+      marks: 2
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: distances, description: "Compares how far a and b are from the median and finds that the distances are different", points: 1, dimension: reasoning }
+          - { id: symmetry, description: "Explains that for a normal distribution the 5th and 95th percentiles are equally far from the median, because the curve is symmetrical", points: 1, dimension: reasoning }
+  solution: |
+    Let $X$ be the speed, so $T = \dfrac{ {{d}} }{X}$. A *longer* time means a *lower* speed.
+
+    **(a)** $T > {{t}}$ when $X < \dfrac{ {{d}} }{ {{t}} } {{ex}} {{x}}$. So $P(T > {{t}}) = P\left(X < \dfrac{ {{d}} }{ {{t}} }\right) \approx {{pr}}$.
+
+    **(b)** The 5% of trucks with the shortest times have the *highest* speeds. 5% of the speeds are above ${{v}}$ km/h, so
+    $$a = \frac{ {{d}} }{ {{v}} } \approx {{lr}} \text{ hours},$$
+    with the full calculator value of the speed.
+
+    **(c)** 5% of the speeds are below ${{u}}$ km/h, so $b = \dfrac{ {{d}} }{ {{u}} } \approx {{hr}}$ hours.
+
+    **(d)** The median of $T$ is ${{M}}$. The value $a$ is about ${{e}}$ below it, but $b$ is about ${{f}}$ above it. A normal curve is symmetrical about its center, so the 5th and 95th percentiles would be the same distance from the median. They aren't, so $T$ isn't normal. The long times are more spread out than the short ones.
+  verify: |
+    def answers(d, m, s, t, **rest):
+        z = N(sqrt(2)*erfinv(Rational(9, 10)), 30)
+        t = Rational(str(t))
+        # Chance that a time is above y, from the speed
+        above = lambda y: N(erfc((m - d/y)/(s*sqrt(2)))/2, 25)
+        a, b = d/(m + z*s), d/(m - z*s)
+        assert abs(above(a) - 0.95) < 1e-12 and abs(above(b) - 0.05) < 1e-12
+        return {"a": above(t), "b": a, "c": b}
+
+# Rating: turns repeated halving into a tail area and a power of a half; nearest anchor: a typical exam question near 1490.
+- id: meth.continuous.normal-probabilities.only-the-top-half-goes-through
+  title: "Only the Top Half Goes Through"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1470, reasoning: 1500 }
+  variants:
+    - { m: 1500, s: 200, L: 2000, c: '1872.54637348', cr: '1872.55', p: '0.00621', i: '161.0', n: 8, nm: 7, A: 128, B: 256 }
+    - { m: 1200, s: 150, L: 1650, c: '1479.40978011', cr: '1479.41', p: '0.00135', i: '740.8', n: 10, nm: 9, A: 512, B: 1024 }
+    - { m: 1400, s: 250, L: 1900, c: '1865.68296686', cr: '1865.68', p: '0.0228', i: '44.0', n: 6, nm: 5, A: 32, B: 64 }
+    - { m: 1600, s: 180, L: 2230, c: '1935.29173614', cr: '1935.29', p: '0.000233', i: '4298.7', n: 13, nm: 12, A: 4096, B: 8192 }
+  stem: |
+    A very large number of players enter an online game contest. Their ratings are normally distributed with mean {{m}} and standard deviation {{s}}. In each round, the players who are still in the contest are split at the median of *their* ratings. The half with the higher ratings goes through, and the other half is out. Ratings don't change during the contest.
+  parts:
+    - id: a
+      prompt: |
+        Find the lowest rating that goes through round 5.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        After how many rounds do all the players who are left have ratings above {{L}} for the first time?
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Each round keeps the top half of the players who are left. After 5 rounds, the players left are the top $\left(\dfrac{1}{2}\right)^5 = \dfrac{1}{32}$ of *all* the players. So find the rating $k$ with $P(X > k) = \dfrac{1}{32}$, which is $P(X < k) = \dfrac{31}{32}$. The inverse normal command gives $k \approx {{cr}}$.
+
+    **(b)** The proportion of all players with ratings above {{L}} is $P(X > {{L}}) \approx {{p}}$, which is 1 in about ${{i}}$. After $n$ rounds, the top $\dfrac{1}{2^n}$ are left. All of them are above {{L}} when
+    $$\frac{1}{2^n} \le P(X > {{L}}), \qquad \text{that is,} \qquad 2^n \ge {{i}}.$$
+
+    Since $2^{ {{nm}} } = {{A}}$ is too small and $2^{ {{n}} } = {{B}}$ is large enough, this first happens after {{n}} rounds.
+  verify: |
+    def answers(m, s, L, **rest):
+        above = lambda x: N(erfc((x - m)/(s*sqrt(2)))/2, 25)
+        cut = m + s*N(sqrt(2)*erfinv(1 - 2*Rational(1, 32)), 25)
+        assert abs(above(cut) - Rational(1, 32)) < 1e-15
+        left, n = Rational(1), 0
+        while left > above(L):
+            left, n = left/2, n + 1
+        return {"a": cut, "b": n}
+
+# Rating: finds one area, adds the given one, then an inverse normal; nearest anchor: Specialist questions near 1390.
+- id: meth.continuous.normal-probabilities.area-that-starts-at-a-value
+  title: "An Area That Starts Partway Along"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1390
+  requiresCalculator: true
+  responseSkills: { calculation: 1360, reasoning: 1380 }
+  variants:
+    - { m: 50, s: 8, a: 46, p: '0.4', q: '0.3085', t: '0.7085', k: '54.392938762', r: '54.39' }
+    - { m: 120, s: 15, a: 130, p: '0.2', q: '0.7475', t: '0.9475', k: '144.317277834', r: '144.32' }
+    - { m: '6.5', s: '1.2', a: 5, p: '0.6', q: '0.1056', t: '0.7056', k: '7.148864241', r: '7.15' }
+    - { m: 300, s: 25, a: 280, p: '0.35', q: '0.2119', t: '0.5619', k: '303.891875037', r: '303.89' }
+  stem: |
+    $X$ is normally distributed with mean ${{m}}$ and standard deviation ${{s}}$. Find the value of $k$ for which
+    $$P({{a}} < X < k) = {{p}}.$$
+  parts:
+    - id: a
+      prompt: "$k =$"
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The inverse normal command needs the *whole* area to the left of $k$. This is the area to the left of {{a}} and the area from {{a}} to $k$ together.
+
+    First, $P(X < {{a}}) \approx {{q}}$. So
+    $$P(X < k) \approx {{q}} + {{p}} = {{t}}.$$
+
+    The inverse normal command, with an unrounded area, gives $k \approx {{r}}$.
+  verify: |
+    def answers(m, s, a, p, **rest):
+        m, s, a, p = (Rational(str(z)) for z in (m, s, a, p))
+        left = (1 + erf((a - m)/(s*sqrt(2))))/2
+        return {"a": N(m + s*sqrt(2)*erfinv(N(2*(left + p) - 1, 30)), 15)}
+
+# Rating: one conditional probability run backward to the condition itself; nearest anchor: Specialist questions near 1470.
+- id: meth.continuous.normal-probabilities.where-was-the-cut-off
+  title: "Finding the Score Needed for an Interview"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1440, reasoning: 1470, reading: 1460 }
+  variants:
+    - { m: 60, s: 12, b: 80, R: 25, r: '0.25', q: '0.0478', t: '0.1912', t4: '0.191161409091', l: '0.8088', k: '70.483493144', kr: '70.48' }
+    - { m: 500, s: 100, b: 700, R: 20, r: '0.2', q: '0.0228', t: '0.1138', t4: '0.113750659741', l: '0.8862', k: '620.682040001', kr: '620.68' }
+    - { m: 25, s: 4, b: 30, R: 40, r: '0.4', q: '0.1056', t: '0.2641', t4: '0.264124434167', l: '0.7359', k: '27.522725568', kr: '27.52' }
+    - { m: 170, s: 8, b: 185, R: 10, r: '0.1', q: '0.0304', t: '0.3040', t4: '0.303963617653', l: '0.6960', k: '174.104275457', kr: '174.10' }
+  stem: |
+    A very large number of people take a test for a job. The scores are normally distributed with mean {{m}} and standard deviation {{s}}. Everyone with a score above a certain number $c$ gets an interview. The company doesn't say what $c$ is. But it does say that {{R}}% of the people *who got an interview* had a score above {{b}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of all the people got an interview?
+      rating: 1460
+      answer: { type: numeric, key: '{{t4}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $c$, correct to 2 decimal places. $c =$
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $X$ be the score of a person chosen at random. We are told that $P(X > {{b}} \mid X > c) = {{r}}$. Some of the people interviewed scored {{b}} or less, so $c$ is less than {{b}}. A score above {{b}} is then automatically above $c$, and
+    $$\frac{P(X > {{b}})}{P(X > c)} = {{r}}, \qquad P(X > c) = \frac{P(X > {{b}})}{ {{r}} } \approx \frac{ {{q}} }{ {{r}} }.$$
+    With the unrounded value of $P(X > {{b}})$, this is about ${{t}}$.
+
+    **(b)** The area to the left of $c$ is about $1 - {{t}} = {{l}}$. The inverse normal command gives $c \approx {{kr}}$.
+  verify: |
+    def answers(m, s, b, r, **rest):
+        r = Rational(str(r))
+        above = N(erfc((b - m)/(s*sqrt(Integer(2))))/2/r, 30)
+        return {"a": N(above, 15), "b": N(m + s*sqrt(2)*erfinv(1 - 2*above), 15)}
+
+# Rating: a weighted total of two normal areas, then solved backward with no inverse command that does it in one step; nearest anchor: Specialist questions near 1550.
+- id: meth.continuous.normal-probabilities.door-for-a-mixed-crowd
+  title: "How High Should the Doorway Be?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550, reading: 1530 }
+  variants:
+    - { w: 50, u: '0.5', v: '0.5', m: 165, s: '6.5', M: 178, S: 7, c: 190, P: 1, p: '0.01', k: '0.021649063', r: '0.0216', h: '192.3780725', hr: '192.38', x: '0.0001', y: '0.0432' }
+    - { w: 40, u: '0.4', v: '0.6', m: 164, s: '6', M: 177, S: '7.5', c: 185, P: 2, p: '0.02', k: '0.085929767', r: '0.0859', h: '190.754636957', hr: '190.75', x: '0.0002', y: '0.1431' }
+    - { w: 60, u: '0.6', v: '0.4', m: 166, s: '6.5', M: 179, S: '6.5', c: 188, P: 1, p: '0.01', k: '0.033447855', r: '0.0334', h: '191.74599932', hr: '191.75', x: '0.0004', y: '0.0831' }
+    - { w: 30, u: '0.3', v: '0.7', m: 163, s: '6', M: 176, S: 7, c: 186, P: 5, p: '0.05', k: '0.053613571', r: '0.0536', h: '186.257803272', hr: '186.26', x: '0.0001', y: '0.0766' }
+  stem: |
+    Of the adults who visit a castle, {{w}}% are women. The women's heights are normally distributed with mean {{m}} cm and standard deviation ${{s}}$ cm. The men's heights are normally distributed with mean {{M}} cm and standard deviation ${{S}}$ cm. A visitor who is taller than a doorway has to bend down to go through it.
+  parts:
+    - id: a
+      prompt: |
+        One doorway is {{c}} cm high. Find the probability that an adult visitor chosen at random has to bend down.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        The owners want a new doorway for which only {{P}}% of all the adult visitors have to bend down. How high should it be, in centimeters, correct to 2 decimal places?
+      rating: 1560
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Let $W$ be a woman's height and $M$ a man's height. Then $P(W > {{c}}) \approx {{x}}$ and $P(M > {{c}}) \approx {{y}}$. Weight each by the proportion of visitors, and use unrounded areas:
+    $${{u}} \times P(W > {{c}}) + {{v}} \times P(M > {{c}}) \approx {{r}}.$$
+
+    **(b)** The heights of *all* the visitors together aren't normally distributed, so one inverse normal command isn't enough. Write the condition for a height of $h$ cm instead:
+    $${{u}} \times P(W > h) + {{v}} \times P(M > h) = {{p}}.$$
+
+    The left side falls as $h$ increases, so there is only one solution. Solve it on a calculator with `solve`, or draw the graph of the left side and see where it reaches the height ${{p}}$. The doorway should be about ${{hr}}$ cm high.
+  verify: |
+    def answers(u, v, m, s, M, S, c, p, **rest):
+        u, v, s, S, p = (Rational(str(z)) for z in (u, v, s, S, p))
+        def above(h):
+            return N(u*erfc((h - m)/(s*sqrt(Integer(2))))/2 + v*erfc((h - M)/(S*sqrt(Integer(2))))/2, 30)
+        lo, hi = Float(150, 30), Float(230, 30)
+        for _ in range(90):
+            mid = (lo + hi)/2
+            if above(mid) > p:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(above(Integer(c)), 15), "b": N(lo, 15)}
+
+# Rating: a chance for one item feeds an "at least" count that has to be run up to a target; nearest anchor: Specialist questions near 1560.
+- id: meth.continuous.normal-probabilities.enough-parts-that-fit
+  title: "Making Enough Parts That Fit"
+  skills: { primary: meth.continuous.normal-probabilities, secondary: [meth.discrete.binomial-problems] }
+  subsection: "Normal within a larger problem"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1550, reading: 1520, synthesis: 1550 }
+  variants:
+    - { m: 300, s: '1.5', lo: '298', hi: '302', g: 20, c: '0.95', p: '0.817577561', r: '0.8176', e: '24.46', b: 28, n: 29, x: '0.9446', y: '0.9722' }
+    - { m: 150, s: '0.8', lo: '149', hi: '151', g: 12, c: '0.95', p: '0.788700453', r: '0.7887', e: '15.21', b: 18, n: 19, x: '0.9336', y: '0.9683' }
+    - { m: 80, s: '0.6', lo: '79.2', hi: '80.8', g: 30, c: '0.99', p: '0.817577561', r: '0.8176', e: '36.69', b: 43, n: 44, x: '0.9826', y: '0.9911' }
+    - { m: 200, s: '1.2', lo: '198.5', hi: '201.5', g: 15, c: '0.9', p: '0.788700453', r: '0.7887', e: '19.02', b: 21, n: 22, x: '0.8638', y: '0.9259' }
+  stem: |
+    A workshop makes rods for a machine. The lengths of the rods are normally distributed with mean {{m}} mm and standard deviation ${{s}}$ mm, and they are independent. A rod fits if its length is between ${{lo}}$ mm and ${{hi}}$ mm. The machine needs {{g}} rods that fit.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that a rod fits.
+      rating: 1300
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        All the rods have to be made in one batch, before any of them is measured. What is the least number that the workshop should make, for a probability of at least ${{c}}$ that {{g}} or more of them fit?
+      rating: 1560
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** Let $L$ be the length of a rod in millimeters. Then $P({{lo}} < L < {{hi}}) \approx {{r}}$.
+
+    **(b)** Suppose that $n$ rods are made, and let $Y$ be the number that fit. Then $Y \sim \text{Bin}(n, p)$, with $p$ from part (a), kept unrounded. We need the smallest $n$ with $P(Y \ge {{g}}) \ge {{c}}$.
+
+    Making ${{g}} \div {{r}} \approx {{e}}$ rods would give {{g}} that fit *on average*, but then there would often be too few. So try larger numbers with the binomial CDF:
+
+    - for $n = {{b}}$, $P(Y \ge {{g}}) \approx {{x}}$;
+    - for $n = {{n}}$, $P(Y \ge {{g}}) \approx {{y}}$.
+
+    Making more rods always increases this probability. So the workshop should make at least {{n}} rods.
+  verify: |
+    def answers(m, s, lo, hi, g, c, **rest):
+        s, lo, hi, c = (Rational(str(z)) for z in (s, lo, hi, c))
+        cdf = lambda x: (1 + erf((x - m)/(s*sqrt(Integer(2)))))/2
+        p = N(cdf(hi) - cdf(lo), 30)
+        n = g
+        while sum(binomial(n, k)*p**k*(1 - p)**(n - k) for k in range(g)) > 1 - c:
+            n += 1
+        return {"a": N(p, 15), "b": n}
+
+# Rating: an equation between two areas with the unknown mean in both, which has to be set up and solved by technology; nearest anchor: Specialist questions near 1570.
+- id: meth.continuous.normal-probabilities.twice-as-many-over-one-line
+  title: "The Mean From a Ratio of Two Counts"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1540, reasoning: 1570 }
+  variants:
+    - { s: '4', a: 20, b: 25, R: '3 times', r: 3, k: '22.082693523', kr: '22.08', j: '0.69870284', jr: '0.6987' }
+    - { s: '10', a: 60, b: 70, R: 'twice', r: 2, k: '66.862755247', kr: '66.86', j: '0.75373031', jr: '0.7537' }
+    - { s: '6', a: 40, b: 50, R: '5 times', r: 5, k: '43.677800644', kr: '43.68', j: '0.730050845', jr: '0.7301' }
+    - { s: '1.5', a: 8, b: 9, R: 'twice', r: 2, k: '7.968240971', kr: '7.97', j: '0.491553951', jr: '0.4916' }
+  stem: |
+    The lengths of the fish in a lake are normally distributed with a standard deviation of ${{s}}$ cm. The mean isn't known. A large random sample shows that there are {{R}} as many fish longer than {{a}} cm as there are fish longer than {{b}} cm.
+  parts:
+    - id: a
+      prompt: |
+        Estimate the mean length in centimeters, correct to 2 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Estimate the proportion of the fish that are longer than {{a}} cm.
+      rating: 1500
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** Let $X$ be the length of a fish and $\mu$ the mean, in centimeters. The information says that
+    $$P(X > {{a}}) = {{r}} \times P(X > {{b}}).$$
+
+    Neither probability is known, so the inverse normal command can't be used. But both depend only on $\mu$. In terms of the standard normal variable $Z$,
+    $$P\left(Z > \frac{ {{a}} - \mu}{ {{s}} }\right) = {{r}} \times P\left(Z > \frac{ {{b}} - \mu}{ {{s}} }\right).$$
+
+    Solve this for $\mu$ on a calculator, for example by drawing both sides as graphs and finding where they meet. The only solution is $\mu \approx {{kr}}$.
+
+    It makes sense that there is only one. If the mean were far above both lengths, nearly all the fish would be longer than both, and the counts would be almost equal. As the mean falls, fish over the greater length become rare much faster than fish over the other, so the ratio keeps growing. It passes {{r}} once.
+
+    **(b)** With this mean, $P(X > {{a}}) \approx {{jr}}$.
+  verify: |
+    def answers(s, a, b, r, **rest):
+        s = Rational(str(s))
+        above = lambda x, m: N(erfc((x - m)/(s*sqrt(Integer(2))))/2, 30)
+        lo, hi = N(a - 4*s, 30), N(b + 4*s, 30)
+        grid = [lo + (hi - lo)*i/60 for i in range(61)]
+        signs = [above(a, m) > r*above(b, m) for m in grid]
+        change = [i for i in range(60) if signs[i] != signs[i + 1]]
+        assert len(change) == 1
+        lo, hi = grid[change[0]], grid[change[0] + 1]
+        for _ in range(80):
+            mid = (lo + hi)/2
+            if (above(a, mid) > r*above(b, mid)) == signs[change[0]]:
+                lo = mid
+            else:
+                hi = mid
+        return {"a": N(lo, 15), "b": N(above(a, lo), 15)}
+
+# Rating: sees that no table or inverse command gives σ directly, so solves with a graph; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.a-band-that-is-off-center
+  title: "A Band That Isn't Centered on the Mean"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  requiresCalculator: true
+  variants:
+    - { m: 50, lo: 48, hi: 55, p: '0.9', P: 90, u: 5, v: 2, k: '1.5560573202974', K: '1.56' }
+    - { m: 120, lo: 115, hi: 122, p: '0.8', P: 80, u: 2, v: 5, k: '2.2488135969532', K: '2.25' }
+    - { m: 30, lo: 27, hi: 31, p: '0.7', P: 70, u: 1, v: 3, k: '1.6173664603025', K: '1.62' }
+    - { m: 200, lo: 196, hi: 210, p: '0.95', P: 95, u: 10, v: 4, k: '2.4315469143417', K: '2.43' }
+  stem: |
+    A machine fills packets of nuts. The masses of the packets, in grams, are normally distributed with mean {{m}} and standard deviation $\sigma$. {{P}}% of the packets have a mass between {{lo}} g and {{hi}} g.
+  parts:
+    - id: a
+      prompt: |
+        Find $\sigma$. $\sigma =$
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The two ends of the band are not the same distance from the mean: {{lo}} is {{v}} below it, and {{hi}} is {{u}} above it. So the band isn't the middle {{P}}% of the packets, and the inverse normal command can't be used straight away.
+
+    Write the condition with standard scores:
+    $$P\left(-\frac{ {{v}} }{\sigma} < Z < \frac{ {{u}} }{\sigma}\right) = {{p}}.$$
+
+    Solve this with a calculator. For example, let $x$ stand for $\sigma$, draw the graph of the probability on the left against $x$, and find where it reaches ${{p}}$. This gives $\sigma \approx {{K}}$.
+
+    There is only one solution. The mean is inside the band, so when $\sigma$ gets larger, more of the packets are outside the band at both ends, and the probability always falls.
+  verify: |
+    def answers(m, lo, hi, p, **rest):
+        import math
+        F = lambda z: (1 + math.erf(z/math.sqrt(2)))/2
+        g = lambda s: F((hi - m)/s) - F((lo - m)/s) - float(p)
+        a, b = 0.05, 60.0
+        assert g(a) > 0 > g(b)
+        for _ in range(200):
+            c = (a + b)/2
+            if g(c) > 0: a = c
+            else: b = c
+        return {"a": Float(a, 15)}
+
+# Rating: compares two standard scores for very different reject rates; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.continuous.normal-probabilities.one-reject-in-ten-thousand
+  title: "Only One Reject in Ten Thousand"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Finding an unknown mean or standard deviation"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { d: '0.5', r: 5, g: '0.025', z: '1.9600', a: '0.2551067284623', A: '0.2551', b: '49.6229868935', B: '49.62', t: '0.1285' }
+    - { d: 2, r: 8, g: '0.04', z: '1.7507', a: '1.1424092719088', A: '1.1424', b: '55.002063378', B: '55.00', t: '0.5141' }
+    - { d: '0.3', r: 2, g: '0.01', z: '2.3263', a: '0.1289574974352', A: '0.1290', b: '40.2058107877', B: '40.21', t: '0.0771' }
+    - { d: '1.5', r: 10, g: '0.05', z: '1.6449', a: '0.9119352478677', A: '0.9119', b: '57.72227787', B: '57.72', t: '0.3855' }
+  stem: |
+    The lengths of the screws from a factory are normally distributed. The mean is exactly the length that is wanted. A screw is rejected if its length is wrong by more than ${{d}}$ mm, in either direction. At the moment, {{r}}% of the screws are rejected.
+  parts:
+    - id: a
+      prompt: |
+        Find the standard deviation of the lengths in millimeters, correct to 4 decimal places.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}', places: 4 }
+    - id: b
+      prompt: |
+        The factory wants to reject only 1 screw in 10 000. The mean and the ${{d}}$ mm limit stay the same. By what percentage must the standard deviation be reduced? Give a number, correct to 2 decimal places.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Half of the rejected screws are too long. So $P(X > \mu + {{d}}) = {{g}}$. The standard score with an area of ${{g}}$ above it is about ${{z}}$, so
+    $$\frac{ {{d}} }{\sigma} = {{z}} \quad\Rightarrow\quad \sigma \approx {{A}} \text{ mm}.$$
+
+    **(b)** Now the area above $\mu + {{d}}$ must be half of $\dfrac{1}{10\,000}$, which is $0.00005$. The standard score is about $3.8906$. So the new standard deviation is $\dfrac{ {{d}} }{3.8906} \approx {{t}}$ mm.
+
+    As a fraction of the old one, this is $\dfrac{ {{z}} }{3.8906}$, because ${{d}}$ cancels. So the reduction is
+    $$\left(1 - \frac{ {{z}} }{3.8906}\right) \times 100 \approx {{B}} \text{ percent}.$$
+  verify: |
+    def answers(d, r, **rest):
+        z = lambda out: sqrt(2)*erfinv(1 - out)
+        old = Rational(d)/z(Rational(r, 100))
+        new = Rational(d)/z(Rational(1, 10000))
+        return {"a": N(old, 20), "b": N(100*(old - new)/old, 20)}
+
+# Rating: sets up an equation for an unknown mixture, then turns the condition around; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.how-much-of-each-kind
+  title: "How Many of Them Were Trained?"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1470 }
+  requiresCalculator: true
+  variants:
+    - { m: 82, s: 6, n: 70, t: 8, c: 80, Q: 30, q: '0.3', a: '0.6306', b: '0.1056', k: '0.3702551651547', K: '0.3703', j: '0.7782253357691', J: '0.7782' }
+    - { m: 46, s: 5, n: 38, t: 4, c: 45, Q: 25, q: '0.25', a: '0.5793', b: '0.0401', k: '0.3893557640723', K: '0.3894', j: '0.90215242705995', J: '0.9022' }
+    - { m: 90, s: 7, n: 76, t: 10, c: 85, Q: 40, q: '0.4', a: '0.7625', b: '0.1841', k: '0.3733306004715', K: '0.3733', j: '0.7116378794295', J: '0.7116' }
+    - { m: 64, s: 9, n: 55, t: 6, c: 65, Q: 20, q: '0.2', a: '0.4558', b: '0.0478', k: '0.3730868505716', K: '0.3731', j: '0.8501979987218', J: '0.8502' }
+  stem: |
+    Everybody who applies for a job takes a test. Some of them went to a training course first. The scores of the people who trained are normally distributed with mean {{m}} and standard deviation {{s}}. The scores of the others are normally distributed with mean {{n}} and standard deviation {{t}}. Altogether, {{Q}}% of the applicants score more than {{c}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of the applicants went to the course?
+      marks: 3
+      rating: 1510
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        An applicant chosen at random scored more than {{c}}. Find the probability that this person went to the course.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{j}}', rounding: probability }
+  solution: |
+    **(a)** From a calculator, the probability of a score above {{c}} is about ${{a}}$ for a person who trained, and about ${{b}}$ for anyone else.
+
+    Let $w$ be the proportion who trained. Add the two ways to score more than {{c}}:
+    $${{a}}w + {{b}}(1 - w) = {{q}} \quad\Rightarrow\quad w = \frac{ {{q}} - {{b}} }{ {{a}} - {{b}} } \approx {{K}}.$$
+    (Keep all the decimal places on the calculator until the end.)
+
+    **(b)** Of all the applicants, a proportion of $w \times {{a}}$ trained *and* scored more than {{c}}. So
+    $$P(\text{trained} \mid \text{score} > {{c}}) = \frac{w \times {{a}} }{ {{q}} } \approx {{J}}.$$
+  verify: |
+    def answers(m, s, n, t, c, Q, **rest):
+        up = lambda u, v: erfc((c - u)/(v*sqrt(2)))/2
+        w = symbols("w")
+        a, b, q = N(up(m, s), 30), N(up(n, t), 30), Rational(Q, 100)
+        v = solve(a*w + b*(1 - w) - q, w)[0]
+        return {"a": v, "b": v*a/q}
+
+# Rating: splits a target probability between two independent measurements; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.continuous.normal-probabilities.both-measurements-must-fit
+  title: "Both Measurements Must Fit"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1460 }
+  requiresCalculator: true
+  variants:
+    - { d: '0.5', s: '0.2', e: '0.8', P: 95, p: '0.95', a: '0.9875806693484', A: '0.9876', h: '0.9619', g: '0.9810', z: '2.0743', k: '0.38567589600603', K: '0.3857' }
+    - { d: '1.5', s: '0.8', e: 2, P: 90, p: '0.9', a: '0.9392072764695', A: '0.9392', h: '0.9583', g: '0.9791', z: '2.0361', k: '0.9822928910155', K: '0.9823' }
+    - { d: '0.4', s: '0.15', e: '0.6', P: 98, p: '0.98', a: '0.9923392388648', A: '0.9923', h: '0.9876', g: '0.9938', z: '2.4996', k: '0.2400415155325', K: '0.2400' }
+    - { d: 2, s: '0.9', e: '1.2', P: 92, p: '0.92', a: '0.97373170861796', A: '0.9737', h: '0.9448', g: '0.9724', z: '1.9174', k: '0.6258323078014', K: '0.6258' }
+  stem: |
+    A factory cuts glass for windows. The width and the height of a piece are independent, and both are normally distributed. Their means are exactly the sizes that are wanted. A piece fits if its width is wrong by at most ${{d}}$ mm *and* its height is wrong by at most ${{e}}$ mm. The standard deviation of the widths is ${{s}}$ mm.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the width of a piece is acceptable.
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        {{P}}% of the pieces must fit. What is the greatest standard deviation that the heights can have, in millimeters? Give your answer correct to 4 decimal places.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}', places: 4 }
+  solution: |
+    **(a)** Let $W$ be the error in the width, so $W \sim N\left(0, {{s}}^2\right)$. From a calculator, $P(-{{d}} \le W \le {{d}}) \approx {{A}}$.
+
+    **(b)** The width and the height are independent, so the probabilities multiply. Let $h$ be the probability that the height is acceptable:
+    $${{A}} \times h = {{p}} \quad\Rightarrow\quad h \approx {{h}}.$$
+
+    The height is centered on the size that is wanted, so this is the middle area. The area below the upper limit is $\dfrac{1 + h}{2} \approx {{g}}$, and its standard score is about ${{z}}$. So
+    $$\frac{ {{e}} }{\sigma} \approx {{z}} \quad\Rightarrow\quad \sigma \approx {{K}} \text{ mm}.$$
+    A larger standard deviation would make fewer heights acceptable, so this is the greatest possible.
+  verify: |
+    def answers(d, s, e, P, **rest):
+        a = erf(Rational(d)/(Rational(s)*sqrt(2)))
+        h = Rational(P, 100)/N(a, 40)
+        return {"a": N(a, 20), "b": N(Rational(e)/(sqrt(2)*erfinv(h)), 20)}
+
+# Rating: one idea, that the two areas at the median must balance, so the standard scores are opposite; nearest: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.median-of-two-groups-together
+  title: "The Median of Two Groups Together"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1720
+  responseSkills: { calculation: 1610, reasoning: 1710, proof: 1710 }
+  variants:
+    - { u: 160, a: 6, v: 174, b: 8, k: 166, x: 6, y: 8 }
+    - { u: 50, a: 4, v: 65, b: 6, k: 56, x: 6, y: 9 }
+    - { u: 20, a: 9, v: 32, b: 3, k: 29, x: 9, y: 3 }
+    - { u: 300, a: 25, v: 335, b: 10, k: 325, x: 25, y: 10 }
+  stem: |
+    Half of a very large population belongs to group 1, and half to group 2. The heights in group 1 are normally distributed with mean $\mu_1$ and standard deviation $\sigma_1$. In group 2 they are normally distributed with mean $\mu_2$ and standard deviation $\sigma_2$, where $\mu_1 < \mu_2$. Let $m$ be the median height of the whole population, so half of all the people are shorter than $m$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\mu_1 < m < \mu_2$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: average, description: "Says that the proportions of the two groups that are shorter than m have an average of 1/2", points: 1, dimension: reasoning }
+          - { id: low, description: "Shows that m ≤ μ₁ is impossible (at most half of group 1, and less than half of group 2, would be shorter)", points: 1, dimension: reasoning }
+          - { id: high, description: "Shows in the same way that m ≥ μ₂ is impossible, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\dfrac{m - \mu_1}{\sigma_1} = \dfrac{\mu_2 - m}{\sigma_2}$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: balance, description: "Sees that the proportion of group 1 below m equals the proportion of group 2 above m", points: 1, dimension: reasoning }
+          - { id: scores, description: "Writes both with standard scores", points: 1, dimension: reasoning }
+          - { id: symmetry, description: "Uses the symmetry of the standard normal distribution, and that equal areas give equal standard scores, to conclude", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Find $m$ if $\mu_1 = {{u}}$, $\sigma_1 = {{a}}$, $\mu_2 = {{v}}$ and $\sigma_2 = {{b}}$. No calculator is needed.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $p_1$ and $p_2$ be the proportions of group 1 and group 2 that are shorter than $m$. The groups are equally large, so the proportion of everybody who is shorter than $m$ is $\dfrac{p_1 + p_2}{2}$. This is $\dfrac{1}{2}$, so $p_1 + p_2 = 1$.
+
+    **(a)** Suppose that $m \le \mu_1$. Then at most half of group 1 is shorter than $m$, so $p_1 \le \dfrac{1}{2}$. Also $m < \mu_2$, so $p_2 < \dfrac{1}{2}$. Then $p_1 + p_2 < 1$, which is impossible.
+
+    Suppose that $m \ge \mu_2$. In the same way, $p_2 \ge \dfrac{1}{2}$ and $p_1 > \dfrac{1}{2}$, so $p_1 + p_2 > 1$. This is impossible too. So $\mu_1 < m < \mu_2$.
+
+    **(b)** Since $p_1 = 1 - p_2$, the proportion of group 1 that is *below* $m$ equals the proportion of group 2 that is *above* $m$. With standard scores,
+    $$P\left(Z < \frac{m - \mu_1}{\sigma_1}\right) = P\left(Z > \frac{m - \mu_2}{\sigma_2}\right).$$
+    The standard normal distribution is symmetrical about 0, so the right side equals $P\left(Z < \dfrac{\mu_2 - m}{\sigma_2}\right)$. Two equal areas below give the same standard score. So
+    $$\frac{m - \mu_1}{\sigma_1} = \frac{\mu_2 - m}{\sigma_2}.$$
+
+    **(c)** By part (b), the distances from $m$ to the two means are in the ratio ${{a}} : {{b}}$. Together they are ${{v}} - {{u}}$, so they are ${{x}}$ and ${{y}}$. So $m = {{u}} + {{x}} = {{k}}$.
+  verify: |
+    def answers(u, a, v, b, **rest):
+        import math
+        F = lambda z: (1 + math.erf(z/math.sqrt(2)))/2
+        g = lambda x: F((x - u)/a) + F((x - v)/b) - 1
+        lo, hi = float(u), float(v)
+        for _ in range(100):
+            c = (lo + hi)/2
+            if g(c) < 0: lo = c
+            else: hi = c
+        assert abs(lo - round(lo)) < 1e-9
+        return {"c": round(lo)}
+
+# Rating: turns the discriminant into two tails, then a conditional probability; nearest anchor: sec²x = 2 tan x (1420) and a little more.
+- id: meth.continuous.normal-probabilities.solutions-by-chance
+  title: "A Quadratic With a Normal Coefficient"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Conditional normal probabilities"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { m: 1, s: 5, c: 9, d: 36, r: 6, u: '0.1587', v: '0.0808', a: '0.2394119132', A: '0.2394', b: '0.6626873819', B: '0.6627' }
+    - { m: 2, s: 5, c: 16, d: 64, r: 8, u: '0.1151', v: '0.0228', a: '0.1378198022', A: '0.1378', b: '0.834928424', B: '0.8349' }
+    - { m: 2, s: 6, c: 9, d: 36, r: 6, u: '0.2525', v: '0.0912', a: '0.3437037573', A: '0.3437', b: '0.7346225702', B: '0.7346' }
+    - { m: 1, s: 4, c: 4, d: 16, r: 4, u: '0.2266', v: '0.1056', a: '0.332277126044', A: '0.3323', b: '0.6820431941', B: '0.6820' }
+  stem: |
+    A computer chooses a number $B$ from a normal distribution with mean {{m}} and standard deviation {{s}}. Then it solves the equation
+    $$x^2 - Bx + {{c}} = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the equation has two different real solutions.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: |
+        The equation has two different real solutions. Find the probability that both of them are positive.
+      marks: 3
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** There are two different real solutions when the discriminant is positive:
+    $$B^2 - 4 \times {{c}} > 0 \quad\Rightarrow\quad B^2 > {{d}} \quad\Rightarrow\quad B > {{r}} \text{ or } B < -{{r}}.$$
+    From a calculator, $P(B > {{r}}) \approx {{u}}$ and $P(B < -{{r}}) \approx {{v}}$. The probability is their sum, about ${{A}}$.
+
+    **(b)** If the solutions are $p$ and $q$, then $x^2 - Bx + {{c}} = (x - p)(x - q)$, so $pq = {{c}}$ and $p + q = B$. The product is positive, so the two solutions have the same sign. They are both positive when their sum, $B$, is positive. So we want $B > {{r}}$, given that $B > {{r}}$ or $B < -{{r}}$:
+    $$\frac{P(B > {{r}})}{P(B > {{r}}) + P(B < -{{r}})} \approx {{B}}.$$
+    (Use the full calculator values.)
+  verify: |
+    def answers(m, s, c, **rest):
+        F = lambda t: (1 + erf(Rational(t - m, s)/sqrt(2)))/2
+        r = sqrt(Integer(4*c))
+        assert r.is_integer
+        up, down = 1 - F(r), F(-r)
+        # with B just past each end, check the signs of the solutions
+        x = symbols("x")
+        assert all(t > 0 for t in solve(x**2 - (r + 1)*x + c, x))
+        assert all(t < 0 for t in solve(x**2 + (r + 1)*x + c, x))
+        return {"a": N(up + down, 25), "b": N(up/(up + down), 25)}
+
+# Rating: uses symmetry and then the known spread of the curve to reject a model; nearest anchor: a three-set Venn count (1420).
+- id: meth.continuous.normal-probabilities.percentiles-that-do-not-fit
+  title: "Percentiles That Don't Fit a Normal Curve"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Quantiles"
+  rating: 1480
+  requiresCalculator: true
+  responseSkills: { calculation: 1430, reasoning: 1470, clarity: 1430 }
+  stem: |
+    {{who}} wants to use a normal distribution as a model for some data. First {{who}} looks at a few percentiles.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: |
+        For the waiting times at a clinic, the 10th percentile is 20 minutes, the 50th percentile is 34 minutes and the 90th percentile is 70 minutes. Explain why no normal distribution has these three percentiles.
+      marks: 2
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: symmetry, description: "Uses the symmetry of a normal curve: the 50th percentile is the mean, and the 10th and 90th percentiles are the same distance from it", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that this fails here (e.g. the distances are 14 and 36 minutes, or the 90th percentile should be 48 minutes)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        For the lengths of some worms, the 25th percentile is 30 mm, the 50th percentile is 40 mm and the 75th percentile is 50 mm. Find the 90th percentile, in millimeters, of the normal distribution that has these three percentiles.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '59.0003119421' }
+    - id: c
+      prompt: |
+        In fact, the 10th percentile of the worms' lengths is 10 mm, and the 90th percentile is 70 mm. {{who}} says, "The percentiles are the same distance above and below 40 mm, so the lengths must be normally distributed." Explain why this is wrong.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: evidence, description: "Points to the evidence that the model fails (e.g. the 90th percentile is 70 mm, but the normal distribution with the same 25th and 75th percentiles has about 59 mm)", points: 1, dimension: reasoning }
+          - { id: not-enough, description: "Says that symmetry isn't enough: a normal curve also has a fixed shape, so one pair of percentiles decides all the others", points: 1, dimension: clarity }
+  solution: |
+    **(a)** A normal curve is symmetrical about its mean, so the mean is the 50th percentile. The 10th and the 90th percentiles have equal tails, so they are the same distance from the mean. Here the 10th percentile is $34 - 20 = 14$ minutes below 34, but the 90th is $70 - 34 = 36$ minutes above it. So no normal distribution has these percentiles.
+
+    **(b)** The mean is 40 mm. For the standard normal distribution, the 75th percentile is about $0.6745$, so
+    $$0.6745\sigma \approx 50 - 40 \quad\Rightarrow\quad \sigma \approx 14.826.$$
+    The 90th percentile of the standard normal distribution is about $1.2816$. So the 90th percentile of the model is
+    $$40 + 1.2816 \times 14.826 \approx 59.00 \text{ mm}.$$
+
+    **(c)** The real 90th percentile is 70 mm, 11 mm more than the model in part (b) gives, so the model doesn't fit. Every normal distribution is symmetrical, but not every symmetrical distribution is normal. A normal curve also has a fixed shape: once the 25th and 75th percentiles are known, all its other percentiles are decided. Here far more worms are very short or very long than a normal curve allows.
+  verify: |
+    def answers():
+        z = lambda p: sqrt(2)*erfinv(2*p - 1)
+        s = 10/z(Rational(3, 4))
+        return {"b": N(40 + s*z(Rational(9, 10)), 25)}
+
+# Rating: one idea, that taking ln turns each question into one about a normal variable; nearest: Specialist questions near 1580.
+- id: meth.continuous.normal-probabilities.normal-after-a-logarithm
+  title: "Normal Only After Taking Logarithms"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1580
+  requiresCalculator: true
+  responseSkills: { calculation: 1530, reasoning: 1570, clarity: 1520 }
+  variants:
+    - { m: 4, s: '0.6', k: 100, l: '4.6052', a: 'e^4', ad: '54.60', b: '0.1565791812', B: '0.1566', q: '0.7689', c: '2.1574585664', C: '2.16' }
+    - { m: 4, s: '0.5', k: 90, l: '4.4998', a: 'e^4', ad: '54.60', b: '0.1587473799', B: '0.1587', q: '0.6408', c: '1.8979527073', C: '1.90' }
+    - { m: 3, s: '0.7', k: 40, l: '3.6889', a: 'e^3', ad: '20.09', b: '0.1625298535', B: '0.1625', q: '0.8971', c: '2.4524464954', C: '2.45' }
+  stem: |
+    In a certain country, a person's yearly income is $X$ thousand dollars. $X$ isn't normally distributed, but its natural logarithm is: $\ln X$ has a normal distribution with mean {{m}} and standard deviation ${{s}}$.
+  parts:
+    - id: a
+      prompt: |
+        Half of the people have an income of less than $m$ thousand dollars. Find the exact value of $m$.
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that a person chosen at random has an income of more than {{k}} thousand dollars.
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: |
+        10% of the people have an income of more than $h$ thousand dollars. How many times as large as $m$ is $h$?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{c}}' }
+    - id: d
+      prompt: |
+        Explain why $X$ itself can't be normally distributed.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: feature, description: "Uses a property that every normal distribution has (e.g. symmetry about its mean, so that equal tails start at equal distances from the middle, or that some values are negative)", points: 1, dimension: reasoning }
+          - { id: fails, description: "Shows that X doesn't have it (e.g. the income with 10% below it is m divided by the number in part (c), which isn't as far from m as h is; or X = e to a power is always positive)", points: 1, dimension: clarity }
+  solution: |
+    The function $\ln$ is increasing, so $X < x$ happens exactly when $\ln X < \ln x$. This turns each question about $X$ into one about the normal variable $Y = \ln X$.
+
+    **(a)** Half of the values of $Y$ are below its mean, {{m}}. So $\ln m = {{m}}$ and $m = {{a}} \approx {{ad}}$.
+
+    **(b)** $P(X > {{k}}) = P(Y > \ln {{k}}) \approx P(Y > {{l}}) \approx {{B}}$.
+
+    **(c)** 10% of the values of $Y$ are above ${{m}} + 1.2816 \times {{s}} \approx {{m}} + {{q}}$. So
+    $$h \approx e^{ {{m}} + {{q}} } = {{a}} \times e^{ {{q}} } \approx {{C}}m.$$
+    So $h$ is about ${{C}}$ times as large as $m$.
+
+    **(d)** By symmetry, 10% of the values of $Y$ are below ${{m}} - {{q}}$. So 10% of the incomes are below $m \div {{C}}$. If $X$ were normally distributed, this income and $h$ would be the same distance from $m$. But dividing $m$ by a number greater than 1 moves it down by less than multiplying by that number moves it up. So the distribution of $X$ isn't symmetrical, and it isn't normal.
+
+    (Another reason: $X = e^Y$ is never negative, but every normal distribution has some probability below 0.)
+  verify: |
+    def answers(m, s, k, **rest):
+        s = Rational(s)
+        z = sqrt(2)*erfinv(Rational(4, 5))
+        return {"a": exp(Integer(m)), "b": N((1 - erf((log(Integer(k)) - m)/s/sqrt(2)))/2, 25), "c": N(exp(m + s*z)/exp(m), 25)}
+
+# Rating: the pairing has to be seen; nearest: Specialist questions near 1550, with short working.
+- id: meth.continuous.normal-probabilities.adding-many-probabilities
+  title: "Adding Many Probabilities Without a Calculator"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Probabilities between values"
+  rating: 1530
+  responseSkills: { calculation: 1450, reasoning: 1520 }
+  variants:
+    - { m: 50, p: 30, q: 35, r: 40, l: 70, d: 5, n: 9, h: 4, a: '\frac{9}{2}' }
+    - { m: 100, p: 88, q: 90, r: 92, l: 112, d: 2, n: 13, h: 6, a: '\frac{13}{2}' }
+    - { m: 60, p: 30, q: 40, r: 50, l: 90, d: 10, n: 7, h: 3, a: '\frac{7}{2}' }
+    - { m: 20, p: 15, q: 16, r: 17, l: 25, d: 1, n: 11, h: 5, a: '\frac{11}{2}' }
+  stem: |
+    $X$ is normally distributed with mean {{m}}. You don't know its standard deviation. Find the exact value of the sum
+    $$P(X < {{p}}) + P(X < {{q}}) + P(X < {{r}}) + \cdots + P(X < {{l}}),$$
+    in which the numbers go up by {{d}} each time.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    The numbers ${{p}}, {{q}}, \ldots, {{l}}$ are spread evenly on both sides of the mean, {{m}}. Pair the first with the last, the second with the second-last, and so on. The two numbers in a pair are the same distance from the mean.
+
+    By symmetry, $P(X < {{p}}) = P(X > {{l}})$. So
+    $$P(X < {{p}}) + P(X < {{l}}) = P(X > {{l}}) + P(X < {{l}}) = 1.$$
+    In the same way, every pair adds to 1.
+
+    There are $({{l}} - {{p}}) \div {{d}} + 1 = {{n}}$ numbers. They make {{h}} pairs, and the mean is left over in the middle, with $P(X < {{m}}) = \dfrac{1}{2}$. So the sum is
+    $${{h}} + \frac{1}{2} = {{a}},$$
+    whatever the standard deviation is.
+  verify: |
+    def answers(m, p, l, d, **rest):
+        # two different standard deviations must give the same total
+        tot = [sum(N((1 + erf((t - m)/(s*sqrt(2))))/2, 30) for t in range(p, l + 1, d)) for s in (Integer(7), Integer(23))]
+        assert abs(tot[0] - tot[1]) < 1e-20
+        return {"a": nsimplify(tot[0], rational=True, tolerance=1e-15)}
+
+# Rating: one idea, that the best line is where the weighted curves cross; nearest: Specialist questions near 1650.
+- id: meth.continuous.normal-probabilities.line-with-the-fewest-mistakes
+  title: "The Sorting Line With the Fewest Mistakes"
+  skills: { primary: meth.continuous.normal-probabilities }
+  subsection: "Normal within a larger problem"
+  rating: 1730
+  requiresCalculator: true
+  responseSkills: { calculation: 1700, reasoning: 1720, proof: 1650 }
+  variants:
+    - { u: 20, v: 26, s: 2, w: 8, R: 3, T: 4, M: 23, D: 12, E: 276, key: '23 + \frac{2}{3}\ln 3', cd: '23.7324', g: '0.0310', h: '0.1284', b: '0.0553648273', B: '0.0554' }
+    - { u: 30, v: 38, s: 4, w: 32, R: 4, T: 5, M: 34, D: 16, E: 544, key: '34 + 2\ln 4', cd: '36.7726', g: '0.0452', h: '0.3795', b: '0.1120665225', B: '0.1121' }
+    - { u: 50, v: 60, s: 5, w: 50, R: 2, T: 3, M: 55, D: 20, E: 1100, key: '55 + \frac{5}{2}\ln 2', cd: '56.7329', g: '0.0891', h: '0.2567', b: '0.1449527711', B: '0.1450' }
+    - { u: 12, v: 18, s: 3, w: 18, R: 5, T: 6, M: 15, D: 12, E: 180, key: '15 + \frac{3}{2}\ln 5', cd: '17.4142', g: '0.0356', h: '0.4226', b: '0.100063857997', B: '0.1001' }
+  stem: |
+    A machine sorts nuts of two kinds by mass. The masses, in grams, are normally distributed with standard deviation {{s}} for both kinds. The mean is {{u}} for kind $A$ and {{v}} for kind $B$. There are {{R}} times as many nuts of kind $A$ as of kind $B$.
+
+    A nut with a mass of less than $c$ g is put with kind $A$, and any other nut is put with kind $B$. Let $M(c)$ be the proportion of all the nuts that are put with the wrong kind.
+
+    The two density functions are
+    $$f(x) = ke^{-\frac{(x - {{u}})^2}{ {{w}} } } \text{ for kind } A \qquad \text{and} \qquad g(x) = ke^{-\frac{(x - {{v}})^2}{ {{w}} } } \text{ for kind } B,$$
+    where $k$ is the same positive constant in both.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $M'(c) = \dfrac{g(c) - {{R}}f(c)}{ {{T}} }$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: write, description: "Writes M(c) as the sum of the two kinds of mistake with the right weights: kind A at or above c, and kind B below c", points: 1, dimension: reasoning }
+          - { id: areas, description: "Writes these probabilities with cumulative distribution functions or integrals of f and g up to c", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates with the fundamental theorem and simplifies to the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $M(c)$ is least at the value of $c$ for which $M'(c) = 0$. Find this value exactly.
+      marks: 3
+      rating: 1730
+      answer: { type: numeric, key: '{{key}}', form: [exact] }
+    - id: c
+      prompt: |
+        For this value of $c$, find the proportion of all the nuts that are put with the wrong kind.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+  solution: |
+    **(a)** Out of every {{T}} nuts, {{R}} are of kind $A$ and 1 is of kind $B$. Let $F$ and $G$ be the cumulative distribution functions of the masses of the two kinds, so $F' = f$ and $G' = g$. There are two kinds of mistake:
+    - a nut of kind $A$ with a mass of $c$ or more, with probability $\dfrac{ {{R}} }{ {{T}} }\left(1 - F(c)\right)$
+    - a nut of kind $B$ with a mass of less than $c$, with probability $\dfrac{1}{ {{T}} }G(c)$
+
+    So
+    $$M(c) = \frac{ {{R}} - {{R}}F(c) + G(c)}{ {{T}} } \quad\Rightarrow\quad M'(c) = \frac{g(c) - {{R}}f(c)}{ {{T}} }.$$
+
+    **(b)** $M'(c) = 0$ when $g(c) = {{R}}f(c)$. Divide both sides by $f(c)$, which isn't 0. The constant $k$ cancels:
+    $$e^{\frac{(c - {{u}})^2 - (c - {{v}})^2}{ {{w}} } } = {{R}}.$$
+    Expand the top of the index. The $c^2$ terms cancel, and it becomes ${{D}}c - {{E}}$. So
+    $$\frac{ {{D}}c - {{E}} }{ {{w}} } = \ln {{R}} \quad\Rightarrow\quad c = {{key}} \approx {{cd}}.$$
+    The left side of the first equation increases as $c$ increases. So $M'(c)$ is negative before this value and positive after it, and $M(c)$ is least here.
+
+    If there were equal numbers of both kinds, the best line would be halfway between the means, at {{M}}. Because kind $A$ is more common, the line moves toward kind $B$.
+
+    **(c)** From a calculator, about ${{g}}$ of kind $A$ have a mass of $c$ or more, and about ${{h}}$ of kind $B$ have a mass of less than $c$. So
+    $$M(c) \approx \frac{ {{R}} \times {{g}} + {{h}} }{ {{T}} } \approx {{B}}.$$
+    (Use the full calculator values.)
+  verify: |
+    def answers(u, v, s, R, T, **rest):
+        c = symbols("c", real=True)
+        ratio = expand(((c - u)**2 - (c - v)**2)/(2*Integer(s)**2))
+        best = solve(ratio - log(Integer(R)), c)
+        assert len(best) == 1
+        F = lambda t, m: (1 + erf((t - m)/(s*sqrt(2))))/2
+        M = lambda t: (R*(1 - F(t, u)) + F(t, v))/T
+        b = best[0]
+        assert N(M(b), 30) < min(N(M(b - Rational(1, 100)), 30), N(M(b + Rational(1, 100)), 30))
+        return {"b": N(b, 25), "c": N(M(b), 25)}

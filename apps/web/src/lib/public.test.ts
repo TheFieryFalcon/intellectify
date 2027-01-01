@@ -30,8 +30,10 @@ describe("leaderboards", () => {
     expect(rows.map((r) => [r.profile.uid, r.pos])).toEqual([["a", 1], ["c", 2]]);
   });
   it("keeps a daily streak alive through yesterday only", () => {
-    expect(liveStreak(p("a", { daily: { streak: 4, best: 4, last: "2026-11-26" } }), today)).toBe(4);
-    expect(liveStreak(p("a", { daily: { streak: 4, best: 4, last: "2026-11-25" } }), today)).toBe(0);
+    const daily = (last: string) => ({ streak: 9, best: 9, last, courses: { specialist: { streak: 4, best: 4, last } } });
+    expect(liveStreak(p("a", { daily: daily("2026-11-26") }), today, "specialist")).toBe(4);
+    expect(liveStreak(p("a", { daily: daily("2026-11-25") }), today, "specialist")).toBe(0);
+    expect(liveStreak(p("a", { daily: daily("2026-11-26") }), today, "methods")).toBe(0);
   });
   it("sums achievement points across courses", () => {
     const rows = rankBoard([p("a", { achievements: { x: { ids: ["1"], points: 10 }, y: { ids: ["2"], points: 5 } } })], "achievements", today, "x");

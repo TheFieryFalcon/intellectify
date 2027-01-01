@@ -73,6 +73,10 @@ export function loadTutorials(contentDir: string, course: string, skillDotPoints
     for (const e of [...diagramErrors(markdown), ...mathTextErrors(markdown), ...spellingErrors(markdown)]) errors.push(`${where}: ${e}`);
     const examples = (markdown.match(/^### Example/gm) ?? []).length;
     if (examples < 1 || examples > 3) errors.push(`${where}: needs 1–3 worked examples ("### Example …"), found ${examples}`);
+    // The page shows an idea's bold title as a subheading and folds an example's steps (SPEC §3.1), so both need their shape.
+    const ideas = markdown.split(/^## /m).find((s) => s.startsWith("Key ideas")) ?? "";
+    if (!/^\*\*[^\n]+?[.:?!]\*\*/m.test(ideas)) errors.push(`${where}: open each idea in Key ideas with a bold title ("**Order matters.** …")`);
+    for (const e of markdown.split(/^(?=### )/m).filter((s) => s.startsWith("### Example"))) if (!/^1\. /m.test(e)) errors.push(`${where}: "${e.split("\n")[0]!.slice(4)}" needs numbered steps ("1. …")`);
     const proseWords = proseWordCount(markdown);
     if (proseWords > PROSE_MAX) errors.push(`${where}: ${proseWords} words of prose; the limit is ${PROSE_MAX}`);
     else if (proseWords > PROSE_WARN) warnings.push(`${where}: ${proseWords} words of prose; aim for at most ${PROSE_WARN}`);

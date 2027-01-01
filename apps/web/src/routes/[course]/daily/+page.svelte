@@ -6,11 +6,12 @@
    * Daily problem (SPEC §8.5): one per year group per day, the same for everyone, targeting the block the
    * year group has just learnt, at the day's tier. Normal attempt rules; it updates θ like any problem.
    * It can be tried again as often as the student likes, so it counts as solved only at 100%: the first
-   * solve extends the streak and earns the bonus, and the solution stays behind a button until then.
+   * solve of the student's own year group's extends the course's streak, and any first solve earns the bonus, and the solution stays behind a button until then.
    */
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import ResultRow from "$lib/components/ResultRow.svelte";
@@ -22,7 +23,7 @@
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
-  import { currentStreak, dailySolved, dailyTarget, dailyTier, type YearGroup } from "$lib/daily";
+  import { courseStreak, currentStreak, dailySolved, dailyTarget, dailyTier, type YearGroup } from "$lib/daily";
   import { ownYearGroup } from "$lib/yearGroup";
   import { dateOfDay, tierOf } from "@intellectify/engine";
   import { dailyProblem } from "$lib/dailyProblem";
@@ -40,7 +41,10 @@
   const year = $derived<YearGroup>(page.url.searchParams.get("y") === "12" ? 12 : page.url.searchParams.get("y") === "11" ? 11 : own);
   const key = $derived(`${day}:${data.course.id}:${year}`);
   const done = $derived(profile?.profile.daily?.done[key] ?? null);
-  const streak = $derived(currentStreak(profile?.profile.daily, day));
+  const record = $derived(courseStreak(profile?.profile.daily, data.course.id));
+  const streak = $derived(currentStreak(record, day));
+  /** The year group whose problem counts toward the streak today: fixed by the first try at it. */
+  const counts = $derived(record.years?.[day] ?? own);
 
   const skills = $derived(indexSkills(data.course));
   const target = $derived(
@@ -119,7 +123,7 @@
     dailyBonus = d.bonus;
     const solved = d.solved;
     await achievements?.event(
-      (s) => onDaily(s, { day, solved, firstTry: solved && first, streak: profile.profile.daily?.streak ?? 0 }),
+      (s) => onDaily(s, { day, solved, firstTry: solved && first, streak: courseStreak(profile.profile.daily, data.course.id).streak }),
       store,
       profile,
     );
@@ -152,7 +156,8 @@
     <div><dt>Day</dt><dd>{dayLabel}</dd></div>
     <div><dt>Tier</dt><dd>{tier}</dd></div>
     {#if target}<div><dt>Topic</dt><dd>{target.name}{#if target.earlier}<span class="muted"> (latest with questions)</span>{/if}</dd></div>{/if}
-    <div><dt>Streak</dt><dd>{streak}{#if profile?.profile.daily?.best}<span class="muted"> (best {profile.profile.daily.best})</span>{/if}</dd></div>
+    <div><dt>Streak</dt><dd>{streak}{#if record.best}<span class="muted"> (best {record.best})</span>{/if}</dd></div>
+    {#if year !== counts}<div><dt>Counts toward streak</dt><dd>No, only Year {counts} does{record.years?.[day] ? " today" : ""}</dd></div>{/if}
   </dl>
 
   {#if loading || !store?.loaded}
@@ -163,6 +168,7 @@
     {#if done && !summary && !job}<p class="status">{done === "solved" ? "Solved today. Try it again if you like." : done === "revealed" ? "Solution shown: today's problem can't count as solved now, but you can still practise it." : "Tried today. Have another go."}</p>{/if}
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={served.question.skills.primary} /><a class="btn link" href="/{data.course.id}/discussions/{key}">Discussion</a><ShareButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /><ReportButton course={data.course.id} question={served.question} variant={served.variant} words={served.words} /></span></div>
     {#key attempt}
+      <LaterUnits course={data.course} question={served.question} />
       {#if isRubricMarked(served.question)}
         <WrittenAnswerCard question={served.question} onsubmit={submitWritten} submitted={jobId !== null} previous={lastWritten} />
       {:else}

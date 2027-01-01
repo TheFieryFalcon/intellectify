@@ -142,7 +142,7 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
   if (page === "monthly" && parts.length === 2) {
     const asked = url.searchParams.get("m");
     const month = asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) ? asked : perthMonth(now);
-    const problems = (course.monthly ?? []).filter((p) => p.month === month).sort((a, b) => a.yearGroup - b.yearGroup);
+    const problems = (course.monthly ?? []).filter((p) => p.month === month && month <= perthMonth(now)).sort((a, b) => a.yearGroup - b.yearGroup);
     if (!problems.length) return { title: "Monthly Problem", description: `A Tier 6 problem each month for each year group.\n${name}` };
     return {
       title: `Monthly Problem: ${monthName(month)}`,
@@ -159,7 +159,7 @@ export async function previewFor(url: URL, read: ReadContent, now = Date.now()):
     if (daily && daily[2] === courseId) return { title: `Daily Problem Discussion: ${dayName(daily[1]!)}`, description: `Year ${daily[3]}, ${name}` };
     const monthly = /^(\d{4}-(?:0[1-9]|1[0-2])):([\w-]+):(11|12)$/.exec(arg);
     if (monthly && monthly[2] === courseId) {
-      const problem = course.monthly?.find((p) => p.month === monthly[1] && p.yearGroup === Number(monthly[3]));
+      const problem = course.monthly?.find((p) => p.month === monthly[1] && p.month <= perthMonth(now) && p.yearGroup === Number(monthly[3]));
       return {
         title: problem ? `Discussion: ${problem.title}` : `Monthly Problem Discussion: ${monthName(monthly[1]!)}`,
         description: `Monthly problem, ${monthName(monthly[1]!)}\nYear ${monthly[3]}, ${name}`,

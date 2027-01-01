@@ -1,0 +1,3088 @@
+# Solving quadratics: factorizing, completing the square, the formula and the discriminant (1.2.5, 1.2.7).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.quadratic-equations.already-a-product
+  title: "A Product That Equals Zero"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1080
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { p: 4, q: 2, m: -3, A: 'x - 4', B: '2x + 3', e: '(x - 4)(2x + 3)', r: '4', s: '-\frac{3}{2}' }
+    - { p: -5, q: 3, m: 2, A: 'x + 5', B: '3x - 2', e: '(x + 5)(3x - 2)', r: '-5', s: '\frac{2}{3}' }
+    - { p: 7, q: 4, m: -1, A: 'x - 7', B: '4x + 1', e: '(x - 7)(4x + 1)', r: '7', s: '-\frac{1}{4}' }
+    - { p: -2, q: 5, m: 8, A: 'x + 2', B: '5x - 8', e: '(x + 2)(5x - 8)', r: '-2', s: '\frac{8}{5}' }
+  stem: |
+    Solve ${{e}} = 0$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{r}}', '{{s}}'] }
+  solution: |
+    A product is 0 when one of its factors is 0.
+
+    - ${{A}} = 0$ gives $x = {{r}}$.
+    - ${{B}} = 0$ gives $x = {{s}}$.
+  verify: |
+    def answers(p, q, m, **k):
+        x = symbols("x")
+        return {"a": solve(expand((x - p) * (q * x - m)), x)}
+
+- id: meth.functions.quadratic-equations.count-the-solutions
+  title: "Counting Solutions Without Solving"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1130
+  responseSkills: { calculation: 1110, reasoning: 1130 }
+  variants:
+    - { a: 2, b: -3, c: 4, b2: '(-3)', a2: '2', c2: '4', e: '2x^2 - 3x + 4', d: -23, k: c, w: negative, n: '0' }
+    - { a: 3, b: 5, c: -1, b2: '5', a2: '3', c2: '(-1)', e: '3x^2 + 5x - 1', d: 37, k: a, w: positive, n: '2' }
+    - { a: 4, b: -12, c: 9, b2: '(-12)', a2: '4', c2: '9', e: '4x^2 - 12x + 9', d: 0, k: b, w: zero, n: '1' }
+    - { a: 1, b: -3, c: 3, b2: '(-3)', a2: '1', c2: '3', e: 'x^2 - 3x + 3', d: -3, k: c, w: negative, n: '0' }
+  stem: |
+    Consider the equation ${{e}} = 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find the discriminant.
+      rating: 1100
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: |
+        How many different real solutions does the equation have?
+      rating: 1130
+      options:
+        - { id: a, text: 'Two' }
+        - { id: b, text: 'One' }
+        - { id: c, text: 'None' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    **(a)** $\Delta = b^2 - 4ac = {{b2}}^2 - 4 \times {{a2}} \times {{c2}} = {{d}}$.
+
+    **(b)** The discriminant is {{w}}, so the number of different real solutions is {{n}}.
+  verify: |
+    def answers(a, b, c, **k):
+        x = symbols("x", real=True)
+        n = len(solve(a * x**2 + b * x + c, x))
+        return {"a": discriminant(a * x**2 + b * x + c, x), "b": {2: "a", 1: "b", 0: "c"}[n]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.quadratic-equations.move-to-one-side
+  title: "A Quadratic That Doesn't Equal Zero"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1250
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { b: -2, c: -15, L: 'x^2 - 2x', R: 15, e: 'x^2 - 2x - 15', p: 5, q: -3, A: '(x - 5)', B: '(x + 3)', s: -2, t: -15, m: -5, n: 3 }
+    - { b: -13, c: 36, L: 'x^2 - 13x', R: -36, e: 'x^2 - 13x + 36', p: 4, q: 9, A: '(x - 4)', B: '(x - 9)', s: -13, t: 36, m: -4, n: -9 }
+    - { b: 6, c: -16, L: 'x^2 + 6x', R: 16, e: 'x^2 + 6x - 16', p: -8, q: 2, A: '(x + 8)', B: '(x - 2)', s: 6, t: -16, m: 8, n: -2 }
+    - { b: 10, c: 21, L: 'x^2 + 10x', R: -21, e: 'x^2 + 10x + 21', p: -3, q: -7, A: '(x + 3)', B: '(x + 7)', s: 10, t: 21, m: 3, n: 7 }
+  stem: |
+    Solve ${{L}} = {{R}}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    Move everything to one side: ${{e}} = 0$.
+
+    Two numbers that add to ${{s}}$ and multiply to ${{t}}$ are ${{m}}$ and ${{n}}$. So
+    $${{A}}{{B}} = 0, \qquad x = {{p}} \text{ or } x = {{q}}.$$
+  verify: |
+    def answers(b, R, **k):
+        x = symbols("x")
+        return {"a": solve(Eq(x**2 + b * x, R), x)}
+
+- id: meth.functions.quadratic-equations.half-the-coefficient
+  title: "Completing a Square"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { b: -8, c: 3, B: '- 8', C: '+ 3', p: '-4', pp: '16', q: '-13' }
+    - { b: 10, c: -4, B: '+ 10', C: '- 4', p: '5', pp: '25', q: '-29' }
+    - { b: -5, c: 7, B: '- 5', C: '+ 7', p: '-\frac{5}{2}', pp: '\frac{25}{4}', q: '\frac{3}{4}' }
+    - { b: 12, c: 40, B: '+ 12', C: '+ 40', p: '6', pp: '36', q: '4' }
+  stem: |
+    $x^2 {{B}}x {{C}} = (x + p)^2 + q$ for every value of $x$. Find $p$ and $q$.
+  parts:
+    - id: a
+      prompt: |
+        $p =$
+      rating: 1200
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        $q =$
+      rating: 1260
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    The number in the bracket is half the coefficient of $x$, so $p = {{p}}$.
+
+    Expanding the square gives $x^2 {{B}}x + {{pp}}$. The original has ${{c}}$ in place of ${{pp}}$, so
+    $$q = {{c}} - {{pp}} = {{q}}.$$
+  verify: |
+    def answers(b, c, **k):
+        x, p, q = symbols("x p q")
+        s = solve(Poly(expand(x**2 + b * x + c - (x + p)**2 - q), x).coeffs(), [p, q], dict=True)[0]
+        return {"a": s[p], "b": s[q]}
+
+- id: meth.functions.quadratic-equations.one-solution-only
+  title: "A Constant That Gives One Solution"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1290
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { c: 16, d: 64, k: 8 }
+    - { c: 49, d: 196, k: 14 }
+    - { c: 81, d: 324, k: 18 }
+    - { c: 25, d: 100, k: 10 }
+  stem: |
+    Find the values of $k$ for which $x^2 + kx + {{c}} = 0$ has exactly one real solution.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k}}', '-{{k}}'] }
+  solution: |
+    There is one solution when the discriminant is 0:
+    $$k^2 - 4 \times 1 \times {{c}} = 0, \qquad k^2 = {{d}}, \qquad k = \pm {{k}}.$$
+  verify: |
+    def answers(c, **z):
+        x, k, h = symbols("x k h")
+        # a perfect square (x - h)^2
+        s = solve([-2 * h - k, h**2 - c], [h, k], dict=True)
+        return {"a": [t[k] for t in s]}
+
+- id: meth.functions.quadratic-equations.exact-with-the-formula
+  title: "Exact Solutions from the Formula"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1300
+  responseSkills: { calculation: 1300 }
+  variants:
+    - { a: 1, b: -6, c: 2, e: 'x^2 - 6x + 2', b2: '(-6)', c2: '2', d: 28, nb: 6, aa: 2, p: '3 + \sqrt{7}', q: '3 - \sqrt{7}', z: '3 \pm \sqrt{7}' }
+    - { a: 2, b: 4, c: -5, e: '2x^2 + 4x - 5', b2: '4', c2: '(-5)', d: 56, nb: -4, aa: 4, p: '-1 + \frac{\sqrt{14}}{2}', q: '-1 - \frac{\sqrt{14}}{2}', z: '-1 \pm \frac{\sqrt{14}}{2}' }
+    - { a: 1, b: 3, c: -5, e: 'x^2 + 3x - 5', b2: '3', c2: '(-5)', d: 29, nb: -3, aa: 2, p: '- \frac{3}{2} + \frac{\sqrt{29}}{2}', q: '- \frac{3}{2} - \frac{\sqrt{29}}{2}', z: '- \frac{3}{2} \pm \frac{\sqrt{29}}{2}' }
+    - { a: 3, b: -6, c: 1, e: '3x^2 - 6x + 1', b2: '(-6)', c2: '1', d: 24, nb: 6, aa: 6, p: '1 + \frac{\sqrt{6}}{3}', q: '1 - \frac{\sqrt{6}}{3}', z: '1 \pm \frac{\sqrt{6}}{3}' }
+  stem: |
+    Solve ${{e}} = 0$, giving exact answers.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}'], form: [exact] }
+  solution: |
+    The discriminant is ${{b2}}^2 - 4 \times {{a}} \times {{c2}} = {{d}}$. By the quadratic formula,
+    $$x = \frac{ {{nb}} \pm \sqrt{ {{d}} } }{ {{aa}} } = {{z}}.$$
+  verify: |
+    def answers(a, b, c, **k):
+        x = symbols("x")
+        return {"a": solve(a * x**2 + b * x + c, x)}
+
+- id: meth.functions.quadratic-equations.leading-coefficient-not-one
+  title: "Factorizing When a Is Not 1"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1310
+  responseSkills: { calculation: 1310 }
+  variants:
+    - { a: 3, b: 10, c: -8, e: '3x^2 + 10x - 8', ac: -24, m: 12, n: -2, s: '3x^2 + 12x - 2x - 8', f: '(3x - 2)(x + 4)', p: '\frac{2}{3}', q: '-4' }
+    - { a: 4, b: -8, c: -5, e: '4x^2 - 8x - 5', ac: -20, m: 2, n: -10, s: '4x^2 + 2x - 10x - 5', f: '(2x - 5)(2x + 1)', p: '\frac{5}{2}', q: '-\frac{1}{2}' }
+    - { a: 4, b: -5, c: -6, e: '4x^2 - 5x - 6', ac: -24, m: -8, n: 3, s: '4x^2 - 8x + 3x - 6', f: '(4x + 3)(x - 2)', p: '-\frac{3}{4}', q: '2' }
+    - { a: 6, b: -13, c: -5, e: '6x^2 - 13x - 5', ac: -30, m: -15, n: 2, s: '6x^2 - 15x + 2x - 5', f: '(3x + 1)(2x - 5)', p: '-\frac{1}{3}', q: '\frac{5}{2}' }
+  stem: |
+    Solve ${{e}} = 0$ by factorizing.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    Look for two numbers that add to ${{b}}$ and multiply to ${{ac}}$. They are ${{m}}$ and ${{n}}$. Split the middle term and group:
+    $${{s}} = {{f}}.$$
+
+    So ${{f}} = 0$, which gives $x = {{p}}$ or $x = {{q}}$.
+  verify: |
+    def answers(a, b, c, **k):
+        x = symbols("x")
+        return {"a": solve(a * x**2 + b * x + c, x)}
+
+- id: meth.functions.quadratic-equations.take-out-the-coefficient
+  title: "Completing the Square When a Is Not 1"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1350
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { a: 3, m: -12, c: 7, e: '3x^2 - 12x + 7', i: 'x^2 - 4x', B: '(x - 2)', hh: 4, C: '+ 7', t: '3(x - 2)^2 - 5', h: 2, k: -5, w: least }
+    - { a: -2, m: 12, c: -7, e: '-2x^2 + 12x - 7', i: 'x^2 - 6x', B: '(x - 3)', hh: 9, C: '- 7', t: '-2(x - 3)^2 + 11', h: 3, k: 11, w: greatest }
+    - { a: 4, m: 8, c: -5, e: '4x^2 + 8x - 5', i: 'x^2 + 2x', B: '(x + 1)', hh: 1, C: '- 5', t: '4(x + 1)^2 - 9', h: -1, k: -9, w: least }
+    - { a: -5, m: -20, c: -14, e: '-5x^2 - 20x - 14', i: 'x^2 + 4x', B: '(x + 2)', hh: 4, C: '- 14', t: '-5(x + 2)^2 + 6', h: -2, k: 6, w: greatest }
+  stem: |
+    Write ${{e}}$ in the form $a(x - b)^2 + c$, and hence state the {{w}} value of the expression.
+  parts:
+    - id: a
+      prompt: |
+        ${{e}} =$
+      marks: 2
+      rating: 1350
+      answer: { type: expression, key: '{{t}}', vars: { x: {  } } }
+    - id: b
+      prompt: |
+        Its {{w}} value is
+      marks: 1
+      rating: 1250
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Take ${{a}}$ out of the first two terms, then complete the square.
+    $$\begin{aligned} {{e}} &= {{a}}\left({{i}}\right) {{C}} \\ &= {{a}}\left({{B}}^2 - {{hh}}\right) {{C}} \\ &= {{t}} \end{aligned}$$
+
+    **(b)** The square is never negative, and it is 0 when $x = {{h}}$. So the {{w}} value is ${{k}}$.
+  verify: |
+    def answers(a, m, c, **k):
+        x, h, q = symbols("x h q")
+        s = solve(Poly(expand(a * x**2 + m * x + c - a * (x - h)**2 - q), x).coeffs(), [h, q], dict=True)[0]
+        return {"a": a * (x - s[h])**2 + s[q], "b": s[q]}
+
+- id: meth.functions.quadratic-equations.path-around-a-lawn
+  title: "A Path Around a Lawn"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1370
+  responseSkills: { calculation: 1350, reading: 1370 }
+  variants:
+    - { l: 12, w: 8, x: 2, t: 192, A: 96, s: 40, h: 10, d: 96, q: 24, y: 12 }
+    - { l: 10, w: 6, x: 3, t: 192, A: 60, s: 32, h: 8, d: 132, q: 33, y: 11 }
+    - { l: 15, w: 9, x: 2, t: 247, A: 135, s: 48, h: 12, d: 112, q: 28, y: 14 }
+    - { l: 14, w: 10, x: 4, t: 396, A: 140, s: 48, h: 12, d: 256, q: 64, y: 16 }
+  stem: |
+    A rectangular lawn is {{l}} m long and {{w}} m wide. A path of the same width all the way around it makes the total area {{t}} m². Find the width of the path.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}', unit: m }
+  solution: |
+    Let the path be $x$ m wide. It adds $x$ at both ends of each side, so
+    $$({{l}} + 2x)({{w}} + 2x) = {{t}}.$$
+
+    Expand: ${{A}} + {{s}}x + 4x^2 = {{t}}$, so $4x^2 + {{s}}x - {{d}} = 0$. Divide by 4:
+    $$x^2 + {{h}}x - {{q}} = 0, \qquad (x - {{x}})(x + {{y}}) = 0.$$
+
+    A width can't be negative, so the path is {{x}} m wide.
+  verify: |
+    def answers(l, w, t, **k):
+        x = symbols("x", positive=True)
+        return {"a": solve(Eq((l + 2 * x) * (w + 2 * x), t), x)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.quadratic-equations.one-root-given
+  title: "One Solution Tells You the Other"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1400
+  responseSkills: { calculation: 1390, reasoning: 1390 }
+  variants:
+    - { l: 2, p: 3, c: 15, C: '+ 15', k: -11, pp: 9, P: '+ 3', e: '2x^2 - 11x + 15', A: '(x - 3)', n: -5, B: '(2x - 5)', q: '\frac{5}{2}' }
+    - { l: 3, p: -2, c: -8, C: '- 8', k: 2, pp: 4, P: '- 2', e: '3x^2 + 2x - 8', A: '(x + 2)', n: -4, B: '(3x - 4)', q: '\frac{4}{3}' }
+    - { l: 4, p: 5, c: -15, C: '- 15', k: -17, pp: 25, P: '+ 5', e: '4x^2 - 17x - 15', A: '(x - 5)', n: 3, B: '(4x + 3)', q: '-\frac{3}{4}' }
+    - { l: 5, p: -3, c: -6, C: '- 6', k: 13, pp: 9, P: '- 3', e: '5x^2 + 13x - 6', A: '(x + 3)', n: -2, B: '(5x - 2)', q: '\frac{2}{5}' }
+  stem: |
+    $x = {{p}}$ is a solution of ${{l}}x^2 + kx {{C}} = 0$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the other solution.
+      rating: 1400
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    **(a)** Substitute $x = {{p}}$:
+    $${{l}} \times {{pp}} {{P}}k {{C}} = 0, \qquad \text{so} \qquad k = {{k}}.$$
+
+    **(b)** The equation is ${{e}} = 0$. One factor is ${{A}}$, because $x = {{p}}$ is a solution. The other factor must begin with ${{l}}x$, to give ${{l}}x^2$, and end with ${{n}}$, to give the constant ${{c}}$:
+    $${{A}}{{B}} = 0.$$
+
+    The other solution is $x = {{q}}$.
+  verify: |
+    def answers(l, c, p, **z):
+        x, k = symbols("x k")
+        kk = solve(l * p**2 + k * p + c, k)[0]
+        return {"a": kk, "b": [r for r in solve(l * x**2 + kk * x + c, x) if r != p][0]}
+
+- id: meth.functions.quadratic-equations.never-negative
+  title: "Always Above the Axis"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1400
+  responseSkills: { proof: 1400, reasoning: 1390, clarity: 1350 }
+  stem: |
+    Let $f(x) = 2x^2 - 12x + 23$.
+  parts:
+    - id: a
+      prompt: |
+        By completing the square, prove that $f(x)$ is positive for every real number $x$.
+      marks: 3
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: square, description: "Completes the square correctly, 2(x − 3)² + 5", points: 1, dimension: reasoning }
+          - { id: nonneg, description: "Uses that a square is never negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof that f(x) ≥ 5 > 0 for every x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Explain what this tells you about the discriminant of $f(x)$, without calculating it.
+      marks: 1
+      rating: 1380
+      rubric:
+        criteria:
+          - { id: disc, description: "Explains that the graph never meets the x-axis, so there are no real zeros and the discriminant is negative", points: 1, dimension: clarity }
+  solution: |
+    **(a)**
+    $$2x^2 - 12x + 23 = 2(x^2 - 6x) + 23 = 2\big((x - 3)^2 - 9\big) + 23 = 2(x - 3)^2 + 5$$
+
+    For every real $x$, $(x - 3)^2 \ge 0$. So $f(x) \ge 5$, which is positive.
+
+    **(b)** Since $f(x)$ is never 0, the equation $f(x) = 0$ has no real solutions. So the discriminant must be negative.
+
+- id: meth.functions.quadratic-equations.a-lost-solution
+  title: "Where Did the Other Solution Go?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1400
+  responseSkills: { reasoning: 1400, clarity: 1360 }
+  words: { who: person }
+  stem: |
+    {{who}} solves $2x(x - 3) = 5(x - 3)$ like this:
+
+    > Divide both sides by $x - 3$. Then $2x = 5$, so $x = 2.5$.
+
+    Explain what is wrong with this, and solve the equation correctly.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: zero, description: "Explains that dividing by x − 3 isn't allowed when x − 3 = 0, so the case x = 3 is lost", points: 1, dimension: clarity }
+          - { id: factor, description: "Moves everything to one side and factorizes, or treats x = 3 as a separate case", points: 1, dimension: reasoning }
+          - { id: both, description: "Gives both solutions, x = 3 and x = 5/2", points: 1, dimension: reasoning }
+  solution: |
+    You can divide both sides by $x - 3$ only if it isn't 0. If $x = 3$, both sides of the original equation are 0, so $x = 3$ is a solution. Dividing threw it away.
+
+    Instead, move everything to one side and take out the common factor:
+    $$2x(x - 3) - 5(x - 3) = 0, \qquad (2x - 5)(x - 3) = 0.$$
+
+    So $x = \dfrac{5}{2}$ or $x = 3$.
+
+- id: meth.functions.quadratic-equations.right-triangle-exact-side
+  title: "Sides of a Right-Angled Triangle"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1400, reading: 1400 }
+  variants:
+    - { a: 3, b: 5, e: 'x^2 - 4x - 16', c: 16, h: 2, g: '(x - 2)', s: 20, v: '2 + 2 \sqrt{5}', w: '2 \sqrt{5}' }
+    - { a: 1, b: 4, e: 'x^2 - 6x - 15', c: 15, h: 3, g: '(x - 3)', s: 24, v: '3 + 2 \sqrt{6}', w: '2 \sqrt{6}' }
+    - { a: 2, b: 5, e: 'x^2 - 6x - 21', c: 21, h: 3, g: '(x - 3)', s: 30, v: '3 + \sqrt{30}', w: '\sqrt{30}' }
+  stem: |
+    The sides of a right-angled triangle are $x$ cm, $(x + {{a}})$ cm and $(x + {{b}})$ cm long. Find the exact value of $x$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The longest side is $x + {{b}}$. By Pythagoras,
+    $$x^2 + (x + {{a}})^2 = (x + {{b}})^2, \qquad \text{which simplifies to} \qquad {{e}} = 0.$$
+
+    Complete the square: ${{g}}^2 = {{s}}$, so $x = {{h}} \pm {{w}}$.
+
+    Here ${{w}}$ is more than {{h}}, so ${{h}} - {{w}}$ is negative and can't be a length. So $x = {{v}}$.
+  verify: |
+    def answers(a, b, **k):
+        x = symbols("x", positive=True)
+        return {"a": solve(Eq(x**2 + (x + a)**2, (x + b)**2), x)[0]}
+
+- id: meth.functions.quadratic-equations.time-above-a-height
+  title: "How Long Is the Ball Above the Wall?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1430
+  responseSkills: { calculation: 1410, reading: 1430 }
+  requiresCalculator: true
+  variants:
+    - { u: 18, o: 2, H: 9, c: 7, d: 184, a: '0.44', b: '3.16', v: '\frac{2 \sqrt{46}}{5}', n: '2.71' }
+    - { u: 16, o: 1, H: 8, c: 7, d: 116, a: '0.52', b: '2.68', v: '\frac{2 \sqrt{29}}{5}', n: '2.15' }
+    - { u: 21, o: 2, H: 14, c: 12, d: 201, a: '0.68', b: '3.52', v: '\frac{\sqrt{201}}{5}', n: '2.84' }
+  stem: |
+    A ball is thrown upward. After $t$ seconds its height, in meters, is $h = {{o}} + {{u}}t - 5t^2$. For how many seconds is it more than {{H}} m high? Give your answer to 2 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: s }
+  solution: |
+    First find when the height is exactly {{H}} m:
+    $${{o}} + {{u}}t - 5t^2 = {{H}}, \qquad 5t^2 - {{u}}t + {{c}} = 0.$$
+
+    The discriminant is ${{u}}^2 - 4 \times 5 \times {{c}} = {{d}}$, so
+    $$t = \frac{ {{u}} \pm \sqrt{ {{d}} } }{10}, \qquad \text{that is,} \qquad t \approx {{a}} \text{ or } t \approx {{b}}.$$
+
+    The graph opens downward, so the ball is above {{H}} m between these times. The difference is
+    $$\frac{2\sqrt{ {{d}} } }{10} = \frac{\sqrt{ {{d}} } }{5} \approx {{n}} \text{ s}.$$
+  verify: |
+    def answers(u, o, H, **k):
+        t = symbols("t")
+        r = solve(o + u * t - 5 * t**2 - H, t)
+        return {"a": abs(r[1] - r[0])}
+
+- id: meth.functions.quadratic-equations.which-constants-factorize
+  title: "How Many of These Factorize?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { b: 6, l: '$1 \times 5 = 5$, $2 \times 4 = 8$, $3 \times 3 = 9$', v: 3, k: 9 }
+    - { b: 9, l: '$1 \times 8 = 8$, $2 \times 7 = 14$, $3 \times 6 = 18$, $4 \times 5 = 20$', v: 4, k: 20 }
+    - { b: 11, l: '$1 \times 10 = 10$, $2 \times 9 = 18$, $3 \times 8 = 24$, $4 \times 7 = 28$, $5 \times 6 = 30$', v: 5, k: 30 }
+    - { b: 8, l: '$1 \times 7 = 7$, $2 \times 6 = 12$, $3 \times 5 = 15$, $4 \times 4 = 16$', v: 4, k: 16 }
+  stem: |
+    For how many positive integers $c$ can $x^2 + {{b}}x + c$ be written as $(x + p)(x + q)$, where $p$ and $q$ are integers?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Expanding, $(x + p)(x + q) = x^2 + (p + q)x + pq$. So $p + q = {{b}}$ and $pq = c$.
+
+    For $c$ to be positive, $p$ and $q$ must have the same sign. They add to {{b}}, so both are positive. List the pairs that add to {{b}}, with the smaller number first:
+
+    {{l}}.
+
+    The products are all different, so there are {{v}} values of $c$.
+  verify: |
+    def answers(b, **k):
+        good = [c for c in range(1, b * b + 1) if b * b - 4 * c >= 0 and sqrt(b * b - 4 * c).is_integer and (b - sqrt(b * b - 4 * c)) % 2 == 0]
+        return {"a": len(good)}
+
+- id: meth.functions.quadratic-equations.greatest-value-of-a-fraction
+  title: "The Greatest Value of a Fraction"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { n: 12, h: 2, k: 3, e: 'x^2 - 4x + 7', t: '(x - 2)^2 + 3', v: '4' }
+    - { n: 20, h: -3, k: 8, e: 'x^2 + 6x + 17', t: '(x + 3)^2 + 8', v: '\frac{5}{2}' }
+    - { n: 30, h: 5, k: 4, e: 'x^2 - 10x + 29', t: '(x - 5)^2 + 4', v: '\frac{15}{2}' }
+  stem: |
+    Find the greatest value of $\dfrac{ {{n}} }{ {{e}} }$, where $x$ can be any real number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Complete the square on the bottom: ${{e}} = {{t}}$.
+
+    This is always at least {{k}}, and it equals {{k}} when $x = {{h}}$. The top is fixed and the bottom is always positive, so the fraction is greatest when the bottom is least. The greatest value is $\dfrac{ {{n}} }{ {{k}} } = {{v}}$.
+  verify: |
+    def answers(n, h, k, **z):
+        x = symbols("x", real=True)
+        y = n / expand((x - h)**2 + k)
+        c = solve(diff(y, x), x)[0]
+        assert all(y.subs(x, c) > y.subs(x, c + e) for e in (-1, 1, 10))
+        return {"a": y.subs(x, c)}
+
+- id: meth.functions.quadratic-equations.gap-between-solutions
+  title: "Solutions a Known Distance Apart"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1430 }
+  variants:
+    - { b: 10, d: 6, dd: 36, k: 16, p: 2, q: 8 }
+    - { b: 14, d: 4, dd: 16, k: 45, p: 5, q: 9 }
+    - { b: 9, d: 5, dd: 25, k: 14, p: 2, q: 7 }
+    - { b: 12, d: 8, dd: 64, k: 20, p: 2, q: 10 }
+  stem: |
+    The solutions of $x^2 - {{b}}x + k = 0$ differ by {{d}}. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the formula, the solutions are $\dfrac{ {{b}} + \sqrt{\Delta} }{2}$ and $\dfrac{ {{b}} - \sqrt{\Delta} }{2}$. Their difference is $\sqrt{\Delta}$. So
+    $$\sqrt{\Delta} = {{d}}, \qquad {{b}}^2 - 4k = {{dd}}, \qquad k = {{k}}.$$
+
+    Check: the solutions are {{p}} and {{q}}.
+  verify: |
+    def answers(b, d, **z):
+        x, k = symbols("x k")
+        # roots r and r + d add to b
+        r = solve(2 * x + d - b, x)[0]
+        return {"a": r * (r + d)}
+
+- id: meth.functions.quadratic-equations.line-that-misses
+  title: "Lines That Miss a Parabola"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1440 }
+  variants:
+    - { b: 2, c: 5, l: 1, L: '+ 1', e: 'x^2 + 2x + 5', d: 4, bb: 'm - 2', B: '- (m - 2)x', f: 16, r: 4, p: -2, q: 6 }
+    - { b: -3, c: 8, l: -1, L: '- 1', e: 'x^2 - 3x + 8', d: 9, bb: 'm + 3', B: '- (m + 3)x', f: 36, r: 6, p: -9, q: 3 }
+    - { b: 1, c: 3, l: -1, L: '- 1', e: 'x^2 + x + 3', d: 4, bb: 'm - 1', B: '- (m - 1)x', f: 16, r: 4, p: -3, q: 5 }
+  stem: |
+    For which values of $m$ does the line $y = mx {{L}}$ not meet the parabola $y = {{e}}$?
+  parts:
+    - id: a
+      answer: { type: interval, variable: m, key: '({{p}}, {{q}})' }
+  solution: |
+    At a meeting point, ${{e}} = mx {{L}}$. Collect everything on one side:
+    $$x^2 {{B}} + {{d}} = 0.$$
+
+    The line misses the parabola when this has no real solutions, so the discriminant is negative:
+    $$({{bb}})^2 - 4 \times {{d}} < 0, \qquad ({{bb}})^2 < {{f}}.$$
+
+    So ${{bb}}$ is between $-{{r}}$ and ${{r}}$, which gives ${{p}} < m < {{q}}$.
+  verify: |
+    def answers(b, c, l, **z):
+        x, m = symbols("x m", real=True)
+        D = discriminant(x**2 + b * x + c - m * x - l, x)
+        lo, hi = sorted(solve(D, m))
+        assert D.subs(m, (lo + hi) / 2) < 0
+        return {"a": Interval.open(lo, hi)}
+
+- id: meth.functions.quadratic-equations.equation-from-a-surd-root
+  title: "An Equation with a Given Surd Solution"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { h: 3, n: 5, b: 6, c: 4, e: 'x^2 - 6x + 4', r: '3 - \sqrt{5}', s: '3 + \sqrt{5}' }
+    - { h: 4, n: 7, b: 8, c: 9, e: 'x^2 - 8x + 9', r: '4 - \sqrt{7}', s: '4 + \sqrt{7}' }
+    - { h: 2, n: 11, b: 4, c: -7, e: 'x^2 - 4x - 7', r: '2 - \sqrt{11}', s: '2 + \sqrt{11}' }
+  stem: |
+    $x^2 + bx + c = 0$ has the solution $x = {{r}}$, and $b$ and $c$ are integers. Find $b$ and $c$.
+  parts:
+    - id: a
+      prompt: |
+        $b =$
+      answer: { type: numeric, key: '-{{b}}' }
+    - id: b
+      prompt: |
+        $c =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Work backward from the solution. Move the {{h}} across and square, to remove the square root:
+    $$x - {{h}} = -\sqrt{ {{n}} }, \qquad (x - {{h}})^2 = {{n}}, \qquad {{e}} = 0.$$
+
+    So $b = -{{b}}$ and $c = {{c}}$.
+
+    The other solution is ${{s}}$. Surd solutions of an equation with integer coefficients come in pairs like this, because the formula has $\pm$.
+  verify: |
+    def answers(h, n, **k):
+        x = symbols("x")
+        p = minimal_polynomial(h - sqrt(n), x, polys=True).all_coeffs()
+        return {"a": p[1], "b": p[2]}
+
+- id: meth.functions.quadratic-equations.two-solutions-but-careful
+  title: "Two Solutions, with a Catch"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { b: 6, c: 3, d: 36, e: 12, m: '3' }
+    - { b: 8, c: 2, d: 64, e: 8, m: '8' }
+    - { b: 10, c: 5, d: 100, e: 20, m: '5' }
+  stem: |
+    For which values of $k$ does $kx^2 - {{b}}x + {{c}} = 0$ have two different real solutions?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(-\infty, 0) \cup (0, {{m}})' }
+  solution: |
+    For a quadratic, there are two different real solutions when the discriminant is positive:
+    $$(-{{b}})^2 - 4 \times k \times {{c}} > 0, \qquad {{d}} > {{e}}k, \qquad k < {{m}}.$$
+
+    But if $k = 0$, the equation isn't a quadratic. It becomes $-{{b}}x + {{c}} = 0$, which has only one solution. So $k = 0$ must be left out.
+
+    The answer is $k < {{m}}$ with $k \ne 0$.
+  verify: |
+    def answers(b, c, m, **z):
+        x, k = symbols("x k", real=True)
+        edge = solve(b**2 - 4 * k * c, k)[0]
+        for t in (-3, Rational(1, 7), edge - Rational(1, 9)):
+            assert len(solve(t * x**2 - b * x + c, x)) == 2
+        assert len(solve(-b * x + c, x)) == 1 and len(solve((edge + 1) * x**2 - b * x + c, x)) == 0
+        return {"a": Union(Interval.open(-oo, 0), Interval.open(0, edge))}
+
+- id: meth.functions.quadratic-equations.faster-by-ten
+  title: "Driving a Little Faster"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1470
+  responseSkills: { calculation: 1450, reading: 1470 }
+  variants:
+    - { d: 240, s: 20, h: 1, w: '1 hour', v: 60, y: 80, ds: 4800, q: 4800 }
+    - { d: 200, s: 10, h: 1, w: '1 hour', v: 40, y: 50, ds: 2000, q: 2000 }
+    - { d: 180, s: 30, h: 0.5, w: '30 minutes', v: 90, y: 120, ds: 5400, q: 10800 }
+  stem: |
+    A trip of {{d}} km takes {{w}} less if the average speed is {{s}} km/h faster. Find the slower speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: 'km/h' }
+  solution: |
+    Let the slower speed be $v$ km/h. The times are $\dfrac{ {{d}} }{v}$ and $\dfrac{ {{d}} }{v + {{s}} }$ hours, and they differ by {{h}} h:
+    $$\frac{ {{d}} }{v} - \frac{ {{d}} }{v + {{s}} } = {{h}}.$$
+
+    Multiply every term by $v(v + {{s}})$:
+    $${{d}}(v + {{s}}) - {{d}}v = {{h}}v(v + {{s}}), \qquad {{ds}} = {{h}}v(v + {{s}}).$$
+
+    So $v^2 + {{s}}v - {{q}} = 0$, which factorizes as $(v - {{v}})(v + {{y}}) = 0$.
+
+    A speed is positive, so the slower speed is {{v}} km/h.
+  verify: |
+    def answers(d, s, h, **k):
+        v = symbols("v", positive=True)
+        return {"a": solve(Eq(d / v - d / (v + s), Rational(str(h))), v)[0]}
+
+- id: meth.functions.quadratic-equations.square-root-equation
+  title: "A Solution That Does Not Work"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1480
+  responseSkills: { calculation: 1460, reasoning: 1480 }
+  variants:
+    - { a: 2, b: 3, c: 6, r: 11, o: 3, s: 5, B: '+ 3', e: 'x^2 - 14x + 33', A1: '(x - 11)', A2: '(x - 3)', l: '\sqrt{2x + 3}', i: '2x + 3', t: 3, u: -3, sq: 'x^2 - 12x + 36' }
+    - { a: 3, b: 1, c: 3, r: 8, o: 1, s: 5, B: '+ 1', e: 'x^2 - 9x + 8', A1: '(x - 8)', A2: '(x - 1)', l: '\sqrt{3x + 1}', i: '3x + 1', t: 2, u: -2, sq: 'x^2 - 6x + 9' }
+    - { a: 4, b: 5, c: 4, r: 11, o: 1, s: 7, B: '+ 5', e: 'x^2 - 12x + 11', A1: '(x - 11)', A2: '(x - 1)', l: '\sqrt{4x + 5}', i: '4x + 5', t: 3, u: -3, sq: 'x^2 - 8x + 16' }
+  stem: |
+    Solve ${{l}} = x - {{c}}$.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Square both sides:
+    $${{i}} = {{sq}}, \qquad \text{so} \qquad {{e}} = 0, \qquad {{A1}}{{A2}} = 0.$$
+
+    This gives $x = {{r}}$ or $x = {{o}}$. Squaring can bring in extra solutions, so check both in the original equation.
+
+    - $x = {{r}}$: the left side is ${{s}}$ and the right side is ${{r}} - {{c}} = {{s}}$. This works.
+    - $x = {{o}}$: the left side is ${{t}}$, but the right side is ${{o}} - {{c}} = {{u}}$. This doesn't work, because a square root is never negative.
+
+    The only solution is $x = {{r}}$.
+  verify: |
+    def answers(a, b, c, **k):
+        x = symbols("x", real=True)
+        good = [t for t in solve(a * x + b - (x - c)**2, x) if sqrt(a * t + b) == t - c]
+        assert len(good) == 1
+        return {"a": good[0]}
+
+- id: meth.functions.quadratic-equations.two-taps
+  title: "Two Taps Filling a Tank"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1490
+  responseSkills: { calculation: 1470, reading: 1490 }
+  variants:
+    - { t: 6, d: 5, x: 10, e: 'x^2 - 7x - 30', y: 3 }
+    - { t: 12, d: 10, x: 20, e: 'x^2 - 14x - 120', y: 6 }
+    - { t: 4, d: 6, x: 6, e: 'x^2 - 2x - 24', y: 4 }
+  stem: |
+    Two taps running together fill a tank in {{t}} hours. On its own, the slower tap takes {{d}} hours longer than the faster one. How long does the faster tap take on its own?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}', unit: h }
+  solution: |
+    Let the faster tap take $x$ hours on its own. Then the slower takes $x + {{d}}$ hours. In 1 hour they fill $\dfrac{1}{x}$ and $\dfrac{1}{x + {{d}} }$ of the tank, and together they fill $\dfrac{1}{ {{t}} }$ of it:
+    $$\frac{1}{x} + \frac{1}{x + {{d}} } = \frac{1}{ {{t}} }.$$
+
+    Multiply every term by ${{t}}x(x + {{d}})$:
+    $${{t}}(x + {{d}}) + {{t}}x = x(x + {{d}}), \qquad \text{so} \qquad {{e}} = 0, \qquad (x - {{x}})(x + {{y}}) = 0.$$
+
+    A time can't be negative, so the faster tap takes {{x}} hours.
+  verify: |
+    def answers(t, d, **k):
+        x = symbols("x", positive=True)
+        return {"a": solve(Eq(1 / x + 1 / (x + d), Rational(1, t)), x)[0]}
+
+- id: meth.functions.quadratic-equations.solutions-in-terms-of-k
+  title: "Solutions That Contain k"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1480 }
+  variants:
+    - { m: 0, n: 1, b: '(2k + 1)', bb: '2k + 1', c: 'k^2 + k', d: 1, r: 1, p: k, q: 'k + 1' }
+    - { m: -1, n: 2, b: '(2k + 1)', bb: '2k + 1', c: 'k^2 + k - 2', d: 9, r: 3, p: 'k - 1', q: 'k + 2' }
+    - { m: 3, n: -2, b: '(2k + 1)', bb: '2k + 1', c: 'k^2 + k - 6', d: 25, r: 5, p: 'k + 3', q: 'k - 2' }
+  stem: |
+    Solve $x^2 - {{b}}x + {{c}} = 0$ for $x$, where $k$ is a constant.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{p}}', '{{q}}'], vars: { k: {  } } }
+  solution: |
+    Use the formula. The discriminant is
+    $$({{bb}})^2 - 4({{c}}) = {{d}}.$$
+
+    The terms with $k$ cancel, so the square root is simply {{r}}:
+    $$x = \frac{ {{bb}} \pm {{r}} }{2}, \qquad \text{so} \qquad x = {{p}} \text{ or } x = {{q}}.$$
+
+    Check by expanding $(x - ({{p}}))(x - ({{q}}))$. You could also spot the factors: two expressions that add to ${{bb}}$ and multiply to ${{c}}$.
+  verify: |
+    def answers(m, n, **z):
+        x, k = symbols("x k", real=True)
+        B, C = expand((k + m) + (k + n)), expand((k + m) * (k + n))
+        return {"a": solve(x**2 - B * x + C, x)}
+
+- id: meth.functions.quadratic-equations.cut-off-a-square
+  title: "A Rectangle That Keeps Its Shape"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1530
+  responseSkills: { calculation: 1490, reading: 1520, reasoning: 1520 }
+  stem: |
+    A rectangle is longer than it is wide. When a square as wide as the rectangle is cut off one end, the piece left over is a smaller rectangle with sides in the same ratio as the original. Find the exact ratio of the longer side to the shorter side of the original rectangle.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1 + \sqrt{5}}{2}', form: [exact] }
+  solution: |
+    Let the rectangle be 1 unit wide and $r$ units long, with $r > 1$. The ratio we want is $r$.
+
+    After the $1 \times 1$ square is cut off, the piece left over has sides 1 and $r - 1$. The original's longer side divided by its shorter side is $r$. The piece must have the same ratio.
+
+    If 1 is the longer side of the piece, then $\dfrac{1}{r - 1} = r$, so
+    $$r^2 - r - 1 = 0, \qquad r = \frac{1 \pm \sqrt{5}}{2}.$$
+
+    Only the positive root is a length: $r = \dfrac{1 + \sqrt{5}}{2} \approx 1.62$. Then $r - 1 \approx 0.62$, which really is shorter than 1.
+
+    If instead $r - 1$ were the longer side, then $\dfrac{r - 1}{1} = r$, which is impossible. So the ratio is $\dfrac{1 + \sqrt{5}}{2}$.
+  verify: |
+    def answers():
+        r = symbols("r", positive=True)
+        return {"a": [t for t in solve(Eq(1 / (r - 1), r), r) if t > 1][0]}
+
+- id: meth.functions.quadratic-equations.sum-of-squares-of-roots
+  title: "Squares of the Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1530
+  responseSkills: { calculation: 1500, reasoning: 1520 }
+  variants:
+    - { b: 5, c: 3, v: 19 }
+    - { b: 7, c: 4, v: 41 }
+    - { b: 9, c: 5, v: 71 }
+  stem: |
+    The solutions of $x^2 - {{b}}x + {{c}} = 0$ are $p$ and $q$.
+  parts:
+    - id: a
+      prompt: |
+        Find $p + q$.
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        Find $p^2 + q^2$.
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The equation has solutions $p$ and $q$, so $x^2 - {{b}}x + {{c}} = (x - p)(x - q)$. Expanding the right side gives
+    $$x^2 - (p + q)x + pq.$$
+
+    Matching the coefficients, $p + q = {{b}}$ and $pq = {{c}}$.
+
+    **(b)** Squaring the sum gives $(p + q)^2 = p^2 + 2pq + q^2$. So
+    $$p^2 + q^2 = (p + q)^2 - 2pq = {{b}}^2 - 2 \times {{c}} = {{v}}.$$
+
+    You can also find $p$ and $q$ with the formula and square them, but it takes longer.
+  verify: |
+    def answers(b, c, v):
+        x = symbols("x")
+        p, q = solve(x**2 - b * x + c, x)
+        return {"a": simplify(p + q), "b": simplify(p**2 + q**2)}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.quadratic-equations.two-letters-one-minimum
+  title: "A Minimum in Two Variables"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { h: 2, a: 2, k: -3, m: -5, M: '- 5', e: 'x^2 - 4x + 2y^2 + 12y + 17', ex: 'x^2 - 4x', ey: '2y^2 + 12y', tx: '(x - 2)^2 - 4', ty: '2(y + 3)^2 - 18', sx: '(x - 2)^2', sy: '2(y + 3)^2' }
+    - { h: -4, a: 3, k: 1, m: 7, M: '+ 7', e: 'x^2 + 8x + 3y^2 - 6y + 26', ex: 'x^2 + 8x', ey: '3y^2 - 6y', tx: '(x + 4)^2 - 16', ty: '3(y - 1)^2 - 3', sx: '(x + 4)^2', sy: '3(y - 1)^2' }
+    - { h: 5, a: 2, k: 2, m: -11, M: '- 11', e: 'x^2 - 10x + 2y^2 - 8y + 22', ex: 'x^2 - 10x', ey: '2y^2 - 8y', tx: '(x - 5)^2 - 25', ty: '2(y - 2)^2 - 8', sx: '(x - 5)^2', sy: '2(y - 2)^2' }
+  stem: |
+    $x$ and $y$ can be any real numbers. Find the least value of
+    $${{e}}.$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Complete the square separately for the $x$ terms and the $y$ terms.
+    $$\begin{aligned} {{ex}} &= {{tx}} \\ {{ey}} &= {{ty}} \end{aligned}$$
+
+    So the expression equals
+    $${{sx}} + {{sy}} {{M}}.$$
+
+    Neither square can be negative, and both are 0 at the same time when $x = {{h}}$ and $y = {{k}}$. The least value is ${{m}}$.
+  verify: |
+    def answers(h, a, k, m, **z):
+        x, y = symbols("x y", real=True)
+        g = expand((x - h)**2 + a * (y - k)**2 + m)
+        s = solve([diff(g, x), diff(g, y)], [x, y])
+        v = g.subs(s)
+        assert all(g.subs({x: s[x] + i, y: s[y] + j}) >= v for i in range(-3, 4) for j in range(-3, 4))
+        return {"a": v}
+
+- id: meth.functions.quadratic-equations.one-root-twice-the-other
+  title: "One Solution Is a Multiple of the Other"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { m: 2, n: 3, s: 3, t: 1, c: 15, w: twice, f: k, g: '2k^2', h: '2k^2 - k - 15', A: '(k - 3)', B: '(2k + 5)', k: 3, p1: 3, p2: 6 }
+    - { m: 3, n: 4, s: 4, t: 5, c: 2, w: 'three times', f: k, g: '3k^2', h: '3k^2 - 5k - 2', A: '(k - 2)', B: '(3k + 1)', k: 2, p1: 2, p2: 6 }
+    - { m: 2, n: 3, s: 3, t: 5, c: 12, w: twice, f: k, g: '2k^2', h: '2k^2 - 5k - 12', A: '(k - 4)', B: '(2k + 3)', k: 4, p1: 4, p2: 8 }
+  stem: |
+    One solution of $x^2 - {{s}}kx + ({{t}}k + {{c}}) = 0$ is {{w}} the other, and $k$ is a positive constant. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Call the solutions $p$ and ${{m}}p$. Then the left side is $(x - p)(x - {{m}}p) = x^2 - {{n}}px + {{m}}p^2$. Match the coefficients:
+
+    - ${{n}}p = {{s}}k$, so $p = {{f}}$
+    - ${{m}}p^2 = {{t}}k + {{c}}$.
+
+    Substitute the first into the second:
+    $${{g}} = {{t}}k + {{c}}, \qquad {{h}} = 0, \qquad {{A}}{{B}} = 0.$$
+
+    Since $k$ is positive, $k = {{k}}$. (The solutions are then {{p1}} and {{p2}}.)
+  verify: |
+    def answers(m, s, t, c, **z):
+        p, k = symbols("p k", positive=True)
+        r = solve([(m + 1) * p - s * k, m * p**2 - t * k - c], [p, k], dict=True)
+        assert len(r) == 1
+        return {"a": r[0][k]}
+
+- id: meth.functions.quadratic-equations.positive-for-every-x
+  title: "Positive for Every x"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { b: 4, c: 3, bb: 16, q: 4, v: 4, u: 1 }
+    - { b: 8, c: 6, bb: 64, q: 16, v: 8, u: 2 }
+    - { b: 12, c: 5, bb: 144, q: 36, v: 9, u: 4 }
+  stem: |
+    Find all values of $k$ for which $kx^2 + {{b}}x + k > {{c}}$ for every real number $x$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '({{v}}, \infty)' }
+  solution: |
+    Write the condition as $kx^2 + {{b}}x + (k - {{c}}) > 0$ for every $x$. So the graph of the left side must be entirely above the $x$-axis. Two things are needed.
+
+    **It opens upward:** $k > 0$. (If $k = 0$ the graph is a sloping line, which goes below the axis.)
+
+    **It doesn't meet the axis:** the discriminant is negative.
+    $${{bb}} - 4k(k - {{c}}) < 0, \qquad k^2 - {{c}}k - {{q}} > 0, \qquad (k - {{v}})(k + {{u}}) > 0$$
+
+    The parabola $y = (k - {{v}})(k + {{u}})$ is above its axis when $k < -{{u}}$ or $k > {{v}}$.
+
+    Both conditions hold only when $k > {{v}}$. For $k < -{{u}}$ the graph is entirely *below* the axis.
+  verify: |
+    def answers(b, c, u, v, **z):
+        x, k = symbols("x k", real=True)
+        e = sorted(solve(discriminant(k * x**2 + b * x + k - c, x), k))
+        ok = lambda t: t > 0 and discriminant(t * x**2 + b * x + t - c, x) < 0
+        assert ok(e[1] + Rational(1, 9)) and not ok(e[1] - Rational(1, 9)) and not ok(e[0] - 1)
+        return {"a": Interval.open(e[1], oo)}
+
+- id: meth.functions.quadratic-equations.sum-product-and-squares
+  title: "Three Equal Results"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550, reading: 1530 }
+  stem: |
+    For two positive numbers $x$ and $y$, the sum, the product and the difference of the squares $x^2 - y^2$ are all equal. Find $x$ and $y$ exactly.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: numeric, key: '\frac{3 + \sqrt{5}}{2}', form: [exact] }
+    - id: b
+      prompt: |
+        $y =$
+      answer: { type: numeric, key: '\frac{1 + \sqrt{5}}{2}', form: [exact] }
+  solution: |
+    Start with the sum and the difference of the squares:
+    $$x + y = x^2 - y^2 = (x - y)(x + y).$$
+
+    Both numbers are positive, so $x + y$ isn't 0 and we can divide by it. This gives $x - y = 1$, so $x = y + 1$.
+
+    Now the sum equals the product:
+    $$(y + 1) + y = (y + 1)y, \qquad y^2 - y - 1 = 0, \qquad y = \frac{1 \pm \sqrt{5}}{2}.$$
+
+    Since $y$ is positive, $y = \dfrac{1 + \sqrt{5}}{2}$, and $x = y + 1 = \dfrac{3 + \sqrt{5}}{2}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y", positive=True)
+        s = solve([x + y - x * y, x + y - x**2 + y**2], [x, y], dict=True)
+        s = [t for t in s if t[x].is_positive and t[y].is_positive]
+        assert len(s) == 1
+        return {"a": s[0][x], "b": s[0][y]}
+
+- id: meth.functions.quadratic-equations.always-two-crossings
+  title: "Always at Least One Solution"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1570
+  responseSkills: { proof: 1570, reasoning: 1560, clarity: 1520 }
+  stem: |
+    $a$, $b$ and $c$ are any real numbers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $(x - a)(x - b) = c^2$ always has a real solution.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes the equation as a quadratic equal to 0 with the right constant term, ab − c²", points: 1, dimension: reasoning }
+          - { id: disc, description: "Finds the discriminant, (a + b)² − 4(ab − c²)", points: 1, dimension: reasoning }
+          - { id: squares, description: "Rewrites it as a sum of squares, (a − b)² + 4c²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the proof that it is never negative, so a real solution exists", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        When does it have only one solution?
+      marks: 2
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: both, description: "Explains that the sum of squares is 0 only when both squares are 0", points: 1, dimension: reasoning }
+          - { id: state, description: "States the condition clearly: a = b and c = 0", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Expand and move everything to one side:
+    $$x^2 - (a + b)x + (ab - c^2) = 0.$$
+
+    The discriminant is
+    $$\begin{aligned} \Delta &= (a + b)^2 - 4(ab - c^2) \\ &= a^2 + 2ab + b^2 - 4ab + 4c^2 \\ &= (a - b)^2 + 4c^2. \end{aligned}$$
+
+    Squares are never negative, so $\Delta \ge 0$, and the equation always has a real solution.
+
+    **(b)** There is only one solution when $\Delta = 0$. A sum of two squares is 0 only if both are 0. So $a = b$ and $c = 0$. The equation is then $(x - a)^2 = 0$.
+
+- id: meth.functions.quadratic-equations.tangents-from-a-point
+  title: "Lines from a Point That Just Touch"
+  skills: { primary: meth.functions.quadratic-equations, secondary: [meth.functions.linear] }
+  subsection: "Equations with a parameter"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590, synthesis: 1570 }
+  variants:
+    - { h: 1, k: -3, H: '', K: '+ 3', k2: '- 3', e: 'm^2 - 4m - 12', m1: 6, m2: -2, A: '(m - 6)', B: '(m + 2)' }
+    - { h: 2, k: -5, H: 2, K: '+ 5', k2: '- 5', e: 'm^2 - 8m - 20', m1: 10, m2: -2, A: '(m - 10)', B: '(m + 2)' }
+    - { h: 1, k: -8, H: '', K: '+ 8', k2: '- 8', e: 'm^2 - 4m - 32', m1: 8, m2: -4, A: '(m - 8)', B: '(m + 4)' }
+  stem: |
+    A line through $({{h}}, {{k}})$ meets the parabola $y = x^2$ at exactly one point, and it isn't vertical. Find every possible gradient of the line.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{m1}}', '{{m2}}'] }
+  solution: |
+    A line through $({{h}}, {{k}})$ with gradient $m$ has equation $y {{K}} = m(x - {{h}})$, or $y = mx - {{H}}m {{k2}}$.
+
+    It meets $y = x^2$ where
+    $$x^2 = mx - {{H}}m {{k2}}, \qquad \text{so} \qquad x^2 - mx + ({{H}}m {{K}}) = 0.$$
+
+    There is exactly one meeting point when the discriminant is 0:
+    $$m^2 - 4({{H}}m {{K}}) = 0, \qquad {{e}} = 0, \qquad {{A}}{{B}} = 0.$$
+
+    The possible gradients are ${{m1}}$ and ${{m2}}$.
+  verify: |
+    def answers(h, k, **z):
+        t = symbols("t")
+        # the line touching y = x^2 at x = t is y = 2t x - t^2
+        return {"a": [2 * r for r in solve(2 * t * h - t**2 - k, t)]}
+
+- id: meth.functions.quadratic-equations.closest-point-on-a-parabola
+  title: "The Shortest Distance to a Parabola"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1610
+  responseSkills: { calculation: 1570, reasoning: 1600, synthesis: 1590 }
+  variants:
+    - { c: 3, b: 5, cc: 9, h: '\frac{5}{2}', k: '\frac{11}{4}', v: '\frac{\sqrt{11}}{2}' }
+    - { c: 2, b: 3, cc: 4, h: '\frac{3}{2}', k: '\frac{7}{4}', v: '\frac{\sqrt{7}}{2}' }
+    - { c: 5, b: 9, cc: 25, h: '\frac{9}{2}', k: '\frac{19}{4}', v: '\frac{\sqrt{19}}{2}' }
+  stem: |
+    Find the exact shortest distance from the point $(0, {{c}})$ to the parabola $y = x^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Take a point $(x, x^2)$ on the parabola. By Pythagoras, its distance $D$ from $(0, {{c}})$ satisfies
+    $$D^2 = x^2 + (x^2 - {{c}})^2.$$
+
+    Let $u = x^2$. Then
+    $$D^2 = u + (u - {{c}})^2 = u^2 - {{b}}u + {{cc}}.$$
+
+    Complete the square:
+    $$D^2 = \left(u - {{h}}\right)^2 + {{k}}.$$
+
+    This is least when $u = {{h}}$. That is possible, because $u = x^2$ can be any number that isn't negative. So the least value of $D^2$ is ${{k}}$, and the shortest distance is
+    $$\sqrt{ {{k}} } = {{v}}.$$
+
+    This is less than {{c}}, the distance to the turning point $(0, 0)$.
+  verify: |
+    def answers(c, **z):
+        x = symbols("x", real=True)
+        D2 = x**2 + (x**2 - c)**2
+        return {"a": sqrt(min(simplify(D2.subs(x, r)) for r in solve(diff(D2, x), x)))}
+
+- id: meth.functions.quadratic-equations.a-shared-solution
+  title: "Two Equations with a Shared Solution"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1620
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  variants:
+    - { c: 2, v: -3, e1: 'x^2 - 3x + 2', e2: 'x^2 + 2x - 3' }
+    - { c: 3, v: -4, e1: 'x^2 - 4x + 3', e2: 'x^2 + 3x - 4' }
+    - { c: 5, v: -6, e1: 'x^2 - 6x + 5', e2: 'x^2 + 5x - 6' }
+  stem: |
+    The equations $x^2 + kx + {{c}} = 0$ and $x^2 + {{c}}x + k = 0$ have exactly one real solution in common, and $k \ne {{c}}$. Find $k$, and the shared solution.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      marks: 3
+      rating: 1620
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Shared solution: $x =$
+      marks: 1
+      rating: 1600
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The shared solution $x$ makes both left sides 0, so it makes their difference 0. The $x^2$ terms cancel:
+    $$(kx + {{c}}) - ({{c}}x + k) = 0, \qquad (k - {{c}})x - (k - {{c}}) = 0, \qquad (k - {{c}})(x - 1) = 0.$$
+
+    Since $k \ne {{c}}$, we must have $x = 1$.
+
+    Substitute this into the first equation: $1 + k + {{c}} = 0$, so $k = {{v}}$.
+
+    Check: with $k = {{v}}$ the equations are ${{e1}} = 0$, with solutions 1 and {{c}}, and ${{e2}} = 0$, with solutions 1 and ${{v}}$. They share only $x = 1$.
+  verify: |
+    def answers(c, **z):
+        x, k = symbols("x k", real=True)
+        s = [t for t in solve([x**2 + k * x + c, x**2 + c * x + k], [x, k], dict=True) if t.get(k, None) != c and k in t]
+        assert len(s) == 1
+        return {"a": s[0][k], "b": s[0][x]}
+
+- id: meth.functions.quadratic-equations.greatest-possible-x
+  title: "The Greatest Possible Value of x"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1640
+  responseSkills: { calculation: 1600, reasoning: 1640, synthesis: 1620 }
+  variants:
+    - { n: 12, f: 48, g: 16, v: 4, w: -2 }
+    - { n: 27, f: 108, g: 36, v: 6, w: -3 }
+    - { n: 48, f: 192, g: 64, v: 8, w: -4 }
+  stem: |
+    $x$ and $y$ are real numbers with $x^2 + xy + y^2 = {{n}}$. Find the greatest possible value of $x$, and the value of $y$ that goes with it.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        $y =$
+      marks: 1
+      rating: 1600
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    Treat the equation as a quadratic in $y$, with $x$ as a constant:
+    $$y^2 + xy + (x^2 - {{n}}) = 0.$$
+
+    A value of $x$ is possible exactly when this has a real solution for $y$. So its discriminant can't be negative:
+    $$x^2 - 4(x^2 - {{n}}) \ge 0, \qquad {{f}} \ge 3x^2, \qquad x^2 \le {{g}}.$$
+
+    The greatest possible value is $x = {{v}}$.
+
+    The discriminant is then 0, so there is one value of $y$: $y = -\dfrac{x}{2} = {{w}}$. Check: ${{v}}^2 + {{v}} \times ({{w}}) + ({{w}})^2 = {{n}}$.
+  verify: |
+    def answers(n, **k):
+        # (x + y/2)^2 + 3y^2/4 = n  <=>  (y + x/2)^2 + 3x^2/4 = n, so x^2 is at most 4n/3
+        x, y = symbols("x y", real=True)
+        top = sqrt(Rational(4 * n, 3))
+        ys = solve(top**2 + top * y + y**2 - n, y)
+        assert len(ys) == 1 and not solve((top + Rational(1, 10))**2 + (top + Rational(1, 10)) * y + y**2 - n, y)
+        return {"a": top, "b": ys[0]}
+
+- id: meth.functions.quadratic-equations.values-a-fraction-can-take
+  title: "Which Values Can a Fraction Take?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1660
+  responseSkills: { calculation: 1620, reasoning: 1660, synthesis: 1640 }
+  variants:
+    - { c: 1, c1: '', z: -3, f: 4, r: 2, a: '', b: 3, lo: '-1', hi: '\frac{1}{3}' }
+    - { c: 4, c1: 4, z: -15, f: 16, r: 4, a: 3, b: 5, lo: '-\frac{1}{3}', hi: '\frac{1}{5}' }
+    - { c: 9, c1: 9, z: -35, f: 36, r: 6, a: 5, b: 7, lo: '-\frac{1}{5}', hi: '\frac{1}{7}' }
+  stem: |
+    For which values of $k$ does the equation $\dfrac{x}{x^2 + x + {{c}} } = k$ have a real solution?
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '\left[{{lo}}, {{hi}}\right]' }
+  solution: |
+    The bottom is never 0, because its discriminant is $1 - 4 \times {{c}} = {{z}}$, which is negative. So we can multiply by it:
+    $$x = k(x^2 + x + {{c}}), \qquad kx^2 + (k - 1)x + {{c1}}k = 0.$$
+
+    **If $k = 0$**, this is $-x = 0$, which has the solution $x = 0$. So $k = 0$ is included.
+
+    **If $k \ne 0$**, it is a quadratic in $x$, and it has a real solution when the discriminant isn't negative:
+    $$(k - 1)^2 - {{f}}k^2 \ge 0.$$
+
+    This is a difference of two squares:
+    $$(k - 1 - {{r}}k)(k - 1 + {{r}}k) \ge 0, \qquad (-{{a}}k - 1)({{b}}k - 1) \ge 0.$$
+
+    As a quadratic in $k$, this opens downward and is 0 at $k = {{lo}}$ and $k = {{hi}}$. So it is positive or 0 between them: ${{lo}} \le k \le {{hi}}$. This includes $k = 0$.
+  verify: |
+    def answers(c, **z):
+        x = symbols("x", real=True)
+        y = x / (x**2 + x + c)
+        v = sorted(y.subs(x, r) for r in solve(diff(y, x), x))
+        assert limit(y, x, oo) == 0 and limit(y, x, -oo) == 0
+        return {"a": Interval(v[0], v[1])}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.quadratic-equations.at-least-one-has-solutions
+  title: "At Least One Has a Real Solution"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700 }
+  stem: |
+    $x^2 + ax + b = 0$ and $x^2 + cx + d = 0$ are two quadratic equations with real coefficients, and $ac = 2(b + d)$. Prove that at least one of the equations has a real solution.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: disc, description: "Writes both discriminants, a² − 4b and c² − 4d", points: 1, dimension: reasoning }
+          - { id: add, description: "Has the idea of combining them, such as adding them or supposing that both are negative", points: 1, dimension: proof }
+          - { id: use, description: "Uses ac = 2(b + d) to replace 4(b + d) with 2ac", points: 1, dimension: reasoning }
+          - { id: square, description: "Recognizes a² + c² − 2ac = (a − c)² ≥ 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that both discriminants can't be negative, and links this to real solutions", points: 1, dimension: proof }
+  solution: |
+    The discriminants are $\Delta_1 = a^2 - 4b$ and $\Delta_2 = c^2 - 4d$. An equation has a real solution when its discriminant is 0 or more.
+
+    Add them:
+    $$\Delta_1 + \Delta_2 = a^2 + c^2 - 4(b + d).$$
+
+    Since $ac = 2(b + d)$, we have $4(b + d) = 2ac$. So
+    $$\Delta_1 + \Delta_2 = a^2 + c^2 - 2ac = (a - c)^2 \ge 0.$$
+
+    If both discriminants were negative, their sum would be negative. It isn't, so at least one of them is 0 or more. That equation has a real solution.
+
+- id: meth.functions.quadratic-equations.integer-solutions-only
+  title: "When Are Both Solutions Integers?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1710, synthesis: 1690 }
+  variants:
+    - { c: 6, m: 5, k1: 9, k2: 7, k3: -3, k4: -5, r1: '$1$ and $6$; $2$ and $7$; $9$', r2: '$2$ and $3$; $3$ and $4$; $7$', r3: '$-3$ and $-2$; $-2$ and $-1$; $-3$', r4: '$-6$ and $-1$; $-5$ and $0$; $-5$' }
+    - { c: 10, m: 9, k1: 13, k2: 9, k3: -5, k4: -9, r1: '$1$ and $10$; $2$ and $11$; $13$', r2: '$2$ and $5$; $3$ and $6$; $9$', r3: '$-5$ and $-2$; $-4$ and $-1$; $-5$', r4: '$-10$ and $-1$; $-9$ and $0$; $-9$' }
+    - { c: 14, m: 13, k1: 17, k2: 11, k3: -7, k4: -13, r1: '$1$ and $14$; $2$ and $15$; $17$', r2: '$2$ and $7$; $3$ and $8$; $11$', r3: '$-7$ and $-2$; $-6$ and $-1$; $-7$', r4: '$-14$ and $-1$; $-13$ and $0$; $-13$' }
+  stem: |
+    Find every value of $k$ for which both solutions of $x^2 - kx + (k + {{m}}) = 0$ are integers.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k1}}', '{{k2}}', '{{k3}}', '{{k4}}'] }
+  solution: |
+    Let the solutions be $p$ and $q$. Then $x^2 - kx + (k + {{m}}) = (x - p)(x - q)$, so
+    $$p + q = k \qquad \text{and} \qquad pq = k + {{m}}.$$
+
+    Remove $k$ by subtracting: $pq - p - q = {{m}}$. The left side is almost a product. Add 1 to both sides:
+    $$pq - p - q + 1 = {{c}}, \qquad (p - 1)(q - 1) = {{c}}.$$
+
+    If $p$ and $q$ are integers, so are $p - 1$ and $q - 1$. So they are a pair of integers that multiply to {{c}}, and there are only four such pairs. Here are $p - 1$ and $q - 1$; then $p$ and $q$; then $k = p + q$:
+
+    - {{r1}}
+    - {{r2}}
+    - {{r3}}
+    - {{r4}}
+
+    Each of these works, because $p$ and $q$ are then the solutions of the equation. So $k$ is ${{k1}}$, ${{k2}}$, ${{k3}}$ or ${{k4}}$.
+  verify: |
+    def answers(m, **z):
+        good = []
+        for k in range(-200, 201):
+            d = k * k - 4 * (k + m)
+            if d >= 0 and sqrt(d).is_integer and (k + sqrt(d)) % 2 == 0: good.append(k)
+        return {"a": good}
+
+- id: meth.functions.quadratic-equations.swap-the-variables
+  title: "Two Matching Parabolas"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1720
+  responseSkills: { calculation: 1660, reasoning: 1720, synthesis: 1700 }
+  variants:
+    - { b: 3, m: 4, n: 2, e: 'x^2 - 2x - 2', p: '1 + \sqrt{3}', q: '1 - \sqrt{3}', z: '1 \pm \sqrt{3}' }
+    - { b: 5, m: 6, n: 4, e: 'x^2 - 4x - 4', p: '2 + 2 \sqrt{2}', q: '2 - 2 \sqrt{2}', z: '2 \pm 2 \sqrt{2}' }
+    - { b: 4, m: 5, n: 3, e: 'x^2 - 3x - 3', p: '\frac{3}{2} + \frac{\sqrt{21}}{2}', q: '\frac{3}{2} - \frac{\sqrt{21}}{2}', z: '\frac{3}{2} \pm \frac{\sqrt{21}}{2}' }
+  stem: |
+    $x$ and $y$ are real numbers with
+    $$y = x^2 - {{b}}x \qquad \text{and} \qquad x = y^2 - {{b}}y.$$
+    Find every possible value of $x$, exactly.
+  parts:
+    - id: a
+      answer: { type: set, key: ['0', '{{m}}', '{{p}}', '{{q}}'], form: [exact] }
+  solution: |
+    Substituting one equation into the other gives a fourth power. Instead, subtract the second equation from the first:
+    $$y - x = x^2 - y^2 - {{b}}x + {{b}}y = (x - y)(x + y) - {{b}}(x - y).$$
+
+    The left side is $-(x - y)$. Move everything to one side and take out $x - y$:
+    $$(x - y)(x + y - {{b}} + 1) = 0, \qquad (x - y)(x + y - {{n}}) = 0.$$
+
+    **If $y = x$**, the first equation gives $x = x^2 - {{b}}x$, so $x(x - {{m}}) = 0$. So $x = 0$ or $x = {{m}}$.
+
+    **If $y = {{n}} - x$**, the first equation gives
+    $${{n}} - x = x^2 - {{b}}x, \qquad {{e}} = 0, \qquad x = {{z}}.$$
+
+    In this case the second equation holds too, because the two equations minus each other gave 0. So the possible values of $x$ are $0$, ${{m}}$ and ${{z}}$.
+  verify: |
+    def answers(b, **k):
+        x = symbols("x")
+        y = x**2 - b * x
+        r = Poly(expand(y**2 - b * y - x), x)
+        s = roots(r)
+        assert sum(s.values()) == 4 and all(t.is_real for t in s)
+        return {"a": list(s)}
+
+- id: meth.functions.quadratic-equations.all-odd-coefficients
+  title: "Three Odd Coefficients"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730, clarity: 1690 }
+  stem: |
+    $a$, $b$ and $c$ are odd integers. Prove that $ax^2 + bx + c = 0$ has no rational solutions.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: setup, description: "Sets up a contradiction with a rational solution written as p/q in lowest terms (or, equivalently, supposes that the discriminant is a perfect square)", points: 1, dimension: proof }
+          - { id: clear, description: "Clears the fractions to get an equation in integers (e.g. ap² + bpq + cq² = 0)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Considers whether p and q are odd or even, ruling out both even because the fraction is in lowest terms", points: 1, dimension: reasoning }
+          - { id: odd, description: "Shows that the left side is odd in every remaining case", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes clearly: an odd number can't be 0, so there is no rational solution", points: 1, dimension: clarity }
+  solution: |
+    Suppose there is a rational solution $x = \dfrac{p}{q}$, where $p$ and $q$ are integers with no common factor. Substitute it and multiply by $q^2$:
+    $$ap^2 + bpq + cq^2 = 0.$$
+
+    Now look at whether each term is odd or even. Remember that $a$, $b$ and $c$ are odd, and that a product is odd only when all its factors are odd.
+
+    - **$p$ and $q$ both odd.** All three terms are odd. A sum of three odd numbers is odd.
+    - **$p$ even, $q$ odd.** The first two terms are even and $cq^2$ is odd. The sum is odd.
+    - **$p$ odd, $q$ even.** The last two terms are even and $ap^2$ is odd. The sum is odd.
+    - **$p$ and $q$ both even** can't happen, because they have no common factor.
+
+    In every case the left side is odd. But the right side is 0, which is even. This is a contradiction, so there are no rational solutions.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: solves two equations, then divides by r² to link them in general; nearest anchor: solve XA = X + B (1480).
+- id: meth.functions.quadratic-equations.outer-coefficients-swapped
+  title: "Swapping the First and Last Coefficients"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1510
+  responseSkills: { calculation: 1330, reasoning: 1500, proof: 1500 }
+  variants:
+    - { a: 2, b: 6, h: 3, s: '\sqrt{7}', D: 28, S: '2\sqrt{7}', d: 7 }
+    - { a: 3, b: 6, h: 3, s: '\sqrt{6}', D: 24, S: '2\sqrt{6}', d: 6 }
+    - { a: 2, b: 8, h: 4, s: '\sqrt{14}', D: 56, S: '2\sqrt{14}', d: 14 }
+  stem: |
+    The equations ${{a}}x^2 - {{b}}x + 1 = 0$ and $x^2 - {{b}}x + {{a}} = 0$ have the same coefficients, but the first and last are swapped.
+  parts:
+    - id: a
+      prompt: Solve ${{a}}x^2 - {{b}}x + 1 = 0$ exactly.
+      rating: 1300
+      answer: { type: set, key: ['\frac{ {{h}} + {{s}} }{ {{a}} }', '\frac{ {{h}} - {{s}} }{ {{a}} }'], form: [exact] }
+    - id: b
+      prompt: Solve $x^2 - {{b}}x + {{a}} = 0$ exactly.
+      rating: 1300
+      answer: { type: set, key: ['{{h}} + {{s}}', '{{h}} - {{s}}'], form: [exact] }
+    - id: c
+      prompt: Suppose that $a$ and $c$ aren't 0, and that $r$ is a solution of $ax^2 + bx + c = 0$. Prove that $\dfrac{1}{r}$ is a solution of $cx^2 + bx + a = 0$.
+      marks: 3
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: nonzero, description: "Explains why r can't be 0 (e.g. x = 0 gives c = 0)", points: 1, dimension: reasoning }
+          - { id: start, description: "Uses the fact that ar² + br + c = 0", points: 1, dimension: proof }
+          - { id: finish, description: "Shows that putting 1/r into the second quadratic gives 0 (e.g. by dividing the first equation by r²)", points: 1, dimension: proof }
+  solution: |
+    Both equations have the same discriminant: $(-{{b}})^2 - 4 \times {{a}} \times 1 = {{D}}$, and $\sqrt{ {{D}} } = {{S}}$.
+
+    **(a)** Here $2a$ is $2 \times {{a}}$, so
+    $$x = \frac{ {{b}} \pm {{S}} }{2 \times {{a}} } = \frac{ {{h}} \pm {{s}} }{ {{a}} }.$$
+
+    **(b)** Here $2a$ is 2, so
+    $$x = \frac{ {{b}} \pm {{S}} }{2} = {{h}} \pm {{s}}.$$
+
+    **(c)** First, $r$ isn't 0, because putting $x = 0$ into $ax^2 + bx + c$ gives $c$, which isn't 0. So $\dfrac{1}{r}$ exists.
+
+    Since $r$ is a solution, $ar^2 + br + c = 0$. Divide every term by $r^2$:
+    $$a + \frac{b}{r} + \frac{c}{r^2} = 0, \qquad \text{that is,} \qquad c\left(\frac{1}{r}\right)^2 + b\left(\frac{1}{r}\right) + a = 0.$$
+
+    This says that $x = \dfrac{1}{r}$ is a solution of $cx^2 + bx + a = 0$.
+
+    Check with the solutions above: $\left({{h}} + {{s}}\right) \times \dfrac{ {{h}} - {{s}} }{ {{a}} } = \dfrac{ {{h}}^2 - {{d}} }{ {{a}} } = 1$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        return {"a": solve(a*x**2 - b*x + 1, x), "b": solve(x**2 - b*x + a, x)}
+
+# Rating: reads "for every x" as a condition on the least value; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.root-that-always-exists
+  title: "A Square Root That Always Exists"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { b: 6, h: 3, q: 9, K: 13, m: 4, v: 2 }
+    - { b: 10, h: 5, q: 25, K: 34, m: 9, v: 3 }
+    - { b: 4, h: 2, q: 4, K: 29, m: 25, v: 5 }
+    - { b: 8, h: 4, q: 16, K: 32, m: 16, v: 4 }
+  stem: |
+    Let $f(x) = \sqrt{x^2 - {{b}}x + k}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: For which values of $k$ is $f(x)$ defined for every real number $x$?
+      rating: 1430
+      answer: { type: interval, variable: k, key: '[{{q}}, \infty)' }
+    - id: b
+      prompt: Find the least value of $f(x)$ when $k = {{K}}$.
+      rating: 1380
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Complete the square on the expression under the root:
+    $$x^2 - {{b}}x + k = (x - {{h}})^2 + k - {{q}}.$$
+
+    The square is never negative, and it is 0 when $x = {{h}}$. So the least value of the expression is $k - {{q}}$.
+
+    **(a)** The root is defined for every $x$ when the expression is never negative. That needs its least value to be 0 or more: $k - {{q}} \ge 0$, so $k \ge {{q}}$.
+
+    **(b)** When $k = {{K}}$, the least value under the root is ${{K}} - {{q}} = {{m}}$. A larger number has a larger square root, so $f(x)$ is least at the same place. Its least value is $\sqrt{ {{m}} } = {{v}}$.
+  verify: |
+    def answers(b, K, **rest):
+        x, k = symbols("x k", real=True)
+        low = lambda c: (x**2 - b*x + c).subs(x, solve(diff(x**2 - b*x + c, x), x)[0])
+        return {"a": Interval(solve(low(k), k)[0], oo), "b": sqrt(low(K))}
+
+# Rating: adds the middle term that completes a square and gets a difference of two squares; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.functions.quadratic-equations.square-from-the-ends
+  title: "Completing a Square From the Two Ends"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { B: 14, M: 16, m: 4, h: 2, s: '\sqrt{3}', D: 12, S: '2\sqrt{3}' }
+    - { B: 34, M: 36, m: 6, h: 3, s: '2\sqrt{2}', D: 32, S: '4\sqrt{2}' }
+    - { B: 62, M: 64, m: 8, h: 4, s: '\sqrt{15}', D: 60, S: '2\sqrt{15}' }
+    - { B: 98, M: 100, m: 10, h: 5, s: '2\sqrt{6}', D: 96, S: '4\sqrt{6}' }
+  stem: |
+    Find all the real solutions of $x^4 - {{B}}x^2 + 1 = 0$. Give exact answers, with no square root inside another square root.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{h}} + {{s}}', '{{h}} - {{s}}', '-{{h}} + {{s}}', '-{{h}} - {{s}}'], form: [exact] }
+  solution: |
+    The quadratic formula gives $x^2$, but then $x$ is the square root of an expression that has a square root in it. Instead, look at the two ends, $x^4$ and $1$. They are also the ends of
+    $$(x^2 + 1)^2 = x^4 + 2x^2 + 1.$$
+
+    To get from this to $x^4 - {{B}}x^2 + 1$, take away ${{M}}x^2$, which is a perfect square. So the left side is a difference of two squares:
+    $$(x^2 + 1)^2 - ({{m}}x)^2 = (x^2 + 1 - {{m}}x)(x^2 + 1 + {{m}}x) = 0.$$
+
+    So $x^2 - {{m}}x + 1 = 0$ or $x^2 + {{m}}x + 1 = 0$. Both have discriminant ${{m}}^2 - 4 = {{D}}$, and $\sqrt{ {{D}} } = {{S}}$. The first gives
+    $$x = \frac{ {{m}} \pm {{S}} }{2} = {{h}} \pm {{s}},$$
+    and the second gives $x = -{{h}} \pm {{s}}$.
+
+    There are four solutions: ${{h}} + {{s}}$, ${{h}} - {{s}}$, $-{{h}} + {{s}}$ and $-{{h}} - {{s}}$.
+  verify: |
+    def answers(B, m, h, **rest):
+        x = symbols("x")
+        s = sqrt(h**2 - 1)
+        c = [e*h + g*s for e in (1, -1) for g in (1, -1)]
+        # Four different values that satisfy a quartic are all of its solutions.
+        assert all(expand(v**4 - B*v**2 + 1) == 0 for v in c) and len({N(v) for v in c}) == 4
+        return {"a": c}
+
+# Rating: links the product and sum of the solutions to the two coefficients; nearest anchor: solve XA = X + B (1480).
+- id: meth.functions.quadratic-equations.two-copying-mistakes
+  title: "Two Copying Mistakes, One Equation"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1460
+  responseSkills: { calculation: 1410, reading: 1420, reasoning: 1450 }
+  words: { ann: person, bob: person }
+  variants:
+    - { p: 4, q: 6, r: 5, s: 9, E: 'x^2 - 10x + 24', F: 'x^2 - 14x + 45', G: 'x^2 - 14x + 24', H: '(x - 2)(x - 12)', u: 2, v: 12 }
+    - { p: 5, q: 6, r: 4, s: 9, E: 'x^2 - 11x + 30', F: 'x^2 - 13x + 36', G: 'x^2 - 13x + 30', H: '(x - 3)(x - 10)', u: 3, v: 10 }
+    - { p: -4, q: 6, r: 1, s: 4, E: 'x^2 - 2x - 24', F: 'x^2 - 5x + 4', G: 'x^2 - 5x - 24', H: '(x + 3)(x - 8)', u: -3, v: 8 }
+    - { p: -3, q: 6, r: 2, s: 5, E: 'x^2 - 3x - 18', F: 'x^2 - 7x + 10', G: 'x^2 - 7x - 18', H: '(x + 2)(x - 9)', u: -2, v: 9 }
+  stem: |
+    {{ann}} and {{bob}} copy the same equation, $x^2 + bx + c = 0$, from the board. Each makes one mistake, then solves the wrong equation correctly.
+
+    - {{ann}} copies only $b$ wrongly and gets the solutions ${{p}}$ and ${{q}}$.
+    - {{bob}} copies only $c$ wrongly and gets the solutions ${{r}}$ and ${{s}}$.
+
+    Find the solutions of the equation on the board.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{u}}', '{{v}}'] }
+  solution: |
+    The solutions tell us which equation each person solved. {{ann}}'s equation has solutions ${{p}}$ and ${{q}}$, so it is
+    $$\left(x - ({{p}})\right)\left(x - {{q}}\right) = {{E}} = 0.$$
+
+    Only the coefficient of $x$ is wrong here, so the constant term is right.
+
+    {{bob}}'s equation has solutions ${{r}}$ and ${{s}}$, so it is
+    $$(x - {{r}})(x - {{s}}) = {{F}} = 0.$$
+
+    Only the constant term is wrong here, so the coefficient of $x$ is right.
+
+    Take the right part of each. The equation on the board is
+    $${{G}} = {{H}} = 0,$$
+    so $x = {{u}}$ or $x = {{v}}$.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        x = symbols("x")
+        c = Poly((x - p)*(x - q), x).all_coeffs()[2]
+        b = Poly((x - r)*(x - s), x).all_coeffs()[1]
+        return {"a": solve(x**2 + b*x + c, x)}
+
+# Rating: factorizes the discriminant twice and reads the triangle's sides from the signs; nearest anchor: Specialist proofs near 1680.
+- id: meth.functions.quadratic-equations.quadratic-from-a-triangle
+  title: "A Quadratic Made From the Sides of a Triangle"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1730
+  responseSkills: { proof: 1720, reasoning: 1720 }
+  stem: |
+    $a$, $b$ and $c$ are the lengths of the three sides of a triangle. Prove that the equation
+    $$b^2x^2 + (b^2 + c^2 - a^2)x + c^2 = 0$$
+    has no real solutions.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: discriminant, description: "Writes the discriminant correctly and states that it must be shown to be negative", points: 1, dimension: proof }
+          - { id: factor, description: "Factorizes the discriminant, or rewrites it so that its sign can be found (e.g. as a difference of two squares)", points: 1, dimension: reasoning }
+          - { id: triangle, description: "Links the factors to the fact that any two sides of a triangle add to more than the third", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds the sign of every factor and concludes that the discriminant is negative, so there are no real solutions", points: 1, dimension: proof }
+  solution: |
+    The equation has no real solutions if its discriminant is negative. The discriminant is
+    $$\Delta = (b^2 + c^2 - a^2)^2 - 4b^2c^2 = (b^2 + c^2 - a^2)^2 - (2bc)^2.$$
+
+    This is a difference of two squares:
+    $$\Delta = (b^2 + c^2 - a^2 + 2bc)(b^2 + c^2 - a^2 - 2bc).$$
+
+    Each bracket contains a perfect square, because $b^2 + 2bc + c^2 = (b + c)^2$ and $b^2 - 2bc + c^2 = (b - c)^2$. So
+    $$\Delta = \left((b + c)^2 - a^2\right)\left((b - c)^2 - a^2\right).$$
+
+    Now use the triangle. Any two sides add to more than the third.
+
+    - $b + c > a$, and both sides are positive, so $(b + c)^2 > a^2$. The first bracket is positive.
+    - $a + c > b$ gives $b - c < a$, and $a + b > c$ gives $b - c > -a$. So $b - c$ is between $-a$ and $a$, which means that $(b - c)^2 < a^2$. The second bracket is negative.
+
+    A positive number times a negative number is negative, so $\Delta < 0$. The equation has no real solutions.
+
+# Rating: a quadratic from a given formula, then the discriminant shows that a value is impossible; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.how-many-corners
+  title: "How Many Corners Give This Many Diagonals?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1430
+  responseSkills: { calculation: 1360, reasoning: 1420 }
+  variants:
+    - { D: 54, e: 'n^2 - 3n - 108', g: '(n - 12)(n + 9)', n: 12, m: -9, N: 100, c: 200, d: 809, l: 28, L: 784, u: 29, U: 841 }
+    - { D: 90, e: 'n^2 - 3n - 180', g: '(n - 15)(n + 12)', n: 15, m: -12, N: 60, c: 120, d: 489, l: 22, L: 484, u: 23, U: 529 }
+    - { D: 35, e: 'n^2 - 3n - 70', g: '(n - 10)(n + 7)', n: 10, m: -7, N: 50, c: 100, d: 409, l: 20, L: 400, u: 21, U: 441 }
+    - { D: 119, e: 'n^2 - 3n - 238', g: '(n - 17)(n + 14)', n: 17, m: -14, N: 80, c: 160, d: 649, l: 25, L: 625, u: 26, U: 676 }
+  stem: |
+    A polygon with $n$ sides has $\dfrac{n(n - 3)}{2}$ diagonals. (A diagonal joins two corners that aren't next to each other.)
+  parts:
+    - id: a
+      prompt: How many sides does a polygon with {{D}} diagonals have?
+      rating: 1350
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: Prove that no polygon has exactly {{N}} diagonals.
+      marks: 3
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: equation, description: "Sets up the quadratic equation for n", points: 1, dimension: reasoning }
+          - { id: test, description: "Shows that its solutions aren't whole numbers (e.g. the discriminant isn't a perfect square, or two neighboring values of n give too few and too many diagonals)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that no polygon fits, because n must be a whole number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{n(n - 3)}{2} = {{D}}$. Multiply by 2 and move everything to one side:
+    $${{e}} = 0, \qquad {{g}} = 0.$$
+
+    So $n = {{n}}$ or $n = {{m}}$. A number of sides is positive, so $n = {{n}}$.
+
+    **(b)** For {{N}} diagonals we would need $n^2 - 3n - {{c}} = 0$. The discriminant is
+    $$(-3)^2 - 4 \times 1 \times (-{{c}}) = {{d}}.$$
+
+    This is between ${{l}}^2 = {{L}}$ and ${{u}}^2 = {{U}}$, so it isn't a perfect square. The solutions $n = \dfrac{3 \pm \sqrt{ {{d}} }}{2}$ aren't whole numbers. But $n$ is a number of sides, so it must be a whole number. No polygon has exactly {{N}} diagonals.
+  verify: |
+    def answers(D, N, **rest):
+        count = lambda k: k*(k - 3)//2
+        s = [k for k in range(3, 200) if count(k) == D]
+        assert len(s) == 1 and all(count(k) != N for k in range(3, 200))
+        return {"a": s[0]}
+
+# Rating: builds a quadratic from a sum and a product, and reads the discriminant as a condition; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.functions.quadratic-equations.sums-for-a-given-product
+  title: "Which Sums Can Go With This Product?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { P: 36, m: 12, q: 144, r: 6 }
+    - { P: 25, m: 10, q: 100, r: 5 }
+    - { P: 49, m: 14, q: 196, r: 7 }
+    - { P: 9, m: 6, q: 36, r: 3 }
+  stem: |
+    Two real numbers, which may be equal, have a product of {{P}}. Their sum is $s$. Find all the possible values of $s$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: s, key: '(-\infty, -{{m}}] \cup [{{m}}, \infty)' }
+  solution: |
+    Let one number be $x$. The other is $s - x$, and their product is {{P}}:
+    $$x(s - x) = {{P}}, \qquad \text{so} \qquad x^2 - sx + {{P}} = 0.$$
+
+    The two numbers exist exactly when this equation has a real solution. That needs a discriminant of 0 or more:
+    $$s^2 - 4 \times {{P}} \ge 0, \qquad s^2 \ge {{q}}.$$
+
+    So $s \ge {{m}}$ or $s \le -{{m}}$. The two ends happen when the numbers are equal: {{r}} and {{r}}, or $-{{r}}$ and $-{{r}}$. A sum between $-{{m}}$ and ${{m}}$ is impossible.
+  verify: |
+    def answers(P, **rest):
+        x = symbols("x", real=True, nonzero=True)
+        t = symbols("t", positive=True)
+        # for positive numbers the least sum is at the stationary point of t + P/t; negative numbers mirror it
+        c = solve(diff(t + P/t, t), t)
+        assert len(c) == 1
+        low = (t + P/t).subs(t, c[0])
+        assert all(N(k + Rational(P)/k) >= low for k in [Rational(j, 7) for j in range(1, 700)])
+        return {"a": Union(Interval(-oo, -low), Interval(low, oo))}
+
+# Rating: a perfect square with a slightly smaller constant, then a comparison of two sizes; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.tiny-change-in-the-constant
+  title: "A Tiny Change in the Constant"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { b: 10, p: 5, c: 25, C: '24.99', e: '0.01', d: '0.1', k: 10 }
+    - { b: 8, p: 4, c: 16, C: '15.9996', e: '0.0004', d: '0.02', k: 50 }
+    - { b: 12, p: 6, c: 36, C: '35.9975', e: '0.0025', d: '0.05', k: 20 }
+    - { b: 6, p: 3, c: 9, C: '8.9984', e: '0.0016', d: '0.04', k: 25 }
+  stem: |
+    The equation $x^2 - {{b}}x + {{c}} = 0$ has only one solution, $x = {{p}}$. Because of a rounding error, a computer solves $x^2 - {{b}}x + {{C}} = 0$ instead, which has two solutions.
+  parts:
+    - id: a
+      prompt: How far is each of the two solutions from {{p}}?
+      rating: 1390
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: This distance is how many times as large as the error in the constant?
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Complete the square. $x^2 - {{b}}x + {{c}} = (x - {{p}})^2$, and the computer's constant is ${{e}}$ smaller, so its equation is
+    $$(x - {{p}})^2 - {{e}} = 0, \qquad (x - {{p}})^2 = {{e}}.$$
+
+    So $x - {{p}} = \pm\sqrt{ {{e}} } = \pm{{d}}$. Each solution is ${{d}}$ away from {{p}}.
+
+    **(b)** The error in the constant is ${{e}}$, and $\dfrac{ {{d}} }{ {{e}} } = {{k}}$. The distance is {{k}} times as large.
+
+    The square root of a number between 0 and 1 is larger than the number. So near a double solution, a tiny error in the equation makes a much larger error in the answers.
+  verify: |
+    def answers(b, p, c, C, **rest):
+        x = symbols("x")
+        K = Rational(C)
+        s = solve(x**2 - b*x + K, x)
+        d = {abs(v - p) for v in s}
+        assert len(s) == 2 and len(d) == 1
+        d = d.pop()
+        return {"a": d, "b": d/(c - K)}
+
+# Rating: combines the signs of a sum and a product with the discriminant; nearest anchor: an extraneous case to reject (1600).
+- id: meth.functions.quadratic-equations.signs-of-both-solutions
+  title: "The Signs of Both Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600 }
+  variants:
+    - { m: 6, p: 3, q: 2, D: '(k - 3)(k + 2)' }
+    - { m: 12, p: 4, q: 3, D: '(k - 4)(k + 3)' }
+    - { m: 20, p: 5, q: 4, D: '(k - 5)(k + 4)' }
+    - { m: 2, p: 2, q: 1, D: '(k - 2)(k + 1)' }
+  stem: |
+    Consider the equation $x^2 - 2kx + (k + {{m}}) = 0$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: For which values of $k$ does it have one positive solution and one negative solution?
+      rating: 1570
+      answer: { type: interval, variable: k, key: '(-\infty, -{{m}})' }
+    - id: b
+      prompt: For which values of $k$ does it have real solutions that are all negative? (There may be only one.)
+      rating: 1610
+      answer: { type: interval, variable: k, key: '(-{{m}}, -{{q}}]' }
+  solution: |
+    If the solutions are $u$ and $v$, the equation is $(x - u)(x - v) = x^2 - (u + v)x + uv = 0$. So
+    $$u + v = 2k, \qquad uv = k + {{m}}.$$
+
+    The signs of the solutions can be read from these, without solving. (If there is only one solution, $u = v$.)
+
+    **(a)** The solutions have opposite signs exactly when their product is negative: $k + {{m}} < 0$, so $k < -{{m}}$.
+
+    We should check that the solutions are real. The discriminant is $4k^2 - 4(k + {{m}})$. When $k + {{m}}$ is negative this is positive, so they are.
+
+    **(b)** Three things are needed.
+
+    - The solutions are real: $4k^2 - 4(k + {{m}}) \ge 0$. Divide by 4 and factorize: ${{D}} \ge 0$, so $k \le -{{q}}$ or $k \ge {{p}}$.
+    - They have the same sign: $k + {{m}} > 0$, so $k > -{{m}}$.
+    - Their sum is negative: $2k < 0$, so $k < 0$.
+
+    The last condition rules out $k \ge {{p}}$. That leaves $k \le -{{q}}$ and $k > -{{m}}$ together, so $-{{m}} < k \le -{{q}}$.
+  verify: |
+    def answers(m, **rest):
+        k = symbols("k", real=True)
+        def kind(c):
+            d = c*c - c - m
+            if d < 0:
+                return "none"
+            u, v = c - sqrt(d), c + sqrt(d)
+            return "mixed" if u < 0 < v else "negative" if v < 0 else "other"
+        ks = [Rational(j, 4) for j in range(-120, 121)]
+        mixed = [c for c in ks if kind(c) == "mixed"]
+        neg = [c for c in ks if kind(c) == "negative"]
+        hi = min(solve(k**2 - k - m, k))
+        edge = solve(k + m, k)[0]
+        assert neg == [c for c in ks if edge < c <= hi]
+        assert mixed == [c for c in ks if c < edge]
+        return {"a": Interval.open(-oo, edge), "b": Interval.Lopen(edge, hi)}
+
+# Rating: pairs the outer and inner factors to find a hidden square, then shows two squares can't be neighbors; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.four-numbers-in-a-row
+  title: "Multiplying Four Whole Numbers in a Row"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    Multiply four whole numbers in a row and add 1. For example, $1 \times 2 \times 3 \times 4 + 1 = 25 = 5^2$ and $2 \times 3 \times 4 \times 5 + 1 = 121 = 11^2$.
+  parts:
+    - id: a
+      prompt: 'Prove that $n(n + 1)(n + 2)(n + 3) + 1$ is a perfect square for every positive whole number $n$. (Hint: multiply $n$ by $n + 3$, and $n + 1$ by $n + 2$.)'
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: pair, description: "Rewrites the product so that a repeated expression appears (e.g. (n² + 3n)(n² + 3n + 2))", points: 1, dimension: reasoning }
+          - { id: square, description: "Shows that adding 1 gives a perfect square, (n² + 3n + 1)²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that n² + 3n + 1 is a whole number, so this is a perfect square for every n", points: 1, dimension: proof }
+    - id: b
+      prompt: Hence prove that the product of four positive whole numbers in a row is never a perfect square.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: next, description: "Uses (a) to say that the product is 1 less than a perfect square", points: 1, dimension: reasoning }
+          - { id: gap, description: "Shows that two squares of positive whole numbers can't differ by 1 (e.g. by comparing with the square just below, or by factorizing)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the product isn't a perfect square, noting that the product is positive", points: 1, dimension: proof }
+  solution: |
+    **(a)** Multiply the outer pair and the inner pair:
+    $$n(n + 3) = n^2 + 3n, \qquad (n + 1)(n + 2) = n^2 + 3n + 2.$$
+
+    These are the same apart from the 2. Let $m = n^2 + 3n$. Then
+    $$n(n + 1)(n + 2)(n + 3) + 1 = m(m + 2) + 1 = m^2 + 2m + 1 = (m + 1)^2.$$
+
+    Since $n$ is a whole number, so is $m + 1 = n^2 + 3n + 1$. So the result is a perfect square for every $n$.
+
+    **(b)** Let $N = m + 1$. By (a), the product is $N^2 - 1$. Here $N = n^2 + 3n + 1$ is at least 5.
+
+    The perfect square just before $N^2$ is
+    $$(N - 1)^2 = N^2 - 2N + 1 = (N^2 - 1) - (2N - 2).$$
+
+    Since $N > 1$, $2N - 2$ is positive. So $(N - 1)^2 < N^2 - 1 < N^2$. The product is strictly between two perfect squares in a row, so it isn't a perfect square.
+
+# Rating: reads a completed square from a picture; nearest anchor: a routine application (1380).
+- id: meth.functions.quadratic-equations.four-missing-corners
+  title: "A Square With Four Missing Corners"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1410 }
+  variants:
+    - { s: 3, b: 12, c: 64, q: 9, k: 36, T: 100, r: 10, w: 6, x: 4, n: -16 }
+    - { s: 2, b: 8, c: 33, q: 4, k: 16, T: 49, r: 7, w: 4, x: 3, n: -11 }
+    - { s: 1, b: 4, c: 45, q: 1, k: 4, T: 49, r: 7, w: 2, x: 5, n: -9 }
+    - { s: 3, b: 12, c: 133, q: 9, k: 36, T: 169, r: 13, w: 6, x: 7, n: -19 }
+  stem: |
+    More than a thousand years ago, equations such as $x^2 + {{b}}x = {{c}}$ were solved with a picture. Start with a square of side $x$. On each of its four sides, add a rectangle that is $x$ long and {{s}} wide. The shape made by the square and the four rectangles has an area of $x^2 + {{b}}x$, so its area is {{c}}.
+
+    ```diagram
+    view: [-3.4, 7.4, -3.4, 7.4]
+    width: 260
+    alt: "A square of side x with a rectangle on each side, making a cross. Dashed lines show the four small squares missing at the corners"
+    points: { A: [0, 0], B: [4, 0], C: [4, 4], D: [0, 4], E: [0, -2.4], F: [4, -2.4], G: [6.4, 0], H: [6.4, 4], I: [4, 6.4], J: [0, 6.4], K: [-2.4, 4], L: [-2.4, 0], M: [-2.4, -2.4], N: [6.4, -2.4], O: [6.4, 6.4], P: [-2.4, 6.4] }
+    draw:
+      - { type: polygon, points: [E, F, B, G, H, C, I, J, D, K, L, A], fill: true, color: accent }
+      - { type: segment, from: A, to: B }
+      - { type: segment, from: B, to: C }
+      - { type: segment, from: C, to: D }
+      - { type: segment, from: D, to: A }
+      - { type: segment, from: M, to: N, dashed: true, color: muted }
+      - { type: segment, from: N, to: O, dashed: true, color: muted }
+      - { type: segment, from: O, to: P, dashed: true, color: muted }
+      - { type: segment, from: P, to: M, dashed: true, color: muted }
+      - { type: text, at: [2, 0.5], text: 'x' }
+      - { type: text, at: [0.5, 2], text: 'x' }
+      - { type: text, at: [5.2, 2], text: '{{s}}' }
+      - { type: text, at: [2, 5.2], text: '{{s}}' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Four small squares are missing at the corners. Find their total area.
+      rating: 1250
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        The four corners are filled in to make one large square. Find the side length of the large square.
+      rating: 1350
+      answer: { type: numeric, key: '{{r}}' }
+    - id: c
+      prompt: |
+        The picture gives the positive solution of $x^2 + {{b}}x = {{c}}$. Find both solutions. $x =$
+      marks: 2
+      rating: 1410
+      answer: { type: set, key: ['{{x}}', '{{n}}'] }
+  solution: |
+    **(a)** Each corner is a square of side {{s}}, with area {{q}}. The total is $4 \times {{q}} = {{k}}$.
+
+    **(b)** The large square has area ${{c}} + {{k}} = {{T}}$, so its side is $\sqrt{ {{T}} } = {{r}}$.
+
+    **(c)** The side of the large square is also $x + {{s}} + {{s}} = x + {{w}}$. In the picture this is a length, so $x + {{w}} = {{r}}$ and $x = {{x}}$.
+
+    The picture shows that $x^2 + {{b}}x + {{k}} = (x + {{w}})^2$. So the equation is
+    $$(x + {{w}})^2 = {{T}}.$$
+    Without the picture, $x + {{w}}$ can also be negative: $x + {{w}} = -{{r}}$ gives $x = {{n}}$. A length can't be negative, so the picture misses this solution.
+  verify: |
+    def answers(s, b, c, **rest):
+        x = symbols("x")
+        z = solve(x**2 + b*x - c, x)
+        p = max(z)
+        assert p**2 + 4*p*s == c
+        return {"a": (p + 2*s)**2 - c, "b": p + 2*s, "c": z}
+
+# Rating: splits a total time into two parts and solves the quadratic that follows; nearest anchor: a typical exam question near 1490.
+- id: meth.functions.quadratic-equations.depth-of-a-well
+  title: "How Deep Is the Well?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1490
+  responseSkills: { calculation: 1460, reading: 1480, reasoning: 1470 }
+  requiresCalculator: true
+  variants:
+    - { T: 3, c: 1020, e: 204, D: 1360, u: 37, t: '2.878' }
+    - { T: 2, c: 680, e: 136, D: 1292, u: 36, t: '1.944' }
+    - { T: 4, c: 1360, e: 272, D: 1428, u: 38, t: '3.789' }
+    - { T: 5, c: 1700, e: 340, D: 1496, u: 39, t: '4.678' }
+  stem: |
+    A stone is dropped into a deep well. In $t$ seconds it falls $5t^2$ meters. The sound of the stone hitting the water travels back up the well at 340 m/s. The splash is heard exactly {{T}} seconds after the stone is dropped.
+  parts:
+    - id: a
+      prompt: |
+        How deep is the well, from the top down to the water? Give your answer in meters, to 2 decimal places.
+      marks: 4
+      answer: { type: numeric, key: '340 \times ({{u}} - \sqrt{ {{D}} })', unit: m, places: 2 }
+  solution: |
+    The {{T}} seconds have two parts. Let the stone fall for $t$ seconds. Then the sound travels for ${{T}} - t$ seconds. Both cover the same depth:
+    $$5t^2 = 340({{T}} - t).$$
+
+    Rearrange and divide by 5:
+    $$5t^2 + 340t - {{c}} = 0, \qquad t^2 + 68t - {{e}} = 0.$$
+
+    By the quadratic formula,
+    $$t = \frac{-68 \pm \sqrt{68^2 + 4 \times {{e}} } }{2} = -34 \pm \sqrt{ {{D}} }.$$
+
+    The time is positive, so $t = \sqrt{ {{D}} } - 34$, which is about {{t}} seconds. The depth is
+    $$340({{T}} - t) = 340\left({{u}} - \sqrt{ {{D}} }\right) \text{ meters}.$$
+
+    Use the exact value of $t$ here. The sound takes only a short time, so rounding $t$ too soon changes the depth a lot.
+  verify: |
+    def answers(T, **rest):
+        d = symbols("d", positive=True)
+        # Time to fall plus time for the sound, in terms of the depth
+        r = nsolve(sqrt(d/5) + d/340 - T, d, 40, prec=40)
+        return {"a": r}
+
+# Rating: proves the quadratic formula by a route the course doesn't use, with the first step given; nearest anchor: a Tier 3 proof near 1450.
+- id: meth.functions.quadratic-equations.formula-without-fractions
+  title: "The Quadratic Formula Without Fractions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1470
+  responseSkills: { reasoning: 1460, proof: 1470 }
+  stem: |
+    To prove the quadratic formula, we usually start by dividing $ax^2 + bx + c = 0$ by $a$. This brings in fractions. In this question you multiply by $4a$ instead. The numbers $a$, $b$ and $c$ are real, and $a \ne 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $ax^2 + bx + c = 0$ is true exactly when $(2ax + b)^2 = b^2 - 4ac$.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the equation by 4a to get 4a²x² + 4abx + 4ac = 0 (or works back to this from the squared form)", points: 1, dimension: reasoning }
+          - { id: square, description: "Makes the perfect square (2ax + b)² by adding b², and reaches (2ax + b)² = b² − 4ac", points: 1, dimension: reasoning }
+          - { id: both, description: "Explains why the two equations have the same solutions (e.g. every step can be reversed, because 4a isn't 0)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Use part (a) to prove the quadratic formula when $b^2 - 4ac \ge 0$, and to explain why there are no real solutions when $b^2 - 4ac < 0$.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: formula, description: "Takes both square roots and solves for x to reach the quadratic formula", points: 1, dimension: reasoning }
+          - { id: none, description: "Says that the square of a real number is never negative, so there is no real solution when b² − 4ac < 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Multiply both sides of $ax^2 + bx + c = 0$ by $4a$:
+    $$4a^2x^2 + 4abx + 4ac = 0.$$
+
+    The first two terms are the start of a perfect square, because $(2ax + b)^2 = 4a^2x^2 + 4abx + b^2$. So add $b^2$ to both sides and move $4ac$ across:
+    $$4a^2x^2 + 4abx + b^2 = b^2 - 4ac, \qquad (2ax + b)^2 = b^2 - 4ac.$$
+
+    Every step can be reversed. In the last one we divide by $4a$, which is allowed because $a \ne 0$. So a number $x$ satisfies one equation exactly when it satisfies the other.
+
+    **(b)** If $b^2 - 4ac \ge 0$, then $(2ax + b)^2 = b^2 - 4ac$ means that
+    $$2ax + b = \pm\sqrt{b^2 - 4ac}, \qquad 2ax = -b \pm \sqrt{b^2 - 4ac}, \qquad x = \frac{-b \pm \sqrt{b^2 - 4ac} }{2a}.$$
+
+    If $b^2 - 4ac < 0$, then $(2ax + b)^2$ would have to be negative. The square of a real number is never negative, so there are no real solutions.
+
+# Rating: turns the solutions back into the coefficients and splits into cases without dividing by a letter that may be 0; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-equations.solved-by-its-own-coefficients
+  title: "An Equation Solved by Its Own Coefficients"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  stem: |
+    The two solutions of the equation $x^2 + px + q = 0$ are $p$ and $q$ themselves. (If the equation has only one solution, then $p$ and $q$ are both equal to it.)
+  parts:
+    - id: a
+      prompt: |
+        Find all the possible pairs $(p, q)$.
+      marks: 4
+      answer: { type: set, element: point, key: ['(0, 0)', '(1, -2)'] }
+  solution: |
+    An equation with the solutions $p$ and $q$ is
+    $$(x - p)(x - q) = x^2 - (p + q)x + pq = 0.$$
+
+    This must be the same as $x^2 + px + q = 0$. Compare the coefficients:
+    $$-(p + q) = p, \qquad pq = q.$$
+
+    The second equation is $q(p - 1) = 0$. (Don't divide by $q$, because it may be 0.) So $q = 0$ or $p = 1$.
+
+    - If $q = 0$, the first equation is $-p = p$, so $p = 0$.
+    - If $p = 1$, the first equation is $-(1 + q) = 1$, so $q = -2$.
+
+    Check both. $x^2 = 0$ has only the solution 0, and $p = q = 0$. The equation $x^2 + x - 2 = 0$ is $(x - 1)(x + 2) = 0$, with the solutions 1 and $-2$. So the pairs are $(0, 0)$ and $(1, -2)$.
+  verify: |
+    def answers():
+        p, q, x = symbols("p q x")
+        s = solve(Poly((x - p)*(x - q) - (x**2 + p*x + q), x).coeffs(), [p, q], dict=True)
+        return {"a": [Tuple(r[p], r[q]) for r in s]}
+
+# Rating: reads the discriminant of a sum of two squares as an inequality, with the function given; nearest anchor: Specialist questions near 1620.
+- id: meth.functions.quadratic-equations.inequality-from-two-squares
+  title: "What Two Squares Say About the Discriminant"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630, proof: 1640 }
+  stem: |
+    $a$, $b$, $p$ and $q$ are real numbers, and $a$ and $b$ aren't both 0. Let
+    $$f(x) = (ax - p)^2 + (bx - q)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        By writing $f(x)$ as a quadratic in $x$, prove that
+        $$(ap + bq)^2 \le (a^2 + b^2)(p^2 + q^2).$$
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: expand, description: "Writes f(x) as (a² + b²)x² − 2(ap + bq)x + (p² + q²)", points: 1, dimension: calculation }
+          - { id: never, description: "Says that f(x) is never negative, because it is a sum of two squares", points: 1, dimension: reasoning }
+          - { id: discriminant, description: "Deduces that the discriminant can't be positive, using a² + b² > 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Simplifies the condition on the discriminant to the inequality", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The numbers $p$ and $q$ satisfy $3p + 4q = 20$. Use part (a) to find the least possible value of $p^2 + q^2$.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '16' }
+  solution: |
+    **(a)** Expand both squares and collect the powers of $x$:
+    $$f(x) = (a^2 + b^2)x^2 - 2(ap + bq)x + (p^2 + q^2).$$
+
+    Since $a$ and $b$ aren't both 0, $a^2 + b^2 > 0$, so this is a quadratic and its graph opens upward.
+
+    $f(x)$ is a sum of two squares, so it is never negative. If the discriminant were positive, the graph would cross the $x$-axis at two points and be below it in between. That can't happen, so the discriminant is at most 0:
+    $$4(ap + bq)^2 - 4(a^2 + b^2)(p^2 + q^2) \le 0.$$
+
+    Divide by 4 and rearrange:
+    $$(ap + bq)^2 \le (a^2 + b^2)(p^2 + q^2).$$
+
+    **(b)** Let $a = 3$ and $b = 4$. Then $ap + bq = 20$ and $a^2 + b^2 = 25$, so
+    $$400 \le 25(p^2 + q^2), \qquad p^2 + q^2 \ge 16.$$
+
+    We must check that 16 is reached. The two sides are equal when the discriminant is 0, which means that $f(x) = 0$ for some $x$. Then both squares are 0, so $p = 3x$ and $q = 4x$. With $3p + 4q = 25x = 20$, we get $x = \dfrac{4}{5}$, $p = \dfrac{12}{5}$ and $q = \dfrac{16}{5}$. Then
+    $$p^2 + q^2 = \frac{144 + 256}{25} = 16.$$
+
+    So the least possible value is 16.
+  verify: |
+    def answers():
+        p = symbols("p", real=True)
+        q = (20 - 3*p)/4
+        g = p**2 + q**2
+        s = solve(diff(g, p), p)
+        return {"b": simplify(g.subs(p, s[0]))}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: names the solutions p and p², then uses the product; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.quadratic-equations.one-solution-squared
+  title: "One Solution Is the Square of the Other"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { c: 27, p: 3, q: 9, k: 12 }
+    - { c: 8, p: 2, q: 4, k: 6 }
+    - { c: 64, p: 4, q: 16, k: 20 }
+    - { c: 125, p: 5, q: 25, k: 30 }
+  stem: |
+    One solution of $x^2 - kx + {{c}} = 0$ is the square of the other, and $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find both solutions. $x =$
+      rating: 1450
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Find $k$. $k =$
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let the solutions be $p$ and $p^2$. Then
+    $$x^2 - kx + {{c}} = (x - p)(x - p^2) = x^2 - (p + p^2)x + p^3.$$
+    Compare the constants: $p^3 = {{c}}$, so $p = {{p}}$. The solutions are ${{p}}$ and ${{p}}^2 = {{q}}$.
+
+    **(b)** Compare the coefficients of $x$: $k = p + p^2 = {{p}} + {{q}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        p, k = symbols("p k", real=True)
+        s = solve([p**2 - k*p + c, p**4 - k*p**2 + c], [p, k], dict=True)
+        # p = 1 makes the two "solutions" the same number, so check it against the equation itself
+        good = [r for r in s if set(solve(symbols("x")**2 - r[k]*symbols("x") + c)) == {r[p], r[p]**2}]
+        assert len(good) == 1
+        r = good[0]
+        return {"a": [r[p], r[p]**2], "b": r[k]}
+
+# Rating: clears a fraction inside a fraction and simplifies to a short quadratic; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.functions.quadratic-equations.fraction-inside-a-fraction
+  title: "An Unknown at the Bottom of a Fraction Inside a Fraction"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1490
+  responseSkills: { calculation: 1490, reasoning: 1450 }
+  variants:
+    - { a: 2, b: 4, d: 8, s: '1 + \sqrt{2}', t: '1 - \sqrt{2}', w: '\frac{2 \pm \sqrt{8} }{2} = 1 \pm \sqrt{2}' }
+    - { a: 4, b: 16, d: 20, s: '2 + \sqrt{5}', t: '2 - \sqrt{5}', w: '\frac{4 \pm \sqrt{20} }{2} = 2 \pm \sqrt{5}' }
+    - { a: 6, b: 36, d: 40, s: '3 + \sqrt{10}', t: '3 - \sqrt{10}', w: '\frac{6 \pm \sqrt{40} }{2} = 3 \pm \sqrt{10}' }
+    - { a: 3, b: 9, d: 13, s: '\frac{3 + \sqrt{13} }{2}', t: '\frac{3 - \sqrt{13} }{2}', w: '\frac{3 \pm \sqrt{13} }{2}' }
+  stem: |
+    Solve this equation, giving exact answers.
+    $$x = {{a}} + \frac{1}{ {{a}} + \dfrac{1}{x} }$$
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{s}}', '{{t}}'], form: [exact] }
+  solution: |
+    Start with the bottom of the large fraction: ${{a}} + \dfrac{1}{x} = \dfrac{ {{a}}x + 1}{x}$. Dividing by this turns it upside down, so the equation is
+    $$x = {{a}} + \frac{x}{ {{a}}x + 1}.$$
+    Multiply both sides by ${{a}}x + 1$:
+    $$\begin{aligned}
+    x({{a}}x + 1) &= {{a}}({{a}}x + 1) + x \\
+    {{a}}x^2 + x &= {{b}}x + {{a}} + x \\
+    {{a}}x^2 - {{b}}x - {{a}} &= 0.
+    \end{aligned}$$
+    Divide by {{a}}: $x^2 - {{a}}x - 1 = 0$. The discriminant is ${{b}} + 4 = {{d}}$, so
+    $$x = {{w}}.$$
+    Neither of these makes $x$ or ${{a}}x + 1$ equal to 0, so both are solutions.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x")
+        s = solve(Eq(x, a + 1/(a + 1/x)), x)
+        assert len(s) == 2 and all(simplify(a + 1/(a + 1/r) - r) == 0 for r in s)
+        return {"a": s}
+
+# Rating: rewrites the formula with the root on the bottom, then reads off what happens; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.quadratic-equations.fading-squared-term
+  title: "When the x² Term Fades Away"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1600
+  responseSkills: { calculation: 1560, reasoning: 1590, proof: 1590 }
+  variants:
+    - { b: 5, c: 10, s: 25, f: 40, t: 20, v: 2 }
+    - { b: 4, c: 12, s: 16, f: 48, t: 24, v: 3 }
+    - { b: 3, c: 15, s: 9, f: 60, t: 30, v: 5 }
+    - { b: 6, c: 24, s: 36, f: 96, t: 48, v: 4 }
+  stem: |
+    The equation $kx^2 + {{b}}x - {{c}} = 0$, where $k$ is a positive constant, has one positive solution. The quadratic formula gives it as
+    $$x = \frac{-{{b}} + \sqrt{ {{s}} + {{f}}k} }{2k}.$$
+    When $k$ is very close to 0, the top and the bottom of this fraction are both close to 0, so it is hard to see how large $x$ is.
+  parts:
+    - id: a
+      prompt: |
+        Prove that this solution can also be written as $x = \dfrac{ {{t}} }{ {{b}} + \sqrt{ {{s}} + {{f}}k} }$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: multiply, description: "Chooses a valid step, such as multiplying the top and bottom by b + the square root, cross-multiplying, or solving for 1/x", points: 1, dimension: reasoning }
+          - { id: finish, description: "Simplifies correctly to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        As $k$ gets closer and closer to 0, this solution gets closer and closer to a certain number. What is the number?
+      rating: 1600
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** Multiply the top and the bottom by ${{b}} + \sqrt{ {{s}} + {{f}}k}$. This isn't 0, because it is a positive number plus a square root. The top becomes a difference of two squares:
+    $$\left(\sqrt{ {{s}} + {{f}}k} - {{b}}\right)\left(\sqrt{ {{s}} + {{f}}k} + {{b}}\right) = ({{s}} + {{f}}k) - {{s}} = {{f}}k.$$
+    So
+    $$x = \frac{ {{f}}k}{2k\left({{b}} + \sqrt{ {{s}} + {{f}}k}\right)} = \frac{ {{t}} }{ {{b}} + \sqrt{ {{s}} + {{f}}k} }.$$
+
+    **(b)** In the new form, nothing goes wrong when $k$ is close to 0. The square root gets closer to $\sqrt{ {{s}} } = {{b}}$, so $x$ gets closer to
+    $$\frac{ {{t}} }{ {{b}} + {{b}} } = {{v}}.$$
+
+    This makes sense. When the $x^2$ term is tiny, the equation is almost ${{b}}x - {{c}} = 0$, and its solution is $x = {{v}}$.
+  verify: |
+    def answers(b, c, **rest):
+        k, x = symbols("k x", positive=True)
+        roots = [r for r in solve(k*x**2 + b*x - c, x) if N(r.subs(k, 1)) > 0]
+        assert len(roots) == 1
+        return {"b": limit(roots[0], k, 0, "+")}
+
+# Rating: completes the square, then factorizes a difference of two squares over the integers; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.functions.quadratic-equations.landing-on-a-square-number
+  title: "When Does a Quadratic Land on a Square Number?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1650
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { b: 6, c: 20, h: 3, P: 11, z: 5, y: 6, p: 2, q: '-8' }
+    - { b: 4, c: 17, h: 2, P: 13, z: 6, y: 7, p: 4, q: '-8' }
+    - { b: 8, c: 23, h: 4, P: 7, z: 3, y: 4, p: '-1', q: '-7' }
+    - { b: 10, c: 42, h: 5, P: 17, z: 8, y: 9, p: 3, q: '-13' }
+  stem: |
+    $x$ is an integer, which can be negative, and $x^2 + {{b}}x + {{c}}$ is the square of an integer. Find every possible value of $x$.
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    Let $x^2 + {{b}}x + {{c}} = y^2$, where $y$ is an integer. We can take $y \ge 0$. Complete the square on the left:
+    $$(x + {{h}})^2 + {{P}} = y^2.$$
+    Move the square across and factorize the difference of two squares, with $z = x + {{h}}$:
+    $$y^2 - z^2 = {{P}}, \qquad \text{so} \qquad (y - z)(y + z) = {{P}}.$$
+
+    Both brackets are integers, and {{P}} is prime. The brackets add to $2y \ge 0$, so they aren't both negative. So one of them is 1 and the other is {{P}}. Adding them gives $2y = {{P}} + 1$, so $y = {{y}}$. Subtracting them gives $z = {{z}}$ or $z = -{{z}}$.
+
+    Since $x = z - {{h}}$, the possible values are $x = {{z}} - {{h}} = {{p}}$ and $x = -{{z}} - {{h}} = {{q}}$. In both cases $x^2 + {{b}}x + {{c}} = {{y}}^2$.
+  verify: |
+    def answers(b, c, **rest):
+        # Two squares differ by at least 2|z| + 1, so |z| can't be large; a wide search is complete.
+        return {"a": [x for x in range(-500, 501) if sqrt(x**2 + b*x + c).is_integer]}
+
+# Rating: one idea, writing the discriminant as a sum of squares (or comparing two values of f); nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.rule-that-forces-two-solutions
+  title: "A Rule That Forces Two Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers with $a \ne 0$ and
+    $$5a + 3b + 2c = 0.$$
+    Prove that the equation $ax^2 + bx + c = 0$ always has two different real solutions.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: use, description: "Uses the condition to remove one letter, or to link two values of the quadratic", points: 1, dimension: reasoning }
+          - { id: form, description: "Reaches an expression whose sign can be judged (e.g. the discriminant b² + 6ab + 10a²)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Shows that the discriminant is always positive (e.g. (b + 3a)² + a²), or that the graph must cross the x-axis", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses a ≠ 0 to rule out equal solutions, and concludes", points: 1, dimension: proof }
+  solution: |
+    From the condition, $2c = -5a - 3b$. Put this into the discriminant:
+    $$\begin{aligned}
+    b^2 - 4ac &= b^2 - 2a(2c) \\
+    &= b^2 + 2a(5a + 3b) \\
+    &= b^2 + 6ab + 10a^2.
+    \end{aligned}$$
+    Treat this as a quadratic in $b$ and complete the square:
+    $$b^2 + 6ab + 10a^2 = (b + 3a)^2 + a^2.$$
+    The first square is at least 0, and $a^2 > 0$ because $a \ne 0$. So the discriminant is always positive, and the equation has two different real solutions.
+
+    **Another way.** Let $f(x) = ax^2 + bx + c$. Then $f(1) = a + b + c$ and $f(2) = 4a + 2b + c$, so $f(1) + f(2) = 5a + 3b + 2c = 0$. So $f(1)$ and $f(2)$ are either both 0 or have opposite signs. If both are 0, the solutions are 1 and 2. If they have opposite signs, part of the parabola is above the $x$-axis and part is below it. A parabola like this always crosses the axis twice.
+
+# Rating: writes two unknown numbers around their middle and completes the argument for any sum; nearest anchor: Specialist questions near 1430.
+- id: meth.functions.quadratic-equations.half-the-sum-plus-and-minus
+  title: "Two Numbers the Same Distance From the Middle"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, proof: 1440 }
+  variants:
+    - { S: 30, m: 15, M: 225, P: 209, D: 16, d: 4, g: 19, l: 11 }
+    - { S: 40, m: 20, M: 400, P: 351, D: 49, d: 7, g: 27, l: 13 }
+    - { S: 26, m: 13, M: 169, P: 133, D: 36, d: 6, g: 19, l: 7 }
+    - { S: 50, m: 25, M: 625, P: 544, D: 81, d: 9, g: 34, l: 16 }
+  stem: |
+    Four thousand years ago, people in Babylon found two numbers from their sum and product like this. If the sum is {{S}}, the numbers are the same distance from {{m}}. So call them ${{m}} + d$ and ${{m}} - d$, where $d \ge 0$.
+  parts:
+    - id: a
+      prompt: |
+        Write the product of the two numbers in terms of $d$, without brackets.
+      rating: 1310
+      answer: { type: expression, key: '{{M}} - d^2', vars: { d: { domain: [0, 10] } } }
+    - id: b
+      prompt: |
+        The product of the two numbers is {{P}}. Find both numbers.
+      rating: 1370
+      answer: { type: set, key: ['{{g}}', '{{l}}'] }
+    - id: c
+      prompt: |
+        Two real numbers have a sum of $S$ and a product of $P$. Use the same method to prove that $S^2 \ge 4P$, and say when the two sides are equal.
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: product, description: "Writes the numbers around the middle, S/2, and finds P = S²/4 − d²", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Uses d² ≥ 0 to get S² ≥ 4P", points: 1, dimension: proof }
+          - { id: equal, description: "Says that the two sides are equal exactly when d = 0, so the two numbers are the same", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** This is a difference of two squares: $({{m}} + d)({{m}} - d) = {{M}} - d^2$.
+
+    **(b)** ${{M}} - d^2 = {{P}}$ gives $d^2 = {{D}}$, so $d = {{d}}$. The numbers are ${{m}} + {{d}} = {{g}}$ and ${{m}} - {{d}} = {{l}}$.
+
+    **(c)** The middle of the two numbers is $\dfrac{S}{2}$. Call the numbers $\dfrac{S}{2} + d$ and $\dfrac{S}{2} - d$, where $d$ is a real number. Then
+    $$P = \left(\frac{S}{2} + d\right)\left(\frac{S}{2} - d\right) = \frac{S^2}{4} - d^2, \qquad \text{so} \qquad S^2 - 4P = 4d^2.$$
+
+    A square is never negative, so $S^2 \ge 4P$. The two sides are equal exactly when $d = 0$, which means that the two numbers are equal.
+  verify: |
+    def answers(S, P, **rest):
+        t, d = symbols("t d", real=True)
+        mid = Rational(S, 2)
+        return {"a": expand((mid + d)*(mid - d)), "b": solve(t*(S - t) - P, t)}
+
+# Rating: counts pairs of dice by the sign of b² − 4c, then by sum and product; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-equations.equation-made-by-two-dice
+  title: "A Quadratic Equation Made by Two Dice"
+  skills: { primary: meth.functions.quadratic-equations, secondary: [meth.probability.probability-rules] }
+  subsection: "The discriminant"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, synthesis: 1550 }
+  variants:
+    - { s: 6, T: 36, h: '1 | 2 | 3 | 4 | 5 | 6', r: '---|---|---|---|---|---|', v: '0 | 1 | 2 | 4 | 6 | 6', A: 19, k: '\frac{19}{36}', j: '1, 1 | 1, 2 | 1, 3 | 1, 4 | 1, 5 | 2, 2 | 2, 3', t: '---|---|---|---|---|---|---|', u: '2, 1 | 3, 2 | 4, 3 | 5, 4 | 6, 5 | 4, 4 | 5, 6', B: 7, l: '\frac{7}{36}' }
+    - { s: 4, T: 16, h: '1 | 2 | 3 | 4', r: '---|---|---|---|', v: '0 | 1 | 2 | 4', A: 7, k: '\frac{7}{16}', j: '1, 1 | 1, 2 | 1, 3 | 2, 2', t: '---|---|---|---|', u: '2, 1 | 3, 2 | 4, 3 | 4, 4', B: 4, l: '\frac{1}{4}' }
+    - { s: 8, T: 64, h: '1 | 2 | 3 | 4 | 5 | 6 | 7 | 8', r: '---|---|---|---|---|---|---|---|', v: '0 | 1 | 2 | 4 | 6 | 8 | 8 | 8', A: 37, k: '\frac{37}{64}', j: '1, 1 | 1, 2 | 1, 3 | 1, 4 | 1, 5 | 1, 6 | 1, 7 | 2, 2 | 2, 3 | 2, 4', t: '---|---|---|---|---|---|---|---|---|---|', u: '2, 1 | 3, 2 | 4, 3 | 5, 4 | 6, 5 | 7, 6 | 8, 7 | 4, 4 | 5, 6 | 6, 8', B: 10, l: '\frac{5}{32}' }
+  stem: |
+    A fair die with {{s}} sides, numbered 1 to {{s}}, is rolled twice. The first number is $b$ and the second is $c$, and they are put into the equation
+    $$x^2 + bx + c = 0.$$
+    Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that the equation has at least one real solution.
+      marks: 3
+      rating: 1510
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that the equation has real solutions and all of them are integers.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+  solution: |
+    There are ${{s}} \times {{s}} = {{T}}$ equally likely pairs $(b, c)$.
+
+    **(a)** There is a real solution when $b^2 - 4c \ge 0$, so $c \le \dfrac{b^2}{4}$. Count the values of $c$ from 1 to {{s}} for each $b$:
+
+    | $b$ | {{h}} |
+    |---|{{r}}
+    | values of $c$ | {{v}} |
+
+    These add to {{A}}, so the probability is ${{k}}$.
+
+    **(b)** If the solutions are the integers $-p$ and $-q$, then $x^2 + bx + c = (x + p)(x + q)$. So $b = p + q$ and $c = pq$. Both $b$ and $c$ are positive, so $p$ and $q$ are positive as well. List the pairs with $p \le q$ for which $p + q$ and $pq$ are both at most {{s}}:
+
+    | $p, q$ | {{j}} |
+    |---|{{t}}
+    | $b, c$ | {{u}} |
+
+    There are {{B}} of these, and each gives a different equation. So the probability is ${{l}}$.
+  verify: |
+    def answers(s, **rest):
+        x = symbols("x")
+        real_ones = whole = 0
+        for b in range(1, s + 1):
+            for c in range(1, s + 1):
+                r = roots(Poly(x**2 + b*x + c, x))
+                real_ones += all(v.is_real for v in r)
+                whole += all(v.is_integer for v in r)
+        return {"a": Rational(real_ones, s*s), "b": Rational(whole, s*s)}
+
+# Rating: matches two unknown whole numbers to a sum and a product, then proves a general condition with a parity step; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-equations.root-inside-a-root
+  title: "Taking a Square Root Out of a Square Root"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1620
+  responseSkills: { calculation: 1500, reasoning: 1610, proof: 1620 }
+  variants:
+    - { S: 7, P: 10, a: 5, b: 2 }
+    - { S: 8, P: 15, a: 5, b: 3 }
+    - { S: 11, P: 30, a: 6, b: 5 }
+    - { S: 10, P: 21, a: 7, b: 3 }
+  stem: |
+    Some square roots with another square root inside can be written more simply. For example,
+    $$\sqrt{4 + 2\sqrt{3} } = \sqrt{3} + 1, \qquad \text{because} \qquad \left(\sqrt{3} + 1\right)^2 = 3 + 2\sqrt{3} + 1.$$
+  parts:
+    - id: a
+      prompt: |
+        Find whole numbers $a$ and $b$, with $a > b$, for which $\sqrt{ {{S}} + 2\sqrt{ {{P}} } } = \sqrt{a} + \sqrt{b}$. Give $a$ and $b$ in that order.
+      marks: 2
+      rating: 1460
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        $S$ and $P$ are positive whole numbers for which $S^2 - 4P$ is the square of a whole number. Prove that there are whole numbers $a$ and $b$ with
+        $$\sqrt{S + 2\sqrt{P} } = \sqrt{a} + \sqrt{b}.$$
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: match, description: "Shows that it is enough to have a + b = S and ab = P", points: 1, dimension: reasoning }
+          - { id: solve, description: "Finds a and b as the solutions of a quadratic equation (e.g. t² − St + P = 0, so t = (S ± k)/2)", points: 1, dimension: reasoning }
+          - { id: whole, description: "Proves that they are whole numbers, because S and k are both even or both odd", points: 1, dimension: proof }
+          - { id: positive, description: "Checks that neither of them is negative", points: 1, dimension: proof }
+  solution: |
+    Square the right side: $\left(\sqrt{a} + \sqrt{b}\right)^2 = a + b + 2\sqrt{ab}$. So if $a + b = S$ and $ab = P$, then this square is $S + 2\sqrt{P}$. Since $\sqrt{a} + \sqrt{b}$ isn't negative, it is the square root that we want.
+
+    **(a)** We need two numbers with sum {{S}} and product {{P}}. They are $a = {{a}}$ and $b = {{b}}$.
+
+    **(b)** Two numbers with sum $S$ and product $P$ are the solutions of
+    $$(t - a)(t - b) = t^2 - St + P = 0.$$
+
+    Let $S^2 - 4P = k^2$, where $k$ is a whole number. The quadratic formula gives
+    $$a = \frac{S + k}{2} \qquad \text{and} \qquad b = \frac{S - k}{2}.$$
+
+    *They are whole numbers.* $S^2 - k^2 = 4P$ is even, so $S^2$ and $k^2$ are both even or both odd. Then $S$ and $k$ are both even or both odd too, so $S + k$ and $S - k$ are even.
+
+    *They aren't negative.* $k^2 = S^2 - 4P$ is less than $S^2$, so $k < S$, and $b$ is positive. So is $a$.
+
+    So $\sqrt{a} + \sqrt{b}$ makes sense, and it is equal to $\sqrt{S + 2\sqrt{P} }$.
+  verify: |
+    def answers(S, P, **rest):
+        found = [(a, b) for a in range(1, 60) for b in range(1, a) if abs(N(sqrt(S + 2*sqrt(P)) - sqrt(a) - sqrt(b), 40)) < 1e-30]
+        assert len(found) == 1
+        return {"a": list(found[0])}
+
+# Rating: a given substitution turns a quartic into two quadratics, each solved in turn; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+# Rating: one idea, testing the sign of the expression at the middle number; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.one-solution-in-each-gap
+  title: "One Solution in Each Gap"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1710 }
+  stem: |
+    $a$, $b$ and $c$ are real numbers with $a < b < c$, and
+    $$f(x) = (x - a)(x - b) + (x - b)(x - c) + (x - c)(x - a).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation $f(x) = 0$ always has two different real solutions.
+      marks: 3
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: setup, description: "Chooses a test that decides it (e.g. the discriminant of the expanded quadratic, or the sign of f at one value)", points: 1, dimension: reasoning }
+          - { id: calculate, description: "Carries it out (e.g. f(b) = (b − c)(b − a), or a discriminant of 2((a − b)² + (b − c)² + (c − a)²))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that there are two different real solutions", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that one solution is between $a$ and $b$, and the other is between $b$ and $c$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: values, description: "Finds f(a), f(b) and f(c) as products", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that f(a) and f(c) are positive and f(b) is negative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the changes of sign to place one solution in each gap", points: 1, dimension: proof }
+  solution: |
+    **(a)** The coefficient of $x^2$ is 3, so the graph of $f$ is a parabola that opens upward. Look at its height at $x = b$. Two of the three products have the factor $x - b$, so they are 0:
+    $$f(b) = (b - c)(b - a).$$
+
+    Since $a < b < c$, the first bracket is negative and the second is positive. So $f(b) < 0$. The parabola goes below the $x$-axis, and it goes up on both sides forever. So it crosses the $x$-axis at two different points, one on each side of $x = b$.
+
+    (You can also expand $f(x)$ and find the discriminant. It is $2\left((a - b)^2 + (b - c)^2 + (c - a)^2\right)$, which is positive because $a$, $b$ and $c$ are different.)
+
+    **(b)** In the same way,
+    $$f(a) = (a - b)(a - c) \qquad \text{and} \qquad f(c) = (c - a)(c - b).$$
+
+    Both brackets are negative in $f(a)$, and both are positive in $f(c)$. So $f(a) > 0$ and $f(c) > 0$, but $f(b) < 0$.
+
+    The graph goes from above the axis at $x = a$ to below it at $x = b$, so it crosses the axis between $a$ and $b$. Then it goes from below at $x = b$ to above at $x = c$, so it crosses between $b$ and $c$. A quadratic equation has at most two solutions, so these are both of them.
+
+# Rating: builds a new equation by replacing x, without solving; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.quadratic-equations.solutions-moved-along
+  title: "Moving the Solutions Without Finding Them"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { b: 5, c: 3, k: 2, m: 'two times', M: 2, B: '-9', C: '17', D: '-10', E: '12', M2: 4, r: 'x^2 - 9x + 17', s: 'x^2 - 10x + 12' }
+    - { b: 7, c: 4, k: 1, m: 'three times', M: 3, B: '-9', C: '12', D: '-21', E: '36', M2: 9, r: 'x^2 - 9x + 12', s: 'x^2 - 21x + 36' }
+    - { b: 3, c: 1, k: 4, m: 'two times', M: 2, B: '-11', C: '29', D: '-6', E: '4', M2: 4, r: 'x^2 - 11x + 29', s: 'x^2 - 6x + 4' }
+    - { b: 9, c: 5, k: 3, m: 'two times', M: 2, B: '-15', C: '41', D: '-18', E: '20', M2: 4, r: 'x^2 - 15x + 41', s: 'x^2 - 18x + 20' }
+  stem: |
+    The solutions of $x^2 - {{b}}x + {{c}} = 0$ are $p$ and $q$. They aren't whole numbers, and you don't need to find them.
+
+    Each new equation below has the form $x^2 + Bx + C = 0$.
+  parts:
+    - id: a
+      prompt: |
+        The solutions of a new equation are $p + {{k}}$ and $q + {{k}}$. Find $B$ and $C$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{B}}', '{{C}}'] }
+    - id: b
+      prompt: |
+        The solutions of another new equation are {{m}} as large as $p$ and $q$. Find $B$ and $C$, in that order.
+      rating: 1450
+      answer: { type: list, key: ['{{D}}', '{{E}}'] }
+  solution: |
+    **(a)** If $x$ is a solution of the new equation, then $x - {{k}}$ is $p$ or $q$. So $x - {{k}}$ is a solution of the old equation:
+    $$(x - {{k}})^2 - {{b}}(x - {{k}}) + {{c}} = 0.$$
+    Expand and collect: ${{r}} = 0$. So $B = {{B}}$ and $C = {{C}}$.
+
+    **(b)** If $x$ is a solution now, then $\dfrac{x}{ {{M}} }$ is $p$ or $q$. So
+    $$\left(\frac{x}{ {{M}} }\right)^2 - {{b}} \times \frac{x}{ {{M}} } + {{c}} = 0.$$
+    Multiply by ${{M}}^2 = {{M2}}$: ${{s}} = 0$. So $B = {{D}}$ and $C = {{E}}$.
+  verify: |
+    def answers(b, c, k, M, **rest):
+        x = symbols("x")
+        p, q = solve(x**2 - b*x + c, x)
+        assert not p.is_rational
+        one = Poly(expand((x - p - k)*(x - q - k)), x).all_coeffs()
+        two = Poly(expand((x - M*p)*(x - M*q)), x).all_coeffs()
+        return {"a": [simplify(t) for t in one[1:]], "b": [simplify(t) for t in two[1:]]}
+
+# Rating: sees a factor that works for every value of the constant; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.functions.quadratic-equations.solution-that-never-moves
+  title: "A Solution That Never Moves"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1540
+  responseSkills: { calculation: 1500, reasoning: 1530 }
+  variants:
+    - { a: 3, m: 2, n: 6, k: '\frac{2}{3}' }
+    - { a: 4, m: 3, n: 12, k: '\frac{3}{4}' }
+    - { a: 2, m: 5, n: 10, k: '\frac{5}{2}' }
+    - { a: 5, m: 2, n: 10, k: '\frac{2}{5}' }
+  stem: |
+    For every number $k$ except 0, there is an equation
+    $$kx^2 - ({{a}}k + {{m}})x + {{n}} = 0.$$
+    One number is a solution of *all* of these equations.
+  parts:
+    - id: a
+      prompt: |
+        Find this number.
+      rating: 1530
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the other solution in terms of $k$.
+      rating: 1520
+      answer: { type: expression, key: '\frac{ {{m}} }{k}', vars: { k: { domain: [1, 9] } } }
+    - id: c
+      prompt: |
+        For which value of $k$ does the equation have only one solution? $k =$
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put the terms with $k$ together:
+    $$k\left(x^2 - {{a}}x\right) - {{m}}x + {{n}} = kx(x - {{a}}) - {{m}}(x - {{a}}).$$
+    Both parts have the factor $x - {{a}}$, so the equation is
+    $$(x - {{a}})(kx - {{m}}) = 0.$$
+    Whatever $k$ is, $x = {{a}}$ is a solution.
+
+    **(b)** The other factor is 0 when $kx = {{m}}$, so $x = \dfrac{ {{m}} }{k}$.
+
+    **(c)** There is only one solution when the two are the same number: $\dfrac{ {{m}} }{k} = {{a}}$, so $k = {{k}}$.
+  verify: |
+    def answers(a, m, n, **rest):
+        x, k = symbols("x k", nonzero=True)
+        e = k*x**2 - (a*k + m)*x + n
+        fixed = [t for t in range(-40, 41) if expand(e.subs(x, t)) == 0]
+        assert len(fixed) == 1
+        other = simplify(Rational(n)/(k*fixed[0]))     # product of the solutions is n/k
+        assert simplify(e.subs(x, other)) == 0
+        one = solve(discriminant(e, x), k)
+        assert len(one) == 1
+        return {"a": fixed[0], "b": other, "c": one[0]}
+
+# Rating: links a property of whole numbers to a perfect square, in both directions; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.a-test-for-triangular-totals
+  title: "A Test for Totals of 1 + 2 + 3 + ⋯"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  variants:
+    - { T: 2016, E: 16129, s: 127, n: 63 }
+    - { T: 5050, E: 40401, s: 201, n: 100 }
+    - { T: 7140, E: 57121, s: 239, n: 119 }
+    - { T: 1540, E: 12321, s: 111, n: 55 }
+  stem: |
+    Counters are put in a triangle, with 1 in the first row, 2 in the second, 3 in the third, and so on. With $n$ rows, the total number of counters is $\dfrac{n(n + 1)}{2}$.
+
+    Let $T$ be a positive whole number.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $T$ counters can make a triangle like this with no counters left over exactly when $8T + 1$ is the square of a whole number.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: equation, description: "Links T and n by an equation (e.g. n² + n = 2T) and completes the square, or uses the quadratic formula", points: 1, dimension: reasoning }
+          - { id: forward, description: "Shows that if T makes a triangle, then 8T + 1 = (2n + 1)²", points: 1, dimension: proof }
+          - { id: odd, description: "For the other direction, explains why the whole number whose square is 8T + 1 must be odd", points: 1, dimension: reasoning }
+          - { id: back, description: "Finds a whole number n of rows from it, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        How many rows are there in a triangle of {{T}} counters?
+      rating: 1420
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** If $T$ counters make a triangle with $n$ rows, then $n^2 + n = 2T$. Multiply by 4 and add 1, to complete the square:
+    $$4n^2 + 4n + 1 = 8T + 1, \qquad \text{so} \qquad (2n + 1)^2 = 8T + 1.$$
+    So $8T + 1$ is the square of the whole number $2n + 1$.
+
+    Now go the other way. Suppose that $8T + 1 = s^2$, where $s$ is a positive whole number. $8T + 1$ is odd, and the square of an even number is even, so $s$ is odd. It is greater than 1, because $T$ is positive. So $s = 2n + 1$ for some positive whole number $n$. Then
+    $$8T + 1 = (2n + 1)^2 = 4n^2 + 4n + 1, \qquad \text{so} \qquad T = \frac{n^2 + n}{2} = \frac{n(n + 1)}{2}.$$
+    So $T$ counters make a triangle with exactly $n$ rows.
+
+    **(b)** $8 \times {{T}} + 1 = {{E}} = {{s}}^2$. So $2n + 1 = {{s}}$ and $n = {{n}}$.
+  verify: |
+    def answers(T, **rest):
+        total, n = 0, 0
+        while total < T:
+            n += 1
+            total += n
+        assert total == T
+        return {"b": n}
+
+# Rating: uses integer solutions to make both discriminants perfect squares, then adds them; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.works-with-either-sign
+  title: "An Equation That Works With Either Sign"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1590
+  responseSkills: { calculation: 1500, reasoning: 1580, proof: 1580 }
+  variants:
+    - { b: 13, c: 30, p: 3, q: 10, r: 15, s: 2 }
+    - { b: 10, c: 24, p: 4, q: 6, r: 12, s: 2 }
+    - { b: 15, c: 54, p: 6, q: 9, r: 18, s: 3 }
+    - { b: 17, c: 60, p: 5, q: 12, r: 20, s: 3 }
+  stem: |
+    A teacher writes an equation on the board, and a student copies its last sign wrongly. By luck, both equations have integer solutions. For example, this happens with $x^2 + 5x + 6 = 0$ and $x^2 + 5x - 6 = 0$.
+  parts:
+    - id: a
+      prompt: |
+        Find the positive integer $c$ for which $x^2 + {{b}}x + c = 0$ and $x^2 + {{b}}x - c = 0$ both have integer solutions. $c =$
+      rating: 1510
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: |
+        Let $b$ and $c$ be positive integers for which $x^2 + bx + c = 0$ and $x^2 + bx - c = 0$ both have integer solutions. Prove that $2b^2$ is the sum of the squares of two integers.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: square, description: "Shows that a discriminant is the square of an integer when the solutions are integers (e.g. it is the square of their difference)", points: 1, dimension: reasoning }
+          - { id: both, description: "Writes both discriminants, b² − 4c and b² + 4c, as squares of integers", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds them to get 2b²", points: 1, dimension: proof }
+  solution: |
+    **(a)** The first equation needs two positive integers that add to {{b}} and multiply to $c$. The second needs two positive integers that *differ* by {{b}} and multiply to $c$.
+
+    List the products of pairs that add to {{b}}, and look for one that is also a product of two numbers that differ by {{b}}. It is
+    $${{p}} \times {{q}} = {{c}} = {{r}} \times {{s}}, \qquad \text{where} \qquad {{p}} + {{q}} = {{b}} \quad \text{and} \quad {{r}} - {{s}} = {{b}}.$$
+    So $c = {{c}}$: the left sides are $(x + {{p}})(x + {{q}})$ and $(x + {{r}})(x - {{s}})$.
+
+    **(b)** If an equation $x^2 + bx + d = 0$ has solutions $u$ and $v$, then the left side is $(x - u)(x - v)$. So $u + v = -b$ and $uv = d$, and its discriminant is
+    $$b^2 - 4d = (u + v)^2 - 4uv = (u - v)^2.$$
+    So if $u$ and $v$ are integers, the discriminant is the square of an integer.
+
+    This is true for both equations, so there are integers $m$ and $n$ with
+    $$b^2 - 4c = m^2 \qquad \text{and} \qquad b^2 + 4c = n^2.$$
+    Add these: $2b^2 = m^2 + n^2$. So $2b^2$ is the sum of the squares of two integers.
+  verify: |
+    def answers(b, **rest):
+        square = lambda t: t >= 0 and integer_nthroot(t, 2)[1]
+        good = []
+        for c in range(1, b*b + 1):
+            if square(b*b - 4*c) and square(b*b + 4*c):
+                x = symbols("x")
+                if all(s.is_integer for e in (x**2 + b*x + c, x**2 + b*x - c) for s in solve(e, x)):
+                    good.append(c)
+        assert len(good) == 1
+        return {"a": good[0]}
+
+# Rating: one idea, feeding one discriminant condition into the other; nearest anchor: Specialist questions near 1650.
+- id: meth.functions.quadratic-equations.two-coefficients-that-swap
+  title: "Two Coefficients That Swap Places"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    $p$ and $q$ are positive numbers for which both of these equations have at least one real solution:
+    $$x^2 + px + q = 0 \qquad \text{and} \qquad x^2 + qx + p = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $p \ge 4$ and $q \ge 4$.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: conditions, description: "Uses the discriminants to get p² ≥ 4q and q² ≥ 4p", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the two conditions to get an inequality with only one letter (e.g. p⁴ ≥ 64p)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Uses the fact that p is positive to deduce that p ≥ 4", points: 1, dimension: proof }
+          - { id: other, description: "Explains why q ≥ 4 as well", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $p = 4$. Prove that $q = 4$ too, and solve the equation.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: squeeze, description: "Shows that q is at most 4, so that with part (a) it is exactly 4", points: 1, dimension: proof }
+          - { id: solution, description: "Solves x² + 4x + 4 = 0 to get x = −2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Both discriminants must be at least 0:
+    $$p^2 - 4q \ge 0 \qquad \text{and} \qquad q^2 - 4p \ge 0.$$
+    So $p^2 \ge 4q$ and $q^2 \ge 4p$.
+
+    Both sides of $p^2 \ge 4q$ are positive, so we can square them: $p^4 \ge 16q^2$. Now use the second condition, $q^2 \ge 4p$:
+    $$p^4 \ge 16q^2 \ge 64p.$$
+    Divide by $p$, which is positive: $p^3 \ge 64$. So $p \ge 4$.
+
+    The two conditions stay the same if $p$ and $q$ swap places, so the same steps show that $q \ge 4$.
+
+    **(b)** If $p = 4$, the first condition gives $16 \ge 4q$, so $q \le 4$. But $q \ge 4$ by part (a). So $q = 4$. Both equations are then
+    $$x^2 + 4x + 4 = 0, \qquad \text{which is} \qquad (x + 2)^2 = 0,$$
+    and the only solution is $x = -2$.
+
+# Rating: treats a formula with two letters as a quadratic and rejects a root; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.quadratic-equations.radius-from-the-metal
+  title: "The Radius of a Can From Its Metal"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1460
+  responseSkills: { calculation: 1440, reasoning: 1450 }
+  requiresCalculator: true
+  variants:
+    - { S: 500, h: 10, k: '5.2263127052691', K: '5.23' }
+    - { S: 300, h: 8, k: '3.9841394606788', K: '3.98' }
+    - { S: 800, h: 12, k: '6.7798260736802', K: '6.78' }
+    - { S: 1200, h: 15, k: '8.2237378415654', K: '8.22' }
+  stem: |
+    A closed can has radius $r$ cm and height $h$ cm. The metal in it has an area of
+    $$S = 2\pi r^2 + 2\pi rh \text{ cm}^2.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $r$ in terms of $S$ and $h$. $r =$
+      marks: 3
+      rating: 1460
+      answer: { type: expression, key: '\frac{-h + \sqrt{h^2 + \frac{2S}{\pi}}}{2}', vars: { S: { domain: [50, 900] }, h: { domain: [1, 15] } } }
+    - id: b
+      prompt: |
+        A can is {{h}} cm high and is made from {{S}} cm² of metal. Find its radius in centimeters.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Divide by $2\pi$, and put everything on one side:
+    $$r^2 + hr - \frac{S}{2\pi} = 0.$$
+    This is a quadratic equation in $r$, with $a = 1$, $b = h$ and $c = -\dfrac{S}{2\pi}$. By the quadratic formula,
+    $$r = \frac{-h \pm \sqrt{h^2 + \frac{2S}{\pi} } }{2}.$$
+    A radius is positive, so take the plus sign. (With the minus sign, both terms on the top are negative.)
+
+    **(b)** Put in the numbers:
+    $$r = \frac{-{{h}} + \sqrt{ {{h}}^2 + \frac{2 \times {{S}} }{\pi} } }{2} \approx {{K}} \text{ cm}.$$
+  verify: |
+    def answers(S, h, **rest):
+        r, A, H = symbols("r S h", positive=True)
+        s = solve(2*pi*r**2 + 2*pi*r*H - A, r)
+        good = [v for v in s if v.subs({A: S, H: h}).evalf() > 0]
+        assert len(good) == 1
+        return {"a": good[0], "b": good[0].subs({A: S, H: h}).evalf(20)}
+
+# Rating: replaces one letter, then completes the square with a leading coefficient; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.quadratic-equations.smallest-sum-of-two-squares
+  title: "The Smallest Sum of Two Squares on a Line"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Completing the square"
+  rating: 1450
+  responseSkills: { calculation: 1440, reasoning: 1440 }
+  variants:
+    - { l: 'x + 2y = 10', p: 1, q: 2, c: 10, s: 'x = 10 - 2y', w: y, e: '(10 - 2y)^2 + y^2 = 5y^2 - 40y + 100', f: '5(y - 4)^2 + 20', v: 4, o: 'x = 10 - 2 \times 4 = 2', X: 2, Y: 4, m: 20 }
+    - { l: 'x + 3y = 20', p: 1, q: 3, c: 20, s: 'x = 20 - 3y', w: y, e: '(20 - 3y)^2 + y^2 = 10y^2 - 120y + 400', f: '10(y - 6)^2 + 40', v: 6, o: 'x = 20 - 3 \times 6 = 2', X: 2, Y: 6, m: 40 }
+    - { l: '2x + y = 15', p: 2, q: 1, c: 15, s: 'y = 15 - 2x', w: x, e: 'x^2 + (15 - 2x)^2 = 5x^2 - 60x + 225', f: '5(x - 6)^2 + 45', v: 6, o: 'y = 15 - 2 \times 6 = 3', X: 6, Y: 3, m: 45 }
+    - { l: '3x + y = 10', p: 3, q: 1, c: 10, s: 'y = 10 - 3x', w: x, e: 'x^2 + (10 - 3x)^2 = 10x^2 - 60x + 100', f: '10(x - 3)^2 + 10', v: 3, o: 'y = 10 - 3 \times 3 = 1', X: 3, Y: 1, m: 10 }
+  stem: |
+    $x$ and $y$ can be any real numbers with ${{l}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find the least possible value of $x^2 + y^2$.
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Which values of $x$ and $y$ give it? Give $x$ and $y$ in that order.
+      rating: 1420
+      answer: { type: list, key: ['{{X}}', '{{Y}}'] }
+  solution: |
+    **(a)** Use the condition to remove one letter: ${{s}}$. Then
+    $$x^2 + y^2 = {{e}}.$$
+    Complete the square:
+    $$x^2 + y^2 = {{f}}.$$
+    The square is never negative, so the least value is {{m}}.
+
+    **(b)** The square is 0 when ${{w}} = {{v}}$. Then ${{o}}$. So $x = {{X}}$ and $y = {{Y}}$.
+  verify: |
+    def answers(p, q, c, **rest):
+        x = symbols("x", real=True)
+        y = (c - p*x)/Integer(q)
+        f = expand(x**2 + y**2)
+        s = solve(diff(f, x), x)[0]
+        return {"a": f.subs(x, s), "b": [s, y.subs(x, s)]}
+
+# Rating: links the sum and product of solutions with Pythagoras, then a condition for real solutions; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.functions.quadratic-equations.solutions-that-make-a-triangle
+  title: "Two Solutions That Make a Right Angle"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { h: 5, H: 25, c: 12, t: 24, s: 49, k: 7, m: '12.5' }
+    - { h: 13, H: 169, c: 60, t: 120, s: 289, k: 17, m: '84.5' }
+    - { h: 10, H: 100, c: 48, t: 96, s: 196, k: 14, m: '50' }
+    - { h: 17, H: 289, c: 120, t: 240, s: 529, k: 23, m: '144.5' }
+  stem: |
+    The solutions of $x^2 - kx + c = 0$ are the lengths, in centimeters, of the two shorter sides of a right-angled triangle. The longest side is {{h}} cm. The two shorter sides may be equal.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$ when $c = {{c}}$. $k =$
+      marks: 3
+      rating: 1510
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Find the greatest possible value of $c$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Let the solutions be $p$ and $q$. Then $x^2 - kx + c = (x - p)(x - q)$, so $p + q = k$ and $pq = c$. By Pythagoras, $p^2 + q^2 = {{H}}$. Since $(p + q)^2 = p^2 + q^2 + 2pq$,
+    $$k^2 = {{H}} + 2c.$$
+
+    **(a)** $k^2 = {{H}} + {{t}} = {{s}}$. The lengths are positive, so their sum is positive, and $k = {{k}}$.
+
+    **(b)** The equation must have real solutions, so $k^2 - 4c \ge 0$. Put in $k^2 = {{H}} + 2c$:
+    $${{H}} + 2c - 4c \ge 0 \quad\Rightarrow\quad c \le \frac{ {{H}} }{2} = {{m}}.$$
+    When $c = {{m}}$, the discriminant is 0, so the two shorter sides are equal. That is a real triangle, so the greatest value of $c$ is ${{m}}$.
+  verify: |
+    def answers(h, c, **rest):
+        p, q, t = symbols("p q t", positive=True)
+        sides = solve([p**2 + q**2 - h**2, p*q - c], [p, q], dict=True)
+        ks = {simplify(s[p] + s[q]) for s in sides}
+        assert len(ks) == 1
+        prod_ = t*sqrt(h**2 - t**2)
+        best = [v for v in solve(diff(prod_, t), t) if 0 < v < h]
+        assert len(best) == 1
+        return {"a": ks.pop(), "b": simplify(prod_.subs(t, best[0]))}
+
+# Rating: factorizes, then sees that a prime needs one factor to be 1 or −1; nearest anchor: derangements of 5 (1600).
+- id: meth.functions.quadratic-equations.when-is-the-value-prime
+  title: "When Is the Value of a Quadratic Prime?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Solving by factorizing"
+  rating: 1610
+  responseSkills: { calculation: 1530, reasoning: 1610 }
+  variants:
+    - { e: 'x^2 - 14x + 40', B: 14, C: 40, a: 4, b: 10, P: 7, u: 11, v: 3, n1: 5, n2: 9 }
+    - { e: 'x^2 - 8x + 12', B: 8, C: 12, a: 2, b: 6, P: 5, u: 7, v: 1, n1: 3, n2: 5 }
+    - { e: 'x^2 - 16x + 39', B: 16, C: 39, a: 3, b: 13, P: 11, u: 14, v: 2, n1: 4, n2: 12 }
+    - { e: 'x^2 - 22x + 85', B: 22, C: 85, a: 5, b: 17, P: 13, u: 18, v: 4, n1: 6, n2: 16 }
+  stem: |
+    A prime number is a whole number greater than 1 whose only positive whole-number factors are 1 and itself. Find every integer $x$, positive or negative, for which ${{e}}$ is a prime number.
+  parts:
+    - id: a
+      prompt: "$x =$"
+      marks: 4
+      answer: { type: set, key: ['{{v}}', '{{u}}'] }
+  solution: |
+    Factorize: ${{e}} = (x - {{a}})(x - {{b}})$. When $x$ is an integer, this is a product of two integers. If the product is prime, then one of the two must be 1 or $-1$. Try each case.
+    - $x - {{b}} = 1$: $x = {{u}}$, and the value is ${{P}} \times 1 = {{P}}$, which is prime.
+    - $x - {{a}} = -1$: $x = {{v}}$, and the value is $(-1) \times (-{{P}}) = {{P}}$, which is prime.
+    - $x - {{a}} = 1$: $x = {{n1}}$, and the other factor is negative, so the value is negative. It isn't prime.
+    - $x - {{b}} = -1$: $x = {{n2}}$, and the other factor is positive, so the value is negative again.
+
+    So $x = {{v}}$ or $x = {{u}}$.
+  verify: |
+    def answers(B, C, **rest):
+        return {"a": [x for x in range(-3000, 3001) if isprime(x**2 - B*x + C)]}
+
+# Rating: one idea, subtracting the equations to get a linear one; nearest: Specialist proofs by contradiction near 1650.
+- id: meth.functions.quadratic-equations.one-irrational-solution-is-enough
+  title: "One Irrational Solution Is Enough"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1700
+  responseSkills: { calculation: 1450, reasoning: 1690, proof: 1690 }
+  stem: |
+    The equations
+    $$x^2 + bx + c = 0 \qquad \text{and} \qquad x^2 + mx + n = 0$$
+    both have the solution $x = s$. The numbers $b$, $c$, $m$ and $n$ are integers, and $s$ is irrational: it can't be written as a fraction of two integers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the two equations are the same: $b = m$ and $c = n$.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: subtract, description: "Uses both equations at x = s to remove s² (e.g. (b − m)s + (c − n) = 0)", points: 1, dimension: reasoning }
+          - { id: suppose, description: "Supposes that b ≠ m, and writes s as a fraction of two integers", points: 1, dimension: proof }
+          - { id: contradiction, description: "Says that this is impossible because s is irrational, so b = m", points: 1, dimension: proof }
+          - { id: other, description: "Deduces that c = n", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find the integers $b$ and $c$ for which $x = 5 - \sqrt{7}$ is a solution of $x^2 + bx + c = 0$. Give $b$ and $c$ in that order.
+      marks: 2
+      rating: 1450
+      answer: { type: list, key: ['-10', '18'] }
+  solution: |
+    **(a)** Put $x = s$ into both equations and subtract the second from the first. The squares cancel:
+    $$(b - m)s + (c - n) = 0.$$
+    Suppose that $b \ne m$. Then we can divide by $b - m$:
+    $$s = \frac{n - c}{b - m}.$$
+    The top and the bottom are integers, so $s$ is a fraction of two integers. But $s$ is irrational, so this is impossible. So $b = m$. Then the equation above becomes $c - n = 0$, so $c = n$ as well.
+
+    **(b)** $x - 5 = -\sqrt{7}$. Square both sides: $x^2 - 10x + 25 = 7$, so $x^2 - 10x + 18 = 0$. The coefficients are integers. By part (a), no other choice is possible, so $b = -10$ and $c = 18$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        p = Poly(minimal_polynomial(5 - sqrt(7), x), x).all_coeffs()
+        assert len(p) == 3 and p[0] == 1
+        return {"b": [p[1], p[2]]}
+
+# Rating: explains a rounding failure, then finds the product of the solutions and uses it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.quadratic-equations.solution-that-the-calculator-loses
+  title: "The Solution That the Calculator Loses"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1550 }
+  stem: |
+    A calculator rounds every result to 10 significant figures. For example, it stores $400\,000\,000\,000\,000 - 12$ as $400\,000\,000\,000\,000$. It uses the quadratic formula to solve
+    $$x^2 - 20\,000\,000x + 3 = 0.$$
+
+    It gives the solutions 20 000 000 and 0.
+  parts:
+    - id: a
+      prompt: |
+        Show that 0 is not a solution. Then explain, step by step, how the calculator got it.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: not, description: "Shows that x = 0 makes the left side 3, not 0", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that b² − 4ac is stored as 400 000 000 000 000, so its square root is stored as 20 000 000, and 20 000 000 − 20 000 000 = 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The equation $x^2 - bx + c = 0$ has two real solutions, $p$ and $q$. Prove that $pq = c$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: start, description: "Starts from a correct link (e.g. x² − bx + c = (x − p)(x − q), or the two solutions from the quadratic formula)", points: 1, dimension: proof }
+          - { id: product, description: "Expands or multiplies correctly to reach pq = c", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The calculator's larger solution is correct to 10 significant figures. Use it, with part (b), to find the smaller solution. Give 2 significant figures, in scientific notation.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: divide, description: "Divides the product, 3, by the larger solution, 20 000 000", points: 1, dimension: reasoning }
+          - { id: value, description: "Gets 1.5 × 10⁻⁷ (or 0.000 000 15)", points: 1, dimension: calculation }
+  solution: |
+    **(a)** At $x = 0$ the left side is $0 - 0 + 3 = 3$, which isn't 0. So 0 isn't a solution.
+
+    In the formula, $b^2 - 4ac = 400\,000\,000\,000\,000 - 12$. The calculator stores this as $400\,000\,000\,000\,000$, so the 12 is lost. The square root of the stored number is exactly 20 000 000. The two solutions become
+    $$\frac{20\,000\,000 + 20\,000\,000}{2} = 20\,000\,000 \qquad \text{and} \qquad \frac{20\,000\,000 - 20\,000\,000}{2} = 0.$$
+
+    **(b)** Since $p$ and $q$ are the solutions, $x^2 - bx + c = (x - p)(x - q)$. Expand the right side:
+    $$x^2 - bx + c = x^2 - (p + q)x + pq.$$
+
+    This is true for every $x$, so the constant terms are equal: $pq = c$.
+
+    **(c)** The solutions multiply to 3. The larger one is 20 000 000, to 10 significant figures. So the smaller one is
+    $$\frac{3}{20\,000\,000} = 1.5 \times 10^{-7}.$$
+
+    Taking one number away from another that is almost equal to it is what loses the digits. Dividing doesn't.
+
+# Rating: puts both unknown constants in as solutions and keeps every case, including a zero factor; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.functions.quadratic-equations.coefficients-that-are-solutions
+  title: "Coefficients That Are Their Own Solutions"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "Equations with a parameter"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    $b$ and $c$ are real numbers, which may be equal. Both $x = b$ and $x = c$ are solutions of the equation
+    $$x^2 + bx + c = 0.$$
+
+    Find every possible pair $(b, c)$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, element: point, key: ['(0, 0)', '(1, -2)', '(-\frac{1}{2}, -\frac{1}{2})'] }
+  solution: |
+    Put each solution into the equation.
+
+    - $x = b$: $b^2 + b^2 + c = 0$, so $c = -2b^2$.
+    - $x = c$: $c^2 + bc + c = 0$, so $c(c + b + 1) = 0$.
+
+    From the second equation, $c = 0$ or $c = -b - 1$. Don't divide by $c$, because that would lose the first case.
+
+    **If $c = 0$,** then $-2b^2 = 0$, so $b = 0$. This gives $(0, 0)$.
+
+    **If $c = -b - 1$,** then $-2b^2 = -b - 1$, so
+    $$2b^2 - b - 1 = 0, \qquad (2b + 1)(b - 1) = 0.$$
+
+    So $b = 1$ and $c = -2$, or $b = -\dfrac{1}{2}$ and $c = -\dfrac{1}{2}$.
+
+    Check them:
+
+    - $x^2 = 0$ has the solution 0, which is both $b$ and $c$.
+    - $x^2 + x - 2 = (x - 1)(x + 2)$ has the solutions 1 and $-2$.
+    - $x^2 - \dfrac{1}{2}x - \dfrac{1}{2} = (x - 1)\left(x + \dfrac{1}{2}\right)$ has the solution $-\dfrac{1}{2}$, which is both $b$ and $c$. Its other solution is 1.
+
+    The pairs are $(0, 0)$, $(1, -2)$ and $\left(-\dfrac{1}{2}, -\dfrac{1}{2}\right)$.
+  verify: |
+    def answers():
+        b, c = symbols("b c", real=True)
+        return {"a": solve([b**2 + b*b + c, c**2 + b*c + c], [b, c])}
+
+# Rating: sets up the times for two trips with letters and reduces them to a quadratic in one ratio; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.quadratic-equations.messenger-and-the-long-line
+  title: "The Messenger and the Long Line"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The quadratic formula"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { L: 2, key: '2 + 2\sqrt{2}' }
+    - { L: 3, key: '3 + 3\sqrt{2}' }
+    - { L: 4, key: '4 + 4\sqrt{2}' }
+    - { L: 5, key: '5 + 5\sqrt{2}' }
+  stem: |
+    A line of hikers is {{L}} km long. It moves forward along a straight road at a steady speed of $u$ km/h. A messenger cycles from the back of the line to the front, turns around at once, and cycles back to the back. The messenger's speed is always $v$ km/h.
+
+    In this time, the whole line moves forward by exactly {{L}} km.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $\dfrac{v}{u}$.
+      marks: 4
+      rating: 1610
+      answer: { type: numeric, key: '1 + \sqrt{2}', form: [exact] }
+    - id: b
+      prompt: |
+        Find exactly how far the messenger cycles, in kilometers.
+      marks: 1
+      rating: 1530
+      answer: { type: numeric, key: '{{key}}', form: [exact] }
+  solution: |
+    **(a)** Going to the front, the messenger gains on the line at $v - u$ km/h, so this takes $\dfrac{ {{L}} }{v - u}$ hours. Going back, the messenger and the back of the line move toward each other at $v + u$ km/h, so this takes $\dfrac{ {{L}} }{v + u}$ hours.
+
+    In the total time the line moves {{L}} km, which takes $\dfrac{ {{L}} }{u}$ hours. So
+    $$\frac{ {{L}} }{v - u} + \frac{ {{L}} }{v + u} = \frac{ {{L}} }{u}.$$
+
+    Divide by {{L}}, and let $r = \dfrac{v}{u}$, so $v = ru$. Then multiply by $u$:
+    $$\frac{1}{r - 1} + \frac{1}{r + 1} = 1, \qquad \text{so} \qquad 2r = r^2 - 1.$$
+
+    By the quadratic formula, $r^2 - 2r - 1 = 0$ gives $r = 1 \pm \sqrt{2}$. The ratio of two speeds is positive, so
+    $$\frac{v}{u} = 1 + \sqrt{2}.$$
+
+    **(b)** In the same time, the messenger goes $1 + \sqrt{2}$ times as far as the line does:
+    $${{L}}\left(1 + \sqrt{2}\right) = {{key}} \text{ km}.$$
+  verify: |
+    def answers(L, **rest):
+        v = symbols("v", positive=True)
+        # Let the line move at 1 km/h.
+        r = [s for s in solve(L/(v - 1) + L/(v + 1) - L, v) if s > 1][0]
+        return {"a": r, "b": expand(r*L)}
+
+# Rating: splits into even and odd b, then builds an equation for each allowed number; nearest anchor: Specialist questions near 1620.
+- id: meth.functions.quadratic-equations.which-numbers-are-discriminants
+  title: "Which Whole Numbers Can Be a Discriminant?"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1640 }
+  stem: |
+    This question is about equations $ax^2 + bx + c = 0$ where $a$, $b$ and $c$ are integers and $a \ne 0$. Let $D$ be the discriminant.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $D$ is always either a multiple of 4, or 1 more than a multiple of 4.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Looks at even b and odd b separately", points: 1, dimension: reasoning }
+          - { id: even, description: "Shows that D is a multiple of 4 when b is even", points: 1, dimension: proof }
+          - { id: odd, description: "Shows that D is 1 more than a multiple of 4 when b is odd (e.g. b = 2m + 1 gives b² = 4(m² + m) + 1)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that every positive whole number of these two kinds *is* the discriminant of at least one of these equations.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: four, description: "Gives an equation with discriminant 4n for each whole number n (e.g. x² − n = 0)", points: 1, dimension: reasoning }
+          - { id: one, description: "Gives an equation with discriminant 4n + 1 for each whole number n (e.g. x² + x − n = 0)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks both discriminants, and that the coefficients are integers", points: 1, dimension: proof }
+  solution: |
+    **(a)** $D = b^2 - 4ac$, and $4ac$ is a multiple of 4. So everything depends on $b^2$. The integer $b$ is even or odd.
+
+    - If $b$ is even, then $b = 2m$ for some integer $m$, and $D = 4m^2 - 4ac = 4(m^2 - ac)$. This is a multiple of 4.
+    - If $b$ is odd, then $b = 2m + 1$, and
+      $$D = 4m^2 + 4m + 1 - 4ac = 4(m^2 + m - ac) + 1.$$
+      This is 1 more than a multiple of 4.
+
+    **(b)** We need an equation for each number. The simplest way is to take $a = 1$, with $b = 0$ or $b = 1$. Let $n$ be a whole number.
+
+    - $x^2 - n = 0$ has discriminant $0^2 - 4(1)(-n) = 4n$.
+    - $x^2 + x - n = 0$ has discriminant $1^2 - 4(1)(-n) = 4n + 1$.
+
+    All the coefficients are integers. As $n$ goes through the whole numbers, these give every positive multiple of 4, and every positive number that is 1 more than a multiple of 4.
+
+    So 2026 and 2027 can't be discriminants, but 2028 and 2029 both can.
+
+# Rating: assumes all three discriminants are at least 0 and sees that multiplying the inequalities gives a contradiction; nearest anchor: Specialist questions near 1670.
+- id: meth.functions.quadratic-equations.three-equations-in-a-cycle
+  title: "Three Equations With Coefficients That Move Around"
+  skills: { primary: meth.functions.quadratic-equations }
+  subsection: "The discriminant"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    $a$, $b$ and $c$ are *positive* numbers. Look at the three equations
+    $$ax^2 + bx + c = 0, \qquad bx^2 + cx + a = 0, \qquad cx^2 + ax + b = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find positive numbers $a$, $b$ and $c$ for which the first two equations both have at least one real solution.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: values, description: "Gives positive numbers with b² ≥ 4ac and c² ≥ 4ab (e.g. a = 1, b = 4, c = 4, or a = 1, b = 10, c = 10)", points: 1, dimension: reasoning }
+          - { id: check, description: "Checks both discriminants", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that all three equations can't have real solutions, whatever the positive numbers $a$, $b$ and $c$ are.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: three, description: "Supposes that all three have real solutions and writes b² ≥ 4ac, c² ≥ 4ab and a² ≥ 4bc", points: 1, dimension: proof }
+          - { id: combine, description: "Combines the inequalities in a way that uses all three (e.g. multiplies them, or uses the largest of the three numbers)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Reaches a contradiction, using the fact that the numbers are positive (e.g. 1 ≥ 64)", points: 1, dimension: proof }
+  solution: |
+    **(a)** We need $b^2 \ge 4ac$ and $c^2 \ge 4ab$. A small $a$ makes both right sides small. For example, try $a = 1$, $b = 4$ and $c = 4$:
+
+    - $x^2 + 4x + 4 = 0$ has discriminant $16 - 16 = 0$, and its solution is $x = -2$.
+    - $4x^2 + 4x + 1 = 0$ has discriminant $16 - 16 = 0$, and its solution is $x = -\dfrac{1}{2}$.
+
+    **(b)** Suppose that all three equations have real solutions. Then no discriminant is negative, so
+    $$b^2 \ge 4ac, \qquad c^2 \ge 4ab, \qquad a^2 \ge 4bc.$$
+
+    All of these numbers are positive, so we can multiply the three left sides and the three right sides:
+    $$a^2b^2c^2 \ge 4ac \times 4ab \times 4bc = 64a^2b^2c^2.$$
+
+    Divide by $a^2b^2c^2$, which is positive: $1 \ge 64$. This is false. So the three equations can't all have real solutions.

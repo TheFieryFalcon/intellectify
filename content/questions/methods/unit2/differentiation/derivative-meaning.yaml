@@ -1,0 +1,1359 @@
+# The derivative as a rate and a gradient (2.3.8, 2.3.9, 2.3.11, 2.3.13): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.derivative-meaning.what-a-value-tells-you
+  title: "What a Derivative Value Tells You"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1110
+  responseSkills: { reasoning: 1100, reading: 1070 }
+  stem: |
+    A tank holds $V(t)$ liters of water after $t$ minutes, and $V'(10) = -4$. What does this tell you?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'After 10 minutes, 4 liters are left in the tank' }
+        - { id: b, text: 'In the first 10 minutes, 4 liters leave the tank' }
+        - { id: c, text: 'At the moment when 10 minutes have passed, water is leaving at 4 liters per minute' }
+        - { id: d, text: 'Over the first 10 minutes, water leaves at an average of 4 liters per minute' }
+      answer: { type: mcq, key: c }
+  solution: |
+    $V'(10)$ is the rate of change of the volume at the one moment when $t = 10$. It is negative, so the volume is falling, at 4 liters per minute.
+
+    It doesn't tell us how much water is left, which is $V(10)$, or anything about the average over the first 10 minutes.
+
+- id: meth.differentiation.derivative-meaning.read-a-drawn-tangent
+  title: "Reading the Gradient From a Drawn Tangent"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1140
+  responseSkills: { calculation: 1090, reading: 1100 }
+  stem: |
+    The graph shows $y = f(x)$ and its tangent at $x = 2$.
+
+    ```diagram
+    view: [-1.4, 5.4, -1.4, 6.4]
+    width: 280
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A curve and its tangent at x = 2. The tangent passes through (0, 5) and (4, 1)"
+    points: { P: [2, 3], A: [0, 5], B: [4, 1] }
+    draw:
+      - { type: function, fn: '3 - (x - 2) + (x - 2)^2/3', color: accent }
+      - { type: line, slope: -1, intercept: 5, color: good }
+      - { type: point, at: P }
+      - { type: point, at: A }
+      - { type: point, at: B }
+    ```
+  parts:
+    - id: a
+      prompt: $f(2) =$
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: $f'(2) =$
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    **(a)** The curve passes through $(2, 3)$, so $f(2) = 3$.
+
+    **(b)** $f'(2)$ is the gradient of the tangent. It passes through $(0, 5)$ and $(4, 1)$, so
+    $$f'(2) = \frac{1 - 5}{4 - 0} = -1.$$
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 3 - (x - 2) + (x - 2)**2/3
+        assert 5 - 2 == f.subs(x, 2)
+        return {"a": f.subs(x, 2), "b": diff(f, x).subs(x, 2)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.derivative-meaning.rate-from-a-given-derivative
+  title: "Rates From a Given Derivative"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1260
+  responseSkills: { calculation: 1210, reading: 1220 }
+  variants:
+    - { p: 24, q: 6, a: 1, v: 18, z: 4 }
+    - { p: 35, q: 10, a: 2, v: 15, z: '3.5' }
+    - { p: 40, q: 16, a: 2, v: 8, z: '2.5' }
+  stem: |
+    A toy rocket is $h(t)$ meters above the ground after $t$ seconds, and $h'(t) = {{p}} - {{q}}t$ until it lands.
+  parts:
+    - id: a
+      prompt: How fast the rocket is rising when $t = {{a}}$, in meters per second
+      rating: 1180
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: The value of $t$ when it stops rising and starts to fall
+      rating: 1260
+      answer: { type: numeric, key: '{{z}}' }
+  solution: |
+    **(a)** The rate of change of the height when $t = {{a}}$ is $h'({{a}}) = {{p}} - {{q}} \times {{a}} = {{v}}$ meters per second.
+
+    **(b)** The rocket rises while $h'(t) > 0$ and falls while $h'(t) < 0$. The change happens when $h'(t) = 0$: ${{p}} - {{q}}t = 0$, so $t = {{z}}$.
+  verify: |
+    def answers(p, q, a, **rest):
+        t = symbols("t")
+        d = p - q*t
+        z = solve(d, t)[0]
+        assert d.subs(t, z - 1) > 0 and d.subs(t, z + 1) < 0
+        return {"a": d.subs(t, a), "b": z}
+
+- id: meth.differentiation.derivative-meaning.sign-of-the-gradient
+  title: "Where the Gradient Is Positive"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1280
+  responseSkills: { calculation: 1230, reading: 1240 }
+  stem: |
+    The graph of the cubic function $y = f(x)$ has turning points at $x = -1$ and $x = 2$.
+
+    ```diagram
+    view: [-3.6, 4.6, -4.6, 3.6]
+    width: 280
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic that rises to a turning point at x = −1, falls to a turning point at x = 2, and then rises"
+    draw:
+      - { type: function, fn: 'x^3/3 - x^2/2 - 2x', color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: Solve $f'(x) = 0$.
+      rating: 1220
+      answer: { type: set, key: ['-1', '2'] }
+    - id: b
+      prompt: For which values of $x$ is $f'(x) > 0$?
+      rating: 1280
+      answer: { type: interval, variable: x, key: '(-\infty, -1) \cup (2, \infty)' }
+  solution: |
+    **(a)** The gradient is 0 at the turning points, so $x = -1$ or $x = 2$.
+
+    **(b)** The gradient is positive where the graph goes up from left to right. This is to the left of $x = -1$ and to the right of $x = 2$. At $x = -1$ and $x = 2$ themselves the gradient is 0, so they aren't included.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = diff(x**3/3 - x**2/2 - 2*x, x)
+        s = sorted(solve(d, x))
+        assert d.subs(x, s[0] - 1) > 0 and d.subs(x, 0) < 0 and d.subs(x, s[1] + 1) > 0
+        return {"a": s, "b": Union(Interval.open(-oo, s[0]), Interval.open(s[1], oo))}
+
+- id: meth.differentiation.derivative-meaning.point-from-the-tangent
+  title: "The Point Where a Tangent Touches"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1300
+  responseSkills: { calculation: 1250, reasoning: 1290 }
+  variants:
+    - { a: 4, p: 0, q: 3, r: 6, s: 15, m: 2, v: 11 }
+    - { a: 1, p: -2, q: 7, r: 4, s: -5, m: -2, v: 1 }
+    - { a: 3, p: -1, q: -4, r: 9, s: 1, m: '\frac{1}{2}', v: -2 }
+  stem: |
+    The tangent to $y = f(x)$ at the point where $x = {{a}}$ passes through $({{p}}, {{q}})$ and $({{r}}, {{s}})$.
+  parts:
+    - id: a
+      prompt: $f'({{a}}) =$
+      rating: 1230
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $f({{a}}) =$
+      rating: 1300
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $f'({{a}})$ is the gradient of the tangent:
+    $$\frac{ {{s}} - ({{q}})}{ {{r}} - ({{p}})} = {{m}}.$$
+
+    **(b)** The curve and its tangent share the point where $x = {{a}}$, so $f({{a}})$ is the height of the tangent there. Starting from $({{p}}, {{q}})$,
+    $$f({{a}}) = {{q}} + {{m}} \times ({{a}} - ({{p}})) = {{v}}.$$
+  verify: |
+    def answers(a, p, q, r, s, **rest):
+        x = symbols("x")
+        line = interpolate([(p, q), (r, s)], x)
+        return {"a": diff(line, x), "b": line.subs(x, a)}
+
+- id: meth.differentiation.derivative-meaning.gradient-of-straight-sections
+  title: "Gradients on a Graph of Straight Sections"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1250
+  responseSkills: { calculation: 1200, reading: 1210 }
+  stem: |
+    The graph shows the depth of water in a sink, $d$ cm, after $t$ minutes.
+
+    ```diagram
+    view: [-0.8, 8.7, -1.2, 9.4]
+    width: 300
+    grid: true
+    axes: { x: 't', y: 'd', ticks: 1 }
+    alt: "Straight sections joining (0, 2), (2, 8), (5, 8) and (8, 0)"
+    points: { O: [0, 2], A: [2, 8], B: [5, 8], C: [8, 0] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: The rate of change of the depth when $t = 1$, in cm per minute
+      rating: 1180
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: The rate of change of the depth when $t = 4$, in cm per minute
+      rating: 1180
+      answer: { type: numeric, key: '0' }
+    - id: c
+      prompt: The rate of change of the depth when $t = 7$, in cm per minute
+      rating: 1250
+      answer: { type: numeric, key: '-\frac{8}{3}' }
+  solution: |
+    On a straight section the rate is the same at every moment, and it is the gradient of the section.
+
+    **(a)** From $(0, 2)$ to $(2, 8)$: $\dfrac{8 - 2}{2} = 3$ cm per minute.
+
+    **(b)** The section from $t = 2$ to $t = 5$ is horizontal, so the rate is 0.
+
+    **(c)** From $(5, 8)$ to $(8, 0)$: $\dfrac{0 - 8}{3} = -\dfrac{8}{3} \approx -2.67$ cm per minute. The depth is falling.
+  verify: |
+    def answers():
+        P = [(0, 2), (2, 8), (5, 8), (8, 0)]
+        def rate(t):
+            for (a, b), (c, d) in zip(P, P[1:]):
+                if a < t < c:
+                    return Rational(d - b, c - a)
+        return {"a": rate(1), "b": rate(4), "c": rate(7)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.derivative-meaning.describe-the-gradient-graph
+  title: "Choosing the Graph of the Gradient Function"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1410
+  responseSkills: { reasoning: 1400, reading: 1370 }
+  stem: |
+    The graph shows $y = f(x)$.
+
+    ```diagram
+    view: [-3.6, 3.6, -3.6, 5.4]
+    width: 260
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic that falls to a turning point at (−1, −1), rises to a turning point at (1, 3), and then falls"
+    draw:
+      - { type: function, fn: '3x - x^3 + 1', color: accent }
+    ```
+
+    Which describes the graph of $y = f'(x)$?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'A parabola that opens upward and crosses the $x$-axis at $-1$ and $1$' }
+        - { id: b, text: 'A parabola that opens downward and crosses the $x$-axis at $-1$ and $1$' }
+        - { id: c, text: 'A parabola that opens downward, with its highest point on the $x$-axis at $x = 1$' }
+        - { id: d, text: 'A cubic with turning points at $x = -1$ and $x = 1$' }
+        - { id: e, text: 'A cubic that crosses the $x$-axis where the graph of $f$ does' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The graph of $f$ is flat at $x = -1$ and $x = 1$, so $f'$ is 0 there: its graph meets the $x$-axis at $-1$ and 1.
+
+    - For $x < -1$, $f$ is going down, so $f'$ is negative.
+    - For $-1 < x < 1$, $f$ is going up, so $f'$ is positive.
+    - For $x > 1$, $f$ is going down, so $f'$ is negative.
+
+    So $f'$ is below the axis, then above it, then below it again. This is a parabola that opens downward.
+  verify: |
+    def answers():
+        x = symbols("x")
+        d = Poly(diff(3*x - x**3 + 1, x), x)
+        assert sorted(solve(d.as_expr(), x)) == [-1, 1] and d.degree() == 2
+        return {"a": "b" if d.LC() < 0 else "a"}
+
+- id: meth.differentiation.derivative-meaning.read-f-from-its-gradient
+  title: "Reading f From the Graph of f′"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430, reading: 1400 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. It is a parabola.
+
+    ```diagram
+    view: [-3.7, 5.7, -3.4, 4.2]
+    width: 300
+    grid: true
+    axes: { x: x, y: "f'(x)", ticks: 1 }
+    alt: "A parabola that opens downward, crossing the x-axis at −2 and 4, with its highest point at (1, 3)"
+    draw:
+      - { type: function, fn: '(x + 2)(4 - x)/3', color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: For which values of $x$ is $f$ increasing? Leave out the points where the gradient is 0.
+      rating: 1400
+      answer: { type: interval, variable: x, key: '(-2, 4)' }
+    - id: b
+      prompt: At which value of $x$ does the graph of $f$ change from going up to going down?
+      rating: 1420
+      answer: { type: numeric, key: '4' }
+    - id: c
+      prompt: At which value of $x$ is the graph of $f$ going up most steeply?
+      rating: 1440
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The height of this graph is the gradient of $f$.
+
+    **(a)** $f$ is increasing where $f'(x) > 0$, that is, where this graph is above the $x$-axis: $-2 < x < 4$.
+
+    **(b)** $f$ stops going up and starts to go down where $f'$ changes from positive to negative. This is at $x = 4$.
+
+    **(c)** $f$ goes up most steeply where $f'$ is greatest. This is at the highest point of this graph, $x = 1$, where the gradient of $f$ is 3. It is not a turning point of $f$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = (x + 2)*(4 - x)/3
+        lo, hi = sorted(solve(d, x))
+        assert d.subs(x, 0) > 0 and d.subs(x, 5) < 0
+        return {"a": Interval.open(lo, hi), "b": hi, "c": solve(diff(d, x), x)[0]}
+
+- id: meth.differentiation.derivative-meaning.average-equals-instantaneous
+  title: "When the Moment Matches the Average"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { n: 3, m: 2, b: 6, R: 36, q: 12, v: '2\sqrt{3}' }
+    - { n: 3, m: 2, b: 9, R: 81, q: 27, v: '3\sqrt{3}' }
+    - { n: 2, m: 1, b: 7, R: 7, q: '\frac{7}{2}', v: '\frac{7}{2}' }
+  stem: |
+    Let $f(x) = x^{ {{n}} }$. Find the exact value of $x$ between 0 and {{b}} at which the instantaneous rate of change of $f$ equals its average rate of change from $x = 0$ to $x = {{b}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The average rate of change is $\dfrac{ {{b}}^{ {{n}} } - 0}{ {{b}} - 0} = {{R}}$.
+
+    The instantaneous rate is $f'(x) = {{n}}x^{ {{m}} }$. Setting ${{n}}x^{ {{m}} } = {{R}}$ gives $x^{ {{m}} } = {{q}}$. The solution between 0 and {{b}} is $x = {{v}}$.
+
+    On the graph, this is the point where the tangent is parallel to the chord from $x = 0$ to $x = {{b}}$.
+  verify: |
+    def answers(n, b, **rest):
+        x = symbols("x")
+        s = [v for v in solve(diff(x**n, x) - Rational(b**n, b), x) if 0 < v < b]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.differentiation.derivative-meaning.filling-a-vase
+  title: "Filling a Vase at a Steady Rate"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1420
+  responseSkills: { reasoning: 1410, reading: 1380 }
+  stem: |
+    Water is poured into a vase at a constant rate. The vase is narrow at the bottom, gets steadily wider up to half its height, and then gets steadily narrower up to the top. The depth of the water after $t$ seconds is $d(t)$.
+
+    Which statement about $d'(t)$ is true while the vase is filling?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$d''(t)$ is constant, because the water is poured at a constant rate' }
+        - { id: b, text: '$d''(t)$ is positive until the vase is half full in height, and then negative' }
+        - { id: c, text: '$d''(t)$ is positive, and it decreases at first and then increases' }
+        - { id: d, text: '$d''(t)$ is positive, and it increases at first and then decreases' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The depth is always rising, so $d'(t)$ is always positive.
+
+    In each second the same volume of water is added. Where the vase is wide, that volume spreads out into a thin layer, and the depth rises slowly. Where the vase is narrow, the same volume makes a tall layer, and the depth rises quickly.
+
+    The vase widens up to half its height, so at first the depth rises more and more slowly, and $d'(t)$ decreases. After that the vase narrows, the depth rises faster and faster, and $d'(t)$ increases.
+
+- id: meth.differentiation.derivative-meaning.moving-the-graph
+  title: "What Moving a Graph Does to Its Gradient"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 3, m: 4, c: 5, k: 2, p: 5, q: -3, w: -4 }
+    - { a: 1, m: -6, c: 8, k: 3, p: 4, q: -1, w: 6 }
+    - { a: -2, m: 7, c: 1, k: 6, p: 4, q: 2, w: -7 }
+  stem: |
+    A function $f$ has $f'({{a}}) = {{m}}$. Use the shapes of the graphs to find these.
+  parts:
+    - id: a
+      prompt: $g'({{a}})$, where $g(x) = f(x) + {{c}}$
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $k'({{p}})$, where $k(x) = f(x - {{k}})$
+      rating: 1440
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: $r'({{q}})$, where $r(x) = f(-x)$
+      rating: 1480
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** The graph of $g$ is the graph of $f$ moved up {{c}} units. This doesn't change any gradient, so $g'({{a}}) = {{m}}$.
+
+    **(b)** The graph of $k$ is the graph of $f$ moved {{k}} units to the right. The point of $f$ at $x = {{a}}$ moves to $x = {{a}} + {{k}} = {{p}}$ and keeps its gradient, so $k'({{p}}) = {{m}}$.
+
+    **(c)** The graph of $r$ is the graph of $f$ reflected in the $y$-axis. The point at $x = {{a}}$ moves to $x = {{q}}$. The reflection turns an uphill tangent into an equally steep downhill one, and a downhill one into an uphill one. So the gradient changes sign: $r'({{q}}) = {{w}}$.
+  verify: |
+    def answers(a, m, c, k, p, q, **rest):
+        x, u, v = symbols("x u v")
+        f = lambda t: m*(t - a) + u*(t - a)**2 + v
+        return {"a": diff(f(x) + c, x).subs(x, a), "b": diff(f(x - k), x).subs(x, p), "c": expand(diff(f(-x), x).subs(x, q))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.derivative-meaning.cubic-gradient-from-three-facts
+  title: "The Gradients of a Cubic From Three Facts"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    The gradient function of a cubic function $f$ is a quadratic. The gradient of $f$ is never less than $-3$, and it equals $-3$ only at $x = 1$. The graph of $f$ has a turning point at $x = 0$.
+  parts:
+    - id: a
+      prompt: The $x$-coordinate of the other turning point of $f$
+      rating: 1500
+      answer: { type: numeric, key: '2' }
+    - id: b
+      prompt: All values of $x$ at which the gradient of $f$ is 24
+      rating: 1550
+      answer: { type: set, key: ['-2', '4'] }
+  solution: |
+    Think about the graph of $y = f'(x)$. It is a parabola whose lowest point is $(1, -3)$, and $f'(0) = 0$ because $f$ has a turning point at $x = 0$.
+
+    **(a)** The parabola is symmetric about $x = 1$. It meets the $x$-axis at 0, so it also meets it at 2. The other turning point of $f$ is at $x = 2$.
+
+    **(b)** From the lowest point, $f'(x) = a(x - 1)^2 - 3$. Using $f'(0) = 0$, $a - 3 = 0$, so $a = 3$.
+
+    Then $3(x - 1)^2 - 3 = 24$ gives $(x - 1)^2 = 9$, so $x = 4$ or $x = -2$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c")
+        d = a*x**2 + b*x + c
+        s = solve([d.subs(x, 0), d.subs(x, 1) + 3, diff(d, x).subs(x, 1)], [a, b, c])
+        d = d.subs(s)
+        assert s[a] > 0
+        return {"a": [r for r in solve(d, x) if r != 0][0], "b": solve(d - 24, x)}
+
+- id: meth.differentiation.derivative-meaning.two-cameras
+  title: "Two Cameras and a Speed Limit"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    A road has a speed limit of 110 km/h. A car passes one camera at exactly 110 km/h, and passes another camera, 10 km further on, 5 minutes later at 105 km/h. The driver says that this shows the limit was never broken.
+
+    Prove that the car was traveling faster than 110 km/h at some moment between the cameras.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: average, description: "Finds the average speed between the cameras (120 km/h), or the distance possible at 110 km/h in 5 minutes", points: 1, dimension: reasoning }
+          - { id: suppose, description: "Supposes the speed was never above 110 km/h, or otherwise links the speeds at each moment to the distance covered", points: 1, dimension: proof }
+          - { id: contradiction, description: "Shows that this gives less than 10 km (about 9.17 km), which contradicts the distance", points: 1, dimension: proof }
+          - { id: explain, description: "Explains clearly, including why the two camera readings don't settle it", points: 1, dimension: clarity }
+  solution: |
+    The camera readings are the car's speeds at two moments. They say nothing about its speed at the moments in between.
+
+    Suppose the car's speed was never above 110 km/h between the cameras. Then in 5 minutes, which is $\dfrac{1}{12}$ of an hour, it could cover at most
+    $$110 \times \frac{1}{12} \approx 9.17 \text{ km}.$$
+
+    But it covered 10 km. This is a contradiction, so at some moment the speed was above 110 km/h.
+
+    In fact the average speed was $10 \div \dfrac{1}{12} = 120$ km/h, so the speed must have been at least 120 km/h at some moment.
+
+- id: meth.differentiation.derivative-meaning.rate-at-the-middle
+  title: "The Rate at the Middle of an Interval"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    Let $p$ and $q$ be numbers with $p < q$, and let $m = \dfrac{p + q}{2}$ be halfway between them.
+  parts:
+    - id: a
+      prompt: For $f(x) = x^2$, prove that the tangent at $x = m$ is always parallel to the chord from $x = p$ to $x = q$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: chord, description: "Finds the gradient of the chord, p + q", points: 1, dimension: reasoning }
+          - { id: tangent, description: "Finds the gradient of the tangent at m, 2m = p + q, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: For $f(x) = x^3$, prove that the tangent at $x = m$ is always less steep than the chord from $x = p$ to $x = q$. (Both gradients are at least 0.)
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: chord, description: "Simplifies the gradient of the chord (e.g. p² + pq + q²)", points: 1, dimension: reasoning }
+          - { id: tangent, description: "Writes the gradient of the tangent in p and q (e.g. 3(p + q)²/4)", points: 1, dimension: reasoning }
+          - { id: difference, description: "Finds the difference in a form whose sign is clear (e.g. (q − p)²/4)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses p ≠ q to conclude that the chord's gradient is greater", points: 1, dimension: proof }
+  solution: |
+    **(a)** The chord has gradient $\dfrac{q^2 - p^2}{q - p} = p + q$. Since $f'(x) = 2x$, the tangent at $x = m$ has gradient $2m = p + q$. The gradients are equal, so the lines are parallel.
+
+    **(b)** Since $q^3 - p^3 = (q - p)(q^2 + pq + p^2)$, the chord has gradient $p^2 + pq + q^2$.
+
+    Since $f'(x) = 3x^2$, the tangent at $x = m$ has gradient
+    $$3\left(\frac{p + q}{2}\right)^2 = \frac{3(p^2 + 2pq + q^2)}{4}.$$
+
+    Subtract the tangent's gradient from the chord's:
+    $$p^2 + pq + q^2 - \frac{3p^2 + 6pq + 3q^2}{4} = \frac{p^2 - 2pq + q^2}{4} = \frac{(q - p)^2}{4}.$$
+
+    Since $p \ne q$, this is positive. So the chord's gradient is always greater, and the tangent is less steep.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.derivative-meaning.forced-to-be-straight
+  title: "A Limit on the Gradient Forces a Straight Line"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1700
+  responseSkills: { reasoning: 1690, proof: 1690 }
+  stem: |
+    A function $f$ has $f(0) = 2$ and $f(5) = 17$, and $f'(x) \le 3$ for every $x$ from 0 to 5.
+
+    You may use this fact: if the instantaneous rate of change of a function is never more than $k$ on an interval, then its average rate of change over that interval is not more than $k$.
+
+    Prove that $f(x) = 3x + 2$ for every $x$ from 0 to 5.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: general, description: "Takes a general point c between 0 and 5 and considers the intervals on both sides of it", points: 1, dimension: proof }
+          - { id: left, description: "Uses the fact from 0 to c to get f(c) ≤ 3c + 2", points: 1, dimension: reasoning }
+          - { id: right, description: "Uses the fact from c to 5 to get f(c) ≥ 3c + 2", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Combines the two to get equality, and covers the end points", points: 1, dimension: proof }
+  solution: |
+    At the end points, $3 \times 0 + 2 = 2 = f(0)$ and $3 \times 5 + 2 = 17 = f(5)$, so the rule is true there. Now let $c$ be any number with $0 < c < 5$.
+
+    **From 0 to $c$.** The average rate is at most 3, so
+    $$\frac{f(c) - 2}{c} \le 3, \qquad \text{which gives} \qquad f(c) \le 3c + 2.$$
+
+    **From $c$ to 5.** The average rate is at most 3 here too, so
+    $$\frac{17 - f(c)}{5 - c} \le 3, \qquad \text{so} \qquad 17 - f(c) \le 15 - 3c \qquad \text{and} \qquad f(c) \ge 3c + 2.$$
+
+    (We multiplied by $c$ and by $5 - c$, which are both positive, so the inequality signs didn't change.)
+
+    So $f(c)$ is at most $3c + 2$ and also at least $3c + 2$. It must equal $3c + 2$. This is true for every $c$ between 0 and 5, so $f(x) = 3x + 2$ on the whole interval.
+
+- id: meth.differentiation.derivative-meaning.same-speed-at-some-moment
+  title: "Two Runners Who Tie"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660 }
+  stem: |
+    Two runners start a race at the same moment and finish it at the same moment. After $t$ seconds they have run $a(t)$ and $b(t)$ meters, and $a'(t)$ and $b'(t)$ exist at every moment during the race.
+
+    You may use this fact: if a function changes without jumps from one time to another, then it has a greatest value and a least value in that period.
+  parts:
+    - id: a
+      prompt: |
+        A function $g$ has its greatest value at $t = c$, which isn't the start or the end of its domain, and $g'(c)$ exists. Prove that $g'(c) = 0$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: signs, description: "Finds the signs of the gradients of the chords from t = c: at most 0 to the right and at least 0 to the left", points: 1, dimension: reasoning }
+          - { id: limit, description: "Uses that both approach the same limit, g′(c), to conclude that it is 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that at some moment during the race, after the start and before the finish, the runners are running at exactly the same speed.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Considers the lead g(t) = a(t) − b(t), which is 0 at the start and at the finish", points: 1, dimension: proof }
+          - { id: level, description: "Deals with the case where the lead is always 0", points: 1, dimension: reasoning }
+          - { id: extreme, description: "Otherwise, takes a moment strictly between start and finish when the lead has its greatest (or least) value", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses (a) to conclude clearly that a′ = b′ at that moment, so the speeds are equal", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Look at $\dfrac{g(c + h) - g(c)}{h}$. Since $g(c)$ is the greatest value, the top is never positive.
+
+    - For $h > 0$, the quotient is 0 or negative. So its limit $g'(c)$ can't be positive.
+    - For $h < 0$, the quotient is 0 or positive. So its limit $g'(c)$ can't be negative.
+
+    So $g'(c) = 0$.
+
+    **(b)** Let $g(t) = a(t) - b(t)$ be the first runner's lead, and let the race last $T$ seconds. Both start together and finish together, so $g(0) = 0$ and $g(T) = 0$. The rate of change of $g$ is $a'(t) - b'(t)$, because the change in the lead over any interval is the change in $a$ minus the change in $b$.
+
+    **If $g(t) = 0$ all the time,** the runners are always level, so they always have the same speed.
+
+    **Otherwise,** $g$ is positive or negative at some moment. Suppose it is positive somewhere. (If it is only ever negative, swap the runners' names.) By the given fact, $g$ has a greatest value, at some moment $t = c$. This value is positive, so $c$ is not 0 or $T$. It is strictly between them.
+
+    By (a), $g'(c) = 0$, which means $a'(c) = b'(c)$. At $t = c$ the runners have exactly the same speed.
+
+- id: meth.differentiation.derivative-meaning.average-speed-display
+  title: "When the Average Speed Display Peaks"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    A car's display shows its average speed since the start of the trip. After $t$ hours the car has gone $s(t)$ km, so the display shows $A(t) = \dfrac{s(t)}{t}$ km/h. The car's speed at time $t$ is $s'(t)$.
+
+    At one moment $t = T$, partway through the trip, the display shows its greatest value of the whole trip. Prove that at this moment the display shows exactly the car's speed.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: distance, description: "Writes the distance in terms of the display (e.g. s(T) = T × M, where M is the greatest value)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses that M is the greatest value to bound the distance at other times (e.g. s(T + h) ≤ (T + h)M)", points: 1, dimension: reasoning }
+          - { id: later, description: "For h > 0, shows the average speed from T to T + h is at most M", points: 1, dimension: reasoning }
+          - { id: earlier, description: "For h < 0, shows it is at least M, reversing the inequality on dividing by a negative number", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Takes the limit from both sides to conclude s′(T) = M", points: 1, dimension: proof }
+  solution: |
+    Let $M = A(T)$ be the greatest value shown. Then $s(T) = TM$.
+
+    At any other time $T + h$ during the trip, the display shows at most $M$. So $\dfrac{s(T + h)}{T + h} \le M$, and since $T + h > 0$,
+    $$s(T + h) \le (T + h)M.$$
+
+    Subtract $s(T) = TM$ from both sides:
+    $$s(T + h) - s(T) \le hM.$$
+
+    Now divide by $h$, and take care with its sign.
+
+    - **After $T$, when $h > 0$:** $\dfrac{s(T + h) - s(T)}{h} \le M$.
+    - **Before $T$, when $h < 0$:** dividing by a negative number reverses the inequality, so $\dfrac{s(T + h) - s(T)}{h} \ge M$.
+
+    As $h \to 0$, both of these quotients approach the same number, $s'(T)$. The first shows that $s'(T) \le M$, and the second shows that $s'(T) \ge M$. So $s'(T) = M$: the car's speed is exactly what the display shows.
+
+# Rating: separates a value, a rate and an average rate, one statement at a time; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.ahead-but-slower
+  title: "Ahead, but Not Faster"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1420
+  responseSkills: { reasoning: 1420, reading: 1400 }
+  stem: |
+    Two cyclists start a race together. After $t$ seconds they have ridden $a(t)$ and $b(t)$ meters. At one moment,
+    $$a(60) = 540, \quad a'(60) = 8, \qquad b(60) = 510, \quad b'(60) = 10.$$
+    Which of these statements must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 2
+      options:
+        - { id: a, text: 'After 60 seconds, the first cyclist is ahead' }
+        - { id: b, text: 'At $t = 60$, the gap between them is getting smaller' }
+        - { id: c, text: 'The second cyclist passes the first 15 seconds later' }
+        - { id: d, text: 'Over the first 60 seconds, the first cyclist had the higher average speed' }
+        - { id: e, text: 'The second cyclist has been faster than the first all the way' }
+      answer: { type: multi-select, key: [a, b, d] }
+  solution: |
+    The values $a(60)$ and $b(60)$ are distances. The derivatives $a'(60)$ and $b'(60)$ are speeds at that one moment.
+
+    - **Ahead:** $540 > 510$, so the first cyclist is 30 m ahead. True.
+    - **Gap getting smaller:** at this moment the second cyclist gains $10 - 8 = 2$ meters per second. True.
+    - **Passes 15 seconds later:** the gap would close in $30 \div 2 = 15$ seconds if both kept these speeds. But the derivatives tell us only about the moment $t = 60$, and the speeds may change straight after it. This doesn't have to be true.
+    - **Average speed:** the averages are $540 \div 60 = 9$ m/s and $510 \div 60 = 8.5$ m/s, so the first cyclist's is higher. True.
+    - **Faster all the way:** if this were true, the second cyclist would be ahead after 60 seconds, but the first is. False.
+
+# Rating: turns a constant gradient into changes in height, piece by piece; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.gradient-in-steps
+  title: "A Gradient That Changes in Steps"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { s: 1, m: 2, n: 1, b: 3, c: 7, w: 4, P: 7, E: 3, u: 6, v: 4, h: 5, p: 2, q: 5 }
+    - { s: -2, m: 3, n: 2, b: 4, c: 9, w: 5, P: 10, E: 0, u: 12, v: 10, h: 4, p: 2, q: 7 }
+    - { s: 3, m: 1, n: 3, b: 6, c: 8, w: 2, P: 9, E: 3, u: 6, v: 6, h: 6, p: 3, q: 7 }
+    - { s: -1, m: 4, n: 2, b: 2, c: 7, w: 5, P: 7, E: -3, u: 8, v: 10, h: 3, p: 1, q: 4 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le {{c}}$ has no breaks, and $f(0) = {{s}}$. Its gradient function is
+    $$f'(x) = {{m}} \text{ for } 0 < x < {{b}}, \qquad f'(x) = -{{n}} \text{ for } {{b}} < x < {{c}}.$$
+  parts:
+    - id: a
+      prompt: Find the greatest value of $f(x)$.
+      rating: 1380
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: Find $f({{c}})$.
+      rating: 1390
+      answer: { type: numeric, key: '{{E}}' }
+    - id: c
+      prompt: Find both values of $x$ for which $f(x) = {{h}}$.
+      marks: 2
+      rating: 1440
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    A constant gradient means a straight line. So the graph of $f$ is made of two straight pieces. The first rises with gradient ${{m}}$ and the second falls with gradient $-{{n}}$. They join at $x = {{b}}$, since there are no breaks.
+
+    **(a)** The highest point is where the pieces join. From $f(0) = {{s}}$, the graph rises by ${{m}} \times {{b}} = {{u}}$. So the greatest value is $f({{b}}) = {{P}}$.
+
+    **(b)** From $x = {{b}}$ to $x = {{c}}$ is {{w}} units, so the graph falls by ${{n}} \times {{w}} = {{v}}$. So $f({{c}}) = {{P}} - {{v}} = {{E}}$.
+
+    **(c)** On the way up, ${{s}} + {{m}}x = {{h}}$ gives $x = {{p}}$. On the way down, ${{P}} - {{n}}(x - {{b}}) = {{h}}$ gives $x = {{q}}$.
+  verify: |
+    def answers(s, m, n, b, c, h, **rest):
+        x = symbols("x", real=True)
+        up = s + integrate(m, (x, 0, x))
+        down = up.subs(x, b) + integrate(-n, (x, b, x))
+        assert down.subs(x, c) < up.subs(x, b)
+        ends = [r for r in solve(up - h, x) if 0 <= r <= b] + [r for r in solve(down - h, x) if b < r <= c]
+        return {"a": up.subs(x, b), "b": down.subs(x, c), "c": ends}
+
+# Rating: uses a rate as a prediction, then judges the prediction from how the rate changes; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.if-nothing-changed
+  title: "If the Rate Stayed the Same From Now"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1450
+  responseSkills: { calculation: 1340, reasoning: 1450 }
+  variants:
+    - { a: 10, V: 60, m: 4, d: 15, k: 25 }
+    - { a: 12, V: 90, m: 6, d: 15, k: 27 }
+    - { a: 5, V: 48, m: 3, d: 16, k: 21 }
+    - { a: 8, V: 70, m: 5, d: 14, k: 22 }
+  stem: |
+    Water runs out of a tank through a hole in the bottom. After $t$ minutes the tank holds $V(t)$ liters, with $V({{a}}) = {{V}}$ and $V'({{a}}) = -{{m}}$.
+  parts:
+    - id: a
+      prompt: |
+        If water kept running out at exactly this rate from $t = {{a}}$ onward, at what value of $t$ would the tank be empty?
+      marks: 2
+      rating: 1330
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: On the graph of $V$ against $t$, what line does this prediction follow?
+      rating: 1400
+      options:
+        - { id: a, text: 'The chord from $t = 0$ to $t = {{a}}$, extended to the right' }
+        - { id: b, text: 'The tangent at $t = {{a}}$' }
+        - { id: c, text: 'The horizontal line through the point where $t = {{a}}$' }
+        - { id: d, text: 'The line from the origin through the point where $t = {{a}}$' }
+      answer: { type: mcq, key: b }
+    - id: c
+      prompt: In fact, the water runs out more and more slowly as the level drops. Does the tank become empty before, at or after the time in (a)? Explain, using the graph or the rate.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: after, description: "Says that it becomes empty after the time in (a), or that there is still water in the tank at that time", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains it: after this moment the rate is always slower than the one used in (a), so less water has run out (or the graph flattens and stays above the tangent)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** At $t = {{a}}$ there are {{V}} liters, leaving at {{m}} liters per minute. At this rate they would last ${{V}} \div {{m}} = {{d}}$ more minutes. So the tank would be empty at $t = {{a}} + {{d}} = {{k}}$.
+
+    **(b)** The prediction starts at the point $({{a}}, {{V}})$ and always has the gradient that the curve has there, $-{{m}}$. The line through that point with that gradient is the tangent at $t = {{a}}$.
+
+    **(c)** After. From $t = {{a}}$ on, the true rate is always slower than {{m}} liters per minute. So by $t = {{k}}$, less than {{V}} liters have run out, and there is still water in the tank. On the graph, the curve gets less steep, so it stays above the tangent and reaches the $t$-axis later.
+  verify: |
+    def answers(a, V, m, **rest):
+        t = symbols("t")
+        line = V - m*(t - a)
+        return {"a": solve(line, t)[0], "b": "b"}
+
+# Rating: tests each of two claims against the signs of a graph; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.differentiation.derivative-meaning.which-is-the-gradient
+  title: "Which Curve Is the Other One's Gradient?"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1500
+  responseSkills: { reasoning: 1500, reading: 1480 }
+  stem: |
+    The graph shows two curves, $P$ and $Q$. One of them is the gradient function of the other.
+
+    ```diagram
+    view: [-2.6, 2.6, -2.2, 3.2]
+    width: 320
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "Two curves. P goes up from the bottom left through (−1.7, 0) to a peak at x = −1, down through the origin to a low point at x = 1, and up through (1.7, 0). Q is a parabola that opens upward, crosses the x-axis at −1 and 1, and has its lowest point at (0, −1)"
+    draw:
+      - { type: function, fn: 'x^3/3 - x', domain: [-2.45, 2.45], color: accent }
+      - { type: function, fn: 'x^2 - 1', domain: [-2, 2], color: good }
+      - { type: text, at: [2.35, 1.2], text: 'P' }
+      - { type: text, at: [1.55, 2.4], text: 'Q' }
+    ```
+  parts:
+    - id: a
+      prompt: Which curve is the gradient function of the other? Give a reason from the graph.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: choice, description: "Chooses Q as the gradient function of P", points: 1, dimension: reasoning }
+          - { id: reason, description: "Gives a correct reason, e.g. Q is 0 at x = −1 and x = 1, exactly where P has turning points, or Q is positive where P goes up and negative where P goes down", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        {{who}} says, "$Q$ has its turning point at $x = 0$, and $P$ is 0 there. So $P$ could be the gradient function of $Q$." Use another part of the graph to show that this is impossible.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: place, description: "Chooses a place where the claim fails, e.g. between x = −1 and x = 0, where P is above the axis, or x = 1.7, where P is 0", points: 1, dimension: reading }
+          - { id: conflict, description: "Explains the conflict there, e.g. P would say that Q is going up, but Q is going down (or that Q has a stationary point, but it has none there)", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** $Q$ is the gradient function of $P$. The curve $P$ goes up until $x = -1$, down until $x = 1$, and then up again. $Q$ matches this everywhere: it is above the $x$-axis for $x < -1$, below it from $-1$ to 1, and above it for $x > 1$. It is 0 exactly at the turning points of $P$.
+
+    **(b)** It is true that $P$ is 0 where $Q$ has its turning point. But the signs must match as well, and here they don't. Between $x = -1$ and $x = 0$, $P$ is *above* the $x$-axis. If $P$ were the gradient function of $Q$, then $Q$ would be going up there. In fact, $Q$ is going *down* until $x = 0$. So $P$ can't be the gradient function of $Q$.
+
+    One matching zero isn't enough. The gradient function has to agree with the curve at every point.
+
+# Rating: compares two halves of a trip through one speed, with no formula given; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.derivative-meaning.always-getting-faster
+  title: "A Runner Who Always Gets Faster"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1590 }
+  stem: |
+    A runner covers a course in $T$ seconds and gets faster all the way. After $t$ seconds the runner has gone $s(t)$ meters, so $s'(t)$ is the runner's speed, and it is always increasing.
+
+    You may use this fact: over any period of time, the average rate of change of a function is between the least and the greatest instantaneous rates in that period. If the instantaneous rate isn't constant, the average is strictly between them.
+  parts:
+    - id: a
+      prompt: Prove that when half of the *time* has passed, the runner has covered less than half of the *distance*.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: middle, description: "Compares both halves with the speed v at t = T/2: slower than v before it, and faster after it", points: 1, dimension: reasoning }
+          - { id: averages, description: "Uses the fact to show that the average speed in the first half is less than v, and in the second half is greater than v", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the first half covers less distance, since both halves last the same time, so it is less than half of the total", points: 1, dimension: proof }
+    - id: b
+      prompt: Is the runner faster when half of the time has passed, or when half of the distance has been covered? Prove your answer.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: later, description: "Uses part (a) to show that half of the distance is reached after half of the time", points: 1, dimension: reasoning }
+          - { id: faster, description: "Concludes that the runner is faster at half of the distance, because the speed is always increasing", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $v = s'\left(\dfrac{T}{2}\right)$ be the speed at half-time. The speed is always increasing. So it is less than $v$ all through the first half of the time, and greater than $v$ all through the second half.
+
+    By the fact, the average speed in the first half is less than $v$, and the average speed in the second half is greater than $v$. Both halves last $\dfrac{T}{2}$ seconds, and distance is average speed times time. So the runner covers less than $\dfrac{vT}{2}$ meters in the first half, and more than $\dfrac{vT}{2}$ meters in the second.
+
+    So the first half covers less distance than the second. Together they make the whole course, so the first covers less than half of it.
+
+    **(b)** The runner is faster when half of the distance has been covered. By (a), at time $\dfrac{T}{2}$ the runner hasn't reached the halfway point of the course yet, so it is reached at some later time. The speed is always increasing, so the speed is greater then.
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: turns an angle into a gradient, then solves for x; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.derivative-meaning.angle-of-a-tangent
+  title: "The Angle That a Tangent Makes"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { k: 5, u: 3, v: 2 }
+    - { k: 7, u: 4, v: 3 }
+    - { k: 9, u: 5, v: 4 }
+    - { k: 3, u: 2, v: 1 }
+  stem: |
+    A curve $y = f(x)$ has gradient function $f'(x) = 2x - {{k}}$. The angle that a tangent makes is measured counterclockwise from the positive direction of the $x$-axis, so it is between $0°$ and $180°$.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $45°$? $x =$
+      rating: 1390
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $135°$? $x =$
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        For which value of $x$ does the tangent make an angle of $60°$? Give the exact value. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '\frac{ {{k}} + \sqrt{3} }{2}', form: [exact] }
+  solution: |
+    A line that makes an angle $\theta$ with the positive direction of the $x$-axis has gradient $\tan\theta$. The gradient of the tangent is $f'(x)$, so in each part solve $2x - {{k}} = \tan\theta$.
+
+    **(a)** $\tan 45° = 1$, so $2x - {{k}} = 1$ and $x = {{u}}$.
+
+    **(b)** $\tan 135° = -1$, so $2x - {{k}} = -1$ and $x = {{v}}$. The curve is falling there.
+
+    **(c)** $\tan 60° = \sqrt{3}$, so $2x - {{k}} = \sqrt{3}$ and $x = \dfrac{ {{k}} + \sqrt{3} }{2}$.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", real=True)
+        at = lambda d: solve(2*x - k - tan(d*pi/180), x)[0]
+        return {"a": at(45), "b": at(135), "c": at(60)}
+
+# Rating: links the gradient of a depth graph with the area of the base, both ways; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.tank-with-a-step
+  title: "The Shape of a Tank From a Graph"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450, reading: 1450 }
+  stem: |
+    Water is poured into an empty tank at a constant 600 cm³ per minute. The tank has a narrow lower part and a wide upper part, and all of its sides are vertical. The graph shows the depth of the water, $d$ cm, after $t$ minutes.
+
+    ```diagram
+    view: [-0.9, 9.4, -1.6, 13.6]
+    width: 300
+    grid: true
+    axes: { x: 't', y: 'd', ticks: [1, 2] }
+    alt: "Two straight sections: from (0, 0) up to (2, 6), and then less steeply up to (8, 12)"
+    points: { O: [0, 0], A: [2, 6], B: [8, 12] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find the area of the base of the lower part, in cm².
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '200' }
+    - id: b
+      prompt: |
+        Seen from above, how large is the area of the upper part, in cm²?
+      rating: 1440
+      answer: { type: numeric, key: '600' }
+    - id: c
+      prompt: |
+        How much water does it take to raise the depth from 4 cm to 9 cm, in cm³?
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '2200' }
+  solution: |
+    While the water is in one part, the depth rises at a constant rate, which is the gradient of that section of the graph. In one minute, the 600 cm³ that is added fills a layer whose height is this rate. So
+    $$\text{area} \times \text{rate of change of the depth} = 600.$$
+
+    **(a)** In the lower part the gradient is $\dfrac{6}{2} = 3$ cm per minute. So the area is $600 \div 3 = 200$ cm².
+
+    **(b)** In the upper part the gradient is $\dfrac{12 - 6}{8 - 2} = 1$ cm per minute. So the area is $600 \div 1 = 600$ cm².
+
+    **(c)** The tank gets wider at a depth of 6 cm. From 4 cm to 6 cm the water fills 2 cm of the lower part, and from 6 cm to 9 cm it fills 3 cm of the upper part:
+    $$2 \times 200 + 3 \times 600 = 2200 \text{ cm}^3.$$
+
+    As a check, the graph reaches 4 cm at $t = \dfrac{4}{3}$ and 9 cm at $t = 5$. That is $\dfrac{11}{3}$ minutes, and $\dfrac{11}{3} \times 600 = 2200$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        low, high = 3*t, 6 + Rational(12 - 6, 8 - 2)*(t - 2)
+        assert low.subs(t, 2) == 6 == high.subs(t, 2) and high.subs(t, 8) == 12
+        when = lambda d: solve(low - d, t)[0] if d <= 6 else solve(high - d, t)[0]
+        return {"a": 600/diff(low, t), "b": 600/diff(high, t), "c": 600*(when(9) - when(4))}
+
+# Rating: reads increasing, decreasing and steepness from the sign and height of a gradient graph; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.comparing-heights-from-the-gradient
+  title: "Comparing Heights When You See Only the Gradient"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1480
+  responseSkills: { reasoning: 1480, reading: 1460 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. You aren't shown the graph of $f$. The graph of $f'$ meets the $x$-axis only at $x = -1$ and $x = 2$, and it keeps going down to the right.
+
+    ```diagram
+    view: [-3.1, 3.7, -4.6, 4.9]
+    width: 300
+    grid: true
+    axes: { x: x, y: "f'(x)", ticks: 1 }
+    alt: "A curve that comes down from the upper left, touches the x-axis at x = −1, rises to a height of 2 at x = 1, crosses the x-axis at x = 2 and goes down to the lower right"
+    draw:
+      - { type: function, fn: '(x + 1)^2(2 - x)/2', color: accent }
+    ```
+
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 3
+      options:
+        - { id: a, text: '$f(0) > f(-2)$' }
+        - { id: b, text: 'The graph of $f$ has a turning point at $x = -1$' }
+        - { id: c, text: '$f(2)$ is the greatest value of $f$' }
+        - { id: d, text: '$f(1) > 0$' }
+        - { id: e, text: '$f(3) < f(2.5)$' }
+        - { id: f, text: 'The graph of $f$ is less steep at $x = 0$ than at $x = 1$' }
+      answer: { type: multi-select, key: [a, c, e, f] }
+  solution: |
+    The *sign* of $f'(x)$ says whether $f$ is going up or down, and its *size* says how steep the graph of $f$ is. Here $f'(x) > 0$ for $x < 2$, except that it is 0 at $x = -1$. For $x > 2$ it is negative.
+
+    - **$f(0) > f(-2)$ is true.** The graph of $f$ goes up all the way from $x = -2$ to $x = 0$. It is flat only for a moment, at $x = -1$.
+    - **A turning point at $x = -1$ is false.** The gradient is 0 there, but it is positive on both sides. So $f$ goes up, flattens for a moment and goes up again.
+    - **$f(2)$ is the greatest value: true.** The graph of $f$ goes up until $x = 2$ and goes down after that.
+    - **$f(1) > 0$ doesn't have to be true.** Moving the graph of $f$ up or down changes its heights but not its gradients. So $f'$ can't tell us the sign of $f(1)$.
+    - **$f(3) < f(2.5)$ is true.** The graph of $f$ goes down from $x = 2$ onward.
+    - **Less steep at $x = 0$ than at $x = 1$ is true.** From the graph, $f'(0) = 1$ and $f'(1) = 2$.
+
+# Rating: two conditions at a join, one for the height and one for the gradient; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.leaving-the-curve-smoothly
+  title: "Leaving a Curve Along a Straight Line"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1460 }
+  variants:
+    - { m: 6, a: 3, s: 9, c: 9, d: 7, h: 33 }
+    - { m: 8, a: 4, s: 16, c: 16, d: 9, h: 56 }
+    - { m: 4, a: 2, s: 4, c: 4, d: 6, h: 20 }
+    - { m: 10, a: 5, s: 25, c: 25, d: 8, h: 55 }
+  stem: |
+    The side view of a ski jump is the curve $y = x^2$ up to the point where $x = a$. From there it is a straight line with gradient {{m}}:
+    $$f(x) = x^2 \ \text{ for } x \le a, \qquad f(x) = {{m}}x + c \ \text{ for } x > a.$$
+
+    There is no gap and no corner where the two pieces join. (The derivative of $x^2$ is $2x$.)
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $c$. $c =$
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '-{{c}}' }
+    - id: c
+      prompt: |
+        Find $f({{d}})$.
+      rating: 1410
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** With no corner, the gradient is the same on both sides of the join. The curve has gradient $2a$ there, and the line has gradient {{m}}. So $2a = {{m}}$ and $a = {{a}}$.
+
+    **(b)** With no gap, the two pieces also have the same height there. The curve has height ${{a}}^2 = {{s}}$, so
+    $${{m}} \times {{a}} + c = {{s}}, \qquad c = -{{c}}.$$
+
+    In other words, the straight piece is part of the tangent to $y = x^2$ at $x = {{a}}$.
+
+    **(c)** ${{d}}$ is greater than {{a}}, so use the straight piece: $f({{d}}) = {{m}} \times {{d}} - {{c}} = {{h}}$.
+  verify: |
+    def answers(m, d, **rest):
+        a, c, h = symbols("a c h", real=True)
+        left = limit(((a + h)**2 - a**2)/h, h, 0)
+        s = solve([left - m, a**2 - (m*a + c)], [a, c], dict=True)
+        assert len(s) == 1 and d > s[0][a]
+        return {"a": s[0][a], "b": s[0][c], "c": m*d + s[0][c]}
+
+# Rating: writes one car's distance from another's with a shift in time, then uses the sign of a difference of rates; nearest anchor: derangements of 5 (1600).
+- id: meth.differentiation.derivative-meaning.two-seconds-behind
+  title: "Always Two Seconds Behind"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1610
+  responseSkills: { calculation: 1450, reasoning: 1600, proof: 1600 }
+  variants:
+    - { v: 25, g: 50 }
+    - { v: 30, g: 60 }
+    - { v: 20, g: 40 }
+    - { v: 15, g: 30 }
+  stem: |
+    Two cars drive along the same straight road. The second car passes every point of the road exactly 2 seconds after the first car. After $t$ seconds, the first car is $s(t)$ meters from the start of the road, so the second car is $s(t - 2)$ meters from the start.
+  parts:
+    - id: a
+      prompt: |
+        For a while, both cars drive at a constant {{v}} m/s. How many meters apart are they?
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: |
+        Explain why, at any time $t$, the second car's speed is $s'(t - 2)$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: shift, description: "Says that the second car's distance-time graph is the first car's graph moved 2 units to the right (or that the second car repeats the first car's motion 2 seconds later)", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Explains that the shift doesn't change the shape, so the gradient at t is the gradient of the first graph at t − 2 (or uses the definition of the derivative as a limit)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Then the first car slows down, so $s'(t)$ gets smaller and smaller. Prove that the distance between the cars gets smaller during this time, once the first car has been slowing down for at least 2 seconds.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: gap, description: "Writes the distance between the cars as s(t) − s(t − 2), or says that it is how far the first car went in the last 2 seconds", points: 1, dimension: reasoning }
+          - { id: rate, description: "Finds its rate of change: s′(t) − s′(t − 2), or compares the two speeds at the same moment, or compares what the first car travels in an earlier and a later period of 2 seconds", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains that s′(t) < s′(t − 2) because the speed has been falling for those 2 seconds (or that the speed is lower throughout the later period), so the distance falls", points: 1, dimension: proof }
+  solution: |
+    **(a)** The second car reaches the first car's position 2 seconds later. At {{v}} m/s it travels $2 \times {{v}} = {{g}}$ meters in this time, so the cars are {{g}} m apart.
+
+    **(b)** The second car does exactly what the first car did 2 seconds earlier. So its distance-time graph, $y = s(t - 2)$, is the graph of $y = s(t)$ moved 2 units to the right. Moving a graph doesn't change its shape. So the gradient of the second graph at $t$ is the same as the gradient of the first graph at $t - 2$, which is $s'(t - 2)$. This gradient is the second car's speed.
+
+    **(c)** The distance between the cars is
+    $$D(t) = s(t) - s(t - 2).$$
+
+    Its rate of change is the first car's speed minus the second car's speed:
+    $$D'(t) = s'(t) - s'(t - 2).$$
+
+    The first car has been slowing down since time $t - 2$ or earlier, so its speed now is less than its speed 2 seconds ago: $s'(t) < s'(t - 2)$. So $D'(t) < 0$, and the distance between the cars is getting smaller.
+
+    This is why cars get closer together when traffic slows down, even if every driver keeps the same gap in *time*.
+  verify: |
+    def answers(v, **rest):
+        t = symbols("t", real=True)
+        s = lambda u: v*u + 7
+        return {"a": simplify(s(t) - s(t - 2))}
+
+# Rating: reads the rate of change of a volume as the gap between two graphs; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.water-in-water-out
+  title: "Water In and Water Out"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Reading rates from graphs"
+  rating: 1460
+  responseSkills: { calculation: 1390, reasoning: 1450, reading: 1450 }
+  stem: |
+    Water runs into a tank through one pipe and out through another. The graph shows both rates, in liters per minute, for 8 minutes. The tank holds $V(t)$ liters after $t$ minutes, and it is never empty and never overflows.
+
+    ```diagram
+    view: [-1, 9.6, -1.5, 11.4]
+    width: 320
+    grid: true
+    axes: { x: 't', y: '\text{rate}', ticks: [1, 2] }
+    alt: "Two straight lines from t = 0 to t = 8. The rate in falls from 8 to 4. The rate out rises from 2 to 10. They cross at (4, 6)"
+    points: { A: [0, 8], B: [8, 4], C: [0, 2], D: [8, 10] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: C, to: D, color: bad }
+      - { type: text, at: [1.6, 8], text: '\text{in}' }
+      - { type: text, at: [1.7, 2.8], text: '\text{out}' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find $V'(2)$, in liters per minute.
+      rating: 1400
+      answer: { type: numeric, key: '3' }
+    - id: b
+      prompt: |
+        At what value of $t$ does the tank hold the most water? $t =$
+      rating: 1440
+      answer: { type: numeric, key: '4' }
+    - id: c
+      prompt: |
+        What happens to the volume of water between $t = 4$ and $t = 8$?
+      rating: 1460
+      options:
+        - { id: a, text: 'It rises, but more and more slowly' }
+        - { id: b, text: 'It falls, but more and more slowly' }
+        - { id: c, text: 'It falls faster and faster' }
+        - { id: d, text: 'It falls at a constant rate' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The rate of change of the volume is the rate in minus the rate out. On the graph, this is the height of the "in" line above the "out" line.
+
+    **(a)** When $t = 2$, the rate in is 7 and the rate out is 4. So $V'(2) = 7 - 4 = 3$ liters per minute.
+
+    **(b)** Before $t = 4$, more water runs in than out, so the volume rises. After $t = 4$, more runs out than in, so it falls. So the tank holds the most water when the two rates are equal, at $t = 4$.
+
+    **(c)** After $t = 4$, $V'(t)$ is negative, so the volume falls. The gap between the lines grows from 0 to 6, so the volume falls faster and faster.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        rate_in, rate_out = 8 + Rational(4 - 8, 8)*t, 2 + Rational(10 - 2, 8)*t
+        dV = rate_in - rate_out
+        top = solve(dV, t)[0]
+        assert dV.subs(t, 0) > 0 > dV.subs(t, 8)
+        a, b = dV.subs(t, 5), dV.subs(t, 7)
+        kind = ("a" if b < a else "none") if a > 0 else ("c" if b < a else "b" if b > a else "d")
+        return {"a": dV.subs(t, 2), "b": top, "c": kind}
+
+# Rating: tells a zero where the gradient changes sign from one where it doesn't; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.differentiation.derivative-meaning.gradient-graph-touches-the-axis
+  title: "When the Gradient Graph Only Touches the Axis"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Sketching the gradient function"
+  rating: 1450
+  responseSkills: { calculation: 1380, reasoning: 1440, reading: 1430 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. It crosses the $x$-axis at $x = -3$ and touches it at $x = 1$, and doesn't meet it anywhere else.
+
+    ```diagram
+    view: [-4.4, 3.6, -3.4, 5]
+    width: 300
+    grid: true
+    axes: { x: x, y: "f'(x)", ticks: 1 }
+    alt: "A curve that is below the x-axis to the left of −3, crosses the axis at −3, rises to a peak, comes down to touch the axis at 1, and then rises again"
+    draw:
+      - { type: function, fn: '(x + 3)(x - 1)^2/4', color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        The graph of $f$ has only one turning point. Find its $x$-coordinate. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '-3' }
+    - id: b
+      prompt: |
+        What does the graph of $f$ do as $x$ passes through 1?
+      rating: 1450
+      options:
+        - { id: a, text: 'It goes up, is flat for an instant, and then goes down' }
+        - { id: b, text: 'It goes down, is flat for an instant, and then goes up' }
+        - { id: c, text: 'It goes up, is flat for an instant, and then goes up again' }
+        - { id: d, text: 'It goes down, is flat for an instant, and then goes down again' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The gradient of $f$ is 0 at $x = -3$ and at $x = 1$. What matters is its sign on each side.
+
+    **(a)** To the left of $-3$, $f'(x)$ is negative, so $f$ goes down. To the right, $f'(x)$ is positive, so $f$ goes up. So $f$ has a turning point at $x = -3$.
+
+    **(b)** Near $x = 1$, $f'(x)$ is positive on both sides and 0 only at $x = 1$. So $f$ goes up, is flat for an instant, and then goes up again. This isn't a turning point.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        g = (x + 3)*(x - 1)**2/4
+        side = lambda c: (sign(g.subs(x, c - Rational(1, 100))), sign(g.subs(x, c + Rational(1, 100))))
+        turns = [r for r in solve(g, x) if side(r)[0] != side(r)[1]]
+        assert len(turns) == 1
+        return {"a": turns[0], "b": {(1, -1): "a", (-1, 1): "b", (1, 1): "c", (-1, -1): "d"}[tuple(int(s) for s in side(1))]}
+
+# Rating: turns a change of playing speed or direction into a change of gradient, without a rule for it; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.playing-a-video-differently
+  title: "Playing a Video at Another Speed"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1450 }
+  variants:
+    - { c: 10, v: 3, h: 5, a: 6, q: 40, b: '0.75', r: 50, e: -3 }
+    - { c: 12, v: 6, h: 6, a: 12, q: 48, b: '1.5', r: 48, e: -6 }
+    - { c: 16, v: 4, h: 8, a: 8, q: 64, b: 1, r: 44, e: -4 }
+    - { c: 20, v: 5, h: 10, a: 10, q: 80, b: '1.25', r: 40, e: -5 }
+  stem: |
+    A video lasts 60 seconds and shows a runner on a straight track. After $t$ seconds of the video, the runner is $s(t)$ meters from the start line, and $s'({{c}}) = {{v}}$.
+
+    The video is now played in three other ways. Each new function gives the runner's distance from the start line on the screen, in meters, $t$ seconds after the video starts to play.
+  parts:
+    - id: a
+      prompt: |
+        Played at double speed, the distance is $p(t) = s(2t)$. Find $p'({{h}})$.
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Played at a quarter of the speed, the distance is $q(t) = s\left(\dfrac{t}{4}\right)$. Find $q'({{q}})$.
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Played backward, the distance is $b(t) = s(60 - t)$. Find $b'({{r}})$.
+      rating: 1480
+      answer: { type: numeric, key: '{{e}}' }
+  solution: |
+    In each case, find which moment of the video is on the screen, and how fast it is being played. The rate given is {{v}} m/s at the moment ${{c}}$ seconds into the video.
+
+    **(a)** After {{h}} seconds, the screen shows the moment $2 \times {{h}} = {{c}}$. Everything happens twice as fast, so in the same short time the runner moves twice as far: $p'({{h}}) = 2 \times {{v}} = {{a}}$.
+
+    **(b)** After {{q}} seconds, the screen shows the moment ${{q}} \div 4 = {{c}}$. Everything happens at a quarter of the speed: $q'({{q}}) = {{v}} \div 4 = {{b}}$.
+
+    **(c)** After {{r}} seconds, the screen shows the moment $60 - {{r}} = {{c}}$. The runner moves at the same speed, but in the opposite direction: $b'({{r}}) = {{e}}$.
+  verify: |
+    def answers(c, v, h, q, r, **rest):
+        # A curved s with s'(c) = v, so that only the rate at c can give the answers.
+        t, d = symbols("t d")
+        s = lambda u: 7 + v*(u - c) + (u - c)**2/3
+        rate = lambda f, at: limit(cancel((f(at + d) - f(at))/d), d, 0)
+        return {"a": rate(lambda u: s(2*u), Integer(h)), "b": rate(lambda u: s(u/4), Integer(q)), "c": rate(lambda u: s(60 - u), Integer(r))}
+
+# Rating: sees that swapping the variables turns every chord's gradient upside down; nearest anchor: the smallest starting stock that survives harvesting (1580).
+- id: meth.differentiation.derivative-meaning.swapping-the-axes
+  title: "Swapping the Axes"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Gradient of a tangent"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1580, proof: 1570 }
+  variants:
+    - { t: 4, d: 9, c: 1, m: 2, r: '\frac{1}{2}', k: '-\frac{1}{2}', n: '\frac{9}{2}' }
+    - { t: 2, d: 7, c: 1, m: 3, r: '\frac{1}{3}', k: '-\frac{1}{3}', n: '\frac{7}{3}' }
+    - { t: 3, d: 10, c: -2, m: 4, r: '\frac{1}{4}', k: '\frac{1}{2}', n: '\frac{5}{2}' }
+    - { t: 5, d: 8, c: -2, m: 2, r: '\frac{1}{2}', k: '1', n: '4' }
+  stem: |
+    Water is poured into a vase, and the depth is always increasing. The depth after $t$ seconds is $d = f(t)$ cm. The same facts can be written the other way around: the depth reaches $d$ cm after $t = g(d)$ seconds. So if $(t, d)$ is a point on the graph of $f$, then $(d, t)$ is a point on the graph of $g$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f(t_0) = d_0$ and that $f'(t_0)$ isn't 0. Use average rates of change to prove that $g'(d_0) = \dfrac{1}{f'(t_0)}$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: chord, description: "Writes the average rate of change of f, or the gradient of a chord, between the point and a nearby point", points: 1, dimension: reasoning }
+          - { id: flip, description: "Shows that the average rate of change of g between the matching points is 1 divided by this", points: 1, dimension: reasoning }
+          - { id: limit, description: "Lets the second point approach the first and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For one vase, $f({{t}}) = {{d}}$, and the tangent to the graph of $f$ at this point meets the vertical axis at {{c}}. The graph of $g$ is now drawn, with $d$ along the horizontal axis. At what height does the tangent to the graph of $g$ at $({{d}}, {{t}})$ meet the vertical axis? Give the exact value.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Take a nearby point $(t_1, d_1)$ on the graph of $f$. The average rate of change of $f$ between the two points is $\dfrac{d_1 - d_0}{t_1 - t_0}$.
+
+    The matching points on the graph of $g$ are $(d_0, t_0)$ and $(d_1, t_1)$. Between them, the average rate of change of $g$ is
+    $$\frac{t_1 - t_0}{d_1 - d_0} = 1 \div \frac{d_1 - d_0}{t_1 - t_0}.$$
+
+    Now let the second point move toward the first. The average rate of change of $f$ approaches $f'(t_0)$, which isn't 0. So the average rate of change of $g$ approaches $\dfrac{1}{f'(t_0)}$. This is $g'(d_0)$.
+
+    **(b)** The tangent to the graph of $f$ passes through $(0, {{c}})$ and $({{t}}, {{d}})$, so
+    $$f'({{t}}) = \frac{ {{d}} - ({{c}})}{ {{t}} } = {{m}}.$$
+
+    By part (a), $g'({{d}}) = {{r}}$. The tangent to the graph of $g$ passes through $({{d}}, {{t}})$. Going back {{d}} units to the vertical axis, its height falls by ${{d}} \times {{r}} = {{n}}$. So it meets the axis at ${{t}} - {{n}} = {{k}}$.
+  verify: |
+    def answers(t, d, c, **rest):
+        # Mirror the tangent in the line y = x, then read off its height at 0.
+        x, y = symbols("x y")
+        tangent = Eq(y, c + Rational(d - c, t)*x)
+        mirror = tangent.subs({x: y, y: x}, simultaneous=True)
+        return {"b": solve(mirror.subs(x, 0), y)[0]}
+
+# Rating: turns a bound on the gradient into a bound on values, on whichever side is needed; nearest anchor: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.differentiation.derivative-meaning.graph-that-must-cross
+  title: "A Graph That Has to Cross the Axis"
+  skills: { primary: meth.differentiation.derivative-meaning }
+  subsection: "Instantaneous rate of change"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ is defined for every real $x$, and its graph has no breaks. Its derivative satisfies $f'(x) \ge 1$ for every $x$. You may use these facts:
+
+    - if the instantaneous rate of change of a function is always at least $k$, then its average rate of change over any interval is at least $k$;
+    - a graph with no breaks that has a point on or below the $x$-axis and a point on or above it meets the axis at one of these points or somewhere between them.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $f$ meets the $x$-axis at exactly one point.
+      marks: 5
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: bound, description: "Uses the average rate of change from a chosen point to bound a value of f (e.g. f(x) ≥ f(0) + x for x > 0)", points: 1, dimension: reasoning }
+          - { id: right, description: "Finds a place where f(x) ≥ 0 when f(0) is negative", points: 1, dimension: reasoning }
+          - { id: left, description: "Finds a place where f(x) ≤ 0 when f(0) is positive, and deals with f(0) = 0", points: 1, dimension: reasoning }
+          - { id: exists, description: "Concludes that the graph meets the axis at least once, because it has no breaks", points: 1, dimension: proof }
+          - { id: once, description: "Shows that it can't meet the axis twice (e.g. the average rate of change between the two points would be 0)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        It isn't enough to know that the graph always goes up. Give an example of a function whose graph is always going up, for every real $x$, but never meets the $x$-axis.
+      marks: 1
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a correct example, such as y = 2ˣ", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $f(0) = c$.
+
+    **It meets the axis at least once.**
+
+    - If $c = 0$, it meets the axis at $x = 0$.
+    - If $c < 0$, go to the right. From $x = 0$ to $x = -c$, which is a positive number, the average rate of change is at least 1. So $f$ rises by at least $-c$ over this interval:
+    $$f(-c) \ge c + (-c) = 0.$$
+    - If $c > 0$, go to the left. From $x = -c$ to $x = 0$, $f$ rises by at least $c$, and it reaches the value $c$. So $f(-c) \le c - c = 0$.
+
+    In the last two cases, the graph has points on both sides of the axis, or on it. It has no breaks, so it meets the axis at $x = -c$ or somewhere between there and 0.
+
+    **It doesn't meet the axis twice.** Suppose that $f(p) = f(q) = 0$ with $p < q$. Then the average rate of change from $p$ to $q$ is $\dfrac{0 - 0}{q - p} = 0$. But it is at least 1, which is a contradiction.
+
+    So the graph meets the $x$-axis at exactly one point.
+
+    **(b)** The graph of $y = 2^x$ is always going up, but $2^x > 0$ for every $x$. Its gradient gets as close to 0 as you like on the left, so it isn't always at least 1.

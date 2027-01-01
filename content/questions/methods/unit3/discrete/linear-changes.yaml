@@ -1,0 +1,1332 @@
+# The effect of a linear change Y = aX + b on the mean and standard deviation (3.3.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.linear-changes.add-a-constant
+  title: "Adding the Same Number to Every Value"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Adding a constant"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { m: 20, s: 3, c: 7, b: '+ 7', k: 27 }
+    - { m: 45, s: 6, c: -10, b: '-10', k: 35 }
+    - { m: 8, s: 2, c: 12, b: '+ 12', k: 20 }
+    - { m: 100, s: 15, c: -30, b: '-30', k: 70 }
+  stem: |
+    A random variable $X$ has a mean of {{m}} and a standard deviation of {{s}}. Let $Y = X {{b}}$.
+  parts:
+    - id: a
+      prompt: Find the mean of $Y$.
+      rating: 1070
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the standard deviation of $Y$.
+      rating: 1110
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** Every value changes by the same amount, so the mean does too: ${{m}} {{b}} = {{k}}$.
+
+    **(b)** The whole distribution moves along together, so the distances from the mean don't change. The standard deviation is still {{s}}.
+  verify: |
+    def answers(m, s, c, **rest):
+        d = [m - s + c, m + s + c]  # a stand-in: m ± s with equal chances, then moved by c
+        mean = Rational(sum(d), 2)
+        return {"a": mean, "b": sqrt(sum((x - mean)**2 for x in d)/2)}
+
+- id: meth.discrete.linear-changes.multiply-by-a-constant
+  title: "Multiplying Every Value"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1180
+  responseSkills: { calculation: 1130 }
+  variants:
+    - { m: 6, v: 4, a: 3, k: 18, w: 36 }
+    - { m: 10, v: 5, a: 2, k: 20, w: 20 }
+    - { m: 7, v: 3, a: 4, k: 28, w: 48 }
+    - { m: 12, v: 2, a: 5, k: 60, w: 50 }
+  stem: |
+    A random variable $X$ has a mean of {{m}} and a variance of {{v}}. Let $Y = {{a}}X$.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$.
+      rating: 1080
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\text{Var}(Y)$.
+      rating: 1180
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** $E({{a}}X) = {{a}}E(X) = {{a}} \times {{m}} = {{k}}$.
+
+    **(b)** The variance is multiplied by the *square* of {{a}}: $\text{Var}({{a}}X) = {{a}}^2 \times {{v}} = {{w}}$.
+  verify: |
+    def answers(m, v, a, **rest):
+        s = sqrt(v)
+        d = [a*(m - s), a*(m + s)]
+        mean = simplify(sum(d)/2)
+        return {"a": mean, "b": simplify(sum((x - mean)**2 for x in d)/2)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.linear-changes.celsius-to-fahrenheit
+  title: "Temperatures in Two Scales"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1270
+  responseSkills: { calculation: 1220, reading: 1230 }
+  variants:
+    - { m: 25, s: '5', k: '77', t: '9' }
+    - { m: 30, s: '4', k: '86', t: '7.2' }
+    - { m: 15, s: '3.5', k: '59', t: '6.3' }
+    - { m: 20, s: '2.5', k: '68', t: '4.5' }
+  stem: |
+    The daily greatest temperature in a town in one month has a mean of {{m}} °C and a standard deviation of {{s}} °C. A temperature of $C$ °C is $F$ degrees Fahrenheit, where $F = 1.8C + 32$.
+  parts:
+    - id: a
+      prompt: Find the mean temperature in degrees Fahrenheit.
+      rating: 1200
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the standard deviation in degrees Fahrenheit.
+      rating: 1270
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** The mean changes in the same way as every temperature: $1.8 \times {{m}} + 32 = {{k}}$.
+
+    **(b)** Adding 32 doesn't change the spread. Multiplying by $1.8$ does: $1.8 \times {{s}} = {{t}}$.
+  verify: |
+    def answers(m, s, **rest):
+        s = Rational(str(s))
+        F = lambda c: Rational(9, 5)*c + 32
+        d = [F(m - s), F(m + s)]
+        mean = sum(d)/2
+        return {"a": mean, "b": sqrt(sum((x - mean)**2 for x in d)/2)}
+
+- id: meth.discrete.linear-changes.same-standard-deviation
+  title: "Which Changes Keep the Standard Deviation?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1290
+  responseSkills: { reasoning: 1290 }
+  stem: |
+    A random variable $X$ has a standard deviation of 4. Which of these also have a standard deviation of 4? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$X + 100$' }
+        - { id: b, text: '$2X$' }
+        - { id: c, text: '$9 - X$' }
+        - { id: d, text: '$\dfrac{X}{2} + 2$' }
+        - { id: e, text: '$-X$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    For $aX + b$, the standard deviation is $|a| \times 4$. It is 4 only if $a$ is 1 or $-1$.
+
+    - $X + 100$ has $a = 1$. **Yes.**
+    - $2X$ has $a = 2$, so its standard deviation is 8.
+    - $9 - X$ has $a = -1$. **Yes.** The distribution is reflected and moved, but it is just as spread out.
+    - $\frac{X}{2} + 2$ has $a = \frac{1}{2}$, so its standard deviation is 2. The $+\,2$ doesn't make up for this.
+    - $-X$ has $a = -1$. **Yes.**
+
+- id: meth.discrete.linear-changes.weekly-pay
+  title: "The Pay of a Salesperson"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1320
+  responseSkills: { calculation: 1270, reading: 1300 }
+  variants:
+    - { a: 100, b: 400, p0: '0.2', p1: '0.4', p2: '0.3', p3: '0.1', m: '1.3', e: '2.5', v: '0.81', k0: '530', k: '530.00', w: '8100' }
+    - { a: 200, b: 300, p0: '0.4', p1: '0.3', p2: '0.2', p3: '0.1', m: '1', e: '2', v: '1', k0: '500', k: '500.00', w: '40000' }
+    - { a: 50, b: 600, p0: '0.1', p1: '0.3', p2: '0.4', p3: '0.2', m: '1.7', e: '3.7', v: '0.81', k0: '685', k: '685.00', w: '2025' }
+    - { a: 120, b: 500, p0: '0.3', p1: '0.4', p2: '0.2', p3: '0.1', m: '1.1', e: '2.1', v: '0.89', k0: '632', k: '632.00', w: '12816' }
+  words: { who: person }
+  stem: |
+    {{who}} is paid \${{b}} a week, plus \${{a}} for each solar panel sold. The number of panels {{who}} sells in a week has the distribution below.
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | {{p0}} | {{p1}} | {{p2}} | {{p3}} |
+  parts:
+    - id: a
+      prompt: Find the mean weekly pay in dollars.
+      rating: 1280
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: b
+      prompt: Find the variance of the weekly pay, in dollars squared. Give the exact value.
+      rating: 1320
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    The pay is $Y = {{a}}X + {{b}}$ dollars. First find the mean and variance of $X$:
+    $$E(X) = {{p1}} + 2 \times {{p2}} + 3 \times {{p3}} = {{m}}, \qquad E(X^2) = {{p1}} + 4 \times {{p2}} + 9 \times {{p3}} = {{e}},$$
+    so $\text{Var}(X) = {{e}} - {{m}}^2 = {{v}}$.
+
+    **(a)** $E(Y) = {{a}} \times {{m}} + {{b}} = {{k0}}$, so the mean is \${{k}}.
+
+    **(b)** $\text{Var}(Y) = {{a}}^2 \times {{v}} = {{w}}$.
+  verify: |
+    def answers(a, b, p0, p1, p2, p3, **rest):
+        P = [Rational(str(z)) for z in (p0, p1, p2, p3)]
+        assert sum(P) == 1
+        Y = [a*x + b for x in range(4)]
+        m = sum(y*p for y, p in zip(Y, P))
+        return {"a": m, "b": sum((y - m)**2*p for y, p in zip(Y, P))}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.linear-changes.target-mean-and-spread
+  title: "Scaling Scores to a Given Mean and Spread"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  variants:
+    - { m: 52, s: 16, n: 60, t: 12, a: '0.75', am: '39', b: '21', c: '0.25', d: '21', k: '84' }
+    - { m: 48, s: 10, n: 60, t: 15, a: '1.5', am: '72', b: '-12', c: '-0.5', d: '-12', k: '24' }
+    - { m: 65, s: 12, n: 60, t: 9, a: '0.75', am: '48.75', b: '11.25', c: '0.25', d: '11.25', k: '45' }
+    - { m: 50, s: 20, n: 62, t: 14, a: '0.7', am: '35', b: '27', c: '0.3', d: '27', k: '90' }
+  stem: |
+    Scores in an exam have a mean of {{m}} and a standard deviation of {{s}}. Every score $X$ is changed to $Y = aX + b$, where $a > 0$, so that the new scores have a mean of {{n}} and a standard deviation of {{t}}.
+  parts:
+    - id: a
+      prompt: Find $a$.
+      rating: 1340
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find $b$.
+      rating: 1390
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: One student's score is the same after the change as before it. What is this score?
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The standard deviation depends only on $a$: ${{s}}a = {{t}}$, so $a = {{a}}$.
+
+    **(b)** The mean gives ${{a}} \times {{m}} + b = {{n}}$, so $b = {{n}} - {{am}} = {{b}}$.
+
+    **(c)** The score doesn't change if ${{a}}x + ({{b}}) = x$. So ${{c}}x = {{d}}$ and $x = {{k}}$.
+  verify: |
+    def answers(m, s, n, t, **rest):
+        a, b, x = symbols("a b x")
+        S = solve([s*a - t, a*m + b - n], [a, b])
+        return {"a": S[a], "b": S[b], "c": solve(S[a]*x + S[b] - x, x)[0]}
+
+- id: meth.discrete.linear-changes.reversed-table
+  title: "Taking a Random Variable Away From a Number"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1400
+  responseSkills: { calculation: 1360, reasoning: 1380 }
+  variants:
+    - { r: 10, m: '6', v: '2.25', w: 5, l: 2, a: 7, b: 20, f: '7X - 20', k: '22', s: '1.5', t: '10.5' }
+    - { r: 8, m: '5', v: '1.44', w: 4, l: 1, a: 5, b: 8, f: '5X - 8', k: '17', s: '1.2', t: '6' }
+    - { r: 12, m: '7.5', v: '4', w: 3, l: 2, a: 5, b: 24, f: '5X - 24', k: '13.5', s: '2', t: '10' }
+    - { r: 20, m: '12', v: '6.25', w: 5, l: 3, a: 8, b: 60, f: '8X - 60', k: '36', s: '2.5', t: '20' }
+  stem: |
+    A game has {{r}} rounds, and $X$ is the number of rounds that a player wins. $X$ has a mean of {{m}} and a variance of {{v}}. For each round won the player gets {{w}} points, and for each round lost the player loses {{l}} points. Let $S$ be the player's final score.
+  parts:
+    - id: a
+      prompt: Find $S$ in terms of $X$.
+      rating: 1360
+      answer: { type: expression, key: '{{f}}', vars: { X: { domain: [0, 10] } } }
+    - id: b
+      prompt: Find $E(S)$.
+      rating: 1370
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: Find the standard deviation of $S$.
+      rating: 1400
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** The player loses ${{r}} - X$ rounds. So $S = {{w}}X - {{l}}({{r}} - X) = {{f}}$.
+
+    **(b)** $E(S) = {{a}} \times {{m}} - {{b}} = {{k}}$.
+
+    **(c)** The standard deviation of $X$ is $\sqrt{ {{v}} } = {{s}}$. So the standard deviation of $S$ is ${{a}} \times {{s}} = {{t}}$. The number of rounds, {{r}}, only affects the mean.
+  verify: |
+    def answers(r, m, v, w, l, **rest):
+        X = symbols("X")
+        m, v = Rational(str(m)), Rational(str(v))
+        S = expand(w*X - l*(r - X))
+        s = sqrt(v)
+        d = [S.subs(X, m - s), S.subs(X, m + s)]
+        mean = simplify(sum(d)/2)
+        return {"a": S, "b": mean, "c": simplify(Abs(d[1] - d[0])/2)}
+
+- id: meth.discrete.linear-changes.two-ways-to-raise-scores
+  title: "Two Ways to Raise the Scores"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1430
+  responseSkills: { reasoning: 1430, calculation: 1390, clarity: 1390 }
+  stem: |
+    The scores in a hard test have a mean of 50 and a standard deviation of 12. The teacher wants to raise the mean to 60, and thinks of two ways to do it.
+
+    - **Plan A:** add 10 to every score.
+    - **Plan B:** multiply every score by $1.2$.
+  parts:
+    - id: a
+      prompt: Find the standard deviation of the new scores under each plan.
+      marks: 2
+      rating: 1290
+      rubric:
+        criteria:
+          - { id: plan-a, description: "Finds that the standard deviation under Plan A is still 12", points: 1, dimension: calculation }
+          - { id: plan-b, description: "Finds that the standard deviation under Plan B is 14.4", points: 1, dimension: calculation }
+    - id: b
+      prompt: Which students would be better off under Plan A, and which under Plan B? Explain your answer.
+      marks: 3
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares x + 10 with 1.2x", points: 1, dimension: reasoning }
+          - { id: groups, description: "Finds that students below 50 do better under Plan A, students above 50 do better under Plan B, and a score of 50 gets 60 either way", points: 1, dimension: reasoning }
+          - { id: explain, description: "Explains clearly why, e.g. Plan B adds 20% of the score, which is more than 10 only for scores above 50", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Under Plan A, $Y = X + 10$. Adding a constant doesn't change the spread, so the standard deviation is still 12. Under Plan B, $Y = 1.2X$, so the standard deviation is $1.2 \times 12 = 14.4$.
+
+    **(b)** A student with score $x$ gets $x + 10$ under Plan A and $1.2x$ under Plan B. Plan B is better when $1.2x > x + 10$, so when $0.2x > 10$, which is $x > 50$.
+
+    - Students who scored **less than 50** are better off under Plan A.
+    - Students who scored **more than 50** are better off under Plan B.
+    - A student who scored exactly 50 gets 60 either way.
+
+    Plan A gives everyone the same 10 points. Plan B gives each student 20% of their own score, so high scores gain more than low ones. This is also why Plan B spreads the scores out more, although both plans have a mean of 60.
+
+- id: meth.discrete.linear-changes.mean-of-a-new-square
+  title: "The Mean of a Square After a Change"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { m: 3, s: 13, a: 2, b: 5, f: '2X + 5', v: 4, n: 11, a2: 4, w: 16, n2: 121, k: 137 }
+    - { m: 5, s: 29, a: 3, b: -4, f: '3X - 4', v: 4, n: 11, a2: 9, w: 36, n2: 121, k: 157 }
+    - { m: 4, s: 25, a: -2, b: 10, f: '10 - 2X', v: 9, n: 2, a2: 4, w: 36, n2: 4, k: 40 }
+    - { m: 2, s: 7, a: 5, b: 1, f: '5X + 1', v: 3, n: 11, a2: 25, w: 75, n2: 121, k: 196 }
+  stem: |
+    A random variable $X$ has $E(X) = {{m}}$ and $E(X^2) = {{s}}$. Let $Y = {{f}}$. Find $E(Y^2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First find the variance of $X$: $\text{Var}(X) = {{s}} - {{m}}^2 = {{v}}$.
+
+    Then find the mean and variance of $Y$:
+    $$E(Y) = {{a}} \times {{m}} + ({{b}}) = {{n}}, \qquad \text{Var}(Y) = {{a2}} \times {{v}} = {{w}}.$$
+
+    The formula $\text{Var}(Y) = E(Y^2) - \left(E(Y)\right)^2$ works backwards too:
+    $$E(Y^2) = \text{Var}(Y) + \left(E(Y)\right)^2 = {{w}} + {{n2}} = {{k}}.$$
+  verify: |
+    def answers(m, s, a, b, **rest):
+        # expand (aX + b)^2 and take means term by term
+        return {"a": a**2*s + 2*a*b*m + b**2}
+
+- id: meth.discrete.linear-changes.standardize
+  title: "A Mean of 0 and a Standard Deviation of 1"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { m: 84, s: 12, n: 20, t: 4, c: 99, z: '1.25', k: '25' }
+    - { m: 70, s: 10, n: 45, t: 6, c: 85, z: '1.5', k: '54' }
+    - { m: 60, s: 8, n: 110, t: 16, c: 72, z: '1.5', k: '134' }
+    - { m: 90, s: 20, n: 32, t: 6, c: 80, z: '-0.5', k: '29' }
+  stem: |
+    The number of points that team $A$ scores in a game has a mean of {{m}} and a standard deviation of {{s}}. For team $B$, which plays in a different competition, the mean is {{n}} and the standard deviation is {{t}}. To compare them, each team's points are changed to a *rating* by a linear change with a positive multiplier, so that its ratings have a mean of 0 and a standard deviation of 1.
+  parts:
+    - id: a
+      prompt: Team $A$ scores $x$ points in a game. Find its rating in terms of $x$.
+      rating: 1420
+      answer: { type: expression, key: '\frac{x - {{m}} }{ {{s}} }', vars: { x: { domain: [0, 100] } } }
+    - id: b
+      prompt: Team $A$ scores {{c}} points. How many points must team $B$ score to get the same rating?
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let the rating be $aX + b$. The standard deviation has to be 1, so ${{s}}a = 1$ and $a = \dfrac{1}{ {{s}} }$. The mean has to be 0, so $\dfrac{ {{m}} }{ {{s}} } + b = 0$. The rating is
+    $$\frac{x}{ {{s}} } - \frac{ {{m}} }{ {{s}} } = \frac{x - {{m}} }{ {{s}} }.$$
+
+    This is the number of standard deviations that $x$ is above the mean.
+
+    **(b)** Team $A$'s rating is $\dfrac{ {{c}} - {{m}} }{ {{s}} } = {{z}}$. For the same rating, team $B$ must be ${{z}}$ of its standard deviations above its own mean: ${{n}} + ({{z}}) \times {{t}} = {{k}}$ points.
+  verify: |
+    def answers(m, s, n, t, c, **rest):
+        a, b, x, y = symbols("a b x y")
+        f = lambda mu, sd: (lambda S: S[a]*x + S[b])(solve([a*sd - 1, a*mu + b], [a, b]))
+        A, B = f(m, s), f(n, t)
+        return {"a": A, "b": solve(A.subs(x, c) - B.subs(x, y), y)[0]}
+
+- id: meth.discrete.linear-changes.prove-the-rules
+  title: "Proving the Rules for Y = aX + b"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1400
+  bookwork: true
+  responseSkills: { proof: 1400, reasoning: 1390 }
+  stem: |
+    A discrete random variable $X$ has mean $\mu$ and variance $\sigma^2$, and $Y = aX + b$. Use the definitions of mean and variance to prove that $E(Y) = a\mu + b$ and $\text{Var}(Y) = a^2\sigma^2$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: mean-sum, description: "Writes E(Y) as the sum of (ax + b)P(X = x) and splits it into two sums", points: 1, dimension: reasoning }
+          - { id: mean, description: "Uses the sum of the probabilities being 1 to get aμ + b", points: 1, dimension: proof }
+          - { id: distance, description: "Shows that the distance from the new mean is a(x − μ), because b cancels", points: 1, dimension: reasoning }
+          - { id: variance, description: "Squares it and takes a² out of the sum to get a²σ²", points: 1, dimension: proof }
+  solution: |
+    $Y$ takes the value $ax + b$ whenever $X$ takes the value $x$. So
+    $$E(Y) = \sum (ax + b)P(X = x) = a\sum xP(X = x) + b\sum P(X = x).$$
+
+    The first sum is $\mu$, and the second is 1. So $E(Y) = a\mu + b$.
+
+    For the variance, the distance of a value of $Y$ from its mean is
+    $$(ax + b) - (a\mu + b) = a(x - \mu).$$
+
+    So
+    $$\text{Var}(Y) = \sum \left(a(x - \mu)\right)^2P(X = x) = a^2\sum (x - \mu)^2P(X = x) = a^2\sigma^2.$$
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.linear-changes.evenly-spaced-numbers
+  title: "Tickets With Evenly Spaced Numbers"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { l1: 5, l2: 8, l3: 11, l: 62, d: 3, c: 2, n: 20, m: '10.5', w: '\frac{133}{4}', k: '33.5', v: '\frac{1197}{4}' }
+    - { l1: 7, l2: 11, l3: 15, l: 63, d: 4, c: 3, n: 15, m: '8', w: '\frac{56}{3}', k: '35', v: '\frac{896}{3}' }
+    - { l1: 10, l2: 15, l3: 20, l: 60, d: 5, c: 5, n: 11, m: '6', w: 10, k: '35', v: 250 }
+    - { l1: 2, l2: 8, l3: 14, l: 50, d: 6, c: -4, n: 9, m: '5', w: '\frac{20}{3}', k: '26', v: 240 }
+  stem: |
+    If $X$ is equally likely to be any of the numbers $1, 2, 3, \dots, n$, then $E(X) = \dfrac{n + 1}{2}$ and $\text{Var}(X) = \dfrac{n^2 - 1}{12}$. (You may use this without proving it.)
+
+    A box holds tickets with the numbers ${{l1}}, {{l2}}, {{l3}}, \dots, {{l}}$, which go up by {{d}} each time. One is drawn at random. Let $Y$ be its number.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\text{Var}(Y)$.
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Number the tickets 1, 2, 3, … in order, and let $X$ be the position of the ticket drawn. Each step adds {{d}}, so $Y = {{d}}X + ({{c}})$. (Check: position 1 gives ${{l1}}$.)
+
+    The last ticket has ${{d}}X + ({{c}}) = {{l}}$, so $X = {{n}}$. There are {{n}} tickets, and $X$ is equally likely to be any of 1 to {{n}}. So
+    $$E(X) = \frac{ {{n}} + 1}{2} = {{m}}, \qquad \text{Var}(X) = \frac{ {{n}}^2 - 1}{12} = {{w}}.$$
+
+    **(a)** $E(Y) = {{d}} \times {{m}} + ({{c}}) = {{k}}$.
+
+    **(b)** $\text{Var}(Y) = {{d}}^2 \times {{w}} = {{v}}$.
+  verify: |
+    def answers(l1, d, l, **rest):
+        Y = list(range(l1, l + 1, d))
+        m = Rational(sum(Y), len(Y))
+        return {"a": m, "b": sum((y - m)**2 for y in Y)/len(Y)}
+
+- id: meth.discrete.linear-changes.two-changes-that-work
+  title: "Two Different Changes That Both Work"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { m: 10, s: 4, n: 50, t: 12, a: 3, b: 20, d: 80, Y: '3X + 20', Z: '80 - 3X', k: 100 }
+    - { m: 6, s: 5, n: 20, t: 10, a: 2, b: 8, d: 32, Y: '2X + 8', Z: '32 - 2X', k: 40 }
+    - { m: 12, s: 3, n: 100, t: 15, a: 5, b: 40, d: 160, Y: '5X + 40', Z: '160 - 5X', k: 200 }
+    - { m: 8, s: 2, n: 30, t: 8, a: 4, b: -2, d: 62, Y: '4X - 2', Z: '62 - 4X', k: 60 }
+  stem: |
+    A random variable $X$ has a mean of {{m}} and a standard deviation of {{s}}. Two different linear changes, $Y = aX + b$ and $Z = cX + d$, both give a mean of {{n}} and a standard deviation of {{t}}. Here $a > c$.
+  parts:
+    - id: a
+      prompt: Find $Y$ in terms of $X$.
+      rating: 1460
+      answer: { type: expression, key: '{{Y}}', vars: { X: { domain: [-10, 10] } } }
+    - id: b
+      prompt: Find $Z$ in terms of $X$.
+      rating: 1540
+      answer: { type: expression, key: '{{Z}}', vars: { X: { domain: [-10, 10] } } }
+    - id: c
+      prompt: Whatever value $X$ takes, $Y + Z$ is always the same number. What is it?
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The standard deviation is multiplied by the *size* of the multiplier. So ${{s}}|a| = {{t}}$, which means that the multiplier can be ${{a}}$ or $-{{a}}$. Since $a > c$, $a = {{a}}$ and $c = -{{a}}$.
+
+    **(a)** The mean gives ${{a}} \times {{m}} + b = {{n}}$, so $b = {{b}}$ and $Y = {{Y}}$.
+
+    **(b)** The mean gives $-{{a}} \times {{m}} + d = {{n}}$, so $d = {{d}}$ and $Z = {{Z}}$.
+
+    **(c)** The terms with $X$ cancel: $Y + Z = {{b}} + {{d}} = {{k}}$. This is twice the mean. If $Y$ is above {{n}}, then $Z$ is the same distance below it, because the two changes are reflections of each other.
+  verify: |
+    def answers(m, s, n, t, **rest):
+        X, a, b = symbols("X a b")
+        S = solve([a**2*s**2 - t**2, a*m + b - n], [a, b])
+        S = sorted(S, key=lambda z: -z[0])
+        Y, Z = [z[0]*X + z[1] for z in S]
+        return {"a": Y, "b": Z, "c": expand(Y + Z)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.linear-changes.half-back-plus-a-bonus
+  title: "The Same Change, Again and Again"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, reading: 1680 }
+  variants:
+    - { m: 240, s: 32, b: 20, c: 40, D: 200, m1: '140', m2: '90', n: 8, p: 7, P: 128, Q: 256, t: '0.125' }
+    - { m: 12, s: 16, b: 50, c: 100, D: 88, m1: '56', m2: '78', n: 7, p: 6, P: 64, Q: 128, t: '0.125' }
+    - { m: 300, s: 64, b: 60, c: 120, D: 180, m1: '210', m2: '165', n: 8, p: 7, P: 128, Q: 256, t: '0.25' }
+    - { m: 20, s: 8, b: 15, c: 30, D: 10, m1: '25', m2: '27.5', n: 4, p: 3, P: 8, Q: 16, t: '0.5' }
+  stem: |
+    The number of points in a player's account at the start of a season is a random variable $X_0$ with a mean of {{m}} and a standard deviation of {{s}}. At the end of every week, half of the points are taken away, and then {{b}} points are added. So after one week the number of points is $X_1 = \dfrac{X_0}{2} + {{b}}$, after two weeks it is $X_2 = \dfrac{X_1}{2} + {{b}}$, and so on.
+  parts:
+    - id: a
+      prompt: Find the mean of $X_2$.
+      rating: 1480
+      answer: { type: numeric, key: '{{m2}}' }
+    - id: b
+      prompt: There is one number $c$ that is not changed by the weekly rule. An account with $c$ points still has $c$ points a week later. Find $c$.
+      rating: 1530
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: After how many weeks is the mean first within 1 point of $c$?
+      rating: 1720
+      answer: { type: numeric, key: '{{n}}' }
+    - id: d
+      prompt: Find the standard deviation after that many weeks.
+      rating: 1680
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** The mean of $X_1$ is $\dfrac{ {{m}} }{2} + {{b}} = {{m1}}$. The mean of $X_2$ is $\dfrac{ {{m1}} }{2} + {{b}} = {{m2}}$.
+
+    **(b)** $c = \dfrac{c}{2} + {{b}}$, so $\dfrac{c}{2} = {{b}}$ and $c = {{c}}$.
+
+    **(c)** Measure the points from {{c}}. If an account has ${{c}} + d$ points, then a week later it has
+    $$\frac{ {{c}} + d}{2} + {{b}} = {{c}} + \frac{d}{2}$$
+    points. So the distance from {{c}} is halved every week, and the same is true for the mean.
+
+    The mean starts $|{{m}} - {{c}}| = {{D}}$ away. After $n$ weeks it is $\dfrac{ {{D}} }{2^n}$ away. This has to be less than 1, so $2^n > {{D}}$. Since $2^{ {{p}} } = {{P}}$ and $2^{ {{n}} } = {{Q}}$, it first happens after {{n}} weeks.
+
+    **(d)** Adding points doesn't change the standard deviation, and halving the points halves it. After {{n}} weeks it is $\dfrac{ {{s}} }{ {{Q}} } = {{t}}$.
+  verify: |
+    def answers(m, s, b, **rest):
+        c = symbols("c")
+        C = solve(c/2 + b - c, c)[0]
+        mean, sd, n, means = Rational(m), Rational(s), 0, [Rational(m)]
+        while abs(mean - C) >= 1:
+            mean, sd, n = mean/2 + b, sd/2, n + 1
+            means.append(mean)
+        return {"a": means[2], "b": C, "c": n, "d": sd}
+
+- id: meth.discrete.linear-changes.reflect-a-symmetrical-distribution
+  title: "Why a Symmetrical Distribution Balances in the Middle"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700 }
+  stem: |
+    A discrete random variable $X$ is symmetrical about a number $c$. This means that $P(X = c + d) = P(X = c - d)$ for every number $d$.
+  parts:
+    - id: a
+      prompt: Let $Y = 2c - X$. Prove that $Y$ has exactly the same probability distribution as $X$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: reflect, description: "Shows that Y = c + d exactly when X = c − d", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses the symmetry to conclude that P(Y = c + d) = P(X = c + d) for every d", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) and the rule for the mean of $aX + b$ to prove that $E(X) = c$.
+      marks: 2
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: two-ways, description: "Finds E(Y) in two ways: 2c − E(X) from the rule, and E(X) because the distributions are the same", points: 1, dimension: proof }
+          - { id: solve, description: "Solves 2c − E(X) = E(X) to get E(X) = c", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take any number $d$. $Y = c + d$ means that $2c - X = c + d$, which is $X = c - d$. So
+    $$P(Y = c + d) = P(X = c - d) = P(X = c + d),$$
+    where the last step is the symmetry of $X$. Every number can be written as $c + d$ for some $d$. So $Y$ and $X$ take the same values with the same probabilities.
+
+    **(b)** Find $E(Y)$ in two ways.
+
+    - By the rule for a linear change with $a = -1$ and $b = 2c$, $E(Y) = 2c - E(X)$.
+    - By part (a), $Y$ has the same distribution as $X$, so it has the same mean: $E(Y) = E(X)$.
+
+    So $2c - E(X) = E(X)$. This gives $2E(X) = 2c$, and $E(X) = c$.
+
+- id: meth.discrete.linear-changes.every-two-valued-variable
+  title: "Every Two-Valued Variable Is the Same Underneath"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1740
+  responseSkills: { proof: 1730, reasoning: 1730, calculation: 1690 }
+  stem: |
+    Let $B$ be a random variable that is 1 with probability $p$ and 0 with probability $1 - p$.
+  parts:
+    - id: a
+      prompt: Show that $\text{Var}(B) = p(1 - p)$.
+      marks: 1
+      rating: 1340
+      rubric:
+        criteria:
+          - { id: base, description: "Finds E(B) = p and E(B²) = p, so the variance is p − p²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: $X$ is any random variable that takes just two values, $u$ with probability $1 - p$ and $w$ with probability $p$, where $u < w$. Write $X$ as a linear change of $B$, and prove that its standard deviation is never more than half of $w - u$.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: change, description: "Writes X = u + (w − u)B and checks that it gives the right values", points: 1, dimension: reasoning }
+          - { id: spread, description: "Uses the rule for a linear change to get a standard deviation of (w − u)√(p(1 − p))", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Proves that p(1 − p) is at most 1/4 (e.g. by completing the square)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the standard deviation is at most (w − u)/2", points: 1, dimension: proof }
+    - id: c
+      prompt: A variable that takes only the values 20 and 70 has a standard deviation of 20. Its mean is more than 45. Find its mean.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '60' }
+  solution: |
+    **(a)** $E(B) = 1 \times p + 0 = p$, and $E(B^2) = 1^2 \times p + 0 = p$. So $\text{Var}(B) = p - p^2 = p(1 - p)$.
+
+    **(b)** Let $X = u + (w - u)B$. When $B = 0$, this is $u$. When $B = 1$, it is $u + w - u = w$. So it takes the right values with the right probabilities.
+
+    This is a linear change with multiplier $w - u$, which is positive. So the standard deviation of $X$ is
+    $$(w - u)\sqrt{p(1 - p)}.$$
+
+    Complete the square:
+    $$p(1 - p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2 \le \frac{1}{4}.$$
+
+    So $\sqrt{p(1 - p)} \le \dfrac{1}{2}$, and the standard deviation of $X$ is at most $\dfrac{w - u}{2}$.
+
+    **(c)** Here $w - u = 50$, so $50\sqrt{p(1 - p)} = 20$. Then $\sqrt{p(1 - p)} = 0.4$ and $p(1 - p) = 0.16$. This gives $p = 0.2$ or $p = 0.8$.
+
+    The mean is $20 + 50p$, which is 30 or 60. It is more than 45, so it is 60.
+  verify: |
+    def answers(**rest):
+        p = symbols("p")
+        m = 20*(1 - p) + 70*p
+        var = (20 - m)**2*(1 - p) + (70 - m)**2*p
+        s = [m.subs(p, r) for r in solve(expand(var - 400), p) if 0 <= r <= 1]
+        return {"c": [z for z in s if z > 45][0]}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: writes two orders of the same steps as two linear changes; nearest anchor: a three-set count (1420).
+- id: meth.discrete.linear-changes.voucher-before-or-after-tax
+  title: "Is the Voucher Used Before or After Tax?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1380 }
+  variants:
+    - { m: 200, s: 30, b: 20, c: 22, A: 198, B: 200, k: 33 }
+    - { m: 150, s: 40, b: 10, c: 11, A: 154, B: 155, k: 44 }
+    - { m: 300, s: 50, b: 30, c: 33, A: 297, B: 300, k: 55 }
+  stem: |
+    Before tax, the bills at a shop have a mean of \${{m}} and a standard deviation of \${{s}}. A tax of 10% is added to each bill. Every customer also has a voucher that takes \${{b}} off, and every bill is more than \${{b}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean amount paid, in dollars, if the voucher is taken off first and then the tax is added.
+      rating: 1370
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: |
+        Find the mean amount paid, in dollars, if the tax is added first and then the voucher is taken off.
+      rating: 1350
+      answer: { type: numeric, key: '{{B}}' }
+    - id: c
+      prompt: |
+        The standard deviation of the amount paid is the same either way. Find it, in dollars.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let $X$ be the bill before tax. Adding 10% multiplies an amount by $1.1$.
+
+    **(a)** The amount paid is $1.1(X - {{b}}) = 1.1X - {{c}}$. Its mean is $1.1 \times {{m}} - {{c}} = {{A}}$, so \${{A}}.
+
+    **(b)** The amount paid is $1.1X - {{b}}$. Its mean is $1.1 \times {{m}} - {{b}} = {{B}}$, so \${{B}}.
+
+    **(c)** Both are $1.1X$ minus a constant. The constant doesn't affect the spread, so the standard deviation is $1.1 \times {{s}} = {{k}}$, or \${{k}}.
+  verify: |
+    def answers(m, s, b, **rest):
+        # Two equally likely bills, m - s and m + s, have this mean and standard deviation.
+        t = Rational(11, 10)
+        bills = [m - s, m + s]
+        mean = lambda v: sum(v)/Integer(2)
+        sd = lambda v: sqrt(sum((w - mean(v))**2 for w in v)/2)
+        first = [t*(v - b) for v in bills]
+        last = [t*v - b for v in bills]
+        assert sd(first) == sd(last)
+        return {"a": mean(first), "b": mean(last), "c": sd(first)}
+
+# Rating: a ratio that scaling keeps and adding changes; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.discrete.linear-changes.spread-as-a-share-of-the-mean
+  title: "What a Bonus Does to the Percentage Spread"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1420 }
+  variants:
+    - { r: 40, R: '0.4', q: 25, Q: '0.25', b: 30, a: 3, d: '0.15', e: '7.5', m: 50 }
+    - { r: 30, R: '0.3', q: 20, Q: '0.2', b: 20, a: 4, d: '0.1', e: '4', m: 40 }
+    - { r: 50, R: '0.5', q: 30, Q: '0.3', b: 40, a: 2, d: '0.2', e: '12', m: 60 }
+  stem: |
+    $X$ is the number of dollars that a waiter gets in tips in one shift. The standard deviation of $X$ is {{r}}% of its mean, and the mean is positive.
+  parts:
+    - id: a
+      prompt: |
+        If every tip were {{a}} times as large, the standard deviation of the new total would be what percentage of the new mean? Give a number.
+      rating: 1390
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: |
+        Instead, \${{b}} is added to every shift's total. Now the standard deviation is {{q}}% of the mean. Find the mean of $X$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Let the mean of $X$ be $\mu$. Then the standard deviation is ${{R}}\mu$.
+
+    **(a)** The total becomes ${{a}}X$. The mean and the standard deviation are both multiplied by {{a}}, so the percentage is still {{r}}.
+
+    **(b)** The total becomes $X + {{b}}$. The mean is $\mu + {{b}}$, but the standard deviation is still ${{R}}\mu$. So
+    $${{R}}\mu = {{Q}}(\mu + {{b}}), \qquad {{d}}\mu = {{e}}, \qquad \mu = {{m}}.$$
+  verify: |
+    def answers(r, q, b, a, **rest):
+        m = symbols("m", positive=True)
+        s = Rational(r, 100)*m
+        return {"a": simplify(100*(a*s)/(a*m)), "b": solve(s - Rational(q, 100)*(m + b), m)[0]}
+
+# Rating: writes two mean squares with the same variance and subtracts them; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.linear-changes.two-mean-squares
+  title: "The Mean and Spread From Two Mean Squares"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Adding a constant"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { p: 4, q: 10, P: 13, Q: 25, p2: 8, p3: 16, q2: 20, q3: 100, l: '12\mu - 84 = -12', m: 6, s: 3, v: 9, w: '6 - 4', w2: 4 }
+    - { p: 2, q: 9, P: 13, Q: 20, p2: 4, p3: 4, q2: 18, q3: 81, l: '14\mu - 77 = -7', m: 5, s: 2, v: 4, w: '5 - 2', w2: 9 }
+    - { p: 7, q: 12, P: 25, Q: 20, p2: 14, p3: 49, q2: 24, q3: 144, l: '10\mu - 95 = 5', m: 10, s: 4, v: 16, w: '10 - 7', w2: 9 }
+  stem: |
+    A random variable $X$ has
+    $$E\left((X - {{p}})^2\right) = {{P}} \qquad \text{and} \qquad E\left((X - {{q}})^2\right) = {{Q}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $E(X)$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $X$.
+      marks: 1
+      rating: 1530
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Let $\mu$ and $\sigma$ be the mean and standard deviation of $X$. For any random variable $Y$, $\text{Var}(Y) = E(Y^2) - \left(E(Y)\right)^2$, so
+    $$E(Y^2) = \text{Var}(Y) + \left(E(Y)\right)^2.$$
+
+    Use this with $Y = X - {{p}}$ and then with $Y = X - {{q}}$. Subtracting a constant changes the mean but not the variance:
+    $$\sigma^2 + (\mu - {{p}})^2 = {{P}}, \qquad \sigma^2 + (\mu - {{q}})^2 = {{Q}}.$$
+
+    **(a)** Subtract the second equation from the first. The variance and $\mu^2$ both cancel:
+    $$(-{{p2}}\mu + {{p3}}) - (-{{q2}}\mu + {{q3}}) = {{P}} - {{Q}}, \qquad {{l}}.$$
+    So $\mu = {{m}}$.
+
+    **(b)** From the first equation, $\sigma^2 = {{P}} - ({{w}})^2 = {{P}} - {{w2}} = {{v}}$. So $\sigma = {{s}}$.
+  verify: |
+    def answers(p, q, P, Q, **rest):
+        m, s2 = symbols("m s2", real=True)
+        # Expand E((X - c)^2) = E(X^2) - 2c E(X) + c^2 with E(X^2) = s2 + m^2.
+        f = lambda c: s2 + m**2 - 2*c*m + c**2
+        r = solve([f(p) - P, f(q) - Q], [m, s2], dict=True)
+        assert len(r) == 1
+        return {"a": r[0][m], "b": sqrt(r[0][s2])}
+
+# Rating: compares standard deviations, then means, of two equal distributions; nearest anchor: Specialist questions near 1580.
+- id: meth.discrete.linear-changes.multiplied-but-unchanged
+  title: "Multiplied but Unchanged"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Multiplying by a constant"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1570 }
+  stem: |
+    A random variable $X$ has mean $\mu$ and standard deviation $\sigma$, where $\sigma > 0$. For a certain number $a$, the random variable $aX$ has exactly the same probability distribution as $X$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $a = 1$ or $a = -1$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: equal, description: "States that the two standard deviations (or variances) must be equal, and writes this in terms of a and σ", points: 1, dimension: proof }
+          - { id: solve, description: "Uses σ > 0 to deduce that |a| = 1 (or a² = 1)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Suppose that $a = -1$. Prove that $\mu = 0$, and give an example of a random variable like this.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: mean, description: "Uses the equal means to get −μ = μ, so μ = 0", points: 1, dimension: proof }
+          - { id: example, description: "Gives a variable with positive standard deviation for which −X has the same distribution (e.g. −1 and 1, each with probability 1/2)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Where does the proof in part (a) fail if $\sigma = 0$? Give an example with $a = 5$.
+      marks: 1
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: zero, description: "Explains that |a|σ = σ is then true for every a, and gives the variable that is always 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Two random variables with the same distribution have the same standard deviation. The standard deviation of $aX$ is $|a|\sigma$, so
+    $$|a|\sigma = \sigma.$$
+
+    Since $\sigma > 0$, we can divide by it: $|a| = 1$. So $a = 1$ or $a = -1$.
+
+    **(b)** They have the same mean too. The mean of $-X$ is $-\mu$, so $-\mu = \mu$, which gives $2\mu = 0$ and $\mu = 0$.
+
+    For an example, let $X$ be $1$ or $-1$, each with probability $\dfrac{1}{2}$. Then $-X$ is $-1$ or $1$, each with probability $\dfrac{1}{2}$, which is the same distribution. Its standard deviation is 1, which is positive.
+
+    **(c)** If $\sigma = 0$, the equation $|a|\sigma = \sigma$ says that $0 = 0$. It is true for every $a$, and we can't divide by $\sigma$. For example, let $X$ always be 0. Then $5X$ is always 0 as well, so it has the same distribution as $X$.
+
+# Rating: changes to a variable with mean 0, then bounds one value by the other two; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.linear-changes.how-far-out-can-one-card-be
+  title: "How Far Above the Mean Can One Card Be?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1720 }
+  stem: |
+    Three cards have numbers on them, and the numbers aren't all the same. One card is chosen at random, and $X$ is its number. $X$ has mean $\mu$ and standard deviation $\sigma$. Let $Z = \dfrac{X - \mu}{\sigma}$, and let $u$, $v$ and $w$ be the values of $Z$ for the three cards.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $u + v + w = 0$ and $u^2 + v^2 + w^2 = 3$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: standard, description: "Uses the rules for a linear change to show that Z has mean 0 and standard deviation 1", points: 1, dimension: reasoning }
+          - { id: sum, description: "Writes the mean as (u + v + w)/3 to get the first equation", points: 1, dimension: reasoning }
+          - { id: squares, description: "Writes the variance as (u² + v² + w²)/3, since the mean is 0, to get the second equation", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that no card's number is more than $\sqrt{2}$ standard deviations above the mean. You may use the fact that $(u - v)^2 \ge 0$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: express, description: "Writes u + v and u² + v² in terms of w", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Links them with a true inequality (e.g. (u + v)² ≤ 2(u² + v²), from (u − v)² ≥ 0)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets w² ≤ 2 and explains what this says about the number on the card", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Give three numbers for which one card is exactly $\sqrt{2}$ standard deviations above the mean, and show that they work.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: example, description: "Gives numbers with the two lower ones equal (e.g. 0, 0 and 3) and checks the mean and standard deviation", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $Z = \dfrac{1}{\sigma}X - \dfrac{\mu}{\sigma}$ is a linear change of $X$. Its mean is $\dfrac{\mu}{\sigma} - \dfrac{\mu}{\sigma} = 0$, and its standard deviation is $\dfrac{1}{\sigma} \times \sigma = 1$.
+
+    Each card has probability $\dfrac{1}{3}$. So the mean is $\dfrac{u + v + w}{3} = 0$, which gives $u + v + w = 0$. The mean is 0, so the variance is just the mean of the squares: $\dfrac{u^2 + v^2 + w^2}{3} = 1$, which gives $u^2 + v^2 + w^2 = 3$.
+
+    **(b)** Let $w$ be the value for any one of the cards. From (a),
+    $$u + v = -w \qquad \text{and} \qquad u^2 + v^2 = 3 - w^2.$$
+
+    Expand $(u - v)^2 \ge 0$ to get $2uv \le u^2 + v^2$. So
+    $$(u + v)^2 = u^2 + v^2 + 2uv \le 2(u^2 + v^2).$$
+
+    Put in the two results:
+    $$w^2 \le 2(3 - w^2), \qquad 3w^2 \le 6, \qquad w^2 \le 2.$$
+
+    So $w \le \sqrt{2}$. The number on the card is $x = \mu + w\sigma$, so it is at most $\sqrt{2}$ standard deviations above the mean.
+
+    **(c)** For $w^2 = 2$ we need $(u - v)^2 = 0$, so the other two cards must be equal. Try 0, 0 and 3. The mean is 1. The variance is $\dfrac{1 + 1 + 4}{3} = 2$, so $\sigma = \sqrt{2}$. The card with 3 is 2 above the mean, and $2 = \sqrt{2} \times \sqrt{2}$, so it is exactly $\sqrt{2}$ standard deviations above.
+
+# Rating: writes the new variable with a negative multiplier, then uses both rules once; nearest anchor: a committee with exactly 2 of one group (1300).
+- id: meth.discrete.linear-changes.year-of-birth
+  title: "From Ages to Years of Birth"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1300
+  responseSkills: { calculation: 1260, reasoning: 1290 }
+  variants:
+    - { m: '24.3', s: '3.1', M: '2001.7' }
+    - { m: '26.5', s: '4.2', M: '1999.5' }
+    - { m: '19.8', s: '1.6', M: '2006.2' }
+    - { m: '31.4', s: '5.7', M: '1994.6' }
+  stem: |
+    A sports club has many players. The age that a player turns during 2026 has a mean of {{m}} years and a standard deviation of {{s}} years. Let $Y$ be the year in which a player was born.
+  parts:
+    - id: a
+      prompt: |
+        Find the mean of $Y$.
+      rating: 1280
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: |
+        Find the standard deviation of $Y$, in years.
+      rating: 1300
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    A player who turns $X$ in 2026 was born in the year $Y = 2026 - X$. This is a linear change, with a multiplier of $-1$ and 2026 added.
+
+    **(a)** $E(Y) = 2026 - {{m}} = {{M}}$.
+
+    **(b)** The standard deviation is multiplied by $|-1| = 1$, and adding 2026 doesn't change it. So it is still {{s}} years. Older players were born earlier, but the years are exactly as spread out as the ages.
+  verify: |
+    def answers(m, s, **rest):
+        m, s = Rational(str(m)), Rational(str(s))
+        # Use a variable that takes m - s and m + s equally often: it has this mean and standard deviation.
+        Y = [2026 - (m - s), 2026 - (m + s)]
+        mean = sum(Y)/2
+        return {"a": mean, "b": sqrt(sum((y - mean)**2 for y in Y)/2)}
+
+# Rating: finds a mean of a nonlinear change from its table and says why the rule fails; nearest anchor: Specialist questions near 1440.
+- id: meth.discrete.linear-changes.time-from-a-random-speed
+  title: "The Mean Time Isn't the Time at the Mean Speed"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1460
+  words: { who: person }
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { d: 120, u: 40, v: 60, s: 3, t: 2, m: 50, w: '2.4', k: '2.5' }
+    - { d: 240, u: 40, v: 80, s: 6, t: 3, m: 60, w: 4, k: '4.5' }
+    - { d: 150, u: 25, v: 75, s: 6, t: 2, m: 50, w: 3, k: 4 }
+    - { d: 180, u: 30, v: 90, s: 6, t: 2, m: 60, w: 3, k: 4 }
+  stem: |
+    Every day a truck makes a trip of {{d}} km at a constant speed. On half of the days, chosen at random, the road is busy and the speed is {{u}} km/h. On the other days it is {{v}} km/h. Let $X$ be the speed in km/h and $T$ the time in hours, so $T = \dfrac{ {{d}} }{X}$.
+
+    {{who}} says, "The mean speed is {{m}} km/h. So the mean time is $\dfrac{ {{d}} }{ {{m}} } = {{w}}$ hours."
+  parts:
+    - id: a
+      prompt: |
+        Find $E(T)$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Explain why {{who}} can't use the rule $E(aX + b) = aE(X) + b$ here.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: form, description: "Says that the rule is only for linear changes, aX + b", points: 1, dimension: reasoning }
+          - { id: unequal, description: "Says that T isn't a linear change of X, because X is on the bottom of the fraction (or because equal steps in speed don't give equal steps in time)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Find the time at each speed. At {{u}} km/h it is ${{d}} \div {{u}} = {{s}}$ hours, and at {{v}} km/h it is ${{d}} \div {{v}} = {{t}}$ hours. Each has probability $0.5$, so
+    $$E(T) = 0.5 \times {{s}} + 0.5 \times {{t}} = {{k}}.$$
+
+    **(b)** The rule is only for linear changes, $aX + b$. Here $T = \dfrac{ {{d}} }{X}$ has $X$ on the bottom of a fraction, so it isn't linear.
+
+    With a linear change, going the same distance above or below the mean of $X$ changes the result by the same amount, so the two cancel. That doesn't happen here. Compared with {{w}} hours at the mean speed, the slow trip takes much longer, and the fast trip saves less than that. So the mean time is more than {{w}} hours.
+  verify: |
+    def answers(d, u, v, **rest):
+        return {"a": (Rational(d, u) + Rational(d, v))/2}
+
+# Rating: uses E(Y²) = variance + mean² with an unknown shift, and keeps both square roots; nearest anchor: Specialist questions near 1470.
+- id: meth.discrete.linear-changes.shift-to-a-mean-square
+  title: "How Far to Shift for a Given Mean Square"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Adding a constant"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { m: 4, s: 3, v: 9, T: 34, D: 25, r: 5, k: 1, l: -9 }
+    - { m: 6, s: 2, v: 4, T: 20, D: 16, r: 4, k: -2, l: -10 }
+    - { m: 10, s: 5, v: 25, T: 61, D: 36, r: 6, k: -4, l: -16 }
+    - { m: 3, s: 4, v: 16, T: 20, D: 4, r: 2, k: -1, l: -5 }
+  stem: |
+    A random variable $X$ has a mean of {{m}} and a standard deviation of {{s}}. Let $Y = X + c$, where $c$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find every value of $c$ for which $E(Y^2) = {{T}}$.
+      marks: 3
+      rating: 1480
+      answer: { type: set, key: ['{{k}}', '{{l}}'] }
+    - id: b
+      prompt: |
+        What is the least possible value of $E(Y^2)$, if $c$ can be any number?
+      marks: 2
+      rating: 1490
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Adding a constant changes the mean but not the variance. So $E(Y) = {{m}} + c$ and $\text{Var}(Y) = {{s}}^2 = {{v}}$.
+
+    Since $\text{Var}(Y) = E(Y^2) - (E(Y))^2$,
+    $$E(Y^2) = {{v}} + ({{m}} + c)^2.$$
+
+    **(a)** We need ${{v}} + ({{m}} + c)^2 = {{T}}$, so $({{m}} + c)^2 = {{D}}$. The mean of $Y$ is ${{r}}$ or $-{{r}}$. So $c = {{r}} - {{m}} = {{k}}$ or $c = -{{r}} - {{m}} = {{l}}$.
+
+    **(b)** The square $({{m}} + c)^2$ is never negative, and it is 0 when $c = -{{m}}$. So the least value of $E(Y^2)$ is the variance, {{v}}. This happens when the shift makes the mean of $Y$ equal to 0.
+  verify: |
+    def answers(m, s, T, **rest):
+        c = symbols("c", real=True)
+        # X is m - s or m + s, equally likely, which has this mean and standard deviation.
+        Q = expand(((m - s + c)**2 + (m + s + c)**2)/2)
+        return {"a": solve(Q - T, c), "b": Q.subs(c, solve(diff(Q, c), c)[0])}
+
+# Rating: turns two limits on the values into two conditions on a, and picks the one that matters; nearest anchor: Specialist questions near 1550.
+- id: meth.discrete.linear-changes.stretching-scores-to-the-limit
+  title: "How Far Can the Scores Be Stretched?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { L: 30, H: 75, m: 50, s: 12, M: 70, u: 25, U: 30, d: 20, D: 70, p: '1.2', q: '3.5', a: '1.2', b: 10, S: '14.4' }
+    - { L: 20, H: 60, m: 50, s: 8, M: 45, u: 10, U: 55, d: 30, D: 45, p: '5.5', q: '1.5', a: '1.5', b: -30, S: 12 }
+    - { L: 35, H: 85, m: 60, s: 14, M: 65, u: 25, U: 35, d: 25, D: 65, p: '1.4', q: '2.6', a: '1.4', b: -19, S: '19.6' }
+    - { L: 24, H: 70, m: 40, s: 10, M: 52, u: 30, U: 48, d: 16, D: 52, p: '1.6', q: '3.25', a: '1.6', b: -12, S: 16 }
+  stem: |
+    The scores in a test go from {{L}} to {{H}}, with a mean of {{m}} and a standard deviation of {{s}}. A teacher will change every score $X$ to $Y = aX + b$, where $a > 0$, so that the new mean is {{M}}. Every new score must be from 0 to 100.
+
+    The teacher wants the new scores to be as spread out as possible.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$.
+      rating: 1550
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Find the standard deviation of the new scores.
+      rating: 1550
+      answer: { type: numeric, key: '{{S}}' }
+  solution: |
+    The old mean goes to the new mean, and every distance from the mean is multiplied by $a$. So a larger $a$ gives a larger spread, and we want the largest $a$ that keeps every score from 0 to 100. Only the highest and the lowest scores matter.
+
+    **(a)** The highest score, {{H}}, is {{u}} above the old mean. So its new score is ${{M}} + {{u}}a$, which can be at most 100:
+    $${{u}}a \le {{U}}, \qquad a \le {{p}}.$$
+
+    The lowest score, {{L}}, is {{d}} below the old mean. So its new score is ${{M}} - {{d}}a$, which must be at least 0:
+    $${{d}}a \le {{D}}, \qquad a \le {{q}}.$$
+
+    Both must be true, so the largest possible value is $a = {{a}}$.
+
+    **(b)** The new mean is ${{a}} \times {{m}} + b = {{M}}$, so $b = {{b}}$.
+
+    **(c)** The new standard deviation is ${{a}} \times {{s}} = {{S}}$.
+  verify: |
+    def answers(L, H, m, s, M, **rest):
+        # Scan a in steps of 0.01 and keep the largest one that is allowed.
+        ok = [Rational(k, 100) for k in range(1, 2001) if all(0 <= M + Rational(k, 100)*(v - m) <= 100 for v in (L, H))]
+        a = max(ok)
+        return {"a": a, "b": M - a*m, "c": a*s}
+
+# Rating: sees that a linear change leaves every standardized value alone, apart from a sign, then uses it twice; nearest anchor: Specialist questions near 1660.
+- id: meth.discrete.linear-changes.a-number-for-lopsidedness
+  title: "A Number That Measures Lopsidedness"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1720
+  responseSkills: { calculation: 1560, reasoning: 1710, proof: 1720 }
+  stem: |
+    The mean and the standard deviation don't say if a distribution is symmetrical. Here is a number that does. If $X$ has mean $\mu$ and standard deviation $\sigma > 0$, let
+    $$Z = \frac{X - \mu}{\sigma}, \qquad L(X) = E\left(Z^3\right).$$
+    So $L(X)$ is the mean of the cubes of the standardized values. It is positive when a few values are far above the mean.
+  parts:
+    - id: a
+      prompt: |
+        Let $Y = aX + b$, where $a \ne 0$. Prove that $L(Y) = L(X)$ if $a > 0$, and $L(Y) = -L(X)$ if $a < 0$.
+      marks: 4
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: rules, description: "Uses the mean aμ + b and the standard deviation |a|σ of Y", points: 1, dimension: reasoning }
+          - { id: standard, description: "Finds that the standardized value of Y is a(X − μ)/(|a|σ), with b canceled", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows that this is Z when a > 0 and −Z when a < 0", points: 1, dimension: proof }
+          - { id: cube, description: "Uses (−Z)³ = −Z³ and the rule for the mean of a multiple to finish both cases", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The distribution of $X$ is symmetrical about its mean, so $2\mu - X$ has exactly the same distribution as $X$. Use part (a) to prove that $L(X) = 0$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: both, description: "Says that L(2μ − X) = L(X), because the distributions are the same, and that L(2μ − X) = −L(X), by part (a) with a = −1", points: 1, dimension: reasoning }
+          - { id: zero, description: "Concludes that L(X) = −L(X), so L(X) = 0", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A player wins \$50 with probability $0.2$, and loses \$10 with probability $0.8$. Let $W$ be the amount won, in dollars. Find $L(W)$.
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '1.5' }
+  solution: |
+    **(a)** $Y$ has mean $a\mu + b$ and standard deviation $|a|\sigma$. So its standardized value is
+    $$\frac{Y - (a\mu + b)}{|a|\sigma} = \frac{aX + b - a\mu - b}{|a|\sigma} = \frac{a}{|a|} \times \frac{X - \mu}{\sigma} = \frac{a}{|a|}Z.$$
+
+    If $a > 0$, then $\dfrac{a}{|a|} = 1$. The standardized value is still $Z$, so $L(Y) = E(Z^3) = L(X)$.
+
+    If $a < 0$, then $\dfrac{a}{|a|} = -1$. The standardized value is $-Z$, so
+    $$L(Y) = E\left((-Z)^3\right) = E\left(-Z^3\right) = -E\left(Z^3\right) = -L(X).$$
+
+    **(b)** Let $Y = 2\mu - X$. This is a linear change with $a = -1$, so $L(Y) = -L(X)$ by part (a). But $Y$ has the same distribution as $X$, so $L(Y) = L(X)$. So $L(X) = -L(X)$, which means that $2L(X) = 0$ and $L(X) = 0$.
+
+    **(c)** By part (a), we can use a simpler variable. $W = 60B - 10$, where $B$ is 1 with probability $0.2$ and 0 with probability $0.8$. The multiplier is positive, so $L(W) = L(B)$.
+
+    $B$ has mean $0.2$ and standard deviation $\sqrt{0.2 \times 0.8} = 0.4$. Its standardized values are $\dfrac{1 - 0.2}{0.4} = 2$ and $\dfrac{0 - 0.2}{0.4} = -0.5$. So
+    $$L(W) = 0.2 \times 2^3 + 0.8 \times (-0.5)^3 = 1.6 - 0.1 = 1.5.$$
+
+    This is positive, because one value is far above the mean.
+  verify: |
+    def answers():
+        W = [(50, Rational(1, 5)), (-10, Rational(4, 5))]
+        m = sum(w*p for w, p in W)
+        s = sqrt(sum((w - m)**2*p for w, p in W))
+        return {"c": simplify(sum(((w - m)/s)**3*p for w, p in W))}
+
+# Rating: works backward through a linear change for both numbers; nearest anchor: at least one of a group (1380).
+- id: meth.discrete.linear-changes.a-scale-that-reads-wrong
+  title: "Correcting a Kitchen Scale"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1390
+  responseSkills: { calculation: 1350, reasoning: 1380 }
+  variants:
+    - { a: '1.04', o: '+ 6', b: '+6', n: 214, t: 26, m: 200, s: 25, u: 208 }
+    - { a: '1.05', o: '+ 4', b: '+4', n: 319, t: 21, m: 300, s: 20, u: 315 }
+    - { a: '1.02', o: '- 6', b: '-6', n: 504, t: '10.2', m: 500, s: 10, u: 510 }
+    - { a: '0.95', o: '+ 10', b: '+10', n: 162, t: 19, m: 160, s: 20, u: 152 }
+  stem: |
+    A kitchen scale isn't accurate. For an object with a mass of $M$ grams, it shows $R = {{a}}M {{o}}$. Many lemons are weighed on it. The numbers that it shows have a mean of {{n}} and a standard deviation of {{t}}.
+  parts:
+    - id: a
+      prompt: |
+        Find the true mean mass of the lemons, in grams.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the true standard deviation of the masses, in grams.
+      rating: 1390
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The means follow the same rule as the masses:
+    $${{n}} = {{a}}E(M) {{o}} \quad\Rightarrow\quad {{a}}E(M) = {{u}} \quad\Rightarrow\quad E(M) = {{m}}.$$
+
+    **(b)** The added constant has no effect on the spread. Only the multiplier matters:
+    $${{t}} = {{a}}\sigma_M \quad\Rightarrow\quad \sigma_M = {{t}} \div {{a}} = {{s}}.$$
+  verify: |
+    def answers(a, b, n, t, **rest):
+        # turn the rule around: M = R/a - b/a
+        A, B = Rational(a), Rational(b)
+        r = symbols("r")
+        m = solve(A*symbols("M") + B - r, symbols("M"))[0]
+        return {"a": m.subs(r, n), "b": diff(m, r)*Rational(t)}
+
+# Rating: matches two tables by their probabilities and sees that the order is reversed; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.linear-changes.matching-two-tables
+  title: "Which Value Became Which?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1400 }
+  variants:
+    - { x1: 1, x2: 2, x3: 4, p1: '0.2', p2: '0.5', p3: '0.3', y1: 3, y2: 7, y3: 9, a: -2, b: 11, d: 1, g: 2 }
+    - { x1: 2, x2: 3, x3: 7, p1: '0.1', p2: '0.6', p3: '0.3', y1: 4, y2: 16, y3: 19, a: -3, b: 25, d: 1, g: 3 }
+    - { x1: 0, x2: 3, x3: 4, p1: '0.4', p2: '0.25', p3: '0.35', y1: 4, y2: 8, y3: 20, a: -4, b: 20, d: 3, g: 12 }
+    - { x1: 1, x2: 5, x3: 7, p1: '0.45', p2: '0.35', p3: '0.2', y1: -2, y2: 4, y3: 16, a: -3, b: 19, d: 4, g: 12 }
+  stem: |
+    The first table shows the probability distribution of $X$.
+
+    | $x$ | {{x1}} | {{x2}} | {{x3}} |
+    |---|---|---|---|
+    | $P(X = x)$ | {{p1}} | {{p2}} | {{p3}} |
+
+    The second table shows the probability distribution of $Y = aX + b$, where $a$ and $b$ are constants.
+
+    | $y$ | {{y1}} | {{y2}} | {{y3}} |
+    |---|---|---|---|
+    | $P(Y = y)$ | {{p3}} | {{p2}} | {{p1}} |
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$. $b =$
+      rating: 1380
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    A linear change moves the values, but each value keeps its probability. So match the values by their probabilities:
+    $${{x1}} \to {{y3}}, \qquad {{x2}} \to {{y2}}, \qquad {{x3}} \to {{y1}}.$$
+    The larger values of $X$ give the smaller values of $Y$, so $a$ is negative.
+
+    **(a)** When $X$ goes up by {{d}}, from {{x1}} to {{x2}}, $Y$ goes down by {{g}}, from {{y3}} to {{y2}}. So $a = -\dfrac{ {{g}} }{ {{d}} } = {{a}}$.
+
+    **(b)** $X = {{x1}}$ gives $Y = {{y3}}$, so ${{y3}} = {{a}} \times {{x1}} + b$ and $b = {{b}}$.
+
+    Check with the last pair: ${{a}} \times {{x3}} + {{b}} = {{y1}}$.
+  verify: |
+    def answers(x1, x2, x3, p1, p2, p3, y1, y2, y3, **rest):
+        a, b = symbols("a b")
+        X = {p1: x1, p2: x2, p3: x3}
+        Y = {p3: y1, p2: y2, p1: y3}
+        s = solve([a*X[p] + b - Y[p] for p in (p1, p2, p3)], [a, b])
+        return {"a": s[a], "b": s[b]}
+
+# Rating: sees that opposite faces fix the total that is hidden; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.linear-changes.faces-that-you-can-see
+  title: "All the Faces You Can See"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1460
+  responseSkills: { calculation: 1400, reasoning: 1460, reading: 1430 }
+  variants:
+    - { t: 38, h: 4, w: 6, k: '\frac{1}{6}' }
+    - { t: 37, h: 5, w: 10, k: '\frac{5}{18}' }
+    - { t: 39, h: 3, w: 3, k: '\frac{1}{12}' }
+    - { t: 36, h: 6, w: 15, k: '\frac{5}{12}' }
+  stem: |
+    Two fair dice are rolled onto a table and end up apart from each other. If you walk around the table, you can see every face except the two that touch it. Let $H$ be the total of the two hidden numbers, and $S$ the total of the ten numbers that you can see. For the total of two fair dice, the mean is 7 and the variance is $\dfrac{35}{6}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $E(S)$.
+      rating: 1420
+      answer: { type: numeric, key: '35' }
+    - id: b
+      prompt: |
+        Find $\text{Var}(S)$. Give the exact value.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{35}{6}', form: [exact] }
+    - id: c
+      prompt: |
+        Find $P(S \ge {{t}})$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The six numbers on one die add to $1 + 2 + 3 + 4 + 5 + 6 = 21$, so all the numbers on two dice add to 42. Every face is either hidden or seen, so
+    $$S = 42 - H.$$
+    The hidden faces are as random as the top ones, so $H$ has the distribution of the total of two fair dice.
+
+    **(a)** $E(S) = 42 - E(H) = 42 - 7 = 35$.
+
+    **(b)** The multiplier is $-1$, and its square is 1. So $\text{Var}(S) = \text{Var}(H) = \dfrac{35}{6}$.
+
+    **(c)** $S \ge {{t}}$ means that $42 - H \ge {{t}}$, so $H \le {{h}}$. Of the 36 equally likely results for two dice, {{w}} have a total of {{h}} or less. The probability is $\dfrac{ {{w}} }{36} = {{k}}$.
+  verify: |
+    def answers(t, **rest):
+        seen = [42 - (i + j) for i in range(1, 7) for j in range(1, 7)]
+        m = Rational(sum(seen), 36)
+        return {"a": m, "b": Rational(sum(s*s for s in seen), 36) - m**2, "c": Rational(sum(1 for s in seen if s >= t), 36)}
+
+# Rating: sees that the multiplier must be whole, then counts case by case with both signs; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.discrete.linear-changes.how-many-rules-fit
+  title: "How Many Rules Fit on the Cards?"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1580 }
+  variants:
+    - { n: 4, l: '1, 2, 3 and 4', N: 9, g: 3, r: 8, A: 2, c: '6 + 3', h: 9, k: 18, s: 6, f: '1, 2, 3, 4, 5 or 6' }
+    - { n: 3, l: '1, 2 and 3', N: 8, g: 2, r: 7, A: 3, c: '6 + 4 + 2', h: 12, k: 24, s: 6, f: '1, 2, 3, 4, 5 or 6' }
+    - { n: 5, l: '1, 2, 3, 4 and 5', N: 12, g: 4, r: 11, A: 2, c: '8 + 4', h: 12, k: 24, s: 8, f: '1, 2, 3, …, 8' }
+    - { n: 4, l: '1, 2, 3 and 4', N: 12, g: 3, r: 11, A: 3, c: '9 + 6 + 3', h: 18, k: 36, s: 9, f: '1, 2, 3, …, 9' }
+  stem: |
+    $X$ is equally likely to be any of the numbers {{l}}. A game needs a new random variable $Y = aX + b$, where $a$ and $b$ are constants and $a \ne 0$. Every value that $Y$ can take must be a whole number from 1 to {{N}}. How many different choices of $a$ and $b$ are there?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    When $X$ goes up by 1, $Y$ changes by $a$. All the values of $Y$ are whole numbers, so $a$ is a whole number too, positive or negative. Then $b$ must also be a whole number.
+
+    From the first value of $X$ to the last, $Y$ changes by ${{g}}a$. The numbers from 1 to {{N}} are at most {{r}} apart. So for positive $a$, ${{g}}a \le {{r}}$, and $a$ is at most {{A}}.
+
+    *If $a$ is positive,* the smallest value of $Y$ is at least 1 and the largest is at most {{N}}. For $a = 1$, the smallest value can be {{f}}, which is {{s}} choices, and each one gives one value of $b$. Each time that $a$ goes up by 1, there are {{g}} fewer choices. Altogether there are ${{c}} = {{h}}$.
+
+    *If $a$ is negative,* the same sets of values are possible, in the opposite order. That is another {{h}}.
+
+    So there are $2 \times {{h}} = {{k}}$ choices.
+  verify: |
+    def answers(n, N, **rest):
+        found = set()
+        # Y is fixed by its values at X = 1 and X = 2
+        for u in range(1, N + 1):
+            for v in range(1, N + 1):
+                a, b = v - u, 2*u - v
+                if a != 0 and all(1 <= a*x + b <= N for x in range(1, n + 1)):
+                    found.add((a, b))
+        return {"a": len(found)}
+
+# Rating: proves what happens to a mixture through E(X²); nearest anchor: derangements of 5 (1600), with the first step given.
+- id: meth.discrete.linear-changes.two-classes-on-one-scale
+  title: "Two Classes on One Scale"
+  skills: { primary: meth.discrete.linear-changes }
+  subsection: "Both together"
+  rating: 1610
+  responseSkills: { calculation: 1520, reasoning: 1600, proof: 1600 }
+  variants:
+    - { m: 60, s: 12, n: 68, t: 8, a: '1.5', b: -42, c: 102 }
+    - { m: 65, s: 10, n: 50, t: 8, a: '1.25', b: '2.5', c: '62.5' }
+    - { m: 70, s: 9, n: 62, t: 15, a: '0.6', b: '32.8', c: '37.2' }
+    - { m: 58, s: 14, n: 64, t: 10, a: '1.4', b: '-31.6', c: '89.6' }
+  stem: |
+    Class $A$ and class $B$ took different tests. The scores in class $A$ have a mean of {{m}} and a standard deviation of {{s}}. The scores in class $B$ have a mean of {{n}} and a standard deviation of {{t}}. Every score $x$ in class $B$ is changed to $ax + b$, where $a > 0$, so that class $B$ has the same mean and standard deviation as class $A$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$. $a =$
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $b$. $b =$
+      rating: 1390
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        After the change, the two classes are put together as one group. The classes may have different numbers of students. Let $\mu$ and $\sigma$ be the mean and standard deviation that both classes now have. Prove that the whole group also has mean $\mu$ and standard deviation $\sigma$.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: weights, description: "Uses the proportions of the group in each class, w and 1 − w (or the numbers of students in each class)", points: 1, dimension: reasoning }
+          - { id: mean, description: "Shows that the mean of the group is wμ + (1 − w)μ = μ", points: 1, dimension: reasoning }
+          - { id: squares, description: "Uses that the mean of the squares is σ² + μ² in each class, so it is also σ² + μ² in the group (or averages the squared distances from the same μ)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds the variance of the group, σ², and concludes for the standard deviation", points: 1, dimension: proof }
+  solution: |
+    **(a)** The standard deviation is multiplied by $a$, so ${{t}}a = {{s}}$ and $a = {{a}}$.
+
+    **(b)** The mean becomes ${{a}} \times {{n}} + b = {{c}} + b$. This must be {{m}}, so $b = {{b}}$.
+
+    **(c)** Let $w$ be the proportion of the group that is in class $A$, so $1 - w$ is in class $B$.
+
+    *The mean.* The mean of the group is $w\mu + (1 - w)\mu = \mu$.
+
+    *The spread.* In each class, the variance is the mean of the squares minus $\mu^2$. So the mean of the squares is $\sigma^2 + \mu^2$ in both classes. For the group it is
+    $$w\left(\sigma^2 + \mu^2\right) + (1 - w)\left(\sigma^2 + \mu^2\right) = \sigma^2 + \mu^2.$$
+    So the variance of the group is $\left(\sigma^2 + \mu^2\right) - \mu^2 = \sigma^2$, and its standard deviation is $\sigma$.
+
+    The sizes of the classes made no difference.
+  verify: |
+    def answers(m, s, n, t, **rest):
+        a, b = symbols("a b", real=True)
+        r = [v for v in solve([a*n + b - m, a**2*t**2 - s**2], [a, b], dict=True) if v[a] > 0]
+        assert len(r) == 1
+        return {"a": r[0][a], "b": r[0][b]}

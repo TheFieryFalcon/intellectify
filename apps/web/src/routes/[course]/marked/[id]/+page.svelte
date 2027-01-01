@@ -3,6 +3,7 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
+  import { shownAnswer } from "$lib/autoParts";
   import { indexSkills, type QuestionT } from "$lib/content";
   import { jobQuestion, markingFor, settled } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
@@ -34,9 +35,10 @@
       {#if question}<Markdown text={question.stem} />{/if}
       <h2>Your answer</h2>
       {#each Object.entries(job.answers) as [part, text] (part)}
+        {@const p = question?.parts.find((x) => x.id === part)}
         <div class="answer">
           {#if Object.keys(job.answers).length > 1}<span class="part-id">({part})</span>{/if}
-          <Markdown {text} glossary={false} />
+          <Markdown text={p ? shownAnswer(p, text) : text} glossary={false} />
         </div>
       {/each}
       <h2>Marking</h2>

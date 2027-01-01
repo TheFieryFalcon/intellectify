@@ -8,6 +8,7 @@
   import { page } from "$app/state";
   import { XP } from "@intellectify/engine";
   import { isRubricMarked } from "@intellectify/content/marking";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import { jobFirstTry, jobOutcome, markingFor, settled as jobSettled } from "$lib/marking.svelte";
@@ -104,10 +105,6 @@
     resolved = true;
     await save(ch);
   }
-
-  /** Later-unit sections a problem draws on (SPEC §8.4), with their unit, for the notice. */
-  const sectionsById = $derived(new Map(data.course.units.flatMap((u) => u.sections.map((s) => [s.id, { name: s.name, unit: u.number }] as const))));
-  const laterContent = (q: QuestionT) => q.requires.map((id) => sectionsById.get(id)).filter((x) => !!x);
 
   /** Skip a problem that needs a later unit: no θ change, and left out of the average. */
   async function skip() {
@@ -215,12 +212,7 @@
       <span class="num"><SlopeMark slope={slopeOf(current.question.rating)} label /> {shown + 1} / {ch.questions.length}</span>
     </div>
     <div class="bar"><span style="width:{(100 * ch.results.length) / ch.questions.length}%"></span></div>
-    {#if !resolved && laterContent(current.question).length}
-      <div class="later" role="note">
-        <span>Uses {laterContent(current.question).map((s) => `Unit ${s.unit}: ${s.name}`).join(", ")}</span>
-        <button class="btn quiet" onclick={skip}>Skip</button>
-      </div>
-    {/if}
+    {#if !resolved}<LaterUnits course={data.course} question={current.question}><button class="btn quiet" onclick={skip}>Skip</button></LaterUnits>{/if}
     <div class="share-row"><span class="tools"><TutorialButton course={data.course} skill={current.question.skills.primary} /><ShareButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /><ReportButton course={data.course.id} question={current.question} variant={current.variant} words={current.words} /></span></div>
     {#key shown}
       {#if isRubricMarked(current.question)}
@@ -253,7 +245,6 @@
 <style>
   .ramp { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }
   .ramp .arrow { color: var(--muted); }
-  .later { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding: 8px 8px 8px 14px; border-radius: 10px; background: var(--region); font-size: 13px; color: var(--muted); }
   .ramp .count { font-size: 12px; margin-left: -4px; }
   .crumbs { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
   .crumbs a { color: var(--muted); text-decoration: none; }

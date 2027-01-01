@@ -1,0 +1,1870 @@
+# Logarithms and their laws (4.1.1 to 4.1.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.logarithms.log-laws.which-power
+  title: "Reading a Logarithm as an Index"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1060
+  responseSkills: { calculation: 1010 }
+  variants:
+    - { a: 2, y: 32, x: 5 }
+    - { a: 5, y: 125, x: 3 }
+    - { a: 3, y: 81, x: 4 }
+    - { a: 10, y: 1000000, x: 6 }
+    - { a: 4, y: 64, x: 3 }
+  stem: |
+    Evaluate $\log_{ {{a}} } {{y}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    ${{a}}^{ {{x}} } = {{y}}$, so $\log_{ {{a}} } {{y}} = {{x}}$.
+  verify: |
+    def answers(a, y, x):
+        n = 0
+        while a**n < y:
+            n += 1
+        assert a**n == y
+        return {"a": n}
+
+- id: meth.logarithms.log-laws.name-the-index
+  title: "Naming an Index as a Logarithm"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { a: 7, y: 20 }
+    - { a: 3, y: 50 }
+    - { a: 6, y: 11 }
+    - { a: 12, y: 5 }
+  stem: |
+    ${{a}}^k = {{y}}$. Write $k$ exactly, as a logarithm.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '\log_{ {{a}} } {{y}}', form: [exact] }
+  solution: |
+    $k$ is the index that turns {{a}} into {{y}}. This is what $\log_{ {{a}} } {{y}}$ means, so $k = \log_{ {{a}} } {{y}}$.
+  verify: |
+    def answers(a, y):
+        k = symbols("k", real=True)
+        return {"a": nsolve(a**k - y, k, (0, 5), solver="bisect", prec=30)}
+
+- id: meth.logarithms.log-laws.undo-each-other
+  title: "A Power and a Logarithm That Undo Each Other"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a: 3, y: 17, b: 8, x: 5, s: 22 }
+    - { a: 5, y: 12, b: 2, x: 9, s: 21 }
+    - { a: 9, y: 4, b: 6, x: 11, s: 15 }
+  stem: |
+    Evaluate ${{a}}^{\log_{ {{a}} } {{y}} } + \log_{ {{b}} }\left({{b}}^{ {{x}} }\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Raising {{a}} to a power and taking $\log_{ {{a}} }$ undo each other, so ${{a}}^{\log_{ {{a}} } {{y}} } = {{y}}$.
+
+    In the same way, $\log_{ {{b}} }\left({{b}}^{ {{x}} }\right) = {{x}}$. The sum is ${{y}} + {{x}} = {{s}}$.
+  verify: |
+    def answers(a, y, b, x, s):
+        v = N(a**(log(y)/log(a)) + log(b**x)/log(b), 30)
+        assert abs(v - round(v)) < 1e-20
+        return {"a": round(v)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.logarithms.log-laws.not-a-whole-number
+  title: "When the Index Isn't a Whole Number"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { a: 4, y: '\frac{1}{8}', n: '1/8', p: 2, l: '2^{2x}', r: '2^{-3}', e: '2x = -3', x: '-\frac{3}{2}' }
+    - { a: 27, y: '9', n: '9', p: 3, l: '3^{3x}', r: '3^2', e: '3x = 2', x: '\frac{2}{3}' }
+    - { a: 8, y: '\frac{1}{4}', n: '1/4', p: 2, l: '2^{3x}', r: '2^{-2}', e: '3x = -2', x: '-\frac{2}{3}' }
+    - { a: 16, y: '8', n: '8', p: 2, l: '2^{4x}', r: '2^3', e: '4x = 3', x: '\frac{3}{4}' }
+  stem: |
+    Find the exact value of $\log_{ {{a}} } {{y}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{x}}', form: [exact] }
+  solution: |
+    Let the value be $x$. Then ${{a}}^x = {{y}}$.
+
+    Both sides are powers of {{p}}: ${{l}} = {{r}}$. So ${{e}}$ and $x = {{x}}$.
+  verify: |
+    def answers(a, n, **rest):
+        for q in range(1, 9):
+            for p in range(-20, 21):
+                if Integer(a)**p == Rational(n)**q:
+                    return {"a": Rational(p, q)}
+
+- id: meth.logarithms.log-laws.two-into-one
+  title: "Two Awkward Logarithms Into One Neat One"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { a: 6, m: 12, op: '+', n: 3, w: 'multiplies', c: '12 \times 3', r: 36, v: 2 }
+    - { a: 2, m: 80, op: '-', n: 5, w: 'divides', c: '80 \div 5', r: 16, v: 4 }
+    - { a: 10, m: 40, op: '+', n: 25, w: 'multiplies', c: '40 \times 25', r: 1000, v: 3 }
+    - { a: 3, m: 54, op: '-', n: 2, w: 'divides', c: '54 \div 2', r: 27, v: 3 }
+  stem: |
+    Evaluate $\log_{ {{a}} } {{m}} {{op}} \log_{ {{a}} } {{n}}$ without a calculator.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    With the same base, the sign ${{op}}$ between the logarithms {{w}} the numbers: ${{c}} = {{r}}$.
+
+    Since ${{a}}^{ {{v}} } = {{r}}$, the value is $\log_{ {{a}} } {{r}} = {{v}}$.
+  verify: |
+    def answers(a, m, op, n, **rest):
+        s = 1 if op == "+" else -1
+        x = N(log(m)/log(a) + s*log(n)/log(a), 30)
+        assert abs(x - round(x)) < 1e-20
+        return {"a": round(x)}
+
+- id: meth.logarithms.log-laws.built-from-two-and-three
+  title: "A Logarithm Built From Two Others"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { N: 72, i: 3, j: 2, f: '2^3 \times 3^2', k: '3p + 2q' }
+    - { N: 48, i: 4, j: 1, f: '2^4 \times 3', k: '4p + q' }
+    - { N: 54, i: 1, j: 3, f: '2 \times 3^3', k: 'p + 3q' }
+  stem: |
+    $\log_a 2 = p$ and $\log_a 3 = q$. Write $\log_a {{N}}$ in terms of $p$ and $q$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { p: {}, q: {} } }
+  solution: |
+    Factorize: ${{N}} = {{f}}$. The product law adds the logarithms of the factors, and the power law brings each index to the front. So $\log_a {{N}} = {{k}}$.
+  verify: |
+    def answers(N, **rest):
+        p, q = symbols("p q")
+        f = factorint(N)
+        assert set(f) <= {2, 3}
+        return {"a": f.get(2, 0)*p + f.get(3, 0)*q}
+
+- id: meth.logarithms.log-laws.unknown-base
+  title: "Finding the Base"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { y: 81, x: '4', i: 'a^4 = 81', a: '3' }
+    - { y: 6, x: '\frac{1}{2}', i: 'a^{\frac{1}{2}} = 6', a: '36' }
+    - { y: '\frac{1}{49}', x: '-2', i: 'a^{-2} = \frac{1}{49}', a: '7' }
+    - { y: 8, x: '\frac{3}{2}', i: 'a^{\frac{3}{2}} = 8', a: '4' }
+  stem: |
+    Find $a$, given that $\log_a {{y}} = {{x}}$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    In index form, ${{i}}$. A base must be positive, so $a = {{a}}$.
+  verify: |
+    def answers(y, x, i, a):
+        rat = lambda s: Rational(str(s).replace("\\frac{", "").replace("}{", "/").replace("}", ""))
+        s = [b for b in range(2, 101) if Abs(N(Integer(b)**rat(x) - rat(y), 30)) < 1e-20]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.logarithms.log-laws.prove-the-quotient-law
+  title: "Proving the Quotient Law"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1310
+  bookwork: true
+  responseSkills: { reasoning: 1300, proof: 1300 }
+  stem: |
+    Let $a$, $m$ and $n$ be positive numbers with $a \ne 1$. Use an index law to prove that $\log_a \dfrac{m}{n} = \log_a m - \log_a n$.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: index, description: "Names the two logarithms and writes m and n as powers of a", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides the powers by subtracting the indices", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Turns the result back into logarithms", points: 1, dimension: proof }
+  solution: |
+    Let $\log_a m = p$ and $\log_a n = q$. In index form, $m = a^p$ and $n = a^q$. So
+    $$\frac{m}{n} = \frac{a^p}{a^q} = a^{p - q}.$$
+
+    So $p - q$ is the index that turns $a$ into $\dfrac{m}{n}$. By the definition of a logarithm,
+    $$\log_a \frac{m}{n} = p - q = \log_a m - \log_a n.$$
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.logarithms.log-laws.base-in-the-fraction
+  title: "The Base Appears Inside the Logarithm"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1420
+  responseSkills: { calculation: 1370 }
+  stem: |
+    $\log_b 2 = p$ and $\log_b 3 = q$. Write $\log_b \dfrac{8\sqrt{b}}{9}$ in terms of $p$ and $q$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '3p - 2q + \frac{1}{2}', vars: { p: {}, q: {} } }
+  solution: |
+    Split up the fraction, with every part written as a power:
+    $$\log_b \frac{8\sqrt{b}}{9} = \log_b 2^3 + \log_b b^{\frac{1}{2}} - \log_b 3^2.$$
+
+    The base itself has $\log_b b = 1$, so the middle term is $\dfrac{1}{2}$. The answer is $3p + \dfrac{1}{2} - 2q$.
+  verify: |
+    def answers():
+        p, q = symbols("p q")
+        # write 2 = b^p and 3 = b^q, and read off the index of b
+        b = symbols("b", positive=True)
+        e = powsimp(powdenest(b**(3*p) * b**Rational(1, 2) / b**(2*q), force=True), force=True)
+        assert e.base == b
+        return {"a": expand(e.exp)}
+
+- id: meth.logarithms.log-laws.three-with-coefficients
+  title: "Three Logarithms With Numbers in Front"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { e: '3\log_6 2 + 2\log_6 3 - \frac{1}{2}\log_6 4', B: 6, c: '3,2,-1/2', m: '2,3,4', w: '\frac{2^3 \times 3^2}{\sqrt{4}}', r: 36, v: 2 }
+    - { e: '2\log_2 12 - 2\log_2 3 + \frac{1}{3}\log_2 8', B: 2, c: '2,-2,1/3', m: '12,3,8', w: '\frac{12^2 \times \sqrt[3]{8}}{3^2}', r: 32, v: 5 }
+    - { e: '\frac{1}{2}\log_{10} 25 + 3\log_{10} 4 - \log_{10} 32', B: 10, c: '1/2,3,-1', m: '25,4,32', w: '\frac{\sqrt{25} \times 4^3}{32}', r: 10, v: 1 }
+  stem: |
+    Evaluate ${{e}}$ without a calculator.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Move each number in front into an index. Then multiply for a plus sign and divide for a minus sign:
+    $${{e}} = \log_{ {{B}} } {{w}} = \log_{ {{B}} } {{r}} = {{v}}.$$
+  verify: |
+    def answers(e, B, c, m, w, r, v):
+        x = N(sum(Rational(p)*log(int(q))/log(B) for p, q in zip(c.split(","), m.split(","))), 30)
+        assert abs(x - round(x)) < 1e-20
+        return {"a": round(x)}
+
+- id: meth.logarithms.log-laws.remove-the-logarithms
+  title: "A Relationship Without Its Logarithms"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { e: '\log_2 y = 3 + 2\log_2 x', B: 2, c: '3', k: '2', one: '\log_2 8 + \log_2 x^2 = \log_2\left(8x^2\right)', y: '8x^2' }
+    - { e: '\log_3 y = 2 - \log_3 x', B: 3, c: '2', k: '-1', one: '\log_3 9 - \log_3 x = \log_3 \frac{9}{x}', y: '\frac{9}{x}' }
+    - { e: '\log_5 y = \frac{1}{2}\log_5 x + 1', B: 5, c: '1', k: '1/2', one: '\log_5 \sqrt{x} + \log_5 5 = \log_5\left(5\sqrt{x}\right)', y: '5\sqrt{x}' }
+  stem: |
+    $x$ and $y$ are positive, and ${{e}}$. Write $y$ in terms of $x$, without logarithms.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{y}}', vars: { x: { domain: [0.5, 6] } } }
+  solution: |
+    Write the plain number as a logarithm too, so that the right side becomes a single logarithm:
+    $$\log_{ {{B}} } y = {{one}}.$$
+
+    The same base gives the same number inside, so $y = {{y}}$.
+  verify: |
+    def answers(e, B, c, k, one, y):
+        x = symbols("x", positive=True)
+        return {"a": Integer(B)**Rational(c) * x**Rational(k)}
+
+- id: meth.logarithms.log-laws.mismatched-power
+  title: "A Base That Almost Matches"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { A: 4, a: 2, n: 2, y: 5, v: 25 }
+    - { A: 27, a: 3, n: 3, y: 2, v: 8 }
+    - { A: 25, a: 5, n: 2, y: 9, v: 81 }
+  stem: |
+    Find the exact value of ${{A}}^{\log_{ {{a}} } {{y}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The base of the power and the base of the logarithm must match before they undo each other. Write ${{A}} = {{a}}^{ {{n}} }$:
+    $${{A}}^{\log_{ {{a}} } {{y}} } = \left({{a}}^{ {{n}} }\right)^{\log_{ {{a}} } {{y}} } = \left({{a}}^{\log_{ {{a}} } {{y}} }\right)^{ {{n}} } = {{y}}^{ {{n}} } = {{v}}.$$
+  verify: |
+    def answers(A, a, n, y, v):
+        x = N(Integer(A)**(log(y)/log(a)), 30)
+        assert abs(x - round(x)) < 1e-20
+        return {"a": round(x)}
+
+- id: meth.logarithms.log-laws.which-are-always-true
+  title: "Which Statements Are Always True?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1410
+  responseSkills: { reasoning: 1400 }
+  stem: |
+    Which of these are true for *all* numbers $x > 1$ and $y > 1$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: sum, text: '$\log_2(x + y) = \log_2 x + \log_2 y$' }
+        - { id: recip, text: '$\log_2 \dfrac{1}{x} = -\log_2 x$' }
+        - { id: square, text: '$(\log_2 x)^2 = 2\log_2 x$' }
+        - { id: root, text: '$\log_2 \sqrt{x} = \dfrac{1}{2}\log_2 x$' }
+        - { id: ratio, text: '$\dfrac{\log_2 x}{\log_2 y} = \log_2 x - \log_2 y$' }
+        - { id: double, text: '$\log_2(2x) = 1 + \log_2 x$' }
+      answer: { type: multi-select, key: [recip, root, double] }
+  solution: |
+    The true ones come from the laws:
+
+    - $\log_2 \dfrac{1}{x} = \log_2 x^{-1} = -\log_2 x$;
+    - $\log_2 \sqrt{x} = \log_2 x^{\frac{1}{2}} = \dfrac{1}{2}\log_2 x$;
+    - $\log_2(2x) = \log_2 2 + \log_2 x = 1 + \log_2 x$.
+
+    One example is enough to show that each of the others isn't always true. Take $x = y = 8$, so $\log_2 x = \log_2 y = 3$.
+
+    - $\log_2(8 + 8) = 4$, but $3 + 3 = 6$.
+    - $3^2 = 9$, but $2 \times 3 = 6$.
+    - $\dfrac{3}{3} = 1$, but $3 - 3 = 0$.
+
+- id: meth.logarithms.log-laws.order-by-estimating
+  title: "Four Logarithms in Order"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1400
+  responseSkills: { reasoning: 1390 }
+  stem: |
+    Without a calculator, put $\log_2 7$, $\log_3 10$, $\log_4 65$ and $\log_5 24$ in order, from smallest to largest.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\log_5 24,\; \log_3 10,\; \log_2 7,\; \log_4 65$' }
+        - { id: b, text: '$\log_2 7,\; \log_3 10,\; \log_5 24,\; \log_4 65$' }
+        - { id: c, text: '$\log_4 65,\; \log_5 24,\; \log_3 10,\; \log_2 7$' }
+        - { id: d, text: '$\log_3 10,\; \log_5 24,\; \log_2 7,\; \log_4 65$' }
+      answer: { type: mcq, key: a }
+  solution: |
+    Compare each number with nearby powers of its base.
+
+    - $5^2 = 25$, so $\log_5 24$ is a little less than 2.
+    - $3^2 = 9$, so $\log_3 10$ is a little more than 2.
+    - $2^3 = 8$, so $\log_2 7$ is a little less than 3.
+    - $4^3 = 64$, so $\log_4 65$ is a little more than 3.
+
+    "A little" matters only for the middle two. $\log_3 10 < 2.5$, because $3^{2.5} = 9\sqrt{3} \approx 15.6$. $\log_2 7 > 2.5$, because $2^{2.5} = 4\sqrt{2} \approx 5.7$. So the order is $\log_5 24,\; \log_3 10,\; \log_2 7,\; \log_4 65$.
+
+- id: meth.logarithms.log-laws.digits-of-a-power
+  title: "Counting the Digits of a Huge Power"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { a: 7, L: '0.8451', n: 50, x: '42.255', lo: 42, d: 43 }
+    - { a: 3, L: '0.4771', n: 200, x: '95.42', lo: 95, d: 96 }
+    - { a: 2, L: '0.3010', n: 300, x: '90.3', lo: 90, d: 91 }
+  stem: |
+    Given that $\log_{10} {{a}} \approx {{L}}$, find how many digits ${{a}}^{ {{n}} }$ has when it is written out in full.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    By the power law, $\log_{10} {{a}}^{ {{n}} } = {{n}}\log_{10} {{a}} \approx {{n}} \times {{L}} = {{x}}$.
+
+    So ${{a}}^{ {{n}} } \approx 10^{ {{x}} }$, which is between $10^{ {{lo}} }$ and the next power of 10. The number $10^{ {{lo}} }$ is a 1 followed by {{lo}} zeros, so it has {{d}} digits. Every number from there up to the next power of 10 also has {{d}} digits.
+  verify: |
+    def answers(a, n, **rest):
+        return {"a": len(str(int(a)**int(n)))}
+
+- id: meth.logarithms.log-laws.collapsing-sum
+  title: "A Long Sum of Logarithms That Collapses"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 3, n: 26, m: 27, v: 3 }
+    - { a: 2, n: 31, m: 32, v: 5 }
+    - { a: 5, n: 124, m: 125, v: 3 }
+  stem: |
+    Evaluate
+    $$\log_{ {{a}} }\left(1 + \frac{1}{1}\right) + \log_{ {{a}} }\left(1 + \frac{1}{2}\right) + \log_{ {{a}} }\left(1 + \frac{1}{3}\right) + \cdots + \log_{ {{a}} }\left(1 + \frac{1}{ {{n}} }\right).$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write each number inside as one fraction: $\dfrac{2}{1}, \dfrac{3}{2}, \dfrac{4}{3}, \ldots, \dfrac{ {{m}} }{ {{n}} }$. Adding the logarithms multiplies these:
+    $$\frac{2}{1} \times \frac{3}{2} \times \frac{4}{3} \times \cdots \times \frac{ {{m}} }{ {{n}} } = {{m}},$$
+    because every numerator cancels with the next denominator. So the sum is $\log_{ {{a}} } {{m}} = {{v}}$.
+  verify: |
+    def answers(a, n, m, v):
+        x = N(sum(log(1 + Rational(1, k)) for k in range(1, n + 1))/log(a), 30)
+        assert abs(x - round(x)) < 1e-20
+        return {"a": round(x)}
+
+- id: meth.logarithms.log-laws.make-the-index-the-subject
+  title: "Getting x Out of the Index"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { e: 'y = 5 \times 2^x', B: 2, A: 5, h: 0, c: 0, s: '2^x = \frac{y}{5}', l: 'x = \log_2 \frac{y}{5}', k: '\log_2\left(\frac{y}{5}\right)' }
+    - { e: 'y = 3^{x - 2} + 1', B: 3, A: 1, h: 2, c: 1, s: '3^{x - 2} = y - 1', l: 'x - 2 = \log_3(y - 1)', k: '2 + \log_3\left(y - 1\right)' }
+    - { e: 'y = 4 \times 5^{x + 1}', B: 5, A: 4, h: -1, c: 0, s: '5^{x + 1} = \frac{y}{4}', l: 'x + 1 = \log_5 \frac{y}{4}', k: '\log_5\left(\frac{y}{4}\right) - 1' }
+  stem: |
+    Make $x$ the subject of ${{e}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: expression, key: '{{k}}', vars: { y: { domain: [2, 40] } } }
+  solution: |
+    First leave the power on its own: ${{s}}$.
+
+    Then write this in logarithm form: ${{l}}$. So $x = {{k}}$.
+  verify: |
+    def answers(e, B, A, h, c, s, l, k):
+        class ln(Function):
+            def _latex(self, p, exp=None):
+                return r"\ln\left(%s\right)" % p._print(self.args[0])
+        y = symbols("y", positive=True)
+        x = h + ln((y - c)/A)/ln(Integer(B))
+        # putting this back gives y again
+        t = x.replace(ln, log)
+        assert abs(N((A*Integer(B)**(t - h) + c - y).subs(y, 7), 25)) < 1e-15
+        return {"a": x}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.logarithms.log-laws.chain-of-bases
+  title: "A Chain of Different Bases"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1560 }
+  stem: |
+    In this question $a$, $b$ and $c$ are positive numbers, and none of them is 1.
+  parts:
+    - id: a
+      prompt: Prove that $\log_a b \times \log_b c = \log_a c$.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: index, description: "Writes the first two logarithms in index form (e.g. b = aᵖ and c = b^q)", points: 1, dimension: reasoning }
+          - { id: link, description: "Combines them into one power of a (e.g. c = aᵖ^q)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Turns this back into a logarithm to reach the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Evaluate $\log_2 3 \times \log_3 4 \times \log_4 5 \times \cdots \times \log_{31} 32$.
+      rating: 1500
+      answer: { type: numeric, key: '5' }
+    - id: c
+      prompt: |
+        Find the exact value of $\dfrac{1}{\log_2 36} + \dfrac{1}{\log_3 36} + \dfrac{1}{\log_6 36}$.
+      rating: 1600
+      answer: { type: numeric, key: '1' }
+  solution: |
+    **(a)** Let $\log_a b = p$ and $\log_b c = q$. In index form, $b = a^p$ and $c = b^q$. Put the first into the second:
+    $$c = \left(a^p\right)^q = a^{pq}.$$
+    So $pq$ is the index that turns $a$ into $c$. That is, $\log_a b \times \log_b c = \log_a c$.
+
+    **(b)** By (a), $\log_2 3 \times \log_3 4 = \log_2 4$. Then $\log_2 4 \times \log_4 5 = \log_2 5$, and so on. Each step only changes the last number, so the whole product is $\log_2 32 = 5$.
+
+    **(c)** Put $c = a$ in (a): $\log_a b \times \log_b a = \log_a a = 1$. So $\dfrac{1}{\log_a b} = \log_b a$. The sum becomes
+    $$\log_{36} 2 + \log_{36} 3 + \log_{36} 6 = \log_{36}(2 \times 3 \times 6) = \log_{36} 36 = 1.$$
+  verify: |
+    def answers():
+        L = lambda a, b: N(log(b), 40)/N(log(a), 40)
+        p = 1
+        for k in range(2, 32):
+            p *= L(k, k + 1)
+        s = 1/L(2, 36) + 1/L(3, 36) + 1/L(6, 36)
+        assert abs(p - round(p)) < 1e-25 and abs(s - round(s)) < 1e-25
+        return {"b": round(p), "c": round(s)}
+
+- id: meth.logarithms.log-laws.one-logarithm-is-enough
+  title: "One Logarithm Fixes Another"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { k: 3, m: 2, n: 1, t: 'a^2b', top: 5, bot: 4, v: '\frac{5}{4}' }
+    - { k: 4, m: 3, n: 2, t: 'a^3b^2', top: 11, bot: 5, v: '\frac{11}{5}' }
+    - { k: 2, m: 5, n: 1, t: 'a^5b', top: 7, bot: 3, v: '\frac{7}{3}' }
+  stem: |
+    $a$ and $b$ are greater than 1, and $\log_a b = {{k}}$. Find the exact value of $\log_{ab}\left({{t}}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    In index form, $b = a^{ {{k}} }$. So everything can be written as a power of $a$:
+    $$ab = a^{ {{bot}} }, \qquad {{t}} = a^{ {{top}} }.$$
+
+    Let the answer be $x$. Then $(ab)^x = {{t}}$ says that $a^{ {{bot}}x} = a^{ {{top}} }$. So ${{bot}}x = {{top}}$ and $x = {{v}}$.
+  verify: |
+    def answers(k, m, n, **rest):
+        a = Integer(3)
+        b = a**k
+        x = nsimplify(N(log(a**m*b**n)/log(a*b), 30), rational=True, tolerance=1e-20)
+        assert (a*b)**x == a**m*b**n
+        return {"a": x}
+
+- id: meth.logarithms.log-laws.log-two-is-irrational
+  title: "log₁₀ 2 Is Not a Fraction"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  stem: |
+    Prove that $\log_{10} 2$ is irrational: it can't be written as $\dfrac{p}{q}$, where $p$ and $q$ are integers.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that log₁₀ 2 = p/q with p and q positive integers", points: 1, dimension: proof }
+          - { id: whole, description: "Rewrites this as an equation between whole-number powers (e.g. 10ᵖ = 2^q)", points: 1, dimension: reasoning }
+          - { id: factor, description: "Finds a reason that the two sides can't be equal (e.g. only one is a multiple of 5)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "States the contradiction and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose that $\log_{10} 2 = \dfrac{p}{q}$ for integers $p$ and $q$. Since $2 > 1$, the logarithm is positive, so we can take $p$ and $q$ to be positive.
+
+    In index form, $10^{\frac{p}{q}} = 2$. Raise both sides to the power $q$:
+    $$10^p = 2^q.$$
+
+    $p \ge 1$, so the left side is a multiple of 10. So it is a multiple of 5. But the right side is a product of 2s only, so it isn't a multiple of 5. The two sides can't be equal, which is a contradiction.
+
+    So $\log_{10} 2$ is irrational.
+
+- id: meth.logarithms.log-laws.compare-without-a-calculator
+  title: "Which Logarithm Is Larger?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1630
+  responseSkills: { reasoning: 1620, proof: 1620 }
+  stem: |
+    Prove, without using decimal values of logarithms, that $\log_2 3 > \log_3 5$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: between, description: "Looks for a number between the two logarithms (e.g. 3/2)", points: 2, dimension: reasoning }
+          - { id: compare, description: "Turns each comparison into one between whole numbers (e.g. 2³ < 3² and 5² < 3³)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Joins the two inequalities to reach the conclusion", points: 1, dimension: proof }
+  solution: |
+    Both logarithms are between 1 and 2, so compare each one with $\dfrac{3}{2}$.
+
+    **$\log_2 3$.** We know that $2^3 = 8 < 9 = 3^2$. Take square roots: $2^{\frac{3}{2}} < 3$. So 2 needs an index greater than $\dfrac{3}{2}$ to give 3, which means that $\log_2 3 > \dfrac{3}{2}$.
+
+    **$\log_3 5$.** We know that $3^3 = 27 > 25 = 5^2$. Take square roots: $3^{\frac{3}{2}} > 5$. So 3 needs an index less than $\dfrac{3}{2}$ to give 5, which means that $\log_3 5 < \dfrac{3}{2}$.
+
+    So $\log_3 5 < \dfrac{3}{2} < \log_2 3$.
+
+- id: meth.logarithms.log-laws.base-and-number-swap
+  title: "The Base and the Number Swap Places"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620, proof: 1600 }
+  stem: |
+    Let $a$, $b$ and $c$ be positive numbers with $c \ne 1$.
+  parts:
+    - id: a
+      prompt: Prove that $a^{\log_c b} = b^{\log_c a}$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: log, description: "Takes the logarithm of each side to base c, or writes a and b as powers of c", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that both sides give the same product of logarithms", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the two sides are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Solve $3^{\log_2 x} + x^{\log_2 3} = 54$.
+      rating: 1630
+      answer: { type: numeric, key: '8' }
+  solution: |
+    **(a)** Write $a$ and $b$ as powers of $c$: $a = c^{\log_c a}$ and $b = c^{\log_c b}$. Then
+    $$a^{\log_c b} = \left(c^{\log_c a}\right)^{\log_c b} = c^{\log_c a \times \log_c b}, \qquad b^{\log_c a} = \left(c^{\log_c b}\right)^{\log_c a} = c^{\log_c b \times \log_c a}.$$
+    The indices are the same, so the two sides are equal.
+
+    **(b)** By (a) with $a = 3$, $b = x$ and $c = 2$, the two terms on the left are equal. So
+    $$2 \times 3^{\log_2 x} = 54, \qquad 3^{\log_2 x} = 27, \qquad \log_2 x = 3, \qquad x = 8.$$
+  verify: |
+    def answers():
+        x = symbols("x", positive=True)
+        r = nsolve(3**(log(x)/log(2)) + x**(log(3)/log(2)) - 54, x, 7, prec=30)
+        assert abs(r - round(r)) < 1e-20
+        return {"b": round(r)}
+
+- id: meth.logarithms.log-laws.arithmetic-and-geometric
+  title: "From a Geometric Sequence to an Arithmetic One"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540 }
+  stem: |
+    $x$, $y$ and $z$ are positive numbers. Prove that $\log_{10} x$, $\log_{10} y$ and $\log_{10} z$ are three terms in a row of an arithmetic sequence *exactly when* $x$, $y$ and $z$ are three terms in a row of a geometric sequence.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: arithmetic, description: "Writes the arithmetic condition as an equation in the logarithms", points: 1, dimension: reasoning }
+          - { id: law, description: "Uses the laws to turn it into a condition on x, y and z (e.g. y/x = z/y)", points: 1, dimension: reasoning }
+          - { id: geometric, description: "Recognizes this as the geometric condition", points: 1, dimension: reasoning }
+          - { id: both, description: "Makes clear that the argument works in both directions", points: 1, dimension: proof }
+  solution: |
+    The logarithms are in arithmetic sequence exactly when the two differences are equal:
+    $$\log_{10} y - \log_{10} x = \log_{10} z - \log_{10} y.$$
+
+    By the quotient law, this says that
+    $$\log_{10} \frac{y}{x} = \log_{10} \frac{z}{y}.$$
+
+    Two positive numbers have the same logarithm exactly when they are equal. (If the logarithms are both $k$, both numbers are $10^k$.) So this is true exactly when
+    $$\frac{y}{x} = \frac{z}{y},$$
+    which says that each of $x$, $y$ and $z$ is multiplied by the same ratio to give the next. That is what a geometric sequence means.
+
+    Each step works in both directions, so each of the two statements follows from the other.
+
+- id: meth.logarithms.log-laws.logarithm-and-its-reverse
+  title: "A Logarithm Plus Its Reverse"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1640
+  responseSkills: { reasoning: 1630, proof: 1630 }
+  stem: |
+    Let $a > 1$ and $b > 1$. Prove that $\log_a b + \log_b a \ge 2$, and find when the two sides are equal.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: reciprocal, description: "Proves that log_b a is one over log_a b", points: 2, dimension: reasoning }
+          - { id: positive, description: "Notes that the logarithms are positive", points: 1, dimension: reasoning }
+          - { id: inequality, description: "Proves that t + 1/t ≥ 2 for t > 0 (e.g. from a square)", points: 1, dimension: proof }
+          - { id: equal, description: "Finds that the sides are equal exactly when a = b", points: 1, dimension: reasoning }
+  solution: |
+    Let $t = \log_a b$. In index form, $b = a^t$. Since $a > 1$ and $b > 1$, $t$ is positive.
+
+    Raise both sides to the power $\dfrac{1}{t}$: $b^{\frac{1}{t}} = a$. So $\log_b a = \dfrac{1}{t}$.
+
+    We need to prove that $t + \dfrac{1}{t} \ge 2$. Put the left side minus the right side over a common denominator:
+    $$t + \frac{1}{t} - 2 = \frac{t^2 - 2t + 1}{t} = \frac{(t - 1)^2}{t} \ge 0,$$
+    because a square is never negative and $t > 0$. So $\log_a b + \log_b a \ge 2$.
+
+    The two sides are equal only when $t = 1$, which means that $b = a^1 = a$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.logarithms.log-laws.digits-shared-by-two-and-five
+  title: "The Digits of 2ⁿ and 5ⁿ Together"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    $2^{10} = 1024$ has 4 digits and $5^{10} = 9\,765\,625$ has 7 digits, which makes 11 digits together.
+
+    Prove that for every positive whole number $n$, the numbers $2^n$ and $5^n$ have exactly $n + 1$ digits together.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: digits, description: "Links the number of digits to powers of 10 (a number with d digits is from 10ᵈ⁻¹ up to but not including 10ᵈ)", points: 1, dimension: reasoning }
+          - { id: strict, description: "Shows that neither 2ⁿ nor 5ⁿ is itself a power of 10", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Combines the two using 2ⁿ × 5ⁿ = 10ⁿ (or adds the logarithms to get n)", points: 1, dimension: reasoning }
+          - { id: trap, description: "Traps n strictly between two whole numbers that differ by 2", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the total number of digits is n + 1", points: 1, dimension: proof }
+  solution: |
+    Let $2^n$ have $r$ digits and $5^n$ have $s$ digits. The smallest number with $r$ digits is $10^{r-1}$, and every number with $r$ digits is less than $10^r$. So
+    $$r - 1 \le \log_{10} 2^n < r, \qquad s - 1 \le \log_{10} 5^n < s.$$
+
+    **The left sides can't be equal.** If $\log_{10} 2^n = r - 1$, then $2^n = 10^{r-1}$. For $n \ge 1$, $2^n > 1$, so $10^{r-1}$ would be a multiple of 5. But $2^n$ isn't. In the same way, $5^n = 10^{s-1}$ would be even, but $5^n$ is odd. So both of the signs $\le$ can be replaced by $<$.
+
+    **Add the two lines.** By the product law,
+    $$\log_{10} 2^n + \log_{10} 5^n = \log_{10}\left(2^n \times 5^n\right) = \log_{10} 10^n = n.$$
+    So
+    $$r + s - 2 < n < r + s.$$
+
+    The only whole number strictly between $r + s - 2$ and $r + s$ is $r + s - 1$. So $n = r + s - 1$, and the total number of digits is $r + s = n + 1$.
+
+- id: meth.logarithms.log-laws.adding-whole-number-parts
+  title: "Adding a Thousand Rounded-Down Logarithms"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700 }
+  stem: |
+    For each whole number $k$ from 1 to 1000, find $\log_2 k$ and round it *down* to a whole number. For example, $\log_2 7 \approx 2.81$ becomes 2, and $\log_2 8 = 3$ stays 3. Find the sum of all 1000 results.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '7987' }
+  solution: |
+    The result is $m$ when $m \le \log_2 k < m + 1$, that is, when $2^m \le k < 2^{m+1}$. There are $2^{m+1} - 2^m = 2^m$ values of $k$ like this.
+
+    Since $2^9 = 512$ and $2^{10} = 1024$, the blocks for $m = 0$ to $8$ are complete and cover $k = 1$ to $511$. The other $1000 - 511 = 489$ numbers all give 9.
+
+    **The complete blocks.** We need
+    $$S = 1 \times 2 + 2 \times 2^2 + 3 \times 2^3 + \cdots + 8 \times 2^8.$$
+
+    Double it, which moves every power up by one:
+    $$2S = 1 \times 2^2 + 2 \times 2^3 + \cdots + 7 \times 2^8 + 8 \times 2^9.$$
+
+    Subtract the first line from the second. Each power from $2^2$ to $2^8$ is left once with a minus sign, and so is the 2:
+    $$S = 8 \times 2^9 - \left(2 + 2^2 + \cdots + 2^8\right) = 4096 - 510 = 3586.$$
+
+    **The total** is $3586 + 9 \times 489 = 3586 + 4401 = 7987$.
+  verify: |
+    def answers():
+        return {"a": sum(k.bit_length() - 1 for k in range(1, 1001))}
+
+- id: meth.logarithms.log-laws.no-whole-number-relation
+  title: "Three Logarithms That Can't Balance"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730 }
+  stem: |
+    $p$, $q$ and $r$ are integers, which may be positive, negative or 0, and
+    $$p\log_{10} 2 + q\log_{10} 3 + r\log_{10} 7 = 0.$$
+    Prove that $p = q = r = 0$.
+
+    You may use this fact: every whole number greater than 1 can be written as a product of primes in only one way, apart from the order.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: combine, description: "Combines the logarithms to get 2ᵖ × 3^q × 7ʳ = 1", points: 1, dimension: reasoning }
+          - { id: sides, description: "Moves the factors with negative indices to the other side, so that both sides are whole numbers", points: 2, dimension: reasoning }
+          - { id: unique, description: "Uses the fact to show that the two sides, which share no prime, must both be 1", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that every index is 0", points: 1, dimension: proof }
+  solution: |
+    By the laws of logarithms, the left side is $\log_{10}\left(2^p \times 3^q \times 7^r\right)$. The number with logarithm 0 is 1, so
+    $$2^p \times 3^q \times 7^r = 1.$$
+
+    Some of the indices may be negative. Multiply both sides by powers that remove the negative indices. For example, if $p > 0$, $q < 0$ and $r > 0$, multiply both sides by $3^{-q}$ to get $2^p \times 7^r = 3^{-q}$. In every case we get
+    $$A = B,$$
+    where $A$ is the product of the powers whose indices were positive, and $B$ is the product of the powers whose indices were negative (now made positive). A product with nothing in it means 1.
+
+    $A$ and $B$ are whole numbers, and no prime divides both, because each of 2, 3 and 7 is on one side only.
+
+    Suppose that one of the indices isn't 0. Then one of the sides is greater than 1. Since $A = B$, both are. So the same number has been written as a product of primes in two ways that have no prime in common. By the fact, this is impossible.
+
+    So $p = q = r = 0$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: writes both constants as powers of 10 and joins the indices; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.everything-in-base-ten
+  title: "An Exponential Rewritten With Base 10"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { A: 5, b: 2, m: '0.3010', c: '0.6990' }
+    - { A: 7, b: 3, m: '0.4771', c: '0.8451' }
+    - { A: 40, b: 6, m: '0.7782', c: '1.6021' }
+    - { A: 12, b: 5, m: '0.6990', c: '1.0792' }
+  stem: |
+    The function $y = {{A}} \times {{b}}^x$ can be written as $y = 10^{mx + c}$, where $m$ and $c$ are constants. Find the exact values of $m$ and $c$.
+  parts:
+    - id: a
+      prompt: $m =$
+      rating: 1410
+      answer: { type: numeric, key: '\log_{10} {{b}}', form: [exact] }
+    - id: b
+      prompt: $c =$
+      rating: 1400
+      answer: { type: numeric, key: '\log_{10} {{A}}', form: [exact] }
+  solution: |
+    Raising 10 to a power undoes $\log_{10}$, so any positive number can be written as a power of 10:
+    $${{b}} = 10^{\log_{10} {{b}} }, \qquad {{A}} = 10^{\log_{10} {{A}} }.$$
+
+    So
+    $$y = 10^{\log_{10} {{A}} } \times \left(10^{\log_{10} {{b}} }\right)^x = 10^{x\log_{10} {{b}} + \log_{10} {{A}} }.$$
+
+    This gives $m = \log_{10} {{b}} \approx {{m}}$ and $c = \log_{10} {{A}} \approx {{c}}$.
+  verify: |
+    def answers(A, b, **rest):
+        y = lambda x: A*Integer(b)**x
+        L = lambda v: N(ln(v)/ln(10), 30)
+        # The index at x = 0 is c, and it goes up by m when x goes up by 1.
+        return {"a": L(y(1)) - L(y(0)), "b": L(y(0))}
+
+# Rating: turns rounding into an inequality for the index, then counts; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.logarithms.log-laws.rounding-to-the-same-number
+  title: "Logarithms That Round to the Same Number"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1400, reasoning: 1450 }
+  variants:
+    - { a: 5, k: 2, x: '1.5', y: '2.5', l: '11.18', h: '55.90', L: 12, H: 55, n: 44 }
+    - { a: 10, k: 2, x: '1.5', y: '2.5', l: '31.62', h: '316.23', L: 32, H: 316, n: 285 }
+    - { a: 2, k: 5, x: '4.5', y: '5.5', l: '22.63', h: '45.25', L: 23, H: 45, n: 23 }
+    - { a: 3, k: 3, x: '2.5', y: '3.5', l: '15.59', h: '46.77', L: 16, H: 46, n: 31 }
+  stem: |
+    For how many whole numbers $n$ is $\log_{ {{a}} } n$ equal to {{k}} when it is rounded to the nearest whole number?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    A number rounds to {{k}} when it is between ${{x}}$ and ${{y}}$. So we need
+    $${{x}} \le \log_{ {{a}} } n < {{y}}.$$
+
+    Write this in index form. The base is greater than 1, so a larger index gives a larger number:
+    $${{a}}^{ {{x}} } \le n < {{a}}^{ {{y}} }, \qquad {{l}}\ldots \le n < {{h}}\ldots$$
+
+    The whole numbers are {{L}}, …, {{H}}. There are ${{H}} - {{L}} + 1 = {{n}}$ of them.
+  verify: |
+    def answers(a, k, **rest):
+        half = Rational(1, 2)
+        # Compare squares, so that everything is a whole number.
+        return {"a": sum(1 for n in range(1, 2000) if a**(2*k - 1) <= n**2 < a**(2*k + 1))}
+
+# Rating: finds which numbers are built from 2, 3 and 10, then links 7 to them; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.logarithms.log-laws.logarithms-for-free
+  title: "Which Logarithms Do You Get for Free?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  stem: |
+    Before calculators, people worked out tables of logarithms by hand. Suppose that you know only these two values:
+    $$\log_{10} 2 \approx 0.3010, \qquad \log_{10} 3 \approx 0.4771.$$
+  parts:
+    - id: a
+      prompt: |
+        Three of these can be found from the two values with the laws of logarithms. Which one can't?
+      marks: 1
+      rating: 1420
+      options:
+        - { id: a, text: "$\\log_{10} 5$" }
+        - { id: b, text: "$\\log_{10} 14$" }
+        - { id: c, text: "$\\log_{10} 72$" }
+        - { id: d, text: "$\\log_{10} 0.6$" }
+      answer: { type: mcq, key: b }
+    - id: b
+      prompt: |
+        $7^2 = 49$ is very close to 50. Treat them as equal, and use the value of $\log_{10} 2$ above to estimate $\log_{10} 7$. Give your answer to 4 decimal places.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '0.8495', places: 4 }
+  solution: |
+    **(a)** The laws let you multiply, divide and take powers. We also know that $\log_{10} 10 = 1$. So you can find the logarithm of any number that is built from 2, 3 and 10 in these ways.
+
+    - $5 = \dfrac{10}{2}$, so $\log_{10} 5 = 1 - \log_{10} 2$.
+    - $72 = 2^3 \times 3^2$, so $\log_{10} 72 = 3\log_{10} 2 + 2\log_{10} 3$.
+    - $0.6 = \dfrac{2 \times 3}{10}$, so $\log_{10} 0.6 = \log_{10} 2 + \log_{10} 3 - 1$.
+
+    But $14 = 2 \times 7$, and 7 can't be built from 2, 3 and 10 by multiplying and dividing. So the answer is $\log_{10} 14$.
+
+    **(b)** Take logarithms of $7^2 \approx 50 = \dfrac{100}{2}$:
+    $$2\log_{10} 7 \approx \log_{10} 100 - \log_{10} 2 \approx 2 - 0.3010 = 1.6990.$$
+
+    So $\log_{10} 7 \approx 0.8495$. The true value is $0.8451$ to 4 decimal places, so this is close.
+  verify: |
+    def answers():
+        two = Rational("0.3010")
+        options = {"a": Rational(5), "b": Rational(14), "c": Rational(72), "d": Rational(6, 10)}
+        # A product of powers of 2, 3 and 10 has no prime factors except 2, 3 and 5.
+        stuck = [k for k, v in options.items() if not set(factorint(v.p)) | set(factorint(v.q)) <= {2, 3, 5}]
+        assert len(stuck) == 1
+        return {"a": stuck[0], "b": (2 - two)/2}
+
+# Rating: takes logarithms once and bounds the rest with powers of 2; nearest anchor: Specialist questions near 1620.
+- id: meth.logarithms.log-laws.two-enormous-numbers
+  title: "Comparing Two Enormous Numbers"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1630
+  responseSkills: { proof: 1630, reasoning: 1620 }
+  stem: |
+    Let $A = 2^{\left(2^{100}\right)}$ and $B = 100^{\left(100^{10}\right)}$. Both have far too many digits for a calculator.
+  parts:
+    - id: a
+      prompt: |
+        Which is larger, $A$ or $B$? Prove your answer without using decimal values of logarithms.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: logs, description: "Takes logarithms of both numbers with the same base (e.g. log₂ A = 2¹⁰⁰ and log₂ B = 100¹⁰ log₂ 100)", points: 1, dimension: reasoning }
+          - { id: base, description: "Bounds the logarithm that is left by a simple number (e.g. 100 < 2⁷, so log₂ 100 < 7)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Writes bounds for 2¹⁰⁰ and 100¹⁰ as powers of one number, and shows that the logarithm of B is less than the logarithm of A (e.g. 100¹⁰ < 2⁷⁰, or 2¹⁰⁰ = 1024¹⁰ > 10³⁰)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that A is larger, because the number with the larger logarithm is larger when the base is greater than 1", points: 1, dimension: proof }
+  solution: |
+    Take logarithms with base 2. This undoes the outer power in $A$:
+    $$\log_2 A = 2^{100}, \qquad \log_2 B = 100^{10} \times \log_2 100.$$
+
+    Now compare these with powers of 2. Since $100 < 128 = 2^7$,
+    $$100^{10} < \left(2^7\right)^{10} = 2^{70} \qquad \text{and} \qquad \log_2 100 < 7 < 2^3.$$
+
+    So
+    $$\log_2 B < 2^{70} \times 2^3 = 2^{73} < 2^{100} = \log_2 A.$$
+
+    The base 2 is greater than 1, so the number with the larger logarithm is larger. So $A > B$.
+
+# Rating: writes both logarithms with the shared base and bounds their product; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.three-neighbors
+  title: "Is the Next Logarithm Larger or Smaller?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1710 }
+  stem: |
+    You may use these two facts, where all the numbers are positive and $a$ and $b$ aren't 1:
+    $$\log_a b = \frac{1}{\log_b a} \qquad \text{and} \qquad xy \le \left(\frac{x + y}{2}\right)^2.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove, without using decimal values of logarithms, that $\log_5 6 > \log_6 7$.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: base, description: "Writes both logarithms with one base (e.g. log₅ 6 = 1 ÷ log₆ 5), so that a product such as log₆ 5 × log₆ 7 can be studied", points: 1, dimension: reasoning }
+          - { id: fact, description: "Uses the second fact to bound the product by the square of half of log₆ 35 (or an equivalent bound)", points: 1, dimension: reasoning }
+          - { id: less, description: "Uses 35 < 36 to show that the product is less than 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by log₆ 5, which is positive, to reach the inequality in the question", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $\log_n (n + 1) > \log_{n + 1} (n + 2)$ for every whole number $n \ge 2$.
+      marks: 2
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: general, description: "Repeats the argument with base n + 1 for a general n", points: 1, dimension: proof }
+          - { id: product, description: "Shows that n(n + 2) = n² + 2n is less than (n + 1)²", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The number 6 is in both logarithms, so use it as the base. By the first fact, $\log_5 6 = \dfrac{1}{\log_6 5}$. So look at the product $\log_6 5 \times \log_6 7$. Both factors are positive, and by the second fact,
+    $$\log_6 5 \times \log_6 7 \le \left(\frac{\log_6 5 + \log_6 7}{2}\right)^2 = \left(\frac{\log_6 35}{2}\right)^2.$$
+
+    Since $35 < 36$, $\log_6 35 < \log_6 36 = 2$. So
+    $$\log_6 5 \times \log_6 7 < \left(\frac{2}{2}\right)^2 = 1.$$
+
+    Divide by $\log_6 5$, which is positive:
+    $$\log_6 7 < \frac{1}{\log_6 5} = \log_5 6.$$
+
+    **(b)** Use $n + 1$ as the base. For $n \ge 2$, $\log_{n + 1} n$ and $\log_{n + 1} (n + 2)$ are both positive. In the same way,
+    $$\log_{n + 1} n \times \log_{n + 1} (n + 2) \le \left(\frac{\log_{n + 1}\left(n(n + 2)\right)}{2}\right)^2.$$
+
+    Here $n(n + 2) = n^2 + 2n < n^2 + 2n + 1 = (n + 1)^2$, so the logarithm in the bracket is less than 2. The product is less than 1. Divide by $\log_{n + 1} n$:
+    $$\log_{n + 1} (n + 2) < \frac{1}{\log_{n + 1} n} = \log_n (n + 1).$$
+
+# Rating: counts halvings with a logarithm, then sees that squaring doubles the logarithm before rounding; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.yes-or-no-questions
+  title: "How Many Yes-or-No Questions Do You Need?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  words: { who: person }
+  variants:
+    - { N: 300, T: '300', M: '90\,000', l: '8.23', a: 9, t: '16.46', b: 17 }
+    - { N: 5000, T: '5000', M: '25\,000\,000', l: '12.29', a: 13, t: '24.58', b: 25 }
+    - { N: 1200, T: '1200', M: '1\,440\,000', l: '10.23', a: 11, t: '20.46', b: 21 }
+    - { N: 40, T: '40', M: '1600', l: '5.32', a: 6, t: '10.64', b: 11 }
+  stem: |
+    {{who}} thinks of a whole number from 1 to ${{T}}$. You ask questions, and {{who}} answers each one truthfully with "yes" or "no". Each of your questions splits the numbers that are still possible into two groups, as equally as possible. For example, the first question could be, "Is it in the lower half?"
+  parts:
+    - id: a
+      prompt: |
+        What is the smallest number of questions that is certain to be enough?
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        What is the smallest number that is certain to be enough if the number is from 1 to ${{T}}^2 = {{M}}$?
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** One question can tell apart 2 numbers, two questions can tell apart $2 \times 2 = 4$ numbers, and $k$ questions can tell apart $2^k$ numbers. So we need
+    $$2^k \ge {{T}}, \qquad k \ge \log_2 {{T}} \approx {{l}}.$$
+
+    The smallest whole number is $k = {{a}}$.
+
+    **(b)** By the power law, $\log_2 {{T}}^2 = 2\log_2 {{T}} \approx {{t}}$. So {{b}} questions are enough.
+
+    The *logarithm* doubles, but the number of questions doesn't have to, because it is rounded up only once, at the end.
+  verify: |
+    def answers(N, **rest):
+        N = int(N)
+        def questions(n):
+            # The larger group is left each time, until one number is left.
+            k = 0
+            while n > 1:
+                n = (n + 1)//2
+                k += 1
+            return k
+        return {"a": questions(N), "b": questions(N**2)}
+
+# Rating: works outward through three roots, one index law at a time; nearest anchor: a three-set count (1420).
+- id: meth.logarithms.log-laws.roots-inside-roots
+  title: "The Logarithm of Roots Inside Roots"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { e: '\sqrt{a\sqrt{a\sqrt{a} } }', c: '1,1,1', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{3}{2} } } = a^{\frac{3}{4} }', s3: '\sqrt{a \times a^{\frac{3}{4} } } = \sqrt{a^{\frac{7}{4} } } = a^{\frac{7}{8} }', k: '\frac{7}{8}' }
+    - { e: '\sqrt{a^3\sqrt{a\sqrt{a} } }', c: '1,1,3', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{3}{2} } } = a^{\frac{3}{4} }', s3: '\sqrt{a^3 \times a^{\frac{3}{4} } } = \sqrt{a^{\frac{15}{4} } } = a^{\frac{15}{8} }', k: '\frac{15}{8}' }
+    - { e: '\sqrt[3]{a^2\sqrt{a\sqrt[3]{a} } }', c: '1,1,2', r: '3,2,3', s1: '\sqrt[3]{a} = a^{\frac{1}{3} }', s2: '\sqrt{a \times a^{\frac{1}{3} } } = \sqrt{a^{\frac{4}{3} } } = a^{\frac{2}{3} }', s3: '\sqrt[3]{a^2 \times a^{\frac{2}{3} } } = \sqrt[3]{a^{\frac{8}{3} } } = a^{\frac{8}{9} }', k: '\frac{8}{9}' }
+    - { e: '\sqrt{a\sqrt{a^3\sqrt{a} } }', c: '1,3,1', r: '2,2,2', s1: '\sqrt{a} = a^{\frac{1}{2} }', s2: '\sqrt{a^3 \times a^{\frac{1}{2} } } = \sqrt{a^{\frac{7}{2} } } = a^{\frac{7}{4} }', s3: '\sqrt{a \times a^{\frac{7}{4} } } = \sqrt{a^{\frac{11}{4} } } = a^{\frac{11}{8} }', k: '\frac{11}{8}' }
+  stem: |
+    Let $a > 0$ and $a \ne 1$. Find the exact value of $\log_a\left({{e}}\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The logarithm is the index when the number is written as a power of $a$. Start with the innermost root and work outward.
+
+    - The innermost root: ${{s1}}$.
+    - The next root: ${{s2}}$.
+    - The outer root: ${{s3}}$.
+
+    So the logarithm is ${{k}}$.
+  verify: |
+    def answers(c, r, **rest):
+        # c: the power of a under each root, from the inside out; r: which root it is.
+        # Take a = 2^72, so that every root is a whole number.
+        a = Integer(2)**72
+        value = Integer(1)
+        for power, root in zip(str(c).split(","), str(r).split(",")):
+            value = (a**int(power)*value)**Rational(1, int(root))
+        twos = multiplicity(2, value)
+        assert value == Integer(2)**twos
+        return {"a": Rational(twos, 72)}
+
+# Rating: splits the logarithm into a whole number and a remainder, and sees that the remainder fixes the first digit; nearest anchor: Specialist questions near 1560.
+- id: meth.logarithms.log-laws.how-an-enormous-number-starts
+  title: "The First Digit of an Enormous Number"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1560
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { a: 7, n: 5000, L: '0.845098040', x: '4225.4902', w: 4225, f: '0.4902', m: '3.09', d: 3 }
+    - { a: 3, n: 5000, L: '0.477121255', x: '2385.6063', w: 2385, f: '0.6063', m: '4.04', d: 4 }
+    - { a: 2, n: 7000, L: '0.301029996', x: '2107.2100', w: 2107, f: '0.2100', m: '1.62', d: 1 }
+    - { a: 13, n: 4000, L: '1.113943352', x: '4455.7734', w: 4455, f: '0.7734', m: '5.94', d: 5 }
+  stem: |
+    The number ${{a}}^{ {{n}} }$ is far too large for most calculators. What is its first digit? Use $\log_{10} {{a}} \approx {{L}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    Find the logarithm of the number first:
+    $$\log_{10} {{a}}^{ {{n}} } = {{n}}\log_{10} {{a}} \approx {{x}}.$$
+
+    So the number is about $10^{ {{x}} }$. Split the index into a whole number and the rest:
+    $$10^{ {{x}} } = 10^{ {{f}} } \times 10^{ {{w}} } \approx {{m}} \times 10^{ {{w}} }.$$
+
+    Multiplying by $10^{ {{w}} }$ only moves the decimal point, so the digits are those of ${{m}}\ldots$ The first digit is {{d}}.
+  verify: |
+    def answers(a, n, w, **rest):
+        # Remove every digit after the first with whole-number division.
+        first = int(a)**int(n)//10**int(w)
+        assert 1 <= first <= 9
+        return {"a": first}
+
+# Rating: rationalizes inside the logarithm, or multiplies the two numbers to get 1; nearest anchor: Specialist questions near 1600.
+- id: meth.logarithms.log-laws.opposite-inputs-opposite-logarithms
+  title: "Opposite Inputs, Opposite Logarithms"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1590
+  responseSkills: { proof: 1590, reasoning: 1580 }
+  stem: |
+    Let $a > 0$ and $a \ne 1$, and let
+    $$f(x) = \log_a\left(x + \sqrt{x^2 + 1}\right).$$
+  parts:
+    - id: a
+      prompt: |
+        Explain why $f(x)$ exists for every real number $x$, even when $x$ is negative.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: compare, description: "Shows that the root is greater than the distance of x from 0 (e.g. √(x² + 1) > √(x²) = |x|)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Concludes that x + √(x² + 1) is positive for every x, so its logarithm exists", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $f(-x) = -f(x)$ for every real number $x$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: product, description: "Combines the two logarithms, or the two numbers inside them, so that one law can be used (e.g. f(x) + f(−x) as the logarithm of a product)", points: 1, dimension: reasoning }
+          - { id: one, description: "Shows that the product of x + √(x² + 1) and −x + √(x² + 1) is 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses logₐ 1 = 0 (or the logarithm of a reciprocal) to reach f(−x) = −f(x)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Since $x^2 + 1 > x^2$, we have $\sqrt{x^2 + 1} > \sqrt{x^2}$. If $x$ is negative, $\sqrt{x^2} = -x$. So $\sqrt{x^2 + 1} > -x$, which means that $x + \sqrt{x^2 + 1} > 0$. If $x \ge 0$, the sum is clearly positive. The logarithm of a positive number always exists, so $f(x)$ exists for every $x$.
+
+    **(b)** Since $(-x)^2 = x^2$,
+    $$f(-x) = \log_a\left(-x + \sqrt{x^2 + 1}\right).$$
+
+    Add the two values, and use the product law:
+    $$f(x) + f(-x) = \log_a\left(\left(\sqrt{x^2 + 1} + x\right)\left(\sqrt{x^2 + 1} - x\right)\right).$$
+
+    Inside is a difference of two squares:
+    $$\left(\sqrt{x^2 + 1}\right)^2 - x^2 = x^2 + 1 - x^2 = 1.$$
+
+    So $f(x) + f(-x) = \log_a 1 = 0$, and $f(-x) = -f(x)$.
+
+# Rating: pairs each factor with the one that completes the product, inside a sum of logarithms; nearest anchor: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.a-logarithm-for-every-factor
+  title: "Adding the Logarithms of Every Factor"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1710
+  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1710 }
+  variants:
+    - { n: 6, k: 49, s: 147, N: '1\,000\,000' }
+    - { n: 4, k: 25, s: 50, N: '10\,000' }
+    - { n: 8, k: 81, s: 324, N: '100\,000\,000' }
+  stem: |
+    A *factor* of a positive whole number $N$ is a positive whole number that divides $N$ exactly. For example, 10 has the four factors 1, 2, 5 and 10.
+  parts:
+    - id: a
+      prompt: |
+        The number $10^{ {{n}} } = {{N}}$ has {{k}} factors. Find the sum of the logarithms, base 10, of all {{k}} factors.
+      marks: 3
+      rating: 1700
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Let $N$ be any whole number greater than 1, with exactly $m$ factors. Prove that the sum of the logarithms, base 10, of its factors is $\dfrac{m}{2}\log_{10} N$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: match, description: "Matches each factor d with the factor N ÷ d, whose logarithm is log N − log d", points: 1, dimension: reasoning }
+          - { id: total, description: "Shows that matching every factor in this way counts the whole sum twice, and that the total is m log N", points: 1, dimension: reasoning }
+          - { id: square, description: "Gives an argument that also works when a factor is matched with itself (when N is a square number), and reaches the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** If $d$ is a factor of $10^{ {{n}} }$, then so is $\dfrac{10^{ {{n}} }}{d}$. The two logarithms add to a number that doesn't depend on $d$:
+    $$\log_{10} d + \log_{10} \frac{10^{ {{n}} }}{d} = \log_{10} 10^{ {{n}} } = {{n}}.$$
+
+    Do this for each of the {{k}} factors. The {{k}} results add to ${{k}} \times {{n}}$. As $d$ runs through all the factors, so does $\dfrac{10^{ {{n}} }}{d}$, so this total contains the logarithm of each factor exactly twice. The sum is
+    $$\frac{ {{k}} \times {{n}} }{2} = {{s}}.$$
+
+    **(b)** Let $S$ be the sum of the logarithms of the $m$ factors of $N$. For each factor $d$, the number $\dfrac{N}{d}$ is also a factor. Different values of $d$ give different values of $\dfrac{N}{d}$, so as $d$ runs through all $m$ factors, $\dfrac{N}{d}$ runs through all of them too, in another order. So the logarithms of the numbers $\dfrac{N}{d}$ also add to $S$.
+
+    Add the two sums, one factor $d$ at a time:
+    $$2S = \text{the sum of } \left(\log_{10} d + \log_{10} \frac{N}{d}\right) \text{ over all } m \text{ factors}.$$
+
+    Each bracket is $\log_{10} N$, by the product law. So $2S = m\log_{10} N$, and $S = \dfrac{m}{2}\log_{10} N$.
+
+    If $N$ is a square number, the factor $\sqrt{N}$ is matched with itself. This doesn't matter, because it has one bracket like every other factor.
+  verify: |
+    def answers(n, k, **rest):
+        N_ = 10**int(n)
+        d = divisors(N_)
+        assert len(d) == int(k)
+        product = 1
+        for x in d:
+            product *= x
+        # The sum of the logarithms is the logarithm of the product, a power of 10.
+        zeros = len(str(product)) - 1
+        assert product == 10**zeros
+        return {"a": zeros}
+
+# Rating: finds a step that hides a negative logarithm; nearest anchor: a typical exam question near 1480.
+- id: meth.logarithms.log-laws.an-eighth-is-not-more-than-a-quarter
+  title: "A Proof That an Eighth Is More Than a Quarter"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1490
+  words: { who: person }
+  responseSkills: { reasoning: 1490 }
+  stem: |
+    {{who}} writes this "proof" that $\dfrac{1}{8} > \dfrac{1}{4}$.
+
+    > **Line 1:** $3 > 2$
+    >
+    > **Line 2:** $3\log_{10} \dfrac{1}{2} > 2\log_{10} \dfrac{1}{2}$
+    >
+    > **Line 3:** $\log_{10} \left(\dfrac{1}{2}\right)^3 > \log_{10} \left(\dfrac{1}{2}\right)^2$
+    >
+    > **Line 4:** $\left(\dfrac{1}{2}\right)^3 > \left(\dfrac{1}{2}\right)^2$, so $\dfrac{1}{8} > \dfrac{1}{4}$
+  parts:
+    - id: a
+      prompt: |
+        Which line is the first that is false? Explain the mistake.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: line, description: "Names Line 2 as the first false line", points: 1, dimension: reasoning }
+          - { id: negative, description: "Explains that the logarithm of 1/2 (base 10) is negative, and that multiplying both sides by a negative number turns the inequality around", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        To repair the proof, {{who}} replaces every $\log_{10}$ by $\log_{\frac{1}{2}}$ (base $\frac{1}{2}$). Show that Lines 2 and 3 are now true, and explain which step is wrong this time.
+      marks: 3
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: true_lines, description: "Shows that Lines 2 and 3 are true (e.g. the logarithm of 1/2, base 1/2, is 1, so both lines say 3 > 2)", points: 1, dimension: reasoning }
+          - { id: step, description: "Names the step from Line 3 to Line 4 as the wrong one", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains that with a base between 0 and 1, a larger logarithm means a smaller number (e.g. higher powers of 1/2 are smaller)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Line 2 is the first false line. It multiplies both sides of Line 1 by $\log_{10} \dfrac{1}{2}$. But $\log_{10} \dfrac{1}{2} = -\log_{10} 2$, which is *negative*. Multiplying both sides by a negative number turns an inequality around, so the sign should be $<$. With $<$ in every line, the proof ends with $\dfrac{1}{8} < \dfrac{1}{4}$, which is true.
+
+    **(b)** $\log_{\frac{1}{2} } \dfrac{1}{2} = 1$, so Line 2 now says $3 \times 1 > 2 \times 1$, which is true. Line 3 is Line 2 with the power law, so it is true as well. It also says $3 > 2$.
+
+    The mistake is now the step from Line 3 to Line 4. It takes for granted that the number with the larger logarithm is larger. This is true for bases greater than 1. But the powers of $\dfrac{1}{2}$ get *smaller* as the index goes up. The logarithm is the index, so with base $\dfrac{1}{2}$ the larger logarithm belongs to the *smaller* number. Again, the correct last line is $\dfrac{1}{8} < \dfrac{1}{4}$.
+
+# Rating: writes three logarithms in terms of one by moving between bases; nearest anchor: a typical exam question near 1440.
+- id: meth.logarithms.log-laws.one-number-four-bases
+  title: "One Number in Four Bases"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { A: 2, A3: 8, T: 4, t: 3, X: '8', p: '2^t' }
+    - { A: 3, A3: 27, T: 8, t: 6, X: '729', p: '3^t' }
+    - { A: 5, A3: 125, T: -4, t: -3, X: '\frac{1}{125}', p: '5^t' }
+    - { A: 2, A3: 8, T: -8, t: -6, X: '\frac{1}{64}', p: '2^t' }
+  stem: |
+    Let $x > 0$, and let $t = \log_{ {{A}} } x$. Write each logarithm in terms of $t$.
+  parts:
+    - id: a
+      prompt: |
+        $\log_{ {{A3}} } x =$
+      rating: 1410
+      answer: { type: expression, key: '\frac{t}{3}', vars: { t: { domain: [-5, 5] } } }
+    - id: b
+      prompt: |
+        $\log_{\frac{1}{ {{A}} }} x =$
+      rating: 1410
+      answer: { type: expression, key: '-t', vars: { t: { domain: [-5, 5] } } }
+    - id: c
+      prompt: |
+        $\log_{\sqrt{ {{A}} }} x =$
+      rating: 1420
+      answer: { type: expression, key: '2t', vars: { t: { domain: [-5, 5] } } }
+    - id: d
+      prompt: |
+        The three logarithms in (a), (b) and (c) add to ${{T}}$. Find $x$ exactly.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{X}}', form: [exact] }
+  solution: |
+    Since $t = \log_{ {{A}} } x$, we have $x = {{p}}$. Write {{A}} as a power of each new base, and read the index.
+
+    **(a)** ${{A}} = {{A3}}^{\frac{1}{3} }$, so $x = \left({{A3}}^{\frac{1}{3} }\right)^t = {{A3}}^{\frac{t}{3} }$. The logarithm is $\dfrac{t}{3}$.
+
+    **(b)** ${{A}} = \left(\dfrac{1}{ {{A}} }\right)^{-1}$, so $x = \left(\dfrac{1}{ {{A}} }\right)^{-t}$. The logarithm is $-t$.
+
+    **(c)** ${{A}} = \left(\sqrt{ {{A}} }\right)^2$, so $x = \left(\sqrt{ {{A}} }\right)^{2t}$. The logarithm is $2t$.
+
+    **(d)** The sum is $\dfrac{t}{3} - t + 2t = \dfrac{4t}{3}$. So $\dfrac{4t}{3} = {{T}}$ and $t = {{t}}$. Then
+    $$x = {{A}}^{ {{t}} } = {{X}}.$$
+  verify: |
+    def answers(A, T, **rest):
+        t, x = symbols("t x", real=True)
+        g = lambda base: simplify(expand_log(log(A**t)/log(base), force=True))
+        a, b, c = g(Integer(A)**3), g(Rational(1, A)), g(sqrt(A))
+        s = solve(a + b + c - T, t)[0]
+        return {"a": a, "b": b, "c": c, "d": Integer(A)**s}
+
+# Rating: sees that the logarithms turn a fixed product into a fixed sum, then a quadratic; nearest anchor: Specialist questions near 1560.
+- id: meth.logarithms.log-laws.greatest-product-of-two-logarithms
+  title: "The Greatest Product of Two Logarithms"
+  skills: { primary: meth.logarithms.log-laws, secondary: [meth.functions.quadratic-graphs] }
+  subsection: "The laws of logarithms"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580, synthesis: 1560 }
+  variants:
+    - { p: 2, q: 6, m: '\frac{9}{2}', x: '10\sqrt{10}', y: '1000', u: '\frac{3}{2}', v: '3' }
+    - { p: 3, q: 6, m: '3', x: '10', y: '1000', u: '1', v: '3' }
+    - { p: 2, q: 8, m: '8', x: '100', y: '10000', u: '2', v: '4' }
+    - { p: 4, q: 4, m: '1', x: '\sqrt{10}', y: '100', u: '\frac{1}{2}', v: '2' }
+  stem: |
+    $x$ and $y$ are positive numbers, and $x^{ {{p}} }y = 10^{ {{q}} }$.
+  parts:
+    - id: a
+      prompt: |
+        Find the greatest possible value of $\log_{10} x \times \log_{10} y$.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Find the exact values of $x$ and $y$ that give this greatest value, in that order.
+      marks: 2
+      rating: 1560
+      answer: { type: list, key: ['{{x}}', '{{y}}'], form: [exact] }
+  solution: |
+    **(a)** Let $u = \log_{10} x$ and $v = \log_{10} y$. Take logarithms of both sides of $x^{ {{p}} }y = 10^{ {{q}} }$:
+    $${{p}}u + v = {{q}}, \qquad v = {{q}} - {{p}}u.$$
+
+    The product to make as large as possible is
+    $$uv = u({{q}} - {{p}}u).$$
+
+    This is a quadratic in $u$ with a negative $u^2$ term, so its graph has a highest point. Its zeros are $u = 0$ and $u = \dfrac{ {{q}} }{ {{p}} }$, and the highest point is halfway between them, at $u = {{u}}$. There $v = {{q}} - {{p}} \times {{u}} = {{v}}$, so the greatest product is ${{u}} \times {{v}} = {{m}}$.
+
+    Every real number $u$ is possible, because $x = 10^u$ is positive.
+
+    **(b)** $x = 10^u = 10^{ {{u}} } = {{x}}$ and $y = 10^v = 10^{ {{v}} } = {{y}}$.
+  verify: |
+    def answers(p, q, **rest):
+        u = symbols("u", real=True)
+        f = u*(q - p*u)
+        c = solve(diff(f, u), u)[0]
+        assert diff(f, u, 2) < 0
+        x = 10**c
+        y = Integer(10)**q/x**p
+        return {"a": f.subs(u, c), "b": [x, simplify(y)]}
+
+# Rating: turns digits into bounds on a logarithm and splits into two cases; nearest anchor: Specialist questions near 1610.
+- id: meth.logarithms.log-laws.how-long-can-a-product-be
+  title: "How Long Can a Product Be?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1610
+  responseSkills: { reasoning: 1600, proof: 1610 }
+  stem: |
+    When a 2-digit number is multiplied by a 3-digit number, the result sometimes has 4 digits ($20 \times 300 = 6000$) and sometimes 5 digits ($50 \times 300 = 15\,000$).
+
+    Let $m$ be a positive whole number with $a$ digits, and let $n$ be a positive whole number with $b$ digits.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $mn$ always has either $a + b - 1$ or $a + b$ digits.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: digits, description: "Turns a number of digits into bounds (e.g. a − 1 ≤ log₁₀ m < a, or 10^(a−1) ≤ m < 10^a)", points: 1, dimension: reasoning }
+          - { id: combine, description: "Combines the bounds for m and n into bounds for mn or its logarithm (e.g. a + b − 2 ≤ log₁₀ mn < a + b)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Turns the bounds for mn back into a number of digits, and shows that only the two values are possible", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Write $\log_{10} m = (a - 1) + u$ and $\log_{10} n = (b - 1) + v$. Prove that $mn$ has $a + b$ digits exactly when $u + v \ge 1$.
+      marks: 2
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: sum, description: "Finds log₁₀ mn in terms of u + v (e.g. (a + b − 2) + (u + v))", points: 1, dimension: reasoning }
+          - { id: both_ways, description: "Shows that mn has a + b digits when u + v ≥ 1, and that it doesn't when u + v < 1", points: 1, dimension: proof }
+  solution: |
+    **(a)** The smallest number with $a$ digits is $10^{a - 1}$, and the smallest number with one digit more is $10^a$. So a positive whole number $m$ has $a$ digits exactly when $10^{a-1} \le m < 10^a$, which is the same as
+    $$a - 1 \le \log_{10} m < a.$$
+
+    In the same way, $b - 1 \le \log_{10} n < b$. Add the two, and use $\log_{10} m + \log_{10} n = \log_{10} mn$:
+    $$a + b - 2 \le \log_{10} mn < a + b.$$
+
+    If $\log_{10} mn < a + b - 1$, then $mn$ has $a + b - 1$ digits. Otherwise $a + b - 1 \le \log_{10} mn < a + b$, and $mn$ has $a + b$ digits. There are no other cases.
+
+    **(b)** Add the two logarithms:
+    $$\log_{10} mn = (a + b - 2) + (u + v).$$
+
+    From part (a), $mn$ has $a + b$ digits exactly when $\log_{10} mn \ge a + b - 1$. This is
+    $$(a + b - 2) + (u + v) \ge a + b - 1,$$
+    which is the same as $u + v \ge 1$. If $u + v < 1$, the inequality fails, and $mn$ has only $a + b - 1$ digits.
+
+# Rating: follows equal logarithms around a loop to an equation for one index; nearest anchor: Specialist questions near 1630.
+- id: meth.logarithms.log-laws.three-logarithms-in-a-loop
+  title: "Three Logarithms in a Loop"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1630
+  responseSkills: { calculation: 1480, reasoning: 1610, proof: 1630 }
+  stem: |
+    $a$, $b$ and $c$ are positive numbers, and none of them is 1.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $\log_a b = 2$ and $\log_b c = 2$. Find $\log_c a$ exactly.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '\frac{1}{4}' }
+    - id: b
+      prompt: |
+        Suppose instead that $\log_a b$, $\log_b c$ and $\log_c a$ are all equal. Prove that $a = b = c$.
+      marks: 4
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: name, description: "Names the common value and writes the three equations in index form (e.g. b = a^k, c = b^k, a = c^k)", points: 1, dimension: reasoning }
+          - { id: loop, description: "Combines them into one equation in a and k (e.g. a = a^(k³))", points: 1, dimension: reasoning }
+          - { id: index, description: "Compares the indices, using that a isn't 1, to get k³ = 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that k = 1 is the only real solution, and concludes that a = b = c", points: 1, dimension: proof }
+  solution: |
+    **(a)** In index form, $b = a^2$ and $c = b^2 = \left(a^2\right)^2 = a^4$. So $a = c^{\frac{1}{4} }$, and $\log_c a = \dfrac{1}{4}$.
+
+    **(b)** Let $k$ be the common value. In index form,
+    $$b = a^k, \qquad c = b^k, \qquad a = c^k.$$
+
+    Substitute the first equation into the second, and then the result into the third:
+    $$c = \left(a^k\right)^k = a^{k^2}, \qquad a = \left(a^{k^2}\right)^k = a^{k^3}.$$
+
+    Since $a$ is positive and isn't 1, equal powers of $a$ have equal indices. So $k^3 = 1$. The only real solution is $k = 1$.
+
+    Then $b = a^1 = a$ and $c = b^1 = b$, so $a = b = c$.
+  verify: |
+    def answers():
+        a = symbols("a", positive=True)
+        b = a**2
+        c = b**2
+        return {"a": simplify(expand_log(log(a)/log(c), force=True))}
+
+# Rating: peels off one power of 10 at a time and watches the domain; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-laws.pressing-log-again-and-again
+  title: "Pressing the Log Key Again and Again"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { s: '10^{\left(10^{100}\right)}', t: '100', l1: '10^{100}', l2: '100', a: 2, then: '$\log_{10} 2 \approx 0.301$, and the fifth $\log_{10} 0.301 \approx -0.521$', last: 'negative', b: 6 }
+    - { s: '10^{\left(10^{10}\right)}', t: '10', l1: '10^{10}', l2: '10', a: 1, then: '$\log_{10} 1 = 0$', last: '0', b: 5 }
+    - { s: '10^{\left(10^{1000}\right)}', t: '1000', l1: '10^{1000}', l2: '1000', a: 3, then: '$\log_{10} 3 \approx 0.477$, and the fifth $\log_{10} 0.477 \approx -0.321$', last: 'negative', b: 6 }
+  stem: |
+    Imagine a calculator that can hold any number, however large. It shows
+    $${{s}}.$$
+    You press the $\log_{10}$ key again and again. Each press replaces the number on the screen by its logarithm, base 10.
+  parts:
+    - id: a
+      prompt: |
+        What does the screen show after three presses?
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Sooner or later, a press gives an error. Which press is the first to do this? Give its number, counting from 1.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Taking a logarithm, base 10, undoes raising 10 to a power: $\log_{10} 10^x = x$. So each press takes away the 10 at the bottom of the power.
+
+    - After one press: ${{l1}}$
+    - After two presses: ${{l2}}$
+    - After three presses: $\log_{10} {{l2}} = {{a}}$
+
+    **(b)** The fourth press gives {{then}}. Now the number on the screen is {{last}}. No power of 10 is 0 or negative, so this number has no logarithm, and press {{b}} gives an error.
+  verify: |
+    def answers(t, **rest):
+        # t is what two presses leave
+        value, presses = Integer(t), 2
+        third = None
+        while N(value, 30) > 0:
+            value = log(value, 10)
+            presses += 1
+            if presses == 3:
+                third = simplify(value)
+                value = third
+        return {"a": third, "b": presses + 1}
+
+# Rating: replaces multiplying by adding indices, with powers of 10 to move the point; nearest anchor: a three-set Venn count (1420).
+- id: meth.logarithms.log-laws.multiplying-with-a-table-of-powers
+  title: "Multiplying With a Table of Powers"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms and exponentials as inverses"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { p: '0.35', q: '0.58', s: '0.93', P: '2.239', Q: '3.802', S: '8.511', M: '2239', L: '3.35', D: '-0.23' }
+    - { p: '0.27', q: '0.41', s: '0.68', P: '1.862', Q: '2.570', S: '4.786', M: '1862', L: '3.27', D: '-0.14' }
+    - { p: '0.44', q: '0.51', s: '0.95', P: '2.754', Q: '3.236', S: '8.913', M: '2754', L: '3.44', D: '-0.07' }
+    - { p: '0.19', q: '0.63', s: '0.82', P: '1.549', Q: '4.266', S: '6.607', M: '1549', L: '3.19', D: '-0.44' }
+  stem: |
+    Before calculators, people multiplied large numbers with a table like this one. The values of $10^x$ are rounded to 3 decimal places.
+
+    | $x$ | 0.10 | {{p}} | {{q}} | {{s}} | 0.99 |
+    |---|---|---|---|---|---|
+    | $10^x$ | 1.259 | {{P}} | {{Q}} | {{S}} | 9.772 |
+
+    Use only the table, without multiplying or dividing any of its numbers.
+  parts:
+    - id: a
+      prompt: |
+        Which number in the bottom row is closest to ${{P}} \times {{Q}}$?
+      rating: 1410
+      answer: { type: numeric, key: '{{S}}' }
+    - id: b
+      prompt: |
+        Estimate $\log_{10} {{M}}$.
+      rating: 1420
+      answer: { type: numeric, key: '{{L}}' }
+    - id: c
+      prompt: |
+        Estimate $\log_{10} \dfrac{ {{P}} }{ {{Q}} }$.
+      rating: 1430
+      answer: { type: numeric, key: '{{D}}' }
+  solution: |
+    The table also works backward. For example, $10^{ {{p}} } \approx {{P}}$ says that $\log_{10} {{P}} \approx {{p}}$.
+
+    **(a)** Add the indices:
+    $${{P}} \times {{Q}} \approx 10^{ {{p}} } \times 10^{ {{q}} } = 10^{ {{s}} } \approx {{S}}.$$
+
+    **(b)** ${{M}} = 1000 \times {{P}}$, so
+    $$\log_{10} {{M}} = \log_{10} 1000 + \log_{10} {{P}} \approx 3 + {{p}} = {{L}}.$$
+
+    **(c)** A logarithm of a quotient is a difference:
+    $$\log_{10} \frac{ {{P}} }{ {{Q}} } = \log_{10} {{P}} - \log_{10} {{Q}} \approx {{p}} - {{q}} = {{D}}.$$
+  verify: |
+    def answers(P, Q, S, M, **rest):
+        two = lambda v: Rational(round(float(v)*100), 100)
+        product = float(P)*float(Q)
+        row = ["1.259", P, Q, S, "9.772"]
+        best = min(row, key=lambda r: abs(float(r) - product))
+        return {"a": Rational(best), "b": two(N(log(Rational(M), 10))), "c": two(N(log(Rational(P)/Rational(Q), 10)))}
+
+# Rating: turns a whole-number logarithm into a condition on factors, then meets two primes at once; nearest anchor: derangements of 5 (1600).
+- id: meth.logarithms.log-laws.bases-that-give-whole-numbers
+  title: "Which Bases Give a Whole Number?"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1580 }
+  variants:
+    - { n: 12, F: '1, 2, 3, 4, 6 \text{ and } 12', a: 6, u: 12, v: 18, G: '1, 2, 3 \text{ and } 6', b: 4 }
+    - { n: 16, F: '1, 2, 4, 8 \text{ and } 16', a: 5, u: 8, v: 12, G: '1, 2 \text{ and } 4', b: 3 }
+    - { n: 18, F: '1, 2, 3, 6, 9 \text{ and } 18', a: 6, u: 12, v: 30, G: '1, 2, 3 \text{ and } 6', b: 4 }
+    - { n: 20, F: '1, 2, 4, 5, 10 \text{ and } 20', a: 6, u: 16, v: 24, G: '1, 2, 4 \text{ and } 8', b: 4 }
+  stem: |
+    The base $b$ of a logarithm is a whole number greater than 1.
+  parts:
+    - id: a
+      prompt: |
+        For how many values of $b$ is $\log_b\left(2^{ {{n}} }\right)$ a whole number?
+      rating: 1500
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        For how many values of $b$ is $\log_b\left(2^{ {{u}} } \times 3^{ {{v}} }\right)$ a whole number?
+      rating: 1580
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** Suppose that $\log_b\left(2^{ {{n}} }\right) = m$, where $m$ is a whole number. Then $b^m = 2^{ {{n}} }$. The only prime that divides $b^m$ is 2, so $b$ is a power of 2: $b = 2^k$ for some whole number $k \ge 1$. Then
+    $$2^{km} = 2^{ {{n}} } \quad\Rightarrow\quad km = {{n}}.$$
+    So $k$ must be a factor of {{n}}, and every factor works. The factors are ${{F}}$, which gives {{a}} bases.
+
+    **(b)** Now $b^m = 2^{ {{u}} } \times 3^{ {{v}} }$, so $b = 2^j \times 3^k$ with $jm = {{u}}$ and $km = {{v}}$. This time $m$ has to be a factor of both {{u}} and {{v}}, and it can be any number that is. Once $m$ is chosen, there is only one base $b$.
+
+    The numbers that are factors of both are ${{G}}$, which gives {{b}} bases.
+  verify: |
+    def answers(n, u, v, **rest):
+        def count(M):
+            # try every whole-number index, with exact whole-number roots
+            return sum(1 for m in range(1, 80) if integer_nthroot(M, m)[1] and integer_nthroot(M, m)[0] > 1)
+        return {"a": count(2**n), "b": count(2**u*3**v)}
+
+# Rating: takes logarithms of both sides and uses the reverse of a logarithm inside a root; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.logarithms.log-laws.square-roots-in-the-index
+  title: "Square Roots of Logarithms in the Index"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1630
+  responseSkills: { calculation: 1500, reasoning: 1620, proof: 1620 }
+  variants:
+    - { a: 2, b: 16, n: 4, r: 2, v: 4 }
+    - { a: 3, b: 81, n: 4, r: 2, v: 9 }
+    - { a: 2, b: 512, n: 9, r: 3, v: 8 }
+    - { a: 5, b: 625, n: 4, r: 2, v: 25 }
+  stem: |
+    Let $a > 1$ and $b > 1$. This question is about the two numbers
+    $$a^{\sqrt{\log_a b} } \qquad\text{and}\qquad b^{\sqrt{\log_b a} }.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $a = {{a}}$ and $b = {{b}}$. Find the value of $a^{\sqrt{\log_a b} }$.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        For the same $a$ and $b$, find the value of $b^{\sqrt{\log_b a} }$.
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+    - id: c
+      prompt: |
+        Prove that the two numbers are equal for all $a > 1$ and $b > 1$. You may use $\log_b a = \dfrac{1}{\log_a b}$.
+      marks: 3
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: same, description: "Writes both numbers with the same base (e.g. b = a^t, where t = log_a b), or takes the logarithm of both", points: 1, dimension: reasoning }
+          - { id: reverse, description: "Uses log_b a = 1/t inside the square root", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies t × √(1/t) to √t, saying or using that t is positive, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** ${{b}} = {{a}}^{ {{n}} }$, so $\log_{ {{a}} } {{b}} = {{n}}$ and its square root is {{r}}. The number is ${{a}}^{ {{r}} } = {{v}}$.
+
+    **(b)** Going the other way, $\log_{ {{b}} } {{a}} = \dfrac{1}{ {{n}} }$, and its square root is $\dfrac{1}{ {{r}} }$. The number is
+    $${{b}}^{\frac{1}{ {{r}} } } = {{v}}.$$
+
+    **(c)** Let $t = \log_a b$. Both $a$ and $b$ are greater than 1, so $t > 0$. The first number is $a^{\sqrt{t} }$.
+
+    For the second, $b = a^t$ and $\log_b a = \dfrac{1}{t}$. So
+    $$b^{\sqrt{\log_b a} } = \left(a^t\right)^{\frac{1}{\sqrt{t} } } = a^{\frac{t}{\sqrt{t} } } = a^{\sqrt{t} },$$
+    because $t = \sqrt{t} \times \sqrt{t}$. The two numbers are equal.
+  verify: |
+    def answers(a, b, **rest):
+        t = simplify(log(b)/log(a))
+        s = simplify(log(a)/log(b))
+        t, s = nsimplify(N(t, 30), rational=True), nsimplify(N(s, 30), rational=True)
+        assert Integer(a)**t == b and t*s == 1
+        return {"a": Integer(a)**sqrt(t), "b": simplify(Integer(b)**sqrt(s))}
+
+# Rating: one idea, writing the number as a power of its own root, with parts leading to it; nearest: Specialist questions near 1650.
+- id: meth.logarithms.log-laws.nothing-but-the-product-law
+  title: "Nothing but the Product Law"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ is defined for every positive number. You aren't told that it is a logarithm. You know only that $f(10) = 1$, and that for all positive $x$ and $y$,
+    $$f(xy) = f(x) + f(y).$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f(1)$.
+      rating: 1420
+      answer: { type: numeric, key: '0' }
+    - id: b
+      prompt: |
+        Find $f(0.01)$.
+      rating: 1500
+      answer: { type: numeric, key: '-2' }
+    - id: c
+      prompt: |
+        Explain why $f(x^n) = nf(x)$ for every positive $x$ and every positive whole number $n$. Then prove that for all positive whole numbers $p$ and $q$,
+        $$f\left(10^{\frac{p}{q} }\right) = \frac{p}{q}.$$
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: power, description: "Explains f(xⁿ) = n f(x) by using the rule again and again on a product of n equal factors", points: 1, dimension: reasoning }
+          - { id: root, description: "Looks at a number whose q-th power is a power of 10 (e.g. raises 10^(p/q) to the power q)", points: 1, dimension: reasoning }
+          - { id: apply, description: "Uses the first result on both sides, to get q f(10^(p/q)) = p f(10)", points: 1, dimension: proof }
+          - { id: conclude, description: "Uses f(10) = 1 and divides by q to conclude", points: 1, dimension: proof }
+  solution: |
+    **(a)** Put $x = 1$ and $y = 1$: $f(1) = f(1) + f(1)$. Take $f(1)$ from both sides: $f(1) = 0$.
+
+    **(b)** $f(100) = f(10) + f(10) = 2$. Also $100 \times 0.01 = 1$, so $f(100) + f(0.01) = f(1) = 0$. So $f(0.01) = -2$.
+
+    **(c)** $x^n$ is a product of $n$ factors, each equal to $x$. Each time the rule is used, one factor is taken out and adds $f(x)$. So
+    $$f(x^n) = f(x) + f(x) + \cdots + f(x) = nf(x).$$
+
+    Now let $u = 10^{\frac{p}{q} }$. By the index laws, $u^q = 10^p$. So $f(u^q) = f(10^p)$. Use the first result on both sides:
+    $$qf(u) = pf(10) = p.$$
+    Divide by $q$: $f(u) = \dfrac{p}{q}$, which is what we wanted.
+
+    (So $f$ has the same values as $\log_{10}$ at all of these numbers. The laws of logarithms leave it no choice.)
+  verify: |
+    def answers():
+        one, hundredth, ten = symbols("one hundredth ten")
+        s = solve([one - 2*one, ten - 1, 2*ten + hundredth - one], [one, hundredth, ten], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][one], "b": s[0][hundredth]}
+
+# Rating: splits a number into a power of ten and a number from 1 to 10; nearest anchor: at least one of a group (1380).
+- id: meth.logarithms.log-laws.same-digits-different-size
+  title: "The Same Digits, a Different Size"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Evaluating logarithms"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { d: '3.47', l: '0.5403', B: '347\,000', b: '5.5403', S: '0.00347', s: '-2.4597', q: '3.5403', k: 3470 }
+    - { d: '2.85', l: '0.4548', B: '285\,000', b: '5.4548', S: '0.00285', s: '-2.5452', q: '3.4548', k: 2850 }
+    - { d: '6.12', l: '0.7868', B: '612\,000', b: '5.7868', S: '0.00612', s: '-2.2132', q: '3.7868', k: 6120 }
+  stem: |
+    Use only $\log_{10} {{d}} \approx {{l}}$ to answer these questions. You don't need the $\log$ key of a calculator.
+  parts:
+    - id: a
+      prompt: |
+        Estimate $\log_{10} {{B}}$, to 4 decimal places.
+      rating: 1350
+      answer: { type: numeric, key: '{{b}}', places: 4 }
+    - id: b
+      prompt: |
+        Estimate $\log_{10} {{S}}$, to 4 decimal places.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}', places: 4 }
+    - id: c
+      prompt: |
+        Which number has a logarithm, base 10, of about ${{q}}$?
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Write each number as ${{d}}$ times a power of 10. By the product law, the power of 10 only adds its index.
+
+    **(a)** ${{B}} = {{d}} \times 10^5$, so its logarithm is about $5 + {{l}} = {{b}}$.
+
+    **(b)** ${{S}} = {{d}} \times 10^{-3}$, so its logarithm is about $-3 + {{l}} = {{s}}$.
+
+    **(c)** ${{q}} = 3 + {{l}}$, so the number is about $10^3 \times {{d}} = {{k}}$.
+  verify: |
+    def answers(d, l, q, **rest):
+        n, given = Rational(d), Rational(l)
+        # the power of 10 between the numbers, found by comparing them
+        shift = lambda big: log(big/n, 10)
+        t = Rational(q) - given
+        assert t.is_integer
+        return {"a": given + simplify(shift(n*100000)), "b": given + simplify(shift(n/1000)), "c": n*10**t}
+
+# Rating: turns an average of logarithms into a product and compares two totals; nearest anchor: tape vowels together (1450).
+- id: meth.logarithms.log-laws.average-of-the-logarithms
+  title: "What an Average of Logarithms Tells You"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { n: 6, m: '1.5', p: 9, r: 5, u: '1.2', q: 6, e: 3, x: 1000, M: '2.5' }
+    - { n: 5, m: '2', p: 10, r: 4, u: '1.5', q: 6, e: 4, x: 10000, M: '3' }
+    - { n: 4, m: '2.5', p: 10, r: 3, u: '3', q: 9, e: 1, x: 10, M: '3.5' }
+    - { n: 8, m: '1.25', p: 10, r: 7, u: '1', q: 7, e: 3, x: 1000, M: '2.25' }
+  stem: |
+    A scientist has {{n}} measurements, all of them positive numbers. The mean (average) of their logarithms, base 10, is ${{m}}$.
+  parts:
+    - id: a
+      prompt: |
+        The product of the {{n}} measurements is $10^k$. Find $k$.
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        One measurement is left out. The mean of the logarithms of the other {{r}} is ${{u}}$. Find the measurement that was left out.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{x}}' }
+    - id: c
+      prompt: |
+        All {{n}} measurements are changed to a smaller unit, which multiplies each of them by 10. Find the new mean of the {{n}} logarithms.
+      rating: 1430
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    **(a)** The logarithms add to ${{n}} \times {{m}} = {{p}}$. By the product law, the sum of the logarithms is the logarithm of the product. So the product is $10^{ {{p}} }$, and $k = {{p}}$.
+
+    **(b)** The other {{r}} logarithms add to ${{r}} \times {{u}} = {{q}}$. The logarithm of the missing measurement is the difference, ${{p}} - {{q}} = {{e}}$. So the measurement is $10^{ {{e}} } = {{x}}$.
+
+    **(c)** Multiplying a number by 10 adds $\log_{10} 10 = 1$ to its logarithm. All the logarithms go up by 1, so their mean does too: ${{m}} + 1 = {{M}}$.
+  verify: |
+    def answers(n, m, u, **rest):
+        total = n*Rational(m)
+        left = total - (n - 1)*Rational(u)
+        # a sample set of measurements with this mean, multiplied by 10
+        logs = [total/n + d for d in ([Rational(1, 2), -Rational(1, 2)] + [0]*(n - 2))]
+        new = sum(simplify(log(10*10**t, 10)) for t in logs)/n
+        return {"a": total, "b": 10**left, "c": simplify(new)}
+
+# Rating: finds that a product of two sides' sum and difference is a square, then uses the product law; nearest anchor: groups with no labels (1600).
+- id: meth.logarithms.log-laws.logarithms-in-a-right-angled-triangle
+  title: "Logarithms in a Right-Angled Triangle"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "The laws of logarithms"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1600, proof: 1620 }
+  variants:
+    - { u: '1.5', v: '0.5', c: '\frac{11\sqrt{10} }{2}', p: '10\sqrt{10}', q: '\sqrt{10}' }
+    - { u: '2', v: '0', c: '\frac{101}{2}', p: '100', q: '1' }
+    - { u: '2.5', v: '-0.5', c: '\frac{1001\sqrt{10} }{20}', p: '100\sqrt{10}', q: '\frac{\sqrt{10} }{10}' }
+  stem: |
+    A right-angled triangle has a hypotenuse of length $c$ and shorter sides of lengths $a$ and $b$, where $a \ne 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $\log_a (c + b) + \log_a (c - b) = 2$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product law to write the left side as one logarithm", points: 1, dimension: reasoning }
+          - { id: triangle, description: "Uses Pythagoras' theorem to show that (c + b)(c − b) = a²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the sum is the logarithm of a² to base a, which is 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        In one of these triangles, $a = 10$ and $\log_{10}(c + b) = {{u}}$. Find the exact length of the hypotenuse.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '{{c}}', form: [exact] }
+  solution: |
+    **(a)** The hypotenuse is the longest side, so $c - b$ is positive and both logarithms exist. By the product law,
+    $$\log_a (c + b) + \log_a (c - b) = \log_a\left((c + b)(c - b)\right) = \log_a\left(c^2 - b^2\right).$$
+    By Pythagoras' theorem, $a^2 + b^2 = c^2$, so $c^2 - b^2 = a^2$. The sum is $\log_a\left(a^2\right) = 2$.
+
+    **(b)** By part (a), $\log_{10}(c - b) = 2 - {{u}} = {{v}}$. So
+    $$c + b = 10^{ {{u}} } = {{p}} \qquad \text{and} \qquad c - b = 10^{ {{v}} } = {{q}}.$$
+    Add the two equations and divide by 2:
+    $$c = \frac{1}{2}\left({{p}} + {{q}}\right) = {{c}}.$$
+  verify: |
+    def answers(u, **rest):
+        b, c = symbols("b c", positive=True)
+        s = solve([c**2 - b**2 - 100, c + b - 10**Rational(u)], [b, c], dict=True)
+        assert len(s) == 1
+        return {"b": nsimplify(simplify(s[0][c]))}
+
+# Rating: one idea, that only a power of 2 can have a power equal to a power of 2; nearest: Specialist questions near 1640.
+- id: meth.logarithms.log-laws.whole-number-or-irrational
+  title: "Whole or Irrational, With Nothing in Between"
+  skills: { primary: meth.logarithms.log-laws }
+  subsection: "Logarithms as indices"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1700, proof: 1720 }
+  stem: |
+    A *rational* number can be written as $\dfrac{p}{q}$, where $p$ and $q$ are integers and $q \ne 0$. Other real numbers are *irrational*.
+
+    You may use this fact: every whole number greater than 1 can be written as a product of primes in only one way, apart from the order.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ be a positive whole number. Prove that if $\log_2 n$ is rational, then it is a whole number.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: index, description: "Writes log₂ n = p/q with q positive and turns it into n^q = 2^p", points: 1, dimension: reasoning }
+          - { id: primes, description: "Shows that n can't have a prime factor other than 2, because n^q = 2^p has none", points: 1, dimension: reasoning }
+          - { id: power, description: "Deduces that n is a power of 2 (or n = 1)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that log₂ n is a whole number, with n = 1 covered", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For how many of the whole numbers $n = 1, 2, 3, \ldots, 1000$ is $\log_2 n$ irrational?
+      rating: 1590
+      answer: { type: numeric, key: '990' }
+    - id: c
+      prompt: |
+        Is the result in part (a) still true if the base is 4 instead of 2? Prove it, or give an example to show that it isn't.
+      marks: 1
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: example, description: "Says that it isn't true, with a correct example such as log₄ 2 = 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If $n = 1$, then $\log_2 n = 0$, which is a whole number. Now let $n \ge 2$, so $\log_2 n$ is positive.
+
+    Suppose that $\log_2 n = \dfrac{p}{q}$, where $p$ and $q$ are positive whole numbers. (Any positive rational number can be written like this.) Then $n = 2^{\frac{p}{q}}$, so
+    $$n^q = 2^p.$$
+    The right side is a product of 2s only. If $n$ had any other prime factor, $n^q$ would have it as well. But a number can be written as a product of primes in only one way, so this is impossible. So 2 is the only prime factor of $n$.
+
+    This means that $n = 2^k$ for some whole number $k$, and $\log_2 n = k$ is a whole number.
+
+    **(b)** By part (a), $\log_2 n$ is rational only when $n$ is a power of 2 (with $2^0 = 1$). From 1 to 1000 these are $1, 2, 4, \ldots, 512 = 2^9$, which is 10 numbers. For the other $1000 - 10 = 990$ numbers, the logarithm is irrational.
+
+    **(c)** No. For example, $4^{\frac{1}{2}} = 2$, so $\log_4 2 = \dfrac{1}{2}$. This is rational, but it isn't a whole number.
+  verify: |
+    def answers():
+        return {"b": sum(1 for n in range(1, 1001) if n > 1 and set(factorint(n)) != {2})}

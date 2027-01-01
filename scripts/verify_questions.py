@@ -16,8 +16,8 @@ or sec(x)**2 - sec(x) - 2 = 0 on [0, 2pi]), and a check that only substitutes th
 notices. Solve a polynomial in sin, cos or sec first and then each basic equation, or count the roots
 numerically across the interval, so a missing root fails.
 
-Usage: python3 scripts/verify_questions.py [--only ID,ID,...] [PATH ...] > out.jsonl
-PATH is a question file or a folder of them (default content/questions). --only limits the run to those question IDs.
+Usage: python3 scripts/verify_questions.py [--only ID,ID,...|-] [PATH ...] > out.jsonl
+PATH is a question file or a folder of them (default content/questions). --only limits the run to those question IDs; "-" reads them from standard input, one on each line.
 Variants run in parallel, one process per CPU, and print in file order.
 """
 import json
@@ -94,7 +94,7 @@ def tasks(paths, only):
 def main(argv) -> int:
     only = None
     if argv[:1] == ["--only"]:
-        only = set(filter(None, argv[1].split(",")))
+        only = set((sys.stdin.read() if argv[1] == "-" else argv[1].replace(",", "\n")).split())
         argv = argv[2:]
     work = list(tasks(argv or ["content/questions"], only))
     failures = 0

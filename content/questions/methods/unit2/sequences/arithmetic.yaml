@@ -1,0 +1,1289 @@
+# Arithmetic sequences (2.2.1–2.2.3): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.sequences.arithmetic.follow-the-rule
+  title: "Following an Add-On Rule"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1040
+  responseSkills: { calculation: 1000, reading: 1010 }
+  variants:
+    - { a: 9, s: '+ 4', d: 4, v: 21, w: '13,\; 17,\; 21' }
+    - { a: 30, s: '- 7', d: -7, v: 9, w: '23,\; 16,\; 9' }
+    - { a: -5, s: '+ 6', d: 6, v: 13, w: '1,\; 7,\; 13' }
+    - { a: 2, s: '- 3', d: -3, v: -7, w: '-1,\; -4,\; -7' }
+  stem: |
+    A sequence has the rule $t_{n+1} = t_n {{s}}$, $t_1 = {{a}}$. Find $t_4$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Apply the rule three times, starting from ${{a}}$. The next terms are ${{w}}$, so $t_4 = {{v}}$.
+  verify: |
+    def answers(a, d, **rest):
+        t = a
+        for _ in range(3):
+            t = t + d
+        return {"a": t}
+
+- id: meth.sequences.arithmetic.formula-from-a-list
+  title: "A Formula From the First Four Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1130
+  responseSkills: { calculation: 1080 }
+  variants:
+    - { L: '4,\; 10,\; 16,\; 22', t1: 4, t2: 10, d: 6, k: '6n - 2' }
+    - { L: '15,\; 12,\; 9,\; 6', t1: 15, t2: 12, d: -3, k: '18 - 3n' }
+    - { L: '7,\; 16,\; 25,\; 34', t1: 7, t2: 16, d: 9, k: '9n - 2' }
+    - { L: '-3,\; 2,\; 7,\; 12', t1: -3, t2: 2, d: 5, k: '5n - 8' }
+  stem: |
+    Find a formula for the $n$th term of the arithmetic sequence ${{L}}, \ldots$
+  parts:
+    - id: a
+      prompt: $t_n =$
+      answer: { type: expression, key: '{{k}}', vars: { n: { domain: [1, 20] } } }
+  solution: |
+    The first term is ${{t1}}$ and the common difference is ${{d}}$, so
+    $$t_n = {{t1}} + (n - 1) \times ({{d}}) = {{k}}.$$
+  verify: |
+    def answers(t1, t2, **rest):
+        n = symbols("n")
+        return {"a": interpolate([(1, t1), (2, t2)], n)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.sequences.arithmetic.position-of-a-value
+  title: "Where Does the Number Sit?"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1250
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { L: '8,\; 13,\; 18', a: 8, d: 5, v: 243, k: 48, g: 235 }
+    - { L: '100,\; 94,\; 88', a: 100, d: -6, v: -140, k: 41, g: -240 }
+    - { L: '17,\; 28,\; 39', a: 17, d: 11, v: 380, k: 34, g: 363 }
+  stem: |
+    Which term of the arithmetic sequence ${{L}}, \ldots$ is equal to ${{v}}$?
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Here $t_1 = {{a}}$ and $d = {{d}}$. Set the general term equal to the value:
+    $${{a}} + (n - 1) \times ({{d}}) = {{v}}, \qquad \text{so} \qquad (n - 1) \times ({{d}}) = {{g}}.$$
+
+    Dividing by ${{d}}$ and adding 1 gives $n = {{k}}$.
+  verify: |
+    def answers(a, d, v, **rest):
+        t, n = a, 1
+        while t != v:
+            t, n = t + d, n + 1
+            assert n < 500
+        return {"a": n}
+
+- id: meth.sequences.arithmetic.years-of-simple-interest
+  title: "How Long the Money Was Invested"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1270
+  responseSkills: { calculation: 1220, reading: 1230 }
+  words: { who: person }
+  variants:
+    - { P: 4000, r: 5, I: 200, V: 5400, k: 7, g: 1400 }
+    - { P: 2500, r: 6, I: 150, V: 4300, k: 12, g: 1800 }
+    - { P: 8000, r: 3.5, I: 280, V: 10520, k: 9, g: 2520 }
+  stem: |
+    {{who}} invests \${{P}} at simple interest of {{r}}% per year. After how many years is the investment worth \${{V}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Simple interest is always worked out on the \${{P}} first invested, so each year adds {{r}}% of \${{P}}, which is \${{I}}.
+
+    The total interest is ${{V}} - {{P}} = {{g}}$ dollars. The number of years is ${{g}} \div {{I}} = {{k}}$.
+  verify: |
+    def answers(P, r, V, **rest):
+        value, years = Rational(P), 0
+        while value < V:
+            value, years = value + P*Rational(str(r))/100, years + 1
+        assert value == V
+        return {"a": years}
+
+- id: meth.sequences.arithmetic.two-known-terms
+  title: "First Term and Difference From Two Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { p: 6, q: 15, x: 23, y: 59, d: 4, a: 3, s: 9, c: 36, b: 5 }
+    - { p: 4, q: 14, x: 50, y: -15, d: '-6.5', a: '69.5', s: 10, c: -65, b: 3 }
+    - { p: 9, q: 21, x: 14, y: 32, d: '1.5', a: 2, s: 12, c: 18, b: 8 }
+  stem: |
+    An arithmetic sequence has $t_{ {{p}} } = {{x}}$ and $t_{ {{q}} } = {{y}}$.
+  parts:
+    - id: a
+      prompt: The common difference
+      rating: 1240
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: The first term
+      rating: 1290
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** From $t_{ {{p}} }$ to $t_{ {{q}} }$ is {{s}} steps, and the change is ${{c}}$. So $d = \dfrac{ {{c}} }{ {{s}} } = {{d}}$.
+
+    **(b)** The first term is {{b}} steps before $t_{ {{p}} }$, so
+    $$t_1 = {{x}} - {{b}} \times ({{d}}) = {{a}}.$$
+  verify: |
+    def answers(p, q, x, y, **rest):
+        T, D = symbols("T D")
+        s = solve([T + (p - 1)*D - x, T + (q - 1)*D - y], [T, D])
+        return {"a": s[D], "b": s[T]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.sequences.arithmetic.terms-in-a-range
+  title: "Counting the Terms in a Range"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { L: '11,\; 18,\; 25', a: 11, d: 7, lo: 200, hi: 500, f: '7n + 4', lb: 28, ub: '70.9', first: 29, last: 70, k: 42 }
+    - { L: '5,\; 14,\; 23', a: 5, d: 9, lo: 300, hi: 700, f: '9n - 4', lb: '33.8', ub: '78.2', first: 34, last: 78, k: 45 }
+    - { L: '20,\; 26,\; 32', a: 20, d: 6, lo: 150, hi: 400, f: '6n + 14', lb: '22.7', ub: '64.3', first: 23, last: 64, k: 42 }
+  stem: |
+    How many terms of the arithmetic sequence ${{L}}, \ldots$ are greater than {{lo}} and less than {{hi}}?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The general term is $t_n = {{f}}$. We need ${{lo}} < {{f}} < {{hi}}$.
+
+    - ${{f}} > {{lo}}$ gives $n > {{lb}}$ (to 1 decimal place if it isn't exact), so the first such term is $t_{ {{first}} }$.
+    - ${{f}} < {{hi}}$ gives $n < {{ub}}$ to 1 decimal place, so the last is $t_{ {{last}} }$.
+
+    From position {{first}} to position {{last}} there are ${{last}} - {{first}} + 1 = {{k}}$ terms.
+  verify: |
+    def answers(a, d, lo, hi, **rest):
+        return {"a": len([t for t in range(a, hi, d) if t > lo])}
+
+- id: meth.sequences.arithmetic.spot-the-arithmetic-rules
+  title: "Which Rules Give Arithmetic Sequences?"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1400
+  responseSkills: { reasoning: 1390, reading: 1360 }
+  stem: |
+    Which of these rules give an arithmetic sequence? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$t_{n+1} = t_n - 7,\; t_1 = 2$' }
+        - { id: b, text: '$t_{n+1} = 2t_n,\; t_1 = 3$' }
+        - { id: c, text: '$t_{n+1} = t_n + n,\; t_1 = 4$' }
+        - { id: d, text: '$t_n = 3 - 4n$' }
+        - { id: e, text: '$t_{n+1} = 10 - t_n,\; t_1 = 3$' }
+        - { id: f, text: '$t_{n+1} = 2t_n - t_{n-1},\; t_1 = 1,\; t_2 = 6$' }
+      answer: { type: multi-select, key: [a, d, f] }
+  solution: |
+    A sequence is arithmetic when $t_{n+1} - t_n$ is the same number for every $n$.
+
+    - $t_{n+1} = t_n - 7$ subtracts 7 every time. **Arithmetic.**
+    - $t_{n+1} = 2t_n$ gives $3, 6, 12, \ldots$ with differences 3 and 6. Not arithmetic.
+    - $t_{n+1} = t_n + n$ adds 1, then 2, then 3. Not arithmetic.
+    - $t_n = 3 - 4n$ goes down by 4 every time $n$ goes up by 1. **Arithmetic.**
+    - $t_{n+1} = 10 - t_n$ gives $3, 7, 3, 7, \ldots$ with differences 4 and $-4$. Not arithmetic.
+    - $t_{n+1} = 2t_n - t_{n-1}$ rearranges to $t_{n+1} - t_n = t_n - t_{n-1}$. This says that each difference equals the one before it, so every difference is $6 - 1 = 5$. **Arithmetic.**
+
+- id: meth.sequences.arithmetic.principal-and-rate
+  title: "The Investment Behind Two Balances"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1400
+  responseSkills: { calculation: 1350, reading: 1360 }
+  variants:
+    - { m: 4, n: 9, x: 5900, y: 7025, P: 5000, r: '4.5', I: 225, g: 1125, s: 5, z: 900 }
+    - { m: 3, n: 10, x: 4720, y: 6400, P: 4000, r: 6, I: 240, g: 1680, s: 7, z: 720 }
+    - { m: 5, n: 8, x: 8625, y: 9300, P: 7500, r: 3, I: 225, g: 675, s: 3, z: 1125 }
+  stem: |
+    An amount of money earns simple interest at a fixed yearly rate. It is worth \${{x}} after {{m}} years and \${{y}} after {{n}} years.
+  parts:
+    - id: a
+      prompt: The amount first invested, in dollars
+      rating: 1370
+      answer: { type: numeric, key: '{{P}}' }
+    - id: b
+      prompt: The interest rate, as a percentage per year
+      rating: 1400
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Simple interest adds the same amount each year. In {{s}} years the value rises by ${{y}} - {{x}} = {{g}}$ dollars, so each year adds ${{g}} \div {{s}} = {{I}}$ dollars.
+
+    **(a)** In the first {{m}} years the interest is ${{m}} \times {{I}} = {{z}}$ dollars. The amount first invested is ${{x}} - {{z}} = {{P}}$ dollars.
+
+    **(b)** The rate is found from the amount *first* invested: $\dfrac{ {{I}} }{ {{P}} } \times 100$, which is {{r}}% per year.
+  verify: |
+    def answers(m, n, x, y, **rest):
+        P, r = symbols("P r", positive=True)
+        s = solve([P + m*r - x, P + n*r - y], [P, r])
+        return {"a": s[P], "b": N(100*s[r]/s[P], 20)}
+
+- id: meth.sequences.arithmetic.expressions-in-a-row
+  title: "Three Expressions in Arithmetic Sequence"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { A: '2k - 1', B: '4k + 3', C: '9k - 5', D1: '2k + 4', D2: '5k - 8', k: 4, x: 7, d: 12, v: 235, a1: 2, a0: -1, b1: 4, b0: 3, c1: 9, c0: -5 }
+    - { A: 'k + 5', B: '3k - 2', C: '4k + 1', D1: '2k - 7', D2: 'k + 3', k: 10, x: 15, d: 13, v: 262, a1: 1, a0: 5, b1: 3, b0: -2, c1: 4, c0: 1 }
+    - { A: '5k + 2', B: '3k + 6', C: '4k - 5', D1: '-2k + 4', D2: 'k - 11', k: 5, x: 27, d: -6, v: -87, a1: 5, a0: 2, b1: 3, b0: 6, c1: 4, c0: -5 }
+  stem: |
+    The first three terms of an arithmetic sequence are ${{A}}$, ${{B}}$ and ${{C}}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: $k =$
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: $t_{20} =$
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The two differences must be equal.
+    $$({{B}}) - ({{A}}) = {{D1}}, \qquad ({{C}}) - ({{B}}) = {{D2}}.$$
+    Solving ${{D1}} = {{D2}}$ gives $k = {{k}}$.
+
+    **(b)** With $k = {{k}}$, the first term is ${{x}}$ and the difference is $d = {{d}}$. So
+    $$t_{20} = {{x}} + 19 \times ({{d}}) = {{v}}.$$
+  verify: |
+    def answers(a1, a0, b1, b0, c1, c0, **rest):
+        k = symbols("k")
+        A, B, C = a1*k + a0, b1*k + b0, c1*k + c0
+        s = solve(2*B - A - C, k)[0]
+        t = [e.subs(k, s) for e in (A, B, C)]
+        assert t[1] - t[0] == t[2] - t[1]
+        return {"a": s, "b": t[0] + 19*(t[1] - t[0])}
+
+- id: meth.sequences.arithmetic.one-account-overtakes
+  title: "When the Smaller Investment Overtakes"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1380 }
+  words: { p: person, q: person }
+  variants:
+    - { A: 3000, r: 7, B: 3600, s: '4.5', i: 210, j: 162, e: 48, g: 600, b: '12.5', k: 13 }
+    - { A: 5000, r: 6, B: 5800, s: 4, i: 300, j: 232, e: 68, g: 800, b: '11.8', k: 12 }
+    - { A: 2000, r: 8, B: 2500, s: 5, i: 160, j: 125, e: 35, g: 500, b: '14.3', k: 15 }
+  stem: |
+    {{p}} invests \${{A}} at simple interest of {{r}}% per year. On the same day, {{q}} invests \${{B}} at simple interest of {{s}}% per year. Interest is added at the end of each year.
+
+    After how many years is {{p}}'s investment first worth more than {{q}}'s?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Each year adds \${{i}} to {{p}}'s investment and \${{j}} to {{q}}'s. So {{p}} catches up by ${{i}} - {{j}} = {{e}}$ dollars a year.
+
+    The gap at the start is ${{B}} - {{A}} = {{g}}$ dollars. It is closed when ${{e}}n > {{g}}$, which gives $n > {{b}}$ to 1 decimal place.
+
+    Interest is only added at the end of a year, so the answer is {{k}} years.
+  verify: |
+    def answers(A, r, B, s, **rest):
+        x, y, n = Rational(A), Rational(B), 0
+        while x <= y:
+            x += Rational(A)*Rational(str(r))/100
+            y += Rational(B)*Rational(str(s))/100
+            n += 1
+        return {"a": n}
+
+- id: meth.sequences.arithmetic.training-plan
+  title: "A Training Plan With Easier Weeks"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, reading: 1450 }
+  words: { who: person }
+  stem: |
+    {{who}} runs 10 km in week 1 of a training plan. Each week's distance is 2 km more than the week before, except in weeks 5, 9, 13, and so on (every fourth week after week 1), when it is 3 km less than the week before.
+
+    In which week does {{who}} first run 29 km or more?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '23' }
+  solution: |
+    Group the weeks in fours:
+
+    | Weeks | Distances (km) |
+    |---|---|
+    | 1–4 | 10, 12, 14, 16 |
+    | 5–8 | 13, 15, 17, 19 |
+    | 9–12 | 16, 18, 20, 22 |
+
+    From one block to the next, every distance goes up by $2 + 2 + 2 - 3 = 3$ km. So the longest runs of the blocks, $16, 19, 22, \ldots$, are arithmetic, and block $m$ has longest run $16 + 3(m - 1) = 3m + 13$.
+
+    For 29 km to be reached in block $m$ we need $3m + 13 \ge 29$, so $m \ge 5.33$ to 2 decimal places. The first such block is block 6, with longest run 31 km.
+
+    Block 6 is weeks 21 to 24, with distances 25, 27, 29 and 31 km. The first of these that is at least 29 km is in week 23.
+  verify: |
+    def answers():
+        week, km = 1, 10
+        while km < 29:
+            week += 1
+            km += -3 if week % 4 == 1 else 2
+        return {"a": week}
+
+- id: meth.sequences.arithmetic.one-term-from-a-sum
+  title: "The One Term You Can Find"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510 }
+  stem: |
+    In an arithmetic sequence, $t_2 + t_5 + t_{11} = 48$. This isn't enough to find the first term or the common difference, but it does fix the value of exactly one term, $t_m$.
+  parts:
+    - id: a
+      prompt: $m =$
+      rating: 1520
+      answer: { type: numeric, key: '6' }
+    - id: b
+      prompt: $t_m =$
+      rating: 1510
+      answer: { type: numeric, key: '16' }
+  solution: |
+    Write each term using $t_1$ and $d$:
+    $$(t_1 + d) + (t_1 + 4d) + (t_1 + 10d) = 3t_1 + 15d = 48.$$
+
+    Dividing by 3 gives $t_1 + 5d = 16$. The left side is $t_1$ with $d$ added 5 times, which is $t_6$. So $m = 6$ and $t_6 = 16$.
+  verify: |
+    def answers():
+        T, D = symbols("T D")
+        t = lambda n: T + (n - 1)*D
+        free = solve(t(2) + t(5) + t(11) - 48, T)[0]
+        fixed = [n for n in range(1, 60) if not expand(t(n).subs(T, free)).has(D)]
+        assert len(fixed) == 1
+        return {"a": fixed[0], "b": expand(t(fixed[0]).subs(T, free))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.sequences.arithmetic.terms-shared-by-two-sequences
+  title: "Numbers in Both Sequences"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    How many numbers less than 1000 are in both of these arithmetic sequences?
+    $$7,\; 11,\; 15,\; 19,\; \ldots \qquad \text{and} \qquad 5,\; 12,\; 19,\; 26,\; \ldots$$
+  parts:
+    - id: a
+      answer: { type: numeric, key: '36' }
+  solution: |
+    The first number in both lists is 19.
+
+    From 19, the first sequence moves on by 4s and the second by 7s. They next meet after a distance that is a multiple of both 4 and 7. The smallest such distance is 28, and every later meeting is another 28 further on.
+
+    So the shared numbers are $19, 47, 75, \ldots$, an arithmetic sequence with $t_n = 19 + 28(n - 1) = 28n - 9$.
+
+    For $28n - 9 < 1000$ we need $n < 36.04$ to 2 decimal places. There are 36 shared numbers.
+  verify: |
+    def answers():
+        return {"a": len(set(range(7, 1000, 4)) & set(range(5, 1000, 7)))}
+
+- id: meth.sequences.arithmetic.right-triangle-sides
+  title: "A Right Triangle With Sides in Sequence"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    The side lengths of a right triangle, in centimeters, are three terms in a row of an arithmetic sequence with $d > 0$. The area of the triangle is 150 cm².
+
+    Find the three side lengths.
+  parts:
+    - id: a
+      answer: { type: set, key: ['15', '20', '25'] }
+  solution: |
+    Call the middle side $m$. The sides are $m - d$, $m$ and $m + d$, and the longest, $m + d$, is the hypotenuse. By Pythagoras,
+    $$(m - d)^2 + m^2 = (m + d)^2.$$
+
+    Expand: $m^2 - 2md + d^2 + m^2 = m^2 + 2md + d^2$, which simplifies to $m^2 = 4md$. Since $m$ is a length, it isn't 0, so $m = 4d$.
+
+    The sides are $3d$, $4d$ and $5d$. The area is $\dfrac{1}{2} \times 3d \times 4d = 6d^2 = 150$, so $d^2 = 25$ and $d = 5$.
+
+    The sides are 15, 20 and 25 cm.
+  verify: |
+    def answers():
+        m, d = symbols("m d", positive=True)
+        s = solve([(m - d)**2 + m**2 - (m + d)**2, m*(m - d)/2 - 150], [m, d], dict=True)
+        assert len(s) == 1
+        M, D = s[0][m], s[0][d]
+        return {"a": [M - D, M, M + D]}
+
+- id: meth.sequences.arithmetic.each-term-from-a-fraction
+  title: "A Rule With the Last Term in the Denominator"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    A sequence has $t_1 = \dfrac{2}{3}$ and
+    $$t_{n+1} = \frac{t_n}{1 + 2t_n}.$$
+    Find the exact value of $t_{50}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2}{199}', form: [exact] }
+  solution: |
+    The rule is easier to follow upside down. Take the reciprocal of both sides:
+    $$\frac{1}{t_{n+1}} = \frac{1 + 2t_n}{t_n} = \frac{1}{t_n} + 2.$$
+
+    So the reciprocals form an arithmetic sequence with first term $\dfrac{3}{2}$ and common difference 2. Then
+    $$\frac{1}{t_{50}} = \frac{3}{2} + 49 \times 2 = \frac{199}{2}, \qquad \text{so} \qquad t_{50} = \frac{2}{199}.$$
+  verify: |
+    def answers():
+        t = Rational(2, 3)
+        for _ in range(49):
+            t = t/(1 + 2*t)
+        return {"a": t}
+
+- id: meth.sequences.arithmetic.positions-and-values-swapped
+  title: "Positions and Values Swapped"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1560 }
+  stem: |
+    An arithmetic sequence has $t_p = q$ and $t_q = p$, where $p$ and $q$ are different positive whole numbers. Prove that $t_{p+q} = 0$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: difference, description: "Sets up an equation for d from the two given terms (e.g. p − q = (q − p)d)", points: 1, dimension: reasoning }
+          - { id: minus-one, description: "Finds d = −1, using p ≠ q to divide", points: 1, dimension: reasoning }
+          - { id: target, description: "Writes t_(p+q) from known terms (e.g. t_(p+q) = t_p + qd)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Substitutes to complete the proof that t_(p+q) = 0", points: 1, dimension: proof }
+  solution: |
+    From $t_p$ to $t_q$ is $q - p$ steps of size $d$ (steps backward if $q < p$), so
+    $$t_q - t_p = (q - p)d, \qquad \text{which gives} \qquad p - q = (q - p)d.$$
+
+    Since $p \ne q$, we can divide by $q - p$, and $d = -1$.
+
+    From $t_p$ to $t_{p+q}$ is $q$ more steps, so
+    $$t_{p+q} = t_p + qd = q + q \times (-1) = 0.$$
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.sequences.arithmetic.never-all-prime
+  title: "An Arithmetic Sequence Can't Be All Primes"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
+  stem: |
+    An arithmetic sequence has a first term and a common difference that are both positive whole numbers. Prove that at least one of its terms is not a prime number.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: general, description: "Works with a general first term and difference, not one example", points: 1, dimension: proof }
+          - { id: choose, description: "Identifies a particular term that must have a factor (e.g. the term a steps after the first, where a = t₁)", points: 2, dimension: reasoning }
+          - { id: factor, description: "Writes that term as a product of two whole numbers, both greater than 1 (e.g. a + ad = a(1 + d))", points: 1, dimension: reasoning }
+          - { id: complete, description: "Deals with the case where the first term is 1 (or otherwise makes sure both factors exceed 1) and concludes", points: 1, dimension: proof }
+  solution: |
+    Let the first term be $a$ and the common difference be $d$.
+
+    **If $a = 1$,** the first term is 1, which is not prime, so we are done.
+
+    **If $a > 1$,** look at the term $a$ steps after the first, $t_{a+1}$:
+    $$t_{a+1} = a + a \times d = a(1 + d).$$
+
+    Both factors are whole numbers. Here $a > 1$, and $1 + d > 1$ because $d \ge 1$. So $t_{a+1}$ is a product of two whole numbers greater than 1, and it is not prime.
+
+    In both cases at least one term is not prime.
+
+- id: meth.sequences.arithmetic.one-square-means-more
+  title: "One Perfect Square Leads to More"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720, clarity: 1680 }
+  stem: |
+    An arithmetic sequence has positive whole number terms and a common difference $d$ that is a positive whole number.
+  parts:
+    - id: a
+      prompt: The sequence $2, 5, 8, 11, \ldots$ contains no perfect squares. Prove this.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: remainder, description: "Describes the terms by their remainder (e.g. every term is 2 more than a multiple of 3)", points: 1, dimension: reasoning }
+          - { id: cases, description: "Finds the possible remainders of a square, covering every whole number (e.g. (3k)², (3k + 1)² and (3k + 2)²)", points: 1, dimension: proof }
+          - { id: conclude, description: "Compares the two and concludes that no term is a square", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that if such a sequence contains one perfect square, then it contains infinitely many.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: start, description: "Takes a general square m² in the sequence and looks for others a whole number of steps of d later", points: 1, dimension: proof }
+          - { id: find, description: "Gives larger squares that work (e.g. (m + d)², or (m + kd)² for every whole k)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows the difference from m² is a multiple of d, so these squares are terms (e.g. (m + d)² − m² = d(2m + d))", points: 1, dimension: reasoning }
+          - { id: infinite, description: "Explains clearly why this gives infinitely many", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Every term is $2 + 3 \times (\text{a whole number})$, so it leaves remainder 2 when divided by 3.
+
+    Every whole number is $3k$, $3k + 1$ or $3k + 2$ for some whole number $k$. Their squares are
+    $$(3k)^2 = 3(3k^2), \qquad (3k + 1)^2 = 3(3k^2 + 2k) + 1, \qquad (3k + 2)^2 = 3(3k^2 + 4k + 1) + 1.$$
+
+    So a square leaves remainder 0 or 1 when divided by 3, never 2. No term is a square.
+
+    **(b)** Suppose $m^2$ is a term, where $m$ is a positive whole number. Consider $(m + d)^2$:
+    $$(m + d)^2 - m^2 = 2md + d^2 = d(2m + d).$$
+
+    This is $d$ multiplied by the positive whole number $2m + d$. So starting at the term $m^2$ and taking $2m + d$ more steps of size $d$ lands exactly on $(m + d)^2$. That is a larger perfect square in the sequence.
+
+    The same argument now applies to $(m + d)^2$, which gives $(m + 2d)^2$, and so on forever. Each square is larger than the one before it, so they are all different, and there are infinitely many.
+
+- id: meth.sequences.arithmetic.roots-in-one-sequence
+  title: "Square Roots in One Arithmetic Sequence"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1770
+  responseSkills: { reasoning: 1760, proof: 1760 }
+  stem: |
+    Prove that $\sqrt{2}$, $\sqrt{3}$ and $\sqrt{5}$ can't all be terms of the same arithmetic sequence. They don't have to be next to each other, and the first term and common difference can be any real numbers.
+
+    You may use the fact that $\sqrt{6}$ is irrational: it can't be written as a fraction of two whole numbers.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes all three are terms and writes their differences as whole-number multiples of d", points: 1, dimension: proof }
+          - { id: ratio, description: "Eliminates d to get a relation with only whole numbers or a rational number r (e.g. (√5 − √3)/(√3 − √2) = r)", points: 1, dimension: reasoning }
+          - { id: square, description: "Rearranges and squares to leave √6 as the only root", points: 2, dimension: reasoning }
+          - { id: nonzero, description: "Checks that the number multiplying √6 isn't 0 (e.g. r > 0)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Reaches the contradiction that √6 is rational and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose all three are terms of a sequence with common difference $d$. Any two terms differ by a whole number of steps, so
+    $$\sqrt{3} - \sqrt{2} = kd \qquad \text{and} \qquad \sqrt{5} - \sqrt{3} = md$$
+    for some whole numbers $k$ and $m$, which could be negative. The left sides are both positive, so $k$, $m$ and $d$ aren't 0, and $k$ and $m$ have the same sign.
+
+    Divide the second equation by the first. With $r = \dfrac{m}{k}$, which is a positive fraction of whole numbers,
+    $$\sqrt{5} - \sqrt{3} = r\left(\sqrt{3} - \sqrt{2}\right), \qquad \text{so} \qquad \sqrt{5} = (1 + r)\sqrt{3} - r\sqrt{2}.$$
+
+    Square both sides:
+    $$5 = 3(1 + r)^2 + 2r^2 - 2r(1 + r)\sqrt{6}.$$
+
+    Since $r > 0$, the number $2r(1 + r)$ isn't 0, so we can solve for $\sqrt{6}$:
+    $$\sqrt{6} = \frac{3(1 + r)^2 + 2r^2 - 5}{2r(1 + r)}.$$
+
+    Because $r$ is a fraction of whole numbers, so is the right side. But $\sqrt{6}$ is irrational, which is a contradiction. So the three roots can't all be terms of one arithmetic sequence.
+
+# Rating: turns "doubles" into the size of the interest, then explains why the next doubling is slower; nearest anchor: a typical exam question (1420).
+- id: meth.sequences.arithmetic.second-doubling
+  title: "The Second Doubling Takes Longer"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440, clarity: 1390 }
+  variants:
+    - { T: 20, r: 5, n: 60, m: 40 }
+    - { T: 25, r: 4, n: 75, m: 50 }
+    - { T: 40, r: '2.5', n: 120, m: 80 }
+  stem: |
+    An amount of money is invested at simple interest. After exactly {{T}} years, it is worth twice as much as at the start.
+  parts:
+    - id: a
+      prompt: Find the interest rate, as a percentage per year. (Leave out the % sign.)
+      rating: 1340
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: How many years after the start is it worth four times as much as at the start?
+      rating: 1410
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: |
+        The money doubles once in the first {{T}} years, and then it doubles again. Explain why the second doubling takes longer than the first.
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: constant, description: "Explains that the same number of dollars is added every year, but the second doubling needs twice as many dollars as the first", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let the amount at the start be $P$ dollars. In {{T}} years the interest is another $P$ dollars. Simple interest adds the same amount each year, so each year adds $\dfrac{P}{ {{T}} }$. This is $\dfrac{100}{ {{T}} } = {{r}}$% of $P$.
+
+    **(b)** To be worth $4P$, the money must earn $3P$ of interest. It earns $P$ in every {{T}} years, so this takes $3 \times {{T}} = {{n}}$ years.
+
+    **(c)** Simple interest adds the same number of dollars every year. To go from $P$ to $2P$, it must add $P$ dollars, which takes {{T}} years. To go from $2P$ to $4P$, it must add $2P$ dollars. That is twice as much, so it takes twice as long, {{m}} years.
+  verify: |
+    def answers(T, **rest):
+        r, n = symbols("r n", positive=True)
+        value = lambda y, q: 1 + q*y/100
+        rate = solve(value(T, r) - 2, r)[0]
+        return {"a": rate, "b": solve(value(n, rate) - 4, n)[0]}
+
+# Rating: moves between rows and columns to find more differences until the corner is reached; nearest anchor: a separable equation with care (1480).
+- id: meth.sequences.arithmetic.table-of-sequences
+  title: "Every Row and Every Column Is Arithmetic"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1500
+  responseSkills: { calculation: 1440, reasoning: 1500 }
+  variants:
+    - { p: 8, q: 6, r: 34, s: 21, d: 7, m: 20, e: 6, b: 32, f: 11, k: 54, g: 10, h: 2, t: 2 }
+    - { p: 9, q: 7, r: 23, s: 15, d: 4, m: 15, e: 3, b: 21, f: 6, k: 33, g: 9, h: 1, t: 5 }
+    - { p: 11, q: 9, r: 21, s: 18, d: 3, m: 15, e: 2, b: 19, f: 1, k: 21, g: 17, h: 4, t: 1 }
+  stem: |
+    There is a number in each of the 25 squares of this table. Every row, read from left to right, is an arithmetic sequence. So is every column, read from top to bottom. Only four of the numbers are shown.
+
+    | | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | **Row 1** | | | {{p}} | | |
+    | **Row 2** | | | | | |
+    | **Row 3** | {{q}} | | | | {{r}} |
+    | **Row 4** | | | | | |
+    | **Row 5** | | {{s}} | | | |
+  parts:
+    - id: a
+      prompt: Find the last number in row 5.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the first number in row 1.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Two numbers in the same row or column are enough to fill it in.
+
+    **(a)** **Row 3** goes from {{q}} to {{r}} in 4 steps, so its common difference is {{d}}. Its middle number, in column 3, is ${{q}} + 2 \times {{d}} = {{m}}$.
+
+    **Column 3** now has {{p}} at the top and {{m}} in row 3. That is 2 steps, so its common difference is {{e}}. Its number in row 5 is ${{m}} + 2 \times {{e}} = {{b}}$.
+
+    **Row 5** now has {{s}} in column 2 and {{b}} in column 3. So its common difference is {{f}}, and its last number is ${{b}} + 2 \times {{f}} = {{k}}$.
+
+    **(b)** The first number in row 5 is ${{s}} - {{f}} = {{g}}$.
+
+    **Column 1** has {{q}} in row 3 and {{g}} in row 5, so its common difference is {{h}}. Its first number is ${{q}} - 2 \times {{h}} = {{t}}$.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        a, b, c, d = symbols("a b c d")
+        # Rows and columns are all arithmetic exactly when the entry is a + b·row + c·col + d·row·col
+        v = lambda i, j: a + b*i + c*j + d*i*j
+        z = solve([v(0, 2) - p, v(2, 0) - q, v(2, 4) - r, v(4, 1) - s], [a, b, c, d], dict=True)
+        assert len(z) == 1
+        return {"a": v(4, 4).subs(z[0]), "b": v(0, 0).subs(z[0])}
+
+# Rating: turns a condition on neighbors into equal differences; nearest anchor: 1420 to 1480, a short proof with no construction.
+- id: meth.sequences.arithmetic.halfway-between-its-neighbors
+  title: "Every Term Is Halfway Between Its Neighbors"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1530
+  responseSkills: { calculation: 1450, reasoning: 1510, proof: 1530 }
+  variants:
+    - { a: 4, b: 11, n: 100, d: 7, k: 697, D: '7', m: 99 }
+    - { a: 20, b: 17, n: 60, d: -3, k: -157, D: '(-3)', m: 59 }
+    - { a: -5, b: 1, n: 80, d: 6, k: 469, D: '6', m: 79 }
+  stem: |
+    In a sequence $t_1, t_2, t_3, \ldots$ that never ends, every term after the first is the mean of the term before it and the term after it. So for every $n \ge 1$,
+    $$t_{n+1} = \frac{t_n + t_{n+2} }{2}.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that the sequence is arithmetic.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: rearrange, description: "Rearranges the rule to compare two differences in a row, t_(n+2) − t_(n+1) = t_(n+1) − t_n", points: 1, dimension: reasoning }
+          - { id: all, description: "Explains that this is true for every n, so all the differences are equal to the first one, and the sequence is arithmetic", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $t_1 = {{a}}$ and $t_2 = {{b}}$. Find $t_{ {{n}} }$.
+      rating: 1350
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Multiply by 2: $2t_{n+1} = t_n + t_{n+2}$. Take $t_{n+1}$ and $t_n$ from both sides:
+    $$t_{n+1} - t_n = t_{n+2} - t_{n+1}.$$
+
+    So each difference is equal to the next one. This is true for every $n \ge 1$, so
+    $$t_2 - t_1 = t_3 - t_2 = t_4 - t_3 = \cdots$$
+
+    All the differences are the same number, so the sequence is arithmetic.
+
+    **(b)** The common difference is $t_2 - t_1 = {{d}}$. So $t_{ {{n}} } = {{a}} + {{m}} \times {{D}} = {{k}}$.
+  verify: |
+    def answers(a, b, n, **rest):
+        s = [a, b]
+        while len(s) < n:
+            s.append(2*s[-1] - s[-2])
+        return {"b": Integer(s[n - 1])}
+
+# Rating: works with a difference that repeats every half turn of a clock face; nearest anchor: a Specialist question near 1560.
+- id: meth.sequences.arithmetic.two-clocks-that-drift
+  title: "Two Clocks That Drift Apart"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { g: 4, l: 6, s: 10, a: 72, p: 180, q: 120, k: 360 }
+    - { g: 5, l: 3, s: 8, a: 90, p: 144, q: 240, k: 720 }
+    - { g: 8, l: 10, s: 18, a: 40, p: 90, q: 72, k: 360 }
+  stem: |
+    Two old clocks have ordinary faces with 12 hours. Clock A gains {{g}} minutes every day. (After one day it shows {{g}} minutes more than the right time.) Clock B loses {{l}} minutes every day. Both clocks change steadily, and nobody corrects them. At noon today, both show exactly 12:00.
+  parts:
+    - id: a
+      prompt: |
+        After how many days do the two clocks next show the same time as each other?
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        After how many days do both clocks next show the *right* time at the same moment?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A clock face starts again after 12 hours, which is $12 \times 60 = 720$ minutes. So two clocks look the same when the difference between them is 0, 720, 1440, and so on, minutes.
+
+    **(a)** Each day the difference between the clocks grows by ${{g}} + {{l}} = {{s}}$ minutes. After $n$ days it is ${{s}}n$ minutes. They first agree when ${{s}}n = 720$, so $n = {{a}}$.
+
+    At that moment they show the same time, but it isn't the right time.
+
+    **(b)** Clock A is right when it has gained a multiple of 720 minutes. This happens every $720 \div {{g}} = {{p}}$ days. Clock B is right every $720 \div {{l}} = {{q}}$ days. So we need the first number that is in both of the arithmetic sequences
+    $${{p}}, 2 \times {{p}}, 3 \times {{p}}, \ldots \qquad \text{and} \qquad {{q}}, 2 \times {{q}}, 3 \times {{q}}, \ldots$$
+
+    The lowest common multiple of {{p}} and {{q}} is {{k}}, so the answer is {{k}} days.
+  verify: |
+    def answers(g, l, **rest):
+        # Errors in minutes after n quarter days (every meeting time here is a whole number of days)
+        same = next(n for n in range(1, 10000) if Rational((g + l)*n, 4) % 720 == 0)
+        right = next(n for n in range(1, 10000) if Rational(g*n, 4) % 720 == 0 and Rational(l*n, 4) % 720 == 0)
+        return {"a": Rational(same, 4), "b": Rational(right, 4)}
+
+# Rating: compares the common difference with the length of a block of numbers that all start the same way; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic.starts-with-2026
+  title: "A Term That Starts With 2026"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1730
+  responseSkills: { calculation: 1500, reasoning: 1710, proof: 1730 }
+  stem: |
+    The numbers 2026, 20 263 and 2 026 000 all start with the digits 2026, in that order.
+  parts:
+    - id: a
+      prompt: |
+        Find the first term of the sequence $7, 44, 81, 118, \ldots$ that is between 202 600 and 202 699.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '202619' }
+    - id: b
+      prompt: |
+        An arithmetic sequence never ends. Its first term and its common difference are positive whole numbers. Prove that at least one of its terms starts with the digits 2026.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: block, description: "Describes a block of numbers in a row that all start with 2026 (e.g. from 2026 × 10ᵏ to 2026 × 10ᵏ + 10ᵏ − 1)", points: 1, dimension: reasoning }
+          - { id: long, description: "Chooses the block to have at least d numbers in it, where d is the common difference", points: 1, dimension: reasoning }
+          - { id: after, description: "Makes sure that the block is after the first term", points: 1, dimension: reasoning }
+          - { id: hit, description: "Proves that the sequence can't step over the block (e.g. by looking at the first term that isn't before the block)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The common difference is 37, so the terms are $7 + 37m$ for $m = 0, 1, 2, \ldots$ We need $7 + 37m \ge 202\,600$, so
+    $$m \ge \frac{202\,593}{37} \approx 5475.5.$$
+
+    The first is $m = 5476$, and the term is $7 + 37 \times 5476 = 202\,619$.
+
+    **(b)** In part (a) there are 100 numbers from 202 600 to 202 699, and the sequence goes up in steps of only 37. So it can't step over all of them. The same idea works for every sequence, with a long enough block.
+
+    Let the first term be $a$ and the common difference be $d$. Choose a whole number $k$ so large that $10^k$ is greater than both $a$ and $d$. Look at the block of numbers
+    $$\text{from } 2026 \times 10^k \text{ to } 2026 \times 10^k + (10^k - 1).$$
+
+    Each of them is 2026 followed by $k$ more digits, so they all start with 2026. There are $10^k$ numbers in the block, which is more than $d$.
+
+    The first term, $a$, is less than $10^k$, so it is before the block. The terms increase without limit, so at some step the sequence first reaches $2026 \times 10^k$ or passes it. Let $t$ be this term. The term before it, $t - d$, is less than $2026 \times 10^k$. So
+    $$2026 \times 10^k \le t < 2026 \times 10^k + d \le 2026 \times 10^k + 10^k.$$
+
+    So $t$ is in the block, and it starts with the digits 2026.
+
+    There is nothing special about 2026. The sequence has a term that starts with any digits you choose, as long as the first one isn't 0.
+  verify: |
+    def answers():
+        return {"a": Integer(next(7 + 37*m for m in range(10**5) if 202600 <= 7 + 37*m <= 202699))}
+
+# Rating: keeps every kth term and finds the new rule; nearest anchor: a committee with exactly 2 women (1300), plus a check of what is left.
+- id: meth.sequences.arithmetic.keeping-every-few-terms
+  title: "Keeping Only Some of the Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  variants:
+    - { L: '5,\; 8,\; 11,\; 14', a: 5, d: 3, D: '3', k: 4, P: 't_4,\; t_8,\; t_{12}', c: 'from $t_3 = 11$ to $t_5 = 17$', g: 6, s: 14, e: 12, f: '12n + 2' }
+    - { L: '40,\; 38,\; 36,\; 34', a: 40, d: -2, D: '(-2)', k: 3, P: 't_3,\; t_6,\; t_9', c: 'from $t_2 = 38$ to $t_4 = 34$', g: -4, s: 36, e: -6, f: '42 - 6n' }
+    - { L: '1,\; 7,\; 13,\; 19', a: 1, d: 6, D: '6', k: 5, P: 't_5,\; t_{10},\; t_{15}', c: 'from $t_4 = 19$ to $t_6 = 31$', g: 12, s: 25, e: 30, f: '30n - 5' }
+    - { L: '10,\; 14,\; 18,\; 22', a: 10, d: 4, D: '4', k: 3, P: 't_3,\; t_6,\; t_9', c: 'from $t_2 = 14$ to $t_4 = 22$', g: 8, s: 18, e: 12, f: '12n + 6' }
+  stem: |
+    The terms ${{P}}, \ldots$ of the arithmetic sequence ${{L}}, \ldots$ are written in order on a new list. They are then crossed out of the old list.
+  parts:
+    - id: a
+      prompt: Find a formula for the $n$th number on the new list.
+      rating: 1360
+      answer: { type: expression, key: '{{f}}', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: Which of the lists are arithmetic sequences?
+      rating: 1370
+      options:
+        - { id: a, text: Only the new list }
+        - { id: b, text: Only what is left of the old list }
+        - { id: c, text: Both }
+        - { id: d, text: Neither }
+      answer: { type: mcq, key: a }
+  solution: |
+    **(a)** The first number on the new list is $t_{{k}} = {{s}}$. Each number on it is {{k}} places after the one before in the old list, so the new common difference is ${{k}} \times {{D}} = {{e}}$. The $n$th number is
+    $${{s}} + (n - 1) \times ({{e}}) = {{f}}.$$
+
+    **(b)** The new list goes up by the same amount every time, so it is arithmetic.
+
+    The old list now has gaps. Most of its steps are still {{d}}, but it goes straight {{c}}, a step of {{g}}. The steps aren't all the same, so it isn't arithmetic.
+  verify: |
+    def answers(a, d, k, **rest):
+        n = symbols("n")
+        old = [a + d*i for i in range(60)]
+        new = old[k - 1::k]
+        left = [v for i, v in enumerate(old) if (i + 1) % k]
+        ap = lambda s: len({y - x for x, y in zip(s, s[1:])}) == 1
+        f = expand(new[0] + (n - 1)*(new[1] - new[0]))
+        assert all(f.subs(n, i + 1) == v for i, v in enumerate(new))
+        return {"a": f, "b": {(True, False): "a", (False, True): "b", (True, True): "c", (False, False): "d"}[ap(new), ap(left)]}
+
+# Rating: sets up two steady decreases with an unknown length that cancels; nearest anchor: the angle between two vectors (1450).
+- id: meth.sequences.arithmetic.two-candles-one-length
+  title: "Two Candles Lit Together"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, reading: 1450 }
+  variants:
+    - { a: 6, b: 4, k: '3', p: '\frac{2}{4}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+    - { a: 6, b: 3, k: '2', p: '\frac{2}{3}', l: '\frac{2}{3}', r: '\frac{1}{3}' }
+    - { a: 12, b: 8, k: '6', p: '\frac{2}{8}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+    - { a: 15, b: 10, k: '7.5', p: '\frac{2}{10}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
+  stem: |
+    Two candles are the same length, but one is thicker. Each gets shorter by the same amount every hour. The thick candle lasts {{a}} hours and the thin one lasts {{b}} hours. They are lit at the same moment.
+
+    After how many hours is the thick candle exactly twice as long as the thin one?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Let each candle be $L$ cm long at the start. The thick candle loses $\dfrac{L}{ {{a}} }$ every hour and the thin one loses $\dfrac{L}{ {{b}} }$. After $n$ hours their lengths are
+    $$L - \frac{nL}{ {{a}} } \qquad \text{and} \qquad L - \frac{nL}{ {{b}} }.$$
+
+    The first is twice the second:
+    $$L - \frac{nL}{ {{a}} } = 2L - \frac{2nL}{ {{b}} }.$$
+
+    Divide by $L$. The length cancels, so it isn't needed:
+    $$1 - \frac{n}{ {{a}} } = 2 - \frac{2n}{ {{b}} }, \qquad n\left({{p}} - \frac{1}{ {{a}} }\right) = 1, \qquad n = {{k}}.$$
+
+    As a check, after {{k}} hours the thick candle has ${{l}}$ of its length left and the thin one has ${{r}}$.
+  verify: |
+    def answers(a, b, **rest):
+        n = symbols("n")
+        s = solve((1 - n/Integer(a)) - 2*(1 - n/Integer(b)), n)
+        assert len(s) == 1 and 0 < s[0] < b
+        return {"a": s[0]}
+
+# Rating: sees that the common difference divides every gap, then that one more term is forced; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.arithmetic.the-largest-possible-step
+  title: "The Largest Step That Fits Three Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1550
+  responseSkills: { calculation: 1480, reasoning: 1550 }
+  variants:
+    - { x: 17, y: 95, z: 134, p: 78, q: 39, g: 39, o1: 400, o2: 408, k: 407, u: 390 }
+    - { x: 20, y: 110, z: 146, p: 90, q: 36, g: 18, o1: 201, o2: 210, k: 200, u: 180 }
+    - { x: 12, y: 96, z: 156, p: 84, q: 60, g: 12, o1: 130, o2: 138, k: 132, u: 120 }
+    - { x: 9, y: 79, z: 121, p: 70, q: 42, g: 14, o1: 150, o2: 156, k: 149, u: 140 }
+  stem: |
+    An arithmetic sequence never ends. All its terms are whole numbers and its common difference is positive. Three of its terms are {{x}}, {{y}} and {{z}}, but there may be others between them.
+  parts:
+    - id: a
+      prompt: Find the largest possible common difference.
+      rating: 1500
+      answer: { type: numeric, key: '{{g}}' }
+    - id: b
+      prompt: Which number is in *every* sequence that fits this description?
+      rating: 1550
+      options:
+        - { id: a, text: '{{o1}}' }
+        - { id: b, text: '{{k}}' }
+        - { id: c, text: '{{o2}}' }
+        - { id: d, text: None of these }
+      answer: { type: mcq, key: b }
+  solution: |
+    **(a)** To get from one term to another you add the common difference $d$ a whole number of times. So $d$ divides ${{y}} - {{x}} = {{p}}$, and it divides ${{z}} - {{y}} = {{q}}$. The largest number that divides both is {{g}}.
+
+    This works: the sequence that starts at {{x}} and goes up by {{g}} contains all three terms.
+
+    **(b)** The common difference can be {{g}}, or any smaller number that divides both gaps. Every such number also divides {{g}}.
+
+    **{{k}} is always there.** It is ${{x}} + {{u}}$, and {{u}} is a multiple of {{g}}, so it is a multiple of $d$ too. The sequence goes on from {{x}} forever in steps of $d$, so it reaches {{k}}.
+
+    **The others aren't always there.** When $d = {{g}}$, the terms after {{x}} are {{x}} plus a multiple of {{g}}. Neither {{o1}} nor {{o2}} is.
+  verify: |
+    def answers(x, y, z, o1, o2, k, **rest):
+        ds = [d for d in range(1, z) if (y - x) % d == 0 and (z - y) % d == 0]
+        ok = [all((v - x) % d == 0 for d in ds) for v in (o1, k, o2)]
+        assert sum(ok) <= 1
+        return {"a": max(ds), "b": "abc"[ok.index(True)] if any(ok) else "d"}
+
+# Rating: turns "arithmetic" into a condition on the first terms, then proves it for every term; nearest anchor: a lemma proved along the way (1550 to 1600).
+- id: meth.sequences.arithmetic.one-start-that-works
+  title: "The One Start That Makes It Arithmetic"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Recursive rules"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1600 }
+  stem: |
+    A sequence has the rule
+    $$t_{n+1} = 2t_n - 3n + 1.$$
+    For most first terms, the sequence isn't arithmetic. For one value of $t_1$, it is.
+  parts:
+    - id: a
+      prompt: Find this value. $t_1 =$
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Prove that with this first term, *every* term of the sequence fits one arithmetic sequence.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: formula, description: "Gives a formula for the terms of the arithmetic sequence (e.g. 3n + 2)", points: 1, dimension: reasoning }
+          - { id: rule, description: "Shows that if a term is given by the formula, then the rule gives the next number from the formula (e.g. 2(3n + 2) − 3n + 1 = 3(n + 1) + 2)", points: 1, dimension: reasoning }
+          - { id: all, description: "Explains that the first terms agree, so the second terms agree, and so on for every term", points: 1, dimension: proof }
+  solution: |
+    **(a)** Write the first three terms using $t_1$. The rule with $n = 1$ and then $n = 2$ gives
+    $$t_2 = 2t_1 - 2, \qquad t_3 = 2t_2 - 5 = 4t_1 - 9.$$
+
+    The first two differences must be equal:
+    $$t_2 - t_1 = t_1 - 2, \qquad t_3 - t_2 = 2t_1 - 7.$$
+
+    So $t_1 - 2 = 2t_1 - 7$, and $t_1 = 5$.
+
+    **(b)** Part (a) only checks three terms. With $t_1 = 5$ the common difference is $5 - 2 = 3$, so the arithmetic sequence is $5, 8, 11, \ldots$, with formula $3n + 2$.
+
+    Suppose that one term of our sequence agrees with this, so $t_n = 3n + 2$. Then the rule gives
+    $$t_{n+1} = 2(3n + 2) - 3n + 1 = 3n + 5 = 3(n + 1) + 2.$$
+
+    That is the formula with $n + 1$ in place of $n$, so the next term agrees too.
+
+    The first term agrees, because $3 \times 1 + 2 = 5$. So the second agrees, and then the third, and so on. Every term is $3n + 2$, and the sequence is arithmetic.
+  verify: |
+    def answers():
+        s = symbols("s")
+        t = [s]
+        for n in range(1, 12):
+            t.append(expand(2*t[-1] - 3*n + 1))
+        r = solve(t[2] - 2*t[1] + t[0], s)
+        assert len(r) == 1
+        v = [x.subs(s, r[0]) for x in t]
+        assert len({b - a for a, b in zip(v, v[1:])}) == 1
+        return {"a": r[0]}
+
+# Rating: one idea, a common denominator that every number up to 100 divides; nearest anchor: Specialist proofs near 1650.
+- id: meth.sequences.arithmetic.fractions-with-one-on-top
+  title: "A Hundred Fractions With 1 on Top"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1720
+  responseSkills: { calculation: 1450, reasoning: 1710, proof: 1720 }
+  stem: |
+    A *unit* fraction is 1 divided by a positive whole number. So $\dfrac{1}{2}$, $\dfrac{1}{7}$ and $\dfrac{1}{1}$ are unit fractions, and $\dfrac{2}{7}$ isn't.
+  parts:
+    - id: a
+      prompt: |
+        The arithmetic sequence $\dfrac{1}{12},\; \dfrac{1}{6},\; \ldots$ starts with unit fractions. How many of its terms come before the first one that isn't a unit fraction?
+      rating: 1410
+      answer: { type: numeric, key: '4' }
+    - id: b
+      prompt: Prove that there is an arithmetic sequence of 100 different terms that are all unit fractions.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: number, description: "Chooses a whole number N that every whole number from 1 to 100 divides (e.g. the product of all of them)", points: 1, dimension: reasoning }
+          - { id: sequence, description: "Gives an arithmetic sequence of 100 different terms (e.g. 1/N, 2/N, 3/N, …, 100/N)", points: 1, dimension: reasoning }
+          - { id: unit, description: "Proves that every term is a unit fraction (e.g. k/N = 1/(N/k), and N/k is a whole number)", points: 1, dimension: proof }
+    - id: c
+      prompt: Prove that no arithmetic sequence that never ends has terms that are all *different* unit fractions.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: range, description: "States that every unit fraction is more than 0 and at most 1", points: 1, dimension: reasoning }
+          - { id: leaves, description: "Explains that the terms go past 1 if d > 0, or below 0 if d < 0, because the same number is added every time", points: 1, dimension: proof }
+  solution: |
+    **(a)** The common difference is $\dfrac{1}{6} - \dfrac{1}{12} = \dfrac{1}{12}$. So the terms are
+    $$\frac{1}{12},\; \frac{2}{12} = \frac{1}{6},\; \frac{3}{12} = \frac{1}{4},\; \frac{4}{12} = \frac{1}{3},\; \frac{5}{12},\; \ldots$$
+
+    The fifth isn't a unit fraction, so 4 terms come before it.
+
+    **(b)** Part (a) works because 1, 2, 3 and 4 all divide 12. For 100 terms, we need a number that every whole number from 1 to 100 divides. One such number is their product:
+    $$N = 1 \times 2 \times 3 \times \cdots \times 100.$$
+
+    Look at the sequence
+    $$\frac{1}{N},\; \frac{2}{N},\; \frac{3}{N},\; \ldots,\; \frac{100}{N}.$$
+
+    It is arithmetic, with common difference $\dfrac{1}{N}$, and its 100 terms are all different. The $k$th term is
+    $$\frac{k}{N} = \frac{1}{N \div k}.$$
+
+    Since $k$ is one of the numbers from 1 to 100, it divides $N$, so $N \div k$ is a positive whole number. So every term is a unit fraction.
+
+    **(c)** Every unit fraction is more than 0 and at most 1. The terms are different, so the common difference $d$ isn't 0.
+
+    If $d > 0$, the terms go up by the same amount every time, so they get past 1. If $d < 0$, they go down by the same amount every time, so they get below 0. In both cases some term isn't a unit fraction.
+
+    So there can be a hundred of these terms, or a million, but the sequence always has to end.
+  verify: |
+    def answers():
+        t, n = Rational(1, 12), 0
+        while t.p == 1:
+            n += 1
+            t += Rational(1, 12)
+        N = factorial(100)
+        assert all(Rational(k, N).p == 1 for k in range(1, 101))
+        return {"a": n}
+
+# Rating: finds a yearly change and then solves one linear equation; nearest anchor: solve a 2 × 2 system with the inverse matrix (1270).
+- id: meth.sequences.arithmetic.van-that-loses-value
+  title: "A Van That Loses Value"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1270
+  responseSkills: { calculation: 1250, reading: 1230 }
+  variants:
+    - { P: '38 000', Pn: 38000, n: 3, V: '29 000', Vn: 29000, S: '8000', Sn: 8000, f: 9000, d: 3000, g: 30000, y: 10 }
+    - { P: '44 000', Pn: 44000, n: 4, V: '30 000', Vn: 30000, S: '9000', Sn: 9000, f: 14000, d: 3500, g: 35000, y: 10 }
+    - { P: '27 000', Pn: 27000, n: 5, V: '17 000', Vn: 17000, S: '5000', Sn: 5000, f: 10000, d: 2000, g: 22000, y: 11 }
+    - { P: '52 000', Pn: 52000, n: 3, V: '40 000', Vn: 40000, S: '12 000', Sn: 12000, f: 12000, d: 4000, g: 40000, y: 10 }
+  stem: |
+    A company buys a new van for \${{P}}. Its accounts take the same amount off the value of the van every year. After {{n}} years, the value is \${{V}}.
+  parts:
+    - id: a
+      prompt: |
+        How much value does the van lose each year, in dollars?
+      marks: 1
+      rating: 1200
+      answer: { type: numeric, key: '{{d}}' }
+    - id: b
+      prompt: |
+        The company will sell the van when its value is \${{S}}. How many years after it was bought is this?
+      marks: 2
+      rating: 1270
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    **(a)** In {{n}} years the value falls by \$${{Pn}} - {{Vn}} = {{f}}$. This is \$${{f}} \div {{n}} = {{d}}$ each year.
+
+    **(b)** The total fall is \$${{Pn}} - {{Sn}} = {{g}}$. At \${{d}} a year, this takes ${{g}} \div {{d}} = {{y}}$ years.
+  verify: |
+    def answers(Pn, n, Vn, Sn, **rest):
+        d = Rational(Pn - Vn, n)
+        t, y = Pn, 0
+        while t > Sn:
+            t -= d
+            y += 1
+        assert t == Sn
+        return {"a": d, "b": y}
+
+# Rating: writes one equation for two parts of an amount that earn interest at different rates; nearest anchor: three-set Venn count (1420).
+- id: meth.sequences.arithmetic.savings-in-two-places
+  title: "Savings in Two Places"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Simple interest and linear growth"
+  rating: 1400
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  words: { who: person }
+  variants:
+    - { T: 12000, r: 3, s: 5, y: 4, I: 2040, u: 0.12, w: 0.2, m: 2400, d: 0.08, g: 360, x: 4500 }
+    - { T: 8000, r: 4, s: 7, y: 2, I: 940, u: 0.08, w: 0.14, m: 1120, d: 0.06, g: 180, x: 3000 }
+    - { T: 15000, r: 5, s: 6, y: 3, I: 2430, u: 0.15, w: 0.18, m: 2700, d: 0.03, g: 270, x: 9000 }
+    - { T: 10000, r: 4, s: 6, y: 3, I: 1590, u: 0.12, w: 0.18, m: 1800, d: 0.06, g: 210, x: 3500 }
+  stem: |
+    {{who}} has \${{T}} to invest. Part of it goes into an account that pays simple interest of {{r}}% per year. The rest goes into an account that pays simple interest of {{s}}% per year. After {{y}} years, the two accounts have earned \${{I}} of interest altogether.
+
+    How much was put into the account that pays {{r}}%, in dollars?
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    Let \$$x$ be the amount at {{r}}%, so \$$({{T}} - x)$ is at {{s}}%.
+
+    In {{y}} years of simple interest, the first account earns ${{r}}\% \times {{y}} = {{u}}$ of its amount, and the second earns ${{s}}\% \times {{y}} = {{w}}$ of its amount. So
+    $${{u}}x + {{w}}({{T}} - x) = {{I}}.$$
+
+    Expand: ${{m}} - {{d}}x = {{I}}$. So ${{d}}x = {{g}}$ and $x = {{x}}$.
+  verify: |
+    def answers(T, r, s, y, I, **rest):
+        z = symbols("z")
+        return {"a": solve(z*Rational(r*y, 100) + (T - z)*Rational(s*y, 100) - I, z)[0]}
+
+# Rating: uses remainders of a general term on a clock face, then finds when it first repeats; nearest anchor: three-set Venn count (1420).
+- id: meth.sequences.arithmetic.medicine-around-the-clock
+  title: "Medicine Around the Clock"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "The general term"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { h: 7, n: 30, j: 29, t: 203, m: 192, a: 11, L: 84, g: 12, b: 13 }
+    - { h: 5, n: 20, j: 19, t: 95, m: 84, a: 11, L: 60, g: 12, b: 13 }
+    - { h: 8, n: 15, j: 14, t: 112, m: 108, a: 4, L: 24, g: 3, b: 4 }
+    - { h: 10, n: 24, j: 23, t: 230, m: 228, a: 2, L: 60, g: 6, b: 7 }
+  stem: |
+    A patient takes one dose of a medicine every {{h}} hours, day and night. The first dose is at 12 o'clock. The patient uses an ordinary clock, with the hours 1 to 12.
+  parts:
+    - id: a
+      prompt: |
+        Which hour does the clock show at dose number {{n}}? Give a whole number from 1 to 12.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Which dose is the next one that is taken when the clock shows 12 o'clock? Give the number of the dose.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    Dose number $n$ is $t_n = {{h}}(n - 1)$ hours after the first one. This is an arithmetic sequence with $t_1 = 0$ and $d = {{h}}$.
+
+    **(a)** $t_{ {{n}} } = {{h}} \times {{j}} = {{t}}$. The clock repeats every 12 hours, so take away the largest multiple of 12: ${{t}} - {{m}} = {{a}}$. The clock shows {{a}} o'clock.
+
+    **(b)** The clock shows 12 again when $t_n$ is a multiple of 12. The terms are the multiples of {{h}}, so we need the smallest positive number that is a multiple of both {{h}} and 12. This is {{L}}. Then
+    $${{h}}(n - 1) = {{L}}, \qquad n - 1 = {{g}}, \qquad n = {{b}}.$$
+  verify: |
+    def answers(h, n, **rest):
+        times = [h*i for i in range(100)]
+        k = next(i for i in range(1, 100) if times[i] % 12 == 0)
+        return {"a": times[n - 1] % 12 or 12, "b": k + 1}
+
+# Rating: puts a general term inside itself, then matches two unknowns to a new sequence; nearest anchor: Specialist questions near 1600.
+- id: meth.sequences.arithmetic.terms-chosen-by-the-terms
+  title: "Terms Chosen by the Terms"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590 }
+  variants:
+    - { L: '5, 14, 23', u: 5, D: 9, d: 3, e: '4a - 3', a: 2, s: '- 1' }
+    - { L: '11, 27, 43', u: 11, D: 16, d: 4, e: '5a - 4', a: 3, s: '- 1' }
+    - { L: '7, 32, 57', u: 7, D: 25, d: 5, e: '6a - 5', a: 2, s: '- 3' }
+    - { L: '13, 17, 21', u: 13, D: 4, d: 2, e: '3a - 2', a: 5, s: '+ 3' }
+  stem: |
+    An arithmetic sequence $t_1, t_2, t_3, \ldots$ has a first term $a$ and a common difference $d$ that are both positive whole numbers. So every term is a positive whole number, and it can be used as the *position* of a term.
+
+    A new sequence is made in this way: $u_n$ is the term in position $t_n$. For example, if $t_1 = 4$, then $u_1 = t_4$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $u_1, u_2, u_3, \ldots$ is an arithmetic sequence, and find its common difference in terms of $d$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: inside, description: "Uses the general term with t_n as the position: u_n = a + (t_n − 1)d", points: 1, dimension: reasoning }
+          - { id: step, description: "Shows that u_(n+1) − u_n is the same for every n (e.g. it is d(t_(n+1) − t_n))", points: 1, dimension: proof }
+          - { id: square, description: "Concludes that the common difference is d²", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The new sequence starts ${{L}}, \ldots$ Find a formula for the $n$th term of the *original* sequence.
+
+        $t_n =$
+      marks: 3
+      rating: 1600
+      answer: { type: expression, key: '{{d}}n {{s}}', vars: { n: {} } }
+  solution: |
+    **(a)** The term in position $m$ is $t_m = a + (m - 1)d$. Here the position is $m = t_n$, so
+    $$u_n = a + (t_n - 1)d.$$
+
+    Then
+    $$u_{n + 1} - u_n = (t_{n + 1} - 1)d - (t_n - 1)d = d(t_{n + 1} - t_n) = d \times d = d^2.$$
+
+    This doesn't depend on $n$, so the new sequence is arithmetic, with common difference $d^2$.
+
+    **(b)** The new sequence goes up by {{D}}, so $d^2 = {{D}}$. Since $d$ is positive, $d = {{d}}$.
+
+    The first term of the new sequence is $u_1 = a + (t_1 - 1)d$, and $t_1 = a$. So
+    $$a + {{d}}(a - 1) = {{u}}, \qquad {{e}} = {{u}}, \qquad a = {{a}}.$$
+
+    The original sequence has $t_n = {{a}} + {{d}}(n - 1) = {{d}}n {{s}}$.
+  verify: |
+    def answers(u, D, **rest):
+        n = symbols("n")
+        for a in range(1, 40):
+            for d in range(1, 40):
+                t = lambda k: a + (k - 1)*d
+                if [t(t(k)) for k in (1, 2, 3)] == [u, u + D, u + 2*D]:
+                    return {"b": expand(t(n))}
+
+# Rating: finds two separate facts about remainders and joins them, with small primes excluded; nearest anchor: Specialist questions near 1660.
+- id: meth.sequences.arithmetic.three-primes-equally-spaced
+  title: "Three Equally Spaced Primes"
+  skills: { primary: meth.sequences.arithmetic }
+  subsection: "Finding the first term and difference"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    A prime number is a whole number greater than 1 whose only positive whole-number factors are 1 and itself. For example, $7,\ 13,\ 19$ are three prime numbers in arithmetic sequence, with common difference 6.
+  parts:
+    - id: a
+      prompt: |
+        $p$, $p + d$ and $p + 2d$ are three prime numbers, where $p > 3$ and $d$ is a positive whole number. Prove that $d$ is a multiple of 6.
+
+        (Hint: show that $d$ is even. Then look at the remainders when the three numbers are divided by 3.)
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: even, description: "Proves that d is even, because p and p + d are both odd", points: 1, dimension: proof }
+          - { id: remainders, description: "Supposes that d isn't a multiple of 3, and shows that the three numbers then have three different remainders when divided by 3", points: 1, dimension: reasoning }
+          - { id: three, description: "Concludes that one of them is a multiple of 3 greater than 3, so it isn't prime, which is a contradiction", points: 1, dimension: proof }
+          - { id: six, description: "Joins the two facts: d is a multiple of 2 and of 3, so of 6", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $5,\ 11,\ 17,\ 23,\ 29$ are five prime numbers in arithmetic sequence with common difference 6. Prove that no other five prime numbers have this property.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: five, description: "Looks at the remainders when the five terms are divided by 5, and shows that they are all different (adding 6 raises the remainder by 1)", points: 1, dimension: reasoning }
+          - { id: multiple, description: "Concludes that one of the five terms is a multiple of 5, so it is 5 itself", points: 1, dimension: proof }
+          - { id: first, description: "Shows that 5 must be the first term, because the term before it would be −1", points: 1, dimension: proof }
+  solution: |
+    **(a)** *$d$ is even.* All three primes are greater than 3, so they are odd. The difference between two odd numbers is even, so $d$ is even.
+
+    *$d$ is a multiple of 3.* Suppose that it isn't. Then $d$ leaves a remainder of 1 or 2 when it is divided by 3.
+
+    - If the remainder is 1, each step along the sequence raises the remainder by 1 (going from 2 back to 0).
+    - If the remainder is 2, each step raises it by 2, which is the same as lowering it by 1 (going from 0 back to 2).
+
+    Either way, the three numbers have three different remainders. There are only three possible remainders, 0, 1 and 2, so one of the numbers has a remainder of 0. That number is a multiple of 3, and it is greater than 3. So it isn't prime, which is a contradiction.
+
+    So $d$ is a multiple of 2 and a multiple of 3. That makes it a multiple of 6.
+
+    **(b)** Take any five prime numbers in arithmetic sequence with common difference 6. When 6 is divided by 5, the remainder is 1. So each step raises the remainder of the term by 1 (going from 4 back to 0). The five terms have five different remainders, and one of them must be 0.
+
+    So one of the five primes is a multiple of 5. The only prime number that is a multiple of 5 is 5 itself.
+
+    If 5 weren't the first term, the term before it would be $5 - 6 = -1$, which isn't prime. So 5 is the first term, and the sequence is $5,\ 11,\ 17,\ 23,\ 29$.

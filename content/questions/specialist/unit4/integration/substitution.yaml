@@ -605,3 +605,145 @@
         mpmath.mp.dps = 30
         v = mpmath.quad(lambda t: mpmath.sin(t - 1/t)/t, [0.5, 1, 2])
         return {"a": Float(str(v), 30)}
+
+# Rating: working out which leftover powers of x can be written in terms of u; nearest anchor: ((1 + i)/(1 − i))¹⁰ (1390).
+- id: spec.integration.substitution.does-the-substitution-work
+  title: "Which Integrals Does u = x² + 1 Work For?"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Spotting f(g(x))g′(x)"
+  rating: 1400
+  responseSkills: { reasoning: 1390 }
+  stem: |
+    The substitution $u = x^2 + 1$ turns some of these integrals into a sum of multiples of powers of $u$, with no $x$ left and no other roots. Which ones?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\int x\sqrt{x^2 + 1}\,dx$' }
+        - { id: b, text: '$\displaystyle\int x^2\sqrt{x^2 + 1}\,dx$' }
+        - { id: c, text: '$\displaystyle\int \frac{x^3}{(x^2 + 1)^4}\,dx$' }
+        - { id: d, text: '$\displaystyle\int \sqrt{x^2 + 1}\,dx$' }
+        - { id: e, text: '$\displaystyle\int x^5(x^2 + 1)^7\,dx$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    $u = x^2 + 1$ gives $du = 2x\,dx$, so one factor of $x$ is used up with $dx$: $x\,dx = \tfrac{1}{2}du$. Whatever is left must be written in terms of $u$, using $x^2 = u - 1$. This gives powers of $u$ when the power of $x$ left over is even.
+    - $x\sqrt{x^2 + 1}$: nothing is left over, giving $\displaystyle\int \tfrac{1}{2}u^{1/2}\,du$.
+    - $\dfrac{x^3}{(x^2 + 1)^4}$: $x^2 = u - 1$ is left over, giving $\displaystyle\int \frac{u - 1}{2u^4}\,du$.
+    - $x^5(x^2 + 1)^7$: $x^4 = (u - 1)^2$ is left over, giving $\displaystyle\int \tfrac{1}{2}(u - 1)^2u^7\,du$.
+
+    For $x^2\sqrt{x^2 + 1}$ a single $x$ is left over, and for $\sqrt{x^2 + 1}$ there is an $x$ too few. Both bring in $x = \pm\sqrt{u - 1}$, another root.
+
+# Rating: a substitution inside an unknown function, matching the new limits to the given integral; nearest anchor: the area between x = y² − 2y and the y-axis (1400).
+- id: spec.integration.substitution.integral-of-an-unknown-function
+  title: "Substituting Into a Function You Don't Know"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  stem: |
+    $f$ is a function with $\displaystyle\int_1^9 f(x)\,dx = 10$. Find $\displaystyle\int_0^2 x\,f(2x^2 + 1)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{5}{2}' }
+  solution: |
+    Let $u = 2x^2 + 1$, so $du = 4x\,dx$ and $x\,dx = \tfrac{1}{4}du$. When $x = 0$, $u = 1$, and when $x = 2$, $u = 9$. So
+    $$\int_0^2 x\,f(2x^2 + 1)\,dx = \frac{1}{4}\int_1^9 f(u)\,du = \frac{1}{4} \times 10 = \frac{5}{2}.$$
+    The variable's name makes no difference to a definite integral, so $\displaystyle\int_1^9 f(u)\,du = \int_1^9 f(x)\,dx$.
+  verify: |
+    def answers():
+        x, c = symbols("x c")
+        # The value must be the same for every f with the given integral: try three different shapes.
+        out = set()
+        for g in (1 + 0*x, x, x**2 + 3):
+            k = 10/integrate(g, (x, 1, 9))
+            out.add(integrate(expand(x*(k*g).subs(x, 2*x**2 + 1)), (x, 0, 2)))
+        assert len(out) == 1
+        return {"a": out.pop()}
+
+# Rating: two substitutions in a row, the second one a circle that has to be recognized; nearest anchor: derangements of 5 (1600).
+- id: spec.integration.substitution.a-quarter-circle-in-disguise
+  title: "Integrating x√(1 − x⁴)"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  stem: |
+    Find $\displaystyle\int_0^1 x\sqrt{1 - x^4}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{\pi}{8}', form: [exact] }
+  solution: |
+    Let $u = x^2$, so $x\,dx = \tfrac{1}{2}du$ and $x^4 = u^2$. The limits are still 0 and 1:
+    $$\int_0^1 x\sqrt{1 - x^4}\,dx = \frac{1}{2}\int_0^1 \sqrt{1 - u^2}\,du.$$
+
+    Now let $u = \sin\theta$, so $du = \cos\theta\,d\theta$, with $\theta$ from 0 to $\dfrac{\pi}{2}$, where $\sqrt{1 - \sin^2\theta} = \cos\theta$:
+    $$\frac{1}{2}\int_0^{\pi/2} \cos^2\theta\,d\theta = \frac{1}{4}\int_0^{\pi/2} (1 + \cos 2\theta)\,d\theta = \frac{1}{4}\left[\theta + \frac{\sin 2\theta}{2}\right]_0^{\pi/2} = \frac{\pi}{8}.$$
+
+    There is a quicker way to finish. $y = \sqrt{1 - u^2}$ from 0 to 1 is a quarter of a circle of radius 1, with area $\dfrac{\pi}{4}$, and half of that is $\dfrac{\pi}{8}$.
+  verify: |
+    def answers():
+        x, t = symbols("x t", positive=True)
+        exact = integrate(expand_trig(cos(t)**2), (t, 0, pi/2))/2
+        num = Integral(x*sqrt(1 - x**4), (x, 0, 1)).evalf(15)
+        assert abs(N(exact) - num) < 1e-9
+        return {"a": exact}
+
+# Rating: no factor to pair with, so a substitution for x (a reciprocal or a tangent) has to be found; nearest anchor: no equal neighbors in 112233 (1650).
+- id: spec.integration.substitution.one-over-x-squared-root
+  title: "Integrating 1/(x²√(x² + 1))"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Substitutions that replace x"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  stem: |
+    Find $\displaystyle\int \frac{1}{x^2\sqrt{x^2 + 1}}\,dx$ for $x > 0$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '-\frac{\sqrt{x^2 + 1}}{x} + C', vars: { x: { domain: [0.5, 4] } }, upToConstant: true, form: [constant-of-integration] }
+  solution: |
+    Let $x = \dfrac{1}{u}$ with $u > 0$, so $dx = -\dfrac{1}{u^2}\,du$. Then
+    $$x^2\sqrt{x^2 + 1} = \frac{1}{u^2}\sqrt{\frac{1 + u^2}{u^2}} = \frac{\sqrt{1 + u^2}}{u^3},$$
+    so
+    $$\int \frac{1}{x^2\sqrt{x^2 + 1}}\,dx = \int \frac{u^3}{\sqrt{1 + u^2}} \times \left(-\frac{1}{u^2}\right)du = -\int \frac{u}{\sqrt{1 + u^2}}\,du.$$
+
+    The top is now half the derivative of $1 + u^2$, so this is $-\sqrt{1 + u^2} + C$. Put $u = \dfrac{1}{x}$ back:
+    $$-\sqrt{1 + \frac{1}{x^2}} + C = -\frac{\sqrt{x^2 + 1}}{x} + C.$$
+
+    The substitution $x = \tan\theta$ also works. It gives $\displaystyle\int \frac{\cos\theta}{\sin^2\theta}\,d\theta = -\frac{1}{\sin\theta} + C$.
+  verify: |
+    def answers():
+        x, u = symbols("x u", positive=True)
+        F = integrate(-u/sqrt(1 + u**2), u).subs(u, 1/x)
+        assert simplify(diff(F, x) - 1/(x**2*sqrt(x**2 + 1))) == 0
+        return {"a": F}
+
+# Rating: u = −x gives a second form of the same integral, and adding the two removes the exponential; nothing suggests it; nearest anchor: no number followed by the next one up (1760), less.
+- id: spec.integration.substitution.an-exponential-that-disappears
+  title: "Integrating x²/(1 + eˣ) From −1 to 1"
+  skills: { primary: spec.integration.substitution }
+  subsection: "Definite integrals with new limits"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1730 }
+  stem: |
+    Find $\displaystyle\int_{-1}^{1} \frac{x^2}{1 + e^x}\,dx$ exactly.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{3}', form: [exact] }
+  solution: |
+    Call the integral $I$. The limits are opposites, so try $u = -x$, with $du = -dx$. The limits $-1$ and $1$ become $1$ and $-1$, and the minus sign swaps them back:
+    $$I = \int_{-1}^{1} \frac{u^2}{1 + e^{-u}}\,du = \int_{-1}^{1} \frac{u^2e^u}{e^u + 1}\,du,$$
+    multiplying the top and bottom by $e^u$.
+
+    Write $x$ for $u$ and add this to the original integral:
+    $$2I = \int_{-1}^{1} \frac{x^2 + x^2e^x}{1 + e^x}\,dx = \int_{-1}^{1} x^2\,dx = \frac{2}{3}.$$
+    So $I = \dfrac{1}{3}$.
+  verify: |
+    def answers():
+        x, y = symbols("x y")
+        f = x**2/(1 + exp(x))
+        # y stands for e^x, so 1/y is e^(-x)
+        both = cancel(x**2/(1 + y) + x**2/(1 + 1/y))
+        assert both == x**2
+        value = integrate(both, (x, 0, 1))
+        num = Integral(f, (x, -1, 1)).evalf(20)
+        assert abs(num - value) < 1e-12
+        return {"a": value}

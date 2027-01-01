@@ -1,0 +1,3023 @@
+# The fundamental theorem of calculus (3.2.15–3.2.17): practice, Tiers 1–5.
+# Exact answers are required wherever a value isn't a terminating decimal.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.fundamental-theorem.evaluate-a-polynomial
+  title: "Evaluating the Integral of a Polynomial"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { F: '6*x**2 - 4*x + 1', f: '6x^2 - 4x + 1', a: 1, b: 3, G: '2x^3 - 2x^2 + x', u: 39, v: 1, k: 38 }
+    - { F: '3*x**2 + 2*x - 5', f: '3x^2 + 2x - 5', a: -1, b: 2, G: 'x^3 + x^2 - 5x', u: 2, v: 5, k: -3 }
+    - { F: '4*x**3 - 6*x + 7', f: '4x^3 - 6x + 7', a: 0, b: 2, G: 'x^4 - 3x^2 + 7x', u: 18, v: 0, k: 18 }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } ({{f}})\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An antiderivative is ${{G}}$. Take its value at the bottom limit from its value at the top limit:
+    $$\Big[{{G}}\Big]_{ {{a}} }^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(sympify(F), (x, a, b))}
+
+- id: meth.integrals.fundamental-theorem.derivative-of-an-area-function
+  title: "Differentiating a Signed Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1110
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { G: 'sqrt(t**4 + 3)', g: '\sqrt{t^4 + 3}', a: 2, k: '\sqrt{x^4 + 3}' }
+    - { G: 'exp(-t**2)', g: 'e^{-t^2}', a: 0, k: 'e^{-x^2}' }
+    - { G: 'cos(t**3)', g: '\cos(t^3)', a: 1, k: '\cos(x^3)' }
+    - { G: '1/(t**2 + t + 1)', g: '\frac{1}{t^2 + t + 1}', a: -4, k: '\frac{1}{x^2 + x + 1}' }
+  stem: |
+    Let $F(x) = \displaystyle\int_{ {{a}} }^x {{g}}\,dt$. Find $F'(x)$.
+  parts:
+    - id: a
+      prompt: $F'(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1.5, 1.5] } } }
+  solution: |
+    By the fundamental theorem of calculus, the derivative of $\displaystyle\int_a^x f(t)\,dt$ is $f(x)$. So replace $t$ with $x$ in the integrand:
+    $$F'(x) = {{k}}.$$
+
+    The starting point, ${{a}}$, doesn't affect the derivative.
+  verify: |
+    def answers(G, a, **rest):
+        x, t = symbols("x t", real=True)
+        return {"a": diff(Integral(sympify(G, locals={"t": t}), (t, a, x)), x).doit()}
+
+- id: meth.integrals.fundamental-theorem.integral-of-a-derivative-value
+  title: "The Integral of f′ From Two Values of f"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { a: 1, b: 5, p: 3, q: 11, m: 2, k: 16 }
+    - { a: -2, b: 4, p: 6, q: -1, m: 3, k: -21 }
+    - { a: 0, b: 7, p: -5, q: -2, m: 4, k: 12 }
+  stem: |
+    A function $f$ has $f({{a}}) = {{p}}$ and $f({{b}}) = {{q}}$. Find $\displaystyle\int_{ {{a}} }^{ {{b}} } {{m}}f'(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An antiderivative of $f'(x)$ is $f(x)$. So
+    $$\int_{ {{a}} }^{ {{b}} } {{m}}f'(x)\,dx = {{m}}\left(f({{b}}) - f({{a}})\right) = {{m}}\left({{q}} - ({{p}})\right) = {{k}}.$$
+  verify: |
+    def answers(a, b, p, q, m, **rest):
+        x = symbols("x")
+        f = p + Rational(q - p, b - a)*(x - a) + (x - a)*(x - b)
+        return {"a": integrate(m*diff(f, x), (x, a, b))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.fundamental-theorem.evaluate-an-exponential
+  title: "Evaluating the Integral of an Exponential"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { F: '6*exp(3*x)', f: '6e^{3x}', a: 0, b: 2, G: '2e^{3x}', u: '2e^6', v: '2e^0', k: '2e^6 - 2' }
+    - { F: '8*exp(-2*x)', f: '8e^{-2x}', a: 0, b: 1, G: '-4e^{-2x}', u: '-4e^{-2}', v: '\left(-4e^0\right)', k: '4 - 4e^{-2}' }
+    - { F: 'exp(x - 1)', f: 'e^{x - 1}', a: 1, b: 3, G: 'e^{x - 1}', u: 'e^2', v: 'e^0', k: 'e^2 - 1' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    An antiderivative of ${{f}}$ is ${{G}}$. So the integral is
+    $$\Big[{{G}}\Big]_{ {{a}} }^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(sympify(F), (x, a, b))}
+
+- id: meth.integrals.fundamental-theorem.evaluate-a-trigonometric-function
+  title: "Evaluating the Integral of a Sine or Cosine"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { F: '6*cos(3*x)', f: '6\cos 3x', a: '0', A: '0', b: '\frac{\pi}{6}', B: 'pi/6', G: '2\sin 3x', u: '2', v: '0', k: 2 }
+    - { F: '4*sin(2*x)', f: '4\sin 2x', a: '0', A: '0', b: '\frac{\pi}{3}', B: 'pi/3', G: '-2\cos 2x', u: '1', v: '(-2)', k: 3 }
+    - { F: '3*sin(x/2)', f: '3\sin\frac{x}{2}', a: '\pi', A: 'pi', b: '2\pi', B: '2*pi', G: '-6\cos\frac{x}{2}', u: '6', v: '0', k: 6 }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An antiderivative of ${{f}}$ is ${{G}}$. At the top limit its value is ${{u}}$, and at the bottom limit it is ${{v}}$. So the integral is
+    $${{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, A, B, **rest):
+        x = symbols("x")
+        return {"a": integrate(sympify(F), (x, sympify(A), sympify(B)))}
+
+- id: meth.integrals.fundamental-theorem.evaluate-with-a-linear-inside
+  title: "Evaluating an Integral With a Linear Inside"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { F: 'sqrt(2*x + 1)', f: '\sqrt{2x + 1}', a: 0, b: 4, G: '\frac{1}{3}(2x + 1)^{\frac{3}{2}}', u: '9', v: '\frac{1}{3}', k: '\frac{26}{3}' }
+    - { F: '6/(3*x - 5)**2', f: '\frac{6}{(3x - 5)^2}', a: 2, b: 3, G: '-\frac{2}{3x - 5}', u: '-\frac{1}{2}', v: '(-2)', k: '\frac{3}{2}' }
+    - { F: '(3*x - 1)**4', f: '(3x - 1)^4', a: 0, b: 1, G: '\frac{1}{15}(3x - 1)^5', u: '\frac{32}{15}', v: '\left(-\frac{1}{15}\right)', k: '\frac{11}{5}' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The inside is linear, so integrate the power and divide by the coefficient of $x$. An antiderivative is ${{G}}$. So
+    $$\Big[{{G}}\Big]_{ {{a}} }^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", positive=True)
+        return {"a": simplify(integrate(sympify(F, locals={"x": x}), (x, a, b)))}
+
+- id: meth.integrals.fundamental-theorem.evaluate-roots-and-reciprocals
+  title: "Evaluating Roots and Reciprocals"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { F: '3*sqrt(x) - 4/x**2', f: '3\sqrt{x} - \frac{4}{x^2}', a: 1, b: 4, G: '2x^{\frac{3}{2}} + \frac{4}{x}', u: 17, v: 6, k: 11 }
+    - { F: '6/sqrt(x) - 1', f: '\frac{6}{\sqrt{x}} - 1', a: 1, b: 9, G: '12\sqrt{x} - x', u: 27, v: 11, k: 16 }
+    - { F: '8/x**3 + 2*x', f: '\frac{8}{x^3} + 2x', a: 1, b: 2, G: '-\frac{4}{x^2} + x^2', u: 3, v: '(-3)', k: 6 }
+  stem: |
+    Find $\displaystyle\int_{ {{a}} }^{ {{b}} } \left({{f}}\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Write the terms as powers of $x$ and integrate each one. An antiderivative is ${{G}}$. So
+    $$\left[{{G}}\right]_{ {{a}} }^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(sympify(F, locals={"x": x}), (x, a, b))}
+
+- id: meth.integrals.fundamental-theorem.formula-for-an-area-function
+  title: "A Formula for a Signed Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { F: '3*t**2 - 4*t', f: '(3t^2 - 4t)', a: 1, G: 't^3 - 2t^2', u: 'x^3 - 2x^2', v: '(-1)', k: 'x^3 - 2x^2 + 1' }
+    - { F: '2*t + 5', f: '(2t + 5)', a: 2, G: 't^2 + 5t', u: '(x^2 + 5x)', v: '14', k: 'x^2 + 5x - 14' }
+    - { F: '4*exp(2*t)', f: '4e^{2t}', a: 0, G: '2e^{2t}', u: '2e^{2x}', v: '2e^0', k: '2e^{2x} - 2' }
+  stem: |
+    Let $F(x) = \displaystyle\int_{ {{a}} }^x {{f}}\,dt$. Find a formula for $F(x)$ without an integral sign.
+  parts:
+    - id: a
+      prompt: $F(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 2] } } }
+  solution: |
+    Treat $x$ like any other limit:
+    $$F(x) = \Big[{{G}}\Big]_{ {{a}} }^x = {{u}} - {{v}} = {{k}}.$$
+
+    To check, $F({{a}}) = 0$, as it must be.
+  verify: |
+    def answers(F, a, **rest):
+        t, x = symbols("t x")
+        return {"a": integrate(sympify(F), (t, a, x))}
+
+- id: meth.integrals.fundamental-theorem.variable-at-the-bottom
+  title: "When the Moving End Is at the Bottom"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { G: 'sqrt(t**2 + 9)', g: '\sqrt{t^2 + 9}', b: 5, m: '', M: 1, k: '-\sqrt{x^2 + 9}', n: 4, v: -5 }
+    - { G: '12/(t**2 + 2)', g: '\frac{12}{t^2 + 2}', b: 7, m: '', M: 1, k: '-\frac{12}{x^2 + 2}', n: 2, v: -2 }
+    - { G: 't**2*exp(1 - t)', g: 't^2e^{1 - t}', b: 6, m: '', M: 1, k: '-x^2e^{1 - x}', n: 1, v: -1 }
+  stem: |
+    Let $H(x) = \displaystyle\int_x^{ {{b}} } {{g}}\,dt$. Find $H'({{n}})$.
+  parts:
+    - id: a
+      prompt: $H'({{n}}) =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The theorem is for a moving *top* limit. Swap the limits, which changes the sign:
+    $$H(x) = -\int_{ {{b}} }^x {{g}}\,dt.$$
+
+    So $H'(x) = {{k}}$, and $H'({{n}}) = {{v}}$.
+
+    The sign makes sense: as $x$ moves right, the region from $x$ to ${{b}}$ gets smaller.
+  verify: |
+    def answers(G, b, n, **rest):
+        x, t = symbols("x t", real=True)
+        return {"a": diff(Integral(sympify(G, locals={"t": t}), (t, x, b)), x).doit().subs(x, n)}
+
+- id: meth.integrals.fundamental-theorem.top-limit-from-a-quadratic
+  title: "Finding a Top Limit"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1350
+  responseSkills: { calculation: 1300 }
+  variants:
+    - { F: '2*x + 1', f: '2x + 1', a: 0, V: 12, e: 'k^2 + k', q: 'k^2 + k - 12 = (k - 3)(k + 4) = 0', k: 3 }
+    - { F: '6*x - 1', f: '6x - 1', a: 0, V: 10, e: '3k^2 - k', q: '3k^2 - k - 10 = (k - 2)(3k + 5) = 0', k: 2 }
+    - { F: '2*x - 4', f: '2x - 4', a: 1, V: 8, e: 'k^2 - 4k + 3', q: 'k^2 - 4k - 5 = (k - 5)(k + 1) = 0', k: 5 }
+  stem: |
+    Find the value of $k > {{a}}$ for which $\displaystyle\int_{ {{a}} }^k ({{f}})\,dx = {{V}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Evaluate the integral with $k$ in place. It is ${{e}}$, and this equals ${{V}}$. So
+    $${{q}}.$$
+
+    Since $k > {{a}}$, $k = {{k}}$.
+  verify: |
+    def answers(F, a, V, **rest):
+        x, k = symbols("x k", real=True)
+        s = [r for r in solve(integrate(sympify(F, locals={"x": x}), (x, a, k)) - V, k) if r > a]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.fundamental-theorem.area-function-from-a-graph
+  title: "Reading a Signed Area Function From a Graph"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430, reasoning: 1430 }
+  stem: |
+    The graph shows $y = f(t)$, which is made of three straight pieces. Let $F(x) = \displaystyle\int_0^x f(t)\,dt$ for $0 \le x \le 7$.
+
+    ```diagram
+    view: [-0.8, 7.9, -2.9, 4.8]
+    width: 360
+    grid: true
+    axes: { x: t, y: y, ticks: 1 }
+    alt: "A graph of straight pieces from (0, 0) up to (2, 4), down through (4, 0) to (5, −2), and up to (7, 0)"
+    points: { O: [0, 0], A: [2, 4], B: [5, -2], C: [7, 0] }
+    draw:
+      - { type: segment, from: O, to: A, color: accent }
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C }
+    ```
+  parts:
+    - id: a
+      prompt: Find $F(7)$.
+      rating: 1370
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: Find $F'(3)$.
+      rating: 1390
+      answer: { type: numeric, key: '2' }
+    - id: c
+      prompt: For what value of $x$ is $F(x)$ greatest?
+      rating: 1440
+      answer: { type: numeric, key: '4' }
+  solution: |
+    **(a)** $F(7)$ is the signed area from 0 to 7. The triangle above the axis, from 0 to 4, has area $\dfrac{1}{2} \times 4 \times 4 = 8$. The triangle below it, from 4 to 7, has area $\dfrac{1}{2} \times 3 \times 2 = 3$. So $F(7) = 8 - 3 = 5$.
+
+    **(b)** $F'(x) = f(x)$, so $F'(3) = f(3)$. Read this height from the graph: it is 2.
+
+    **(c)** $F$ increases while $f$ is positive, up to $x = 4$, and decreases while $f$ is negative, from $x = 4$ to $x = 7$. So $F$ is greatest at $x = 4$. The highest point of $f$, at $t = 2$, is where $F$ is increasing fastest, not where it is greatest.
+  verify: |
+    def answers(**rest):
+        t, x = symbols("t x")
+        f = Piecewise((2*t, t < 2), (8 - 2*t, t < 5), (t - 7, True))
+        F = lambda b: integrate(f, (t, 0, b))
+        best = max((Rational(i, 4) for i in range(0, 29)), key=F)
+        return {"a": F(7), "b": f.subs(t, 3), "c": best}
+
+- id: meth.integrals.fundamental-theorem.features-of-an-area-function
+  title: "Features of a Function Defined by an Integral"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.concavity] }
+  subsection: "The signed area function"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420, synthesis: 1430 }
+  variants:
+    - { G: '(t - 1)*(t - 4)', g: '(t - 1)(t - 4)', h: '(x - 1)(x - 4)', e: '2x - 5', p: 1, q: 4, m: '2.5', v1: -3, v2: 3 }
+    - { G: '(t + 2)*(t - 6)', g: '(t + 2)(t - 6)', h: '(x + 2)(x - 6)', e: '2x - 4', p: -2, q: 6, m: '2', v1: -8, v2: 8 }
+    - { G: '(t - 3)*(t - 5)', g: '(t - 3)(t - 5)', h: '(x - 3)(x - 5)', e: '2x - 8', p: 3, q: 5, m: '4', v1: -2, v2: 2 }
+  stem: |
+    Let $F(x) = \displaystyle\int_0^x {{g}}\,dt$ for every real $x$.
+  parts:
+    - id: a
+      prompt: At what value of $x$ does $F$ have a local maximum?
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: At what value of $x$ does $F$ have a point of inflection?
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    There is no need to work out the integral. By the fundamental theorem, $F'(x) = {{h}}$. Then $F''(x) = {{e}}$.
+
+    **(a)** $F'(x) = 0$ at $x = {{p}}$ and $x = {{q}}$. At $x = {{p}}$, $F''(x) = {{v1}}$, which is negative, so this is the local maximum. (At $x = {{q}}$ it is ${{v2}}$, so that is a local minimum.)
+
+    **(b)** $F''(x) = 0$ at $x = {{m}}$, and it changes sign there because it is linear. So the point of inflection is at $x = {{m}}$.
+  verify: |
+    def answers(G, **rest):
+        t, x = symbols("t x")
+        F = integrate(expand(sympify(G)), (t, 0, x))
+        mx = [r for r in solve(diff(F, x), x) if diff(F, x, 2).subs(x, r) < 0]
+        assert len(mx) == 1
+        return {"a": mx[0], "b": solve(diff(F, x, 2), x)[0]}
+
+- id: meth.integrals.fundamental-theorem.trigonometric-top-limit
+  title: "An Unknown Limit in a Trigonometric Integral"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.trigonometry.equations] }
+  subsection: "Integrals with an unknown limit"
+  rating: 1440
+  responseSkills: { calculation: 1390, synthesis: 1440 }
+  variants:
+    - { F: '2*cos(2*x)', f: '2\cos 2x', V: '\frac{1}{2}', VV: '1/2', d: '\frac{\pi}{4}', D: 'pi/4', e: '\sin 2k = \frac{1}{2}', r: '0 < 2k < \frac{\pi}{2}', s: '2k = \frac{\pi}{6}', k: '\frac{\pi}{12}' }
+    - { F: '3*sin(3*x)', f: '3\sin 3x', V: '\frac{1}{2}', VV: '1/2', d: '\frac{\pi}{3}', D: 'pi/3', e: '-\cos 3k + 1 = \frac{1}{2}', r: '0 < 3k < \pi', s: '3k = \frac{\pi}{3}', k: '\frac{\pi}{9}' }
+    - { F: 'cos(x/2)', f: '\cos\frac{x}{2}', V: '\sqrt{3}', VV: 'sqrt(3)', d: '\pi', D: 'pi', e: '2\sin\frac{k}{2} = \sqrt{3}', r: '0 < \frac{k}{2} < \frac{\pi}{2}', s: '\frac{k}{2} = \frac{\pi}{3}', k: '\frac{2\pi}{3}' }
+  stem: |
+    Find the exact value of $k$, with $0 < k < {{d}}$, for which $\displaystyle\int_0^k {{f}}\,dx = {{V}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Evaluate the integral with $k$ in place. The equation becomes ${{e}}$.
+
+    Since $0 < k < {{d}}$, ${{r}}$. In that interval the only solution is ${{s}}$, so $k = {{k}}$.
+  verify: |
+    def answers(F, VV, D, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        c = [j*pi/72 for j in range(1, 72) if N(j*pi/72) < N(sympify(D))]
+        s = [r for r in c if simplify(integrate(f, (x, 0, r)) - sympify(VV)) == 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.fundamental-theorem.both-limits-move
+  title: "One Letter in Both Limits"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1410 }
+  variants:
+    - { w: 2, V: 26, e: '(k + 2)^3 - k^3 = 6k^2 + 12k + 8', q: 'k^2 + 2k - 3 = (k - 1)(k + 3) = 0', k1: '1', k2: '-3' }
+    - { w: 1, V: 19, e: '(k + 1)^3 - k^3 = 3k^2 + 3k + 1', q: 'k^2 + k - 6 = (k - 2)(k + 3) = 0', k1: '2', k2: '-3' }
+    - { w: 3, V: 63, e: '(k + 3)^3 - k^3 = 9k^2 + 27k + 27', q: 'k^2 + 3k - 4 = (k - 1)(k + 4) = 0', k1: '1', k2: '-4' }
+  stem: |
+    Find every value of $k$ for which $\displaystyle\int_k^{k + {{w}} } 3x^2\,dx = {{V}}$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: set, key: ['{{k1}}', '{{k2}}'] }
+  solution: |
+    An antiderivative of $3x^2$ is $x^3$, so the integral is
+    $${{e}}.$$
+
+    Set this equal to ${{V}}$ and simplify: ${{q}}$.
+
+    So $k = {{k1}}$ or $k = {{k2}}$. The two intervals are mirror images of each other in the $y$-axis, which makes sense because $y = 3x^2$ is symmetrical.
+  verify: |
+    def answers(w, V, **rest):
+        x, k = symbols("x k")
+        return {"a": solve(expand(integrate(3*x**2, (x, k, k + w)) - V), k)}
+
+- id: meth.integrals.fundamental-theorem.product-from-a-table
+  title: "Spotting a Product's Derivative Inside an Integral"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrating a derivative"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1450 }
+  variants:
+    - { p: 2, q: 5, r: 3, s: -1, u: -5, v: 6, k: -11 }
+    - { p: 4, q: 7, r: -2, s: 3, u: 21, v: -8, k: 29 }
+    - { p: -3, q: 6, r: 5, s: 2, u: 12, v: -15, k: 27 }
+  stem: |
+    The table gives some values of two functions.
+
+    | $x$ | 1 | 4 |
+    |---|---|---|
+    | $f(x)$ | ${{p}}$ | ${{q}}$ |
+    | $g(x)$ | ${{r}}$ | ${{s}}$ |
+
+    Find $\displaystyle\int_1^4 \left(f'(x)g(x) + f(x)g'(x)\right)dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The integrand is what the product rule gives for $f(x)g(x)$. So $f(x)g(x)$ is an antiderivative, and
+    $$\Big[f(x)g(x)\Big]_1^4 = f(4)g(4) - f(1)g(1) = {{u}} - ({{v}}) = {{k}}.$$
+  verify: |
+    def answers(p, q, r, s, **rest):
+        x = symbols("x")
+        f = p + Rational(q - p, 3)*(x - 1) + (x - 1)*(x - 4)
+        g = r + Rational(s - r, 3)*(x - 1) - 2*(x - 1)*(x - 4)
+        return {"a": integrate(expand(diff(f, x)*g + f*diff(g, x)), (x, 1, 4))}
+
+- id: meth.integrals.fundamental-theorem.chain-rule-inside-an-integral
+  title: "Spotting the Chain Rule Inside an Integral"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Integrating a derivative"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { p: '1', q: '3', g: 'f''(x)e^{f(x)}', G: 'e^{f(x)}', O: 'exp(u)', k: 'e^3 - e' }
+    - { p: '-1', q: '4', g: '3\left(f(x)\right)^2f''(x)', G: '\left(f(x)\right)^3', O: 'u**3', k: '65' }
+    - { p: '0', q: '\frac{\pi}{6}', g: 'f''(x)\cos\left(f(x)\right)', G: '\sin\left(f(x)\right)', O: 'sin(u)', k: '\frac{1}{2}' }
+  stem: |
+    A function $f$ has $f(0) = {{p}}$ and $f(2) = {{q}}$. Find the exact value of $\displaystyle\int_0^2 {{g}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    By the chain rule, the derivative of ${{G}}$ is ${{g}}$. So this function is an antiderivative of the integrand:
+    $$\int_0^2 {{g}}\,dx = \Big[{{G}}\Big]_0^2.$$
+
+    Substitute $f(2) = {{q}}$ and $f(0) = {{p}}$, and subtract. The integral is ${{k}}$.
+  verify: |
+    def answers(p, q, O, **rest):
+        u = symbols("u")
+        val = {"1": Integer(1), "3": Integer(3), "-1": Integer(-1), "4": Integer(4), "0": Integer(0), r"\frac{\pi}{6}": pi/6}
+        # in terms of the inside function u the integral is that of the outside function's derivative
+        return {"a": integrate(diff(sympify(O), u), (u, val[p], val[q]))}
+
+- id: meth.integrals.fundamental-theorem.exact-value-by-parts-backward
+  title: "An Exact Value From a Product You Differentiate"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.integrals.exp-trig-integrals] }
+  subsection: "Evaluating definite integrals"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, synthesis: 1470 }
+  variants:
+    - { n: 2, m: 4, e: '2x', d: 'e^{2x} + 2xe^{2x}', g: '4xe^{2x}', G: '2xe^{2x} - e^{2x}', u: '\left(2e^2 - e^2\right)', v: '(0 - 1)', k: 'e^2 + 1' }
+    - { n: 3, m: 9, e: '3x', d: 'e^{3x} + 3xe^{3x}', g: '9xe^{3x}', G: '3xe^{3x} - e^{3x}', u: '\left(3e^3 - e^3\right)', v: '(0 - 1)', k: '2e^3 + 1' }
+    - { n: -1, m: 1, e: '-x', d: 'e^{-x} - xe^{-x}', g: 'xe^{-x}', G: '-xe^{-x} - e^{-x}', u: '\left(-e^{-1} - e^{-1}\right)', v: '(0 - 1)', k: '1 - 2e^{-1}' }
+  stem: |
+    Differentiate $xe^{ {{e}} }$, and use the result to find the exact value of $\displaystyle\int_0^1 {{g}}\,dx$.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int_0^1 {{g}}\,dx =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    By the product rule, the derivative of $xe^{ {{e}} }$ is ${{d}}$.
+
+    One of its terms is a multiple of ${{g}}$, and we can integrate the other. Rearranging, an antiderivative of ${{g}}$ is ${{G}}$. (Differentiate to check.)
+
+    So the integral is
+    $$\Big[{{G}}\Big]_0^1 = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(n, m, **rest):
+        x = symbols("x")
+        return {"a": simplify(integrate(m*x*exp(n*x), (x, 0, 1)))}
+
+- id: meth.integrals.fundamental-theorem.tangent-to-an-area-function
+  title: "The Tangent to a Function You Can't Write Down"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.differentiation.tangents] }
+  subsection: "Differentiating an integral"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, synthesis: 1450 }
+  variants:
+    - { G: 'sqrt(t**3 + 1)', g: '\sqrt{t^3 + 1}', a: 2, m: 3, c: 0, C: '', k: 'y = 3x - 6', h: 0 }
+    - { G: '20/(t**2 + 1)', g: '\frac{20}{t^2 + 1}', a: 3, m: 2, c: 0, C: '5 + ', k: 'y = 2x - 1', h: 5 }
+    - { G: '4*exp(t**2 - 1)', g: '4e^{t^2 - 1}', a: 1, m: 4, c: 0, C: '7 + ', k: 'y = 4x + 3', h: 7 }
+  stem: |
+    Find the equation of the tangent to the curve $y = {{C}}\displaystyle\int_{ {{a}} }^x {{g}}\,dt$ at the point where $x = {{a}}$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{k}}', vars: { x: { domain: [-4, 4] }, y: { domain: [-10, 10] } } }
+  solution: |
+    We need the height and the gradient at $x = {{a}}$.
+
+    **Height.** At $x = {{a}}$ the two limits are the same, so the integral is 0 and $y = {{h}}$.
+
+    **Gradient.** By the fundamental theorem, $\dfrac{dy}{dx}$ is the integrand with $x$ in place of $t$. At $x = {{a}}$ it is ${{m}}$.
+
+    So the tangent is $y - {{h}} = {{m}}(x - {{a}})$, which is ${{k}}$.
+  verify: |
+    def answers(G, a, h, **rest):
+        x, t, y = symbols("x t y", real=True)
+        F = h + Integral(sympify(G, locals={"t": t}), (t, a, x))
+        m = diff(F, x).subs(x, a).doit()
+        return {"a": Eq(y, expand(h + m*(x - a)))}
+
+- id: meth.integrals.fundamental-theorem.recover-integrand-and-start
+  title: "Finding the Integrand and the Starting Point"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { P: 'x**2 - 5*x + 6', p: 'x^2 - 5x + 6', f: '2x - 5', e: '(a - 2)(a - 3)', a1: '2', a2: '3' }
+    - { P: 'x**2 + x - 12', p: 'x^2 + x - 12', f: '2x + 1', e: '(a - 3)(a + 4)', a1: '3', a2: '-4' }
+    - { P: '3*x**2 - 12', p: '3x^2 - 12', f: '6x', e: '3(a - 2)(a + 2)', a1: '2', a2: '-2' }
+  stem: |
+    For every real $x$, $\displaystyle\int_a^x f(t)\,dt = {{p}}$, where $a$ is a constant.
+  parts:
+    - id: a
+      prompt: Find $f(x)$.
+      rating: 1390
+      answer: { type: expression, key: '{{f}}', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: Find every possible value of $a$.
+      rating: 1460
+      answer: { type: set, key: ['{{a1}}', '{{a2}}'] }
+  solution: |
+    **(a)** Differentiate both sides. The left side becomes $f(x)$, so $f(x) = {{f}}$.
+
+    **(b)** The statement is true for every $x$, so choose the one that makes the integral simple. At $x = a$ the integral is 0. So the right side must also be 0 at $x = a$:
+    $${{e}} = 0.$$
+    So $a = {{a1}}$ or $a = {{a2}}$. Both work.
+  verify: |
+    def answers(P, **rest):
+        x, t, a = symbols("x t a")
+        p = sympify(P)
+        f = diff(p, x)
+        s = solve(expand(integrate(f.subs(x, t), (t, a, x)) - p), a)
+        return {"a": f, "b": s}
+
+- id: meth.integrals.fundamental-theorem.function-in-two-pieces
+  title: "Integrating a Function in Two Pieces"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1410
+  responseSkills: { calculation: 1360 }
+  variants:
+    - { L: 'x**2', l: 'x^2', R: '8 - 2*x', r: '8 - 2x', i: '(8 - 2x)', c: 2, a: 0, b: 4, G: '\frac{x^3}{3}', H: '8x - x^2', u: '\frac{8}{3}', v: '4', k: '\frac{20}{3}' }
+    - { L: 'exp(x)', l: 'e^x', R: '1 + 2*x', r: '1 + 2x', i: '(1 + 2x)', c: 0, a: -1, b: 2, G: 'e^x', H: 'x + x^2', u: '1 - e^{-1}', v: '6', k: '7 - e^{-1}' }
+    - { L: '6*x**2', l: '6x^2', R: '6/x**2', r: '\frac{6}{x^2}', i: '\frac{6}{x^2}', c: 1, a: 0, b: 3, G: '2x^3', H: '-\frac{6}{x}', u: '2', v: '4', k: '6' }
+  stem: |
+    A function has $f(x) = {{l}}$ for $x < {{c}}$ and $f(x) = {{r}}$ for $x \ge {{c}}$. Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The rule changes at $x = {{c}}$, so split the interval there and use each rule on its own part.
+
+    $$\int_{ {{a}} }^{ {{c}} } {{l}}\,dx = \left[{{G}}\right]_{ {{a}} }^{ {{c}} } = {{u}}, \qquad \int_{ {{c}} }^{ {{b}} } {{i}}\,dx = \left[{{H}}\right]_{ {{c}} }^{ {{b}} } = {{v}}.$$
+
+    Add them: ${{k}}$.
+  verify: |
+    def answers(L, R, c, a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(sympify(L), (x, a, c)) + integrate(sympify(R), (x, c, b))}
+
+- id: meth.integrals.fundamental-theorem.line-from-two-integrals
+  title: "A Linear Function From Two Integrals"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { p: 5, q: 14, m: 4, c: 3, s: 7 }
+    - { p: 1, q: -2, m: -4, c: 3, s: -1 }
+    - { p: 4, q: 14, m: 6, c: 1, s: 7 }
+  stem: |
+    A linear function $f(x) = mx + c$ has $\displaystyle\int_0^1 f(x)\,dx = {{p}}$ and $\displaystyle\int_0^2 f(x)\,dx = {{q}}$. Find $m$ and $c$.
+  parts:
+    - id: a
+      prompt: $m =$
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: $c =$
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    An antiderivative of $mx + c$ is $\dfrac{mx^2}{2} + cx$, which is 0 at $x = 0$. So the two conditions are
+    $$\frac{m}{2} + c = {{p}} \qquad \text{and} \qquad 2m + 2c = {{q}}.$$
+
+    The second gives $m + c = {{s}}$. Subtract the first: $\dfrac{m}{2} = {{s}} - ({{p}})$, so $m = {{m}}$. Then $c = {{c}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x, m, c = symbols("x m c")
+        s = solve([integrate(m*x + c, (x, 0, 1)) - p, integrate(m*x + c, (x, 0, 2)) - q], [m, c])
+        return {"a": s[m], "b": s[c]}
+
+- id: meth.integrals.fundamental-theorem.greatest-and-least-of-an-area-function
+  title: "The Greatest and Least Signed Area"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { a: 0, b: 4, l: '$F(0) = 0$, $F(1) = 5$, $F(3) = -27$ and $F(4) = 32$', s: '$x = 0$, $x = 1$ and $x = 3$', M: 32, m: -27 }
+    - { a: -1, b: 3, l: '$F(-1) = 37$, $F(0) = 0$, $F(1) = 5$ and $F(3) = -27$', s: '$x = 0$, $x = 1$ and $x = 3$', M: 37, m: -27 }
+    - { a: 0, b: 2, l: '$F(0) = 0$, $F(1) = 5$ and $F(2) = -8$', s: '$x = 0$ and $x = 1$', M: 5, m: -8 }
+  stem: |
+    Let $F(x) = \displaystyle\int_0^x 12t(t - 1)(t - 3)\,dt$ for ${{a}} \le x \le {{b}}$. Find the greatest and least values of $F(x)$.
+  parts:
+    - id: a
+      prompt: Greatest value
+      rating: 1490
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Least value
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    $F'(x) = 12x(x - 1)(x - 3)$, so the stationary points in this domain are at {{s}}.
+
+    For the values, expand and integrate: $12t(t - 1)(t - 3) = 12t^3 - 48t^2 + 36t$, so
+    $$F(x) = 3x^4 - 16x^3 + 18x^2.$$
+
+    Compare the stationary points and the ends of the domain: {{l}}.
+
+    The greatest value is ${{M}}$ and the least value is ${{m}}$.
+  verify: |
+    def answers(a, b, **rest):
+        t, x = symbols("t x")
+        F = integrate(expand(12*t*(t - 1)*(t - 3)), (t, 0, x))
+        v = [F.subs(x, r) for r in [a, b] + [r for r in solve(diff(F, x), x) if a <= r <= b]]
+        return {"a": max(v), "b": min(v)}
+
+- id: meth.integrals.fundamental-theorem.power-with-its-derivative
+  title: "Evaluating a Power With a Hidden Derivative"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Integrating a derivative"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450, synthesis: 1460 }
+  variants:
+    - { F: 'x*(x**2 + 1)**3', f: 'x(x^2 + 1)^3', a: 0, b: 2, P: '(x^2 + 1)^4', d: '8x(x^2 + 1)^3', G: '\frac{1}{8}(x^2 + 1)^4', u: '\frac{625}{8}', v: '\frac{1}{8}', k: '78' }
+    - { F: 'x**2*(x**3 + 1)**4', f: 'x^2(x^3 + 1)^4', a: 0, b: 1, P: '(x^3 + 1)^5', d: '15x^2(x^3 + 1)^4', G: '\frac{1}{15}(x^3 + 1)^5', u: '\frac{32}{15}', v: '\frac{1}{15}', k: '\frac{31}{15}' }
+    - { F: 'x/sqrt(x**2 + 9)', f: '\frac{x}{\sqrt{x^2 + 9}}', a: 0, b: 4, P: '\sqrt{x^2 + 9}', d: '\frac{x}{\sqrt{x^2 + 9}}', G: '\sqrt{x^2 + 9}', u: '5', v: '3', k: '2' }
+  stem: |
+    Find the exact value of $\displaystyle\int_{ {{a}} }^{ {{b}} } {{f}}\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The integrand is a power of a function times a multiple of that function's derivative, which is what the chain rule produces. So try ${{P}}$. Its derivative is ${{d}}$.
+
+    Adjusting the constant, an antiderivative of the integrand is ${{G}}$. So the integral is
+    $$\left[{{G}}\right]_{ {{a}} }^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", positive=True)
+        f = sympify(F, locals={"x": x})
+        return {"a": simplify(integrate(expand(f), (x, a, b)))}
+
+- id: meth.integrals.fundamental-theorem.area-that-never-reaches
+  title: "A Region That Goes On Forever"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { F: '6/x**3', f: '\frac{6}{x^3}', e: '3 - \frac{3}{b^2}', V: '2.97', r: '\frac{3}{b^2} = 0.03', q: 'b^2 = 100', k: 10, L: 3, t: '\frac{3}{b^2}' }
+    - { F: '5/x**2', f: '\frac{5}{x^2}', e: '5 - \frac{5}{b}', V: '4.9', r: '\frac{5}{b} = 0.1', q: '5 = 0.1b', k: 50, L: 5, t: '\frac{5}{b}' }
+    - { F: '8/x**3', f: '\frac{8}{x^3}', e: '4 - \frac{4}{b^2}', V: '3.99', r: '\frac{4}{b^2} = 0.01', q: 'b^2 = 400', k: 20, L: 4, t: '\frac{4}{b^2}' }
+  stem: |
+    Let $A(b) = \displaystyle\int_1^b {{f}}\,dx$ for $b > 1$.
+  parts:
+    - id: a
+      prompt: Find $b$ if $A(b) = {{V}}$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: As $b$ grows without limit, what number does $A(b)$ get closer and closer to?
+      rating: 1430
+      answer: { type: numeric, key: '{{L}}' }
+  solution: |
+    Evaluate the integral with $b$ in place: $A(b) = {{e}}$.
+
+    **(a)** ${{e}} = {{V}}$ gives ${{r}}$, so ${{q}}$. Since $b > 1$, $b = {{k}}$.
+
+    **(b)** As $b$ grows, ${{t}}$ gets close to 0, so $A(b)$ gets close to ${{L}}$. The region gets longer and longer, but its area is always less than ${{L}}$.
+  verify: |
+    def answers(F, V, **rest):
+        x, b = symbols("x b", positive=True)
+        A = integrate(sympify(F, locals={"x": x}), (x, 1, b))
+        return {"a": [r for r in solve(A - Rational(V), b) if r > 1][0], "b": limit(A, b, oo)}
+
+- id: meth.integrals.fundamental-theorem.negative-answer-for-a-positive-function
+  title: "A Negative Answer for a Positive Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1480
+  responseSkills: { reasoning: 1470, clarity: 1430 }
+  stem: |
+    A student writes
+    $$\int_{-1}^2 \frac{1}{x^2}\,dx = \left[-\frac{1}{x}\right]_{-1}^2 = -\frac{1}{2} - 1 = -\frac{3}{2}.$$
+  parts:
+    - id: a
+      prompt: Explain how you can tell from the graph that this answer can't be right, and what is wrong with the method.
+      marks: 3
+      rubric:
+        criteria:
+          - { id: positive, description: "Says that 1/x² is always positive, so no part of the graph is below the axis and an integral of it can't be negative", points: 1, dimension: reasoning }
+          - { id: break, description: "Says that the function isn't defined at x = 0, which is between the limits, so the fundamental theorem can't be used on this interval", points: 1, dimension: reasoning }
+          - { id: clear, description: "Explains clearly, for example that −1/x isn't an antiderivative across the whole interval, or that the graph has a break where the heights grow without limit", points: 1, dimension: clarity }
+    - id: b
+      prompt: Use the interval from $x = h$ to $x = 2$, where $0 < h < 2$, to show that the area under the graph to the right of 0 isn't a finite number.
+      marks: 2
+      rubric:
+        criteria:
+          - { id: evaluate, description: "Finds the integral from h to 2, 1/h − 1/2", points: 1, dimension: reasoning }
+          - { id: limit, description: "Says that this grows without limit as h → 0", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $\dfrac{1}{x^2}$ is a square divided into 1, so it is positive wherever it is defined. The graph is completely above the $x$-axis. A definite integral of it would be an ordinary area, which can't be negative.
+
+    The mistake is using the fundamental theorem on an interval that includes $x = 0$. The function isn't defined there, and the graph has a break with heights that grow without limit. The function $-\dfrac{1}{x}$ has the right derivative on each side of 0, but it isn't an antiderivative on the whole interval, because it isn't defined at 0 either.
+
+    **(b)** From $h$ to 2 there is no break, so the theorem works:
+    $$\int_h^2 \frac{1}{x^2}\,dx = \left[-\frac{1}{x}\right]_h^2 = -\frac{1}{2} + \frac{1}{h}.$$
+
+    As $h$ gets close to 0, $\dfrac{1}{h}$ grows without limit, and so does this area. So the area to the right of 0 isn't a finite number.
+
+- id: meth.integrals.fundamental-theorem.prove-it-for-a-falling-curve
+  title: "Proving the Theorem for a Falling Curve"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1460
+  bookwork: true
+  responseSkills: { reasoning: 1450, proof: 1450, clarity: 1410 }
+  stem: |
+    A function $f$ is positive and decreasing, and its graph has no breaks. Let $F(x) = \displaystyle\int_a^x f(t)\,dt$.
+  parts:
+    - id: a
+      prompt: By comparing a thin strip with two rectangles, prove that $F'(x) = f(x)$. (You need only deal with a strip of width $h > 0$ to the right of $x$.)
+      marks: 5
+      rubric:
+        criteria:
+          - { id: strip, description: "Identifies F(x + h) − F(x) as the area under the graph from x to x + h", points: 1, dimension: reasoning }
+          - { id: rectangles, description: "Traps it between h f(x + h) and h f(x), with the inequalities the right way round for a decreasing function", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by h, which is positive", points: 1, dimension: proof }
+          - { id: limit, description: "Lets h → 0, using f(x + h) → f(x), to conclude that the derivative is f(x)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    $F(x + h)$ is the area from $a$ to $x + h$, and $F(x)$ is the area from $a$ to $x$. So $F(x + h) - F(x)$ is the area of the strip under the graph from $x$ to $x + h$.
+
+    The graph is falling, so in this strip its greatest height is $f(x)$, at the left, and its least height is $f(x + h)$, at the right. So the strip contains a rectangle of height $f(x + h)$ and is inside a rectangle of height $f(x)$, both of width $h$:
+    $$h f(x + h) \le F(x + h) - F(x) \le h f(x).$$
+
+    Since $h > 0$, dividing by $h$ keeps the inequalities:
+    $$f(x + h) \le \frac{F(x + h) - F(x)}{h} \le f(x).$$
+
+    Now let $h \to 0$. The graph has no breaks, so $f(x + h) \to f(x)$. The fraction is trapped between $f(x)$ and something that approaches $f(x)$, so it approaches $f(x)$ too. By definition the limit of the fraction is $F'(x)$, so $F'(x) = f(x)$.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.fundamental-theorem.function-in-the-top-limit
+  title: "When the Top Limit Is a Function"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Differentiating an integral"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { G: 'sqrt(1 + t**3)', g: '\sqrt{1 + t^3}', a: 0, U: 'x**2', u: 'x^2', d: '2x', r: '\sqrt{1 + x^6}', k: '2x\sqrt{1 + x^6}' }
+    - { G: 'exp(t**2)', g: 'e^{t^2}', a: 1, U: 'x**3', u: 'x^3', d: '3x^2', r: 'e^{x^6}', k: '3x^2e^{x^6}' }
+    - { G: '1/(2 + t**2)', g: '\frac{1}{2 + t^2}', a: 0, U: 'sin(x)', u: '\sin x', d: '\cos x', r: '\frac{1}{2 + \sin^2 x}', k: '\frac{\cos x}{2 + \sin^2 x}' }
+  stem: |
+    Find $\displaystyle\frac{d}{dx}\int_{ {{a}} }^{ {{u}} } {{g}}\,dt$.
+  parts:
+    - id: a
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [0.1, 1.2] } } }
+  solution: |
+    Let $F(x) = \displaystyle\int_{ {{a}} }^x {{g}}\,dt$. The fundamental theorem gives $F'(x)$: it is the integrand with $x$ in place of $t$.
+
+    Our function has ${{u}}$ at the top, so it is $F\left({{u}}\right)$, a function of a function. By the chain rule its derivative is $F'\left({{u}}\right)$ times the derivative of ${{u}}$, which is ${{d}}$.
+
+    Put ${{u}}$ in place of $t$ in the integrand: $F'\left({{u}}\right) = {{r}}$. So the derivative is
+    $${{k}}.$$
+  verify: |
+    def answers(G, a, U, **rest):
+        x, t = symbols("x t", positive=True)
+        return {"a": diff(Integral(sympify(G, locals={"t": t}), (t, a, sympify(U, locals={"x": x}))), x).doit()}
+
+- id: meth.integrals.fundamental-theorem.stretching-window
+  title: "The Greatest Area From x to 2x"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Differentiating an integral"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, synthesis: 1620 }
+  variants:
+    - { c: 2, q: 1, k: 1 }
+    - { c: 8, q: 4, k: 2 }
+    - { c: 18, q: 9, k: 3 }
+    - { c: 32, q: 16, k: 4 }
+  stem: |
+    For $x > 0$, let $A(x) = \displaystyle\int_x^{2x} \frac{1}{t^2 + {{c}} }\,dt$. Find the value of $x$ for which $A(x)$ is greatest.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Both limits move, so split the integral at a fixed point:
+    $$A(x) = \int_0^{2x} \frac{1}{t^2 + {{c}} }\,dt - \int_0^x \frac{1}{t^2 + {{c}} }\,dt.$$
+
+    By the fundamental theorem, and the chain rule for the first integral,
+    $$A'(x) = 2 \times \frac{1}{(2x)^2 + {{c}} } - \frac{1}{x^2 + {{c}} } = \frac{2(x^2 + {{c}}) - (4x^2 + {{c}})}{(4x^2 + {{c}})(x^2 + {{c}})} = \frac{ {{c}} - 2x^2}{(4x^2 + {{c}})(x^2 + {{c}})}.$$
+
+    The bottom is always positive. The top is 0 when $x^2 = {{q}}$, so $x = {{k}}$. It is positive before that and negative after it, so $A(x)$ is greatest when $x = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        x, t = symbols("x t", positive=True)
+        d = diff(Integral(1/(t**2 + c), (t, x, 2*x)), x).doit()
+        s = solve(numer(together(d)), x)
+        assert len(s) == 1 and N(d.subs(x, s[0]/2)) > 0 > N(d.subs(x, s[0]*2))
+        return {"a": s[0]}
+
+- id: meth.integrals.fundamental-theorem.sliding-window
+  title: "Where to Put a Window of Fixed Width"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Integrals with an unknown limit"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620, synthesis: 1630 }
+  variants:
+    - { w: 1, e: 'e', k: '\frac{1}{e - 1}' }
+    - { w: 2, e: 'e^2', k: '\frac{2}{e^2 - 1}' }
+    - { w: 3, e: 'e^3', k: '\frac{3}{e^3 - 1}' }
+  stem: |
+    A medicine leaves the body at a rate of $te^{-t}$ units per hour, $t$ hours after it is taken. A nurse collects samples for exactly {{w}} h, starting at time $k$. So the amount collected is $\displaystyle\int_k^{k + {{w}} } te^{-t}\,dt$. Find the exact value of $k \ge 0$ that makes this as large as possible.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Let the amount be $A(k)$. There is no need to evaluate the integral. Moving the window a little to the right adds area at the right end and removes it at the left end. In symbols, split the integral at 0 and use the fundamental theorem:
+    $$A'(k) = (k + {{w}})e^{-(k + {{w}})} - ke^{-k}.$$
+
+    Take out $e^{-(k + {{w}})}$, which is always positive:
+    $$A'(k) = e^{-(k + {{w}})}\left(k + {{w}} - k{{e}}\right) = e^{-(k + {{w}})}\left({{w}} - k({{e}} - 1)\right).$$
+
+    This is 0 when $k({{e}} - 1) = {{w}}$, so $k = {{k}}$. The bracket is positive for smaller $k$ and negative for larger $k$, so this is the greatest amount.
+  verify: |
+    def answers(w, **rest):
+        k, t = symbols("k t", positive=True)
+        A = integrate(t*exp(-t), (t, k, k + w))
+        s = solve(simplify(diff(A, k)*exp(k)), k)
+        assert len(s) == 1 and N(diff(A, k, 2).subs(k, s[0])) < 0
+        return {"a": s[0]}
+
+- id: meth.integrals.fundamental-theorem.function-containing-its-own-integral
+  title: "A Function That Contains Its Own Integral"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { P: '3*x**2', p: '3x^2', i: '1', m: 1, M: '', c: 2, k: '3x^2 + 2x' }
+    - { P: '6*x**2', p: '6x^2', i: '2', m: 1, M: '', c: 4, k: '6x^2 + 4x' }
+    - { P: '4*x**3', p: '4x^3', i: '1', m: 1, M: '', c: 2, k: '4x^3 + 2x' }
+    - { P: '10*x**4', p: '10x^4', i: '2', m: 1, M: '', c: 4, k: '10x^4 + 4x' }
+  stem: |
+    A function satisfies $f(x) = {{p}} + x\displaystyle\int_0^1 f(t)\,dt$ for every real $x$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    The integral has fixed limits, so it is just a number. Call it $c$. Then $f(x) = {{p}} + cx$.
+
+    Now $c$ must be the integral of this function from 0 to 1:
+    $$c = \int_0^1 ({{p}} + cx)\,dx = {{i}} + \frac{c}{2}.$$
+
+    So $\dfrac{c}{2} = {{i}}$ and $c = {{c}}$. So $f(x) = {{k}}$.
+  verify: |
+    def answers(P, **rest):
+        x, c = symbols("x c")
+        f = sympify(P) + c*x
+        s = solve(integrate(f, (x, 0, 1)) - c, c)[0]
+        return {"a": f.subs(c, s)}
+
+- id: meth.integrals.fundamental-theorem.x-times-a-derivative
+  title: "The Integral of xf′(x)"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { a: 3, p: 5, I: 4, s: 15, k: 11 }
+    - { a: 2, p: -1, I: 6, s: -2, k: -8 }
+    - { a: 4, p: 3, I: 7, s: 12, k: 5 }
+    - { a: 5, p: -2, I: -3, s: -10, k: -7 }
+  stem: |
+    A function has $f({{a}}) = {{p}}$ and $\displaystyle\int_0^{ {{a}} } f(x)\,dx = {{I}}$. Find $\displaystyle\int_0^{ {{a}} } xf'(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Look for a product whose derivative contains $xf'(x)$. By the product rule, the derivative of $xf(x)$ is $f(x) + xf'(x)$.
+
+    Integrate both sides from 0 to ${{a}}$:
+    $$\Big[xf(x)\Big]_0^{ {{a}} } = \int_0^{ {{a}} } f(x)\,dx + \int_0^{ {{a}} } xf'(x)\,dx.$$
+
+    The left side is ${{a}}f({{a}}) - 0 = {{s}}$. We don't need $f(0)$, because it is multiplied by 0. So the integral is
+    $${{s}} - ({{I}}) = {{k}}.$$
+  verify: |
+    def answers(a, p, I, **rest):
+        x, r, s = symbols("x r s")
+        f = r + s*x + x**2
+        v = solve([f.subs(x, a) - p, integrate(f, (x, 0, a)) - I], [r, s])
+        return {"a": integrate(expand(x*diff(f.subs(v), x)), (x, 0, a))}
+
+- id: meth.integrals.fundamental-theorem.one-period-anywhere
+  title: "One Full Period, Starting Anywhere"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.trigonometry.graphs] }
+  subsection: "Differentiating an integral"
+  rating: 1590
+  responseSkills: { reasoning: 1580, proof: 1580, synthesis: 1590 }
+  stem: |
+    A function $f$ has period $p$, so $f(x + p) = f(x)$ for every real $x$. Its graph has no breaks.
+  parts:
+    - id: a
+      prompt: Prove that $\displaystyle\int_x^{x + p} f(t)\,dt$ has the same value for every $x$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: split, description: "Treats the integral as a function of x and writes it with a fixed lower limit, or otherwise deals with both limits moving", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates it to get f(x + p) − f(x)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses the period to show that this is 0, and concludes that the function is constant", points: 1, dimension: proof }
+    - id: b
+      prompt: Is it also true that $\displaystyle\int_x^{x + \frac{p}{2}} f(t)\,dt$ has the same value for every $x$? Justify your answer.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: counterexample, description: "Says no, with an example such as sin t over half a period starting at 0 (2) and at π (−2)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $A(x) = \displaystyle\int_x^{x + p} f(t)\,dt$. Both limits move, so split the integral at 0:
+    $$A(x) = \int_0^{x + p} f(t)\,dt - \int_0^x f(t)\,dt.$$
+
+    By the fundamental theorem, and the chain rule for the first integral (the derivative of $x + p$ is 1),
+    $$A'(x) = f(x + p) - f(x).$$
+
+    Since $f$ has period $p$, this is 0 for every $x$. So $A$ is constant.
+
+    **(b)** No. Take $f(t) = \sin t$, with $p = 2\pi$. Starting at $x = 0$, $\displaystyle\int_0^\pi \sin t\,dt = \Big[-\cos t\Big]_0^\pi = 1 + 1 = 2$. Starting at $x = \pi$, $\displaystyle\int_\pi^{2\pi} \sin t\,dt = -1 - 1 = -2$. These are different.
+
+- id: meth.integrals.fundamental-theorem.when-the-integral-can-be-zero
+  title: "When Can the Signed Area Return to Zero?"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.functions.quadratic-equations] }
+  subsection: "Integrals with an unknown limit"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, synthesis: 1600 }
+  variants:
+    - { b: 4, h: '2k', e: '\frac{k^3}{3} - 2k^2 + ck', q: 'k^2 - 6k + 3c = 0', d: '36 - 12c', s: 6, k: 3 }
+    - { b: 8, h: '4k', e: '\frac{k^3}{3} - 4k^2 + ck', q: 'k^2 - 12k + 3c = 0', d: '144 - 12c', s: 12, k: 12 }
+    - { b: 12, h: '6k', e: '\frac{k^3}{3} - 6k^2 + ck', q: 'k^2 - 18k + 3c = 0', d: '324 - 12c', s: 18, k: 27 }
+  stem: |
+    Find every value of the constant $c$ for which there is a number $k > 0$ with
+    $$\int_0^k (x^2 - {{b}}x + c)\,dx = 0.$$
+  parts:
+    - id: a
+      answer: { type: interval, variable: c, key: '(-\infty, {{k}}]' }
+  solution: |
+    The integral is ${{e}}$. Since $k > 0$, we can divide by $k$. Multiplying by 3 as well, the equation is
+    $${{q}}.$$
+
+    We need this to have at least one *positive* solution.
+
+    First, it needs real solutions, so the discriminant ${{d}}$ must be at least 0. This gives $c \le {{k}}$.
+
+    Now check the sign of the solutions. By the quadratic formula, the larger solution is $\dfrac{ {{s}} + \sqrt{ {{d}} }}{2}$, which is positive. So whenever there are real solutions, one of them is positive.
+
+    So the values are $c \le {{k}}$.
+  verify: |
+    def answers(b, **rest):
+        x, k, c = symbols("x k c", real=True)
+        q = expand(integrate(x**2 - b*x + c, (x, 0, k))/k)
+        top = solve(discriminant(q, k), c)[0]
+        def has(v):
+            return any(r.is_real and r > 0 for r in solve(q.subs(c, v), k))
+        assert has(top) and has(top - 1) and has(0) and has(-50) and not has(top + Rational(1, 100))
+        return {"a": r"(-\infty, %s]" % top}
+
+- id: meth.integrals.fundamental-theorem.sum-of-reciprocal-squares
+  title: "A Sum of Reciprocal Squares That Stays Below 2"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.integrals.area-sums] }
+  subsection: "Evaluating definite integrals"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610, clarity: 1570, synthesis: 1620 }
+  stem: |
+    Let $S_n = \dfrac{1}{1^2} + \dfrac{1}{2^2} + \dfrac{1}{3^2} + \cdots + \dfrac{1}{n^2}$, where $n \ge 2$.
+  parts:
+    - id: a
+      prompt: By comparing rectangles with the area under $y = \dfrac{1}{x^2}$, prove that $S_n < 2$ for every $n$.
+      marks: 5
+      rubric:
+        criteria:
+          - { id: rectangles, description: "Represents 1/2² + … + 1/n² as rectangles of width 1 between x = 1 and x = n, with heights at the right ends", points: 1, dimension: reasoning }
+          - { id: under, description: "Explains that they are under the curve, because it is decreasing", points: 1, dimension: proof }
+          - { id: evaluate, description: "Evaluates the integral from 1 to n as 1 − 1/n", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Adds the first term, 1, to get Sₙ < 2 − 1/n < 2", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a sketch or a clear description of the rectangles", points: 1, dimension: clarity }
+  solution: |
+    Leave the first term, 1, to one side. Split the interval from $x = 1$ to $x = n$ into strips of width 1. On each strip draw a rectangle with its height taken at the right end. The right ends are at $x = 2, 3, \ldots, n$, so the total area of the rectangles is
+    $$\frac{1}{2^2} + \frac{1}{3^2} + \cdots + \frac{1}{n^2} = S_n - 1.$$
+
+    The curve $y = \dfrac{1}{x^2}$ is decreasing for $x > 0$. So the right end is the lowest point of each strip, and the rectangles are completely under the curve. So
+    $$S_n - 1 < \int_1^n x^{-2}\,dx = \left[-\frac{1}{x}\right]_1^n = 1 - \frac{1}{n}.$$
+
+    So $S_n < 2 - \dfrac{1}{n}$, which is less than 2. This is true for every $n \ge 2$, however large.
+
+- id: meth.integrals.fundamental-theorem.count-from-three-areas
+  title: "Counting Solutions From Three Areas"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1580
+  responseSkills: { calculation: 1530, reading: 1540, reasoning: 1570 }
+  variants:
+    - { p: 5, q: 8, r: 6, v2: -3, v3: 3 }
+    - { p: 7, q: 9, r: 6, v2: -2, v3: 4 }
+    - { p: 4, q: 10, r: 9, v2: -6, v3: 3 }
+  stem: |
+    The graph of $y = f(t)$ crosses the $t$-axis at 0, 3, 6 and 9. The three regions between the graph and the axis have areas $A = {{p}}$, $B = {{q}}$ and $C = {{r}}$. (The graph isn't drawn to scale.)
+
+    ```diagram
+    view: [-0.6, 9.9, -2.4, 2.5]
+    width: 380
+    axes: { x: t, y: y }
+    alt: "A wave that is above the t-axis from 0 to 3, below it from 3 to 6 and above it from 6 to 9. The regions are labeled A, B and C"
+    points: { P: [3, 0], Q: [6, 0], R: [9, 0] }
+    draw:
+      - { type: function, fn: '1.8sin(pi*x/3)', domain: [0, 9], color: accent }
+      - { type: text, at: [1.5, 0.8], text: 'A' }
+      - { type: text, at: [4.5, -0.8], text: 'B' }
+      - { type: text, at: [7.5, 0.8], text: 'C' }
+      - { type: point, at: P, label: '3', pos: ne }
+      - { type: point, at: Q, label: '6', pos: se }
+      - { type: point, at: R, label: '9', pos: ne }
+    ```
+
+    Find every value of $k$ for which the equation $\displaystyle\int_0^x f(t)\,dt = k$ has exactly three solutions with $0 < x \le 9$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '(0, {{v3}}]' }
+  solution: |
+    Let $F(x) = \displaystyle\int_0^x f(t)\,dt$. Its values at the crossing points are signed areas:
+    $$F(0) = 0, \quad F(3) = {{p}}, \quad F(6) = {{p}} - {{q}} = {{v2}}, \quad F(9) = {{v2}} + {{r}} = {{v3}}.$$
+
+    Since $F'(x) = f(x)$, $F$ rises from 0 to ${{p}}$, then falls to ${{v2}}$, then rises to ${{v3}}$. So the graph of $F$ has three sections, and each section takes each of its heights once.
+
+    For three solutions, $k$ must be a height in all three sections:
+    - the first, for $0 < x \le 3$, has heights $0 < k \le {{p}}$;
+    - the second goes from ${{p}}$ down to ${{v2}}$;
+    - the third goes from ${{v2}}$ up to ${{v3}}$, and includes ${{v3}}$ at $x = 9$.
+
+    The heights in all three are $0 < k \le {{v3}}$. (None of these is where two sections meet, so the solutions are different.)
+  verify: |
+    def answers(p, q, r, **rest):
+        h = [0, p, p - q, p - q + r]
+        def count(k):
+            n = 0
+            for i in range(3):
+                lo, hi = sorted((h[i], h[i + 1]))
+                # each section counts its right end but not its left end
+                if lo < k < hi or k == h[i + 1]:
+                    n += 1
+            return n
+        ks = [Rational(i, 4) for i in range(-60, 61)]
+        good = [k for k in ks if count(k) == 3]
+        assert good[0] == Rational(1, 4) and count(0) != 3
+        return {"a": "(0, %s]" % good[-1]}
+
+- id: meth.integrals.fundamental-theorem.integral-equation-growth
+  title: "Turning an Integral Equation Into a Growth Model"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "The signed area function"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1560 }
+  variants:
+    - { A: 2, m: 3, M: '3', k: '2e^{3x}' }
+    - { A: 5, m: 2, M: '2', k: '5e^{2x}' }
+    - { A: 7, m: -4, M: '(-4)', k: '7e^{-4x}' }
+  stem: |
+    A function satisfies $f(x) = {{A}} + {{M}}\displaystyle\int_0^x f(t)\,dt$ for every real $x$. You may use the fact that if $h'(x) = kh(x)$ for every $x$, where $k$ is a constant, then $h(x) = Ce^{kx}$ for some constant $C$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-1, 1] } } }
+  solution: |
+    Differentiate both sides. By the fundamental theorem, the derivative of the integral is $f(x)$, so
+    $$f'(x) = {{M}}f(x).$$
+
+    By the given fact, $f(x) = Ce^{ {{m}}x}$.
+
+    To find $C$, go back to the original equation and put $x = 0$. The integral is 0, so $f(0) = {{A}}$. So $C = {{A}}$ and $f(x) = {{k}}$.
+  verify: |
+    def answers(A, m, **rest):
+        x, t = symbols("x t")
+        f = A*exp(m*x)
+        assert simplify(A + m*integrate(f.subs(x, t), (t, 0, x)) - f) == 0
+        return {"a": f}
+
+- id: meth.integrals.fundamental-theorem.best-line-for-a-parabola
+  title: "The Straight Line Closest to a Parabola"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Evaluating definite integrals"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, synthesis: 1570 }
+  variants:
+    - { a: 1, i1: '\frac{1}{5}', i2: '\frac{m}{2}', i3: '\frac{m^2}{3}', d: '-\frac{1}{2} + \frac{2m}{3}', k: '\frac{3}{4}' }
+    - { a: 2, i1: '\frac{32}{5}', i2: '8m', i3: '\frac{8m^2}{3}', d: '-8 + \frac{16m}{3}', k: '\frac{3}{2}' }
+    - { a: 4, i1: '\frac{1024}{5}', i2: '128m', i3: '\frac{64m^2}{3}', d: '-128 + \frac{128m}{3}', k: '3' }
+  stem: |
+    The line $y = mx$ is used in place of the curve $y = x^2$ for $0 \le x \le {{a}}$. How badly it fits is measured by
+    $$E = \int_0^{ {{a}} } (x^2 - mx)^2\,dx.$$
+    Find the value of $m$ that makes $E$ as small as possible.
+  parts:
+    - id: a
+      prompt: $m =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    In the integral $x$ is the variable and $m$ is a constant. Expand and integrate:
+    $$E = \int_0^{ {{a}} } (x^4 - 2mx^3 + m^2x^2)\,dx = {{i1}} - {{i2}} + {{i3}}.$$
+
+    Now $E$ is a quadratic in $m$. Differentiate with respect to $m$:
+    $$\frac{dE}{dm} = {{d}}.$$
+
+    This is 0 when $m = {{k}}$. The coefficient of $m^2$ in $E$ is positive, so this is the least value.
+  verify: |
+    def answers(a, **rest):
+        x, m = symbols("x m")
+        E = integrate(expand((x**2 - m*x)**2), (x, 0, a))
+        s = solve(diff(E, m), m)
+        assert len(s) == 1 and diff(E, m, 2) > 0
+        return {"a": s[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.fundamental-theorem.average-so-far
+  title: "The Average So Far of an Increasing Function"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Differentiating an integral"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, clarity: 1710, synthesis: 1770 }
+  stem: |
+    A function $f$ has $f'(x) > 0$ for every $x > 0$, and its graph has no breaks for $x \ge 0$. For $x > 0$, let
+    $$M(x) = \frac{1}{x}\int_0^x f(t)\,dt.$$
+    This is the average height of the graph from 0 to $x$.
+  parts:
+    - id: a
+      prompt: Prove that $M(x) < f(x)$ for every $x > 0$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "Says that f(t) < f(x) for 0 ≤ t < x, because f is increasing", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Compares the integral with the rectangle of height f(x) and width x, and divides by x", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that $M$ is an increasing function.
+      marks: 3
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates M with the quotient or product rule and the fundamental theorem", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Writes the derivative as (f(x) − M(x))/x, or an equivalent form", points: 1, dimension: proof }
+          - { id: positive, description: "Uses part (a) to show that it is positive, so M is increasing", points: 1, dimension: proof }
+    - id: c
+      prompt: Now drop the condition $f'(x) > 0$. Is it possible for $M$ to be increasing for every $x > 0$ although $f$ isn't? Justify your answer.
+      marks: 3
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: backward, description: "Says yes, and works backward by choosing an increasing M and finding f as the derivative of xM(x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Gives a correct example, such as M(x) = 1 − e⁻ˣ and f(x) = 1 + (x − 1)e⁻ˣ, and shows that f decreases somewhere", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly explained, including why M is the average of f", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Since $f'(x) > 0$, $f$ is increasing. So for $0 \le t < x$, $f(t) < f(x)$. So the graph from 0 to $x$ is below the horizontal line at height $f(x)$, except at the right end. The signed area under it is less than the signed area under that line:
+    $$\int_0^x f(t)\,dt < x f(x).$$
+    Divide by $x$, which is positive: $M(x) < f(x)$.
+
+    **(b)** By the quotient rule, with the fundamental theorem for the derivative of the integral,
+    $$M'(x) = \frac{x f(x) - \displaystyle\int_0^x f(t)\,dt}{x^2}.$$
+
+    The integral is $x M(x)$, by the definition of $M$. So
+    $$M'(x) = \frac{x f(x) - x M(x)}{x^2} = \frac{f(x) - M(x)}{x}.$$
+
+    By part (a) the top is positive, and $x > 0$. So $M'(x) > 0$ for every $x > 0$, and $M$ is increasing.
+
+    **(c)** Yes. It is easier to choose $M$ first. Since $xM(x) = \displaystyle\int_0^x f(t)\,dt$, the fundamental theorem says that $f(x)$ is the derivative of $xM(x)$.
+
+    Take $M(x) = 1 - e^{-x}$. Its derivative is $e^{-x} > 0$, so it is increasing. The derivative of $xM(x) = x - xe^{-x}$ is
+    $$f(x) = 1 - e^{-x} + xe^{-x} = 1 + (x - 1)e^{-x}.$$
+
+    Since $x - xe^{-x}$ is 0 at $x = 0$, it equals $\displaystyle\int_0^x f(t)\,dt$, so $M$ really is the average of this $f$. By the product rule,
+    $$f'(x) = e^{-x} - (x - 1)e^{-x} = (2 - x)e^{-x},$$
+    which is negative for $x > 2$. So $f$ is decreasing for $x > 2$, but $M$ is increasing for every $x > 0$. The heights are falling there, but they are still above the average so far, so they keep pulling the average up.
+
+- id: meth.integrals.fundamental-theorem.curve-and-its-reflection
+  title: "Two Areas That Always Fill a Rectangle"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Differentiating an integral"
+  rating: 1760
+  responseSkills: { reasoning: 1750, proof: 1750, synthesis: 1770 }
+  stem: |
+    A function $f$ can be differentiated, with $f(0) = 0$ and $f'(x) > 0$ for $x > 0$. The function $g$ undoes $f$: $g(f(x)) = x$ for every $x \ge 0$.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating with respect to $a$, prove that for every $a \ge 0$
+        $$\int_0^a f(x)\,dx + \int_0^{f(a)} g(x)\,dx = a f(a).$$
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: first, description: "Differentiates the first integral with respect to a to get f(a)", points: 1, dimension: reasoning }
+          - { id: second, description: "Differentiates the second with the chain rule to get g(f(a)) f′(a) = a f′(a)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Differentiates the right side with the product rule and shows that the two derivatives are equal, so the sides differ by a constant", points: 1, dimension: proof }
+          - { id: start, description: "Checks that both sides are 0 at a = 0, so the constant is 0", points: 1, dimension: proof }
+    - id: b
+      prompt: Let $f(x) = x + x^3$, and let $g$ be the function that undoes it. Use part (a) to find $\displaystyle\int_0^{10} g(x)\,dx$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: limit, description: "Finds a = 2 from f(a) = 10", points: 1, dimension: reasoning }
+          - { id: value, description: "Evaluates 2 × 10 − ∫₀² (x + x³) dx = 20 − 6 = 14", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $L(a)$ be the left side and $R(a) = a f(a)$.
+
+    By the fundamental theorem, the derivative of $\displaystyle\int_0^a f(x)\,dx$ with respect to $a$ is $f(a)$.
+
+    The second integral has the function $f(a)$ as its top limit. By the fundamental theorem and the chain rule, its derivative is $g(f(a)) \times f'(a)$. Since $g$ undoes $f$, $g(f(a)) = a$, so this is $a f'(a)$.
+
+    So $L'(a) = f(a) + a f'(a)$. By the product rule, $R'(a) = f(a) + a f'(a)$ as well. So $L(a) - R(a)$ is constant.
+
+    At $a = 0$, both integrals have equal limits, because $f(0) = 0$. So $L(0) = 0$, and $R(0) = 0$. So the constant is 0, and $L(a) = R(a)$ for every $a \ge 0$.
+
+    **(b)** We can't easily write a formula for $g(x)$, but part (a) doesn't need one. We need $f(a) = 10$. Since $2 + 2^3 = 10$, $a = 2$. So
+    $$\int_0^{10} g(x)\,dx = 2 \times 10 - \int_0^2 (x + x^3)\,dx = 20 - \left[\frac{x^2}{2} + \frac{x^4}{4}\right]_0^2 = 20 - (2 + 4) = 14.$$
+
+- id: meth.integrals.fundamental-theorem.step-down-to-a-simple-power
+  title: "Stepping Down Through a Chain of Integrals"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.combined-rules] }
+  subsection: "Integrating a derivative"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1770 }
+  variants:
+    - { m: 4, n: 4, f: 'x^4(1 - x)^4', c: '\frac{4}{5} \times \frac{3}{6} \times \frac{2}{7} \times \frac{1}{8}', l: '\int_0^1 x^8\,dx = \frac{1}{9}', k: '\frac{1}{630}' }
+    - { m: 5, n: 5, f: 'x^5(1 - x)^5', c: '\frac{5}{6} \times \frac{4}{7} \times \frac{3}{8} \times \frac{2}{9} \times \frac{1}{10}', l: '\int_0^1 x^{10}\,dx = \frac{1}{11}', k: '\frac{1}{2772}' }
+    - { m: 3, n: 6, f: 'x^3(1 - x)^6', c: '\frac{6}{4} \times \frac{5}{5} \times \frac{4}{6} \times \frac{3}{7} \times \frac{2}{8} \times \frac{1}{9}', l: '\int_0^1 x^9\,dx = \frac{1}{10}', k: '\frac{1}{840}' }
+  stem: |
+    Let $I(m, n) = \displaystyle\int_0^1 x^m(1 - x)^n\,dx$, where $m$ and $n$ are positive integers. By differentiating $x^{m+1}(1 - x)^n$, find a link between $I(m, n)$ and $I(m + 1, n - 1)$. Use it to find the exact value of $\displaystyle\int_0^1 {{f}}\,dx$ without expanding the bracket.
+  parts:
+    - id: a
+      prompt: $\displaystyle\int_0^1 {{f}}\,dx =$
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    By the product and chain rules,
+    $$\frac{d}{dx}\left(x^{m+1}(1 - x)^n\right) = (m + 1)x^m(1 - x)^n - nx^{m+1}(1 - x)^{n-1}.$$
+
+    Integrate both sides from 0 to 1. On the left we get $\Big[x^{m+1}(1 - x)^n\Big]_0^1$, which is 0, because $x^{m+1} = 0$ at the bottom limit and $(1 - x)^n = 0$ at the top. So
+    $$0 = (m + 1)I(m, n) - nI(m + 1, n - 1), \qquad \text{or} \qquad I(m, n) = \frac{n}{m + 1}I(m + 1, n - 1).$$
+
+    Each step raises $m$ by 1 and lowers $n$ by 1. Here we start with $m = {{m}}$ and $n = {{n}}$, and after ${{n}}$ steps the bracket has gone. The factors multiply to
+    $${{c}}.$$
+
+    The integral that is left is $\displaystyle {{l}}$. Multiplying gives ${{k}}$.
+  verify: |
+    def answers(m, n, **rest):
+        x = symbols("x")
+        return {"a": integrate(expand(x**m*(1 - x)**n), (x, 0, 1))}
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns a condition on an integral into a quadratic inequality; nearest anchor: a three-set Venn count (1420) and tan A, tan B (1450).
+- id: meth.integrals.fundamental-theorem.integral-at-least
+  title: "Keeping an Integral Large Enough"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { a: 6, c: 5, p: 1, q: 5, h: 3 }
+    - { a: 8, c: 12, p: 2, q: 6, h: 4 }
+    - { a: 10, c: 16, p: 2, q: 8, h: 5 }
+    - { a: 7, c: 10, p: 2, q: 5, h: '3.5' }
+  stem: |
+    Find all the values of $k > 0$ for which $\displaystyle\int_0^k ({{a}} - 2x)\,dx \ge {{c}}$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: k, key: '[{{p}}, {{q}}]' }
+  solution: |
+    Evaluate the integral with $k$ in place:
+    $$\int_0^k ({{a}} - 2x)\,dx = \Big[{{a}}x - x^2\Big]_0^k = {{a}}k - k^2.$$
+
+    So we need ${{a}}k - k^2 \ge {{c}}$, which is
+    $$k^2 - {{a}}k + {{c}} \le 0, \qquad (k - {{p}})(k - {{q}}) \le 0.$$
+
+    The graph of this quadratic opens upward, so it is 0 or negative between its zeros: ${{p}} \le k \le {{q}}$.
+
+    This makes sense. The integrand is positive until $x = {{h}}$ and negative after that. So the integral grows at first, and then gets smaller again.
+  verify: |
+    def answers(a, c, **rest):
+        x, k = symbols("x k", real=True)
+        I = integrate(a - 2*x, (x, 0, k))
+        s = solveset(I >= c, k, Interval.open(0, oo))
+        return {"a": "[%s, %s]" % (s.start, s.end)}
+
+# Rating: subtracts values of an area function and reasons about a sign; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.moving-the-start
+  title: "Moving the Start of an Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 5, q: 9, r: 7, k: 2, j: -5, d: -2 }
+    - { p: 8, q: 11, r: 4, k: -4, j: -8, d: -7 }
+    - { p: 3, q: 10, r: 6, k: 3, j: -3, d: -4 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. Let $F(x) = \displaystyle\int_0^x f(t)\,dt$. The table gives some values of $F$.
+
+    | $x$ | 0 | 2 | 4 | 6 |
+    |---|---|---|---|---|
+    | $F(x)$ | 0 | {{p}} | {{q}} | {{r}} |
+
+    Let $G(x) = \displaystyle\int_2^x f(t)\,dt$.
+  parts:
+    - id: a
+      prompt: Find $G(6)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $G(0)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}' }
+    - id: c
+      prompt: Explain why $f(t)$ must be negative for some value of $t$ between 4 and 6.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: integral, description: "Finds that the integral of f from 4 to 6 is negative, or that F is smaller at 6 than at 4", points: 1, dimension: reasoning }
+          - { id: sign, description: "Explains that this couldn't happen if f(t) were never negative there (e.g. F′ = f, so F would never decrease)", points: 1, dimension: reasoning }
+  solution: |
+    The area from 2 to $x$ is the area from 0 to $x$ without the part from 0 to 2. So $G(x) = F(x) - F(2) = F(x) - {{p}}$ for every $x$.
+
+    **(a)** $G(6) = {{r}} - {{p}} = {{k}}$.
+
+    **(b)** $G(0) = 0 - {{p}} = {{j}}$. The limits go from right to left here, which changes the sign.
+
+    **(c)** $\displaystyle\int_4^6 f(t)\,dt = F(6) - F(4) = {{r}} - {{q}} = {{d}}$. This is negative. If $f(t)$ were 0 or positive for every $t$ from 4 to 6, its graph would never be below the axis there, and the integral couldn't be negative. So $f(t)$ is negative somewhere between 4 and 6.
+  verify: |
+    def answers(p, q, r, **rest):
+        t, c1, c2, c3 = symbols("t c1 c2 c3")
+        F = c1*t + c2*t**2 + c3*t**3
+        s = solve([F.subs(t, 2) - p, F.subs(t, 4) - q, F.subs(t, 6) - r], [c1, c2, c3])
+        f = diff(F.subs(s), t)
+        return {"a": integrate(f, (t, 2, 6)), "b": integrate(f, (t, 2, 0))}
+
+# Rating: recognizes a limit as the derivative of an area function; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.fundamental-theorem.shrinking-strip
+  title: "A Strip That Shrinks to Nothing"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1480
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { G: 'sqrt(t**3 - 2)', g: '\sqrt{t^3 - 2}', s: '\sqrt{3^3 - 2}', a: 3, k: 5 }
+    - { G: 'sqrt(t**3 + 1)', g: '\sqrt{t^3 + 1}', s: '\sqrt{2^3 + 1}', a: 2, k: 3 }
+    - { G: 'sqrt(t**4 + 9)', g: '\sqrt{t^4 + 9}', s: '\sqrt{2^4 + 9}', a: 2, k: 5 }
+    - { G: 'sqrt(t**5 + 4)', g: '\sqrt{t^5 + 4}', s: '\sqrt{2^5 + 4}', a: 2, k: 6 }
+  stem: |
+    Find $\displaystyle\lim_{h \to 0} \frac{1}{h}\int_{ {{a}} }^{ {{a}} + h} {{g}}\,dt$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    There is no need to find an antiderivative. Let $F(x) = \displaystyle\int_{ {{a}} }^x {{g}}\,dt$. Then $F({{a}}) = 0$, and
+    $$\frac{1}{h}\int_{ {{a}} }^{ {{a}} + h} {{g}}\,dt = \frac{F({{a}} + h) - F({{a}})}{h}.$$
+
+    As $h \to 0$, this approaches the derivative of $F$ at $x = {{a}}$. By the fundamental theorem, $F'(x)$ is the integrand with $x$ in place of $t$. So the limit is
+    $$F'({{a}}) = {{s}} = {{k}}.$$
+
+    In terms of areas, this is the area of a thin strip divided by its width, which is its average height. As the strip gets thinner, the average height approaches the height of the graph at $t = {{a}}$.
+  verify: |
+    def answers(G, a, **rest):
+        t = symbols("t", positive=True)
+        x = symbols("x", positive=True)
+        g = sympify(G, locals={"t": t})
+        d = diff(Integral(g, (t, a, x)), x).doit().subs(x, a)
+        h = Rational(1, 10**5)
+        assert abs(N(Integral(g, (t, a, a + h))/h) - N(d)) < 1e-3
+        return {"a": d}
+
+# Rating: bounds a change from both sides of an unknown value; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.fundamental-theorem.limits-on-the-gradient
+  title: "How Far Can the Function Get?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { a: 2, m: 1, M: 4, b: 5, k: 7, j: 22, B: 20, c: 2, w: 3, u: 4, v: 10, s: 8, t: 17, p: 8, q: 10 }
+    - { a: 1, m: 2, M: 5, b: 6, k: 13, j: 31, B: 28, c: 4, w: 2, u: 9, v: 21, s: 18, t: 24, p: 18, q: 21 }
+    - { a: 10, m: -3, M: 1, b: 8, k: -14, j: 18, B: -8, c: 3, w: 5, u: 1, v: 13, s: -13, t: 7, p: 1, q: 7 }
+  stem: |
+    A function $f$ has $f(0) = {{a}}$, and ${{m}} \le f'(x) \le {{M}}$ for every $x$. The graph of $y = f'(x)$ has no breaks.
+  parts:
+    - id: a
+      prompt: Find the least and the greatest possible values of $f({{b}})$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{k}}', '{{j}}'] }
+    - id: b
+      prompt: Suppose that $f({{b}}) = {{B}}$ as well. Find the least and the greatest possible values of $f({{c}})$, in that order.
+      rating: 1570
+      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    **(a)** The change in $f$ is the integral of its derivative: $f({{b}}) - f(0) = \displaystyle\int_0^{ {{b}} } f'(x)\,dx$.
+
+    The graph of $f'$ is between the heights ${{m}}$ and ${{M}}$ all the way. So this integral is between ${{m}} \times {{b}}$ and ${{M}} \times {{b}}$. Add these to $f(0) = {{a}}$: the least value of $f({{b}})$ is ${{k}}$ and the greatest is ${{j}}$. A straight line reaches each of them.
+
+    **(b)** There are now two conditions on $f({{c}})$.
+
+    - From $x = 0$, there are {{c}} units to go. So $f({{c}})$ is between ${{a}} + ({{m}}) \times {{c}} = {{u}}$ and ${{a}} + ({{M}}) \times {{c}} = {{v}}$.
+    - From $x = {{c}}$ to $x = {{b}}$, there are {{w}} units to go, and $f$ must end at ${{B}}$. So $f({{c}})$ is between ${{B}} - ({{M}}) \times {{w}} = {{s}}$ and ${{B}} - ({{m}}) \times {{w}} = {{t}}$.
+
+    Both must be true. So $f({{c}})$ is between ${{p}}$ and ${{q}}$. Both ends are possible. At each end, one part of the graph has the steepest or least steep gradient allowed all the way, and the gradient in the other part can change to fit.
+  verify: |
+    def answers(a, m, M, b, B, c, **rest):
+        lo, hi = a + m*b, a + M*b
+        ys = [Rational(i, 4) for i in range(4*min(lo, a) - 4, 4*max(hi, a) + 5)]
+        fits = lambda y: m <= (y - a)/Rational(c) <= M and m <= (B - y)/Rational(b - c) <= M
+        ok = [y for y in ys if fits(y)]
+        ends = [y for y in ys if m <= (y - a)/Rational(b) <= M]
+        return {"a": [min(ends), max(ends)], "b": [min(ok), max(ok)]}
+
+# Rating: sees that x must be taken out of the integral before differentiating; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.fundamental-theorem.x-inside-and-on-top
+  title: "When x Is Inside the Integral Too"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Differentiating an integral"
+  rating: 1710
+  responseSkills: { calculation: 1560, reasoning: 1700, proof: 1700, synthesis: 1710 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. For every real $x$, let
+    $$G(x) = \int_0^x (x - t)f(t)\,dt.$$
+    Here $x$ is the top limit, and it is inside the integral as well. So $G'(x)$ isn't just the integrand with $x$ in place of $t$, which would always be 0.
+  parts:
+    - id: a
+      prompt: Prove that $G'(x) = \displaystyle\int_0^x f(t)\,dt$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: split, description: "Writes G(x) as x times one integral, minus another integral that has no x inside it", points: 1, dimension: reasoning }
+          - { id: product, description: "Differentiates the first term with the product rule and the fundamental theorem", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Differentiates the second term, and shows that the two terms x f(x) cancel", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to find $\displaystyle\int_0^x (x - t)\cos t\,dt$ in terms of $x$, without an integral sign.
+      rating: 1560
+      answer: { type: expression, key: '1 - \cos x', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    **(a)** The integral is over $t$, and $x$ stays the same while $t$ changes. So $x$ can be taken outside, like any constant:
+    $$G(x) = \int_0^x xf(t)\,dt - \int_0^x tf(t)\,dt = x\int_0^x f(t)\,dt - \int_0^x tf(t)\,dt.$$
+
+    Now $x$ is only in front of the first integral and at the top of each. Use the product rule on the first term. By the fundamental theorem, the derivative of $\int_0^x f(t)\,dt$ is $f(x)$, and the derivative of $\int_0^x tf(t)\,dt$ is $xf(x)$. So
+    $$G'(x) = 1 \times \int_0^x f(t)\,dt + x \times f(x) - xf(x) = \int_0^x f(t)\,dt.$$
+
+    **(b)** Let $f(t) = \cos t$. By part (a),
+    $$G'(x) = \int_0^x \cos t\,dt = \sin x.$$
+
+    So $G(x) = -\cos x + c$. When $x = 0$ the integral has no width, so $G(0) = 0$. This gives $c = 1$, and
+    $$\int_0^x (x - t)\cos t\,dt = 1 - \cos x.$$
+  verify: |
+    def answers():
+        x, t = symbols("x t", real=True)
+        return {"b": simplify(integrate(expand((x - t)*cos(t)), (t, 0, x)))}
+
+# Rating: names the function that a wrong method really gives; nearest anchor: tape vowels together and arrange (1450), easier because the error is a taught one.
+- id: meth.integrals.fundamental-theorem.subtracting-at-the-start
+  title: "Subtracting the Value at the Start"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  words: { who: person }
+  stem: |
+    Let $F(x) = \displaystyle\int_2^x (3t^2 + 1)\,dt$. To find $F'(x)$, {{who}} puts in both limits and subtracts:
+    $$F'(x) = (3x^2 + 1) - (3 \times 2^2 + 1) = 3x^2 - 12.$$
+  parts:
+    - id: a
+      prompt: Explain what is wrong with this method, and give the correct $F'(x)$.
+      marks: 2
+      rating: 1390
+      rubric:
+        criteria:
+          - { id: wrong, description: "Explains the mistake (e.g. the limits go into an antiderivative to evaluate an integral, but F′(x) is the rate at which the area grows, so the fixed start has no effect on it)", points: 1, dimension: reasoning }
+          - { id: right, description: "Gives F′(x) = 3x² + 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The expression $3x^2 - 12$ does have a meaning. It is equal to $\displaystyle\int_2^x g(t)\,dt$ for a different function $g$. Find $g(t)$.
+      rating: 1430
+      answer: { type: expression, key: '6t', vars: { t: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** Putting in the limits and subtracting is how to *evaluate* an integral, and the limits go into an antiderivative. {{who}} has put them into the integrand.
+
+    $F'(x)$ is the rate at which the area grows as its right end $x$ moves. The left end stays at 2, so it doesn't affect this rate. By the fundamental theorem, $F'(x)$ is the integrand with $x$ in place of $t$:
+    $$F'(x) = 3x^2 + 1.$$
+
+    **(b)** Differentiate both sides of $3x^2 - 12 = \displaystyle\int_2^x g(t)\,dt$. This gives $6x = g(x)$, so $g(t) = 6t$. As a check, $\displaystyle\int_2^x 6t\,dt = \Big[3t^2\Big]_2^x = 3x^2 - 12$.
+
+    So {{who}} has found the integral of the *derivative* of $3t^2 + 1$, not the derivative of its integral.
+  verify: |
+    def answers():
+        t, x = symbols("t x")
+        g = diff(3*x**2 - 12, x).subs(x, t)
+        assert expand(integrate(g, (t, 2, x)) - (3*x**2 - 12)) == 0
+        return {"b": g}
+
+# Rating: reads values of f and f′ from two tangents, then integrates each derivative; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.integrals-from-two-tangents
+  title: "Two Integrals From Two Tangents"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { p: 1, l: '3x - 1', m: 3, y: 2, q: 4, L: '9 - 2x', M: -2, Y: 1, k: -1, j: -5 }
+    - { p: 0, l: '2x + 5', m: 2, y: 5, q: 3, L: '4x - 2', M: 4, Y: 10, k: 5, j: 2 }
+    - { p: 1, l: '6 - x', m: -1, y: 5, q: 5, L: '2x - 3', M: 2, Y: 7, k: 2, j: 3 }
+    - { p: 2, l: '5x - 4', m: 5, y: 6, q: 6, L: 'x + 3', M: 1, Y: 9, k: 3, j: -4 }
+  stem: |
+    The tangent to the curve $y = f(x)$ at $x = {{p}}$ is $y = {{l}}$. The tangent at $x = {{q}}$ is $y = {{L}}$. The graphs of $f'$ and $f''$ have no breaks.
+  parts:
+    - id: a
+      prompt: Find $\displaystyle\int_{ {{p}} }^{ {{q}} } f'(x)\,dx$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find $\displaystyle\int_{ {{p}} }^{ {{q}} } f''(x)\,dx$.
+      rating: 1430
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    A tangent touches the curve and has the same gradient there. So each tangent gives a value of $f$ and a value of $f'$.
+
+    - At $x = {{p}}$, the tangent has height ${{y}}$ and gradient ${{m}}$. So $f({{p}}) = {{y}}$ and $f'({{p}}) = {{m}}$.
+    - At $x = {{q}}$, the tangent has height ${{Y}}$ and gradient ${{M}}$. So $f({{q}}) = {{Y}}$ and $f'({{q}}) = {{M}}$.
+
+    **(a)** An antiderivative of $f'$ is $f$:
+    $$\int_{ {{p}} }^{ {{q}} } f'(x)\,dx = f({{q}}) - f({{p}}) = {{Y}} - {{y}} = {{k}}.$$
+
+    **(b)** An antiderivative of $f''$ is $f'$:
+    $$\int_{ {{p}} }^{ {{q}} } f''(x)\,dx = f'({{q}}) - f'({{p}}) = {{M}} - ({{m}}) = {{j}}.$$
+  verify: |
+    def answers(p, l, q, L, **rest):
+        x, c0, c1, c2, c3 = symbols("x c0 c1 c2 c3")
+        import re
+        line = lambda s: sympify(re.sub(r"(\d)x", r"\1*x", s))
+        f = c0 + c1*x + c2*x**2 + c3*x**3
+        eqs = [e for a, t in ((p, line(l)), (q, line(L))) for e in (f.subs(x, a) - t.subs(x, a), diff(f, x).subs(x, a) - diff(t, x))]
+        f = f.subs(solve(eqs, [c0, c1, c2, c3]))
+        return {"a": integrate(diff(f, x), (x, p, q)), "b": integrate(diff(f, x, 2), (x, p, q))}
+
+# Rating: differentiates both sides with the unknown function inside a product; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.fundamental-theorem.function-behind-an-exponential
+  title: "A Function Hidden Behind an Exponential"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1480
+  responseSkills: { calculation: 1450, reasoning: 1470 }
+  variants:
+    - { g: 'x^2e^x', G: 'x**2*exp(x)', d: '2xe^x + x^2e^x', k: 'x^2 + 2x' }
+    - { g: 'x^3e^x', G: 'x**3*exp(x)', d: '3x^2e^x + x^3e^x', k: 'x^3 + 3x^2' }
+    - { g: 'e^x\sin x', G: 'exp(x)*sin(x)', d: 'e^x\sin x + e^x\cos x', k: '\sin x + \cos x' }
+  stem: |
+    A function $f$, whose graph has no breaks, satisfies
+    $$\int_0^x e^tf(t)\,dt = {{g}}$$
+    for every real $x$. Find $f(x)$.
+  parts:
+    - id: a
+      prompt: $f(x) =$
+      marks: 3
+      answer: { type: expression, key: '{{k}}', vars: { x: { domain: [-3, 3] } } }
+  solution: |
+    The unknown function is inside the integral, so differentiate both sides with respect to $x$. By the fundamental theorem, the left side becomes its integrand with $x$ in place of $t$. On the right, use the product rule:
+    $$e^xf(x) = {{d}}.$$
+
+    Divide by $e^x$, which is never 0:
+    $$f(x) = {{k}}.$$
+
+    With this function, both sides of the original equation have the same derivative, and both are 0 at $x = 0$. So they are equal for every $x$.
+  verify: |
+    def answers(G, **rest):
+        x, t = symbols("x t", real=True)
+        g = sympify(G, locals={"x": x})
+        f = simplify(expand(diff(g, x)/exp(x)))
+        assert simplify(integrate(expand(exp(t)*f.subs(x, t)), (t, 0, x)) - g) == 0
+        return {"a": f}
+
+# Rating: turns an integral into a product of whole numbers, then matches factors; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.fundamental-theorem.whole-numbers-at-both-ends
+  title: "Whole Numbers at Both Ends"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { V: 24, m: 2, n: 5, c: 2, w: '$1 \times 24$ gives $n - m = 1$ and $n + m = 23$, so $m = 11$ and $n = 12$. $3 \times 8$ gives $n - m = 3$ and $n + m = 7$, so $m = 2$ and $n = 5$.' }
+    - { V: 36, m: 2, n: 6, c: 3, w: '$1 \times 36$ gives $n - m = 1$ and $n + m = 35$, so $m = 17$ and $n = 18$. $3 \times 12$ gives $n - m = 3$ and $n + m = 11$, so $m = 4$ and $n = 7$. $4 \times 9$ gives $n - m = 4$ and $n + m = 8$, so $m = 2$ and $n = 6$.' }
+    - { V: 40, m: 1, n: 6, c: 2, w: '$1 \times 40$ gives $n - m = 1$ and $n + m = 39$, so $m = 19$ and $n = 20$. $5 \times 8$ gives $n - m = 5$ and $n + m = 7$, so $m = 1$ and $n = 6$.' }
+    - { V: 60, m: 3, n: 8, c: 4, w: '$1 \times 60$ gives $n - m = 1$ and $n + m = 59$, so $m = 29$ and $n = 30$. $3 \times 20$ gives $n - m = 3$ and $n + m = 19$, so $m = 8$ and $n = 11$. $4 \times 15$ gives $n - m = 4$ and $n + m = 14$, so $m = 5$ and $n = 9$. $5 \times 12$ gives $n - m = 5$ and $n + m = 11$, so $m = 3$ and $n = 8$.' }
+  stem: |
+    The numbers $m$ and $n$ are positive *whole* numbers, with $m < n$ and
+    $$\int_m^n (2x + 1)\,dx = {{V}}.$$
+  parts:
+    - id: a
+      prompt: How many pairs of values of $m$ and $n$ are possible?
+      marks: 4
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find the pair with the smallest value of $m$. Give $m$ and $n$ in that order.
+      marks: 1
+      rating: 1500
+      answer: { type: list, key: ['{{m}}', '{{n}}'] }
+  solution: |
+    **(a)** Evaluate the integral:
+    $$\int_m^n (2x + 1)\,dx = \Big[x^2 + x\Big]_m^n = (n^2 - m^2) + (n - m) = (n - m)(n + m + 1).$$
+
+    So $(n - m)(n + m + 1) = {{V}}$. Both brackets are positive whole numbers, so they are two numbers that multiply to ${{V}}$.
+
+    The second bracket is $2m + 1$ more than the first. This is an odd number, so one bracket is odd and the other is even. The first bracket is also the smaller one. Try each way to write ${{V}}$ like this.
+
+    {{w}}
+
+    This makes {{c}} pairs.
+
+    **(b)** The smallest value of $m$ in the list is {{m}}, with $n = {{n}}$.
+  verify: |
+    def answers(V, **rest):
+        x = symbols("x")
+        A = integrate(2*x + 1, x)
+        # The integral is at least 2n when m < n, so no n above V/2 can work.
+        pairs = [(m, n) for n in range(2, V + 1) for m in range(1, n) if A.subs(x, n) - A.subs(x, m) == V]
+        low = min(pairs)
+        return {"a": len(pairs), "b": [low[0], low[1]]}
+
+# Rating: finds a function to differentiate that uses the condition on f; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.fundamental-theorem.matching-pairs-from-the-ends
+  title: "Adding a Graph From Both Ends"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.chain-rule] }
+  subsection: "Differentiating an integral"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710, synthesis: 1720 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le c$, and
+    $$f(x) + f(c - x) = k \quad \text{for every } x \text{ with } 0 \le x \le c,$$
+    where $k$ is a constant. Apart from this, nothing is known about $f$.
+  parts:
+    - id: a
+      prompt: Prove that $\displaystyle\int_0^c f(x)\,dx = \frac{ck}{2}$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to use the values f(x) and f(c − x) together (e.g. adds the area from 0 to x and the area from c − x to c, or explains that the graph of f(c − x) is a reflection with the same area)", points: 1, dimension: reasoning }
+          - { id: second, description: "Justifies the part with f(c − x) (e.g. the derivative of the second area is f(c − x), by the chain rule)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Uses the condition to replace the sum by k, and gets ck for the total", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that this total is twice the integral, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: Use part (a) to find $\displaystyle\int_0^4 \frac{e^x}{e^x + e^{4 - x}}\,dx$.
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** Let $F$ be an antiderivative of $f$. Add up the area from both ends at once. For $0 \le x \le c$, let
+    $$G(x) = \int_0^x f(t)\,dt + \int_{c - x}^c f(t)\,dt = \big(F(x) - F(0)\big) + \big(F(c) - F(c - x)\big).$$
+
+    Differentiate. By the chain rule, the derivative of $F(c - x)$ is $-f(c - x)$. So
+    $$G'(x) = f(x) + f(c - x) = k.$$
+
+    So $G(x) = kx + d$ for some constant $d$. When $x = 0$ neither interval has any width, so $G(0) = 0$ and $d = 0$.
+
+    When $x = c$, both intervals go all the way from 0 to $c$, so $G(c) = 2\displaystyle\int_0^c f(t)\,dt$. But $G(c) = kc$. Therefore
+    $$\int_0^c f(x)\,dx = \frac{ck}{2}.$$
+
+    **(b)** Let $f(x) = \dfrac{e^x}{e^x + e^{4 - x}}$ and $c = 4$. Replacing $x$ by $4 - x$ swaps the two exponentials:
+    $$f(4 - x) = \frac{e^{4 - x}}{e^{4 - x} + e^x}, \qquad f(x) + f(4 - x) = \frac{e^x + e^{4 - x}}{e^x + e^{4 - x}} = 1.$$
+
+    So $k = 1$, and the integral is $\dfrac{4 \times 1}{2} = 2$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        v = Integral(exp(x)/(exp(x) + exp(4 - x)), (x, 0, 4)).evalf(20)
+        return {"b": nsimplify(v, rational=True, tolerance=Rational(1, 10**12))}
+
+# Rating: tells three similar expressions apart, one of them a constant; nearest anchor: a typical exam question (1420).
+- id: meth.integrals.fundamental-theorem.three-that-look-alike
+  title: "Three Expressions That Look Almost the Same"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430 }
+  variants:
+    - { f: 'e^{t^2}', F: 'e^{x^2}', B: 'e^{x^2} - 1', z: 1, s: 'exp(t**2)' }
+    - { f: '\cos (t^2)', F: '\cos (x^2)', B: '\cos (x^2) - 1', z: 1, s: 'cos(t**2)' }
+    - { f: '\frac{4}{1 + t^2}', F: '\frac{4}{1 + x^2}', B: '\frac{4}{1 + x^2} - 4', z: 4, s: '4/(1 + t**2)' }
+  stem: |
+    These three expressions contain the same function, but they mean different things. Write each one without an integral sign, in terms of $x$ if it depends on $x$.
+  parts:
+    - id: a
+      prompt: |
+        $\displaystyle\frac{d}{dx}\int_0^x {{f}}\,dt =$
+      rating: 1250
+      answer: { type: expression, key: '{{F}}', vars: { x: { domain: [0.1, 1.5] } } }
+    - id: b
+      prompt: |
+        $\displaystyle\int_0^x \frac{d}{dt}\left({{f}}\right)dt =$
+      rating: 1420
+      answer: { type: expression, key: '{{B}}', vars: { x: { domain: [0.1, 1.5] } } }
+    - id: c
+      prompt: |
+        $\displaystyle\frac{d}{dx}\int_0^2 {{f}}\,dt =$
+      rating: 1430
+      answer: { type: numeric, key: '0' }
+  solution: |
+    **(a)** This is the derivative of a signed area function. By the fundamental theorem, it is the function itself at the top limit: ${{F}}$.
+
+    **(b)** Here the derivative comes first, and then the integral. Integrating a derivative gives the change in the function from $t = 0$ to $t = x$:
+    $$\Big[{{f}}\Big]_0^x = {{B}}.$$
+
+    So the order matters. The two answers differ by the value of the function at the bottom limit, {{z}}.
+
+    **(c)** Both limits are numbers, so the integral is a number, although we can't easily say which. It doesn't change when $x$ changes. The derivative of a constant is 0.
+  verify: |
+    def answers(s, **rest):
+        t, x = symbols("t x", positive=True)
+        f = sympify(s, locals={"t": t})
+        return {"a": diff(Integral(f, (t, 0, x)), x).doit(), "b": integrate(diff(f, t), (t, 0, x)), "c": diff(Integral(f, (t, 0, 2)), x)}
+
+# Rating: finds a second limit, then reads the result as a zero integral with equal areas; nearest anchor: a typical exam question (1420).
+- id: meth.integrals.fundamental-theorem.two-limits-one-answer
+  title: "Two Different Limits With the Same Answer"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1450, clarity: 1400 }
+  variants:
+    - { c: 10, p: 3, m: 7, h: 5, v: -21 }
+    - { c: 8, p: 2, m: 6, h: 4, v: -12 }
+    - { c: 14, p: 4, m: 10, h: 7, v: -40 }
+  stem: |
+    Let $m$ be a number different from {{p}}, with
+    $$\int_0^m (2x - {{c}})\,dx = \int_0^{ {{p}} } (2x - {{c}})\,dx.$$
+  parts:
+    - id: a
+      prompt: $m =$
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        What does this tell you about $\displaystyle\int_{ {{p}} }^m (2x - {{c}})\,dx$? Explain what this means for the graph of $y = 2x - {{c}}$ between $x = {{p}}$ and $x = m$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: zero, description: "Says that the integral from the first limit to m is 0, because it is the difference of the two equal integrals", points: 1, dimension: reasoning }
+          - { id: areas, description: "Explains that the areas below and above the x-axis between the two limits are equal, so they cancel", points: 1, dimension: clarity }
+  solution: |
+    **(a)** The integral from 0 to $k$ is $\Big[x^2 - {{c}}x\Big]_0^k = k^2 - {{c}}k$. At $k = {{p}}$ this is ${{v}}$. So we need
+    $$m^2 - {{c}}m = {{v}}, \qquad (m - {{p}})(m - {{m}}) = 0.$$
+
+    Since $m \ne {{p}}$, $m = {{m}}$.
+
+    **(b)** An integral from 0 to {{m}} is the integral from 0 to {{p}} plus the integral from {{p}} to {{m}}. The first two are equal, so
+    $$\int_{ {{p}} }^{ {{m}} } (2x - {{c}})\,dx = 0.$$
+
+    The line crosses the $x$-axis at $x = {{h}}$, halfway between {{p}} and {{m}}. It makes a triangle below the axis on the left and a triangle above the axis on the right. The integral counts the first as negative and the second as positive. They cancel, so the two triangles have equal areas.
+  verify: |
+    def answers(c, p, **rest):
+        x, k = symbols("x k")
+        F = lambda b: integrate(2*x - c, (x, 0, b))
+        s = [r for r in solve(F(k) - F(p), k) if r != p]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: differentiates an equation between two integrals with moving limits, then uses it to rule out a function; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: meth.integrals.fundamental-theorem.equal-on-both-sides
+  title: "Equal Integrals on Both Sides, Wherever You Cut"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1580
+  responseSkills: { reasoning: 1570, proof: 1580 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. Each number $x$ in this interval cuts it into two pieces, from 0 to $x$ and from $x$ to 1.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that for every $x$ with $0 \le x \le 1$,
+        $$\int_0^x f(t)\,dt = \int_x^1 f(t)\,dt.$$
+        Prove that $f(x) = 0$ for every $x$ with $0 < x < 1$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates both sides with respect to x (or writes both sides with a single area function)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Gets −f(x) for the derivative of the right side, because x is the bottom limit", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Deduces f(x) = −f(x), so f(x) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that there is no function $f$ like this for which
+        $$\int_0^x f(t)\,dt = \int_x^1 f(t)\,dt + 1$$
+        for every $x$ with $0 \le x \le 1$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: same, description: "Shows that such a function would also have to be 0 for every x between 0 and 1 (or compares the equation at two values of x)", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that this contradicts the equation, for example because both integrals would be 0 and 0 = 1 is false", points: 1, dimension: proof }
+  solution: |
+    **(a)** Differentiate both sides with respect to $x$. On the left, $x$ is the top limit, so the derivative is $f(x)$. On the right, $x$ is the bottom limit:
+    $$\int_x^1 f(t)\,dt = -\int_1^x f(t)\,dt,$$
+    so its derivative is $-f(x)$. Therefore
+    $$f(x) = -f(x), \qquad 2f(x) = 0, \qquad f(x) = 0.$$
+
+    **(b)** Suppose there is such a function. The extra 1 is a constant, so it disappears when we differentiate. As in (a), $f(x) = 0$ for every $x$ between 0 and 1.
+
+    But then both integrals are 0 for every $x$, and the equation says that $0 = 0 + 1$. This is impossible, so there is no such function.
+
+    You can also compare the two ends. At $x = 0$ the equation says that $0 = I + 1$, where $I$ is the whole integral from 0 to 1. So $I = -1$. At $x = 1$ it says that $I = 0 + 1$. So $I = 1$, a contradiction.
+
+# Rating: recognizes the derivative of one over a function, then uses it with a variable limit; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+# Rating: sees which line to take away so that what is left repeats, then bounds it; nearest anchor: Specialist questions near 1620.
+- id: meth.integrals.fundamental-theorem.a-line-and-a-wave
+  title: "Adding Up a Wave Gives a Line and a Wave"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1720
+  responseSkills: { calculation: 1560, reasoning: 1710, proof: 1720 }
+  stem: |
+    The graph of a function $f$ has no breaks, and it repeats every $p$ units, where $p > 0$. So $f(x + p) = f(x)$ for every real $x$. You may use this fact: over *any* interval of length $p$, the integral of $f$ is the same number, $A$.
+
+    Let $F(x) = \displaystyle\int_0^x f(t)\,dt$. In general $F$ doesn't repeat.
+  parts:
+    - id: a
+      prompt: |
+        Let $f(t) = 5 - 4\sin 2t$, which repeats every $\pi$ units. Then $F(x) = 5x + W(x)$, where $W$ is a function that repeats every $\pi$ units. Find $W(x)$.
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '2\cos 2x - 2', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: |
+        Now let $f$ be any function as described above. Prove that $F(x) = mx + W(x)$ for some constant $m$ and some function $W$ that repeats every $p$ units. Give $m$ in terms of $A$ and $p$.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: step, description: "Shows that F(x + p) − F(x) = A for every x", points: 1, dimension: reasoning }
+          - { id: choose, description: "Chooses m = A/p, the average height of f over one period (or finds it from the condition that W repeats)", points: 1, dimension: reasoning }
+          - { id: repeats, description: "Proves that W(x) = F(x) − mx satisfies W(x + p) = W(x)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The function $W$ always stays between two fixed numbers. Use this to prove that $\dfrac{F(x)}{x}$ approaches $m$ as $x$ increases without limit.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: divide, description: "Writes F(x)/x as m plus W(x)/x", points: 1, dimension: reasoning }
+          - { id: limit, description: "Explains that W(x)/x approaches 0, because the top stays between two fixed numbers while the bottom grows without limit", points: 1, dimension: proof }
+  solution: |
+    **(a)** Integrate:
+    $$F(x) = \Big[5t + 2\cos 2t\Big]_0^x = 5x + 2\cos 2x - 2.$$
+
+    So $W(x) = 2\cos 2x - 2$, which repeats every $\pi$ units.
+
+    **(b)** The interval from $x$ to $x + p$ has length $p$, so
+    $$F(x + p) - F(x) = \int_x^{x + p} f(t)\,dt = A.$$
+
+    Each time $x$ goes up by $p$, $F(x)$ goes up by $A$. A line that does the same has gradient $\dfrac{A}{p}$. So let $m = \dfrac{A}{p}$ and $W(x) = F(x) - mx$. Then
+    $$\begin{aligned} W(x + p) &= F(x + p) - m(x + p) \\ &= F(x) + A - mx - mp \\ &= F(x) - mx = W(x), \end{aligned}$$
+    because $mp = A$. So $W$ repeats every $p$ units, and $F(x) = mx + W(x)$.
+
+    **(c)** For $x > 0$,
+    $$\frac{F(x)}{x} = m + \frac{W(x)}{x}.$$
+
+    $W(x)$ stays between two fixed numbers, while $x$ grows without limit. So $\dfrac{W(x)}{x}$ approaches 0, and $\dfrac{F(x)}{x}$ approaches $m$.
+
+    For example, the power used in a house may go up and down every day in the same way. The total energy used then grows like a straight line with a small daily wave on it.
+  verify: |
+    def answers():
+        t, x = symbols("t x", real=True)
+        F = integrate(5 - 4*sin(2*t), (t, 0, x))
+        W = F - 5*x
+        assert simplify(W.subs(x, x + pi) - W) == 0
+        return {"a": W}
+
+# Rating: has to see which piece of the rate the limit falls in, then solves for it; nearest anchor: a three-set count (1420).
+- id: meth.integrals.fundamental-theorem.before-or-after-full-speed
+  title: "Before or After the Mill Reaches Full Speed?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1390, reasoning: 1400 }
+  variants:
+    - { m: 6, w: 5, R: 30, h: 3, W: 75, A: 48, s: 16, a: 4, B: 315, d: 240, e: 8, k: 13 }
+    - { m: 4, w: 6, R: 24, h: 2, W: 72, A: 50, s: 25, a: 5, B: 264, d: 192, e: 8, k: 14 }
+    - { m: 10, w: 4, R: 40, h: 5, W: 80, A: 45, s: 9, a: 3, B: 280, d: 200, e: 5, k: 9 }
+    - { m: 8, w: 5, R: 40, h: 4, W: 100, A: 64, s: 16, a: 4, B: 340, d: 240, e: 6, k: 11 }
+  stem: |
+    A mill takes {{w}} minutes to reach full speed. During this time it grinds flour at a rate of ${{m}}t$ kg per minute, where $t$ is the number of minutes since it was switched on. After that, the rate stays at {{R}} kg per minute.
+  parts:
+    - id: a
+      prompt: |
+        After how many minutes has the mill ground {{A}} kg of flour?
+      rating: 1370
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        After how many minutes has the mill ground {{B}} kg of flour?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First find how much flour is ground by the time the mill reaches full speed:
+    $$\int_0^{ {{w}} } {{m}}t\,dt = \Big[{{h}}t^2\Big]_0^{ {{w}} } = {{W}} \text{ kg}.$$
+
+    **(a)** {{A}} kg is less than {{W}} kg, so the mill is still getting faster. After $k$ minutes,
+    $$\int_0^k {{m}}t\,dt = {{h}}k^2 = {{A}}, \qquad k^2 = {{s}}, \qquad k = {{a}},$$
+    because $k > 0$.
+
+    **(b)** {{B}} kg is more than {{W}} kg, so the mill is already at full speed, and the integral has two pieces:
+    $$\int_0^{ {{w}} } {{m}}t\,dt + \int_{ {{w}} }^k {{R}}\,dt = {{B}}, \qquad {{W}} + {{R}}(k - {{w}}) = {{B}}.$$
+
+    So $k - {{w}} = \dfrac{ {{d}} }{ {{R}} } = {{e}}$, and $k = {{k}}$.
+  verify: |
+    def answers(m, w, R, A, B, **rest):
+        t, k = symbols("t k", positive=True)
+        assert m*w == R
+        slow = integrate(m*t, (t, 0, k))
+        full = integrate(m*t, (t, 0, w)) + integrate(R, (t, w, k))
+        def when(total):
+            early = [s for s in solve(slow - total, k) if s <= w]
+            late = [s for s in solve(full - total, k) if s > w]
+            assert len(early + late) == 1
+            return (early + late)[0]
+        return {"a": when(A), "b": when(B)}
+
+# Rating: links two integrals of a general power and solves for the index; nearest anchor: Specialist questions near 1470.
+- id: meth.integrals.fundamental-theorem.next-piece-many-times-larger
+  title: "The Power Behind Two Neighboring Areas"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { m: 2, R: 7, S: 8, p: '2^3', n: 2, w: 3 }
+    - { m: 2, R: 31, S: 32, p: '2^5', n: 4, w: 5 }
+    - { m: 3, R: 26, S: 27, p: '3^3', n: 2, w: 3 }
+    - { m: 3, R: 80, S: 81, p: '3^4', n: 3, w: 4 }
+    - { m: 4, R: 63, S: 64, p: '4^3', n: 2, w: 3 }
+  stem: |
+    Let $n$ be a positive integer. For every $k > 0$,
+    $$\int_k^{ {{m}}k} x^n\,dx = {{R}}\int_0^k x^n\,dx.$$
+    Find $n$.
+  parts:
+    - id: a
+      prompt: $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    An antiderivative of $x^n$ is $\dfrac{x^{n+1} }{n + 1}$. So
+    $$\int_0^k x^n\,dx = \frac{k^{n+1} }{n + 1}, \qquad \int_k^{ {{m}}k} x^n\,dx = \frac{({{m}}k)^{n+1} - k^{n+1} }{n + 1} = \left({{m}}^{n+1} - 1\right)\frac{k^{n+1} }{n + 1}.$$
+
+    The second integral is ${{m}}^{n+1} - 1$ times the first, whatever $k$ is. So
+    $${{m}}^{n+1} - 1 = {{R}}, \qquad {{m}}^{n+1} = {{S}} = {{p}}.$$
+
+    So $n + 1 = {{w}}$ and $n = {{n}}$.
+  verify: |
+    def answers(m, R, **rest):
+        x, k = symbols("x k", positive=True)
+        fits = [n for n in range(1, 12) if simplify(integrate(x**n, (x, k, m*k)) - R*integrate(x**n, (x, 0, k))) == 0]
+        assert len(fits) == 1
+        return {"a": fits[0]}
+
+# Rating: needs the derivative of an area function to change sign twice, then one evaluation; nearest anchor: the angle between vectors from |a − b| (1450).
+- id: meth.integrals.fundamental-theorem.when-an-area-function-turns
+  title: "When Does a Signed Area Function Turn?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1460
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { b: 4, B: 4, D: 16, c: 3, p: 1, q: 3, e: '\frac{1}{3} - 2 + 3', M: '\frac{4}{3}' }
+    - { b: 6, B: 9, D: 36, c: 5, p: 1, q: 5, e: '\frac{1}{3} - 3 + 5', M: '\frac{7}{3}' }
+    - { b: 8, B: 16, D: 64, c: 7, p: 1, q: 7, e: '\frac{1}{3} - 4 + 7', M: '\frac{10}{3}' }
+    - { b: 6, B: 9, D: 36, c: 8, p: 2, q: 4, e: '\frac{8}{3} - 12 + 16', M: '\frac{20}{3}' }
+  stem: |
+    Let $F(x) = \displaystyle\int_0^x \left(t^2 - {{b}}t + c\right)dt$ for every real $x$, where $c$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $c$ does the graph of $F$ have a local maximum and a local minimum?
+      rating: 1460
+      answer: { type: interval, variable: c, key: '(-\infty, {{B}})' }
+    - id: b
+      prompt: |
+        Find the value of $F(x)$ at its local maximum when $c = {{c}}$.
+      rating: 1440
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    By the fundamental theorem, $F'(x) = x^2 - {{b}}x + c$.
+
+    **(a)** $F$ turns where $F'(x)$ changes sign. A quadratic changes sign, twice, exactly when it has two different real zeros:
+    $${{b}}^2 - 4c > 0, \qquad c < {{B}}.$$
+
+    If $c = {{B}}$, then $F'(x)$ is 0 at one point but never negative, so the graph of $F$ is flat at that point but rises on both sides of it.
+
+    **(b)** When $c = {{c}}$, $F'(x) = (x - {{p}})(x - {{q}})$. This changes from positive to negative at $x = {{p}}$, so the local maximum is there:
+    $$F({{p}}) = \left[\frac{t^3}{3} - \frac{ {{b}}t^2}{2} + {{c}}t\right]_0^{ {{p}} } = {{e}} = {{M}}.$$
+  verify: |
+    def answers(b, c, **rest):
+        t, x, k = symbols("t x k", real=True)
+        F = integrate(t**2 - b*t + k, (t, 0, x))
+        dF = expand(diff(F, x))
+        limit_ = solve(discriminant(dF, x), k)[0]
+        G = F.subs(k, c)
+        top = [s for s in solve(diff(G, x), x) if diff(G, x, 2).subs(x, s) < 0]
+        assert len(top) == 1 and discriminant(dF.subs(k, limit_ - 1), x) > 0
+        return {"a": Interval.open(-oo, limit_), "b": G.subs(x, top[0])}
+
+# Rating: moves a whole piece of a graph across and up, then adds an arithmetic series; nearest anchor: Specialist questions near 1560.
+- id: meth.integrals.fundamental-theorem.function-that-climbs-in-steps
+  title: "A Function That Repeats Itself Higher Up"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1570 }
+  variants:
+    - { c: 3, p: 5, n: 10, s: 8, k: 185, m: 9, t: 45, a: 50, b: 135 }
+    - { c: 4, p: 2, n: 8, s: 6, k: 128, m: 7, t: 28, a: 16, b: 112 }
+    - { c: 6, p: 1, n: 5, s: 7, k: 65, m: 4, t: 10, a: 5, b: 60 }
+    - { c: 2, p: 7, n: 12, s: 9, k: 216, m: 11, t: 66, a: 84, b: 132 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $x \ge 0$, and
+    $$f(x + 1) = f(x) + {{c}} \quad \text{for every } x \ge 0.$$
+    Also, $\displaystyle\int_0^1 f(x)\,dx = {{p}}$. Nothing else is known about $f$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_1^2 f(x)\,dx$.
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_0^{ {{n}} } f(x)\,dx$.
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The rule says that the piece of the graph from $x = 1$ to $x = 2$ is the piece from 0 to 1, moved 1 unit to the right and {{c}} units up. Moving it to the right doesn't change the signed area. Moving it up by {{c}} adds a rectangle with a width of 1 and a height of {{c}}. So
+    $$\int_1^2 f(x)\,dx = {{p}} + {{c}} = {{s}}.$$
+
+    **(b)** The same is true for every step to the right. The integrals over the pieces from 0 to 1, from 1 to 2, and so on are
+    $${{p}}, \quad {{p}} + {{c}}, \quad {{p}} + 2 \times {{c}}, \quad \ldots, \quad {{p}} + {{m}} \times {{c}}.$$
+
+    There are {{n}} pieces. Add them, using $1 + 2 + \cdots + {{m}} = {{t}}$:
+    $$\int_0^{ {{n}} } f(x)\,dx = {{n}} \times {{p}} + {{c}} \times {{t}} = {{a}} + {{b}} = {{k}}.$$
+  verify: |
+    def answers(c, p, n, **rest):
+        x = Symbol("x", real=True)
+        results = []
+        # Two different functions that fit the rule must give the same answers.
+        for wave in (Integer(0), 5*sin(2*pi*x) + x*0):
+            f = c*x + wave
+            f = f + p - integrate(f, (x, 0, 1))
+            assert simplify(f.subs(x, x + 1) - f - c) == 0
+            results.append((simplify(integrate(f, (x, 1, 2))), simplify(integrate(f, (x, 0, n)))))
+        assert results[0] == results[1]
+        return {"a": results[0][0], "b": results[0][1]}
+
+# Rating: chooses a function with equal values at both ends, so that the given fact applies; nearest anchor: Specialist questions near 1660.
+- id: meth.integrals.fundamental-theorem.integral-that-forces-a-meeting
+  title: "An Integral That Forces Two Graphs to Meet"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1710 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. All that is known about $f$ is that
+    $$\int_0^1 f(x)\,dx = \frac{1}{2}.$$
+    Use this fact in both parts: if a function $H$ can be differentiated, and $H(0) = H(1)$, then $H'(c) = 0$ for at least one number $c$ with $0 < c < 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $y = f(x)$ meets the line $y = x$ at some point with $0 < x < 1$.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: choose, description: "Introduces a function whose derivative is f(x) − x (e.g. H(x) = ∫₀ˣ f(t) dt − x²/2)", points: 2, dimension: reasoning }
+          - { id: ends, description: "Uses the given integral to show that this function has equal values at 0 and 1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the fact and the fundamental theorem to get f(c) = c for some c between 0 and 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The graph must meet the curve $y = kx^2$ in the same way, for one value of $k$. Find $k$, and explain how the proof changes.
+      marks: 2
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: value, description: "Finds k = 3/2, from the condition that the integral of kx² from 0 to 1 is 1/2", points: 1, dimension: reasoning }
+          - { id: change, description: "Says that x²/2 is replaced by an antiderivative of kx² (x³/2), so that the two end values are still equal", points: 1, dimension: proof }
+  solution: |
+    **(a)** We want a number $c$ with $f(c) - c = 0$. So look for a function with derivative $f(x) - x$. By the fundamental theorem, this one works:
+    $$H(x) = \int_0^x f(t)\,dt - \frac{x^2}{2}, \qquad H'(x) = f(x) - x.$$
+
+    Now find its values at the two ends:
+    $$H(0) = 0 - 0 = 0, \qquad H(1) = \frac{1}{2} - \frac{1}{2} = 0.$$
+
+    They are equal. By the fact, $H'(c) = 0$ for some $c$ with $0 < c < 1$. So $f(c) = c$, and the graph meets the line $y = x$ where $x = c$.
+
+    **(b)** Now use a function with derivative $f(x) - kx^2$:
+    $$H(x) = \int_0^x f(t)\,dt - \frac{kx^3}{3}.$$
+
+    Again $H(0) = 0$, and $H(1) = \dfrac{1}{2} - \dfrac{k}{3}$. For the same proof to work, $H(1)$ must be 0, so $k = \dfrac{3}{2}$. Then $f(c) = \dfrac{3}{2}c^2$ for some $c$ between 0 and 1.
+
+    In general, two graphs with no breaks must meet between 0 and 1 if their integrals from 0 to 1 are equal.
+
+# Rating: reverses the chain rule twice with an unknown function; nearest anchor: a typical exam question near 1460.
+- id: meth.integrals.fundamental-theorem.the-table-knows-the-answer
+  title: "The Table Knows the Answer"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1470
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { p: 5, q: 11, r: 8, k: 2, m: 3, a: '3', b: '\frac{3}{2}', d: 6, e: 3 }
+    - { p: 4, q: -5, r: 10, k: 3, m: 2, a: '-3', b: '3', d: -9, e: 6 }
+    - { p: -3, q: 9, r: 2, k: 6, m: 1, a: '2', b: '\frac{5}{2}', d: 12, e: 5 }
+    - { p: 7, q: 1, r: -4, k: 2, m: 3, a: '-3', b: '-\frac{11}{2}', d: -6, e: -11 }
+  stem: |
+    The table gives all that is known about a function $f$. Its derivative $f'$ exists for every $x$, and the graph of $f'$ has no breaks.
+
+    | $x$ | 1 | 7 | 9 |
+    |---|---|---|---|
+    | $f(x)$ | ${{p}}$ | ${{q}}$ | ${{r}}$ |
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{m}} } f'({{k}}x + 1)\,dx$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_1^3 xf'(x^2)\,dx$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** By the chain rule, the derivative of $f({{k}}x + 1)$ is ${{k}}f'({{k}}x + 1)$. So an antiderivative of $f'({{k}}x + 1)$ is $\dfrac{1}{ {{k}} }f({{k}}x + 1)$:
+    $$\int_0^{ {{m}} } f'({{k}}x + 1)\,dx = \frac{1}{ {{k}} }\Big[f({{k}}x + 1)\Big]_0^{ {{m}} } = \frac{f(7) - f(1)}{ {{k}} } = \frac{ {{d}} }{ {{k}} } = {{a}}.$$
+
+    **(b)** The derivative of $f(x^2)$ is $2xf'(x^2)$. So
+    $$\int_1^3 xf'(x^2)\,dx = \frac{1}{2}\Big[f(x^2)\Big]_1^3 = \frac{f(9) - f(1)}{2} = \frac{ {{e}} }{2} = {{b}}.$$
+  verify: |
+    def answers(p, q, r, k, m, **rest):
+        x = symbols("x")
+        # Two different functions that fit the table must give the same integrals
+        base = interpolate([(1, p), (7, q), (9, r)], x)
+        out = []
+        for f in (base, base + (x - 1)*(x - 7)*(x - 9)):
+            d = diff(f, x)
+            out.append((integrate(expand(d.subs(x, k*x + 1)), (x, 0, m)), integrate(expand(x*d.subs(x, x**2)), (x, 1, 3))))
+        assert out[0] == out[1]
+        return {"a": out[0][0], "b": out[0][1]}
+
+# Rating: tests the sign of the integrand on both sides of each stationary point; nearest anchor: a typical exam question near 1450.
+- id: meth.integrals.fundamental-theorem.stationary-but-not-turning
+  title: "Stationary but Not Turning"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { b: 3, k: '-\frac{27}{4}', u: '\frac{81}{4}', v: '27' }
+    - { b: 2, k: '-\frac{4}{3}', u: '4', v: '\frac{16}{3}' }
+    - { b: 4, k: '-\frac{64}{3}', u: '64', v: '\frac{256}{3}' }
+    - { b: 6, k: '-108', u: '324', v: '432' }
+  stem: |
+    Let $F(x) = \displaystyle\int_0^x t^2(t - {{b}})\,dt$ for every real $x$.
+  parts:
+    - id: a
+      prompt: |
+        Find both values of $x$ at which the graph of $y = F(x)$ has a stationary point.
+      rating: 1370
+      answer: { type: set, key: ['0', '{{b}}'] }
+    - id: b
+      prompt: |
+        What kind of stationary point does the graph have at the *smaller* of these values?
+      rating: 1440
+      options:
+        - { id: a, text: 'A local maximum' }
+        - { id: b, text: 'A local minimum' }
+        - { id: c, text: 'A horizontal point of inflection' }
+      answer: { type: mcq, key: c }
+    - id: c
+      prompt: |
+        Find the least value of $F(x)$ for all real $x$.
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** By the fundamental theorem, $F'(x) = x^2(x - {{b}})$. This is 0 at $x = 0$ and at $x = {{b}}$.
+
+    **(b)** Look at the sign of $F'(x)$. The factor $x^2$ is never negative, so the sign comes from $x - {{b}}$. Just before 0 and just after 0, $x - {{b}}$ is negative, so $F$ is decreasing on *both* sides. It has a horizontal point of inflection at $x = 0$, not a turning point.
+
+    **(c)** $F'(x) \le 0$ for $x < {{b}}$ and $F'(x) > 0$ for $x > {{b}}$. So $F$ decreases all the way to $x = {{b}}$ and then increases. The least value is
+    $$F({{b}}) = \int_0^{ {{b}} } (t^3 - {{b}}t^2)\,dt = \left[\frac{t^4}{4} - \frac{ {{b}}t^3}{3}\right]_0^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(b, **rest):
+        t, x = symbols("t x", real=True)
+        F = integrate(expand(t**2*(t - b)), (t, 0, x))
+        s = sorted(solve(diff(F, x), x))
+        e = Rational(1, 100)
+        left, right = F.subs(x, s[0] - e) - F.subs(x, s[0]), F.subs(x, s[0] + e) - F.subs(x, s[0])
+        kind = "a" if left < 0 and right < 0 else "b" if left > 0 and right > 0 else "c"
+        return {"a": s, "b": kind, "c": min(F.subs(x, v) for v in s)}
+
+# Rating: integrates a general polynomial and matches it with three of its values; nearest anchor: Specialist questions near 1580.
+- id: meth.integrals.fundamental-theorem.three-heights-are-enough
+  title: "Three Heights Are Enough"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1570, proof: 1590 }
+  stem: |
+    Let $f(x) = ax^2 + bx + c$ be any quadratic function, and let $h > 0$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that
+        $$\int_{-h}^h f(x)\,dx = \frac{h}{3}\big(f(-h) + 4f(0) + f(h)\big).$$
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: integral, description: "Evaluates the integral in terms of a, c and h (e.g. 2ah³/3 + 2ch)", points: 1, dimension: calculation }
+          - { id: values, description: "Finds f(−h) + 4f(0) + f(h) in terms of a, c and h (e.g. 2ah² + 6c)", points: 1, dimension: calculation }
+          - { id: match, description: "Shows that the two sides are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the same rule is exact for every cubic function $g(x) = sx^3 + ax^2 + bx + c$ as well.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: left, description: "Shows that the integral of sx³ from −h to h is 0", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that the term sx³ adds 0 to the right side too, so both sides stay equal", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A cubic function has $g(-2) = 5$, $g(0) = 4$ and $g(2) = 9$. Find $\displaystyle\int_{-2}^2 g(x)\,dx$.
+      rating: 1480
+      answer: { type: numeric, key: '20' }
+  solution: |
+    **(a)** The left side is
+    $$\int_{-h}^h (ax^2 + bx + c)\,dx = \left[\frac{ax^3}{3} + \frac{bx^2}{2} + cx\right]_{-h}^h = \frac{2ah^3}{3} + 2ch.$$
+    The terms with $b$ cancel, because $h^2 = (-h)^2$.
+
+    For the right side,
+    $$f(-h) + 4f(0) + f(h) = (ah^2 - bh + c) + 4c + (ah^2 + bh + c) = 2ah^2 + 6c.$$
+    Multiply by $\dfrac{h}{3}$: this gives $\dfrac{2ah^3}{3} + 2ch$, the same as the left side.
+
+    **(b)** The new term is $sx^3$. On the left, it adds
+    $$\int_{-h}^h sx^3\,dx = \left[\frac{sx^4}{4}\right]_{-h}^h = 0.$$
+    On the right, it adds $\dfrac{h}{3}\left(s(-h)^3 + 4 \times 0 + sh^3\right) = 0$. Both sides stay the same as for the quadratic, so they are still equal.
+
+    **(c)** Use the rule with $h = 2$:
+    $$\int_{-2}^2 g(x)\,dx = \frac{2}{3}(5 + 4 \times 4 + 9) = \frac{2}{3} \times 30 = 20.$$
+
+    Three heights don't fix the cubic, but they fix this integral.
+  verify: |
+    def answers():
+        x, d = symbols("x d")
+        # Every cubic through the three points, one for each d
+        g = interpolate([(-2, 5), (0, 4), (2, 9)], x) + d*x*(x - 2)*(x + 2)
+        I = simplify(integrate(expand(g), (x, -2, 2)))
+        assert I.free_symbols == set()
+        return {"c": I}
+
+# Rating: differentiates an integral with a variable in both limits and reads what a constant means; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.fundamental-theorem.window-whose-area-never-changes
+  title: "A Window Whose Area Never Changes"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1610
+  responseSkills: { calculation: 1530, reasoning: 1600, proof: 1610 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks for $t > 0$. For $x > 0$, let
+    $$A(x) = \int_x^{2x} f(t)\,dt.$$
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $A(x)$ has the same value for every $x > 0$. Prove that $f(2x) = \dfrac{1}{2}f(x)$ for every $x > 0$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: split, description: "Writes A(x) as a difference of two integrals that start at the same fixed number, or uses an antiderivative of f (e.g. A(x) = G(2x) − G(x))", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates with the chain rule to get A′(x) = 2f(2x) − f(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that the derivative of a constant is 0 and deduces the result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose also that $f(3) = 20$. Find $f(24)$.
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5}{2}' }
+    - id: c
+      prompt: |
+        Prove that $f(t) = \dfrac{1}{t}$ is a function for which $A(x)$ has the same value for every $x > 0$. (You don't need to find the value.)
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: zero, description: "Shows that 2f(2x) − f(x) = 0 for this function", points: 1, dimension: reasoning }
+          - { id: constant, description: "Concludes that A′(x) = 0 for every x > 0, so A is constant", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $G(x) = \displaystyle\int_1^x f(t)\,dt$. By the fundamental theorem, $G'(x) = f(x)$. Then
+    $$A(x) = G(2x) - G(x).$$
+    By the chain rule,
+    $$A'(x) = 2G'(2x) - G'(x) = 2f(2x) - f(x).$$
+    $A$ is constant, so $A'(x) = 0$ for every $x > 0$. This gives $f(2x) = \dfrac{1}{2}f(x)$.
+
+    **(b)** Double the input three times: $3 \to 6 \to 12 \to 24$. Each time, the value of $f$ is halved:
+    $$f(24) = 20 \times \left(\frac{1}{2}\right)^3 = \frac{5}{2}.$$
+
+    **(c)** For any $f$, $A'(x) = 2f(2x) - f(x)$, from part (a). With $f(t) = \dfrac{1}{t}$,
+    $$A'(x) = 2 \times \frac{1}{2x} - \frac{1}{x} = \frac{1}{x} - \frac{1}{x} = 0.$$
+    A function whose derivative is 0 for every $x > 0$ is constant there, so $A(x)$ has the same value for every $x > 0$.
+  verify: |
+    def answers():
+        v, x = Integer(20), 3
+        while x < 24:
+            x, v = 2*x, v/2
+        assert x == 24
+        return {"b": v}
+
+# Rating: integrates a derivative that is given, then bounds the integral on both sides; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.fundamental-theorem.how-far-a-curve-leaves-its-tangent
+  title: "How Far Can a Curve Leave Its Tangent?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1740
+  responseSkills: { calculation: 1650, reasoning: 1720, proof: 1740 }
+  stem: |
+    The function $f$ can be differentiated twice, and the graph of $f''$ has no breaks. Let $a < b$. The tangent to $y = f(x)$ at $x = a$ has height
+    $$L = f(a) + (b - a)f'(a)$$
+    at $x = b$.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $f(t) + (b - t)f'(t)$ with respect to $t$, prove that
+        $$f(b) - L = \int_a^b (b - t)f''(t)\,dt.$$
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates with the product rule and simplifies to (b − t)f″(t)", points: 1, dimension: calculation }
+          - { id: integrate, description: "Integrates this derivative from a to b with the fundamental theorem", points: 1, dimension: reasoning }
+          - { id: identify, description: "Evaluates at both ends and recognizes f(b) − L", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Suppose that $-M \le f''(t) \le M$ for $a \le t \le b$, where $M$ is a constant. Prove that at $x = b$, the vertical distance between the curve and the tangent is at most $\dfrac{M(b - a)^2}{2}$.
+      marks: 3
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: multiply, description: "Multiplies the inequality by b − t, and says that this is never negative for a ≤ t ≤ b", points: 1, dimension: reasoning }
+          - { id: bound, description: "Integrates from a to b to get upper and lower bounds", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Evaluates the integral of (b − t) as (b − a)²/2 and concludes that f(b) − L is between −M(b − a)²/2 and M(b − a)²/2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Here $b$ is a constant. Use the product rule on the second term:
+    $$\frac{d}{dt}\Big(f(t) + (b - t)f'(t)\Big) = f'(t) - f'(t) + (b - t)f''(t) = (b - t)f''(t).$$
+
+    Integrate both sides from $t = a$ to $t = b$. The integral of a derivative is the change in the function:
+    $$\int_a^b (b - t)f''(t)\,dt = \Big[f(t) + (b - t)f'(t)\Big]_a^b = f(b) - \big(f(a) + (b - a)f'(a)\big) = f(b) - L.$$
+
+    **(b)** For $a \le t \le b$, $b - t$ is never negative. So multiplying by it keeps the inequalities the same way around:
+    $$-M(b - t) \le (b - t)f''(t) \le M(b - t).$$
+
+    So the integral in part (a) is between the integrals of the two outside functions. These are $-MI$ and $MI$, where
+    $$I = \int_a^b (b - t)\,dt = \left[bt - \frac{t^2}{2}\right]_a^b = b^2 - \frac{b^2}{2} - ab + \frac{a^2}{2} = \frac{(b - a)^2}{2}.$$
+
+    So
+    $$-\frac{M(b - a)^2}{2} \le f(b) - L \le \frac{M(b - a)^2}{2}.$$
+    The curve is at height $f(b)$ and the tangent is at height $L$, so the vertical distance between them is at most $\dfrac{M(b - a)^2}{2}$.
+
+# Rating: reads the sign and direction of an area function on both sides of its start; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.fundamental-theorem.left-of-the-start
+  title: "What Must Be True of This Area Function?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1440
+  responseSkills: { reasoning: 1440, reading: 1410 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and $f(t) > 0$ for *every* real number $t$. Nothing else is known about $f$. Let
+    $$F(x) = \int_2^x f(t)\,dt \qquad \text{for every real } x.$$
+
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: "$F(2) = 0$" }
+        - { id: b, text: "$F(x) > 0$ for every $x \\ne 2$" }
+        - { id: c, text: "$F(0) < 0$" }
+        - { id: d, text: "$F$ is an increasing function" }
+        - { id: e, text: "$F$ becomes greater than any number you choose, if $x$ is large enough" }
+        - { id: f, text: "The graph of $F$ is concave up everywhere" }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    - **$F(2) = 0$** is true. The interval from 2 to 2 has no width.
+    - **$F(x) > 0$ for every $x \ne 2$** is false. To the right of 2 it is true, but to the left the integral goes backward, and $F(x) = -\displaystyle\int_x^2 f(t)\,dt$ is negative.
+    - **$F(0) < 0$** is true, for the same reason.
+    - **$F$ is increasing** is true. By the fundamental theorem, $F'(x) = f(x)$, which is positive for every $x$.
+    - **$F$ becomes greater than any number** can be false. If $f(t) = e^{-t}$, then $F(x) = e^{-2} - e^{-x}$, which is never more than $e^{-2}$.
+    - **The graph is concave up everywhere** can be false. $F''(x) = f'(x)$, and nothing says that $f$ is increasing. For $f(t) = e^{-t}$ the graph of $F$ is concave down.
+
+    So three statements must be true: $F(2) = 0$, $F(0) < 0$, and $F$ is increasing.
+
+# Rating: turns a height and an area into a quadratic for the unknown limit, then splits a signed area; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.fundamental-theorem.the-area-and-the-last-height
+  title: "Two Lines That Fit the Same Facts"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1550 }
+  variants:
+    - { A: 10, B: 7, k: 2, j: 5, c: '-3', z: '\frac{3}{2}', u: '\frac{9}{4}', w: '\frac{49}{4}', T: '\frac{29}{2}' }
+    - { A: 20, B: 9, k: 4, j: 5, c: '-1', z: '\frac{1}{2}', u: '\frac{1}{4}', w: '\frac{81}{4}', T: '\frac{41}{2}' }
+    - { A: 12, B: 8, k: 2, j: 6, c: '-4', z: '2', u: '4', w: '16', T: '20' }
+    - { A: 24, B: 11, k: 3, j: 8, c: '-5', z: '\frac{5}{2}', u: '\frac{25}{4}', w: '\frac{121}{4}', T: '\frac{73}{2}' }
+  stem: |
+    Let $f(x) = 2x + c$, where $c$ is a constant. For some number $k > 0$,
+    $$\int_0^k f(x)\,dx = {{A}} \qquad \text{and} \qquad f(k) = {{B}}.$$
+  parts:
+    - id: a
+      prompt: |
+        Find both possible values of $k$.
+      rating: 1540
+      answer: { type: set, key: ['{{k}}', '{{j}}'] }
+    - id: b
+      prompt: |
+        Take the larger value of $k$. Find the total area between the graph of $y = f(x)$ and the $x$-axis from $x = 0$ to $x = k$, counting every part as positive.
+      rating: 1560
+      answer: { type: numeric, key: '{{T}}' }
+  solution: |
+    **(a)** The integral gives $\Big[x^2 + cx\Big]_0^k = k^2 + ck = {{A}}$. The height gives $2k + c = {{B}}$, so $c = {{B}} - 2k$. Substitute:
+    $$k^2 + ({{B}} - 2k)k = {{A}}, \qquad k^2 - {{B}}k + {{A}} = 0, \qquad (k - {{k}})(k - {{j}}) = 0.$$
+
+    So $k = {{k}}$ or $k = {{j}}$. Both are positive, and each has its own value of $c$.
+
+    **(b)** For $k = {{j}}$, $c = {{B}} - 2 \times {{j}} = {{c}}$. The line $y = 2x {{c}}$ crosses the $x$-axis at $x = {{z}}$. It is below the axis before this and above it after.
+
+    Below the axis there is a triangle with an area of ${{u}}$. Above the axis there is a triangle that reaches the height {{B}} at $x = {{j}}$, with an area of ${{w}}$. The difference is {{A}}, as it should be. The total area is
+    $${{u}} + {{w}} = {{T}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        x, k, c = symbols("x k c", real=True)
+        s = solve([integrate(2*x + c, (x, 0, k)) - A, 2*k + c - B], [k, c], dict=True)
+        ks = sorted(r[k] for r in s)
+        assert len(ks) == 2 and ks[0] > 0
+        big = [r for r in s if r[k] == ks[1]][0]
+        zero = -big[c]/2
+        assert 0 < zero < ks[1]
+        f = 2*x + big[c]
+        return {"a": ks, "b": abs(integrate(f, (x, 0, zero))) + abs(integrate(f, (x, zero, ks[1])))}
+
+# Rating: finds which condition of the theorem fails, then repairs the rule for one break; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.fundamental-theorem.a-price-that-jumps
+  title: "A Parking Price That Jumps"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrating a derivative"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570 }
+  variants:
+    - { m: 3, h: '\frac{3t^2}{2}', p: 4, c: 2, b: 4, q: 35, I: 24, d: 31, k: 7 }
+    - { m: 2, h: 't^2', p: 5, c: 1, b: 3, q: 20, I: 9, d: 15, k: 6 }
+    - { m: 4, h: '2t^2', p: 3, c: 3, b: 5, q: 58, I: 50, d: 55, k: 5 }
+    - { m: 5, h: '\frac{5t^2}{2}', p: 6, c: 2, b: 4, q: 50, I: 40, d: 44, k: 4 }
+  stem: |
+    A parking garage charges \$4 for any stay of up to 1 hour, and \$7 for any stay of more than 1 hour and up to 3 hours. Let $C(t)$ dollars be the price for a stay of $t$ hours.
+  parts:
+    - id: a
+      prompt: |
+        For $0 < t < 3$, the derivative $C'(t)$ is 0 at every time except $t = 1$. {{who}} says, "So $\displaystyle\int_{0.5}^2 C'(t)\,dt = 0$. But $C(2) - C(0.5) = 3$. The rule $\displaystyle\int_a^b f'(t)\,dt = f(b) - f(a)$ must be wrong." Explain what is really wrong.
+      marks: 2
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: break, description: "Says that the graph of C has a break (a jump) at t = 1, so C has no derivative there", points: 1, dimension: reasoning }
+          - { id: condition, description: "Explains that the rule needs f to have a derivative on the whole interval, so it can't be used from 0.5 to 2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Another graph, $y = g(t)$, has one jump, at $t = {{c}}$. At every other value of $t$ from 0 to {{b}}, $g'(t) = {{m}}t$. Also, $g(0) = {{p}}$ and $g({{b}}) = {{q}}$. How far up does the graph jump at $t = {{c}}$?
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  words: { who: person }
+  solution: |
+    **(a)** The rule isn't wrong, but it has a condition: $f$ must have a derivative at every point from $a$ to $b$. At $t = 1$ the price jumps from \$4 to \$7. The graph of $C$ has a break there, and $C'(1)$ doesn't exist.
+
+    So the rule can't be used from $0.5$ to $2$. The integral adds up only the *gradual* change, which is 0. The whole change of \$3 happens in the jump, and $C'$ doesn't see it.
+
+    **(b)** Use the rule on each side of the jump, where the graph has no breaks. The gradual changes on the two sides add to
+    $$\int_0^{ {{c}} } {{m}}t\,dt + \int_{ {{c}} }^{ {{b}} } {{m}}t\,dt = \int_0^{ {{b}} } {{m}}t\,dt = \left[{{h}}\right]_0^{ {{b}} } = {{I}}.$$
+
+    The total change is ${{q}} - {{p}} = {{d}}$. The rest must come from the jump:
+    $${{d}} - {{I}} = {{k}}.$$
+    The graph jumps up by {{k}}.
+  verify: |
+    def answers(m, p, c, b, q, **rest):
+        t, J = symbols("t J", real=True)
+        left = p + integrate(m*t, (t, 0, c))
+        right = left + J + integrate(m*t, (t, c, b))
+        return {"b": solve(right - q, J)[0]}
+
+# Rating: recognizes a hidden product rule with an unknown function, then uses its sign; nearest anchor: Specialist questions near 1590.
+- id: meth.integrals.fundamental-theorem.a-factor-that-makes-it-fit
+  title: "An Exponential That Completes the Derivative"
+  skills: { primary: meth.integrals.fundamental-theorem, secondary: [meth.further-differentiation.product-quotient] }
+  subsection: "Integrating a derivative"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1580, synthesis: 1590 }
+  variants:
+    - { n: 2, b: 1, p: 3, q: 5, e: 'e^{2x}', ne: '2e^{2x}', E: 'e^{2}', l: 'f''(x) + 2f(x)', k: '5e^{2} - 3', r: '3e^{-2}', R: '-2' }
+    - { n: 1, b: 2, p: 4, q: 3, e: 'e^{x}', ne: 'e^{x}', E: 'e^{2}', l: 'f''(x) + f(x)', k: '3e^{2} - 4', r: '4e^{-2}', R: '-2' }
+    - { n: 1, b: 3, p: 2, q: 1, e: 'e^{x}', ne: 'e^{x}', E: 'e^{3}', l: 'f''(x) + f(x)', k: 'e^{3} - 2', r: '2e^{-3}', R: '-3' }
+    - { n: 3, b: 1, p: 6, q: 2, e: 'e^{3x}', ne: '3e^{3x}', E: 'e^{3}', l: 'f''(x) + 3f(x)', k: '2e^{3} - 6', r: '6e^{-3}', R: '-3' }
+  stem: |
+    The function $f$ can be differentiated, the graph of $f'$ has no breaks, and $f(0) = {{p}}$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f({{b}}) = {{q}}$. Find the exact value of
+        $$\int_0^{ {{b}} } {{e}}\left({{l}}\right)dx.$$
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Suppose instead that $f({{b}})$ isn't known, but ${{l}} > 0$ for every $x$. Prove that $f({{b}}) > {{r}}$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: positive, description: "Says that the integrand in part (a) is now positive, because the exponential is always positive", points: 1, dimension: reasoning }
+          - { id: integral, description: "Deduces that the integral, written with f at the two ends, is positive", points: 1, dimension: proof }
+          - { id: divide, description: "Rearranges and divides by the positive exponential to get the inequality", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the integrand: ${{e}}f'(x) + {{ne}}f(x)$. This is exactly what the product rule gives for the derivative of ${{e}}f(x)$. So
+    $$\int_0^{ {{b}} } {{e}}\left({{l}}\right)dx = \Big[{{e}}f(x)\Big]_0^{ {{b}} } = {{E}}f({{b}}) - f(0).$$
+
+    With $f({{b}}) = {{q}}$ and $f(0) = {{p}}$, this is ${{k}}$.
+
+    **(b)** The exponential is always positive, and now so is the bracket. So the integrand is positive for every $x$, and its integral from 0 to {{b}} is positive. By part (a),
+    $${{E}}f({{b}}) - {{p}} > 0, \qquad {{E}}f({{b}}) > {{p}}.$$
+
+    Dividing by the positive number ${{E}}$ gives $f({{b}}) > {{p}}e^{ {{R}} }$, which completes the proof.
+  verify: |
+    def answers(n, b, p, q, **rest):
+        x = symbols("x", real=True)
+        vals = []
+        # two different functions through the same end points must give the same integral
+        for bend in (0, 3):
+            f = p + Rational(q - p, b)*x + bend*x*(x - b)
+            vals.append(simplify(integrate(expand(exp(n*x)*(diff(f, x) + n*f)), (x, 0, b))))
+        assert simplify(vals[0] - vals[1]) == 0
+        return {"a": vals[0]}
+
+# Rating: one idea, choosing the constant in a square that can't be negative, then carrying it to a new case; nearest anchor: Specialist questions near 1660.
+- id: meth.integrals.fundamental-theorem.the-integral-of-a-square
+  title: "The Least Possible Integral of a Square"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Evaluating definite integrals"
+  rating: 1730
+  responseSkills: { calculation: 1660, reasoning: 1720, proof: 1720 }
+  stem: |
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. Let
+    $$A = \int_0^1 f(x)\,dx \qquad \text{and} \qquad B = \int_0^1 \left(f(x)\right)^2dx.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $k$ be any constant. Show that $\displaystyle\int_0^1 \left(f(x) - k\right)^2dx = B - 2kA + k^2$.
+      marks: 2
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands the square and splits the integral into three parts", points: 1, dimension: reasoning }
+          - { id: evaluate, description: "Takes out the constants and evaluates the integral of k² from 0 to 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $B \ge A^2$, whatever the function $f$ is.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: never, description: "Says that the integral in part (a) can't be negative, because a square is never negative", points: 1, dimension: proof }
+          - { id: choose, description: "Chooses k = A (or finds the k that makes the expression least) and reaches B ≥ A²", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Now suppose that all we know about $f$ is $\displaystyle\int_0^1 xf(x)\,dx = 5$. Use $kx$ in place of $k$ to find the least possible value of $B$.
+      rating: 1730
+      answer: { type: numeric, key: '75' }
+  solution: |
+    **(a)** Expand the square and integrate each part. $k$ is a constant, so it comes outside:
+    $$\int_0^1 \left(f(x)\right)^2dx - 2k\int_0^1 f(x)\,dx + \int_0^1 k^2\,dx = B - 2kA + k^2.$$
+
+    **(b)** $\left(f(x) - k\right)^2$ is never negative, so its graph is never below the $x$-axis, and its integral from 0 to 1 can't be negative. So
+    $$B - 2kA + k^2 \ge 0 \qquad \text{for every constant } k.$$
+
+    This is most useful when the left side is as small as possible, which is at $k = A$. Then $B - 2A^2 + A^2 \ge 0$, so $B \ge A^2$.
+
+    **(c)** In the same way, for every constant $k$,
+    $$0 \le \int_0^1 \left(f(x) - kx\right)^2dx = B - 2k\int_0^1 xf(x)\,dx + k^2\int_0^1 x^2\,dx = B - 10k + \frac{k^2}{3}.$$
+
+    So $B \ge 10k - \dfrac{k^2}{3}$ for every $k$. The derivative of the right side is $10 - \dfrac{2k}{3}$, so it is greatest at $k = 15$, where it is $150 - 75 = 75$. So $B \ge 75$.
+
+    To see that 75 is possible, make the square 0 everywhere: $f(x) = 15x$. Then
+    $$\int_0^1 xf(x)\,dx = \int_0^1 15x^2\,dx = 5 \qquad \text{and} \qquad B = \int_0^1 225x^2\,dx = 75.$$
+    So the least possible value of $B$ is 75.
+  verify: |
+    def answers():
+        x, k, B = symbols("x k B", real=True)
+        lower = 2*k*5 - k**2*integrate(x**2, (x, 0, 1))
+        best = solve(diff(lower, k), k)[0]
+        f = best*x
+        assert integrate(x*f, (x, 0, 1)) == 5
+        assert integrate(f**2, (x, 0, 1)) == lower.subs(k, best)
+        # another function that fits the same condition does worse
+        g = 20*x**2
+        assert integrate(x*g, (x, 0, 1)) == 5 and integrate(g**2, (x, 0, 1)) > lower.subs(k, best)
+        return {"c": lower.subs(k, best)}
+
+# Rating: sees that the odd powers cancel, so two unknown constants don't matter; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.fundamental-theorem.two-constants-you-never-need
+  title: "Two Constants You Never Need"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1460
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { b: 3, d: 1, V: 20, B: 'x^3', D: 'x', S: '2k^3 + 2k', s: 'k^3 + k = 10', k: 2 }
+    - { b: 3, d: 5, V: 84, B: 'x^3', D: '5x', S: '2k^3 + 10k', s: 'k^3 + 5k = 42', k: 3 }
+    - { b: 9, d: 2, V: 56, B: '3x^3', D: '2x', S: '6k^3 + 4k', s: '3k^3 + 2k = 28', k: 2 }
+    - { b: 6, d: 1, V: 114, B: '2x^3', D: 'x', S: '4k^3 + 2k', s: '2k^3 + k = 57', k: 3 }
+  stem: |
+    Nobody knows the values of the constants $p$ and $q$. Even so, find the value of $k > 0$ for which
+    $$\int_{-k}^k \left(px^3 + {{b}}x^2 + qx + {{d}}\right)dx = {{V}}.$$
+  parts:
+    - id: a
+      prompt: "$k =$"
+      marks: 3
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    An antiderivative is
+    $$F(x) = \frac{px^4}{4} + {{B}} + \frac{qx^2}{2} + {{D}}.$$
+    The terms with $p$ and $q$ have even powers of $x$, so they are the same at $x = k$ and at $x = -k$. They disappear when we subtract:
+    $$F(k) - F(-k) = {{S}}.$$
+
+    So ${{S}} = {{V}}$, which is ${{s}}$. Try small whole numbers, or use a calculator: $k = {{k}}$ works. The left side always increases when $k$ does, so there is no other solution.
+  verify: |
+    def answers(b, d, V, **rest):
+        x, p, q = symbols("x p q")
+        k = symbols("k", positive=True)
+        total = expand(integrate(p*x**3 + b*x**2 + q*x + d, (x, -k, k)))
+        assert not total.has(p) and not total.has(q)
+        s = [r for r in solve(total - V, k) if r.is_real]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: reads increase, concavity and size from a falling graph; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.integrals.fundamental-theorem.area-under-a-falling-graph
+  title: "Five Claims About a Falling Graph"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1500
+  responseSkills: { reasoning: 1490, reading: 1460 }
+  stem: |
+    For every $t \ge 0$, $f(t) > 0$ and $f'(t) < 0$. Nothing else is known about $f$. For $x \ge 0$, let
+    $$F(x) = \int_0^x f(t)\,dt.$$
+    Which of these must be true? Select all that apply.
+  parts:
+    - id: a
+      marks: 2
+      options:
+        - { id: a, text: '$F$ is an increasing function.' }
+        - { id: b, text: '$F(6) > 2F(3)$' }
+        - { id: c, text: 'The graph of $y = F(x)$ is concave down for $x > 0$.' }
+        - { id: d, text: '$F(5) > 5f(5)$' }
+        - { id: e, text: 'There is a number that $F(x)$ is never greater than.' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    By the fundamental theorem, $F'(x) = f(x)$, and so $F''(x) = f'(x)$.
+
+    - **$F$ is increasing** is true, because $F'(x) = f(x) > 0$.
+    - **$F(6) > 2F(3)$** is false. The graph of $f$ is falling, so there is less area from 3 to 6 than from 0 to 3. So $F(6) < 2F(3)$.
+    - **Concave down** is true, because $F''(x) = f'(x) < 0$.
+    - **$F(5) > 5f(5)$** is true. From $t = 0$ to $t = 5$, the graph of $f$ is above the height $f(5)$, except at the end. So the area $F(5)$ is greater than the area of a rectangle that is 5 wide and $f(5)$ high.
+    - **A number that $F(x)$ is never greater than** doesn't have to exist. For example, let $f(t) = 1 + e^{-t}$, which is positive and falling. The graph is always above 1, so $F(x) > x$, and this grows without limit.
+
+# Rating: proves a symmetry by differentiating a sum and finding its constant; nearest: Specialist questions near 1580.
+- id: meth.integrals.fundamental-theorem.symmetry-passed-on
+  title: "What Symmetry Does to an Area Function"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1590
+  responseSkills: { calculation: 1450, reasoning: 1580, proof: 1580 }
+  variants:
+    - { p: 4, q: 9, s: 13, k: '-13' }
+    - { p: 7, q: '-2', s: 5, k: '-5' }
+    - { p: '-3', q: 11, s: 8, k: '-8' }
+    - { p: 6, q: 5, s: 11, k: '-11' }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and it is symmetrical in the $y$-axis: $f(-t) = f(t)$ for every real $t$. For every real $x$, let
+    $$F(x) = \int_0^x f(t)\,dt.$$
+    You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: |
+        By differentiating $F(x) + F(-x)$, prove that $F(-x) = -F(x)$ for every real $x$.
+      marks: 4
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates F(−x) with the chain rule to get −f(−x)", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the symmetry of f to show that the derivative of the sum is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Says that the sum is constant, and finds the constant from x = 0, where F(0) = 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that F(−x) = −F(x)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        $\displaystyle\int_0^3 f(t)\,dt = {{p}}$ and $\displaystyle\int_3^8 f(t)\,dt = {{q}}$. Find $F(-8)$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $H(x) = F(x) + F(-x)$. By the fundamental theorem, $F'(x) = f(x)$. By the chain rule, the derivative of $F(-x)$ is $f(-x) \times (-1)$. So
+    $$H'(x) = f(x) - f(-x) = 0,$$
+    because $f(-x) = f(x)$. So $H$ is constant. When $x = 0$, $H(0) = F(0) + F(0) = 0$, because an integral from 0 to 0 is 0. So $H(x) = 0$ for every $x$, and $F(-x) = -F(x)$.
+
+    **(b)** $F(8) = {{p}} + ({{q}}) = {{s}}$. By part (a), $F(-8) = -F(8) = {{k}}$.
+
+    (The answer has the opposite sign even though the two areas match, because the integral from 0 to $-8$ goes from right to left.)
+  verify: |
+    def answers(p, q, **rest):
+        t, a, b = symbols("t a b")
+        f = a + b*t**2
+        s = solve([integrate(f, (t, 0, 3)) - Integer(p), integrate(f, (t, 3, 8)) - Integer(q)], [a, b])
+        return {"b": integrate(f.subs(s), (t, 0, -8))}
+
+# Rating: finds an integral with no usable antiderivative from the derivative in x; nearest anchor: z⁴ + 4 as two quadratics (1620).
+- id: meth.integrals.fundamental-theorem.growing-in-both-directions
+  title: "An Interval That Grows in Both Directions"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1620
+  responseSkills: { calculation: 1560, reasoning: 1620, proof: 1600 }
+  variants:
+    - { C: 6, a: 1, e: 'e^t', E: 'e^x', M: 'e^{-x}', b: 4, k: 24 }
+    - { C: 10, a: 2, e: 'e^{2t}', E: 'e^{2x}', M: 'e^{-2x}', b: 3, k: 30 }
+    - { C: 8, a: 3, e: 'e^{3t}', E: 'e^{3x}', M: 'e^{-3x}', b: 5, k: 40 }
+    - { C: 14, a: 4, e: 'e^{4t}', E: 'e^{4x}', M: 'e^{-4x}', b: 2, k: 28 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks. For $x \ge 0$, let
+    $$W(x) = \int_{-x}^x f(t)\,dt.$$
+    Both limits move as $x$ increases.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $W'(x) = f(x) + f(-x)$.
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: split, description: "Writes W(x) so that the fundamental theorem can be used (e.g. splits it at 0, or as F(x) − F(−x) with F′ = f)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates the part with −x correctly, including the factor −1", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Puts the signs together to reach f(x) + f(−x)", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Let $f(t) = \dfrac{ {{C}} }{1 + {{e}} }$. Find $W'(x)$, as simply as possible. $W'(x) =$
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{C}}' }
+    - id: c
+      prompt: |
+        Find $\displaystyle\int_{-{{b}} }^{ {{b}} } \frac{ {{C}} }{1 + {{e}} }\,dt$.
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let $F$ be an antiderivative of $f$. Then $W(x) = F(x) - F(-x)$. By the chain rule, the derivative of $F(-x)$ is $-f(-x)$. So
+    $$W'(x) = f(x) - \left(-f(-x)\right) = f(x) + f(-x).$$
+
+    **(b)** By part (a),
+    $$W'(x) = \frac{ {{C}} }{1 + {{E}} } + \frac{ {{C}} }{1 + {{M}} }.$$
+    Multiply the top and the bottom of the second fraction by ${{E}}$. Since ${{E}} \times {{M}} = 1$, it becomes $\dfrac{ {{C}}{{E}} }{ {{E}} + 1}$. Now the bottoms are the same:
+    $$W'(x) = \frac{ {{C}} + {{C}}{{E}} }{1 + {{E}} } = {{C}}.$$
+
+    **(c)** The derivative of $W$ is always {{C}}, so $W(x) = {{C}}x + c$. An integral from 0 to 0 is 0, so $W(0) = 0$ and $c = 0$. So $W(x) = {{C}}x$, and the integral is $W({{b}}) = {{C}} \times {{b}} = {{k}}$.
+  verify: |
+    def answers(C, a, b, **rest):
+        t, x = symbols("t x", real=True)
+        f = C/(1 + exp(a*t))
+        slope = simplify(f.subs(t, x) + f.subs(t, -x))
+        area = Integral(f, (t, -b, b)).evalf(15)
+        assert abs(area - slope*b) < 1e-9
+        return {"b": slope, "c": nsimplify(round(area, 8))}
+
+# Rating: one idea, differentiating a condition on a moving interval; nearest: Specialist questions near 1660.
+- id: meth.integrals.fundamental-theorem.does-the-window-decide
+  title: "Do the Areas of Every Window Decide the Function?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1730
+  responseSkills: { calculation: 1550, reasoning: 1720, proof: 1720 }
+  stem: |
+    The graph of a function $f$ has no breaks, and for every real $x$,
+    $$\int_x^{x+1} f(t)\,dt = 2x + 3.$$
+    So we know the signed area over *every* interval of length 1. This question asks if that is enough to know $f$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f$ is linear: $f(t) = mt + c$. Find $f(t)$. $f(t) =$
+      marks: 3
+      rating: 1500
+      answer: { type: expression, key: '2t + 2', vars: { t: { domain: [-5, 5] } } }
+    - id: b
+      prompt: |
+        Find another function that has the same signed areas but isn't linear, and show that it works.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: add, description: "Adds to 2t + 2 a function that isn't constant and has signed area 0 over every interval of length 1 (e.g. sin 2πt)", points: 2, dimension: reasoning }
+          - { id: works, description: "Shows that this extra function has integral 0 from x to x + 1 for every x", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Let $f$ and $g$ be any two functions, with no breaks in their graphs, that have these signed areas. Prove that the difference $d(t) = f(t) - g(t)$ repeats every 1 unit: $d(x + 1) = d(x)$ for every real $x$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: zero, description: "Shows that the integral of d from x to x + 1 is 0 for every x", points: 1, dimension: reasoning }
+          - { id: differentiate, description: "Differentiates this in x with the fundamental theorem to get d(x + 1) − d(x)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that d(x + 1) = d(x), because the derivative of a constant is 0", points: 1, dimension: proof }
+  solution: |
+    **(a)** Integrate:
+    $$\int_x^{x+1} (mt + c)\,dt = \left[\frac{mt^2}{2} + ct\right]_x^{x+1} = \frac{m\left((x + 1)^2 - x^2\right)}{2} + c = mx + \frac{m}{2} + c.$$
+    This must be $2x + 3$ for every $x$. So $m = 2$ and $1 + c = 3$, which gives $c = 2$. So $f(t) = 2t + 2$.
+
+    **(b)** Add a wave that repeats every 1 unit and has equal areas above and below the axis. For example, let
+    $$g(t) = 2t + 2 + \sin 2\pi t.$$
+    The first two terms give $2x + 3$, as in part (a). The extra term gives
+    $$\int_x^{x+1} \sin 2\pi t\,dt = \left[-\frac{\cos 2\pi t}{2\pi}\right]_x^{x+1} = \frac{\cos 2\pi x - \cos(2\pi x + 2\pi)}{2\pi} = 0,$$
+    because cosine repeats every $2\pi$. So $g$ has the same signed areas as $f$, but it isn't linear.
+
+    **(c)** Subtract the two integrals. For every $x$,
+    $$\int_x^{x+1} d(t)\,dt = (2x + 3) - (2x + 3) = 0.$$
+    Let $D$ be an antiderivative of $d$. Then $D(x + 1) - D(x) = 0$ for every $x$. Differentiate both sides with respect to $x$:
+    $$d(x + 1) - d(x) = 0.$$
+    So $d(x + 1) = d(x)$ for every $x$. The areas decide the function, except for an added function that repeats every 1 unit.
+  verify: |
+    def answers():
+        t, x, m, c = symbols("t x m c")
+        d = Poly(expand(integrate(m*t + c, (t, x, x + 1)) - (2*x + 3)), x)
+        s = solve(d.coeffs(), [m, c])
+        assert simplify(integrate(sin(2*pi*t), (t, x, x + 1))) == 0
+        return {"a": s[m]*t + s[c]}
+
+# Rating: evaluates an area function and uses the solution that is known from the limits; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.fundamental-theorem.where-an-area-function-is-zero
+  title: "Where Is an Area Function Zero?"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "The signed area function"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { p: 1, f: '3t^2 - 14t + 14', b: -14, c: 14, G: 'x^3 - 7x^2 + 14x', T: 't^3 - 7t^2 + 14t', k: 8, Q: 'x^2 - 6x + 8', q: 2, r: 4 }
+    - { p: 1, f: '3t^2 - 16t + 19', b: -16, c: 19, G: 'x^3 - 8x^2 + 19x', T: 't^3 - 8t^2 + 19t', k: 12, Q: 'x^2 - 7x + 12', q: 3, r: 4 }
+    - { p: 2, f: '3t^2 - 16t + 17', b: -16, c: 17, G: 'x^3 - 8x^2 + 17x', T: 't^3 - 8t^2 + 17t', k: 10, Q: 'x^2 - 6x + 5', q: 1, r: 5 }
+    - { p: 3, f: '3t^2 - 16t + 19', b: -16, c: 19, G: 'x^3 - 8x^2 + 19x', T: 't^3 - 8t^2 + 19t', k: 12, Q: 'x^2 - 5x + 4', q: 1, r: 4 }
+  stem: |
+    Let $F(x) = \displaystyle\int_{ {{p}} }^x ({{f}})\,dt$ for every real $x$.
+  parts:
+    - id: a
+      prompt: |
+        One solution of $F(x) = 0$ can be found without evaluating the integral. What is it?
+      rating: 1300
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find all the *other* solutions of $F(x) = 0$. $x =$
+      marks: 3
+      rating: 1450
+      answer: { type: set, key: ['{{q}}', '{{r}}'] }
+  solution: |
+    **(a)** At $x = {{p}}$ the integral starts and ends at the same number, so $F({{p}}) = 0$. The solution is $x = {{p}}$.
+
+    **(b)** Evaluate the integral:
+    $$F(x) = \left[{{T}}\right]_{ {{p}} }^x = {{G}} - {{k}}.$$
+    By part (a), $x = {{p}}$ is a zero of this cubic, so $x - {{p}}$ is a factor:
+    $$F(x) = (x - {{p}})({{Q}}) = (x - {{p}})(x - {{q}})(x - {{r}}).$$
+    So the other solutions are $x = {{q}}$ and $x = {{r}}$. From $t = {{p}}$ to each of these numbers, the graph of $y = {{f}}$ has equal areas above and below the $t$-axis.
+  verify: |
+    def answers(p, b, c, **rest):
+        t, x = symbols("t x", real=True)
+        F = integrate(3*t**2 + b*t + c, (t, p, x))
+        s = solve(F, x)
+        assert len(s) == 3 and p in s
+        return {"a": Integer(p), "b": [v for v in s if v != p]}
+
+# Rating: the chain rule on a limit that is itself an area function; nearest: Specialist questions near 1560.
+- id: meth.integrals.fundamental-theorem.area-function-inside-itself
+  title: "An Area Function Used Twice"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Differentiating an integral"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  variants:
+    - { x: 2, y: 3, z: 8, f2: 4, f3: 5, f8: 1, F8: 21, d: 20 }
+    - { x: 1, y: 4, z: 9, f2: 6, f3: 3, f8: 2, F8: 23, d: 18 }
+    - { x: 2, y: 5, z: 12, f2: 3, f3: 7, f8: 4, F8: 45, d: 21 }
+    - { x: 3, y: 4, z: 6, f2: 2, f3: 8, f8: 5, F8: 19, d: 16 }
+  stem: |
+    The graph of $y = f(t)$ has no breaks, and $f(t) > 0$ for every real $t$. Let
+    $$F(x) = \int_0^x f(t)\,dt \qquad \text{and} \qquad G(x) = \int_0^{F(x)} f(t)\,dt.$$
+    The table gives some values of $f$ and $F$.
+
+    | $x$ | {{x}} | {{y}} | {{z}} |
+    |---|---|---|---|
+    | $f(x)$ | {{f2}} | {{f3}} | {{f8}} |
+    | $F(x)$ | {{y}} | {{z}} | {{F8}} |
+  parts:
+    - id: a
+      prompt: |
+        Find $G({{x}})$.
+      rating: 1440
+      answer: { type: numeric, key: '{{z}}' }
+    - id: b
+      prompt: |
+        Find $G'({{x}})$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** The top limit is $F({{x}}) = {{y}}$. So
+    $$G({{x}}) = \int_0^{ {{y}} } f(t)\,dt = F({{y}}) = {{z}}.$$
+
+    **(b)** $G(x)$ is the function $F$ applied to $F(x)$, so $G(x) = F(F(x))$. The fundamental theorem gives $F'(x) = f(x)$. By the chain rule,
+    $$G'(x) = F'(F(x)) \times F'(x) = f(F(x)) \times f(x).$$
+    So
+    $$G'({{x}}) = f({{y}}) \times f({{x}}) = {{f3}} \times {{f2}} = {{d}}.$$
+  verify: |
+    def answers(x, y, z, f2, f3, f8, F8, **rest):
+        # the polynomial F with the values of F and f in the table, and F(0) = 0
+        t = symbols("t")
+        a = symbols("a1:7")
+        P = sum(c*t**(i + 1) for i, c in enumerate(a))
+        eqs = [P.subs(t, u) - v for u, v in ((x, y), (y, z), (z, F8))] + [diff(P, t).subs(t, u) - v for u, v in ((x, f2), (y, f3), (z, f8))]
+        P = P.subs(solve(eqs, a))
+        G = P.subs(t, P)
+        return {"a": G.subs(t, x), "b": diff(G, t).subs(t, x)}
+
+# Rating: sets up one increasing function and uses its signs; nearest: Specialist questions near 1590.
+- id: meth.integrals.fundamental-theorem.one-solution-nobody-can-find
+  title: "An Equation With One Solution That Has No Formula"
+  skills: { primary: meth.integrals.fundamental-theorem }
+  subsection: "Integrals with an unknown limit"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600 }
+  stem: |
+    Look at the equation
+    $$\int_0^x e^{t^2}\,dt = 10 - x.$$
+    There is no formula for the integral, so the equation can't be solved exactly. You may use this fact: if a function has no breaks in its graph, and it is negative at one number and positive at another, then it is 0 somewhere between them.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the equation can't have more than one real solution.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: function, description: "Turns the equation into one about a single function (e.g. H(x) = the integral + x − 10, with H(x) = 0)", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Differentiates it with the fundamental theorem and shows that the derivative is always positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that an increasing function has any value at most once, so there is at most one solution", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that it does have a solution, and that this solution is between 0 and 5.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: zero, description: "Finds the sign at x = 0 (e.g. H(0) = −10 < 0)", points: 1, dimension: reasoning }
+          - { id: five, description: "Proves the sign at x = 5 without a formula for the integral (e.g. e^(t²) > 1 for 0 < t ≤ 5, so the integral is more than 5 and H(5) > 0)", points: 1, dimension: reasoning }
+          - { id: between, description: "Uses the given fact to conclude that there is a solution between 0 and 5", points: 1, dimension: proof }
+  solution: |
+    Let $H(x) = \displaystyle\int_0^x e^{t^2}\,dt + x - 10$. The equation is the same as $H(x) = 0$.
+
+    **(a)** By the fundamental theorem,
+    $$H'(x) = e^{x^2} + 1.$$
+    This is positive for every real $x$, so $H$ is always increasing. An increasing function can't have the same value at two different numbers. So $H(x) = 0$ for at most one real $x$.
+
+    **(b)** At $x = 0$ the integral is 0, so $H(0) = -10 < 0$.
+
+    For $0 < t \le 5$, $t^2 > 0$ and so $e^{t^2} > 1$. The area under $y = e^{t^2}$ from $t = 0$ to $t = 5$ is therefore greater than the area of a rectangle with width 5 and height 1:
+    $$\int_0^5 e^{t^2}\,dt > 5 \quad\Rightarrow\quad H(5) > 5 + 5 - 10 = 0.$$
+
+    $H$ can be differentiated, so its graph has no breaks. It is negative at 0 and positive at 5, so $H(x) = 0$ for some $x$ between 0 and 5. By part (a), this is the only solution.

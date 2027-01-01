@@ -4,14 +4,16 @@ import { detached } from "./detached.svelte";
 import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
 import { shiftOverrides, storeShiftOverrides, type ShiftMap } from "./keypad";
-import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type DailyState, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
+import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
 import { addProblem, addXp, mergeStats, roll } from "./activity";
 import type { CourseBundle } from "./content";
-import { publicCourse } from "./public";
+import { publicCourse, publicStreak } from "./public";
 import { loadBannedWords, safeName } from "./moderation";
-import { nextStreak } from "./daily";
+import { newerDaily, recordDay, withCourses } from "./daily";
+import { ownYearGroup } from "./yearGroup";
 import { setStartTiers } from "./practice";
 import { activePeek, addPeek, clearPeek, setPeekSource } from "./peeks.svelte";
+import { defaultCourseId, enrolledIds, withCourse, withDefault } from "./courses";
 
 /** Today's date in Perth (YYYY-MM-DD): days roll over at local midnight for WA students. */
 export const perthDay = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Perth" }).format(d);
@@ -170,7 +172,7 @@ export class ProfileStore {
         displayName: safeName(this.user.displayName, banned),
         xp: this.profile.xp,
         stats: $state.snapshot(this.profile.stats),
-        daily: d ? { streak: d.streak, best: d.best, last: d.lastSolved } : null,
+        daily: d ? { ...publicStreak(d), courses: Object.fromEntries(Object.entries(withCourses(d).courses!).map(([id, c]) => [id, publicStreak(c)])) } : null,
         achievements,
         courses,
         updatedAt: Date.now(),
@@ -309,6 +311,39 @@ export class ProfileStore {
     await this.backend.saveSettings(this.user.uid, { iterate });
   }
 
+  /** The courses the student is signed up to (SPEC §2.2). */
+  get enrolled(): string[] {
+    return enrolledIds(this.profile);
+  }
+  /** The course that opens after sign-in (SPEC §2.2). */
+  get defaultCourse(): string {
+    return defaultCourseId(this.profile);
+  }
+
+  /** Sign up to or leave a course (Settings or onboarding). The last course can't be left. */
+  async setEnrolled(course: string, on: boolean) {
+    const next = withCourse(this.profile, course, on);
+    if (!next) throw new Error("Keep at least one course");
+    await this.saveCourses(next);
+  }
+
+  /** Make a course the default, signing up to it if needed. */
+  async setDefaultCourse(course: string) {
+    await this.saveCourses(withDefault(this.profile, course));
+  }
+
+  /** Onboarding: the courses chosen, the first of them the default. */
+  async chooseCourses(courses: string[]) {
+    if (!courses.length) throw new Error("Choose at least one course");
+    await this.saveCourses({ courses, defaultCourse: courses[0]! });
+  }
+
+  private async saveCourses(next: Required<Pick<Profile, "courses" | "defaultCourse">>) {
+    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    this.profile = { ...this.profile, ...next };
+    await this.backend.saveSettings(this.user.uid, next);
+  }
+
   /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */
   async pledgeMonthly() {
     if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
@@ -415,7 +450,7 @@ export class ProfileStore {
   }
 
   /**
-   * Record a daily problem (SPEC §8.5): solving extends the streak; trying without solving doesn't break
+   * Record a daily problem (SPEC §8.5): solving the student's own year group's extends the course's streak; trying without solving doesn't break
    * today's entry; after the solution was revealed nothing counts. `bonus` is the daily bonus XP granted
    * (SPEC §12.4: 30 + 10 × tier on the first solve of each day's problem); `solved` whether it counted as a solve.
    */
@@ -424,10 +459,8 @@ export class ProfileStore {
     const prev = await this.latestDaily();
     if (prev.done[key] === "revealed") return { bonus: 0, solved: false };
     if (prev.done[key] === "solved" || (!solved && prev.done[key] === "tried")) return { bonus: 0, solved };
-    const streak = solved ? nextStreak(prev, day) : prev.streak;
     const firstOfDay = solved && prev.lastSolved !== day && !Object.entries(prev.done).some(([k, v]) => v === "solved" && k.startsWith(`${day}:`));
-    const recent = Object.entries({ ...prev.done, [key]: solved ? "solved" : "tried" }).slice(-40);
-    const daily: DailyRecord = { lastSolved: solved ? day : prev.lastSolved, streak, best: Math.max(prev.best, streak), done: Object.fromEntries(recent) as DailyRecord["done"] };
+    const daily = recordDay(prev, key, solved ? "solved" : "tried", ownYearGroup(this.profile));
     this.profile = { ...this.profile, daily };
     if (solved) this.economy.onDailySolved(firstOfDay, fullWeek(daily, day));
     this.schedule();
@@ -450,8 +483,7 @@ export class ProfileStore {
     if (this.failed) return;
     const prev = await this.latestDaily();
     if (prev.done[key] === "solved" || prev.done[key] === "revealed") return;
-    const recent = Object.entries({ ...prev.done, [key]: "revealed" }).slice(-40);
-    const daily: DailyRecord = { ...prev, done: Object.fromEntries(recent) as DailyRecord["done"] };
+    const daily = recordDay(prev, key, "revealed", ownYearGroup(this.profile));
     this.profile = { ...this.profile, daily };
     this.schedule();
     try {
@@ -469,7 +501,7 @@ export class ProfileStore {
   }
 
   /**
-   * XP for a marked written answer (SPEC §12.4: 16 × tier × rubric score, the score taking the kept
+   * XP for a marked written answer (SPEC §12.4: the tier's written XP × rubric score, the score taking the kept
    * submission's credit). Answered again within 30 days: a fifth, whatever the numbers. After that, full.
    */
   async grantWritten(questionId: string, tier: number, score: number): Promise<number> {
@@ -508,18 +540,6 @@ export class ProfileStore {
     await this.grant(amount, { questionId, ...(generationId !== questionId ? { generationId } : {}) }, "question");
     return amount;
   }
-}
-
-/** The daily record with the later solve; the "done" lists combine. */
-function newerDaily(a: DailyRecord | null, b: DailyRecord | null): DailyRecord | null {
-  if (!a || !b) return a ?? b;
-  const later = (b.lastSolved ?? "") > (a.lastSolved ?? "") ? b : a;
-  // Per problem the stronger state wins: solved, then revealed (a solve no longer counts), then tried.
-  const rank = (s: DailyState | undefined) => (s === "solved" ? 3 : s === "revealed" ? 2 : s === "tried" ? 1 : 0);
-  const merged: DailyRecord["done"] = { ...b.done, ...a.done };
-  for (const [k, v] of Object.entries(b.done)) if (rank(v) > rank(merged[k])) merged[k] = v;
-  const done = Object.fromEntries(Object.entries(merged).slice(-40)) as DailyRecord["done"];
-  return { ...later, best: Math.max(a.best, b.best), done };
 }
 
 /** The Monday of `day`'s Mon–Sun week when every day of it has a solved daily problem (a Full Week, P8). */

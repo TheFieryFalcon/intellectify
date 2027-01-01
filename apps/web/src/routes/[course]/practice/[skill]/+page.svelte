@@ -5,13 +5,14 @@
   import { page } from "$app/state";
   import Markdown from "$lib/components/Markdown.svelte";
   import QuestionCard from "$lib/components/QuestionCard.svelte";
+  import LaterUnits from "$lib/components/LaterUnits.svelte";
   import WrittenAnswerCard from "$lib/components/WrittenAnswerCard.svelte";
   import MarkView from "$lib/components/MarkView.svelte";
   import ResultRow from "$lib/components/ResultRow.svelte";
   import { isRubricMarked } from "@intellectify/content/marking";
   import { markingFor, settled } from "$lib/marking.svelte";
   import { indexSkills, loadQuestions, loadWords, wordLists, type QuestionT } from "$lib/content";
-  import { getStartTier, reserve, serveQuestion, stateOrNew, type PartResult, type ResultSummary, type Served } from "$lib/practice";
+  import { getStartTier, reserve, serveQuestion, stateOrNew, usesUnstarted, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
   import { serve } from "$lib/review";
   import { profileFor } from "$lib/profile.svelte";
@@ -104,6 +105,8 @@
     stuck.current = null;
     // Written answers still waiting to be marked count as seen (SPEC §5.4): don't serve them again meanwhile.
     const waiting = new Set((marking?.jobs ?? []).filter((j) => j.status === "pending").map((j) => j.questionId));
+    // So do questions that use a later unit the student hasn't started (SPEC §8.4).
+    for (const id of usesUnstarted(pool, data.course, store.progress)) waiting.add(id);
     served = serveQuestion(pool, stateOrNew(store.progress, skillId, getStartTier(data.course.id)), waiting);
     answerMode = answerModeFor(profile, data.course.id);
     remember();
@@ -174,6 +177,7 @@
     {/if}
     <div hidden={back > 0}>
     {#key round}
+      <LaterUnits course={data.course} question={question} />
       {#if isRubricMarked(question)}
         <WrittenAnswerCard {question} onsubmit={submitWritten} submitted={jobId !== null} previous={job?.answers} submissions="2 submissions" iterate={answerMode === "iterate"} />
       {:else}

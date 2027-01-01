@@ -1,0 +1,3499 @@
+# Stationary points and curve sketching (2.3.20): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.differentiation.curve-sketching.stationary-from-factors
+  title: "Stationary Points From a Factored Derivative"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { d: '3(x - 2)(x + 5)', D: '3*(x - 2)*(x + 5)', p: 2, q: -5 }
+    - { d: '-2(x + 1)(x - 4)', D: '-2*(x + 1)*(x - 4)', p: -1, q: 4 }
+    - { d: '6x(x - 3)', D: '6*x*(x - 3)', p: 0, q: 3 }
+  stem: |
+    A function has $f'(x) = {{d}}$. At which values of $x$ does the graph of $f$ have stationary points?
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    At a stationary point the gradient is 0, so solve ${{d}} = 0$. A product is 0 when one of its factors is 0, so $x = {{p}}$ or $x = {{q}}$.
+  verify: |
+    def answers(D, **rest):
+        x = symbols("x")
+        return {"a": solve(sympify(D), x)}
+
+- id: meth.differentiation.curve-sketching.kind-from-signs
+  title: "The Kind of Point From Two Signs"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1120
+  responseSkills: { reasoning: 1110 }
+  variants:
+    - { c: 4, l: 2, r: -3, k: a, w: 'rises, levels off and then falls. The point is a local maximum' }
+    - { c: 1, l: -5, r: 1, k: b, w: 'falls, levels off and then rises. The point is a local minimum' }
+    - { c: 3, l: 6, r: 2, k: c, w: 'rises, levels off and then rises again. The point is a horizontal point of inflection' }
+    - { c: 5, l: -1, r: -4, k: c, w: 'falls, levels off and then falls again. The point is a horizontal point of inflection' }
+  stem: |
+    A polynomial $f$ has only one stationary point, at $x = {{c}}$. The gradient of its graph is ${{l}}$ at a point to the left of this and ${{r}}$ at a point to the right. What kind of stationary point is it?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'A local maximum' }
+        - { id: b, text: 'A local minimum' }
+        - { id: c, text: 'A horizontal point of inflection' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    Read the signs from left to right. The gradient goes from ${{l}}$ to 0 to ${{r}}$, so the graph {{w}}.
+  verify: |
+    def answers(l, r, **rest):
+        return {"a": "a" if l > 0 > r else "b" if l < 0 < r else "c"}
+
+- id: meth.differentiation.curve-sketching.ends-of-the-graph
+  title: "What the Ends of the Graph Do"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1150
+  responseSkills: { reasoning: 1140 }
+  variants:
+    - { f: '5x^2 - 2x^3 + 100', F: '5*x**2 - 2*x**3 + 100', T: '-2x^3', k: c, u: positive, w: negative }
+    - { f: '40x^3 - x^4', F: '40*x**3 - x**4', T: '-x^4', k: b, u: negative, w: negative }
+    - { f: 'x^5 - 30x^4 + 7', F: 'x**5 - 30*x**4 + 7', T: 'x^5', k: d, u: negative, w: positive }
+    - { f: '3x^4 - 50x^3 - 9x', F: '3*x**4 - 50*x**3 - 9*x', T: '3x^4', k: a, u: positive, w: positive }
+  stem: |
+    What does the graph of $y = {{f}}$ do as $x \to -\infty$ (far to the left) and as $x \to \infty$ (far to the right)?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'It goes up on the left and up on the right' }
+        - { id: b, text: 'It goes down on the left and down on the right' }
+        - { id: c, text: 'It goes up on the left and down on the right' }
+        - { id: d, text: 'It goes down on the left and up on the right' }
+      answer: { type: mcq, key: '{{k}}' }
+  solution: |
+    Far from the origin, the highest power of $x$ decides. Here that term is ${{T}}$, wherever it is written in the formula. For a negative $x$ far from 0, ${{T}}$ is {{u}}, and for a large positive $x$ it is {{w}}. Positive means that the end goes up, and negative means that it goes down.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        up = lambda e: limit(f, x, e) == oo
+        return {"a": {(True, True): "a", (False, False): "b", (True, False): "c", (False, True): "d"}[(up(-oo), up(oo))]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.differentiation.curve-sketching.two-stationary-points
+  title: "The Two Stationary Points of a Cubic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 9x - 1', F: 'x**3 - 6*x**2 + 9*x - 1', d: '3x^2 - 12x + 9', g: '3(x - 1)(x - 3)', p: 1, q: 3, P: 3, Q: -1 }
+    - { f: '2x^3 + 3x^2 - 12x', F: '2*x**3 + 3*x**2 - 12*x', d: '6x^2 + 6x - 12', g: '6(x + 2)(x - 1)', p: -2, q: 1, P: 20, Q: -7 }
+    - { f: '27x - x^3', F: '27*x - x**3', d: '27 - 3x^2', g: '3(3 - x)(3 + x)', p: -3, q: 3, P: -54, Q: 54 }
+  stem: |
+    Find the coordinates of both stationary points of $y = {{f}}$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['({{p}}, {{P}})', '({{q}}, {{Q}})'], element: point }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}} = {{g}}$, which is 0 when $x = {{p}}$ or $x = {{q}}$.
+
+    Substituting into the original equation gives $y = {{P}}$ at $x = {{p}}$ and $y = {{Q}}$ at $x = {{q}}$. The points are $({{p}}, {{P}})$ and $({{q}}, {{Q}})$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        return {"a": [Tuple(s, f.subs(x, s)) for s in solve(diff(f, x), x)]}
+
+- id: meth.differentiation.curve-sketching.how-many-stationary-points
+  title: "Counting Stationary Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { f: 'x^3 + 6x - 5', F: 'x**3 + 6*x - 5', d: '3x^2 + 6', n: 0, w: 'This is always at least 6, so it is never 0' }
+    - { f: 'x^3 - 6x^2 + 12x', F: 'x**3 - 6*x**2 + 12*x', d: '3x^2 - 12x + 12', n: 1, w: 'This is $3(x - 2)^2$, which is 0 only at $x = 2$' }
+    - { f: 'x^4 - 8x^2 + 3', F: 'x**4 - 8*x**2 + 3', d: '4x^3 - 16x', n: 3, w: 'This is $4x(x - 2)(x + 2)$, which is 0 at $x = 0$, $x = 2$ and $x = -2$' }
+    - { f: 'x^4 + 32x', F: 'x**4 + 32*x', d: '4x^3 + 32', n: 1, w: 'This is 0 when $x^3 = -8$, so only at $x = -2$' }
+  stem: |
+    How many stationary points does the graph of $y = {{f}}$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Stationary points are where $\dfrac{dy}{dx} = 0$. Here $\dfrac{dy}{dx} = {{d}}$. {{w}}. So the number of stationary points is {{n}}.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        return {"a": len(set(real_roots(Poly(diff(sympify(F, locals={"x": x}), x), x))))}
+
+- id: meth.differentiation.curve-sketching.classify-a-cubic
+  title: "Which Is the Maximum and Which Is the Minimum?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1370
+  responseSkills: { calculation: 1320, reasoning: 1360 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 9x + 5', F: 'x**3 - 3*x**2 - 9*x + 5', d: '3(x + 1)(x - 3)', p: -1, q: 3, M: '(-1, 10)', N: '(3, -22)', s: '$+$, then $-$, then $+$' }
+    - { f: '4 + 12x - x^3', F: '4 + 12*x - x**3', d: '3(2 - x)(2 + x)', p: -2, q: 2, M: '(2, 20)', N: '(-2, -12)', s: '$-$, then $+$, then $-$' }
+    - { f: '6x^2 - x^3 - 20', F: '6*x**2 - x**3 - 20', d: '3x(4 - x)', p: 0, q: 4, M: '(4, 12)', N: '(0, -20)', s: '$-$, then $+$, then $-$' }
+  stem: |
+    Find the local maximum and the local minimum of $y = {{f}}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum point', element: point, key: ['{{M}}'] }
+          - { id: min, label: 'Local minimum point', element: point, key: ['{{N}}'] }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$, which is 0 at $x = {{p}}$ and $x = {{q}}$.
+
+    Going from left to right through these two values, the sign of the gradient is {{s}}. Where it changes from $+$ to $-$ there is a local maximum, and where it changes from $-$ to $+$ there is a local minimum.
+
+    With the heights from the original equation, the local maximum is ${{M}}$ and the local minimum is ${{N}}$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        d = diff(f, x)
+        e = Rational(1, 100)
+        s = solve(d, x)
+        mx = [r for r in s if d.subs(x, r - e) > 0 > d.subs(x, r + e)]
+        mn = [r for r in s if d.subs(x, r - e) < 0 < d.subs(x, r + e)]
+        assert len(mx) == len(mn) == 1
+        return {"a": [Tuple(mx[0], f.subs(x, mx[0])), Tuple(mn[0], f.subs(x, mn[0]))]}
+
+- id: meth.differentiation.curve-sketching.parabola-on-an-interval
+  title: "The Greatest and Least Values of a Parabola"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1340
+  responseSkills: { calculation: 1290 }
+  variants:
+    - { f: 'x^2 - 6x + 11', F: 'x**2 - 6*x + 11', a: 1, b: 7, d: '2x - 6', s: 3, S: 2, A: 6, B: 18, M: 18, N: 2 }
+    - { f: '5 + 4x - x^2', F: '5 + 4*x - x**2', a: 0, b: 5, d: '4 - 2x', s: 2, S: 9, A: 5, B: 0, M: 9, N: 0 }
+    - { f: '2x^2 + 8x - 1', F: '2*x**2 + 8*x - 1', a: -5, b: 0, d: '4x + 8', s: -2, S: -9, A: 9, B: -1, M: 9, N: -9 }
+  stem: |
+    Let $f(x) = {{f}}$ for ${{a}} \le x \le {{b}}$.
+  parts:
+    - id: a
+      prompt: The global maximum
+      rating: 1340
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: The global minimum
+      rating: 1340
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The greatest and least values are at a stationary point or at an end. Here $f'(x) = {{d}}$, which is 0 at $x = {{s}}$. Compare three heights:
+
+    | $x$ | ${{a}}$ | ${{s}}$ | ${{b}}$ |
+    |---|---|---|---|
+    | $f(x)$ | ${{A}}$ | ${{S}}$ | ${{B}}$ |
+
+    The greatest is ${{M}}$ and the least is ${{N}}$.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        v = [f.subs(x, r) for r in [a, b] + [s for s in solve(diff(f, x), x) if a < s < b]]
+        return {"a": max(v), "b": min(v)}
+
+- id: meth.differentiation.curve-sketching.parabola-from-its-turning-point
+  title: "Two Constants From One Turning Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1300
+  responseSkills: { calculation: 1250 }
+  variants:
+    - { k: 2, K: '2x^2', G: '4x', p: 3, q: -4, g: '12 + b = 0', b: -12, e: '18 + 3b + c = -4', c: 14 }
+    - { k: 3, K: '3x^2', G: '6x', p: -1, q: 5, g: '-6 + b = 0', b: 6, e: '3 - b + c = 5', c: 8 }
+    - { k: -1, K: '-x^2', G: '-2x', p: 4, q: 9, g: '-8 + b = 0', b: 8, e: '-16 + 4b + c = 9', c: -7 }
+  stem: |
+    The curve $y = {{K}} + bx + c$ has its stationary point at $({{p}}, {{q}})$.
+  parts:
+    - id: a
+      prompt: $b =$
+      rating: 1260
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: $c =$
+      rating: 1300
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = {{G}} + b$ is 0 at $x = {{p}}$. So ${{g}}$ and $b = {{b}}$.
+
+    **(b)** The curve passes through $({{p}}, {{q}})$. So ${{e}}$. With $b = {{b}}$, $c = {{c}}$.
+  verify: |
+    def answers(k, p, q, **rest):
+        x, b, c = symbols("x b c")
+        y = k*x**2 + b*x + c
+        s = solve([diff(y, x).subs(x, p), y.subs(x, p) - q], [b, c])
+        return {"a": s[b], "b": s[c]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.differentiation.curve-sketching.all-features-of-a-cubic
+  title: "All the Features of a Cubic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { f: 'x^3 - 12x - 16', F: 'x**3 - 12*x - 16', g: '(x + 2)^2(x - 4)', d: '3(x - 2)(x + 2)', u: -2, w: 4, Y: -16, M: '(-2, 0)', N: '(2, -32)' }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', g: 'x(x - 3)^2', d: '3(x - 1)(x - 3)', u: 3, w: 0, Y: 0, M: '(1, 4)', N: '(3, 0)' }
+    - { f: 'x^3 - 3x + 2', F: 'x**3 - 3*x + 2', g: '(x - 1)^2(x + 2)', d: '3(x - 1)(x + 1)', u: 1, w: -2, Y: 2, M: '(-1, 4)', N: '(1, 0)' }
+  stem: |
+    Find the features you would mark on a sketch of $y = {{f}}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: x, label: '$x$-intercepts (values of $x$)', element: expression, key: ['{{u}}', '{{w}}'] }
+          - { id: y, label: '$y$-intercept (value of $y$)', element: expression, key: ['{{Y}}'] }
+          - { id: max, label: 'Local maximum point', element: point, key: ['{{M}}'] }
+          - { id: min, label: 'Local minimum point', element: point, key: ['{{N}}'] }
+  solution: |
+    **Intercepts.** Factorizing gives $y = {{g}}$. So the graph touches the $x$-axis at ${{u}}$, where the factor is squared, and crosses it at ${{w}}$. Putting $x = 0$ gives $y = {{Y}}$.
+
+    **Stationary points.** $\dfrac{dy}{dx} = {{d}}$. The leading coefficient of the cubic is positive, so the graph rises, falls and rises again. The first stationary point is the local maximum, ${{M}}$, and the second is the local minimum, ${{N}}$.
+
+    One of them is on the $x$-axis, at the squared factor.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        p, q = sorted(solve(diff(f, x), x))
+        assert Poly(f, x).LC() > 0
+        zeros = solve(f, x)
+        return {"a": [Tuple(*zeros), f.subs(x, 0), Tuple(p, f.subs(x, p)), Tuple(q, f.subs(x, q))]}
+
+- id: meth.differentiation.curve-sketching.quartic-with-inflection
+  title: "A Stationary Point That Doesn't Turn"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { f: 'x^4 - 4x^3', F: 'x**4 - 4*x**3', d: '4x^2(x - 3)', s: 'x - 3', p: 3, N: '(3, -27)', I: '(0, 0)' }
+    - { f: '3x^4 - 8x^3 + 5', F: '3*x**4 - 8*x**3 + 5', d: '12x^2(x - 2)', s: 'x - 2', p: 2, N: '(2, -11)', I: '(0, 5)' }
+    - { f: '3x^4 + 4x^3 - 2', F: '3*x**4 + 4*x**3 - 2', d: '12x^2(x + 1)', s: 'x + 1', p: -1, N: '(-1, -3)', I: '(0, -2)' }
+  stem: |
+    Find and classify the stationary points of $y = {{f}}$. Write None for a kind that the graph doesn't have.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: max, label: 'Local maximum', element: point, key: [] }
+          - { id: min, label: 'Local minimum', element: point, key: ['{{N}}'] }
+          - { id: inf, label: 'Horizontal point of inflection', element: point, key: ['{{I}}'] }
+  solution: |
+    $\dfrac{dy}{dx} = {{d}}$, which is 0 at $x = 0$ and $x = {{p}}$.
+
+    The factor $x^2$ is never negative, so it never changes the sign of the gradient. The sign comes from ${{s}}$ alone, which is negative to the left of $x = {{p}}$ and positive to the right.
+
+    - At $x = {{p}}$ the gradient changes from negative to positive, so ${{N}}$ is a local minimum.
+    - At $x = 0$ the gradient has the same sign on both sides, so ${{I}}$ is a horizontal point of inflection.
+
+    There is no local maximum.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        d = diff(f, x)
+        e = Rational(1, 100)
+        kinds = {"max": [], "min": [], "inf": []}
+        for r in set(solve(d, x)):
+            l, g = d.subs(x, r - e), d.subs(x, r + e)
+            kinds["max" if l > 0 > g else "min" if l < 0 < g else "inf"].append(Tuple(r, f.subs(x, r)))
+        assert not kinds["max"] and len(kinds["min"]) == len(kinds["inf"]) == 1
+        return {"a": ["None", kinds["min"][0], kinds["inf"][0]]}
+
+- id: meth.differentiation.curve-sketching.cubic-on-an-interval
+  title: "A Cubic on a Closed Interval"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 24x + 10', F: 'x**3 - 3*x**2 - 24*x + 10', a: -3, b: 3, d: '3(x + 2)(x - 4)', s: -2, o: 4, S: 38, A: 28, B: -62, M: 38, N: -62 }
+    - { f: '2x^3 - 9x^2 + 7', F: '2*x**3 - 9*x**2 + 7', a: 1, b: 5, d: '6x(x - 3)', s: 3, o: 0, S: -20, A: 0, B: 32, M: 32, N: -20 }
+    - { f: '15x^2 - 2x^3', F: '15*x**2 - 2*x**3', a: -1, b: 4, d: '6x(5 - x)', s: 0, o: 5, S: 0, A: 17, B: 112, M: 112, N: 0 }
+  stem: |
+    Find the global maximum and the global minimum of $f(x) = {{f}}$ for ${{a}} \le x \le {{b}}$.
+  parts:
+    - id: a
+      prompt: Global maximum
+      rating: 1420
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Global minimum
+      rating: 1420
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    $f'(x) = {{d}}$, which is 0 at $x = {{s}}$ and $x = {{o}}$. The second, $x = {{o}}$, is outside the interval, so leave it out. Compare the heights that are left:
+
+    | $x$ | ${{a}}$ | ${{s}}$ | ${{b}}$ |
+    |---|---|---|---|
+    | $f(x)$ | ${{A}}$ | ${{S}}$ | ${{B}}$ |
+
+    The global maximum is ${{M}}$ and the global minimum is ${{N}}$.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        v = [f.subs(x, r) for r in [a, b] + [s for s in solve(diff(f, x), x) if a < s < b]]
+        return {"a": max(v), "b": min(v)}
+
+- id: meth.differentiation.curve-sketching.constants-from-two-x-values
+  title: "A Cubic That Is Stationary Twice"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { p: 1, q: 5, g: '3(x - 1)(x - 5)', e: '3x^2 - 18x + 15', a: -9, b: 15 }
+    - { p: -2, q: 4, g: '3(x + 2)(x - 4)', e: '3x^2 - 6x - 24', a: -3, b: -24 }
+    - { p: -3, q: -1, g: '3(x + 3)(x + 1)', e: '3x^2 + 12x + 9', a: 6, b: 9 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + 7$ has stationary points at $x = {{p}}$ and $x = {{q}}$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1410
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1410
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 + 2ax + b$. This quadratic has zeros ${{p}}$ and ${{q}}$ and leading coefficient 3, so
+    $$3x^2 + 2ax + b = {{g}} = {{e}}.$$
+
+    Compare the coefficients: $2a$ is the coefficient of $x$, so $a = {{a}}$, and $b = {{b}}$.
+
+    (Substituting ${{p}}$ and ${{q}}$ into $\dfrac{dy}{dx} = 0$ and solving two equations gives the same answer.)
+  verify: |
+    def answers(p, q, **rest):
+        x, a, b = symbols("x a b")
+        d = diff(x**3 + a*x**2 + b*x + 7, x)
+        s = solve([d.subs(x, p), d.subs(x, q)], [a, b])
+        return {"a": s[a], "b": s[b]}
+
+- id: meth.differentiation.curve-sketching.minimum-from-the-maximum
+  title: "The Low Point From the High Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', M: 10, d: '3(x - 1)(x - 3)', p: 1, q: 3, P: 4, Q: 0, k: 6, N: 6 }
+    - { f: '2x^3 - 3x^2 - 12x', F: '2*x**3 - 3*x**2 - 12*x', M: 5, d: '6(x + 1)(x - 2)', p: -1, q: 2, P: 7, Q: -20, k: -2, N: -22 }
+    - { f: 'x^3 + 3x^2 - 9x', F: 'x**3 + 3*x**2 - 9*x', M: 30, d: '3(x + 3)(x - 1)', p: -3, q: 1, P: 27, Q: -5, k: 3, N: -2 }
+  stem: |
+    The local maximum of $y = {{f}} + k$ is at a height of {{M}}. At what height is its local minimum?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The constant $k$ doesn't change the derivative: $\dfrac{dy}{dx} = {{d}}$. The leading coefficient is positive, so the local maximum is at $x = {{p}}$, the smaller of the two values, and the local minimum is at $x = {{q}}$.
+
+    - At $x = {{p}}$, $y = {{P}} + k = {{M}}$, so $k = {{k}}$.
+    - At $x = {{q}}$, $y = {{Q}} + k = {{N}}$.
+  verify: |
+    def answers(F, M, **rest):
+        x, k = symbols("x k")
+        f = sympify(F)
+        p, q = sorted(solve(diff(f, x), x))
+        c = solve(f.subs(x, p) + k - M, k)[0]
+        return {"a": f.subs(x, q) + c}
+
+- id: meth.differentiation.curve-sketching.even-quartic-constants
+  title: "A Quartic From One Minimum Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { p: 2, q: -11, g: '32 + 4a = 0', a: -8, e: '16 + 4a + b = -11', b: 5 }
+    - { p: 1, q: 4, g: '4 + 2a = 0', a: -2, e: '1 + a + b = 4', b: 5 }
+    - { p: 3, q: -60, g: '108 + 6a = 0', a: -18, e: '81 + 9a + b = -60', b: 21 }
+  stem: |
+    The curve $y = x^4 + ax^2 + b$ has a local minimum at $({{p}}, {{q}})$.
+  parts:
+    - id: a
+      prompt: $a$ and $b$, in that order
+      rating: 1410
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+    - id: b
+      prompt: The curve's local maximum point
+      rating: 1440
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['(0, {{b}})'] }] }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 4x^3 + 2ax$.
+
+    - The gradient is 0 at $x = {{p}}$: ${{g}}$, so $a = {{a}}$.
+    - The curve passes through $({{p}}, {{q}})$: ${{e}}$, so $b = {{b}}$.
+
+    **(b)** $\dfrac{dy}{dx} = 2x(2x^2 + a)$ is 0 at $x = 0$ and at $x = \pm {{p}}$. The equation has only even powers, so the graph is symmetrical about the $y$-axis, with local minimums on both sides. Between them, at $x = 0$, the gradient changes from positive to negative. So the local maximum is $(0, {{b}})$.
+  verify: |
+    def answers(p, q, **rest):
+        x, a, b = symbols("x a b")
+        y = x**4 + a*x**2 + b
+        s = solve([diff(y, x).subs(x, p), y.subs(x, p) - q], [a, b])
+        y = y.subs(s)
+        d = diff(y, x)
+        e = Rational(1, 100)
+        top = [r for r in solve(d, x) if d.subs(x, r - e) > 0 > d.subs(x, r + e)]
+        assert len(top) == 1
+        return {"a": [s[a], s[b]], "b": [Tuple(top[0], y.subs(x, top[0]))]}
+
+- id: meth.differentiation.curve-sketching.gap-between-heights
+  title: "A Cubic With a Given Drop"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { H: 108, c: 27, a: 3 }
+    - { H: 32, c: 8, a: 2 }
+    - { H: 500, c: 125, a: 5 }
+  stem: |
+    The local maximum of $y = x^3 - 3a^2x$, where $a > 0$, is {{H}} units higher than its local minimum. Find $a$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 - 3a^2 = 3(x - a)(x + a)$, so the stationary points are at $x = -a$ and $x = a$.
+
+    - At $x = -a$, $y = -a^3 + 3a^3 = 2a^3$. This is the local maximum.
+    - At $x = a$, $y = a^3 - 3a^3 = -2a^3$. This is the local minimum.
+
+    The difference in height is $4a^3 = {{H}}$. So $a^3 = {{c}}$ and $a = {{a}}$.
+  verify: |
+    def answers(H, **rest):
+        x = symbols("x")
+        a = symbols("a", positive=True)
+        f = x**3 - 3*a**2*x
+        p = solve(diff(f, x), x)
+        gap = f.subs(x, -a) - f.subs(x, a)
+        assert set(p) == {a, -a}
+        return {"a": [r for r in solve(gap - H, a) if r.is_real][0]}
+
+- id: meth.differentiation.curve-sketching.from-the-graph-of-the-derivative
+  title: "Classifying Points From the Graph of f′"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440, reading: 1410 }
+  stem: |
+    This is the graph of the *derivative*, $y = f'(x)$. It crosses the $x$-axis at $-2$ and touches it at $1$. There are no other intercepts.
+
+    ```diagram
+    view: [-3.6, 3.6, -3.4, 4.6]
+    width: 270
+    axes: { x: x, y: "f'(x)", ticks: 1 }
+    alt: "The graph of f′, which crosses the x-axis upward at −2, rises, comes down to touch the axis at 1 and rises again"
+    draw:
+      - { type: function, fn: '(x + 2)(x - 1)^2/1.2', color: accent }
+    ```
+  parts:
+    - id: a
+      prompt: The value of $x$ at which $f$ has a local minimum
+      rating: 1420
+      answer: { type: numeric, key: '-2' }
+    - id: b
+      prompt: The value of $x$ at which the graph of $f$ has a horizontal point of inflection
+      rating: 1450
+      answer: { type: numeric, key: '1' }
+  solution: |
+    The stationary points of $f$ are where $f'(x) = 0$, at $x = -2$ and $x = 1$. Look at the sign of $f'$, which is whether this graph is above or below the axis.
+
+    **(a)** At $x = -2$ the graph goes from below the axis to above it. So $f'$ changes from negative to positive: $f$ falls and then rises. This is a local minimum.
+
+    **(b)** At $x = 1$ the graph touches the axis but stays above it. So $f$ rises, levels off and carries on rising. This is a horizontal point of inflection.
+
+    The peak of this graph, near $x = -1$, is where $f$ is rising most steeply for a while. It isn't a stationary point of $f$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        d = (x + 2)*(x - 1)**2
+        e = Rational(1, 100)
+        s = set(solve(d, x))
+        mn = [r for r in s if d.subs(x, r - e) < 0 < d.subs(x, r + e)]
+        inf = [r for r in s if d.subs(x, r - e)*d.subs(x, r + e) > 0]
+        return {"a": mn[0], "b": inf[0]}
+
+- id: meth.differentiation.curve-sketching.range-of-a-quartic
+  title: "The Range of a Quartic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { f: '3x^4 - 4x^3 - 12x^2 + 5', F: '3*x**4 - 4*x**3 - 12*x**2 + 5', d: '12x^3 - 12x^2 - 24x', g: '12x(x + 1)(x - 2)', p: -1, q: 0, r: 2, P: 0, Q: 5, R: -27, N: -27 }
+    - { f: '3x^4 + 8x^3 - 18x^2', F: '3*x**4 + 8*x**3 - 18*x**2', d: '12x^3 + 24x^2 - 36x', g: '12x(x + 3)(x - 1)', p: -3, q: 0, r: 1, P: -135, Q: 0, R: -7, N: -135 }
+    - { f: 'x^4 - 4x^3 + 4x^2 - 9', F: 'x**4 - 4*x**3 + 4*x**2 - 9', d: '4x^3 - 12x^2 + 8x', g: '4x(x - 1)(x - 2)', p: 0, q: 1, r: 2, P: -9, Q: -8, R: -9, N: -9 }
+  stem: |
+    Find the range of $f(x) = {{f}}$, where $x$ can be any real number.
+  parts:
+    - id: a
+      prompt: Range, as an interval or as an inequality in $y$
+      answer: { type: interval, variable: y, key: '[{{N}}, \infty)' }
+  solution: |
+    The highest power is $x^4$ with a positive coefficient, so both ends of the graph go up. There is no global maximum, and the global minimum is the lowest of the stationary points.
+
+    $f'(x) = {{d}} = {{g}}$, which is 0 at $x = {{p}}$, $x = {{q}}$ and $x = {{r}}$. The heights are $f({{p}}) = {{P}}$, $f({{q}}) = {{Q}}$ and $f({{r}}) = {{R}}$.
+
+    The least of these is ${{N}}$. The graph takes every height from there up, so the range is $y \ge {{N}}$.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        assert limit(f, x, oo) == oo and limit(f, x, -oo) == oo
+        return {"a": Interval(min(f.subs(x, r) for r in solve(diff(f, x), x)), oo)}
+
+- id: meth.differentiation.curve-sketching.match-the-equation
+  title: "Matching a Graph to Its Equation"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1410
+  responseSkills: { reasoning: 1400, reading: 1370 }
+  stem: |
+    Which equation could this graph have?
+
+    ```diagram
+    view: [-2.4, 4.4, -2.6, 5]
+    width: 260
+    axes: { x: x, y: y }
+    alt: "A curve that comes down from the upper left, touches the x-axis at the origin, rises to a peak, and then falls through the x-axis at a positive value of x"
+    draw:
+      - { type: function, fn: 'x^2(3 - x)', color: accent }
+    ```
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = x^2(x - 3)$' }
+        - { id: b, text: '$y = x(3 - x)^2$' }
+        - { id: c, text: '$y = 3x^2 - x^3$' }
+        - { id: d, text: '$y = 3x^2 - x^4$' }
+        - { id: e, text: '$y = 3x - x^3$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    **The ends.** The graph goes up on the left and down on the right. So the highest power is odd, with a negative coefficient. This leaves $3x^2 - x^3$ and $3x - x^3$. ($x^2(x - 3)$ and $x(3 - x)^2$ have a positive $x^3$ term, and $-x^4$ goes down at both ends.)
+
+    **The origin.** The graph has a stationary point there.
+
+    - For $y = 3x - x^3$, the gradient is $3 - 3x^2$, which is 3 at the origin.
+    - For $y = 3x^2 - x^3$, the gradient is $6x - 3x^2 = 3x(2 - x)$, which is 0 at the origin and at $x = 2$.
+
+    So the equation is $y = 3x^2 - x^3$. It is $x^2(3 - x)$, which touches the axis at 0 and crosses it at 3.
+  verify: |
+    def answers():
+        x = symbols("x")
+        opts = {"a": x**2*(x - 3), "b": x*(3 - x)**2, "c": 3*x**2 - x**3, "d": 3*x**2 - x**4, "e": 3*x - x**3}
+        fits = [k for k, f in opts.items() if limit(f, x, -oo) == oo and limit(f, x, oo) == -oo and diff(f, x).subs(x, 0) == 0 and f.subs(x, 0) == 0]
+        assert len(fits) == 1
+        return {"a": fits[0]}
+
+- id: meth.differentiation.curve-sketching.features-of-a-quartic
+  title: "All the Features of a Quartic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { f: '4x^2 - x^4', F: '4*x**2 - x**4', g: 'x^2(2 - x)(2 + x)', d: '4x(2 - x^2)', w: 2, r: '\sqrt{2}', H: 4 }
+    - { f: '6x^2 - 3x^4', F: '6*x**2 - 3*x**4', g: '3x^2(2 - x^2)', d: '12x(1 - x^2)', w: '\sqrt{2}', r: 1, H: 3 }
+    - { f: '16x^2 - x^4', F: '16*x**2 - x**4', g: 'x^2(4 - x)(4 + x)', d: '4x(8 - x^2)', w: 4, r: '2\sqrt{2}', H: 64 }
+  stem: |
+    Find the exact features you would mark on a sketch of $y = {{f}}$.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: x, label: '$x$-intercepts (values of $x$)', element: expression, key: ['0', '{{w}}', '-{{w}}'] }
+          - { id: max, label: 'Local maximum points', element: point, key: ['({{r}}, {{H}})', '(-{{r}}, {{H}})'] }
+          - { id: min, label: 'Local minimum points', element: point, key: ['(0, 0)'] }
+  solution: |
+    **Intercepts.** $y = {{g}}$, which is 0 at $x = 0$ and $x = \pm {{w}}$.
+
+    **Stationary points.** $\dfrac{dy}{dx} = {{d}}$, which is 0 at $x = 0$ and $x = \pm {{r}}$. At $x = \pm {{r}}$ the height is {{H}}.
+
+    **Their kinds.** The leading coefficient is negative and the power is even, so both ends go down. The graph rises to a local maximum at $(-{{r}}, {{H}})$, falls to a local minimum at $(0, 0)$, rises to a local maximum at $({{r}}, {{H}})$ and then falls.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        d = diff(f, x)
+        e = Rational(1, 100)
+        s = solve(d, x)
+        pt = lambda r: Tuple(r, expand(f.subs(x, r)))
+        mx = [pt(r) for r in s if N(d.subs(x, r - e)) > 0 > N(d.subs(x, r + e))]
+        mn = [pt(r) for r in s if N(d.subs(x, r - e)) < 0 < N(d.subs(x, r + e))]
+        assert len(mn) == 1
+        return {"a": [Tuple(*solve(f, x)), Tuple(*mx), mn[0]]}
+
+- id: meth.differentiation.curve-sketching.counting-solutions-from-the-graph
+  title: "Counting Solutions With a Horizontal Line"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { f: 'x^4 - 8x^2', F: 'x**4 - 8*x**2', d: '4x(x - 2)(x + 2)', p: 2, N: -16 }
+    - { f: 'x^4 - 2x^2', F: 'x**4 - 2*x**2', d: '4x(x - 1)(x + 1)', p: 1, N: -1 }
+    - { f: 'x^4 - 18x^2', F: 'x**4 - 18*x**2', d: '4x(x - 3)(x + 3)', p: 3, N: -81 }
+  stem: |
+    The equation ${{f}} = k$ is to be solved for $x$.
+  parts:
+    - id: a
+      prompt: For which values of $k$ are there exactly four solutions?
+      rating: 1480
+      answer: { type: interval, variable: k, key: '({{N}}, 0)' }
+    - id: b
+      prompt: For which value of $k$ are there exactly three solutions?
+      rating: 1490
+      answer: { type: numeric, key: '0' }
+  solution: |
+    The solutions are where the graph of $y = {{f}}$ meets the horizontal line $y = k$, so sketch the graph.
+
+    $\dfrac{dy}{dx} = {{d}}$ is 0 at $x = 0$, where $y = 0$, and at $x = \pm {{p}}$, where $y = {{N}}$. Both ends go up. So the graph is a W shape: two local minimums at height ${{N}}$, with a local maximum of 0 between them.
+
+    **(a)** A horizontal line meets all four branches of the W when it is above the two lowest points and below the middle peak: ${{N}} < k < 0$.
+
+    **(b)** At $k = 0$ the line touches the middle peak and crosses the two outer branches. That is three solutions.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        count = lambda k: len(set(real_roots(Poly(f - k, x))))
+        lo = min(f.subs(x, r) for r in solve(diff(f, x), x))
+        assert count(lo/2) == 4 and count(lo) == 2 and count(1) == 2 and count(lo - 1) == 0 and count(0) == 3
+        return {"a": Interval.open(lo, 0), "b": 0}
+
+- id: meth.differentiation.curve-sketching.what-a-zero-gradient-means
+  title: "What Does a Zero Gradient Tell You?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1440
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A polynomial $f$ has $f'(2) = 0$. Which statements *must* be true? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The tangent to $y = f(x)$ at $x = 2$ is horizontal' }
+        - { id: b, text: '$f$ has a local maximum or a local minimum at $x = 2$' }
+        - { id: c, text: 'The graph of $y = f(x) + 10$ has a stationary point at $x = 2$' }
+        - { id: d, text: 'The graph of $y = f(x)$ meets the $x$-axis at $x = 2$' }
+        - { id: e, text: 'If $f''(x) > 0$ for every $x > 2$ and $f''(x) < 0$ for every $x < 2$, then $f(2)$ is the global minimum' }
+        - { id: f, text: 'If $f''(1) > 0$ and $f''(3) < 0$, then $f$ has a local maximum at $x = 2$' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    - **Horizontal tangent:** this is what $f'(2) = 0$ says. **True.**
+    - **Local maximum or minimum:** this fails for $f(x) = (x - 2)^3$, which has a horizontal point of inflection there. **False.**
+    - **$y = f(x) + 10$:** adding a constant doesn't change any gradient. **True.**
+    - **Meeting the $x$-axis:** this mixes up $f$ and $f'$. It is the *gradient* that is 0, not the height. **False.**
+    - **Global minimum:** $f$ falls all the way to $x = 2$ and rises all the way after it. So no other value is as low. **True.**
+    - **$f'(1) > 0$ and $f'(3) < 0$:** this can fail, because 1 and 3 may be too far from 2. The graph could have other stationary points between 1 and 3. For example, it could have a local maximum at 1.5, a local minimum at 2 and another local maximum at 2.5. **False.**
+
+- id: meth.differentiation.curve-sketching.temperature-on-a-winter-day
+  title: "The Warmest and Coldest Moments of a Day"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1390 }
+  variants:
+    - { T: '20 - \dfrac{t^3 - 18t^2 + 81t}{9}', F: '20 - (t**3 - 18*t**2 + 81*t)/9', e: 12, d: '-\dfrac{(t - 3)(t - 9)}{3}', p: 3, q: 9, A: 20, P: 8, Q: 20, B: 8, M: 20, N: 8, x: 0, y: 9, u: 3, w: 12 }
+    - { T: '15 - \dfrac{t^3 - 24t^2 + 144t}{32}', F: '15 - (t**3 - 24*t**2 + 144*t)/32', e: 16, d: '-\dfrac{3(t - 4)(t - 12)}{32}', p: 4, q: 12, A: 15, P: 7, Q: 15, B: 7, M: 15, N: 7, x: 0, y: 12, u: 4, w: 16 }
+  stem: |
+    The temperature on a mountain $t$ hours after midnight is $T = {{T}}$ °C, for $0 \le t \le {{e}}$.
+  parts:
+    - id: a
+      prompt: The highest temperature in this time, with units
+      rating: 1410
+      answer: { type: numeric, key: '{{M}}', unit: '°C' }
+    - id: b
+      prompt: Every value of $t$ at which the temperature is lowest
+      rating: 1430
+      answer: { type: set, key: ['{{u}}', '{{w}}'] }
+  solution: |
+    $\dfrac{dT}{dt} = {{d}}$, which is 0 at $t = {{p}}$ and $t = {{q}}$. Compare the temperatures there with those at the two ends:
+
+    | $t$ | 0 | {{p}} | {{q}} | {{e}} |
+    |---|---|---|---|---|
+    | $T$ | {{A}} | {{P}} | {{Q}} | {{B}} |
+
+    **(a)** The highest temperature is {{M}}°C. It happens twice, at $t = {{x}}$ and $t = {{y}}$.
+
+    **(b)** The lowest temperature is {{N}}°C. It happens at the local minimum, $t = {{u}}$, and again at the end, $t = {{w}}$.
+  verify: |
+    def answers(F, e, **rest):
+        t = symbols("t")
+        f = sympify(F)
+        pts = [0, e] + [s for s in solve(diff(f, t), t) if 0 < s < e]
+        v = {s: f.subs(t, s) for s in pts}
+        return {"a": max(v.values()), "b": [s for s in v if v[s] == min(v.values())]}
+
+- id: meth.differentiation.curve-sketching.only-one-crossing
+  title: "Proving There Is Only One Solution"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1500
+  responseSkills: { reasoning: 1490, proof: 1490 }
+  stem: |
+    Prove that the equation $x^3 + 3x - 5 = 0$ has exactly one real solution, and that it is between 1 and 2.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the derivative 3x² + 3", points: 1, dimension: reasoning }
+          - { id: increasing, description: "Explains that it is always positive, so the function is always increasing", points: 1, dimension: reasoning }
+          - { id: signs, description: "Shows the values at 1 and 2 have opposite signs (−1 and 9), so there is a solution between them", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that an increasing function can't be 0 twice, so this is the only solution", points: 1, dimension: proof }
+  solution: |
+    Let $f(x) = x^3 + 3x - 5$.
+
+    **There is a solution between 1 and 2.** $f(1) = 1 + 3 - 5 = -1$ and $f(2) = 8 + 6 - 5 = 9$. The graph of a polynomial has no breaks. It is below the $x$-axis at $x = 1$ and above it at $x = 2$, so it crosses the axis somewhere between them.
+
+    **There is only one.** $f'(x) = 3x^2 + 3$. Since $x^2 \ge 0$, this is at least 3, so the gradient is always positive and $f$ is increasing everywhere. After the graph has crossed the axis it keeps going up, so it can't come back to cross it again. Before the crossing it was always lower, so it was below the axis.
+
+    So there is exactly one real solution, and it is between 1 and 2.
+
+- id: meth.differentiation.curve-sketching.transforming-turning-points
+  title: "Moving Turning Points With Transformations"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { M: '(2, 5)', N: '(6, 1)', a: 2, A: 5, b: 6, B: 1, k: 3, c: 10, P: '(6, 7)', Q: '(2, -5)', p: 1, r: '(5, 6)', s: 3, m: 1 }
+    - { M: '(-4, 7)', N: '(2, -3)', a: -4, A: 7, b: 2, B: -3, k: 2, c: 1, P: '(2, 7)', Q: '(-4, -13)', p: 5, r: '(-3, 12)', s: 1, m: 5 }
+  stem: |
+    A cubic $y = f(x)$ has a local maximum at ${{M}}$ and a local minimum at ${{N}}$.
+  parts:
+    - id: a
+      prompt: The local maximum point of $y = f(x - {{s}}) + {{m}}$
+      rating: 1400
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['{{r}}'] }] }
+    - id: b
+      prompt: The local maximum point of $y = {{c}} - {{k}}f(x)$
+      rating: 1480
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['{{P}}'] }] }
+  solution: |
+    **(a)** This moves the graph {{s}} to the right and {{m}} up. A local maximum stays a local maximum, so it is at ${{r}}$.
+
+    **(b)** The gradient of $y = {{c}} - {{k}}f(x)$ is $-{{k}}f'(x)$. It is 0 at the same values of $x$, but its sign is the opposite of the sign of $f'(x)$. So the local maximum and local minimum swap: the new local maximum is at $x = {{b}}$, where $f$ had its local minimum.
+
+    Its height is ${{c}} - {{k}} \times ({{B}})$, so the point is ${{P}}$.
+  verify: |
+    def answers(a, A, b, B, k, c, s, m, **rest):
+        x, p, q = symbols("x p q")
+        f = integrate(p*(x - a)*(x - b), x) + q
+        f = f.subs(solve([f.subs(x, a) - A, f.subs(x, b) - B], [p, q]))
+        def top(g):
+            d = expand(diff(g, x))
+            e = Rational(1, 100)
+            r = [r for r in solve(d, x) if d.subs(x, r - e) > 0 > d.subs(x, r + e)]
+            return [Tuple(r[0], g.subs(x, r[0]))]
+        return {"a": top(expand(f.subs(x, x - s) + m)), "b": top(expand(c - k*f))}
+
+- id: meth.differentiation.curve-sketching.which-have-a-greatest-value
+  title: "Which Functions Have a Greatest Value?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1460
+  responseSkills: { reasoning: 1450 }
+  stem: |
+    Which of these functions have a global maximum on the domain given? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$x^3 - 3x$, for all real $x$' }
+        - { id: b, text: '$x^3 - 3x$, for $-2 \le x \le 2$' }
+        - { id: c, text: '$100x^3 - x^4$, for all real $x$' }
+        - { id: d, text: '$x^2$, for $0 \le x < 3$' }
+        - { id: e, text: '$x^3 - 3x$, for $x \le 1$' }
+        - { id: f, text: '$x^4 - 5x^2$, for all real $x$' }
+      answer: { type: multi-select, key: [b, c, e] }
+  solution: |
+    - $x^3 - 3x$ on all real numbers goes up forever on the right. **No.**
+    - On $-2 \le x \le 2$ both ends are included, so the greatest value is reached. It is 2, at $x = -1$ and at $x = 2$. **Yes.**
+    - $100x^3 - x^4$ has highest power $-x^4$, so both ends go down. There is a highest point between them. **Yes.**
+    - $x^2$ for $0 \le x < 3$ gets as close to 9 as you like, but $x = 3$ isn't allowed. So it never reaches 9, and no value is the greatest. **No.**
+    - For $x \le 1$, the left end of $x^3 - 3x$ goes down, and the graph has a local maximum of 2 at $x = -1$. At the end, $x = 1$, the value is only $-2$. So the greatest value is 2. **Yes.**
+    - $x^4 - 5x^2$ goes up at both ends. **No.**
+
+- id: meth.differentiation.curve-sketching.turning-point-of-every-parabola
+  title: "The Turning Point of Every Parabola"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1400
+  responseSkills: { reasoning: 1390, proof: 1390 }
+  stem: |
+    Use calculus to prove that every curve $y = ax^2 + bx + c$ with $a \ne 0$ has exactly one stationary point, at $x = -\dfrac{b}{2a}$, and that it is a local minimum if $a > 0$ and a local maximum if $a < 0$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: solve, description: "Differentiates and solves 2ax + b = 0", points: 1, dimension: reasoning }
+          - { id: one, description: "Explains that there is exactly one solution, because a ≠ 0", points: 1, dimension: proof }
+          - { id: signs, description: "Finds the sign of the gradient on each side for a > 0", points: 1, dimension: reasoning }
+          - { id: both, description: "Deals with a < 0 as well, and concludes in both cases", points: 1, dimension: proof }
+  solution: |
+    $\dfrac{dy}{dx} = 2ax + b$. This is 0 when $2ax = -b$. Since $a \ne 0$, there is exactly one solution, $x = -\dfrac{b}{2a}$. So there is exactly one stationary point.
+
+    To find its kind, write the gradient as
+    $$\frac{dy}{dx} = 2a\left(x + \frac{b}{2a}\right).$$
+
+    The bracket is negative to the left of $x = -\dfrac{b}{2a}$ and positive to the right.
+
+    - **If $a > 0$,** the gradient has the same sign as the bracket. It changes from negative to positive, so the point is a local minimum.
+    - **If $a < 0$,** the gradient has the opposite sign. It changes from positive to negative, so the point is a local maximum.
+
+- id: meth.differentiation.curve-sketching.reading-a-factored-derivative
+  title: "Three Stationary Points of Three Kinds"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { d: '(x + 1)^2(x - 1)^3(x - 4)', D: '(x + 1)**2*(x - 1)**3*(x - 4)', s: -1, o: 1, z: 4, M: 1, N: 4, I: -1, w: '$+$, $+$, $-$, $+$' }
+    - { d: 'x^3(x - 2)^2(5 - x)', D: 'x**3*(x - 2)**2*(5 - x)', s: 0, o: 2, z: 5, M: 5, N: 0, I: 2, w: '$-$, $+$, $+$, $-$' }
+    - { d: '(x + 3)(x - 1)^4(x - 2)', D: '(x + 3)*(x - 1)**4*(x - 2)', s: -3, o: 1, z: 2, M: -3, N: 2, I: 1, w: '$+$, $-$, $-$, $+$' }
+  stem: |
+    A polynomial $f$ has derivative $f'(x) = {{d}}$. Find the value of $x$ at each kind of stationary point.
+  parts:
+    - id: a
+      prompt: Local maximum
+      rating: 1470
+      answer: { type: numeric, key: '{{M}}' }
+    - id: b
+      prompt: Local minimum
+      rating: 1470
+      answer: { type: numeric, key: '{{N}}' }
+    - id: c
+      prompt: Horizontal point of inflection
+      rating: 1470
+      answer: { type: numeric, key: '{{I}}' }
+  solution: |
+    The derivative is 0 at $x = {{s}}$, $x = {{o}}$ and $x = {{z}}$. There is no need to expand. A factor with an even power never changes the sign of $f'(x)$ as $x$ passes its zero, and a factor with an odd power always does.
+
+    From left to right, the sign of $f'(x)$ in the four sections is {{w}}.
+
+    - It changes from $+$ to $-$ at $x = {{M}}$: a local maximum.
+    - It changes from $-$ to $+$ at $x = {{N}}$: a local minimum.
+    - It doesn't change at $x = {{I}}$, the factor with an even power: a horizontal point of inflection.
+  verify: |
+    def answers(D, **rest):
+        x = symbols("x")
+        d = sympify(D)
+        e = Rational(1, 100)
+        out = {}
+        for r in set(solve(d, x)):
+            l, g = d.subs(x, r - e), d.subs(x, r + e)
+            out["a" if l > 0 > g else "b" if l < 0 < g else "c"] = r
+        return out
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.differentiation.curve-sketching.least-possible-degree
+  title: "The Least Possible Degree"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { n: 4, t: 6, v: 7, L: down, R: up, P: odd }
+    - { n: 3, t: 5, v: 6, L: up, R: up, P: even }
+    - { n: 6, t: 8, v: 9, L: up, R: down, P: odd }
+  stem: |
+    The graph of a polynomial $f$ has exactly {{n}} turning points (local maximums and minimums) and exactly one horizontal point of inflection. Its left end goes {{L}} and its right end goes {{R}}. What is the least possible degree of $f$?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Think about the zeros of $f'(x)$ and the factors they need.
+
+    - At each turning point $f'(x)$ is 0 and changes sign. This needs at least one factor $(x - c)$ for each, which is {{n}} factors.
+    - At the horizontal point of inflection $f'(x)$ is 0 but *doesn't* change sign. A single factor $(x - c)$ would change sign, so this needs the factor at least twice.
+
+    So $f'$ has degree at least ${{n}} + 2 = {{t}}$, and $f$ has degree at least {{v}}.
+
+    Degree {{v}} is possible: multiply exactly these factors together to get $f'$. This degree is {{P}}, which also fits the ends of the graph, with a suitable sign for the leading coefficient. So the least degree is {{v}}.
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x")
+        # The derivative with the fewest factors: n zeros where it changes sign, one where it doesn't.
+        d = x**2*prod([x - k for k in range(1, n + 1)])
+        f = integrate(expand(d), x)
+        e = Rational(1, 100)
+        turns = [k for k in range(0, n + 1) if d.subs(x, k - e)*d.subs(x, k + e) < 0]
+        assert len(turns) == n
+        return {"a": degree(f, x)}
+
+- id: meth.differentiation.curve-sketching.interval-with-a-moving-end
+  title: "How Far Can the Interval Stretch?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', d: '3(x - 1)(x - 3)', p: 1, q: 3, H: 4, e: 'x^3 - 6x^2 + 9x - 4 = (x - 1)^2(x - 4)', b: 4 }
+    - { f: 'x^3 - 9x^2 + 24x', F: 'x**3 - 9*x**2 + 24*x', d: '3(x - 2)(x - 4)', p: 2, q: 4, H: 20, e: 'x^3 - 9x^2 + 24x - 20 = (x - 2)^2(x - 5)', b: 5 }
+    - { f: 'x^3 - 12x^2 + 36x', F: 'x**3 - 12*x**2 + 36*x', d: '3(x - 2)(x - 6)', p: 2, q: 6, H: 32, e: 'x^3 - 12x^2 + 36x - 32 = (x - 2)^2(x - 8)', b: 8 }
+  stem: |
+    On the domain $0 \le x \le b$, the global maximum of $f(x) = {{f}}$ is {{H}}. Find all possible values of $b$.
+  parts:
+    - id: a
+      answer: { type: interval, variable: b, key: '[{{p}}, {{b}}]' }
+  solution: |
+    $f'(x) = {{d}}$, so from $x = 0$ the graph rises to a local maximum at $x = {{p}}$, falls until $x = {{q}}$, and then rises forever. The height at the local maximum is $f({{p}}) = {{H}}$.
+
+    - If $b < {{p}}$, the graph hasn't reached the height {{H}} yet, so the maximum is less.
+    - If $b$ is a little more than ${{p}}$, the maximum is {{H}}, at the local maximum.
+    - If $b$ is large, the right end is higher than {{H}}.
+
+    So we need to know when the graph gets back to the height {{H}}. Solve $f(x) = {{H}}$. We know that $x = {{p}}$ is a repeated solution, because the line $y = {{H}}$ is a tangent there:
+    $${{e}}.$$
+
+    So the graph is back at {{H}} when $x = {{b}}$, and higher after that. The possible values are ${{p}} \le b \le {{b}}$.
+  verify: |
+    def answers(F, H, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        roots_ = sorted(set(solve(f - H, x)))
+        top = lambda b: max(f.subs(x, r) for r in [0, b] + [s for s in solve(diff(f, x), x) if 0 < s < b])
+        lo, hi = roots_
+        e = Rational(1, 100)
+        assert top(lo - e) < H and top(lo) == H and top((lo + hi)/2) == H and top(hi) == H and top(hi + e) > H
+        return {"a": Interval(lo, hi)}
+
+- id: meth.differentiation.curve-sketching.cubic-from-both-turning-points
+  title: "A Cubic From Both Turning Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { p: -1, P: 6, q: 3, Q: -26, b: '-3a', c: '-9a', A: 'd + 5a = 6', B: 'd - 27a = -26', a: 1, d: 1, k: 'x^3 - 3x^2 - 9x + 1' }
+    - { p: 1, P: 2, q: 3, Q: 10, b: '-6a', c: '9a', A: 'd + 4a = 2', B: 'd = 10', a: -2, d: 10, k: '-2x^3 + 12x^2 - 18x + 10' }
+    - { p: -2, P: 11, q: 2, Q: -5, b: '0', c: '-12a', A: 'd + 16a = 11', B: 'd - 16a = -5', a: '\frac{1}{2}', d: 3, k: '\frac{x^3}{2} - 6x + 3' }
+  stem: |
+    A cubic curve has stationary points at $({{p}}, {{P}})$ and $({{q}}, {{Q}})$. Find its equation.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '{{k}}', vars: { x: {} } }
+  solution: |
+    Let $y = ax^3 + bx^2 + cx + d$, so $\dfrac{dy}{dx} = 3ax^2 + 2bx + c$.
+
+    **Use the gradients first.** The derivative is 0 at $x = {{p}}$ and $x = {{q}}$, and its leading coefficient is $3a$. So
+    $$3ax^2 + 2bx + c = 3a(x - ({{p}}))(x - ({{q}})).$$
+
+    Expanding and comparing coefficients gives $b = {{b}}$ and $c = {{c}}$. This leaves only two unknowns, $a$ and $d$.
+
+    **Then use the heights.**
+
+    - At $x = {{p}}$: ${{A}}$.
+    - At $x = {{q}}$: ${{B}}$.
+
+    So $a = {{a}}$ and $d = {{d}}$. The curve is $y = {{k}}$.
+  verify: |
+    def answers(p, P, q, Q, **rest):
+        x, a, b, c, d = symbols("x a b c d")
+        y = a*x**3 + b*x**2 + c*x + d
+        g = diff(y, x)
+        s = solve([y.subs(x, p) - P, y.subs(x, q) - Q, g.subs(x, p), g.subs(x, q)], [a, b, c, d])
+        return {"a": y.subs(s)}
+
+- id: meth.differentiation.curve-sketching.never-negative
+  title: "Raising a Quartic Until It Is Never Negative"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { L: 'x^4 + k', R: '4x^3', F: 'x**4 - 4*x**3', f: 'x^4 - 4x^3', d: '4x^2(x - 3)', p: 3, N: -27, k: 27 }
+    - { L: '3x^4 + k', R: '8x^3', F: '3*x**4 - 8*x**3', f: '3x^4 - 8x^3', d: '12x^2(x - 2)', p: 2, N: -16, k: 16 }
+    - { L: 'x^4 + k', R: '32x', F: 'x**4 - 32*x', f: 'x^4 - 32x', d: '4(x^3 - 8)', p: 2, N: -48, k: 48 }
+  stem: |
+    Find the least number $k$ for which ${{L}} \ge {{R}}$ for every real number $x$.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Move everything with $x$ to one side. The condition is $k + f(x) \ge 0$ for every $x$, where $f(x) = {{f}}$. So we need the global minimum of $f$.
+
+    $f'(x) = {{d}}$, and the only place where this changes sign is $x = {{p}}$. It is negative before (or 0 at a single point) and positive after. So $f$ decreases until $x = {{p}}$ and increases after it, and the global minimum is $f({{p}}) = {{N}}$.
+
+    So $k + f(x)$ is at least $k + ({{N}})$, and it equals this at $x = {{p}}$. It is never negative exactly when $k \ge {{k}}$. The least $k$ is {{k}}.
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        return {"a": -min(f.subs(x, r) for r in real_roots(Poly(diff(f, x), x)))}
+
+- id: meth.differentiation.curve-sketching.one-dip-or-two
+  title: "One Dip or Two?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { a: 1, A: 'x^4', q: '-\frac{k}{2}', Q: '\frac{k}{2}', g: '2x(2x^2 + k)' }
+    - { a: 2, A: '2x^4', q: '-\frac{k}{4}', Q: '\frac{k}{4}', g: '2x(4x^2 + k)' }
+  stem: |
+    The curve $y = {{A}} + kx^2$ has a stationary point at the origin for every value of the constant $k$.
+  parts:
+    - id: a
+      prompt: For which values of $k$ is the origin a local maximum?
+      rating: 1560
+      answer: { type: interval, variable: k, key: '(-\infty, 0)' }
+    - id: b
+      prompt: For which values of $k$ is the origin the only stationary point?
+      rating: 1540
+      answer: { type: interval, variable: k, key: '[0, \infty)' }
+  solution: |
+    $\dfrac{dy}{dx} = {{g}}$. This is 0 at $x = 0$, and also where $x^2 = {{q}}$, if that is possible.
+
+    **(b)** If $k > 0$, $x^2$ would have to be negative, which is impossible. If $k = 0$, the only solution is $x = 0$ again. So the origin is the only stationary point when $k \ge 0$.
+
+    **(a)** Close to $x = 0$, the bracket is close to $k$. So near the origin the gradient has the same sign as $2kx$.
+
+    - If $k < 0$, it is positive to the left of 0 and negative to the right. The origin is a local maximum, and the graph dips on both sides of it.
+    - If $k > 0$, it is negative to the left and positive to the right. The origin is a local minimum.
+    - If $k = 0$, the bracket is a multiple of $x^2$, so the gradient has the same sign as $x$. This is a local minimum too.
+
+    So the origin is a local maximum exactly when $k < 0$.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", real=True)
+        y = lambda k: a*x**4 + k*x**2
+        n = lambda k: len(set(real_roots(Poly(diff(y(k), x), x))))
+        e = Rational(1, 1000)
+        assert all(n(k) == 3 and y(k).subs(x, e) < 0 for k in (-5, -1, -Rational(1, 10)))
+        assert all(n(k) == 1 and y(k).subs(x, e) > 0 for k in (0, Rational(1, 10), 7))
+        return {"a": Interval.open(-oo, 0), "b": Interval(0, oo)}
+
+- id: meth.differentiation.curve-sketching.lowest-of-the-low-points
+  title: "The Lowest of All the Low Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { c: 1, C: '', p: '\frac{2}{3}', H: '-\frac{4}{27}', d: '3k^2 - 2k', g: 'k(3k - 2)', h: 'k^3 - k^2' }
+    - { c: 4, C: 4, p: '\frac{1}{6}', H: '-\frac{1}{108}', d: '12k^2 - 2k', g: '2k(6k - 1)', h: '4k^3 - k^2' }
+  stem: |
+    For each number $k$ with $0 \le k \le 1$, the parabola $y = x^2 - 2kx + {{C}}k^3$ has a lowest point.
+  parts:
+    - id: a
+      prompt: The height of the lowest point, in terms of $k$
+      rating: 1450
+      answer: { type: expression, key: '{{h}}', vars: { k: {} } }
+    - id: b
+      prompt: The value of $k$ for which the lowest point is as low as possible
+      rating: 1590
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** For one parabola, $k$ is a constant. $\dfrac{dy}{dx} = 2x - 2k$, which is 0 at $x = k$. The parabola opens upward, so its lowest point is there, at height
+    $$k^2 - 2k^2 + {{C}}k^3 = {{h}}.$$
+
+    **(b)** Now let $k$ vary. The height of the lowest point is a function of $k$, $H = {{h}}$, and we want its global minimum for $0 \le k \le 1$:
+    $$\frac{dH}{dk} = {{d}} = {{g}}.$$
+
+    This is 0 at $k = 0$ and $k = {{p}}$. Between them it is negative, and after $k = {{p}}$ it is positive. So $H$ falls until $k = {{p}}$ and rises after it. The lowest of all the low points is at $k = {{p}}$, at height ${{H}}$.
+  verify: |
+    def answers(c, **rest):
+        x, k = symbols("x k", real=True)
+        y = x**2 - 2*k*x + c*k**3
+        h = expand(y.subs(x, solve(diff(y, x), x)[0]))
+        pts = [Integer(0), Integer(1)] + [r for r in solve(diff(h, k), k) if 0 < r < 1]
+        return {"a": h, "b": min(pts, key=lambda r: h.subs(k, r))}
+
+- id: meth.differentiation.curve-sketching.path-of-the-minimum
+  title: "The Path of a Moving Minimum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { a: 1, m: 3, A: 'x^3', X: '2k', w: '(2k)^3 - 3k(2k)^2 = 8k^3 - 12k^3', Y: '-4k^3', s: 'k = \dfrac{x}{2}', K: '-\frac{x^3}{2}', d: '3x^2 - 6kx', g: '3x(x - 2k)' }
+    - { a: 2, m: 12, A: '2x^3', X: '4k', w: '2(4k)^3 - 12k(4k)^2 = 128k^3 - 192k^3', Y: '-64k^3', s: 'k = \dfrac{x}{4}', K: '-x^3', d: '6x^2 - 24kx', g: '6x(x - 4k)' }
+  stem: |
+    For each positive number $k$, the curve $y = {{A}} - {{m}}kx^2$ has a local minimum. As $k$ changes, this local minimum moves along a curve. Find the equation of that curve.
+  parts:
+    - id: a
+      prompt: The $x$-coordinate of the local minimum, in terms of $k$
+      rating: 1430
+      answer: { type: expression, key: '{{X}}', vars: { k: { domain: [1, 9] } } }
+    - id: b
+      prompt: The equation of the path, with $y$ in terms of $x$
+      rating: 1580
+      answer: { type: equation, key: 'y = {{K}}', vars: { x: {}, y: {} } }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = {{d}} = {{g}}$, which is 0 at $x = 0$ and $x = {{X}}$. Since $k > 0$, the second is on the right. The leading coefficient is positive, so the one on the right is the local minimum.
+
+    **(b)** The height there is ${{w}} = {{Y}}$. So the local minimum is at
+    $$x = {{X}}, \qquad y = {{Y}}.$$
+
+    To find the path, remove $k$. From the first equation, ${{s}}$. Substituting into the second gives
+    $$y = {{K}}.$$
+
+    Every local minimum is on this curve, whatever $k$ is.
+  verify: |
+    def answers(a, m, **rest):
+        x, y = symbols("x y")
+        k = symbols("k", positive=True)
+        f = a*x**3 - m*k*x**2
+        X = max(solve(diff(f, x), x), key=lambda r: r.subs(k, 1))
+        Y = f.subs(x, X)
+        kk = symbols("kk")
+        s = solve(X.subs(k, kk) - x, kk)[0]
+        return {"a": X, "b": Eq(y, expand(Y.subs(k, kk).subs(kk, s)))}
+
+- id: meth.differentiation.curve-sketching.symmetrical-product
+  title: "Four Factors With a Hidden Symmetry"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { f: '(x - 1)(x - 2)(x - 4)(x - 5)', F: '(x - 1)*(x - 2)*(x - 4)*(x - 5)', c: 3, g: '(u^2 - 4)(u^2 - 1)', e: 'u^4 - 5u^2 + 4', d: '4u^3 - 10u = 2u(2u^2 - 5)', r: '\frac{\sqrt{10}}{2}', uu: '\frac{5}{2}', pair: '$x - 1 = u + 2$, $x - 2 = u + 1$, $x - 4 = u - 1$ and $x - 5 = u - 2$' }
+    - { f: 'x(x - 1)(x - 3)(x - 4)', F: 'x*(x - 1)*(x - 3)*(x - 4)', c: 2, g: '(u^2 - 4)(u^2 - 1)', e: 'u^4 - 5u^2 + 4', d: '4u^3 - 10u = 2u(2u^2 - 5)', r: '\frac{\sqrt{10}}{2}', uu: '\frac{5}{2}', pair: '$x = u + 2$, $x - 1 = u + 1$, $x - 3 = u - 1$ and $x - 4 = u - 2$' }
+    - { f: '(x + 2)(x + 1)(x - 3)(x - 4)', F: '(x + 2)*(x + 1)*(x - 3)*(x - 4)', c: 1, g: '(u^2 - 9)(u^2 - 4)', e: 'u^4 - 13u^2 + 36', d: '4u^3 - 26u = 2u(2u^2 - 13)', r: '\frac{\sqrt{26}}{2}', uu: '\frac{13}{2}', pair: '$x + 2 = u + 3$, $x + 1 = u + 2$, $x - 3 = u - 2$ and $x - 4 = u - 3$' }
+  stem: |
+    Find the exact $x$-coordinates of all the stationary points of $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['{{c}}', '{{c}} + {{r}}', '{{c}} - {{r}}'] }
+  solution: |
+    The four zeros are placed symmetrically about $x = {{c}}$. So measure from there: let $u = x - {{c}}$. This only moves the graph sideways. The factors become {{pair}}.
+
+    Pair the factors that differ only in a sign:
+    $$y = {{g}} = {{e}}.$$
+
+    The gradient with respect to $u$ is ${{d}}$. It is 0 at $u = 0$ and where $u^2 = {{uu}}$, so $u = \pm {{r}}$.
+
+    Moving back, $x = u + {{c}}$: the stationary points are at $x = {{c}}$ and $x = {{c}} \pm {{r}}$.
+
+    (Expanding straight away also works, but it leaves a cubic equation to factorize.)
+  verify: |
+    def answers(F, **rest):
+        x = symbols("x")
+        return {"a": solve(expand(diff(expand(sympify(F)), x)), x)}
+
+- id: meth.differentiation.curve-sketching.powers-inequality
+  title: "An Inequality From a Lowest Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    This question uses the function $f(x) = x^3 - 3x + 2$ for $x \ge 0$.
+  parts:
+    - id: a
+      prompt: Prove that $x^3 + 2 \ge 3x$ for every $x \ge 0$, and find when the two sides are equal.
+      marks: 3
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds where f′(x) = 0 for x ≥ 0, at x = 1", points: 1, dimension: reasoning }
+          - { id: global, description: "Justifies that f(1) = 0 is the global minimum for x ≥ 0 (signs of f′ on both sides, or comparing with the end and the right side)", points: 1, dimension: proof }
+          - { id: equal, description: "Concludes the inequality, with equality only at x = 1", points: 1, dimension: proof }
+    - id: b
+      prompt: Deduce that $a^3 + 2b^3 \ge 3ab^2$ for all positive numbers $a$ and $b$.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: ratio, description: "Applies the first part with a suitable substitution (e.g. x = a/b)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Multiplies by b³, noting that it is positive, to get the result", points: 1, dimension: proof }
+  solution: |
+    **(a)** $f'(x) = 3x^2 - 3 = 3(x - 1)(x + 1)$. For $x \ge 0$ this is 0 only at $x = 1$. It is negative for $0 \le x < 1$ and positive for $x > 1$. So $f$ decreases until $x = 1$ and increases after it, and its least value for $x \ge 0$ is
+    $$f(1) = 1 - 3 + 2 = 0.$$
+
+    So $f(x) \ge 0$, which means $x^3 + 2 \ge 3x$. The two sides are equal only at $x = 1$, since every other value of $f$ is greater than 0.
+
+    **(b)** Let $x = \dfrac{a}{b}$. Since $a$ and $b$ are positive, $x > 0$, so part (a) gives
+    $$\frac{a^3}{b^3} + 2 \ge \frac{3a}{b}.$$
+
+    Multiply both sides by $b^3$. It is positive, so the inequality keeps its direction:
+    $$a^3 + 2b^3 \ge 3ab^2.$$
+
+    The two sides are equal only when $\dfrac{a}{b} = 1$, that is, when $a = b$.
+
+- id: meth.differentiation.curve-sketching.midpoint-of-the-turning-points
+  title: "Halfway Between Two Turning Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    A cubic $f(x) = x^3 + ax^2 + bx + c$ has a local maximum at $x = p$ and a local minimum at $x = q$.
+
+    Prove that the midpoint of the line segment joining these two points of the graph is also on the graph.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: relations, description: "Uses that p and q are the zeros of f′ (e.g. a = −3(p + q)/2 and b = 3pq, or moves the graph so that p = −q)", points: 2, dimension: reasoning }
+          - { id: average, description: "Finds the average of the two heights", points: 1, dimension: reasoning }
+          - { id: middle, description: "Finds the height of the graph at x = (p + q)/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows these are equal, for a general cubic", points: 1, dimension: proof }
+  solution: |
+    Moving a graph doesn't change whether a midpoint is on it. So move the graph sideways until the two turning points are the same distance from the $y$-axis, at $x = -r$ and $x = r$. It is still a cubic with leading coefficient 1, so call it
+    $$g(x) = x^3 + Ax^2 + Bx + C.$$
+
+    Now $g'(x) = 3x^2 + 2Ax + B$ has zeros $-r$ and $r$. So
+    $$3x^2 + 2Ax + B = 3(x - r)(x + r) = 3x^2 - 3r^2.$$
+
+    Comparing coefficients, $A = 0$ and $B = -3r^2$. So $g(x) = x^3 - 3r^2x + C$.
+
+    The heights of the turning points are
+    $$g(-r) = -r^3 + 3r^3 + C = C + 2r^3 \qquad \text{and} \qquad g(r) = r^3 - 3r^3 + C = C - 2r^3.$$
+
+    Their average is $C$. The midpoint of the segment is halfway between $x = -r$ and $x = r$, so it is $(0, C)$. The graph of $g$ passes through this point, because $g(0) = C$.
+
+    Moving the graph back, the midpoint for $f$ is on the graph of $f$.
+
+- id: meth.differentiation.curve-sketching.drop-and-width
+  title: "The Drop Depends Only on the Width"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, proof: 1640 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has a local maximum at $x = p$ and a local minimum at $x = q$, where $p < q$. Let $w = q - p$ be the horizontal distance between them.
+  parts:
+    - id: a
+      prompt: Prove that the local maximum is exactly $\dfrac{w^3}{2}$ higher than the local minimum.
+      marks: 5
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: relations, description: "Links a and b to p and q (e.g. a = −3(p + q)/2 and b = 3pq), or moves the graph to a simpler position", points: 2, dimension: reasoning }
+          - { id: difference, description: "Writes the difference in height in terms of p and q (or of w alone)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies it to (q − p)³/2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for every such cubic, including the sign (the maximum is the higher one)", points: 1, dimension: proof }
+    - id: b
+      prompt: The curve $y = x^3 + ax^2 + bx + c$ has a local maximum at $(1, 20)$ and a local minimum at height 4. At which value of $x$ is the local minimum?
+      rating: 1500
+      answer: { type: numeric, key: '1 + 2\sqrt[3]{4}' }
+  solution: |
+    **(a)** Move the graph so that the local maximum is at the origin. This changes no distances. The curve is still a cubic with leading coefficient 1, and it passes through the origin, so it is $y = x^3 + Ax^2 + Bx$, with
+    $$\frac{dy}{dx} = 3x^2 + 2Ax + B.$$
+
+    The gradient is 0 at $x = 0$, so $B = 0$. It is also 0 at $x = w$, so $3w^2 + 2Aw = 0$. Since $w \ne 0$, $A = -\dfrac{3w}{2}$. The height at $x = w$ is
+    $$w^3 - \frac{3w}{2} \times w^2 = -\frac{w^3}{2}.$$
+
+    The local maximum is at height 0, so it is $\dfrac{w^3}{2}$ higher than the local minimum.
+
+    **(b)** The drop is $20 - 4 = 16$, so $\dfrac{w^3}{2} = 16$ and $w^3 = 32$. So $w = \sqrt[3]{32} = 2\sqrt[3]{4}$, and the local minimum is at $x = 1 + 2\sqrt[3]{4} \approx 4.17$.
+  verify: |
+    def answers():
+        x, a, b, c = symbols("x a b c")
+        q = symbols("q", positive=True)
+        f = x**3 + a*x**2 + b*x + c
+        s = solve([diff(f, x).subs(x, 1), diff(f, x).subs(x, q), f.subs(x, 1) - 20], [a, b, c])
+        g = factor(f.subs(s).subs(x, q) - 4)
+        r = [r for r in Poly(g, q).nroots(n=30) if abs(im(r)) < 1e-15 and re(r) > 1]
+        assert len(r) == 1
+        return {"b": re(r[0])}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.differentiation.curve-sketching.line-touching-twice
+  title: "A Line That Touches a Quartic Twice"
+  skills: { primary: meth.differentiation.curve-sketching, secondary: [meth.differentiation.tangents] }
+  subsection: "Sketching polynomials"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1710, synthesis: 1720 }
+  variants:
+    - { f: 'x^4 - 2x^3 - 3x^2 + 9x + 1', F: 'x**4 - 2*x**3 - 3*x**2 + 9*x + 1', A: -2, B: -3, C: 9, D: 1, s: 1, ss: 1, P: -2, c1: 4, c0: 4, k: 'y = 5x - 3', e: '-3 = s^2 + 2t', sq: 'x^2 - x - 2', E: 'x^4 - 2x^3 - 3x^2 + 4x + 4' }
+    - { f: 'x^4 - 4x^3 - 2x^2 + 6x', F: 'x**4 - 4*x**3 - 2*x**2 + 6*x', A: -4, B: -2, C: 6, D: 0, s: 2, ss: 4, P: -3, c1: 12, c0: 9, k: 'y = -6x - 9', e: '-2 = s^2 + 2t', sq: 'x^2 - 2x - 3', E: 'x^4 - 4x^3 - 2x^2 + 12x + 9' }
+  stem: |
+    There is exactly one straight line that is a tangent to the curve $y = {{f}}$ at two different points. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{k}}', vars: { x: {}, y: {} } }
+  solution: |
+    Suppose the line $y = mx + c$ touches the curve at $x = p$ and at $x = q$. The curve and the line meet where
+    $${{f}} - (mx + c) = 0.$$
+
+    Touching at $x = p$ makes it a repeated solution, and so does touching at $x = q$. That uses up all four factors of a quartic with leading coefficient 1. So the left side is a perfect square:
+    $${{f}} - (mx + c) = (x - p)^2(x - q)^2 = (x^2 - sx + t)^2,$$
+    where $s = p + q$ and $t = pq$.
+
+    Expand the square:
+    $$(x^2 - sx + t)^2 = x^4 - 2sx^3 + (s^2 + 2t)x^2 - 2stx + t^2.$$
+
+    The line only affects the $x$ term and the constant, so the $x^3$ and $x^2$ terms must already match.
+
+    - From $x^3$: ${{A}} = -2s$, so $s = {{s}}$.
+    - From $x^2$: ${{e}}$, so $t = {{P}}$.
+
+    So the square is $({{sq}})^2 = {{E}}$. The line is what is left when this is taken away from the curve:
+    $${{k}}.$$
+
+    The quadratic ${{sq}}$ has two different zeros, so the line really does touch the curve at two points.
+  verify: |
+    def answers(F, **rest):
+        x, y, m, c, u, v = symbols("x y m c u v")
+        f = sympify(F)
+        s = solve(Poly(expand(f - m*x - c - (x**2 - u*x + v)**2), x).coeffs(), [m, c, u, v], dict=True)
+        assert len(s) == 1
+        line = s[0][m]*x + s[0][c]
+        touch = set(solve(expand(f - line), x))
+        assert len(touch) == 2 and all(simplify(diff(f - line, x).subs(x, r)) == 0 for r in touch)
+        return {"a": Eq(y, line)}
+
+- id: meth.differentiation.curve-sketching.when-a-cubic-has-three-zeros
+  title: "When a Cubic Has Three Different Zeros"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Let $f(x) = x^3 - px + q$, where $p$ and $q$ are real numbers.
+
+    Prove that the graph of $f$ meets the $x$-axis at three different points exactly when $4p^3 > 27q^2$.
+  parts:
+    - id: a
+      marks: 6
+      rubric:
+        criteria:
+          - { id: small, description: "Shows that if p ≤ 0 there can't be three different zeros (f is always increasing), and that the inequality also fails", points: 1, dimension: reasoning }
+          - { id: stationary, description: "For p > 0, finds the stationary points at x = ±√(p/3)", points: 1, dimension: reasoning }
+          - { id: heights, description: "Finds their heights, q ± (2p/3)√(p/3)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Explains with the shape of the graph that there are three zeros exactly when the maximum is above the axis and the minimum below", points: 2, dimension: proof }
+          - { id: conclude, description: "Turns this condition into 4p³ > 27q², in both directions", points: 1, dimension: proof }
+  solution: |
+    $f'(x) = 3x^2 - p$.
+
+    **If $p \le 0$,** then $f'(x) \ge 0$, and it is 0 at one point at most. So $f$ is always increasing and has only one zero. The inequality also fails, because $4p^3 \le 0 \le 27q^2$. So the statement is right in this case: neither side is true.
+
+    **If $p > 0$,** let $r = \sqrt{\dfrac{p}{3}}$, so $p = 3r^2$ and $r > 0$. Then $f'(x) = 3(x - r)(x + r)$. The graph rises to a local maximum at $x = -r$, falls to a local minimum at $x = r$, and then rises. The heights are
+    $$f(-r) = -r^3 + 3r^3 + q = q + 2r^3, \qquad f(r) = r^3 - 3r^3 + q = q - 2r^3.$$
+
+    The graph has three sections: rising, falling, rising. Each section can meet the axis at most once.
+
+    - If the local maximum is above the axis and the local minimum is below it, every section crosses the axis. (The left end comes from far below, and the right end goes far above.) So there are three different zeros.
+    - If the local maximum is on or below the axis, the first two sections can meet the axis only at $x = -r$. So there are at most two zeros. In the same way, if the local minimum is on or above the axis, there are at most two.
+
+    So there are three different zeros exactly when
+    $$q + 2r^3 > 0 \quad \text{and} \quad q - 2r^3 < 0, \qquad \text{that is,} \qquad -2r^3 < q < 2r^3.$$
+
+    This says that the size of $q$ is less than $2r^3$, which is the same as $q^2 < 4r^6$. Since $r^2 = \dfrac{p}{3}$, $r^6 = \dfrac{p^3}{27}$. So the condition is
+    $$q^2 < \frac{4p^3}{27}, \qquad \text{or} \qquad 4p^3 > 27q^2.$$
+
+- id: meth.differentiation.curve-sketching.flattest-cubic
+  title: "The Flattest Cubic Between −1 and 1"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1800
+  responseSkills: { reasoning: 1790, proof: 1790 }
+  stem: |
+    For a real number $b$, look at the curve $y = x^3 + bx$ on the interval $-1 \le x \le 1$. Let $M$ be the greatest distance of the curve from the $x$-axis on this interval, measured vertically.
+  parts:
+    - id: a
+      prompt: Find $M$ when $b = -\dfrac{3}{4}$, showing that your value is the greatest distance.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: stationary, description: "Finds the stationary points at x = ±1/2 and their heights ∓1/4", points: 1, dimension: reasoning }
+          - { id: ends, description: "Finds the heights at the ends, ±1/4", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that M = 1/4, since the extreme values are at stationary points or ends", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that for every other value of $b$, $M$ is greater than $\dfrac{1}{4}$.
+      marks: 4
+      rating: 1800
+      rubric:
+        criteria:
+          - { id: points, description: "Chooses useful points to test (e.g. x = 1 and x = 1/2)", points: 2, dimension: reasoning }
+          - { id: cases, description: "Shows that one of them is more than 1/4 from the axis when b > −3/4, and the other when b < −3/4 (or gets a contradiction from M ≤ 1/4)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes for every b ≠ −3/4", points: 1, dimension: proof }
+  solution: |
+    **(a)** With $b = -\dfrac{3}{4}$, $\dfrac{dy}{dx} = 3x^2 - \dfrac{3}{4}$, which is 0 at $x = \pm \dfrac{1}{2}$. The greatest and least heights on the interval are at a stationary point or at an end:
+
+    | $x$ | $-1$ | $-\frac{1}{2}$ | $\frac{1}{2}$ | $1$ |
+    |---|---|---|---|---|
+    | $y$ | $-\frac{1}{4}$ | $\frac{1}{4}$ | $-\frac{1}{4}$ | $\frac{1}{4}$ |
+
+    So the curve is never more than $\dfrac{1}{4}$ from the axis, and it reaches this distance. $M = \dfrac{1}{4}$.
+
+    **(b)** The curve in part (a) reaches its greatest distance at $x = \dfrac{1}{2}$ and $x = 1$, so test other curves at these two places.
+
+    **If $b > -\dfrac{3}{4}$,** then at $x = 1$ the height is
+    $$1 + b > 1 - \frac{3}{4} = \frac{1}{4}.$$
+    So the curve is more than $\dfrac{1}{4}$ from the axis at $x = 1$, and $M > \dfrac{1}{4}$.
+
+    **If $b < -\dfrac{3}{4}$,** then at $x = \dfrac{1}{2}$ the height is
+    $$\frac{1}{8} + \frac{b}{2} < \frac{1}{8} - \frac{3}{8} = -\frac{1}{4}.$$
+    So the curve is more than $\dfrac{1}{4}$ below the axis at $x = \dfrac{1}{2}$, and again $M > \dfrac{1}{4}$.
+
+    These two cases cover every $b$ except $-\dfrac{3}{4}$. So $b = -\dfrac{3}{4}$ gives the flattest curve of this kind on the interval.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: uses symmetry to fill in the left half, including the point on the y-axis; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.differentiation.curve-sketching.half-of-a-symmetrical-graph
+  title: "Only the Right Half Is Described"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1520
+  responseSkills: { calculation: 1470, reading: 1480, reasoning: 1510 }
+  stem: |
+    The graph of a polynomial $f$ is symmetrical in the $y$-axis and passes through $(0, 1)$. For $x > 0$ it has exactly two stationary points: a local minimum at $(1, -2)$ and a local maximum at $(3, 5)$.
+  parts:
+    - id: a
+      prompt: How many stationary points does the whole graph have?
+      rating: 1490
+      answer: { type: numeric, key: '5' }
+    - id: b
+      prompt: What kind of stationary point is at $x = 0$?
+      rating: 1460
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+        - { id: none, text: 'There is no stationary point there' }
+      answer: { type: mcq, key: max }
+    - id: c
+      prompt: How many solutions does $f(x) = 0$ have?
+      rating: 1520
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** By symmetry, there are also stationary points at $x = -1$ and $x = -3$. That makes four.
+
+    There is one more, at $x = 0$. The left half is a mirror image of the right half, so the gradient at $-x$ is the opposite of the gradient at $x$. At $x = 0$ the gradient must be its own opposite, so it is 0. The total is 5.
+
+    **(b)** From $(0, 1)$ the graph goes down to $(1, -2)$. By symmetry, it comes up from $(-1, -2)$ to $(0, 1)$. It rises and then falls, so $x = 0$ is a local maximum.
+
+    **(c)** Follow the right half of the graph. It has no stationary points other than these, so it keeps going the same way between them.
+
+    - From $(0, 1)$ down to $(1, -2)$: it crosses the axis once.
+    - From $(1, -2)$ up to $(3, 5)$: it crosses once.
+    - After $(3, 5)$: it goes down and never turns again. The end of a polynomial graph goes up or down without limit, so this end goes down and crosses once.
+
+    So there are 3 solutions with $x > 0$, and by symmetry 3 with $x < 0$. There is none at $x = 0$, because $f(0) = 1$. The total is 6.
+  verify: |
+    def answers():
+        right = [(0, 1), (1, -2), (3, 5)]
+        pts = [(-x, y) for x, y in reversed(right[1:])] + right
+        # The graph ends downward, because it falls after its last stationary point.
+        heights = [-oo] + [y for _, y in pts] + [-oo]
+        crossings = sum((a > 0) != (b > 0) for a, b in zip(heights, heights[1:]))
+        mid = heights.index(1)
+        kind = "max" if heights[mid - 1] < 1 > heights[mid + 1] else "min"
+        return {"a": len(pts), "b": kind, "c": crossings}
+
+# Rating: compares four values that contain the constant, where the least is at an end; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.constant-from-a-global-minimum
+  title: "A Constant From the Global Minimum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { f: 'x^3 - 3x^2 + k', d: '3x^2 - 6x', D: '3x(x - 2)', a: -2, b: 4, p: 0, q: 2, A: 'k - 20', P: 'k', Q: 'k - 4', B: 'k + 16', m: -25, k: -5, g: 'k + 16', M: 11 }
+    - { f: 'x^3 - 6x^2 + k', d: '3x^2 - 12x', D: '3x(x - 4)', a: -3, b: 5, p: 0, q: 4, A: 'k - 81', P: 'k', Q: 'k - 32', B: 'k - 25', m: -60, k: 21, g: 'k', M: 21 }
+    - { f: 'x^3 - 12x + k', d: '3x^2 - 12', D: '3(x + 2)(x - 2)', a: -5, b: 3, p: -2, q: 2, A: 'k - 65', P: 'k + 16', Q: 'k - 16', B: 'k - 9', m: -40, k: 25, g: 'k + 16', M: 41 }
+    - { f: '2x^3 - 9x^2 + k', d: '6x^2 - 18x', D: '6x(x - 3)', a: -2, b: 4, p: 0, q: 3, A: 'k - 52', P: 'k', Q: 'k - 27', B: 'k - 16', m: -50, k: 2, g: 'k', M: 2 }
+  stem: |
+    The function $f(x) = {{f}}$, for ${{a}} \le x \le {{b}}$, has a global minimum of ${{m}}$.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the global maximum.
+      rating: 1400
+      answer: { type: numeric, key: '{{M}}' }
+  solution: |
+    The global minimum is at a stationary point or at an end of the interval, so find $f$ at all of them.
+    $$f'(x) = {{d}} = {{D}},$$
+    which is 0 at $x = {{p}}$ and $x = {{q}}$. Both are in the interval.
+
+    | $x$ | ${{a}}$ | ${{p}}$ | ${{q}}$ | ${{b}}$ |
+    |---|---|---|---|---|
+    | $f(x)$ | ${{A}}$ | ${{P}}$ | ${{Q}}$ | ${{B}}$ |
+
+    **(a)** Whatever $k$ is, the least of these is ${{A}}$, at the left end. It isn't at the local minimum. So ${{A}} = {{m}}$, which gives $k = {{k}}$.
+
+    **(b)** The greatest of the four values is ${{g}}$. With $k = {{k}}$, this is ${{M}}$.
+  verify: |
+    def answers(f, a, b, m, **rest):
+        x = symbols("x")
+        F = sympify(f.replace("k", "0").replace("^", "**").replace("12x", "12*x").replace("2x**3", "2*x**3").replace("3x**2", "3*x**2").replace("6x**2", "6*x**2").replace("9x**2", "9*x**2"))
+        c = [F.subs(x, v) for v in [a, b] + [s for s in solve(diff(F, x), x) if a < s < b]]
+        return {"a": m - min(c), "b": max(c) + m - min(c)}
+
+# Rating: studies the order of three zeros of f′ as one of them moves; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.curve-sketching.a-factor-that-moves
+  title: "A Factor of the Derivative That Moves"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { p: 1, q: 4, E: '(x - 1)', F: '(x - 4)' }
+    - { p: 2, q: 5, E: '(x - 2)', F: '(x - 5)' }
+    - { p: -1, q: 3, E: '(x + 1)', F: '(x - 3)' }
+    - { p: 3, q: 7, E: '(x - 3)', F: '(x - 7)' }
+  stem: |
+    A polynomial $f$ has derivative $f'(x) = {{E}}{{F}}(x - k)$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: Find every value of $k$ for which the graph of $f$ has only one turning point.
+      rating: 1550
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: For which values of $k$ does $f$ have a local maximum at $x = {{p}}$?
+      rating: 1570
+      answer: { type: interval, variable: k, key: '(-\infty, {{p}})' }
+  solution: |
+    A turning point is where $f'(x)$ changes sign.
+
+    **(a)** If $k$ is different from ${{p}}$ and ${{q}}$, then $f'(x)$ has three different zeros. Exactly one factor changes sign at each, so $f'(x)$ changes sign three times, and there are three turning points.
+
+    If $k = {{p}}$, then $f'(x) = {{E}}^2{{F}}$. The squared factor doesn't change sign, so the only turning point is at $x = {{q}}$. In the same way, if $k = {{q}}$, the only turning point is at $x = {{p}}$.
+
+    So $k = {{p}}$ or $k = {{q}}$.
+
+    **(b)** Far to the right, all three factors are positive, so $f'(x) > 0$. Now move to the left. If the zeros are all different, the sign changes at each one. So from left to right the signs of $f'(x)$ are
+    $$-, \; +, \; -, \; +.$$
+
+    The first and third zeros are local minimums, and the middle zero is a local maximum. We know that ${{p}} < {{q}}$, so ${{p}}$ is the middle zero exactly when $k < {{p}}$.
+
+    If $k = {{p}}$ there is no change of sign at $x = {{p}}$, and if $k = {{q}}$ there is a local minimum there. So the answer is $k < {{p}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x")
+        d = lambda k, v: (v - p)*(v - q)*(v - k)
+        e = Rational(1, 1000)
+        turn = lambda k: [z for z in {p, q, k} if d(k, z - e)*d(k, z + e) < 0]
+        ks = [Rational(n, 4) for n in range(-60, 61)]
+        top = [k for k in ks if d(k, p - e) > 0 > d(k, p + e)]
+        assert top == [k for k in ks if k < p]
+        return {"a": [k for k in ks if len(turn(k)) == 1], "b": Interval.open(-oo, p)}
+
+# Rating: sees that a common factor x² leaves a quadratic that must never be negative; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.differentiation.curve-sketching.when-the-origin-is-lowest
+  title: "When Is the Origin the Lowest Point?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1630 }
+  variants:
+    - { B: 8, T: 12, m: 4, K: 16 }
+    - { B: 6, T: 9, m: 3, K: 9 }
+    - { B: 10, T: 15, m: 5, K: 25 }
+    - { B: 4, T: 6, m: 2, K: 4 }
+  stem: |
+    The curve $y = x^4 - {{B}}x^3 + kx^2$ has a stationary point at the origin for every value of the constant $k$.
+  parts:
+    - id: a
+      prompt: For which values of $k$ is the origin a local minimum?
+      rating: 1540
+      answer: { type: interval, variable: k, key: '(0, \infty)' }
+    - id: b
+      prompt: For which values of $k$ is the origin a global minimum? (Another point of the curve may be equally low.)
+      rating: 1640
+      answer: { type: interval, variable: k, key: '[{{K}}, \infty)' }
+  solution: |
+    **(a)** Differentiate and take out a factor:
+    $$\frac{dy}{dx} = 4x^3 - 3 \times {{B}}x^2 + 2kx = 2x(2x^2 - {{T}}x + k).$$
+
+    When $x$ is very close to 0, the bracket is very close to $k$.
+
+    - If $k > 0$, the bracket is positive near $x = 0$. So the gradient has the sign of $x$: negative on the left and positive on the right. The origin is a local minimum.
+    - If $k < 0$, the signs are the other way around, and the origin is a local maximum.
+    - If $k = 0$, the gradient is $2x^2(2x - {{T}})$, which is negative on both sides of 0. The origin is a horizontal point of inflection.
+
+    So the origin is a local minimum when $k > 0$.
+
+    **(b)** The height at the origin is 0. So the question is when $y \ge 0$ for every $x$. There is no need to find the other stationary points. Take out the factor $x^2$ instead:
+    $$y = x^2(x^2 - {{B}}x + k).$$
+
+    $x^2$ is never negative, so the bracket must never be negative. Complete the square:
+    $$x^2 - {{B}}x + k = (x - {{m}})^2 + k - {{K}}.$$
+
+    Its least value is $k - {{K}}$, at $x = {{m}}$. So we need $k - {{K}} \ge 0$, which gives $k \ge {{K}}$.
+
+    When $k = {{K}}$ the curve is $y = x^2(x - {{m}})^2$, and its two low points are equally low.
+  verify: |
+    def answers(B, **rest):
+        x, k = symbols("x k", real=True)
+        y = x**4 - B*x**3 + k*x**2
+        # Edge of the global case: another stationary point at height 0.
+        s = solve([diff(y, x), y], [x, k], dict=True)
+        edge = [v[k] for v in s if x in v and v[x] != 0 and k in v]
+        assert len(set(edge)) == 1
+        e = Rational(1, 1000)
+        for c in (-1, 0, 1, edge[0] - 1, edge[0] + 1):
+            local = all(y.subs({x: v, k: c}) > 0 for v in (-e, e))
+            assert local == (c > 0)
+            low = min(N(y.subs({x: Rational(n, 10), k: c})) for n in range(-50, 200))
+            assert (low >= 0) == (c >= edge[0])
+        return {"a": Interval.open(0, oo), "b": Interval(edge[0], oo)}
+
+# Rating: rearranges two equations so that one rising function takes the same value twice; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.two-matching-cubics
+  title: "Two Matching Cubics"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1710
+  responseSkills: { proof: 1690, reasoning: 1700 }
+  stem: |
+    This question uses the function $g(x) = x^3 + 3x$.
+  parts:
+    - id: a
+      prompt: Prove that if $x$ and $y$ are real numbers with $g(x) = g(y)$, then $x = y$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: rising, description: "Shows that g is always increasing (e.g. g′(x) = 3x² + 3 is positive for every x)", points: 1, dimension: reasoning }
+          - { id: once, description: "Deduces that two different inputs can't give the same value", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find all pairs of real numbers $x$ and $y$ with
+        $$x^3 + x = 2y \qquad \text{and} \qquad y^3 + y = 2x,$$
+        and prove that there are no others.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: combine, description: "Combines the two equations (e.g. subtracts them)", points: 1, dimension: reasoning }
+          - { id: link, description: "Rearranges the result to use part (a), or finds another valid argument that x = y", points: 1, dimension: proof }
+          - { id: solve, description: "Substitutes y = x and solves x³ = x completely, to get (0, 0), (1, 1) and (−1, −1)", points: 1, dimension: reasoning }
+          - { id: check, description: "Makes clear that these three pairs satisfy both equations and that no other pair can", points: 1, dimension: proof }
+  solution: |
+    **(a)** $g'(x) = 3x^2 + 3$, which is at least 3 for every $x$. So the graph of $g$ always goes up from left to right. If $x < y$, then $g(x) < g(y)$, and if $x > y$, then $g(x) > g(y)$. So $g(x) = g(y)$ is possible only when $x = y$.
+
+    **(b)** The two equations are the same with $x$ and $y$ swapped. Subtract the second from the first:
+    $$x^3 + x - y^3 - y = 2y - 2x.$$
+
+    Move every $x$ to the left and every $y$ to the right:
+    $$x^3 + 3x = y^3 + 3y.$$
+
+    This says that $g(x) = g(y)$. By part (a), $x = y$.
+
+    So put $y = x$ into the first equation:
+    $$x^3 + x = 2x, \qquad x^3 - x = 0, \qquad x(x - 1)(x + 1) = 0.$$
+
+    So $x$ is 0, 1 or $-1$, and $y$ is the same number. When $y = x$, the second equation is the same as the first, so all three pairs satisfy both. Every solution must have $y = x$, so there are no others. The pairs are $(0, 0)$, $(1, 1)$ and $(-1, -1)$.
+
+# Rating: sees that one stationary point must be on the axis, then factorizes with a double zero; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.curve-sketching.exactly-two-intercepts
+  title: "A Cubic With Exactly Two x-Intercepts"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 9x', F: 'x**3 - 3*x**2 - 9*x', p: -1, q: 3, A: 'k + 5', B: 'k - 27', u: -5, w: 27, g: '(x - 3)^2(x + 3)', r: 3, s: -3 }
+    - { f: 'x^3 - 27x', F: 'x**3 - 27*x', p: -3, q: 3, A: 'k + 54', B: 'k - 54', u: -54, w: 54, g: '(x - 3)^2(x + 6)', r: 3, s: -6 }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', p: 1, q: 3, A: 'k + 4', B: 'k', u: -4, w: 0, g: 'x(x - 3)^2', r: 3, s: 0 }
+    - { f: '2x^3 - 3x^2 - 12x', F: '2*x**3 - 3*x**2 - 12*x', p: -1, q: 2, A: 'k + 7', B: 'k - 20', u: -7, w: 20, g: '(x - 2)^2(2x + 5)', r: 2, s: '-\frac{5}{2}' }
+  stem: |
+    The graph of $y = {{f}} + k$ meets the $x$-axis at exactly two points, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: Find both possible values of $k$.
+      rating: 1480
+      answer: { type: set, key: ['{{u}}', '{{w}}'] }
+    - id: b
+      prompt: For the larger value of $k$, find the two $x$-intercepts.
+      rating: 1490
+      answer: { type: set, key: ['{{r}}', '{{s}}'] }
+  solution: |
+    The derivative is 0 at $x = {{p}}$ and $x = {{q}}$. So the graph has a local maximum at a height of ${{A}}$ when $x = {{p}}$, and a local minimum at a height of ${{B}}$ when $x = {{q}}$.
+
+    **(a)** The graph comes up from far below, turns twice, and goes up without limit.
+
+    - If the axis is strictly between the two turning points, the graph crosses it three times.
+    - If both turning points are on the same side of the axis, the graph crosses it once.
+    - If a turning point is *on* the axis, the graph touches there and crosses once somewhere else.
+
+    So exactly two points means that ${{A}} = 0$ or ${{B}} = 0$. This gives $k = {{u}}$ or $k = {{w}}$.
+
+    **(b)** When $k = {{w}}$ the local minimum is on the axis, so the graph touches the axis at $x = {{q}}$ and the factor $x - {{q}}$ is squared. The first and last terms of the cubic then give the other factor:
+    $${{f}} + {{w}} = {{g}}.$$
+
+    So the $x$-intercepts are ${{r}}$ and ${{s}}$.
+  verify: |
+    def answers(F, **rest):
+        x, k = symbols("x k", real=True)
+        f = sympify(F, locals={"x": x})
+        ks = [c for c in {-f.subs(x, v) for v in solve(diff(f, x), x)} if len(set(solve(f + c, x))) == 2]
+        assert len(ks) == 2
+        return {"a": ks, "b": list(set(solve(f + max(ks), x)))}
+
+# Rating: sees that the derivative must be 3 times a perfect square; nearest anchor: the radius from a tangent and a secant (1420).
+- id: meth.differentiation.curve-sketching.only-one-flat-point
+  title: "A Cubic With Only One Flat Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { p: 2, q: 5, s: '(x - 2)^2', e: '3x^2 - 12x + 12', a: -6, b: 12, v: '8 - 24 + 24 + c', h: 8, c: -3 }
+    - { p: -1, q: 4, s: '(x + 1)^2', e: '3x^2 + 6x + 3', a: 3, b: 3, v: '-1 + 3 - 3 + c', h: -1, c: 5 }
+    - { p: 3, q: -7, s: '(x - 3)^2', e: '3x^2 - 18x + 27', a: -9, b: 27, v: '27 - 81 + 81 + c', h: 27, c: -34 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has only one stationary point, at $({{p}}, {{q}})$.
+  parts:
+    - id: a
+      prompt: Find $a$, $b$ and $c$, in that order.
+      rating: 1460
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+    - id: b
+      prompt: What kind of stationary point is it?
+      rating: 1380
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: flat }
+  solution: |
+    **(a)** The derivative $3x^2 + 2ax + b$ is a quadratic with only one zero, at $x = {{p}}$. So it must be 3 times a perfect square:
+    $$3x^2 + 2ax + b = 3{{s}} = {{e}}.$$
+
+    Match the coefficients: $a = {{a}}$ and $b = {{b}}$.
+
+    The point $({{p}}, {{q}})$ is on the curve. Substituting $x = {{p}}$ gives ${{v}} = {{q}}$. So ${{h}} + c = {{q}}$ and $c = {{c}}$.
+
+    **(b)** The gradient $3{{s}}$ is positive on both sides of $x = {{p}}$. The curve rises, is flat for an instant, and rises again, so this is a horizontal point of inflection.
+  verify: |
+    def answers(p, q, **rest):
+        x, a, b, c = symbols("x a b c", real=True)
+        y = x**3 + a*x**2 + b*x + c
+        d = diff(y, x)
+        s = solve([discriminant(d, x), d.subs(x, p), y.subs(x, p) - q], [a, b, c], dict=True)
+        assert len(s) == 1
+        s = s[0]
+        D = d.subs(s)
+        kind = "flat" if D.subs(x, p - 1) > 0 and D.subs(x, p + 1) > 0 else "other"
+        return {"a": [s[a], s[b], s[c]], "b": kind}
+
+# Rating: builds a new function for the change over two hours and minimizes that; nearest anchor: a square from two opposite vertices (1580).
+- id: meth.differentiation.curve-sketching.greatest-fall-in-two-hours
+  title: "The Greatest Fall in Any Two Hours"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1540 }
+  variants:
+    - { h: 't^3 - 12t^2 + 36t + 5', H: 't**3 - 12*t**2 + 36*t + 5', E: 8, L: 6, C: 12, B: 36, g: '6t^2 - 36t + 32', d: '12t - 36', T: 3, U: 5, m: -22, k: 22 }
+    - { h: 't^3 - 15t^2 + 48t + 80', H: 't**3 - 15*t**2 + 48*t + 80', E: 10, L: 8, C: 15, B: 48, g: '6t^2 - 48t + 44', d: '12t - 48', T: 4, U: 6, m: -52, k: 52 }
+    - { h: 't^3 - 18t^2 + 60t + 220', H: 't**3 - 18*t**2 + 60*t + 220', E: 12, L: 10, C: 18, B: 60, g: '6t^2 - 60t + 56', d: '12t - 60', T: 5, U: 7, m: -94, k: 94 }
+  stem: |
+    The depth of water at a gate is $h(t) = {{h}}$ centimeters, where $t$ is in hours and $0 \le t \le {{E}}$. Look at every period of exactly 2 hours in this time. In one of them the depth falls by more than in any other.
+  parts:
+    - id: a
+      prompt: At what value of $t$ does this period start?
+      rating: 1590
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: By how many centimeters does the depth fall in this period?
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    A period that starts at $t$ ends at $t + 2$. The change in depth over it is a function of the starting time:
+    $$g(t) = h(t + 2) - h(t), \qquad 0 \le t \le {{L}}.$$
+
+    The greatest fall is where $g(t)$ is least. Work out the change in each term.
+
+    - $(t + 2)^3 - t^3 = 6t^2 + 12t + 8$
+    - $-{{C}}\left((t + 2)^2 - t^2\right) = -{{C}}(4t + 4)$
+    - ${{B}}(t + 2) - {{B}}t = {{B}} \times 2$
+
+    The constant cancels. Adding these gives $g(t) = {{g}}$.
+
+    **(a)** $g'(t) = {{d}}$, which is 0 at $t = {{T}}$, negative before it and positive after it. So $g$ has its global minimum at $t = {{T}}$. The period starts at $t = {{T}}$.
+
+    **(b)** $g({{T}}) = {{m}}$, so the depth falls by {{k}} cm between $t = {{T}}$ and $t = {{U}}$.
+  verify: |
+    def answers(H, E, **rest):
+        t = symbols("t", real=True)
+        h = sympify(H, locals={"t": t})
+        g = expand(h.subs(t, t + 2) - h)
+        c = [0, E - 2] + [v for v in solve(diff(g, t), t) if 0 < v < E - 2]
+        best = min(c, key=lambda v: g.subs(t, v))
+        assert min(h.subs(t, Rational(k, 20)) for k in range(20*E + 1)) > 0
+        return {"a": best, "b": -g.subs(t, best)}
+
+# Rating: a sign argument near a double zero, with no differentiation, then used twice; nearest anchor: Tier 4 proofs near 1600.
+- id: meth.differentiation.curve-sketching.what-a-squared-factor-tells-you
+  title: "What a Squared Factor Tells You"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590 }
+  variants:
+    - { f: '(x + 2)^2(x - 1)(x - 4)^2', p: -2, q: 4, u: '(x - 1)(x - 4)^2', U: '(-3) \times 36 = -108', w: '(x + 2)^2(x - 1)', W: '36 \times 3 = 108', k: max, l: min, S: 'negative', R: 'positive', K: 'maximum', J: 'minimum' }
+    - { f: '(x + 1)^2(x - 3)^2(x - 5)', p: -1, q: 3, u: '(x - 3)^2(x - 5)', U: '16 \times (-6) = -96', w: '(x + 1)^2(x - 5)', W: '16 \times (-2) = -32', k: max, l: max, S: 'negative', R: 'negative', K: 'maximum', J: 'maximum' }
+    - { f: '(x - 1)^2(x + 3)(x - 6)^2', p: 1, q: 6, u: '(x + 3)(x - 6)^2', U: '4 \times 25 = 100', w: '(x - 1)^2(x + 3)', W: '25 \times 9 = 225', k: min, l: min, S: 'positive', R: 'positive', K: 'minimum', J: 'minimum' }
+  stem: |
+    A polynomial $f$ can be written as $f(x) = (x - a)^2g(x)$, where $g$ is also a polynomial. You may use this fact: if $g(a)$ is positive, then $g(x)$ is positive for every $x$ close enough to $a$, and the same is true for negative.
+  parts:
+    - id: a
+      prompt: Suppose that $g(a) > 0$. Without differentiating, prove that $f$ has a local minimum at $x = a$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: value, description: "States that f(a) = 0", points: 1, dimension: reasoning }
+          - { id: near, description: "Shows that f(x) > 0 for every x close to a, other than a, because both factors are positive", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(a) is less than every value nearby, which is what a local minimum means", points: 1, dimension: proof }
+    - id: b
+      prompt: What kind of stationary point does $y = {{f}}$ have at $x = {{p}}$?
+      rating: 1540
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: '{{k}}' }
+    - id: c
+      prompt: What kind does the same curve have at $x = {{q}}$?
+      rating: 1540
+      options:
+        - { id: max, text: 'Local maximum' }
+        - { id: min, text: 'Local minimum' }
+        - { id: flat, text: 'Horizontal point of inflection' }
+      answer: { type: mcq, key: '{{l}}' }
+  solution: |
+    **(a)** At $x = a$ the squared factor is 0, so $f(a) = 0$.
+
+    Now take any other $x$ that is close enough to $a$ for $g(x)$ to be positive. Then $(x - a)^2$ is positive too, because it is the square of a number that isn't 0. So $f(x) = (x - a)^2g(x) > 0$.
+
+    So close to $a$, on both sides, the value of $f$ is greater than $f(a) = 0$. This is what a local minimum at $x = a$ means.
+
+    In the same way, if $g(a) < 0$ then $f$ is negative on both sides of $a$, and there is a local maximum.
+
+    **(b)** At $x = {{p}}$, the rest of the product is $g(x) = {{u}}$. Its value there is ${{U}}$, which is {{S}}. So this is a local {{K}}.
+
+    **(c)** At $x = {{q}}$, the rest of the product is $g(x) = {{w}}$. Its value there is ${{W}}$, which is {{R}}. So this is a local {{J}}.
+  verify: |
+    def answers(f, p, q, **rest):
+        import re
+        x = symbols("x", real=True)
+        y = sympify(re.sub(r"\)(\^2)?\(", lambda m: ")" + ("**2" if m.group(1) else "") + "*(", f).replace("^", "**"), locals={"x": x})
+        d = diff(y, x)
+        e = Rational(1, 1000)
+        def kind(v):
+            assert d.subs(x, v) == 0
+            l, r = d.subs(x, v - e), d.subs(x, v + e)
+            return "max" if l > 0 > r else "min" if l < 0 < r else "flat"
+        return {"b": kind(p), "c": kind(q)}
+
+# Rating: writes the cubic from its double zero with a horizontal line, then compares derivatives; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.level-line-through-the-maximum
+  title: "A Level Line Through the Local Maximum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    The cubic curve $y = x^3 + ax^2 + bx + c$ has a local maximum at $x = p$ and a local minimum at $x = q$. The horizontal line through the local maximum meets the curve again at $x = r$.
+
+    Prove that $q$ is exactly two thirds of the way from $p$ to $r$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the difference between the curve and the horizontal line, f(x) − f(p)", points: 1, dimension: proof }
+          - { id: factor, description: "Factorizes it as (x − p)²(x − r), with a reason for the squared factor", points: 2, dimension: reasoning }
+          - { id: derivative, description: "Links p, q and r through the derivative (e.g. p + q = 2(2p + r)/3, from the coefficients)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches q = (p + 2r)/3 or q − p = (2/3)(r − p), and says that this is two thirds of the way", points: 1, dimension: proof }
+  solution: |
+    Let $f(x) = x^3 + ax^2 + bx + c$. The horizontal line is $y = f(p)$. The curve meets it where
+    $$f(x) - f(p) = 0.$$
+
+    The left side is a cubic with leading coefficient 1, and its zeros are the $x$-values where the curve and the line meet. At $x = p$ the line is the tangent to the curve, because the gradient there is 0. The curve touches the line at $x = p$ without crossing it, so $x - p$ is a squared factor. The other zero is $r$. So
+    $$f(x) - f(p) = (x - p)^2(x - r).$$
+
+    Expand the right side: $(x^2 - 2px + p^2)(x - r) = x^3 - (2p + r)x^2 + (p^2 + 2pr)x - p^2r$.
+
+    $f(p)$ is only a number, so $f(x)$ and $f(x) - f(p)$ have the same derivative:
+    $$f'(x) = 3x^2 - 2(2p + r)x + (p^2 + 2pr).$$
+
+    The zeros of $f'$ are $p$ and $q$, so also
+    $$f'(x) = 3(x - p)(x - q) = 3x^2 - 3(p + q)x + 3pq.$$
+
+    Compare the coefficients of $x$: $3(p + q) = 2(2p + r)$, so $3q = p + 2r$. Subtract $3p$ from both sides:
+    $$3(q - p) = 2r - 2p, \qquad q - p = \frac{2}{3}(r - p).$$
+
+    So the distance from $p$ to $q$ is two thirds of the distance from $p$ to $r$, in the same direction. The local minimum is exactly two thirds of the way from $p$ to $r$.
+
+# Rating: uses both facts from a stationary point with two unknown constants in a product; nearest anchor: a typical exam question (1420).
+- id: meth.differentiation.curve-sketching.how-long-the-medicine-lasts
+  title: "How Long Does the Medicine Last?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1400 }
+  variants:
+    - { p: 4, M: 64, b: 6, a: '2', q: 16, d: 2, w: 32 }
+    - { p: 2, M: 20, b: 3, a: '5', q: 4, d: 1, w: 4 }
+    - { p: 6, M: 54, b: 9, a: '0.5', q: 36, d: 3, w: 108 }
+    - { p: 4, M: 48, b: 6, a: '1.5', q: 16, d: 2, w: 32 }
+  stem: |
+    After a tablet is swallowed, the amount of medicine in the blood is modeled by
+    $$M = at^2(b - t) \text{ milligrams}, \qquad 0 \le t \le b,$$
+    where $t$ is in hours, and $a$ and $b$ are positive constants. The amount is greatest after {{p}} hours, when it is {{M}} mg.
+  parts:
+    - id: a
+      prompt: |
+        How many hours after the tablet is swallowed does the amount return to 0?
+      marks: 3
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: |
+        Find $a$. $a =$
+      rating: 1380
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The amount is 0 when $t = 0$ and when $t = b$, so we need $b$.
+
+    Expand: $M = abt^2 - at^3$, so
+    $$\frac{dM}{dt} = 2abt - 3at^2 = at(2b - 3t).$$
+
+    The greatest amount is inside the interval, so the gradient there is 0. Since $a$ and $t$ aren't 0, $2b - 3t = 0$ when $t = {{p}}$. So $b = \dfrac{3 \times {{p}} }{2} = {{b}}$, and the amount returns to 0 after {{b}} hours. The value of $a$ isn't needed.
+
+    **(b)** The height of the greatest point gives the second fact:
+    $$a \times {{p}}^2 \times ({{b}} - {{p}}) = {{M}}, \qquad {{w}}a = {{M}}, \qquad a = {{a}}.$$
+  verify: |
+    def answers(p, M, **rest):
+        t, a, b = symbols("t a b", positive=True)
+        f = a*t**2*(b - t)
+        s = solve([diff(f, t).subs(t, p), f.subs(t, p) - M], [a, b], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][b], "b": s[0][a]}
+
+# Rating: solves for stationary points with a letter as the index, where even and odd values differ; nearest anchor: a typical exam question (1420), plus a little for the letter.
+- id: meth.differentiation.curve-sketching.a-curve-for-every-power
+  title: "A Curve for Every Whole-Number Power"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  stem: |
+    For each whole number $n \ge 2$, there is a curve $y = x^n - nx$.
+  parts:
+    - id: a
+      prompt: |
+        Every one of these curves has exactly one stationary point with $x > 0$. Find its $y$-coordinate in terms of $n$. $y =$
+      marks: 2
+      rating: 1440
+      answer: { type: expression, key: '1 - n', vars: { n: { domain: [2, 12] } } }
+    - id: b
+      prompt: |
+        How many stationary points does the curve have when $n = 10$?
+      rating: 1470
+      answer: { type: numeric, key: '1' }
+    - id: c
+      prompt: |
+        How many stationary points does the curve have when $n = 11$?
+      rating: 1470
+      answer: { type: numeric, key: '2' }
+    - id: d
+      prompt: |
+        When $n$ is odd, how much higher is the local maximum than the local minimum? Answer in terms of $n$.
+      marks: 2
+      rating: 1490
+      answer: { type: expression, key: '2n - 2', vars: { n: { domain: [2, 12] } } }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = nx^{n-1} - n = n(x^{n-1} - 1)$. This is 0 when $x^{n-1} = 1$. The only positive solution is $x = 1$, where $y = 1 - n$.
+
+    **(b)** For $n = 10$ the equation is $x^9 = 1$. An odd power of a negative number is negative, so $x = 1$ is the only solution. There is 1 stationary point.
+
+    **(c)** For $n = 11$ the equation is $x^{10} = 1$. Now $x = -1$ works as well, so there are 2 stationary points.
+
+    **(d)** When $n$ is odd, $n - 1$ is even, so the stationary points are at $x = 1$ and $x = -1$. The heights are
+    $$1 - n \qquad \text{and} \qquad (-1)^n - n \times (-1) = -1 + n.$$
+
+    The curve goes down to the left and up to the right. So the point on the left, at $x = -1$, is the local maximum, and the point at $x = 1$ is the local minimum. The difference in height is
+    $$(n - 1) - (1 - n) = 2n - 2.$$
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        X = symbols("X", real=True)
+        f = x**n - n*x
+        assert simplify(diff(f, x).subs(x, 1)) == 0
+        count = lambda m: len(set(real_roots(Poly(diff(X**m - m*X, X), X))))
+        gaps = []
+        for m in (3, 5, 7, 9, 11):
+            g = X**m - m*X
+            z = sorted(set(real_roots(Poly(diff(g, X), X))))
+            gaps.append((m, g.subs(X, z[0]) - g.subs(X, z[1])))
+        return {"a": f.subs(x, 1), "b": count(10), "c": count(11), "d": interpolate(gaps, n)}
+
+# Rating: three short proofs from the meaning of a local maximum, with a counterexample to find; nearest anchor: Specialist proofs near 1620.
+- id: meth.differentiation.curve-sketching.do-two-peaks-make-a-peak
+  title: "Do Two Peaks Make a Peak?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1630
+  responseSkills: { reasoning: 1610, proof: 1630 }
+  stem: |
+    The polynomials $f$ and $g$ both have a local maximum at $x = 2$. This means that for every $x$ close enough to 2, except 2 itself,
+    $$f(x) < f(2) \qquad \text{and} \qquad g(x) < g(2).$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f(x) + g(x)$ also has a local maximum at $x = 2$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: add, description: "Adds the two inequalities for x close to 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that f(x) + g(x) < f(2) + g(2) for every x close to 2 except 2, which is a local maximum", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Give an example to show that $f(x)g(x)$ doesn't have to have a local maximum at $x = 2$.
+      marks: 2
+      rating: 1630
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two polynomials that both have a local maximum at x = 2 (e.g. f(x) = g(x) = −(x − 2)²)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that their product doesn't have a local maximum there (e.g. the product (x − 2)⁴ has a local minimum)", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        Now suppose that $f(x) > 0$ and $g(x) > 0$ for every $x$ close enough to 2. Prove that $f(x)g(x)$ has a local maximum at $x = 2$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: compare, description: "Compares f(x)g(x) with f(2)g(2) in a valid way (e.g. through f(2)g(x), or by multiplying inequalities between positive numbers)", points: 1, dimension: reasoning }
+          - { id: positive, description: "Says where the positive values are used, and concludes that f(x)g(x) < f(2)g(2) for every x close to 2 except 2", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take any $x \ne 2$ that is close enough to 2 for both inequalities to be true. Add them:
+    $$f(x) + g(x) < f(2) + g(2).$$
+    So $f(x) + g(x)$ is less than its value at 2 for every other $x$ close to 2. That is a local maximum.
+
+    **(b)** Let $f(x) = g(x) = -(x - 2)^2$. Both have a local maximum at $x = 2$, with height 0. Their product is
+    $$f(x)g(x) = (x - 2)^4,$$
+    which is 0 at $x = 2$ and positive everywhere else. So the product has a local *minimum* there. The values of $f$ and $g$ are negative near 2, and multiplying two negative numbers that are further from 0 gives a larger number.
+
+    **(c)** Take $x \ne 2$ close to 2. Start with $f(x) < f(2)$ and multiply both sides by $g(x)$. This is positive, so the inequality keeps its direction:
+    $$f(x)g(x) < f(2)g(x).$$
+
+    Now multiply $g(x) < g(2)$ by $f(2)$. This is positive too, because $f(2) > f(x) > 0$:
+    $$f(2)g(x) < f(2)g(2).$$
+
+    Together, $f(x)g(x) < f(2)g(2)$. So the product has a local maximum at $x = 2$.
+
+# Rating: sees that turning points are sign changes of the derivative, and counts them from the two ends; nearest anchor: Specialist proofs near 1600.
+- id: meth.differentiation.curve-sketching.odd-number-of-turning-points
+  title: "Why the Number of Turning Points Must Be Odd"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1610
+  responseSkills: { calculation: 1500, reasoning: 1600, proof: 1610 }
+  stem: |
+    $f$ is a polynomial of degree 6 with a positive leading coefficient. A turning point is a local maximum or a local minimum.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graph of $f$ has an odd number of turning points.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: ends, description: "Finds the sign of f′ far to the left (negative) and far to the right (positive), with a reason (e.g. both ends of the graph go up, or f′ has odd degree)", points: 1, dimension: reasoning }
+          - { id: changes, description: "Says that f′ changes sign at every turning point", points: 1, dimension: reasoning }
+          - { id: flat, description: "Says that f′ doesn't change sign anywhere else (e.g. not at a horizontal point of inflection)", points: 1, dimension: reasoning }
+          - { id: parity, description: "Concludes that the number of sign changes from negative to positive must be odd", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        List every possible number of turning points.
+      marks: 2
+      rating: 1560
+      answer: { type: set, key: ['1', '3', '5'] }
+  solution: |
+    **(a)** Both ends of the graph go up, because the degree is even and the leading coefficient is positive. So far to the left the graph is falling, and $f'(x) < 0$. Far to the right it is rising, and $f'(x) > 0$.
+
+    Move along the graph from left to right and watch the sign of $f'(x)$. At a turning point the graph changes from rising to falling, or from falling to rising, so the sign changes. At a horizontal point of inflection the sign is the same on both sides. The sign can't change anywhere else, because $f'(x)$ must pass through 0 to change sign.
+
+    So the number of turning points is the number of times the sign changes. The sign starts as negative. After one change it is positive, after two it is negative again, and so on. It is positive only after an odd number of changes. Since it ends as positive, the number of turning points is odd.
+
+    **(b)** $f'$ has degree 5, so there are at most 5 stationary points. By (a), the number of turning points is 1, 3 or 5.
+
+    All three are possible. For example, $x^6$ has 1 turning point. A polynomial with $f'(x) = x(x^2 - 1)(x^2 + 1)$ has 3, and one with $f'(x) = x(x^2 - 1)(x^2 - 4)$ has 5.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        found = set()
+        # Derivatives of degree 5 with positive leading coefficient, built from real zeros and factors with none
+        for m in (0, 1, 2):
+            k = 5 - 2*m
+            d = expand(prod([x - i for i in range(k)])*(x**2 + 1)**m)
+            f = integrate(d, x)
+            assert degree(f, x) == 6
+            z = sorted(set(real_roots(Poly(diff(f, x), x))))
+            e = Rational(1, 100)
+            found.add(sum(1 for r in z if d.subs(x, r - e)*d.subs(x, r + e) < 0))
+        # An even number of sign changes would give both ends the same sign
+        assert found == {n for n in range(6) if n % 2 == 1}
+        return {"b": sorted(found)}
+
+# Rating: finds the common factor of the derivative that decides the kind of both points, and rules out every other cubic; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.curve-sketching.same-turning-points-different-curve
+  title: "The Same Turning Points on a Different Curve"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1700, proof: 1600 }
+  stem: |
+    The cubic $y = x^3 - 3x^2 + 4$ has a local maximum at $(0, 4)$ and a local minimum at $(2, 0)$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that no other cubic has stationary points at $(0, 4)$ and $(2, 0)$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: setup, description: "Writes down what the two stationary points say about a general cubic (e.g. its derivative is kx(x − 2), or four equations for its four coefficients)", points: 1, dimension: reasoning }
+          - { id: solve, description: "Uses the points to find every constant", points: 1, dimension: calculation }
+          - { id: only, description: "Concludes that the constants have only one possible set of values, which gives y = x³ − 3x² + 4", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For each number $c$, let
+        $$g(x) = x^3 - 3x^2 + 4 + cx^2(x - 2)^2.$$
+        Prove that the graph of $g$ has stationary points at $(0, 4)$ and $(2, 0)$, whatever the value of $c$ is.
+      marks: 2
+      rating: 1520
+      rubric:
+        criteria:
+          - { id: points, description: "Shows that the graph of g passes through both points for every c", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Shows that g′(0) = 0 and g′(2) = 0 for every c", points: 1, dimension: reasoning }
+    - id: c
+      prompt: |
+        For which values of $c$ is $(0, 4)$ a local maximum and $(2, 0)$ a local minimum of $g$?
+      marks: 4
+      rating: 1710
+      answer: { type: interval, variable: c, key: '(-\frac{3}{4}, \frac{3}{4})' }
+  solution: |
+    **(a)** The derivative of a cubic is a quadratic. Here its zeros are 0 and 2, so it is $kx(x - 2) = kx^2 - 2kx$ for some $k \ne 0$. The cubic is therefore
+    $$y = \frac{k}{3}x^3 - kx^2 + d$$
+    for some constant $d$. It passes through $(0, 4)$, so $d = 4$. It passes through $(2, 0)$, so
+    $$\frac{8k}{3} - 4k + 4 = 0, \qquad -\frac{4k}{3} = -4, \qquad k = 3.$$
+    There is only one possible value of each constant, and they give $y = x^3 - 3x^2 + 4$. So no other cubic works.
+
+    **(b)** The extra term $cx^2(x - 2)^2$ is 0 at $x = 0$ and at $x = 2$, so the graph still passes through both points.
+
+    Expand the extra term: $c(x^4 - 4x^3 + 4x^2)$. Its derivative is
+    $$c(4x^3 - 12x^2 + 8x) = 4cx(x^2 - 3x + 2) = 4cx(x - 1)(x - 2).$$
+    This is 0 at $x = 0$ and at $x = 2$ as well. So $g'(0) = 0$ and $g'(2) = 0$ for every $c$.
+
+    **(c)** The derivative of the cubic is $3x^2 - 6x = 3x(x - 2)$. Add the two parts and take out the common factor:
+    $$g'(x) = 3x(x - 2) + 4cx(x - 1)(x - 2) = x(x - 2)\left(3 + 4c(x - 1)\right).$$
+
+    Look at the last bracket near each point.
+
+    - Near $x = 0$ it is close to $3 - 4c$. The factor $x(x - 2)$ changes from positive to negative at 0. So there is a local maximum when $3 - 4c > 0$ and a local minimum when $3 - 4c < 0$.
+    - Near $x = 2$ it is close to $3 + 4c$. The factor $x(x - 2)$ changes from negative to positive at 2. So there is a local minimum when $3 + 4c > 0$ and a local maximum when $3 + 4c < 0$.
+
+    We need $3 - 4c > 0$ and $3 + 4c > 0$, so $-\dfrac{3}{4} < c < \dfrac{3}{4}$.
+
+    Check the two ends. If $c = \dfrac{3}{4}$, then $g'(x) = 3x^2(x - 2)$, which doesn't change sign at 0. If $c = -\dfrac{3}{4}$, then $g'(x) = -3x(x - 2)^2$, which doesn't change sign at 2. So neither end is included. Each of the other values of $c$, except 0, gives a different quartic with the same two turning points.
+  verify: |
+    def answers():
+        x, c = symbols("x c", real=True)
+        g = x**3 - 3*x**2 + 4 + c*x**2*(x - 2)**2
+        d = factor(diff(g, x))
+        assert d.subs(x, 0) == 0 and d.subs(x, 2) == 0
+        assert g.subs(x, 0) == 4 and g.subs(x, 2) == 0
+        def ok(v):
+            h = d.subs(c, v)
+            e = Rational(1, 1000)
+            s = [h.subs(x, t) for t in (-e, e, 2 - e, 2 + e)]
+            return s[0] > 0 and s[1] < 0 and s[2] < 0 and s[3] > 0
+        good = [v for v in [Rational(j, 20) for j in range(-40, 41)] if ok(v)]
+        edges = sorted(solve(cancel(d/(x*(x - 2))).subs(x, t), c)[0] for t in (0, 2))
+        assert good == [v for v in [Rational(j, 20) for j in range(-40, 41)] if edges[0] < v < edges[1]]
+        return {"c": Interval.open(edges[0], edges[1])}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: checks the sign of six derivatives, two with a zero that isn't a turning point; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.graphs-that-never-turn
+  title: "Which Graphs Never Turn Around?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1440
+  responseSkills: { reasoning: 1430 }
+  stem: |
+    A turning point is a local maximum or a local minimum. Which of these curves have no turning points? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$y = x^3 + 2x$' }
+        - { id: b, text: '$y = x^3 - 3x^2 + 3x$' }
+        - { id: c, text: '$y = x^5 - 5x$' }
+        - { id: d, text: '$y = x^4 + 4x$' }
+        - { id: e, text: '$y = x^2 - x^3$' }
+        - { id: f, text: '$y = x^5 + x^3$' }
+      answer: { type: multi-select, key: [a, b, f] }
+  solution: |
+    A turning point needs a derivative that changes sign.
+
+    - $y = x^3 + 2x$: $\dfrac{dy}{dx} = 3x^2 + 2$ is always positive. **No turning points.**
+    - $y = x^3 - 3x^2 + 3x$: $\dfrac{dy}{dx} = 3x^2 - 6x + 3 = 3(x - 1)^2$ is 0 at $x = 1$, but positive on both sides. The point is a horizontal point of inflection. **No turning points.**
+    - $y = x^5 - 5x$: $\dfrac{dy}{dx} = 5(x^4 - 1)$ is 0 at $x = \pm 1$, and changes sign at both. **Two turning points.**
+    - $y = x^4 + 4x$: $\dfrac{dy}{dx} = 4(x^3 + 1)$ changes from negative to positive at $x = -1$. **One turning point.**
+    - $y = x^2 - x^3$: $\dfrac{dy}{dx} = x(2 - 3x)$ changes sign at $x = 0$ and at $x = \dfrac{2}{3}$. **Two turning points.**
+    - $y = x^5 + x^3$: $\dfrac{dy}{dx} = x^2(5x^2 + 3)$ is 0 only at $x = 0$, and positive on both sides. **No turning points.**
+
+# Rating: slides the cubic to the origin so that one unknown is left; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.resting-on-the-axis
+  title: "A Cubic That Rests on the x-Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1570
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { p: 3, H: 4, c: 27, d: 3, q: '0', m: '1', e: 2 }
+    - { p: 5, H: 32, c: 216, d: 6, q: '-1', m: '1', e: 4 }
+    - { p: 1, H: 32, c: 216, d: 6, q: '-5', m: '-3', e: 4 }
+    - { p: 4, H: 108, c: 729, d: 9, q: '-5', m: '-2', e: 6 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has a local minimum on the $x$-axis, at $({{p}}, 0)$. Its local maximum is at a height of {{H}}.
+  parts:
+    - id: a
+      prompt: |
+        At which other value of $x$ does the curve meet the $x$-axis?
+      rating: 1570
+      answer: { type: numeric, key: '{{q}}' }
+    - id: b
+      prompt: |
+        Find the $x$-coordinate of the local maximum.
+      rating: 1550
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    The curve touches the $x$-axis at $x = {{p}}$, so its equation is $y = (x - {{p}})^2(x - q)$, where $q$ is the other intercept. The local maximum is to the left of the local minimum, so $q < {{p}}$.
+
+    Move the curve {{p}} units to the left. This changes no heights, and puts the local minimum at the origin. The other intercept is now at $-d$, where $d = {{p}} - q > 0$. The moved curve is
+    $$y = x^2(x + d) = x^3 + dx^2, \qquad \frac{dy}{dx} = 3x^2 + 2dx = x(3x + 2d).$$
+    So its local maximum is at $x = -\dfrac{2d}{3}$, and its height is
+    $$\frac{4d^2}{9}\left(-\frac{2d}{3} + d\right) = \frac{4d^3}{27}.$$
+
+    **(a)** This height is {{H}}, so $d^3 = \dfrac{27 \times {{H}} }{4} = {{c}}$ and $d = {{d}}$. So $q = {{p}} - {{d}} = {{q}}$.
+
+    **(b)** The local maximum is $\dfrac{2d}{3} = {{e}}$ units to the left of the local minimum, at $x = {{p}} - {{e}} = {{m}}$.
+  verify: |
+    def answers(p, H, **rest):
+        x, q = symbols("x q", real=True)
+        f = (x - p)**2*(x - q)
+        peak = [r for r in solve(diff(f, x), x) if r != p][0]
+        qs = [s for s in solve(expand(f.subs(x, peak)) - H, q) if s.is_real and s < p]
+        assert len(qs) == 1
+        return {"a": qs[0], "b": peak.subs(q, qs[0])}
+
+# Rating: finds an identity and sees that f′ = 0 leaves only the line; nearest anchor: z⁴ + 4 as a product of two quadratics (1620).
+- id: meth.differentiation.curve-sketching.line-without-the-points
+  title: "The Line Through Two Points You Never Find"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, proof: 1610 }
+  variants:
+    - { f: 'x^3 - 3x^2 - 6x + 4', h: 1, g: 'x^2 - 2x - 2', D: '3x^2 - 6x - 6', E: 'x^3 - 3x^2 + 2', m: -6, c: 2, L: '-6x + 2', F: 'x**3 - 3*x**2 - 6*x + 4' }
+    - { f: 'x^3 - 6x^2 + 3x + 1', h: 2, g: 'x^2 - 4x + 1', D: '3x^2 - 12x + 3', E: 'x^3 - 6x^2 + 9x - 2', m: -6, c: 3, L: '-6x + 3', F: 'x**3 - 6*x**2 + 3*x + 1' }
+    - { f: 'x^3 - 3x^2 - 3x + 5', h: 1, g: 'x^2 - 2x - 1', D: '3x^2 - 6x - 3', E: 'x^3 - 3x^2 + x + 1', m: -4, c: 4, L: '-4x + 4', F: 'x**3 - 3*x**2 - 3*x + 5' }
+    - { f: 'x^3 - 6x^2 + 6x - 3', h: 2, g: 'x^2 - 4x + 2', D: '3x^2 - 12x + 6', E: 'x^3 - 6x^2 + 10x - 4', m: -4, c: 1, L: '-4x + 1', F: 'x**3 - 6*x**2 + 6*x - 3' }
+  stem: |
+    The graph of $f(x) = {{f}}$ has two stationary points, and their $x$-coordinates aren't rational.
+  parts:
+    - id: a
+      prompt: |
+        There are numbers $m$ and $c$ for which
+        $$f(x) = \frac{1}{3}(x - {{h}})f'(x) + mx + c$$
+        for every $x$. Find $m$ and $c$, in that order.
+      rating: 1500
+      answer: { type: list, key: ['{{m}}', '{{c}}'] }
+    - id: b
+      prompt: |
+        Use part (a) to find the equation of the straight line through both stationary points, without finding the points. Explain your reasoning.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: zero, description: "Uses the fact that f′(x) = 0 at each stationary point", points: 1, dimension: reasoning }
+          - { id: line, description: "Deduces that each stationary point satisfies y = mx + c, with the values from part (a)", points: 1, dimension: proof }
+          - { id: only, description: "Concludes that this is the line through both, because only one line passes through two points", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f'(x) = {{D}}$, so $\dfrac{1}{3}f'(x) = {{g}}$. Expand:
+    $$(x - {{h}})({{g}}) = {{E}}.$$
+    Take this away from $f(x)$. What is left is $mx + c = {{L}}$, so $m = {{m}}$ and $c = {{c}}$.
+
+    **(b)** At a stationary point, $f'(x) = 0$. So the first part of the formula in (a) is 0, and
+    $$f(x) = {{L}}.$$
+    So both stationary points are on the line $y = {{L}}$. Only one straight line passes through two different points, so this is the line through them.
+  verify: |
+    def answers(F, h, **rest):
+        x = symbols("x")
+        f = sympify(F)
+        a, b = solve(diff(f, x), x)
+        m = simplify((f.subs(x, b) - f.subs(x, a))/(b - a))
+        c = simplify(f.subs(x, a) - m*a)
+        assert expand(f - (x - h)*diff(f, x)/3 - m*x - c) == 0
+        return {"a": [m, c]}
+
+# Rating: splits into cases by where the turning point is; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.values-kept-close-together
+  title: "Keeping the Greatest and Least Values Close Together"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { f: 'x^2 - 6x + 11', b: 6, c: 11, h: 3, e: 2, w: 4, u: '-1', k: '1', v: 2, d: 4 }
+    - { f: 'x^2 - 10x + 21', b: 10, c: 21, h: 5, e: -4, w: 2, u: '3', k: '4', v: 1, d: 1 }
+    - { f: 'x^2 - 4x + 9', b: 4, c: 9, h: 2, e: 5, w: 6, u: '-4', k: '-1', v: 3, d: 9 }
+    - { f: 'x^2 - 8x + 3', b: 8, c: 3, h: 4, e: -13, w: 8, u: '-4', k: '0', v: 4, d: 16 }
+  stem: |
+    Let $f(x) = {{f}}$ on the interval $k \le x \le k + {{w}}$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ is the global minimum of $f$ at a stationary point?
+      rating: 1470
+      answer: { type: interval, key: '[{{u}}, {{h}}]', variable: k }
+    - id: b
+      prompt: |
+        Find the value of $k$ for which the difference between the global maximum and the global minimum is as small as possible. $k =$
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: |
+        Find this smallest difference.
+      rating: 1560
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    **(a)** $f'(x) = 2x - {{b}}$, so the only stationary point is at $x = {{h}}$. It is a local minimum, and the lowest point of the whole graph. The global minimum is there exactly when the interval contains {{h}}. This needs $k \le {{h}}$ and $k + {{w}} \ge {{h}}$, so ${{u}} \le k \le {{h}}$.
+
+    **(b)** Write $f(x) = (x - {{h}})^2 + ({{e}})$. The height at each $x$ depends only on its distance from {{h}}.
+
+    - If the interval contains {{h}}, the least value is ${{e}}$. The greatest value is at the end farther from {{h}}. The two ends are {{w}} apart, so one of them is at least {{v}} from {{h}}. So the difference is at least ${{v}}^2 = {{d}}$. It is exactly {{d}} only when both ends are {{v}} from {{h}}, so $k = {{h}} - {{v}} = {{k}}$.
+    - If the interval doesn't contain {{h}}, let the nearer end be a distance $s > 0$ from it. The farther end is at $s + {{w}}$. The difference is $(s + {{w}})^2 - s^2 = {{w}}^2 + 2 \times {{w}}s$, which is more than ${{w}}^2$, so it is more than {{d}}.
+
+    So the difference is smallest when $k = {{k}}$.
+
+    **(c)** From part (b), the smallest difference is {{d}}.
+  verify: |
+    def answers(b, c, w, **rest):
+        x, k = symbols("x k", real=True)
+        f = lambda t: t**2 - b*t + c
+        s = Rational(b, 2)
+        def spread(k):
+            pts = [k, k + w] + ([s] if k <= s <= k + w else [])
+            vals = [f(t) for t in pts]
+            return max(vals) - min(vals)
+        best = min((spread(Rational(i, 8)), Rational(i, 8)) for i in range(-160, 161))
+        # The spread is a quadratic on each piece, so check that both neighbors are larger.
+        assert spread(best[1] - Rational(1, 100)) > best[0] and spread(best[1] + Rational(1, 100)) > best[0]
+        return {"a": Interval(s - w, s), "b": best[1], "c": best[0]}
+
+# Rating: one idea, testing the sign of the derivative at the midpoint; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.which-side-of-the-middle
+  title: "Which Side of the Middle Is the Peak?"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1720 }
+  stem: |
+    The curve $y = (x - a)(x - b)(x - c)$, where $a < b < c$, crosses the $x$-axis at $a$, $b$ and $c$. It has a local maximum between $a$ and $b$, and a local minimum between $b$ and $c$. Prove that the local maximum is always closer to $x = a$ than to $x = b$.
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds the derivative in terms of a, b and c, or the heights at equal distances on either side of the midpoint of a and b", points: 1, dimension: reasoning }
+          - { id: midpoint, description: "Considers the derivative at the midpoint of a and b, or compares the stationary point with the midpoint in another way", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows that the gradient at the midpoint is negative (e.g. it is −(b − a)²/4), or that the curve is higher on the side nearer to a", points: 1, dimension: proof }
+          - { id: conclude, description: "Explains why this puts the local maximum to the left of the midpoint", points: 1, dimension: proof }
+  solution: |
+    Expand the product:
+    $$y = x^3 - (a + b + c)x^2 + (ab + bc + ca)x - abc,$$
+    so
+    $$\frac{dy}{dx} = 3x^2 - 2(a + b + c)x + ab + bc + ca.$$
+
+    Let $m = \dfrac{a + b}{2}$ be the middle of the interval from $a$ to $b$. Then $a + b = 2m$, and $bc + ca = c(a + b) = 2mc$. At $x = m$ the gradient is
+    $$\begin{aligned}
+    3m^2 - 2(2m + c)m + ab + 2mc &= ab - m^2 \\
+    &= ab - \frac{(a + b)^2}{4} \\
+    &= -\frac{(b - a)^2}{4}.
+    \end{aligned}$$
+    Since $a \ne b$, this is negative. So the curve is already falling at $x = m$.
+
+    The derivative is a quadratic in $x$ with a positive leading coefficient, so it is negative only between its two zeros. These are the $x$-coordinates of the local maximum and the local minimum. So $m$ is between them, and the local maximum is to the left of $m$. It is between $a$ and $m$, so it is closer to $a$ than to $b$.
+
+# Rating: finds when a derivative with a constant in it never changes sign; nearest anchor: Specialist questions near 1450.
+- id: meth.differentiation.curve-sketching.tilting-until-it-stops-turning
+  title: "Tilting a Cubic Until It Stops Turning"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { b: 6, d: 12, m: 2, D: 144, k: 12, y: 8, p: 1, P: 3, q: 9, s: 3 }
+    - { b: 3, d: 6, m: 1, D: 36, k: 3, y: 1, p: 0, P: 0, q: 0, s: 2 }
+    - { b: 9, d: 18, m: 3, D: 324, k: 27, y: 27, p: 1, P: 3, q: 15, s: 5 }
+    - { b: 12, d: 24, m: 4, D: 576, k: 48, y: 64, p: 2, P: 12, q: 36, s: 6 }
+  stem: |
+    The curve $y = x^3 - {{b}}x^2$ has a local maximum and a local minimum. Now add $kx$, where $k$ is a constant. The curve becomes
+    $$y = x^3 - {{b}}x^2 + kx.$$
+    A turning point is a local maximum or a local minimum.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the new curve have no turning points?
+      marks: 2
+      rating: 1470
+      answer: { type: interval, variable: k, key: '[{{k}}, \infty)' }
+    - id: b
+      prompt: |
+        For the smallest of these values of $k$, the curve has a horizontal point of inflection. Find its coordinates.
+      marks: 2
+      rating: 1450
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{m}}, {{y}})'] }] }
+    - id: c
+      prompt: |
+        For which value of $k$ is the local maximum at $x = {{p}}$?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    $\dfrac{dy}{dx} = 3x^2 - {{d}}x + k$, a quadratic that opens upward.
+
+    **(a)** A turning point needs the gradient to change sign. This happens only if the quadratic has two different zeros. So there are no turning points when its discriminant isn't positive:
+    $${{d}}^2 - 12k \le 0, \qquad k \ge \frac{ {{D}} }{12} = {{k}}.$$
+
+    **(b)** When $k = {{k}}$, $\dfrac{dy}{dx} = 3(x - {{m}})^2$. This is 0 at $x = {{m}}$ and positive on both sides. At $x = {{m}}$,
+    $$y = {{m}}^3 - {{b}} \times {{m}}^2 + {{k}} \times {{m}} = {{y}}.$$
+    So the horizontal point of inflection is at $({{m}}, {{y}})$.
+
+    **(c)** The gradient must be 0 at $x = {{p}}$:
+    $$3 \times {{p}}^2 - {{d}} \times {{p}} + k = 0, \qquad \text{so} \qquad k = {{q}}.$$
+
+    Check the kind of point. With this $k$, $\dfrac{dy}{dx} = 3(x - {{p}})(x - {{s}})$. This changes from positive to negative at $x = {{p}}$, so it is a local maximum.
+  verify: |
+    def answers(b, p, **rest):
+        x, k = symbols("x k", real=True)
+        f = x**3 - b*x**2 + k*x
+        kmin = solve(discriminant(diff(f, x), x), k)[0]
+        assert discriminant(diff(f, x), x).subs(k, kmin + 1) < 0
+        at = solve(diff(f, x).subs(k, kmin), x)[0]
+        q = solve(diff(f, x).subs(x, p), k)[0]
+        g = diff(f, x).subs(k, q)
+        assert g.subs(x, p - Rational(1, 100)) > 0 and g.subs(x, p + Rational(1, 100)) < 0
+        return {"a": Interval(kmin, oo), "b": [Tuple(at, f.subs({k: kmin, x: at}))], "c": q}
+
+# Rating: finds the extremes, then sees that the best level is halfway between them and proves it; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.level-line-that-stays-closest
+  title: "The Level Line That Stays Closest to a Curve"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1580
+  responseSkills: { calculation: 1510, reasoning: 1570, proof: 1580 }
+  variants:
+    - { f: 'x^3 - 3x^2 + 5', F: 'x**3 - 3*x**2 + 5', d: '3x(x - 2)', s: 0, t: 2, S: 5, T: 1, a: -1, b: 4, A: 1, B: 21, M: 21, m: 1, c: '11', D: '10' }
+    - { f: 'x^3 - 12x', F: 'x**3 - 12*x', d: '3(x + 2)(x - 2)', s: -2, t: 2, S: 16, T: -16, a: -3, b: 5, A: 9, B: 65, M: 65, m: -16, c: '24.5', D: '40.5' }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', d: '3(x - 1)(x - 3)', s: 1, t: 3, S: 4, T: 0, a: 0, b: 5, A: 0, B: 20, M: 20, m: 0, c: '10', D: '10' }
+    - { f: 'x^3 - 3x', F: 'x**3 - 3*x', d: '3(x + 1)(x - 1)', s: -1, t: 1, S: 2, T: -2, a: -3, b: 2, A: -18, B: 2, M: 2, m: -18, c: '-8', D: '10' }
+  stem: |
+    A computer replaces the curve $y = {{f}}$, for ${{a}} \le x \le {{b}}$, by one horizontal line $y = c$. The *error* of the line is the greatest vertical distance between the line and the curve on this interval.
+  parts:
+    - id: a
+      prompt: |
+        Find the global maximum and the global minimum of ${{f}}$ on this interval, in that order.
+      marks: 2
+      rating: 1420
+      answer: { type: list, key: ['{{M}}', '{{m}}'] }
+    - id: b
+      prompt: |
+        Find the value of $c$ for which the error is as small as possible. $c =$
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{c}}' }
+    - id: c
+      prompt: |
+        Prove that every other horizontal line has a greater error.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: distances, description: "Finds the error of the line in part (b), or says that the distances to the highest and lowest points are equal", points: 1, dimension: reasoning }
+          - { id: move, description: "Shows that moving the line up or down makes it farther from the lowest or the highest point", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivative is ${{d}}$, so the stationary points are at $x = {{s}}$ and $x = {{t}}$, where the heights are {{S}} and {{T}}. At the ends, $x = {{a}}$ gives {{A}} and $x = {{b}}$ gives {{B}}. So the global maximum is {{M}} and the global minimum is {{m}}.
+
+    **(b)** The curve takes every height from {{m}} to {{M}}, so the point farthest from the line is always the highest or the lowest one. To keep both distances small, put the line halfway between them:
+    $$c = \frac{ {{M}} + ({{m}})}{2} = {{c}}.$$
+
+    **(c)** With this $c$, the highest and lowest points are both {{D}} units from the line, and no point of the curve is farther. So the error is {{D}}.
+
+    Now take another line. If it is higher, then it is more than {{D}} units above the lowest point. If it is lower, then it is more than {{D}} units below the highest point. Both of these points are on the curve. So the error is more than {{D}} in either case.
+  verify: |
+    def answers(F, a, b, **rest):
+        x = symbols("x", real=True)
+        f = sympify(F, locals={"x": x})
+        pts = [Integer(a), Integer(b)] + [r for r in solve(diff(f, x), x) if a < r < b]
+        v = [f.subs(x, p) for p in pts]
+        error = lambda c: max(abs(max(v) - c), abs(min(v) - c))
+        c = min((Rational(i, 4) for i in range(-200, 400)), key=error)
+        assert error(c - Rational(1, 1000)) > error(c) and error(c + Rational(1, 1000)) > error(c)
+        return {"a": [max(v), min(v)], "b": c}
+
+# Rating: classifies four stationary points, then reads the crossings of a level line where a peak is lower than a valley; nearest anchor: Specialist questions near 1580.
+- id: meth.differentiation.curve-sketching.peak-lower-than-a-valley
+  title: "A Local Maximum Below a Local Minimum"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1600 }
+  stem: |
+    Let $f(x) = 3x^5 - 25x^3 + 60x$. You may use
+    $$f'(x) = 15(x^2 - 1)(x^2 - 4).$$
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of all the local maximums of the graph of $f$.
+      marks: 2
+      rating: 1430
+      answer: { type: set, element: point, key: ['(-2, -16)', '(1, 38)'] }
+    - id: b
+      prompt: |
+        Find the coordinates of all the local minimums.
+      marks: 2
+      rating: 1430
+      answer: { type: set, element: point, key: ['(-1, -38)', '(2, 16)'] }
+    - id: c
+      prompt: |
+        For which values of $k$ does the equation $f(x) = k$ have exactly three real solutions?
+      marks: 3
+      rating: 1580
+      answer: { type: interval, variable: k, key: '(-38, -16) \cup (16, 38)' }
+    - id: d
+      prompt: |
+        A polynomial of degree 5 can have five real zeros. Prove that $f(x) - k$ never has five different real zeros, whatever the value of $k$ is.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: needed, description: "Finds what five solutions would need (e.g. one on each side of every stationary point, so k is less than both local maximums and greater than both local minimums)", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Shows that this is impossible, because k would be less than −16 and greater than 16", points: 1, dimension: proof }
+  solution: |
+    **(a), (b)** $f'(x) = 0$ at $x = -2$, $-1$, $1$ and $2$. The sign of $f'(x)$ between them is
+
+    | $x$ | $x < -2$ | $-2 < x < -1$ | $-1 < x < 1$ | $1 < x < 2$ | $x > 2$ |
+    |---|---|---|---|---|---|
+    | $f'(x)$ | $+$ | $-$ | $+$ | $-$ | $+$ |
+
+    So there are local maximums at $x = -2$ and $x = 1$, and local minimums at $x = -1$ and $x = 2$. The heights are $f(-2) = -16$, $f(-1) = -38$, $f(1) = 38$ and $f(2) = 16$.
+
+    The local maximum at $(-2, -16)$ is *lower* than the local minimum at $(2, 16)$. A local maximum only has to be higher than the points close to it.
+
+    **(c)** Follow the graph from left to right. It rises to $-16$, falls to $-38$, rises to $38$, falls to $16$, then rises forever. A horizontal line at height $k$ crosses
+
+    - the first two pieces once each if $-38 < k < -16$, and neither of them if $k > -16$;
+    - the middle piece once if $-38 < k < 38$;
+    - the last two pieces once each if $16 < k < 38$, and neither of them if $k < 16$.
+
+    So there are three crossings when $-38 < k < -16$ or $16 < k < 38$. If $-16 < k < 16$, there is only the one on the middle piece. If $k > 38$ or $k < -38$, there is only one, on the last or the first piece. If $k$ is one of the four heights $\pm 16$ or $\pm 38$, the line touches the graph at one stationary point and crosses it once, so there are two solutions.
+
+    **(d)** The graph is made of five pieces that always rise or always fall. So each piece meets a horizontal line at most once, and five different solutions would need one on every piece. The first piece never goes above $-16$, so $k \le -16$. The last piece never goes below $16$, so $k \ge 16$. No number does both, so there are never five.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = 3*x**5 - 25*x**3 + 60*x
+        assert expand(diff(f, x) - 15*(x**2 - 1)*(x**2 - 4)) == 0
+        s = sorted(solve(diff(f, x), x))
+        e = Rational(1, 1000)
+        up = [Tuple(r, f.subs(x, r)) for r in s if f.subs(x, r - e) < f.subs(x, r) > f.subs(x, r + e)]
+        low = [Tuple(r, f.subs(x, r)) for r in s if f.subs(x, r - e) > f.subs(x, r) < f.subs(x, r + e)]
+        h = sorted(f.subs(x, r) for r in s)
+        count = lambda k: Poly(f - k, x).count_roots()
+        ends = [-oo] + h + [oo]
+        three = [Interval.open(p, q) for p, q in zip(ends, ends[1:]) if count(p + 1 if p != -oo else q - 1) == 3]
+        assert all(count(v) != 3 for v in h) and max(count(v + e) for v in h) == 3
+        return {"a": up, "b": low, "c": Union(*three)}
+
+# Rating: sees that touching the axis twice makes the quartic a perfect square, then works back from a height; nearest anchor: Specialist questions near 1590.
+- id: meth.differentiation.curve-sketching.resting-on-the-axis-twice
+  title: "A Quartic That Rests on the Axis Twice"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, proof: 1550 }
+  variants:
+    - { m: 1, H: 16, h: 2, p: -1, q: 3, s: 2, P: -3, A: -4 }
+    - { m: 2, H: 81, h: 3, p: -1, q: 5, s: 4, P: -5, A: -8 }
+    - { m: 5, H: 16, h: 2, p: 3, q: 7, s: 10, P: 21, A: -20 }
+    - { m: 4, H: 1, h: 1, p: 3, q: 5, s: 8, P: 15, A: -16 }
+  stem: |
+    A curve $y = x^4 + ax^3 + bx^2 + cx + d$ has two local minimums, and both are on the $x$-axis. So the curve touches the axis at two points and never goes below it. You may use the fact that its equation can then be written as
+    $$y = (x - p)^2(x - q)^2, \qquad \text{where } p < q.$$
+  parts:
+    - id: a
+      prompt: |
+        Let $p = -h$ and $q = h$, where $h > 0$, so that the two points are the same distance from the $y$-axis. Prove that the curve has one local maximum, at $(0, h^4)$.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: derivative, description: "Expands the product and differentiates it", points: 1, dimension: reasoning }
+          - { id: points, description: "Finds all three stationary points", points: 1, dimension: reasoning }
+          - { id: nature, description: "Shows that only the one at x = 0 is a local maximum, with height h⁴", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The curve is moved to the right or to the left, so that its local maximum is at $({{m}}, {{H}})$. Find the $x$-coordinates of the two local minimums. $x =$
+      marks: 2
+      rating: 1580
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: c
+      prompt: |
+        Find the coefficient $a$ of $x^3$ in the equation of the curve in part (b). $a =$
+      marks: 2
+      rating: 1610
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** Here $y = (x + h)^2(x - h)^2 = (x^2 - h^2)^2 = x^4 - 2h^2x^2 + h^4$. So
+    $$\frac{dy}{dx} = 4x^3 - 4h^2x = 4x(x + h)(x - h),$$
+    which is 0 at $x = -h$, $0$ and $h$. The curve is never below the axis, and it is on the axis at $x = \pm h$, so these two are local minimums. For $x$ just less than 0 the derivative is positive, and for $x$ just more than 0 it is negative. So the only local maximum is at $x = 0$, where $y = h^4$.
+
+    **(b)** Moving the curve sideways doesn't change any heights. So the local maximum is halfway between the two local minimums, and its height is $h^4$, where $h$ is the distance from the middle to each of them. Now $h^4 = {{H}}$ gives $h = {{h}}$. The local minimums are at $x = {{m}} - {{h}} = {{p}}$ and $x = {{m}} + {{h}} = {{q}}$.
+
+    **(c)** The two factors multiply to
+    $$(x - p)(x - q) = x^2 - (p + q)x + pq = x^2 - {{s}}x + ({{P}}).$$
+
+    The equation of the curve is the square of this. In the square, $x^3$ comes only from $x^2 \times (-{{s}}x)$, twice. So $a = -2 \times {{s}} = {{A}}$.
+  verify: |
+    def answers(m, H, **rest):
+        x, h = symbols("x h", positive=True)
+        r = [v for v in solve(h**4 - H, h) if v.is_positive]
+        assert len(r) == 1
+        X = symbols("X", real=True)
+        f = expand(((X - m)**2 - r[0]**2)**2)
+        low = [v for v in solve(diff(f, X), X) if f.subs(X, v) == 0]
+        assert f.subs(X, m) == H
+        return {"b": low, "c": Poly(f, X).coeff_monomial(X**3)}
+
+# Rating: one idea, looking at the lowest point of the sum, where its derivative is 0; nearest anchor: Specialist questions near 1660.
+- id: meth.differentiation.curve-sketching.adding-every-derivative
+  title: "A Polynomial Plus All of Its Derivatives"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1740
+  responseSkills: { calculation: 1450, reasoning: 1720, proof: 1740 }
+  stem: |
+    Start with a polynomial $p(x)$ and differentiate it again and again. Each derivative has a lower degree than the one before, so in the end we get 0. Let $s(x)$ be the sum of $p(x)$ and all of these derivatives.
+
+    For example, if $p(x) = x^3$, the derivatives are $3x^2$, $6x$, $6$ and $0$, so $s(x) = x^3 + 3x^2 + 6x + 6$.
+  parts:
+    - id: a
+      prompt: |
+        Find $s(x)$ when $p(x) = x^4 + 1$. $s(x) =$
+      rating: 1390
+      answer: { type: expression, key: 'x^4 + 4x^3 + 12x^2 + 24x + 25', vars: { x: { domain: [-3, 3] } } }
+    - id: b
+      prompt: |
+        Prove that for every polynomial $p(x)$, $s(x) - s'(x) = p(x)$.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: shift, description: "Finds that s′(x) is the sum of all the derivatives, without p(x) itself", points: 1, dimension: reasoning }
+          - { id: subtract, description: "Subtracts and concludes that only p(x) is left", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose that $p(x) \ge 0$ for every real number $x$. Prove that $s(x) \ge 0$ for every real number $x$. You may use the fact that $s(x)$ then has a global minimum.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: lowest, description: "Considers the value of x at which s(x) has its global minimum", points: 1, dimension: reasoning }
+          - { id: zero, description: "Uses the fact that s′ is 0 there", points: 1, dimension: reasoning }
+          - { id: value, description: "Uses part (b) to find that s and p are equal at this point, so the least value of s isn't negative", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that s(x) ≥ 0 for every x, because no value of s is less than its global minimum", points: 1, dimension: proof }
+  solution: |
+    **(a)** The derivatives of $x^4 + 1$ are $4x^3$, $12x^2$, $24x$, $24$ and $0$. Add them all to $x^4 + 1$:
+    $$s(x) = x^4 + 4x^3 + 12x^2 + 24x + 25.$$
+
+    **(b)** Write $p_1$ for the derivative of $p$, $p_2$ for the derivative of $p_1$, and so on, until $p_n$ is the last one that isn't 0. Then
+    $$s(x) = p(x) + p_1(x) + p_2(x) + \cdots + p_n(x).$$
+
+    Differentiate each term. Each one becomes the next, and the last becomes 0:
+    $$s'(x) = p_1(x) + p_2(x) + \cdots + p_n(x).$$
+
+    Subtract. Everything cancels except $p(x)$, so $s(x) - s'(x) = p(x)$.
+
+    **(c)** Let the global minimum of $s$ be at $x = m$. The domain is all real numbers, so it has no ends, and the global minimum is at a stationary point. So $s'(m) = 0$. By part (b),
+    $$s(m) = p(m) + s'(m) = p(m) \ge 0.$$
+
+    So the least value of $s$ isn't negative. Every other value of $s$ is at least as large, so $s(x) \ge 0$ for every real number $x$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        p = x**4 + 1
+        s, d = p, diff(p, x)
+        while d != 0:
+            s, d = s + d, diff(d, x)
+        assert expand(s - diff(s, x) - p) == 0
+        return {"a": expand(s)}
+
+# Rating: three conditions on a derivative, compared with its factors; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.quartic-from-three-stationary-points
+  title: "A Quartic From Its Three Stationary Points"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1430 }
+  variants:
+    - { p: '-1', q: '1', r: '3', F: '(x + 1)(x - 1)(x - 3)', E: '4x^3 - 12x^2 - 4x + 12', a: '-4', b: '-2', c: '12', A: '-12', B: '-4', C: '12' }
+    - { p: '-2', q: '1', r: '4', F: '(x + 2)(x - 1)(x - 4)', E: '4x^3 - 12x^2 - 24x + 32', a: '-4', b: '-12', c: '32', A: '-12', B: '-24', C: '32' }
+    - { p: '-3', q: '-1', r: '1', F: '(x + 3)(x + 1)(x - 1)', E: '4x^3 + 12x^2 - 4x - 12', a: '4', b: '-2', c: '-12', A: '12', B: '-4', C: '-12' }
+    - { p: '1', q: '2', r: '3', F: '(x - 1)(x - 2)(x - 3)', E: '4x^3 - 24x^2 + 44x - 24', a: '-8', b: '22', c: '-24', A: '-24', B: '44', C: '-24' }
+  stem: |
+    The curve $y = x^4 + ax^3 + bx^2 + cx$ has stationary points at $x = {{p}}$, $x = {{q}}$ and $x = {{r}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $a$, $b$ and $c$, in that order.
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+  solution: |
+    The derivative is $\dfrac{dy}{dx} = 4x^3 + 3ax^2 + 2bx + c$. It is a cubic with leading coefficient 4, and it is 0 at the three given values of $x$. So it must be
+    $$\frac{dy}{dx} = 4{{F}} = {{E}}.$$
+    Compare the coefficients:
+    $$3a = {{A}}, \qquad 2b = {{B}}, \qquad c = {{C}}.$$
+    So $a = {{a}}$, $b = {{b}}$ and $c = {{c}}$.
+
+    (Putting each $x$-value into $\dfrac{dy}{dx} = 0$ gives three simultaneous equations with the same solution.)
+  verify: |
+    def answers(p, q, r, **rest):
+        x, a, b, c = symbols("x a b c")
+        d = diff(x**4 + a*x**3 + b*x**2 + c*x, x)
+        s = solve([d.subs(x, int(t)) for t in (p, q, r)], [a, b, c], dict=True)
+        assert len(s) == 1
+        return {"a": [s[0][a], s[0][b], s[0][c]]}
+
+# Rating: finds a greatest value at a corner, where there is no stationary point, and justifies it; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.differentiation.curve-sketching.lower-of-two-graphs
+  title: "Following the Lower of Two Graphs"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  variants:
+    - { u: 'x^2', k: 6, e: 'x^2 + x - 6', f: '(x - 2)(x + 3)', s: 2, M: 4, A: 1 }
+    - { u: 'x^2', k: 12, e: 'x^2 + x - 12', f: '(x - 3)(x + 4)', s: 3, M: 9, A: 1 }
+    - { u: '2x^2', k: 10, e: '2x^2 + x - 10', f: '(x - 2)(2x + 5)', s: 2, M: 8, A: 2 }
+    - { u: 'x^2', k: 20, e: 'x^2 + x - 20', f: '(x - 4)(x + 5)', s: 4, M: 16, A: 1 }
+  stem: |
+    For each $x \ge 0$, $h(x)$ is the smaller of the two numbers ${{u}}$ and ${{k}} - x$. (If they are equal, $h(x)$ is that number.)
+  parts:
+    - id: a
+      prompt: |
+        Find the value of $x$ at which $h(x)$ is greatest. $x =$
+      rating: 1490
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Find the global maximum of $h$.
+      rating: 1470
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: |
+        Prove that this is the global maximum.
+      marks: 2
+      rating: 1510
+      rubric:
+        criteria:
+          - { id: left, description: "Shows that h(x) is smaller for every x to the left, because the curve it follows is increasing", points: 1, dimension: reasoning }
+          - { id: right, description: "Shows that h(x) is smaller for every x to the right, because the line is decreasing", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** and **(b)** The graphs of $y = {{u}}$ and $y = {{k}} - x$ meet where
+    $${{u}} = {{k}} - x, \qquad {{e}} = 0, \qquad {{f}} = 0.$$
+    For $x \ge 0$ the only solution is $x = {{s}}$, and the height there is ${{k}} - {{s}} = {{M}}$.
+
+    Before this point the curve $y = {{u}}$ is lower, and after it the line is lower. So the graph of $h$ goes up along the curve to $({{s}}, {{M}})$ and then down along the line. Its highest point is at $x = {{s}}$, and the global maximum is {{M}}.
+
+    **(c)** If $0 \le x < {{s}}$, then $h(x) = {{u}}$. This increases with $x$ (its derivative is positive for $x > 0$), so $h(x) < {{M}}$. If $x > {{s}}$, then $h(x) = {{k}} - x$. This decreases as $x$ increases, so $h(x) < {{k}} - {{s}} = {{M}}$ again. So $h(x)$ is never greater than {{M}}.
+
+    (There is no stationary point here. The graph has a corner, so checking only where a derivative is 0 would miss it.)
+  verify: |
+    def answers(A, k, **rest):
+        h = lambda t: min(A*t**2, k - t)
+        grid = [Rational(j, 100) for j in range(0, 100*k + 1)]
+        top = max(h(t) for t in grid)
+        at = [t for t in grid if h(t) == top]
+        assert len(at) == 1
+        x = symbols("x", positive=True)
+        assert solve(A*x**2 - k + x, x) == at
+        return {"a": at[0], "b": top}
+
+# Rating: counts crossings of a turning line by moving to a cubic with a constant in it; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.differentiation.curve-sketching.line-turning-about-a-point
+  title: "A Line That Turns About a Point"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1620
+  responseSkills: { calculation: 1580, reasoning: 1610 }
+  variants:
+    - { c: 2, m: 3, u: '-1', h: 1, H: 1 }
+    - { c: 16, m: 12, u: '-2', h: 8, H: 2 }
+    - { c: 54, m: 27, u: '-3', h: 27, H: 3 }
+    - { c: 128, m: 48, u: '-4', h: 64, H: 4 }
+  stem: |
+    The line $y = mx + {{c}}$ goes through $(0, {{c}})$. As the gradient $m$ changes, the line turns about this point, and the number of points where it meets the curve $y = x^3$ changes.
+  parts:
+    - id: a
+      prompt: |
+        For which value of $m$ does the line meet the curve at exactly two points? $m =$
+      rating: 1610
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        For which values of $m$ does the line meet the curve at exactly three points?
+      rating: 1620
+      answer: { type: interval, variable: m, key: '({{m}}, \infty)' }
+    - id: c
+      prompt: |
+        For the value of $m$ in part (a), at which value of $x$ is the line a tangent to the curve? $x =$
+      rating: 1580
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    The line and the curve meet where $f(x) = x^3 - mx - {{c}}$ is 0. So count the zeros of $f$. Its derivative is $f'(x) = 3x^2 - m$.
+
+    If $m \le 0$, $f'(x)$ is never negative, so $f$ always increases and has only one zero.
+
+    If $m > 0$, let $m = 3s^2$ with $s > 0$. Then $f'(x) = 3(x^2 - s^2)$, so $f$ has a local maximum at $x = -s$ and a local minimum at $x = s$. Their heights are
+    $$f(-s) = -s^3 + 3s^3 - {{c}} = 2s^3 - {{c}}, \qquad f(s) = s^3 - 3s^3 - {{c}} = -2s^3 - {{c}}.$$
+    The local minimum is always below the axis. So the number of zeros depends on the local maximum.
+
+    **(a)** There are exactly two zeros when the local maximum is on the axis: $2s^3 = {{c}}$, so $s^3 = {{h}}$ and $s = {{H}}$. Then $m = 3 \times {{H}}^2 = {{m}}$.
+
+    **(b)** There are three zeros when the local maximum is above the axis: $s > {{H}}$, so $m > {{m}}$.
+
+    **(c)** When $m = {{m}}$, $f$ touches the axis at its local maximum, $x = -s = {{u}}$. There the line and the curve meet and have the same gradient, so the line is a tangent.
+  verify: |
+    def answers(c, **rest):
+        x, m = symbols("x m", real=True)
+        roots = [t for t in solve(discriminant(x**3 - m*x - c, x), m) if t.is_real]
+        assert len(roots) == 1
+        M = roots[0]
+        count = lambda g: len(set(real_roots(Poly(x**3 - g*x - c, x))))
+        assert count(M) == 2 and count(M + 1) == 3 and count(M - 1) == 1 and count(-5) == 1
+        touch = [t for t in solve(x**3 - M*x - c, x) if 3*t**2 == M]
+        assert len(touch) == 1
+        return {"a": M, "b": Interval.open(M, oo), "c": touch[0]}
+
+# Rating: finds a lowest point between two peaks and shows that it isn't at an end; nearest anchor: no equal neighbors in 112233 (1650).
+- id: meth.differentiation.curve-sketching.a-valley-between-two-hilltops
+  title: "A Valley Between Two Hilltops"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1650
+  responseSkills: { reasoning: 1640, proof: 1640 }
+  stem: |
+    A polynomial $f$ has a local maximum at $x = p$ and another at $x = q$, where $p < q$. This means that $f(x) < f(p)$ for every $x$ close enough to $p$, except $p$ itself, and the same is true at $q$.
+
+    You may use this fact: on the interval $p \le x \le q$, $f$ has a least value.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f$ has a stationary point between $p$ and $q$ where the graph is lower than at $p$ and at $q$.
+      marks: 4
+      rating: 1650
+      rubric:
+        criteria:
+          - { id: least, description: "Looks at the least value of f on the interval from p to q", points: 1, dimension: proof }
+          - { id: ends, description: "Shows that it isn't at p or q, because points of the interval close to each end are lower", points: 1, dimension: reasoning }
+          - { id: stationary, description: "Explains that a least value inside the interval is at a stationary point", points: 1, dimension: reasoning }
+          - { id: lower, description: "Concludes that this point is between p and q, and is lower than both", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Another polynomial has exactly 5 local maximums. What is the least possible number of stationary points of its graph? Explain.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: count, description: "Uses part (a) in each of the 4 gaps between neighboring local maximums", points: 1, dimension: reasoning }
+          - { id: total, description: "Adds these to the 5 local maximums to get 9", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Let $m$ be a value of $x$ at which $f$ takes its least value on the interval $p \le x \le q$.
+
+    First, $m$ isn't $p$. Just to the right of $p$ there are points of the interval where $f(x) < f(p)$, because $f$ has a local maximum at $p$. So $f(p)$ isn't the least value. In the same way, just to the left of $q$ there are points with $f(x) < f(q)$, so $m$ isn't $q$.
+
+    So $p < m < q$, and there are points of the interval on both sides of $m$. If the gradient at $m$ were positive, the graph would be lower just to the left of $m$. If it were negative, the graph would be lower just to the right. Neither is possible, because $f(m)$ is the least value. So $f'(m) = 0$, and $m$ is a stationary point.
+
+    Since $f(p)$ and $f(q)$ aren't the least value, $f(m) < f(p)$ and $f(m) < f(q)$.
+
+    **(b)** The local maximums are themselves 5 stationary points. Between each two neighbors there is at least one more, by part (a), and there are 4 gaps. So there are at least $5 + 4 = 9$.
+
+    (A polynomial of degree 10 with a negative leading coefficient can have exactly 9.)
+
+# Rating: one idea, comparing the two heights by factorizing their difference, with the setup given; nearest anchor: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.the-farther-valley-is-deeper
+  title: "The Farther Valley Is Deeper"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A curve $y = f(x)$ passes through the origin, and
+    $$f'(x) = 12x(x + p)(x - q),$$
+    where $p$ and $q$ are positive numbers with $p < q$. The graph has a local maximum at the origin, and a local minimum on each side of it.
+  parts:
+    - id: a
+      prompt: |
+        Show that $f(x) = 3x^4 + 4(p - q)x^3 - 6pqx^2$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: match, description: "Expands f'(x) and shows that it is the derivative of the given polynomial", points: 1, dimension: reasoning }
+          - { id: origin, description: "Uses the fact that the curve passes through the origin, so no constant is added", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the local minimum that is farther from the $y$-axis is the lower of the two.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: heights, description: "Finds the heights of the two local minimums, −q³(q + 2p) and −p³(p + 2q), or equal expressions", points: 1, dimension: reasoning }
+          - { id: difference, description: "Compares them (e.g. by writing their difference)", points: 1, dimension: reasoning }
+          - { id: sign, description: "Shows which one is lower by using 0 < p < q in every term or factor", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the one at x = q, which is farther from the y-axis, is lower", points: 1, dimension: proof }
+  solution: |
+    **(a)** Expand the derivative:
+    $$f'(x) = 12x\left(x^2 + (p - q)x - pq\right) = 12x^3 + 12(p - q)x^2 - 12pqx.$$
+    The derivative of $3x^4 + 4(p - q)x^3 - 6pqx^2$ is exactly this. So $f(x)$ is this polynomial plus a constant. Both are 0 at $x = 0$, so the constant is 0.
+
+    **(b)** The local minimums are at $x = -p$ and $x = q$. Since $p < q$, the one at $x = q$ is farther from the $y$-axis. Its height is
+    $$f(q) = 3q^4 + 4(p - q)q^3 - 6pq^3 = -q^4 - 2pq^3 = -q^3(q + 2p).$$
+    The height of the other one is
+    $$f(-p) = 3p^4 - 4(p - q)p^3 - 6p^3q = -p^4 - 2p^3q = -p^3(p + 2q).$$
+    Take away one from the other:
+    $$\begin{aligned} f(-p) - f(q) &= q^4 + 2pq^3 - p^4 - 2p^3q \\ &= (q^4 - p^4) + 2pq(q^2 - p^2). \end{aligned}$$
+    Since $0 < p < q$, we have $q^4 > p^4$ and $q^2 > p^2$. So both parts are positive, and $f(-p) > f(q)$. The local minimum at $x = q$ is lower, and it is the farther one.
+
+# Rating: standard steps, then a reading of a screen's scale; nearest anchor: a three-set Venn count (1420).
+- id: meth.differentiation.curve-sketching.too-small-to-see
+  title: "Turning Points Too Small to See"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1440
+  responseSkills: { calculation: 1420, reasoning: 1430 }
+  variants:
+    - { c: '0.03', d: '0.01', s: '0.1', M: '0.002', g: '0.004' }
+    - { c: '0.12', d: '0.04', s: '0.2', M: '0.016', g: '0.032' }
+    - { c: '0.0675', d: '0.0225', s: '0.15', M: '0.00675', g: '0.0135' }
+    - { c: '0.0012', d: '0.0004', s: '0.02', M: '0.000016', g: '0.000032' }
+  stem: |
+    {{who}} draws $y = x^3 - {{c}}x$ on a calculator, with $x$ and $y$ both from $-10$ to 10. The graph seems to be flat near the origin, with no turning points at all.
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of the local maximum.
+      marks: 3
+      rating: 1420
+      answer: { type: features, features: [{ id: p, label: 'Local maximum point', element: point, key: ['(-{{s}}, {{M}})'] }] }
+    - id: b
+      prompt: |
+        How much higher is the local maximum than the local minimum? Give the exact value.
+      rating: 1420
+      answer: { type: numeric, key: '{{g}}', places: 6 }
+    - id: c
+      prompt: |
+        The screen is made of 200 rows of dots. Explain why {{who}} can't see the turning points, and say what to change.
+      marks: 2
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: rows, description: "Compares the height difference with the height of one row, 20 ÷ 200 = 0.1", points: 1, dimension: reasoning }
+          - { id: window, description: "Says to use a much smaller range for x and y near the origin", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 3x^2 - {{c}}$. This is 0 when $x^2 = {{d}}$, so $x = \pm{{s}}$. The derivative is positive for $x < -{{s}}$, negative between the two values, and positive for $x > {{s}}$. So the local maximum is at $x = -{{s}}$. Its height is
+    $$(-{{s}})^3 - {{c}} \times (-{{s}}) = {{M}}.$$
+
+    **(b)** Changing the sign of $x$ changes the sign of $y$. So the local minimum is at $({{s}}, -{{M}})$, and the difference is $2 \times {{M}} = {{g}}$.
+
+    **(c)** The screen shows heights from $-10$ to 10, which is 20 units, in 200 rows. So each row is $0.1$ units high. The two turning points differ by only ${{g}}$, so both are drawn in the same row or in rows next to each other, and the curve looks flat. {{who}} should zoom in, with $x$ and $y$ only a little beyond the values in part (a).
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        f = x**3 - Rational(c)*x
+        s = sorted(solve(diff(f, x), x))
+        assert diff(f, x, 2).subs(x, s[0]) < 0 < diff(f, x, 2).subs(x, s[1])
+        return {"a": [Tuple(s[0], f.subs(x, s[0]))], "b": f.subs(x, s[0]) - f.subs(x, s[1])}
+
+# Rating: uses both heights in one condition for the constant; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.differentiation.curve-sketching.equally-far-from-the-axis
+  title: "Turning Points Equally Far From the Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1430
+  responseSkills: { calculation: 1410, reasoning: 1420 }
+  variants:
+    - { f: 'x^3 - 3x^2', F: 'x**3 - 3*x**2', d: '3x^2 - 6x', e: '3x(x - 2)', p: 0, q: 2, P: 0, Q: '-4', k: '2', h: '2' }
+    - { f: 'x^3 - 6x^2 + 9x', F: 'x**3 - 6*x**2 + 9*x', d: '3x^2 - 12x + 9', e: '3(x - 1)(x - 3)', p: 1, q: 3, P: 4, Q: '0', k: '-2', h: '2' }
+    - { f: '2x^3 - 9x^2 + 12x', F: '2*x**3 - 9*x**2 + 12*x', d: '6x^2 - 18x + 12', e: '6(x - 1)(x - 2)', p: 1, q: 2, P: 5, Q: '4', k: '-4.5', h: '0.5' }
+    - { f: 'x^3 - 3x^2 - 9x', F: 'x**3 - 3*x**2 - 9*x', d: '3x^2 - 6x - 9', e: '3(x + 1)(x - 3)', p: '-1', q: 3, P: 5, Q: '-27', k: '11', h: '16' }
+  stem: |
+    The curve $y = {{f}} + c$, where $c$ is a constant, has a local maximum above the $x$-axis and a local minimum below it. The two points are the same distance from the axis.
+  parts:
+    - id: a
+      prompt: "Find $c$. $c =$"
+      marks: 3
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        How high above the axis is the local maximum?
+      rating: 1400
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** The constant moves the curve up or down, but it doesn't change where the stationary points are:
+    $$\frac{dy}{dx} = {{d}} = {{e}},$$
+    which is 0 at $x = {{p}}$ and $x = {{q}}$. The curve rises, then falls, then rises, so the local maximum is at $x = {{p}}$ and the local minimum is at $x = {{q}}$. Their heights are ${{P}} + c$ and ${{Q}} + c$.
+
+    One is as far above the axis as the other is below it, so the heights add to 0:
+    $$({{P}} + c) + ({{Q}} + c) = 0 \quad\Rightarrow\quad c = {{k}}.$$
+
+    **(b)** The height of the local maximum is ${{P}} + ({{k}}) = {{h}}$.
+  verify: |
+    def answers(F, **rest):
+        x, c = symbols("x c", real=True)
+        f = sympify(F, locals={"x": x})
+        s = sorted(solve(diff(f, x), x))
+        k = solve(f.subs(x, s[0]) + f.subs(x, s[1]) + 2*c, c)[0]
+        return {"a": k, "b": f.subs(x, s[0]) + k}
+
+# Rating: one stationary point decides how many solutions there can be, then a general proof; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.differentiation.curve-sketching.fourth-power-plus-a-line
+  title: "A Fourth Power Plus a Straight Line"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560, proof: 1560 }
+  variants:
+    - { l: '- 4x', a: '-4', d: '- 4', s: 1, m: 3 }
+    - { l: '- 32x', a: '-32', d: '- 32', s: 2, m: 48 }
+    - { l: '- 108x', a: '-108', d: '- 108', s: 3, m: 243 }
+    - { l: '+ 32x', a: '32', d: '+ 32', s: '-2', m: 48 }
+  stem: |
+    This question is about curves with an $x^4$ term but no $x^3$ or $x^2$ term.
+  parts:
+    - id: a
+      prompt: |
+        For which values of $k$ does the equation $x^4 {{l}} + k = 0$ have no real solutions?
+      marks: 3
+      rating: 1540
+      answer: { type: interval, variable: k, key: '({{m}}, \infty)' }
+    - id: b
+      prompt: |
+        Prove that for all real numbers $a$ and $b$, the curve $y = x^4 + ax + b$ meets the $x$-axis at most twice.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: one, description: "Shows that there is exactly one stationary point, because 4x³ = −a has exactly one real solution", points: 1, dimension: reasoning }
+          - { id: sides, description: "Shows that the curve falls all the way to this point and rises all the way after it", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Says that the curve can meet the axis at most once on each side, so at most twice in all", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $y = x^4 {{l}} + k$. Then $\dfrac{dy}{dx} = 4x^3 {{d}}$, which is 0 only at $x = {{s}}$. The derivative is negative to the left of this and positive to the right, so the curve is lowest there. The lowest height is $k - {{m}}$.
+
+    The curve goes up without limit on both sides. So it misses the $x$-axis exactly when its lowest point is above the axis: $k - {{m}} > 0$, so $k > {{m}}$.
+
+    **(b)** $\dfrac{dy}{dx} = 4x^3 + a$. This is 0 when $x^3 = -\dfrac{a}{4}$. Every real number has exactly one real cube root, so there is exactly one stationary point, at $x = s$ say.
+
+    Since $x^3$ always increases with $x$, $\dfrac{dy}{dx} < 0$ for $x < s$ and $\dfrac{dy}{dx} > 0$ for $x > s$. So the curve falls all the way to $x = s$, and then rises all the way. A curve that only falls can meet the $x$-axis at most once, and so can a curve that only rises. So the whole curve meets the axis at most twice.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x", real=True)
+        f = x**4 + Integer(a)*x
+        s = [r for r in solve(diff(f, x), x) if r.is_real]
+        assert len(s) == 1
+        return {"a": Interval.open(-f.subs(x, s[0]), oo)}
+
+# Rating: a case split on whether the power is even, using signs near a stationary point; nearest anchor: four solutions of z⁴ = −4 (1580).
+- id: meth.differentiation.curve-sketching.the-power-decides
+  title: "The Power Decides What Happens at the Origin"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "The nature of stationary points"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1580 }
+  stem: |
+    For each whole number $n \ge 2$, there is a curve
+    $$y = x^n(x - 2) = x^{n+1} - 2x^n.$$
+  parts:
+    - id: a
+      prompt: |
+        Every one of these curves has a stationary point at the origin and one more. Find the $x$-coordinate of the other one, in terms of $n$. $x =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '\frac{2n}{n + 1}', vars: { n: { domain: [2, 12] } } }
+    - id: b
+      prompt: |
+        What kind of stationary point is at the origin? Prove your answer. (It depends on $n$.)
+      marks: 4
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: factor, description: "Uses the fact that one factor keeps the same sign near 0 (e.g. x − 2 is negative there, or the bracket in the derivative is)", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits into the cases n even and n odd", points: 1, dimension: proof }
+          - { id: even, description: "Shows that for even n the origin is a local maximum", points: 1, dimension: reasoning }
+          - { id: odd, description: "Shows that for odd n the origin is a horizontal point of inflection", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Differentiate and factorize:
+    $$\frac{dy}{dx} = (n + 1)x^n - 2nx^{n-1} = x^{n-1}\left((n + 1)x - 2n\right).$$
+    Since $n - 1 \ge 1$, this is 0 at $x = 0$. The other solution is $x = \dfrac{2n}{n + 1}$.
+
+    **(b)** The height at the origin is 0. When $x$ is close to 0, $x - 2$ is negative. So $y = x^n(x - 2)$ has the opposite sign to $x^n$.
+
+    *If $n$ is even,* $x^n$ is positive on both sides of 0. So $y$ is negative on both sides, and the curve is lower there than at the origin. The origin is a **local maximum**.
+
+    *If $n$ is odd,* $x^n$ is negative to the left of 0 and positive to the right. So $y$ is positive to the left and negative to the right. The curve passes down through the origin, where its gradient is 0, so it isn't a turning point. The origin is a **horizontal point of inflection**.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        s = solve(expand((n + 1)*x - 2*n), x)
+        for m in range(2, 7):
+            f = x**(m + 1) - 2*x**m
+            assert simplify(diff(f, x).subs(x, s[0].subs(n, m))) == 0
+        return {"a": s[0]}
+
+# Rating: one idea, comparing the coefficients of x² for two forms of the same cubic; nearest: Specialist questions near 1650.
+- id: meth.differentiation.curve-sketching.where-level-lines-cross-a-cubic
+  title: "Where Level Lines Cross a Cubic"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1710
+  responseSkills: { calculation: 1580, reasoning: 1700, proof: 1700 }
+  stem: |
+    The curve $y = x^3 + ax^2 + bx + c$ has a local maximum and a local minimum. A horizontal line $y = k$, at a height between them, meets the curve at three points, with $x$-coordinates $p$, $q$ and $r$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $p + q + r$ is the same for every one of these lines.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: equation, description: "Says that p, q and r are the solutions of x³ + ax² + bx + c − k = 0", points: 1, dimension: reasoning }
+          - { id: compare, description: "Writes the cubic as (x − p)(x − q)(x − r) and compares the coefficients of x²", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets p + q + r = −a, and says that this doesn't depend on k", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the mean of $p$, $q$ and $r$ is exactly halfway between the $x$-coordinates of the two turning points.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: middle, description: "Finds the halfway point of the solutions of 3x² + 2ax + b = 0, which is −a/3", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that this equals (p + q + r)/3", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        A curve like this has turning points at $x = 1$ and $x = 7$. A horizontal line meets it at three points, and two of their $x$-coordinates add to 10. Find the $x$-coordinate of the third point.
+      rating: 1560
+      answer: { type: numeric, key: '2' }
+  solution: |
+    **(a)** The line meets the curve where $x^3 + ax^2 + bx + c = k$. So $p$, $q$ and $r$ are the three solutions of $x^3 + ax^2 + bx + (c - k) = 0$. By the factor theorem, for every $x$,
+    $$x^3 + ax^2 + bx + (c - k) = (x - p)(x - q)(x - r).$$
+    When the right side is expanded, the terms with $x^2$ are $-px^2 - qx^2 - rx^2$. Compare the coefficients of $x^2$:
+    $$a = -(p + q + r) \quad\Rightarrow\quad p + q + r = -a.$$
+    This doesn't contain $k$, so it is the same for every line.
+
+    **(b)** The mean is $\dfrac{p + q + r}{3} = -\dfrac{a}{3}$. The turning points are where $\dfrac{dy}{dx} = 3x^2 + 2ax + b = 0$. By the quadratic formula, the two solutions are the same distance on either side of
+    $$x = -\frac{2a}{2 \times 3} = -\frac{a}{3}.$$
+    So this is halfway between them, and it equals the mean.
+
+    **(c)** Halfway between the turning points is $\dfrac{1 + 7}{2} = 4$. So the mean of the three $x$-coordinates is 4, and they add to 12. The third one is $12 - 10 = 2$.
+  verify: |
+    def answers():
+        x, k, t = symbols("x k t", real=True)
+        f = integrate(3*(x - 1)*(x - 7), x)
+        # level line through the curve at x = t: the other two solutions must add to 10
+        rest = Poly(cancel((f - f.subs(x, t))/(x - t)), x)
+        total = -rest.all_coeffs()[1]/rest.all_coeffs()[0]
+        s = solve(total - 10, t)
+        assert len(s) == 1 and discriminant(rest.as_expr().subs(t, s[0]), x) > 0
+        return {"c": s[0]}
+
+# Rating: a routine maximum, then compares two whole numbers that are equally far from it; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.differentiation.curve-sketching.halfway-between-two-whole-numbers
+  title: "Halfway Between Two Whole Numbers"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Global maxima and minima"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1460 }
+  variants:
+    - { k: 6, t: 18, g: 9, m: 4.5, a: 4, b: 5, A: 128, B: 125 }
+    - { k: 10, t: 30, g: 15, m: 7.5, a: 7, b: 8, A: 1029, B: 1024 }
+    - { k: 14, t: 42, g: 21, m: 10.5, a: 10, b: 11, A: 4000, B: 3993 }
+    - { k: 18, t: 54, g: 27, m: 13.5, a: 13, b: 14, A: 10985, B: 10976 }
+  stem: |
+    Let $f(x) = x^3({{k}} - x)$ for $0 \le x \le {{k}}$.
+  parts:
+    - id: a
+      prompt: |
+        At which value of $x$ is $f(x)$ greatest?
+
+        $x =$
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Now $x$ must be a whole number. Find the greatest value of $f(x)$.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{A}}' }
+  solution: |
+    **(a)** $f(x) = {{k}}x^3 - x^4$, so
+    $$f'(x) = {{t}}x^2 - 4x^3 = 2x^2({{g}} - 2x).$$
+
+    This is 0 at $x = 0$ and at $x = {{m}}$. The function is 0 at both ends of the domain and positive in between, so its greatest value is at $x = {{m}}$.
+
+    **(b)** $f$ increases up to $x = {{m}}$ and decreases after it. So the best whole number is one of its two neighbors, {{a}} and {{b}}. Both are 0.5 away, but the graph isn't symmetrical about its highest point. So test both:
+    $$f({{a}}) = {{A}}, \qquad f({{b}}) = {{B}}.$$
+
+    The greatest value is {{A}}, at $x = {{a}}$.
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", positive=True)
+        f = x**3*(k - x)
+        return {"a": solve(diff(f, x)/x**2, x)[0], "b": max(f.subs(x, i) for i in range(1, k + 1))}
+
+# Rating: finds the global maximum in terms of a constant, and matches the range to the domain; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.curve-sketching.curve-that-fills-the-square
+  title: "A Curve That Just Fills the Square"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding constants from stationary points"
+  rating: 1490
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { L: 3, t: 6, x: 2, h: 4, k: '\frac{3}{4}' }
+    - { L: 6, t: 12, x: 4, h: 32, k: '\frac{3}{16}' }
+    - { L: 9, t: 18, x: 6, h: 108, k: '\frac{1}{12}' }
+    - { L: 12, t: 24, x: 8, h: 256, k: '\frac{3}{64}' }
+  stem: |
+    A square has corners at $(0, 0)$, $({{L}}, 0)$, $({{L}}, {{L}})$ and $(0, {{L}})$. The curve $y = kx^2({{L}} - x)$, for $0 \le x \le {{L}}$, is inside the square and touches its top side. Here $k$ is a positive constant.
+
+    Find the exact value of $k$.
+  parts:
+    - id: a
+      prompt: |
+        $k =$
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve must have a global maximum of exactly {{L}}, the height of the square.
+
+    $y = k\left({{L}}x^2 - x^3\right)$, so
+    $$\frac{dy}{dx} = k\left({{t}}x - 3x^2\right) = 3kx({{x}} - x).$$
+
+    The stationary points are at $x = 0$ and $x = {{x}}$. At $x = 0$ and $x = {{L}}$ the height is 0, and in between it is positive. So the greatest height is at $x = {{x}}$:
+    $$y = k \times {{x}}^2 \times ({{L}} - {{x}}) = {{h}}k.$$
+
+    This must be {{L}}, so
+    $$k = \frac{ {{L}} }{ {{h}} } = {{k}}.$$
+  verify: |
+    def answers(L, **rest):
+        x = symbols("x", real=True)
+        return {"a": L/maximum(x**2*(L - x), x, Interval(0, L))}
+
+# Rating: rebuilds the shape of a graph from its turning points alone, and counts crossings at every height; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.differentiation.curve-sketching.counting-from-four-heights
+  title: "Counting Solutions From Four Heights"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Sketching polynomials"
+  rating: 1550
+  responseSkills: { reasoning: 1550, reading: 1510, calculation: 1480 }
+  variants:
+    - { a: 2, b: -4, c: 7, d: 3, z: 3, n: 8, p: '-3, -2, -1, 0, 1', q: '4, 5, 6' }
+    - { a: -1, b: -6, c: 5, d: 1, z: 1, n: 7, p: '-5, -4, -3, -2', q: '2, 3, 4' }
+    - { a: 3, b: -2, c: 9, d: 4, z: 3, n: 8, p: '-1, 0, 1, 2', q: '5, 6, 7, 8' }
+    - { a: -3, b: -8, c: 4, d: -1, z: 3, n: 8, p: '-7, -6, -5, -4', q: '0, 1, 2, 3' }
+  stem: |
+    $f$ is a polynomial. As $x \to -\infty$, $f(x) \to -\infty$, and as $x \to \infty$, $f(x) \to \infty$. These are all of the stationary points of its graph:
+
+    | | Local maximum | Local minimum | Local maximum | Local minimum |
+    |---|---|---|---|---|
+    | $x$ | $-4$ | $-1$ | $2$ | $5$ |
+    | $f(x)$ | ${{a}}$ | ${{b}}$ | ${{c}}$ | ${{d}}$ |
+
+    You don't know the rule for $f$.
+  parts:
+    - id: a
+      prompt: |
+        How many real solutions does $f(x) = 0$ have?
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '{{z}}' }
+    - id: b
+      prompt: |
+        For which numbers $k$ does $f(x) = k$ have exactly two real solutions?
+      marks: 2
+      rating: 1530
+      answer: { type: set, key: ['{{a}}', '{{b}}', '{{c}}', '{{d}}'] }
+    - id: c
+      prompt: |
+        For how many *integers* $k$ does $f(x) = k$ have exactly three real solutions?
+      marks: 2
+      rating: 1550
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Between stationary points, the graph only goes up or only goes down. So from left to right it does this:
+
+    1. up from $-\infty$ to ${{a}}$
+    2. down from ${{a}}$ to ${{b}}$
+    3. up from ${{b}}$ to ${{c}}$
+    4. down from ${{c}}$ to ${{d}}$
+    5. up from ${{d}}$ to $\infty$
+
+    Each piece reaches a height $k$ at most once. So count the pieces that pass through that height.
+
+    | Height $k$ | Pieces that pass through it | Solutions |
+    |---|---|---|
+    | below ${{b}}$ | 1 | 1 |
+    | between ${{b}}$ and ${{a}}$ | 1, 2, 3 | 3 |
+    | between ${{a}}$ and ${{d}}$ | 3 | 1 |
+    | between ${{d}}$ and ${{c}}$ | 3, 4, 5 | 3 |
+    | above ${{c}}$ | 5 | 1 |
+
+    **(a)** Find the row that contains the height 0. The number of solutions is {{z}}.
+
+    **(b)** At the height of a stationary point, two pieces meet at the same point, and one other piece passes through that height. So there are exactly two solutions when $k$ is ${{a}}$, ${{b}}$, ${{c}}$ or ${{d}}$. The table shows that no other height has two.
+
+    **(c)** There are three solutions for ${{b}} < k < {{a}}$, which gives the integers ${{p}}$, and for ${{d}} < k < {{c}}$, which gives ${{q}}$. Altogether there are {{n}}.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        path = [-10**6, a, b, c, d, 10**6]
+        def count(k):
+            crossings = sum(1 for u, v in zip(path, path[1:]) if min(u, v) < k < max(u, v))
+            return crossings + path[1:-1].count(k)
+        heights = [Rational(i, 2) for i in range(-60, 61)]
+        return {"a": count(0), "b": [k for k in heights if count(k) == 2], "c": len([k for k in range(-30, 31) if count(k) == 3])}
+
+# Rating: expands a sum with letters and spots a common factor that controls everything; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.curve-sketching.adding-a-mirror-image
+  title: "Adding a Cubic to Its Mirror Image"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1640
+  responseSkills: { calculation: 1580, reasoning: 1630, proof: 1630 }
+  stem: |
+    Let $f$ be a cubic, and let $k$ be a constant. The graph of $y = f(k - x)$ is the reflection of the graph of $y = f(x)$ in the line $x = \dfrac{k}{2}$. This question is about the sum
+    $$h(x) = f(x) + f(k - x).$$
+  parts:
+    - id: a
+      prompt: |
+        Let $f(x) = x^3 - 6x^2$ and $k = 6$. Find the coordinates of the stationary point of $y = h(x)$.
+      marks: 3
+      rating: 1500
+      answer: { type: features, features: [{ id: p, label: Stationary point, element: point, key: ['(3, -54)'] }] }
+    - id: b
+      prompt: |
+        Now let $f(x) = x^3 + ax^2 + bx + c$, where $a$, $b$ and $c$ are any constants. Prove that for every $k$ except one, the graph of $y = h(x)$ has exactly one stationary point, at $x = \dfrac{k}{2}$. Find the value of $k$ that is the exception, in terms of $a$, and say what the graph is then.
+      marks: 5
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: expand, description: "Expands f(k − x) correctly and adds, so that the x³ terms cancel", points: 1, dimension: reasoning }
+          - { id: quadratic, description: "Reaches h(x) = (3k + 2a)x² − k(3k + 2a)x + a constant, or h′(x) = (3k + 2a)(2x − k)", points: 1, dimension: reasoning }
+          - { id: one, description: "Concludes that when 3k + 2a isn't 0, h′(x) = 0 only at x = k/2", points: 1, dimension: proof }
+          - { id: exception, description: "Finds the exception, k = −2a/3", points: 1, dimension: reasoning }
+          - { id: flat, description: "Says that the graph is then a horizontal line, because h(x) is constant", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** $f(6 - x) = (6 - x)^3 - 6(6 - x)^2$. Expand:
+    $$(216 - 108x + 18x^2 - x^3) - (216 - 72x + 6x^2) = -36x + 12x^2 - x^3.$$
+
+    Add $f(x) = x^3 - 6x^2$: $h(x) = 6x^2 - 36x$. So $h'(x) = 12x - 36$, which is 0 at $x = 3$, and $h(3) = 54 - 108 = -54$. The stationary point is $(3, -54)$.
+
+    **(b)** Expand each term of $f(k - x)$:
+    $$(k^3 - 3k^2x + 3kx^2 - x^3) + a(k^2 - 2kx + x^2) + b(k - x) + c.$$
+
+    Add $f(x) = x^3 + ax^2 + bx + c$. The $x^3$ terms cancel, and so do the terms $bx$ and $-bx$. What is left is
+    $$h(x) = (3k + 2a)x^2 - k(3k + 2a)x + \left(k^3 + ak^2 + bk + 2c\right).$$
+
+    Differentiate, and take out the common factor:
+    $$h'(x) = 2(3k + 2a)x - k(3k + 2a) = (3k + 2a)(2x - k).$$
+
+    If $3k + 2a \ne 0$, then $h'(x) = 0$ only when $2x - k = 0$. So there is exactly one stationary point, at $x = \dfrac{k}{2}$.
+
+    The exception is $3k + 2a = 0$, or $k = -\dfrac{2a}{3}$. Then $h'(x) = 0$ for every $x$, so $h(x)$ is constant and the graph is a horizontal line. For this $k$, the cubic and its mirror image always add to the same number. This happens because every cubic has half-turn symmetry about a point, and this point is on the line $x = \dfrac{k}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = lambda t: t**3 - 6*t**2
+        h = expand(f(x) + f(6 - x))
+        return {"a": [Tuple(s, h.subs(x, s)) for s in solve(diff(h, x), x)]}
+
+# Rating: argues by contradiction with the greatest or least value between two zeros; nearest anchor: Specialist questions near 1670.
+- id: meth.differentiation.curve-sketching.every-flat-point-on-the-axis
+  title: "When Every Flat Point Is on the Axis"
+  skills: { primary: meth.differentiation.curve-sketching }
+  subsection: "Finding stationary points"
+  rating: 1710
+  responseSkills: { reasoning: 1690, proof: 1710 }
+  stem: |
+    $f$ is a polynomial that isn't constant. Every stationary point of its graph, if there are any, is on the $x$-axis.
+
+    You may use these two facts:
+
+    - On an interval $p \le x \le q$, a polynomial has a greatest value and a least value.
+    - A polynomial that isn't constant has only a finite number of zeros.
+  parts:
+    - id: a
+      prompt: |
+        Give an example of a polynomial like this with degree 4, and show that it fits.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a suitable quartic (e.g. y = x⁴, or (x − c)⁴) and shows that its only stationary point is on the x-axis", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the graph of $f$ meets the $x$-axis at most once.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that the graph meets the x-axis at two points, x = p and x = q", points: 1, dimension: proof }
+          - { id: nonzero, description: "Says that f(x) isn't 0 for some x between p and q, because there are only finitely many zeros", points: 1, dimension: reasoning }
+          - { id: extreme, description: "Shows that the greatest value (or the least value) on the interval isn't 0, so it happens strictly between p and q", points: 1, dimension: proof }
+          - { id: contradiction, description: "Concludes that this is a stationary point that isn't on the x-axis, which is a contradiction", points: 1, dimension: proof }
+  solution: |
+    **(a)** Take $f(x) = x^4$. Then $f'(x) = 4x^3$, which is 0 only at $x = 0$. The only stationary point is $(0, 0)$, and it is on the $x$-axis.
+
+    **(b)** Suppose that the graph meets the $x$-axis at two different points, so $f(p) = 0$ and $f(q) = 0$ with $p < q$.
+
+    There are infinitely many numbers between $p$ and $q$, but only a finite number of zeros. So $f(x) \ne 0$ for some $x$ between them. Then $f(x)$ is either positive or negative there.
+
+    *If it is positive*, then the greatest value of $f$ on the interval $p \le x \le q$ is positive. It isn't at $p$ or $q$, where $f$ is 0. So it happens at some $x = c$ strictly between them. The graph has a local maximum there, so $(c, f(c))$ is a stationary point. But $f(c) > 0$, so this point isn't on the $x$-axis. This contradicts what we know about $f$.
+
+    *If it is negative*, then the least value on the interval is negative. In the same way, it is at a stationary point below the $x$-axis, and this is again a contradiction.
+
+    So the graph can't meet the $x$-axis at two points. It meets it at most once.

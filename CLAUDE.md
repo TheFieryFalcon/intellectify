@@ -12,6 +12,7 @@ The product spec is `docs/SPEC.md`; it is the source of truth. Update it alongsi
 - Metadata (counts, dates, statuses, modes) is a bare label, not a sentence (SPEC §16.1).
 - Tips, tooltips, answer feedback (checker messages, "Incorrect, 1 attempt left"), errors and empty states are one phrase with no full stop. Full sentences only in tutorials, questions, worked solutions and the marker's comments on written answers (SPEC §16.1). `apps/web/src/lib/copy.test.ts` checks tips and answer feedback.
 - American spelling. Say "points", never "marks" (SPEC §16.1, §16.4). Past papers (`content/past-papers/`) are the exception: they keep SCSA's wording and spelling as printed (SPEC §8.7).
+- Oxford comma in every list of three or more: "Chemistry, Physics, and Methods", not "Chemistry, Physics and Methods" (SPEC §16.1). Past papers keep SCSA's punctuation.
 - WA maths terminology, as the SCSA syllabus and WA textbooks use it: gradient, not slope; auxiliary angle method, not harmonic form; dilation, not stretch (SPEC §3.1).
 
 ## Checks

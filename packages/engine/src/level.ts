@@ -3,7 +3,7 @@
  * Going from L to L + 1 costs 101 + 2L, plus an early-levels extra that is 60 at level 1 and shrinks
  * evenly to 0 at level 50: new students earn fast (first-visit, tutorial, rank-up and daily bonuses), so
  * the first levels take about 10 minutes each instead of a few. From level 50 the curve is unchanged.
- * At about 400 XP per hour, level 500 (Solarium) takes about 750 hours.
+ * At about 450 XP per hour, level 500 (Solarium) takes about 670 hours.
  */
 const CURVE = 101;
 /** The early-levels extra: EARLY_EXTRA × (EARLY_UNTIL − L) / (EARLY_UNTIL − 1) on top of level L's cost, for L < EARLY_UNTIL. */
@@ -72,19 +72,27 @@ export function levelProgress(xp: number): LevelProgress {
 /* ───────────────────────── XP sources (SPEC §12.4, starting values) ───────────────────────── */
 // Every source was cut to two thirds of its earlier value (rounded); Lemmas follow XP, so they fell too.
 
-const CORRECT_XP: Record<number, number> = { 1: 7, 2: 11, 3: 16, 4: 24, 5: 40 };
-const RANK_UP_XP: Record<number, number> = { 1: 27, 2: 53, 3: 107, 4: 187, 5: 333 };
-const EFFORT_XP = 3;
+// Question XP follows the usual solve times (SPEC §4), and XP a minute rises with the tier: about 4 at
+// Tier 1, 5, 5.7, 6.5 and 7.5 at Tier 5, so challenging yourself pays. Rank-ups pay most at the top ranks.
+const CORRECT_XP: Record<number, number> = { 1: 1, 2: 5, 3: 20, 4: 65, 5: 150 };
+const WRITTEN_XP: Record<number, number> = { 1: 5, 2: 18, 3: 45, 4: 150, 5: 375 };
+const RANK_UP_XP: Record<number, number> = { 1: 13, 2: 27, 3: 80, 4: 240, 5: 400 };
+
+/** Tiers above 5 (monthly problems) pay as Tier 5. */
+const tierKey = (tier: number) => Math.min(Math.max(Math.round(tier), 1), 5);
+const correctXp = (tier: number) => CORRECT_XP[tierKey(tier)] ?? 150;
+/** XP for a wrong or given-up answer: a tenth of a correct one, rounded down (none at Tiers 1–2). */
+const effortXp = (tier: number) => Math.floor(correctXp(tier) / 10);
 
 export const XP = {
   /** A resolved auto-marked question. `outcome` > 0 counts as correct, scaled by credit. */
   question(tier: number, outcome: number): number {
-    if (outcome <= 0) return EFFORT_XP;
-    return Math.max(EFFORT_XP, Math.round((CORRECT_XP[Math.min(tier, 5)] ?? 40) * outcome));
+    if (outcome <= 0) return effortXp(tier);
+    return Math.max(1, effortXp(tier), Math.round(correctXp(tier) * outcome));
   },
   /** A marked free-response answer with rubric score s ∈ [0, 1]. */
   freeResponse(tier: number, s: number): number {
-    return Math.round(16 * tier * s);
+    return Math.round((WRITTEN_XP[tierKey(tier)] ?? 375) * s);
   },
   tutorialFirstRead: 27,
   sectionQuiz: 33,

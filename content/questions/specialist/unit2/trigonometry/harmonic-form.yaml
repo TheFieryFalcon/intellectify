@@ -215,3 +215,197 @@
   solution: |
     $R\cos(x + \alpha) = R\cos\alpha\cos x - R\sin\alpha\sin x$, so $R\cos\alpha = 3$ and $R\sin\alpha = 4$. Then $R = \sqrt{9 + 16} = 5$ and $\tan\alpha = \dfrac{4}{3}$.
     So $3\cos x - 4\sin x = 5\cos(x + \alpha)$, which is at most 5. The equation would need $\cos(x + \alpha) = \dfrac{6}{5} > 1$, which is impossible. So there are no solutions.
+
+# Rating: auxiliary angle form, then reading five features from it; nearest anchor: cos²(π/8) from a double-angle identity (1300), with more to read.
+- id: spec.trigonometry.harmonic-form.features-of-a-wave
+  title: "Features of y = √3 sin x − cos x"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Sketching from auxiliary angle form"
+  rating: 1390
+  responseSkills: { calculation: 1340, reasoning: 1380 }
+  stem: |
+    Write $\sqrt{3}\sin x - \cos x$ in the form $R\sin(x - \alpha)$. Then give these features of the graph of $y = \sqrt{3}\sin x - \cos x$ for $0 \le x \le 2\pi$, as you would label them on a sketch.
+  parts:
+    - id: a
+      answer:
+        type: features
+        features:
+          - { id: x, label: 'x-intercepts', element: point, key: ['(\frac{\pi}{6}, 0)', '(\frac{7\pi}{6}, 0)'] }
+          - { id: y, label: 'y-intercept', element: point, key: ['(0, -1)'] }
+          - { id: max, label: 'Maximum point', element: point, key: ['(\frac{2\pi}{3}, 2)'] }
+          - { id: min, label: 'Minimum point', element: point, key: ['(\frac{5\pi}{3}, -2)'] }
+  solution: |
+    $R\sin(x - \alpha) = R\cos\alpha\sin x - R\sin\alpha\cos x$, so $R\cos\alpha = \sqrt{3}$ and $R\sin\alpha = 1$. Then $R = 2$ and $\alpha = \dfrac{\pi}{6}$, and
+    $$y = 2\sin\left(x - \frac{\pi}{6}\right).$$
+
+    This is the graph of $y = 2\sin x$ moved $\dfrac{\pi}{6}$ to the right.
+
+    - **$x$-intercepts:** $x - \dfrac{\pi}{6} = 0$ or $\pi$, so $\left(\dfrac{\pi}{6}, 0\right)$ and $\left(\dfrac{7\pi}{6}, 0\right)$.
+    - **$y$-intercept:** when $x = 0$, $y = -\cos 0 = -1$, so $(0, -1)$.
+    - **Maximum:** $x - \dfrac{\pi}{6} = \dfrac{\pi}{2}$, so $\left(\dfrac{2\pi}{3}, 2\right)$.
+    - **Minimum:** $x - \dfrac{\pi}{6} = \dfrac{3\pi}{2}$, so $\left(\dfrac{5\pi}{3}, -2\right)$.
+  verify: |
+    def answers():
+        f = lambda v: simplify(sqrt(3)*sin(v) - cos(v))
+        g = lambda v: simplify(sqrt(3)*cos(v) + sin(v))
+        xs = [k*pi/12 for k in range(25)]
+        zeros = [v for v in xs if f(v) == 0]
+        turns = [v for v in xs if g(v) == 0]
+        assert len(zeros) == 2 and len(turns) == 2
+        top, low = sorted(turns, key=lambda v: -f(v))
+        return {"a": [Tuple(*[Tuple(v, 0) for v in zeros]), Tuple(0, f(0)), Tuple(top, f(top)), Tuple(low, f(low))]}
+
+# Rating: choosing the right one of two waves from the direction of the crossing; nearest anchor: A + B exactly from two tangents (1450).
+- id: spec.trigonometry.harmonic-form.wave-from-one-crossing
+  title: "A Wave From Its Amplitude and One Crossing"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Sketching from auxiliary angle form"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  stem: |
+    The graph of $y = a\cos x + b\sin x$ has amplitude 4. It crosses the $x$-axis at $x = \dfrac{2\pi}{3}$, where $y$ is changing from negative to positive.
+
+    Find the exact values of $a$ and $b$.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '-2\sqrt{3}', form: [exact] }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '-2', form: [exact] }
+  solution: |
+    A sine wave crosses the $x$-axis going up where its angle is 0. So this one is $y = 4\sin x$ moved right by $\dfrac{2\pi}{3}$:
+    $$y = 4\sin\left(x - \frac{2\pi}{3}\right) = 4\cos\frac{2\pi}{3}\sin x - 4\sin\frac{2\pi}{3}\cos x = -2\sin x - 2\sqrt{3}\cos x.$$
+
+    So $a = -2\sqrt{3}$ and $b = -2$.
+
+    Check: at $x = 0$, $y = a = -2\sqrt{3}$, which is negative, as it should be before the crossing. The signs $a = 2\sqrt{3}$, $b = 2$ would give a wave going down at $\dfrac{2\pi}{3}$.
+  verify: |
+    def answers():
+        a, b = symbols("a b", real=True)
+        t = 2*pi/3
+        sols = solve([a*cos(t) + b*sin(t), a**2 + b**2 - 16], [a, b])
+        good = [s for s in sols if simplify(-s[0]*sin(t) + s[1]*cos(t)) > 0]
+        assert len(good) == 1
+        return {"a": good[0][0], "b": good[0][1]}
+
+# Rating: expanding a shifted wave before finding R; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: spec.trigonometry.harmonic-form.two-speakers-one-wave
+  title: "One Wave From Two Speakers"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Converting to auxiliary angle form"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { p: 3, q: 5, R: 7, u: '\frac{11}{2}', v: '\frac{5\sqrt{3}}{2}' }
+    - { p: 7, q: 8, R: 13, u: '11', v: '4\sqrt{3}' }
+    - { p: 16, q: 5, R: 19, u: '\frac{37}{2}', v: '\frac{5\sqrt{3}}{2}' }
+    - { p: 5, q: 3, R: 7, u: '\frac{13}{2}', v: '\frac{3\sqrt{3}}{2}' }
+    - { p: 9, q: 15, R: 21, u: '\frac{33}{2}', v: '\frac{15\sqrt{3}}{2}' }
+    - { p: 8, q: 7, R: 13, u: '\frac{23}{2}', v: '\frac{7\sqrt{3}}{2}' }
+  stem: |
+    Two speakers play the same note. At a microphone, the wave from the first is ${{p}}\cos x$. The second speaker is farther away, so its wave arrives later, as ${{q}}\cos\left(x - \dfrac{\pi}{3}\right)$. The microphone records the sum of the two waves, which is also a wave.
+
+    Find the amplitude of the recorded wave.
+  parts:
+    - id: a
+      prompt: Amplitude
+      answer: { type: numeric, key: '{{R}}' }
+  solution: |
+    Expand the second wave, so that every term has $\cos x$ or $\sin x$:
+    $${{q}}\cos\left(x - \frac{\pi}{3}\right) = {{q}} \times \frac{1}{2}\cos x + {{q}} \times \frac{\sqrt{3}}{2}\sin x.$$
+
+    Adding ${{p}}\cos x$, the recorded wave is ${{u}}\cos x + {{v}}\sin x$. Its amplitude is
+    $$R = \sqrt{\left({{u}}\right)^2 + \left({{v}}\right)^2} = {{R}}.$$
+
+    This is less than ${{p}} + {{q}}$, because the two waves don't peak together.
+  verify: |
+    def answers(p, q, R, u, v):
+        # Greatest value of the sum squared, from its values at x = 0 and x = pi/2.
+        f = lambda t: p*cos(t) + q*cos(t - pi/3)
+        return {"a": sqrt(simplify(f(0)**2 + f(pi/2)**2))}
+
+# Rating: an identity in t gives two equations, and one case is rejected; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: spec.trigonometry.harmonic-form.three-waves-that-cancel
+  title: "Three Waves That Cancel Out"
+  skills: { primary: spec.trigonometry.harmonic-form }
+  subsection: "Converting to auxiliary angle form"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620 }
+  stem: |
+    For two angles $\alpha$ and $\beta$, with $0 < \alpha < \beta < 2\pi$,
+    $$\cos x + \cos(x - \alpha) + \cos(x - \beta) = 0$$
+    for **every** value of $x$. Find $\alpha$ and $\beta$.
+  parts:
+    - id: a
+      prompt: $\alpha =$
+      answer: { type: numeric, key: '\frac{2\pi}{3}', form: [exact] }
+    - id: b
+      prompt: $\beta =$
+      answer: { type: numeric, key: '\frac{4\pi}{3}', form: [exact] }
+  solution: |
+    Expand and collect the terms in $\cos x$ and in $\sin x$:
+    $$(1 + \cos\alpha + \cos\beta)\cos x + (\sin\alpha + \sin\beta)\sin x = 0.$$
+
+    An expression $a\cos x + b\sin x$ is a wave of amplitude $\sqrt{a^2 + b^2}$, so it is always zero only if $a = 0$ and $b = 0$. So
+    $$\cos\alpha + \cos\beta = -1 \qquad\text{and}\qquad \sin\beta = -\sin\alpha.$$
+
+    Squaring the second equation gives $\cos^2\beta = \cos^2\alpha$, so $\cos\beta = \pm\cos\alpha$. If $\cos\beta = -\cos\alpha$, the first equation would say $0 = -1$. So $\cos\beta = \cos\alpha$, and then $\cos\alpha = \cos\beta = -\dfrac{1}{2}$.
+
+    Between 0 and $2\pi$, cosine is $-\dfrac{1}{2}$ only at $\dfrac{2\pi}{3}$ and $\dfrac{4\pi}{3}$, and their sines are opposite, as needed. Since $\alpha < \beta$, $\alpha = \dfrac{2\pi}{3}$ and $\beta = \dfrac{4\pi}{3}$.
+  verify: |
+    def answers():
+        c1, s1, c2, s2 = symbols("c1 s1 c2 s2", real=True)
+        sols = solve([1 + c1 + c2, s1 + s2, c1**2 + s1**2 - 1, c2**2 + s2**2 - 1], [c1, s1, c2, s2], dict=True)
+        pairs = []
+        for r in sols:
+            al, be = [atan2(r[s], r[c]) % (2*pi) for c, s in ((c1, s1), (c2, s2))]
+            if al < be:
+                pairs.append((al, be))
+        assert len(pairs) == 1
+        return {"a": pairs[0][0], "b": pairs[0][1]}
+
+# Rating: polar substitution, double angles and then an auxiliary angle, none of them pointed to; nearest anchor: no ordering of the complex numbers (1760).
+- id: spec.trigonometry.harmonic-form.tilted-oval
+  title: "The Nearest and Farthest Points of a Tilted Oval"
+  skills: { primary: spec.trigonometry.harmonic-form, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Maximum and minimum values"
+  rating: 1760
+  responseSkills: { calculation: 1710, reasoning: 1750, synthesis: 1750 }
+  stem: |
+    The curve $5x^2 + 4xy + 2y^2 = 6$ is an oval centered at the origin $O$, but its longest and shortest widths don't lie along the axes.
+
+    ```diagram
+    view: [-2.2, 2.2, -2.7, 2.7]
+    width: 230
+    axes: { ticks: [1, 1] }
+    alt: "A closed oval centered at the origin, longest in a direction from upper left to lower right"
+    draw:
+      - { type: parametric, x: 'sqrt(2)cos(t)', y: 'sqrt(3)sin(t) - sqrt(2)cos(t)', t: [0, '2pi'] }
+    ```
+
+    Find the least and greatest distances from $O$ to a point on the curve.
+  parts:
+    - id: min
+      prompt: Least distance
+      answer: { type: numeric, key: '1', form: [exact] }
+    - id: max
+      prompt: Greatest distance
+      answer: { type: numeric, key: '\sqrt{6}', form: [exact] }
+  solution: |
+    A point at distance $r$ from $O$ is $(r\cos\theta, r\sin\theta)$ for some angle $\theta$. It is on the curve when
+    $$r^2\left(5\cos^2\theta + 4\sin\theta\cos\theta + 2\sin^2\theta\right) = 6.$$
+
+    **One wave.** With $\cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$, $\sin^2\theta = \dfrac{1 - \cos 2\theta}{2}$ and $2\sin\theta\cos\theta = \sin 2\theta$, the bracket is
+    $$\frac{7}{2} + \frac{3}{2}\cos 2\theta + 2\sin 2\theta.$$
+
+    The last two terms make a wave of amplitude $\sqrt{\dfrac{9}{4} + 4} = \dfrac{5}{2}$. So as $\theta$ varies, the bracket takes every value from $\dfrac{7}{2} - \dfrac{5}{2} = 1$ to $\dfrac{7}{2} + \dfrac{5}{2} = 6$.
+
+    **The distances.** $r^2$ is 6 divided by the bracket, so it goes from $\dfrac{6}{6} = 1$ to $\dfrac{6}{1} = 6$. The least distance is 1 and the greatest is $\sqrt{6}$.
+  verify: |
+    def answers():
+        # Along the line y = mx, r^2 = 6(1 + m^2)/(5 + 4m + 2m^2).
+        m = symbols("m", real=True)
+        f = 6*(1 + m**2)/(5 + 4*m + 2*m**2)
+        vals = [simplify(f.subs(m, r)) for r in solve(together(diff(f, m)), m)] + [limit(f, m, oo)]
+        return {"min": sqrt(min(vals)), "max": sqrt(max(vals))}

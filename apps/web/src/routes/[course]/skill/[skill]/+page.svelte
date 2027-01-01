@@ -6,7 +6,7 @@
   import QuestionList from "$lib/components/QuestionList.svelte";
   import SubsectionSelect from "$lib/components/SubsectionSelect.svelte";
   import { inSubsection, subKey } from "$lib/subsections";
-  import { dependentsOf, indexSkills, loadQuestionIndex, type QuestionIndexEntry } from "$lib/content";
+  import { dependentsOf, indexSkills, loadQuestionIndex, syllabusLabel, type QuestionIndexEntry } from "$lib/content";
   import { answeredIds } from "$lib/practice";
   import { getStartTier, toStored } from "$lib/practice";
   import { RANK_LABEL, score } from "$lib/ranks";
@@ -154,7 +154,7 @@
       <dt>Size</dt>
       <dd class="size">{entry.skill.size}</dd>
       <dt>Dot points</dt>
-      <dd>{[...entry.skill.dotPoints, ...entry.skill.reviewDotPoints].join(", ")}</dd>
+      <dd>{syllabusLabel(entry.skill)}</dd>
       {#if entry.skill.prereqs.length || entry.skill.external.length}
         <dt>Suggested first</dt>
         <dd class="links">

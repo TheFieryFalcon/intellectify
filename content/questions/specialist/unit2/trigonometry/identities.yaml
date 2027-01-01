@@ -284,3 +284,176 @@
     def answers():
         s, c = Rational(3, 5), Rational(4, 5)
         return {"a": 2*s*c*c + (c**2 - s**2)*s}
+
+# Rating: how the product shows the pulses, and why |cos| peaks twice in each period; nearest anchor: A + B exactly from two tangents (1450).
+- id: spec.trigonometry.identities.two-notes-almost-in-tune
+  title: "Two Notes Almost in Tune"
+  skills: { primary: spec.trigonometry.identities }
+  subsection: "Products as sums and differences"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
+  variants:
+    - { f: 440, g: 444, A: 880, B: 888, M: 884, D: 4, n: 4 }
+    - { f: 300, g: 306, A: 600, B: 612, M: 606, D: 6, n: 6 }
+    - { f: 256, g: 258, A: 512, B: 516, M: 514, D: 2, n: 2 }
+    - { f: 330, g: 340, A: 660, B: 680, M: 670, D: 10, n: 10 }
+    - { f: 500, g: 508, A: 1000, B: 1016, M: 1008, D: 8, n: 8 }
+  stem: |
+    Two guitar strings make the waves $\sin({{A}}\pi t)$ and $\sin({{B}}\pi t)$, where $t$ is in seconds. Played together, they make the wave
+    $$y = \sin({{A}}\pi t) + \sin({{B}}\pi t) = 2\cos(k\pi t)\sin({{M}}\pi t), \qquad k > 0.$$
+
+    The size of $2\cos(k\pi t)$ changes slowly. The sound is loud when $\cos(k\pi t)$ is 1 or $-1$, and silent when it is 0.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      answer: { type: numeric, key: '{{D}}' }
+    - id: b
+      prompt: How many times is the sound loudest in each second?
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    (a) Use $\sin P + \sin Q = 2\sin\dfrac{P + Q}{2}\cos\dfrac{P - Q}{2}$ with $P = {{B}}\pi t$ and $Q = {{A}}\pi t$. Half the sum is ${{M}}\pi t$ and half the difference is ${{D}}\pi t$, so $k = {{D}}$.
+
+    (b) $\cos({{D}}\pi t)$ is 1 or $-1$ whenever ${{D}}\pi t$ is a multiple of $\pi$, that is when ${{D}}t$ is a whole number. That is every $\dfrac{1}{ {{D}} }$ of a second, so the sound is loudest {{n}} times in each second.
+
+    The strings vibrate {{f}} and {{g}} times a second, and {{n}} is the difference. Guitarists listen for these pulses, and tune one string until they disappear.
+  verify: |
+    def answers(f, g, A, B, M, D, n):
+        k = symbols("k", positive=True)
+        t = Rational(37, 7919)
+        cand = [v for v in range(1, 40) if abs(N(sin(A*pi*t) + sin(B*pi*t) - 2*cos(v*pi*t)*sin(M*pi*t), 30)) < 1e-20]
+        assert len(cand) == 1
+        # Times in [0, 1) when cos(k pi t) is 1 or -1.
+        times = [Rational(j, 240) for j in range(240) if abs(cos(cand[0]*pi*Rational(j, 240))) == 1]
+        return {"a": cand[0], "b": len(times)}
+
+# Rating: completing the square with the Pythagorean identity, then a double angle in every quadrant; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: spec.trigonometry.identities.fourth-powers-that-add
+  title: "Solving sin⁴x + cos⁴x = 5/8"
+  skills: { primary: spec.trigonometry.identities }
+  subsection: "Equations using identities"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  stem: |
+    Solve $\sin^4 x + \cos^4 x = \dfrac{5}{8}$ for $0 \le x \le \pi$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: set, key: ['\frac{\pi}{6}', '\frac{\pi}{3}', '\frac{2\pi}{3}', '\frac{5\pi}{6}'], form: [exact] }
+  solution: |
+    Square the Pythagorean identity: $\left(\sin^2 x + \cos^2 x\right)^2 = \sin^4 x + 2\sin^2 x\cos^2 x + \cos^4 x = 1$. So
+    $$\sin^4 x + \cos^4 x = 1 - 2\sin^2 x\cos^2 x = 1 - \frac{1}{2}\sin^2 2x,$$
+    because $\sin 2x = 2\sin x\cos x$.
+
+    The equation becomes $\sin^2 2x = \dfrac{3}{4}$, so $\sin 2x = \pm\dfrac{\sqrt{3}}{2}$, where $0 \le 2x \le 2\pi$.
+
+    - $\sin 2x = \dfrac{\sqrt{3}}{2}$ gives $2x = \dfrac{\pi}{3}$ or $\dfrac{2\pi}{3}$.
+    - $\sin 2x = -\dfrac{\sqrt{3}}{2}$ gives $2x = \dfrac{4\pi}{3}$ or $\dfrac{5\pi}{3}$.
+
+    So $x = \dfrac{\pi}{6}$, $\dfrac{\pi}{3}$, $\dfrac{2\pi}{3}$ or $\dfrac{5\pi}{6}$.
+  verify: |
+    def answers():
+        # With s = sin(x)^2, the equation is quadratic; sin x >= 0 on [0, pi].
+        s = symbols("s")
+        out = []
+        for r in solve(s**2 + (1 - s)**2 - Rational(5, 8), s):
+            a = asin(sqrt(r))
+            out += [a, pi - a]
+        assert len(set(out)) == 4
+        return {"a": out}
+
+# Rating: seeing that squaring x gives the product hidden in y; nearest anchor: the vector projection found from the projection and the length (1600).
+- id: spec.trigonometry.identities.removing-the-angle
+  title: "Removing the Angle From Two Equations"
+  skills: { primary: spec.trigonometry.identities }
+  subsection: "Pythagorean identities"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  stem: |
+    For an acute angle $\theta$,
+    $$x = \sin\theta + \cos\theta \qquad\text{and}\qquad y = \tan\theta + \cot\theta.$$
+    Write $y$ in terms of $x$ only.
+  parts:
+    - id: a
+      prompt: $y =$
+      answer: { type: expression, key: '\frac{2}{x^2 - 1}', vars: { x: { domain: [1.05, 1.41], avoid: [1] } } }
+  solution: |
+    Write $y$ with $\sin\theta$ and $\cos\theta$:
+    $$y = \frac{\sin\theta}{\cos\theta} + \frac{\cos\theta}{\sin\theta} = \frac{\sin^2\theta + \cos^2\theta}{\sin\theta\cos\theta} = \frac{1}{\sin\theta\cos\theta}.$$
+
+    So $y$ depends only on the product $\sin\theta\cos\theta$. Squaring $x$ gives the same product:
+    $$x^2 = \sin^2\theta + 2\sin\theta\cos\theta + \cos^2\theta = 1 + 2\sin\theta\cos\theta,$$
+    so $\sin\theta\cos\theta = \dfrac{x^2 - 1}{2}$.
+
+    Then $y = \dfrac{2}{x^2 - 1}$. For an acute angle, $\sin\theta\cos\theta > 0$, so $x^2 > 1$ and this is never undefined.
+  verify: |
+    def answers():
+        # Eliminate s = sin and c = cos from the three polynomial relations.
+        s, c, x, y = symbols("s c x y")
+        G = groebner([s + c - x, y*s*c - (s**2 + c**2), s**2 + c**2 - 1], s, c, y, x, order="lex")
+        rel = [g for g in G.exprs if not g.has(s) and not g.has(c)]
+        assert len(rel) == 1
+        return {"a": solve(rel[0], y)[0]}
+
+# Rating: choosing the double-angle forms that remove the 1 from the top and from the bottom; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
+- id: spec.trigonometry.identities.two-ones-that-disappear
+  title: "Proving a Fraction Is the Cotangent of Half an Angle"
+  skills: { primary: spec.trigonometry.identities }
+  subsection: "Proving identities"
+  rating: 1560
+  responseSkills: { reasoning: 1550, proof: 1550, clarity: 1510 }
+  stem: |
+    Prove that
+    $$\frac{1 + \sin x + \cos x}{1 + \sin x - \cos x} = \cot\frac{x}{2}$$
+    for every $x$ where the left side is defined.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: half, description: "Uses an identity suited to the 1 in the top and the 1 in the bottom (e.g. 1 + cos x = 2 cos² (x/2) and 1 − cos x = 2 sin² (x/2))", points: 2, dimension: reasoning }
+          - { id: sine, description: "Writes sin x in a form that shares a factor with it (e.g. 2 sin (x/2) cos (x/2))", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Factorizes and cancels a common factor, which isn't zero where the left side is defined, to reach cot (x/2)", points: 1, dimension: proof }
+          - { id: clear, description: "Works from one side to the other, clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Let $h = \dfrac{x}{2}$, so $x = 2h$. Choose the form of $\cos 2h$ that removes the 1 each time.
+
+    **Top.** $1 + \cos 2h = 2\cos^2 h$ and $\sin 2h = 2\sin h\cos h$, so
+    $$1 + \sin x + \cos x = 2\cos^2 h + 2\sin h\cos h = 2\cos h(\cos h + \sin h).$$
+
+    **Bottom.** $1 - \cos 2h = 2\sin^2 h$, so
+    $$1 + \sin x - \cos x = 2\sin^2 h + 2\sin h\cos h = 2\sin h(\sin h + \cos h).$$
+
+    The left side is defined, so the bottom isn't zero, and neither is its factor $\sin h + \cos h$. Cancel $2(\sin h + \cos h)$:
+    $$\frac{1 + \sin x + \cos x}{1 + \sin x - \cos x} = \frac{\cos h}{\sin h} = \cot\frac{x}{2}.$$
+
+# Rating: turning three squares into a product of three cosines, then reading the zero; nearest anchor: no ordering of the complex numbers (1760).
+- id: spec.trigonometry.identities.three-squared-sines
+  title: "When Three Squared Sines Add to 2"
+  skills: { primary: spec.trigonometry.identities, secondary: [spec.trigonometry.compound-angles] }
+  subsection: "Products as sums and differences"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700, synthesis: 1740 }
+  stem: |
+    $A$, $B$ and $C$ are the angles of a triangle, and
+    $$\sin^2 A + \sin^2 B + \sin^2 C = 2.$$
+    Prove that the triangle is right-angled.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: squares, description: "Rewrites two of the squares so that they can be combined (e.g. sin² A + sin² B = 1 − ½(cos 2A + cos 2B))", points: 1, dimension: reasoning }
+          - { id: product, description: "Turns the sum into a product (e.g. cos 2A + cos 2B = 2 cos(A + B) cos(A − B))", points: 1, dimension: reasoning }
+          - { id: third, description: "Uses A + B + C = 180° to bring in the third angle (e.g. cos(A + B) = −cos C)", points: 1, dimension: synthesis }
+          - { id: factor, description: "Reaches an equation whose left side is a product of cosines (e.g. cos A cos B cos C = 0)", points: 2, dimension: reasoning }
+          - { id: conclude, description: "Concludes that one of the angles is 90°, because its cosine is 0", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with a reason for each step", points: 1, dimension: clarity }
+  solution: |
+    **Two of the squares.** Since $\sin^2 A = \dfrac{1 - \cos 2A}{2}$, and the same for $B$,
+    $$\sin^2 A + \sin^2 B = 1 - \frac{1}{2}(\cos 2A + \cos 2B) = 1 - \cos(A + B)\cos(A - B).$$
+
+    **The third angle.** $A + B = 180^\circ - C$, so $\cos(A + B) = -\cos C$. With $\sin^2 C = 1 - \cos^2 C$, the whole sum is
+    $$1 + \cos C\cos(A - B) + 1 - \cos^2 C = 2 + \cos C\left(\cos(A - B) - \cos C\right).$$
+
+    **A product.** Replace $-\cos C$ with $\cos(A + B)$ inside the bracket. Then $\cos(A - B) + \cos(A + B) = 2\cos A\cos B$, so
+    $$\sin^2 A + \sin^2 B + \sin^2 C = 2 + 2\cos A\cos B\cos C.$$
+
+    This sum is given to be 2, so $\cos A\cos B\cos C = 0$. So one of the three cosines is 0. The only angle between $0^\circ$ and $180^\circ$ with cosine 0 is $90^\circ$, so the triangle is right-angled.

@@ -3,15 +3,19 @@
  * student's best milestone set, the leaderboard, and applying a verified result once the month is final.
  */
 import type { MonthlyProblemT } from "@intellectify/content";
-import { bestMilestones, milestonesOf, MONTHLY_DAILY_CAP, monthEnd, pointsOf, type FollowUpResult } from "@intellectify/content/monthly-marking";
+import { bestMilestones, milestonesOf, MONTHLY_DAILY_CAP, monthEnd, monthOpens, pointsOf, type FollowUpResult } from "@intellectify/content/monthly-marking";
 import type { MarkResult } from "@intellectify/content/marking";
 import type { Backend, MonthlyRecord, MonthlySubmission } from "./backend";
 
 type Fetch = typeof fetch;
 const problemCache = new Map<string, Promise<MonthlyProblemT | null>>();
 
-/** A monthly problem's public part; null if there's none for that month and year group. */
-export function loadMonthlyProblem(fetchFn: Fetch, course: string, month: string, yearGroup: number): Promise<MonthlyProblemT | null> {
+/** The problems whose month has started (Perth time). Later ones are in the course bundle early, and stay out of the app until then. */
+export const openedMonthly = <T extends { month: string }>(entries: readonly T[] | undefined, at = Date.now()): T[] => (entries ?? []).filter((e) => at >= monthOpens(e.month));
+
+/** A monthly problem's public part; null if there's none for that month and year group, or the month hasn't started. */
+export function loadMonthlyProblem(fetchFn: Fetch, course: string, month: string, yearGroup: number, at = Date.now()): Promise<MonthlyProblemT | null> {
+  if (at < monthOpens(month)) return Promise.resolve(null);
   const key = `${course}/${month}-y${yearGroup}`;
   if (!problemCache.has(key))
     problemCache.set(

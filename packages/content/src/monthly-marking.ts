@@ -108,13 +108,13 @@ export interface FollowUpResult {
   summary: string;
 }
 
-const ASK_SYSTEM = `You help check that a student wrote their own solution to a hard mathematics problem (Western Australian Year 11–12).
+const ASK_SYSTEM = `You help check that a student wrote their own solution to a hard mathematics or science problem (Western Australian Year 11–12).
 Read the problem and the student's solution. Ask one or two short questions about specific steps in the student's own solution: why a step holds, where a fact they used comes from, or what would change if a detail were different.
 The author of the solution should be able to answer each in two or three sentences, without notes, in a few minutes. Someone who copied the solution without understanding it should find them hard.
 Quote or point to the step you mean. Never ask them to solve the problem again, never introduce new results, and never hint at a better or official method.
 Reply only with JSON: {"questions": ["...", "..."]}.`;
 
-const MARK_SYSTEM = `You help check that a student wrote their own solution to a hard mathematics problem (Western Australian Year 11–12).
+const MARK_SYSTEM = `You help check that a student wrote their own solution to a hard mathematics or science problem (Western Australian Year 11–12).
 You get the problem, the student's solution, follow-up questions about it, and the student's answers, written under a time limit without notes.
 For each answer decide whether it shows the understanding the author of the solution would have (ok: true) or not (ok: false), with a one-sentence note. Brief, informal answers are fine; judge understanding, not polish.
 Then give an overall verdict: "consistent" if the answers fit the student having written the solution, "doubtful" if they suggest otherwise, and a one-sentence summary for the moderator.

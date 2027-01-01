@@ -1,7 +1,7 @@
 // After `vite build`: the public pages are prerendered for search engines (SPEC §16.5b). Fails the build if any
 // is missing, has no text of its own, or lacks exactly one title, description, og:title and og:description;
 // and checks the app shell (200.html) the Worker serves for every other page.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const build = new URL("../build/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, build), "utf8");
@@ -16,8 +16,12 @@ const text = (html) =>
     .trim();
 const count = (html, re) => (html.match(re) ?? []).length;
 
-const pages = ["index.html", "privacy.html"];
-for (const { id } of JSON.parse(read("content/index.json"))) {
+const pages = ["index.html", "privacy.html", "manual.html"];
+// The Change of State manual: a page for every article.
+for (const f of readdirSync(new URL("../../../content/change-of-state/manual/", import.meta.url))) pages.push(`manual/${f.replace(/\.md$/, ".html")}`);
+for (const { id, public: shown } of JSON.parse(read("content/index.json"))) {
+  // Pages are found from the home page's links, and it shows only public courses (SPEC §2.2).
+  if (!shown) continue;
   pages.push(`${id}/learn.html`, `${id}/worksheets.html`);
   // Past papers (SPEC §8.7): the index and every paper, once the course has any.
   const past = JSON.parse(read(`content/${id}/past-papers.json`));

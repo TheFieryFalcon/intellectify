@@ -1,0 +1,524 @@
+# Change of State: Screens and Player Experience
+
+Status: **rules** (`packages/game`) **and manual built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+
+## 1. Name
+
+**Change of State**, formerly Frontline. In science it's melting, freezing, and boiling. Here it's states changing hands, and allies changing sides.
+
+- In text: "Change of State". In tight spaces (phone header, Elo lists): the same name on two lines, never an acronym.
+- Modes: **Campaign** and **Live**.
+
+## 2. Principles
+
+1. **The map is the game.** It stays in view whenever the screen has room. Chat, techs, and alliances sit beside it or over part of it.
+2. **Laptop first.** The phone version has every feature, arranged for one hand.
+3. **Mistakes should be about people, not the interface.** In 5 of 22 test games a rival's win might have been stopped by a better-placed order; the causes included orders that didn't fit together and orders that couldn't work. Order suggestions (§8.3), order checks (§7.4), and win warnings (§10.2) exist for this.
+4. **Secrets stay secret.** The interface never hints at what someone is planning, read, or changed.
+5. **Clean and abstract.** The site's own style (§16.1 of the spec): flat color, Inter and STIX, no textures, no sound.
+6. **Copy** follows SPEC §16.1: labels and numbers, tips as one phrase with no full stop.
+
+## 3. Where it lives
+
+| Address | What |
+|---|---|
+| `/games` | Your games, **New game**, **Join with a code** |
+| `/games/join/<code>` | Invite link, opens the lobby |
+| `/games/<id>` | Lobby, line-up, game, or result, whichever the game is at |
+| `/manual`, `/manual/<article>` | The manual (§12), public |
+
+- **Header:** a **Games** link, with a count badge of games where it's your turn.
+- **Course map:** a **Your turn** tile beside the daily problem, only while a game is waiting on you.
+- **Games list:** one row per game: pictures of the players, turn (**Turn 8 of 35**), your place, and a status: **Your turn**, **Waiting for Cal**, **Lobby**, or **Finished**. Games waiting on you come first, and finished games are under their own tab.
+- **Accounts:** playing needs a signed-in account. A signed-out or anonymous visitor who opens an invite signs in or signs up, then lands in the lobby.
+
+### 3.1 Notifications
+
+On the site only: no push and no email.
+
+| Event | Where it shows |
+|---|---|
+| Your turn | Header badge, course map tile, browser tab title |
+| Message | Dot on the thread's tab, and a toast if you're in the game |
+| Alliance offer, or a request to end one | A card at the top of Players that stays until answered, and a toast if you're in the game |
+| Missed turn | §9.3 |
+
+Toasts never cover the map's center, and none shows over an open question.
+
+## 4. Lobby and start
+
+Everyone starts together, then plays at their own pace.
+
+### 4.1 Lobby
+
+The host shares a link or a 6-character code. 3 to 7 people. Settings are the host's, and everyone sees them change:
+
+| Setting | Options | Default |
+|---|---|---|
+| **Mode** | Campaign, Live (once Live is built) | Campaign |
+| **Questions** | Course, then the whole course, units, or sections. One scope for the table | The host's default course |
+| **Battle forecasts** | On, Off (§7.3) | On |
+
+- **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
+- **Question supply.** A full game can use 105 questions a player: 315 for three, 735 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
+- **Color:** each player picks one of seven, first come. Changing it is free until the start.
+- **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when 3 or more are in and all are ready.
+
+### 4.2 Line-up
+
+Plays for everyone at once when the last player is ready, about 10 seconds.
+
+- **One card a player,** side by side (two rows from five players; on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
+- **On the card:** profile picture, display name in its frame, **level** badge, equipped **title**, and **rating** (with "?" while provisional), over the player's **line-up banner**, edged in their game color.
+- **Nothing else.** No ranks, records, or showcase cards.
+- **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
+- **Afterward** it can be opened again from Players. Reduced motion shows every card at once.
+
+### 4.3 Starts
+
+The map appears with the starts marked. Players pick in a random order, **30 seconds each**, seeing who took what. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start. At zero, or if someone has left the page, the first free start in the map's list is taken. Then turn 1 opens, and nobody has to stay.
+
+## 5. The map
+
+### 5.1 Geography
+
+- **Invented geography with real names.** Irregular, hand-drawn regions with coasts, seas, and mountains, in flat color. Each region is a wide area named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
+- **Names** come from the pool in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
+- **Borders show who touches whom.** Regions that touch at a border share at least 24 px of it at the map's base size. Regions never meet at a single point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on.
+- **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
+
+### 5.2 What a region shows
+
+| Element | How |
+|---|---|
+| Owner | A soft tint of their color, and a bold outline around each player's whole territory. Neutral regions are plain |
+| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, hexagon, diamond, shield, triangle, octagon |
+| City | The owner's **city style** (§11) beside the marker. City-states use the plain style |
+| Home city | The city with a ring, and the owner's profile picture above it when zoomed in |
+| Fort | A wall around the city |
+| Name | Under the marker. Fades out on phones when zoomed far out |
+| Threat | A small warning mark with a number on your cities, filled when the threat beats the troops there |
+| Fallen science city | A telescope mark with the holder's count (**1 of 2 Falls**) |
+
+- **Your troop numbers are live.** They show what's left as you give orders: 12 becomes 4 after ordering 8 away. Troops placed this turn show apart (**4 +5**), because they can't move yet. Other players' numbers are as the last turn left them.
+- **Colors** are the map's own, in a light and a dark set, and a color bought in the Shop never changes them. Color is never the only signal: the marker shape repeats it, and pointing at a player outlines their regions and fades the rest. A test checks that outlines have 3:1 contrast on the surface and that any two colors stay at least 8 apart (OKLab distance × 100) in normal, deuteranope, protanope, and tritanope vision. That needs the seven to differ in lightness as well as hue; a trial search found sets above 12.
+
+### 5.3 Between turns
+
+- **Quiet marks:** a small mark on each region that changed hands or held off an attack last turn. Selecting the region shows the battle's numbers. Gone after the next turn.
+- **Last turn's arrows:** a toggle (**L**) that draws every move, support, and bombardment from last turn, faintly, while you plan. Off by default, and remembered.
+
+### 5.4 Selecting
+
+Selecting any region shows its card in the right bar (a sheet on phones): owner, troops, city and how long it's been held, what it pays, its threat, neighbors, and **History**.
+
+- **Region history:** who has held it and when, and each battle there.
+- **Player history,** from Players: their alliances made, ended, and broken, techs with the turn, homes taken, and attacks on you. All of it is already public.
+
+### 5.5 Moving around
+
+Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home city. Phone: pinch and pan, opening on your own land. The whole map always fits at the smallest zoom.
+
+## 6. Screens
+
+### 6.1 Laptop (1024 px and up)
+
+The site header gives way to the game's own bar, to leave the map the height.
+
+```
++------------------------------------------------------------------+
+| ← Games  Year 4, Spring  7 of 35 | Troops 14  +6 | Insight 62 +9 |
+|          Cities 4 of 8  Homes 1 of 2     Techs  Notes  Manual  ⋯ |
++-----------+------------------------------------------+-----------+
+| PLAYERS   |                                          | TURN      |
+| (Bo)  21  |                                          | 1 Supply  |
+|  ally, 3  |                                          | 2 Orders  |
+| (Cal) 24 ✓|                                          |           |
+| (Dev)  9  |                  MAP                     | Ur → Samos|
+|           |                                          |  Move 8   |
+|-----------|                                          | Place 5   |
+| CHAT, 30% |                                          |  Elea     |
+| Bo  Table |                                          |           |
+| ...       |                                          | [Submit]  |
++-----------+------------------------------------------+-----------+
+```
+
+- **Top bar, resources:** year, season, and turn; **Troops** in reserve and what the next Fall pays; **Insight** and what the next Fall pays; your progress to an outright win (**Cities 4 of 8, Homes 1 of 2**). Buttons for **Techs**, **Notes**, and **Manual**. The ⋯ menu has Replay, Game settings, and Leave game.
+- **Left bar, everyone else:** Players in the top 70%, chat in the bottom 30%. A button grows chat to the full bar and back.
+- **Right bar, you:** the turn, step by step, with your orders and **Submit**. A selected region's card opens above the orders.
+- **Panels** for techs, alliances, notes, and the manual open over the map. One at a time, closed with × or Escape, and never over the two bars.
+- **Under 1200 px** the bars narrow to 220 px. **Under 1024 px** the phone layout is used.
+
+### 6.2 Players
+
+One row each, by score: picture, name, score, cities, reserve, techs count, and a tick once they've submitted. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
+
+### 6.3 Phone
+
+```
++----------------------+
+| Yr 4 Spr  T 14  I 62 |
+|----------------------|
+|                      |
+|         MAP          |
+|                      |
+|----------------------|
+| Ur → Samos   Move 8  |
+| Place 5      Elea    |
+|       [Submit]       |
+|----------------------|
+| Turn  Chat  Players  More |
++----------------------+
+```
+
+- **Bottom bar:** Turn, Chat, Players, More. Each opens a sheet at half height, so the map stays in view. Drag it up for full height or down to close.
+- **More:** Techs, Notes, Manual, Replay, Game settings, Leave game.
+- The same dots and badges as on a laptop, on the bar's icons. Touch targets are at least 44 px.
+
+## 7. Taking a turn
+
+Three steps, in order: **Replay → Supply → Orders**. Only orders are locked until Supply is done. The map, chat, alliances, techs, notes, and the manual are open throughout.
+
+### 7.1 Supply
+
+- **Three questions.** For each, choose a tier (1 to 4, with its pay: 1, 3, 6, 10) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
+- **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Give up, no Iterate Mode. A half-typed answer is kept.
+- **The answer** shows at once: **+6 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Next question**.
+- **Moving on early:** **Go to orders** is always there. With questions left it asks **Give up 2 questions?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
+- **Privacy:** other players see your reserve as the last turn left it. They learn what you earned when the turn resolves.
+- **No repeats in a game.** Because solutions show straight away, one game never serves the same question with the same numbers twice, to anyone. When a tier has no unseen questions left in the scope, it uses ones with fresh numbers, and when those run out the tier shows **None left**.
+
+### 7.2 Orders
+
+**Select, then target** (laptop and phone):
+
+1. Select one of your regions. Everywhere its troops can reach lights up, techs included.
+2. Select a target. The order sheet opens with the likely order already chosen: **Move**.
+3. Set the order and the number of troops (− and +, a slider, **All**), then **Add order**.
+
+Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, or **Hold** when they apply.
+
+**Drag** (laptop only): drag from a region to a target and an arrow follows the pointer. Releasing opens the same sheet at the arrow's head, with every free troop chosen. Enter accepts it.
+
+| Order | On the map |
+|---|---|
+| Move | Solid arrow with its number |
+| Support | Dashed arrow to the battle, ending on the army it backs |
+| Bombard | Dotted arc |
+| Place | +5 on the region |
+| Fort, Colony | The new building, outlined |
+| Gift | Listed only |
+
+- **Support** asks who it backs, naming each army that could be there: **Bo, attacking**, **Cal, holding**. Backing your own move is the first choice.
+- **The list** in the right bar shows every order. Pointing at one highlights its arrow. Each can be changed or removed, and **Undo** (Ctrl+Z) steps back.
+- Troops without an order hold, and the list says so once: **The rest hold**.
+- **City income,** each Fall: a **Troops / Insight** switch at the foot of the list.
+
+### 7.3 Battle forecasts
+
+A lobby setting for the whole table, fixed once the game starts.
+
+**On.** The order sheet and the list show what an order does against what's visible. Ur has 12 troops, and Cal has 5 in Samos and 9 next door in Miletus:
+
+```
+Ur → Samos            Move 12
+If nobody else acts   You take Samos, 7 left
+If Cal backs Samos    Cal holds, 2 left
+Ur is left empty      Bo can bring 6
+```
+
+- Line 1 counts your own orders, and any multiplier that applies (fort, Infamy).
+- Line 2 is the worst one rival could do, using the same reach as the threat number (SPEC §15.4). The region's holder also counts their visible reserve, since troops they place there defend the same turn.
+- Line 3 shows only when the order opens one of your regions to a stronger attack.
+- It never guesses what anyone will do, and it leaves out order suggestions from chat.
+
+**Off.** The sheet shows troop numbers only, and the player works out the battle. Threat marks and order checks stay, because they're in the rules.
+
+### 7.4 Order checks and Submit
+
+- **An order that can't work** is flagged as it's made, in red with the reason: **You're allied with Bo**, **Out of reach**, **Only 4 troops free**. Submit stays off until it's fixed or removed.
+- **A likely slip** is flagged in amber and doesn't block: an empty home city, a support with no matching attack of yours, unspent reserve.
+- **Submit** puts a tick by your name for everyone. The bar then shows **Waiting for Cal, Dev**.
+- **Changing your mind:** orders can be edited until the turn resolves. The submitted set stands until you press **Submit changes**, so nobody waits longer and nobody is told.
+- The turn resolves the moment the last player submits.
+
+## 8. Talking and dealing
+
+### 8.1 Chat
+
+- **Tabs.** Only **Table** is there at the start. **+** adds a tab for one player or a group. Tabs scroll sideways, and × removes one without deleting the messages. A new message from someone without a tab adds it, with a dot.
+- **Messages** are up to 500 characters, in plain text. The banned-words list applies. A region's name becomes a link that highlights it on the map, and typing its first letters offers it.
+- **Signals:** **typing…**, and the submitted tick in Players. No read receipts and no online dot.
+- **Typing** travels over the game's live connection (§14) and is never stored. It isn't peer to peer, because that would show players' IP addresses to each other.
+- **Players who are out** keep their chats, and can still talk to anyone.
+- Chat stays private when the game ends. There's no publishing it, and it's deleted 30 days later.
+
+### 8.2 Blocking
+
+**Block** is on a player's row in a game and on their profile, and works across the site.
+
+- The blocker no longer sees the other player's messages, table chat and order suggestions included, or their posts in Discussions.
+- The blocked player can still write, and is told once: **Cal blocked Bo** appears in the table chat of each game they share.
+- Alliance offers and gifts still work between them.
+- **Unblock** is in the same place and in Settings. It's announced nowhere.
+
+### 8.3 Suggesting an order
+
+The **Order** button in the message box attaches up to four orders, made on the map in the usual way, for the other player or as a statement of your own:
+
+```
+Bo   Hit Samos together?
+     You   Move 8     Elea → Samos
+     Me    Support 6  Ur → Samos
+     [Show on map]  [Add to my orders]
+```
+
+- **Show on map** draws them as outlines. **Add to my orders** copies only yours, and is off until you reach Orders. If one can't work, it says why.
+- Nothing is binding. The sender is never told whether you added it, and it can be a lie.
+
+### 8.4 Alliances
+
+Opened from a player's row, in a panel over the map. Both players need Embassies, and without it the panel says who's missing it.
+
+- **Offer:** length (2 to 10 turns, or **Until ended**), stake, Infamy (0 to 6 turns), then **Offer alliance**. The stake leaves your reserve at once.
+- **Answer:** **Accept**, **Change terms**, or **Decline**, at any time.
+- **Current:** turns left, both stakes, Infamy, **Offer to end**, and **Break**.
+- **When it counts:** an accepted alliance, or an agreed end, takes effect when the turn resolves, so it never undoes orders already given.
+- **Break** is a secret order for this turn, and can be taken back until the turn resolves. Its sheet lists the price before you confirm: **Bo gets your stake, 12 troops**, **Infamous for 4 turns**, **Bo fights you at 1.5 times this turn**. Once it's in, attacks on them are allowed in the same turn.
+
+## 9. Keeping a game moving
+
+### 9.1 Skipping
+
+After 24 hours on a turn, **Skip Cal** appears for the others. When everyone else who's still playing agrees, the turn resolves and Cal's troops hold.
+
+### 9.2 Votekick
+
+- Any time while a player's **most recent turn was skipped**, the others can vote to remove them. Everyone else who's still playing must agree.
+- Playing a turn clears it, so nobody can be kicked for winning.
+- A bot takes the seat for good, and the player is placed last.
+
+### 9.3 Missed turns
+
+Three skipped turns in a row hand the seat to a bot for good, and the player is placed last. The warnings, on the site:
+
+| Missed | The player sees | Others see |
+|---|---|---|
+| 1 | A banner in the game and a red header badge: **Missed 1 turn, a bot takes over at 3** | **Missed 1 of 3** |
+| 2 | A full-screen notice on any page of the site, which has to be dismissed: **Miss one more turn in Change of State and a bot takes your seat for good** | **Missed 2 of 3** |
+| 3 | **A bot has your seat**, with the game still open to watch | **Bot** |
+
+Leaving the game (⋯, **Leave game**, which names the cost) also gives the seat to a bot, and places the player last.
+
+### 9.4 The bot
+
+- It plays its turn at once, and defends: it puts its reserve on its most threatened cities, and never attacks, researches, or talks.
+- It answers no questions, so it has only its cities' income, in troops.
+- Its alliances end with both stakes returned and no Infamy, and it declines every offer.
+- It can't win, and doesn't vote. Its home city still counts toward an outright win.
+- When only one person is left, the game ends and they win.
+
+### 9.5 Knocked out
+
+A player with no regions sees **Out on turn 17**, keeps the map, replays, and chat, and sees only what's public. They have no vote.
+
+### 9.6 Notes
+
+A private notebook: a line for each rival and a free page, saved to the game so it follows you between devices. Nobody else can read it, including after the game.
+
+## 10. What happened
+
+### 10.1 The replay
+
+Opens by itself the first time you come back after a turn resolves. About 20 seconds, with **Skip**, **Pause**, and **Replay**. Turns resolved without you play in order, with **Skip all**.
+
+1. **Alliances:** made, ended, and broken (below).
+2. **Orders:** everyone's arrows appear at once.
+3. **Battles:** yours first, then the largest others, one at a time up to six, and the rest together. Each shows the armies, the supports, and what's left: **Cal 14 + 6, Bo 22, Bo takes Samos, 2 left**. The biggest is last.
+4. **City-states** striking back, and those about to.
+5. **Fall:** city income counts up (Falls only).
+6. **News:** techs, science alerts, win warnings, players out.
+
+**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: both pictures, the line between them breaking, the stake coming over, and the breaker's Infamy. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
+
+**Reduced motion** shows each step as a still frame. Everything in the replay is also a text list beside it, which screen readers use.
+
+### 10.2 Win warnings
+
+Everyone is told when a player gets close, in the replay's news and as a label on their row for as long as it's true:
+
+| Win | Told when | Label |
+|---|---|---|
+| Science | 60%, 75%, and 90% of the cost (with the Printing Press), and on the Scientific Revolution | **Science 75%**, then **Wins at the end of Year 12 Fall** |
+| Outright | One capture away | **1 city from winning**, or **1 home city from winning** |
+| Outright | They already have enough, before a Fall | **Wins this Fall** |
+| Fallen science city | They've held it through one Fall | **Wins next Fall if held** |
+
+The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested.
+
+### 10.3 The end
+
+1. **Victory:** full screen, with the winner's picture, name, and **victory effect**, and how they won.
+2. **Result:** places, scores, and rating changes, then:
+   - **Awards:** up to one a player, from the game's record: Most Cities Taken, Longest Siege Held, Never Lost a City, Most Alliances Kept, Most Alliances Broken, Best Accuracy, Hardest Questions, Kingmaker (most troops spent backing others). A tie gives none.
+   - **Territory:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke.
+   - **Replay:** a timeline of every turn. All orders are shown, those submitted and then replaced left out, along with every alliance's terms. Chat and notes stay private.
+   - **Rematch:** a new lobby with the same settings, and an invite to everyone who played.
+
+## 11. Pictures and vanities
+
+Cosmetic only, never affecting play. They build on the Shop and Wardrobe (SPEC §13.8).
+
+### 11.1 Profile pictures
+
+Free, and used across the site: header, profiles, leaderboards, discussions, and games.
+
+- **Upload:** pick an image and crop it to a square. The browser shrinks it to 256 × 256 WebP, which drops the file's location and camera data, before it's sent.
+- **Check:** the Worker sends it to **Sightengine** (nudity, violence and weapons, offensive symbols). A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
+- **Limits:** signed-in accounts only, 5 uploads a day each. Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 3 a picture, so about 660 pictures a month; confirm against `request.operations` in its replies.
+- **Default:** the first letter of the name on the level tier's color. Google's photo is never used.
+- **Owner:** **Remove picture** on `/admin/bans`.
+- **Privacy Policy:** name Sightengine, what it's sent, and what's stored, in the same change.
+
+### 11.2 New slots
+
+| Slot | What it changes | In the Shop (first set) |
+|---|---|---|
+| **Line-up banner** | The card's background | Meridians, Compass, Contours, Coastline, Tessellation |
+| **Entrance** | How the card comes in | Slide, Draw, Fold, Scatter |
+| **City style** | Your cities, home, and forts on the map | Colonnade, Ziggurat, Dome, Pagoda |
+| **Victory effect** | What everyone sees when you win or take a home city | Rings, Pennants, Sunrise, Tide |
+| **Betrayal effect** | What everyone sees when you break an alliance | Tear, Shatter, Burn, Blot |
+
+- **Prices** follow the Shop's ladder for banners (8 k∴ to 3 M∴).
+- **From playing** (rated games only, can't be bought):
+
+| Item | Slot | For |
+|---|---|---|
+| Observatory | City style | Winning by science |
+| Triumph | Victory effect | Winning outright |
+| Laurels | Line-up banner | Winning 10 games |
+| Steadfast | Entrance | Winning without ever breaking an alliance |
+| Two Faces | Betrayal effect | Breaking an alliance on the turn you win |
+
+- Designs are simple geometry drawn in the player's game color, like the Shop's others. A city, a home city, and a fort stay easy to tell apart in every city style, at the smallest marker size.
+- Effects last 3 seconds at most. Reduced motion shows a still frame.
+- `/dev/cosmetics` previews every item, and `/dev/game` shows the map, line-up, replay, and result with sample data.
+
+## 12. Learning the game
+
+No tutorial. A manual, and tips in place.
+
+### 12.1 The manual
+
+A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style.
+
+- **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
+- **On the site (built):** the same articles at `/manual`, open to anyone, prerendered, with search and the contents beside each article (their own page on phones). Until the game can be played, nothing links there, it's left out of the sitemap, and search engines are told not to index it.
+- **Numbers come from the rules data** (`packages/game/src/rules.ts`, §14), so the manual can't disagree with the game. An article writes `{{fort.cost}}`, not 10, and a test fails on a number typed by hand.
+- **Diagrams are real turns.** Each is a position and some orders on one small map (`apps/web/src/lib/manual/scenes.ts`), and the picture of the result comes from the game's own resolver.
+- **Articles** are Markdown files in `content/change-of-state/manual/`. Tests check every link, number, and diagram, and the writing rules.
+
+| Group | Articles |
+|---|---|
+| Start here | The Game in One Page, Your First Turn, Ways to Win |
+| Orders | Moving, Supporting, Placing Troops, Battles, Standoffs, Bombarding |
+| The map | Cities and Income, City-States, Forts, Colonies, Crossing Seas, Threats |
+| Questions | Supply, Troops or Insight, Techs, The Scientific Revolution |
+| Players | Alliances, Breaking an Alliance, Infamy, Gifts, Suggesting an Order, Blocking |
+| The table | Missed Turns and Bots, Votekicks, Ratings, Battle Forecasts |
+
+### 12.2 Tips
+
+One phrase beside the thing it's about, the first time it matters, dismissed with × for good on every device. One at a time. Examples:
+
+- First Supply: "Harder questions pay more, and you get one attempt"
+- First order: "Everyone's orders are revealed at once"
+- First placed troops: "Placed troops can't move until next turn"
+- First city-state selected: "Strikes back if your attack fails"
+- First empty city: "One troop can take an empty city"
+- First alliance offer: "Breaking an alliance costs your stake and makes you Infamous"
+- First win warning: "Suggest orders in chat to attack together"
+
+`copy.test.ts` covers the game's tips too.
+
+## 13. Techs
+
+Opened from the top bar, over the map.
+
+- **Laptop: a tree** of all nine, left to right along what each needs. Each shows its cost, its effect in one phrase, and the pictures of the players who have it.
+- **Phone: a list** with the same content: affordable first, then the rest, then yours.
+- **States:** yours (filled), affordable (**Research**), too dear (**Needs 15 more Insight**), and needs another tech first.
+- **Research** is an order: it's in the list, can be taken back until the turn resolves, and is announced then. Two in one turn are allowed when one needs the other.
+- **Scientific Revolution** shows your progress to its cost, and the alert points at 60%, 75%, and 90%.
+
+## 14. How it's built
+
+- **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
+- **Map files:** `content/change-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
+- **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
+- **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
+- **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
+- **Header badge:** one small document per player, `users/{uid}/meta/games`, written by the Worker, so other pages read one document rather than every game.
+- **A dropped connection** shows **Reconnecting**, keeps your draft orders in the browser, and never submits on its own. A page with an old turn can't submit: it loads the new turn first.
+- **Pictures:** in Workers KV, served at an address that changes with each upload, so browsers keep them without re-checking.
+
+## 15. Accessibility
+
+- **Keyboard:** every region, order, and panel can be reached. Arrow keys move between neighbors, **/** finds a region by name, Enter selects, and Escape closes.
+- **Screen readers:** a region reads as "Samos, Cal, city, 5 troops, threatened by 12, borders Ur, Elea, and Miletus". Orders are a real list, and results are announced as text.
+- **Contrast** is AA for all text on the map, over every tint, light and dark.
+- **Reduced motion** is covered for the line-up, replay, and every effect.
+
+## 16. Build order
+
+1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait.
+2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
+3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
+4. Replay, win warnings, and result screens.
+5. Phone layout, the manual's in-game panel (the manual itself is **built**), and tips. Link the manual, add it to the sitemap, and let search engines index it once the game is open.
+6. Profile pictures, line-up, and vanities.
+7. Crossroads and Continent.
+
+**Done when:** three people can play a whole game on laptops and phones without help from anyone who knows the rules, and no order fails at resolution that the interface allowed.
+
+**Later:** filling empty seats with bots, in unrated games. Live's screens.
+
+## 17. Defaults to confirm
+
+Chosen here without being asked about:
+
+| Default | Where |
+|---|---|
+| Skips and votekicks need every other person still playing to agree | §9.1, §9.2 |
+| A votekick needs the player's most recent turn to have been skipped, not just any turn in the game | §9.2 |
+| How the bot plays, and that it can't win | §9.4 |
+| Moving on from Supply early gives up the questions left | §7.1 |
+| Alliances start and end when the turn resolves, and a break stays secret until then | §8.4 |
+| Chat is deleted 30 days after a game | §8.1 |
+| Playing needs an account | §3 |
+| The names and conditions of the vanities | §11.2 |
+
+## 18. Risks
+
+- **On-site notices can't reach someone who's away.** The missed-turn warnings are seen only by players who open the site, so some will lose a seat without having seen one. Campaign games will also move slower than with push or email.
+- **Private chat has no way to report a message.** Students can block, and the banned-words list applies, but the owner won't hear about a problem unless told outside the site.
+- **The picture check isn't perfect.** It can pass a bad picture, or a photo of someone else. The owner can remove one.
+- **Narrow scopes run out of questions** in long games (§4.1).
+- **Win warnings may make outright wins too rare.** Run more test games with them before release.
+
+## Appendix A: Region names
+
+| Area | Names |
+|---|---|
+| Mesopotamia and Persia | Ur, Babylon, Nineveh, Nippur, Baghdad, Basra, Isfahan, Nishapur, Maragheh, Gundeshapur |
+| Central Asia | Samarkand, Bukhara, Merv, Balkh |
+| South Asia | Taxila, Nalanda, Ujjain, Varanasi, Vikramashila |
+| East Asia | Luoyang, Hangzhou, Kaifeng, Qufu, Linzi, Kyoto |
+| Egypt and Africa | Alexandria, Memphis, Heliopolis, Cairo, Fez, Kairouan, Timbuktu |
+| Greek world | Athens, Miletus, Samos, Elea, Croton, Syracuse, Ephesus, Rhodes, Pergamon |
+| Levant and Anatolia | Damascus, Harran, Edessa, Constantinople |
+| Iberia and Italy | Cordoba, Toledo, Salamanca, Coimbra, Bologna, Padua, Florence, Salerno, Venice |
+| Western and northern Europe | Paris, Chartres, Oxford, Leiden, Edinburgh, York, Uppsala, Basel |
+| Central Europe | Vienna, Prague, Krakow, Heidelberg, Göttingen, Königsberg |
+| Americas | Texcoco, Tikal, Copán |

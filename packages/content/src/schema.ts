@@ -11,21 +11,25 @@ export const ExternalPrereq = z.object({
   note: z.string(),
 });
 
-export const Skill = z.object({
-  id: z.string().regex(/^[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/, "skill IDs look like spec.section.skill"),
-  name: z.string().min(1),
-  summary: z.string().min(1),
-  /** SPEC §3.2: sets the question targets and how much it takes to rank up. */
-  size: z.enum(["small", "medium", "large", "cornerstone"]),
-  dotPoints: z.array(dotPoint).min(1),
-  prereqs: z.array(z.string()).default([]),
-  external: z.array(ExternalPrereq).default([]),
-  /**
-   * Subsections (SPEC §3): the specific points the skill covers, named in words ("Pascal's rule"), never by
-   * dot-point number. Every question in the skill is tagged with one.
-   */
-  subsections: z.array(z.string().min(1).max(60)).default([]),
-});
+export const Skill = z
+  .object({
+    id: z.string().regex(/^[a-z]+\.[a-z0-9-]+\.[a-z0-9-]+$/, "skill IDs look like spec.section.skill"),
+    name: z.string().min(1),
+    summary: z.string().min(1),
+    /** SPEC §3.2: sets the question targets and how much it takes to rank up. */
+    size: z.enum(["small", "medium", "large", "cornerstone"]),
+    dotPoints: z.array(dotPoint).default([]),
+    /** Science inquiry points a skill covers in place of numbered dot points (SPEC §3): how many, which is its weight. */
+    inquiryPoints: z.number().int().positive().optional(),
+    prereqs: z.array(z.string()).default([]),
+    external: z.array(ExternalPrereq).default([]),
+    /**
+     * Subsections (SPEC §3): the specific points the skill covers, named in words ("Pascal's rule"), never by
+     * dot-point number. Every question in the skill is tagged with one.
+     */
+    subsections: z.array(z.string().min(1).max(60)).default([]),
+  })
+  .refine((k) => k.dotPoints.length > 0 || k.inquiryPoints, "a skill needs dot points, or inquiryPoints");
 
 export const Section = z.object({
   id: z.string(),
@@ -49,7 +53,11 @@ export const CourseManifest = z.object({
   id: z.string(),
   name: z.string(),
   shortName: z.string(),
+  /** Where the course sits in course lists (SPEC §2.2): lower first. */
+  order: z.number().int().positive().default(99),
   skillIdPrefix: z.string(),
+  /** Taught in syllabus order (SPEC §8.5): a year group without a course outline gets one spread over the school year. */
+  taughtInOrder: z.boolean().default(false),
   versions: z.record(z.object({ current: z.string(), available: z.array(z.string()).min(1) })),
 });
 
@@ -85,6 +93,10 @@ export const AnswerSpec = z.discriminatedUnion("type", [
     rounding: z.enum(["probability", "regression", "money"]).optional(),
     places: z.number().int().min(0).max(10).optional(),
     unit: z.string().min(1).optional(),
+    /** Science: any equivalent unit counts, and scientific notation is read. */
+    anyUnit: z.boolean().optional(),
+    /** The student works out how many significant figures from the data ("to the appropriate number of significant figures"). */
+    workOutSigFigs: z.boolean().optional(),
     ...common,
   }),
   z.object({ type: z.literal("expression"), key: z.string(), vars, samples: z.number().int().positive().optional(), upToConstant: z.boolean().optional(), ...common }),
@@ -104,6 +116,17 @@ export const AnswerSpec = z.discriminatedUnion("type", [
       .array(z.object({ id: z.string(), label: z.string(), element, key: z.array(z.string()), vars, tolerance: z.number().positive().optional() }))
       .min(1),
   }),
+  /** Chemistry, typed as text (SPEC §7.1): a formula (Fe^3+, CuSO4·5H2O) or a balanced equation. */
+  z.object({ type: z.literal("formula"), key: z.string(), accept: z.array(z.string()).optional() }),
+  z.object({ type: z.literal("chemical-equation"), key: z.string(), states: z.boolean().optional(), arrow: z.boolean().optional() }),
+  /** A structure the student draws (SPEC §7.1), keyed in SMILES: a Lewis structure (`lonePairs`), a structural formula, or a repeating unit (`*` for each open bond). */
+  z.object({
+    type: z.literal("structure"),
+    key: z.string().min(1),
+    accept: z.array(z.string().min(1)).optional(),
+    lonePairs: z.boolean().optional(),
+    geometry: z.enum(["cis", "trans"]).optional(),
+  }),
   z.object({ type: z.literal("mcq"), key: z.string() }),
   z.object({ type: z.literal("multi-select"), key: z.array(z.string()).min(1) }),
 ]);
@@ -120,12 +143,15 @@ export const Part = z
     /** The part's own rating (SPEC §5.1); defaults to the question's. The question's rating is its hardest part's. */
     rating: z.number().int().min(1000).max(2400).optional(),
     /** Options for MCQ / multi-select parts. */
-    options: z.array(z.object({ id: z.string(), text: z.string() })).optional(),
+    options: z.array(z.object({ id: z.string(), text: z.string() }).strict()).optional(),
     answer: AnswerSpec.optional(),
     /** Free-response parts are LLM-marked against a rubric (Phase 1). */
     rubric: Rubric.optional(),
+    /** The answer is a drawing (SPEC §7.2): the pad opens with these axes, or blank for `true`. */
+    drawing: z.union([z.literal(true), z.object({ x: z.string().min(1), y: z.string().min(1) }).strict()]).optional(),
   })
   .refine((p) => Boolean(p.answer) !== Boolean(p.rubric), "a part needs exactly one of `answer` or `rubric`")
+  .refine((p) => !p.drawing || Boolean(p.rubric), "only a written part (with a `rubric`) can be a `drawing`")
   .refine((p) => !(p.answer && (p.answer.type === "mcq" || p.answer.type === "multi-select")) || (p.options?.length ?? 0) >= 2, "MCQ parts need options");
 
 export const Question = z.object({
@@ -147,7 +173,7 @@ export const Question = z.object({
   requiresCalculator: z.boolean().default(false),
   /** Which pool serves it (SPEC §8): practice, or a review pool that practice never serves. */
   pool: z.enum(["practice", "section-quiz", "unit-quiz", "challenge"]).default("practice"),
-  /** Section Challenges only: sections of later units (same year) this problem draws on. Students may skip it (SPEC §8.4). */
+  /** Sections of later units (same year) this question draws on. In a Section Challenge, students may skip it (SPEC §8.4). */
   requires: z.array(z.string()).default([]),
   /** Short name for question lists; defaults to the id's last segment, humanized. */
   title: z.string().min(1).optional(),

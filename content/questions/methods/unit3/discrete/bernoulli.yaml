@@ -1,0 +1,893 @@
+# Bernoulli random variables (3.3.9 to 3.3.12): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.bernoulli.spot-the-bernoulli
+  title: "Which Random Variables Are Bernoulli?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Two-outcome situations"
+  rating: 1090
+  responseSkills: { reading: 1090 }
+  stem: |
+    Which of these are Bernoulli random variables? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$X = 1$ if a rolled die shows a 5, and $X = 0$ if it shows anything else' }
+        - { id: b, text: '$X$ is the number that a rolled die shows' }
+        - { id: c, text: '$X$ is the number of heads when a coin is tossed twice' }
+        - { id: d, text: '$X = 1$ if a flight is late, and $X = 0$ if it isn''t' }
+        - { id: e, text: '$X = 1$ if two dice have a total of 7, and $X = 0$ if they don''t' }
+      answer: { type: multi-select, key: [a, d, e] }
+  solution: |
+    A Bernoulli random variable takes only the values 1 and 0.
+
+    - The ones for a 5, a late flight, and a total of 7 do. It doesn't matter that a die, or a pair of dice, has many results: they have been sorted into two groups.
+    - The number on a die has six values.
+    - The number of heads in two tosses has three values: 0, 1 and 2.
+
+- id: meth.discrete.bernoulli.mean-and-variance-from-p
+  title: "The Mean and Variance of One Trial"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1120
+  responseSkills: { calculation: 1070 }
+  variants:
+    - { c: 80, p: '0.8', q: '0.2', v: '0.16' }
+    - { c: 90, p: '0.9', q: '0.1', v: '0.09' }
+    - { c: 65, p: '0.65', q: '0.35', v: '0.2275' }
+    - { c: 72, p: '0.72', q: '0.28', v: '0.2016' }
+  stem: |
+    A vaccine works for {{c}}% of people. Let $X = 1$ if it works for a person chosen at random, and $X = 0$ if it doesn't.
+  parts:
+    - id: a
+      prompt: Find $E(X)$.
+      rating: 1070
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find $\text{Var}(X)$. Give the exact value.
+      rating: 1120
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+  solution: |
+    $X$ is a Bernoulli random variable with $p = {{p}}$.
+
+    **(a)** $E(X) = p = {{p}}$.
+
+    **(b)** $\text{Var}(X) = p(1 - p) = {{p}} \times {{q}} = {{v}}$.
+  verify: |
+    def answers(c, **rest):
+        p = Rational(c, 100)
+        m = 0*(1 - p) + 1*p
+        return {"a": m, "b": (0 - m)**2*(1 - p) + (1 - m)**2*p}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.bernoulli.probability-from-the-spread
+  title: "The Probability Behind a Variance"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1320
+  responseSkills: { calculation: 1270, reasoning: 1300 }
+  variants:
+    - { v: '0.21', more: 1, w: 'score than to miss', s: '0.3', l: '0.7', p: '0.7' }
+    - { v: '0.09', more: 1, w: 'score than to miss', s: '0.1', l: '0.9', p: '0.9' }
+    - { v: '0.2275', more: 0, w: 'miss than to score', s: '0.35', l: '0.65', p: '0.35' }
+    - { v: '0.16', more: 1, w: 'score than to miss', s: '0.2', l: '0.8', p: '0.8' }
+  stem: |
+    $X = 1$ if a basketball player scores from a free throw, and $X = 0$ if the player misses. The variance of $X$ is {{v}}, and the player is more likely to {{w}}. Find the probability that the player scores.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    $X$ is a Bernoulli random variable, so $p(1 - p) = {{v}}$. This is $p^2 - p + {{v}} = 0$, which factorizes as $(p - {{s}})(p - {{l}}) = 0$. So $p = {{s}}$ or $p = {{l}}$.
+
+    The player is more likely to {{w}}, so $p = {{p}}$.
+  verify: |
+    def answers(v, more, **rest):
+        p = symbols("p")
+        r = solve(p*(1 - p) - Rational(str(v)), p)
+        return {"a": max(r) if more else min(r)}
+
+- id: meth.discrete.bernoulli.sorting-dice-totals
+  title: "Sorting Two Dice Into Success and Failure"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1260 }
+  variants:
+    - { e: 'the total is 10 or more', kind: 'sum', z: 10, n: 6, why: 'There are 3 with a total of 10, 2 with a total of 11 and 1 with a total of 12.', p: '\frac{1}{6}', q: '\frac{5}{6}', s: '\frac{\sqrt{5}}{6}', d: '0.37' }
+    - { e: 'both dice show the same number', kind: 'double', z: 0, n: 6, why: 'There is one for each number from 1 to 6.', p: '\frac{1}{6}', q: '\frac{5}{6}', s: '\frac{\sqrt{5}}{6}', d: '0.37' }
+    - { e: 'at least one die shows a 6', kind: 'six', z: 0, n: 11, why: 'There are 6 with a 6 on the first die, 6 with a 6 on the second, and the double 6 is in both groups.', p: '\frac{11}{36}', q: '\frac{25}{36}', s: '\frac{5\sqrt{11}}{36}', d: '0.46' }
+    - { e: 'the total is 4 or less', kind: 'less', z: 4, n: 6, why: 'There is 1 with a total of 2, 2 with a total of 3 and 3 with a total of 4.', p: '\frac{1}{6}', q: '\frac{5}{6}', s: '\frac{\sqrt{5}}{6}', d: '0.37' }
+  stem: |
+    Two fair dice are rolled. Let $X = 1$ if {{e}}, and $X = 0$ if not.
+  parts:
+    - id: a
+      prompt: Find the mean of $X$.
+      rating: 1250
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find the standard deviation of $X$.
+      rating: 1290
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** Of the 36 equally likely results, {{n}} are successes. {{why}} So $p = \dfrac{ {{n}} }{36} = {{p}}$, and this is the mean.
+
+    **(b)** The standard deviation is $\sqrt{p(1 - p)} = \sqrt{ {{p}} \times {{q}} } = {{s}}$, which is about {{d}}.
+  verify: |
+    def answers(kind, z, **rest):
+        ok = {"sum": lambda i, j: i + j >= z, "double": lambda i, j: i == j, "six": lambda i, j: 6 in (i, j), "less": lambda i, j: i + j <= z}[kind]
+        x = [int(ok(i, j)) for i in range(1, 7) for j in range(1, 7)]
+        m = Rational(sum(x), 36)
+        return {"a": m, "b": sqrt(sum((t - m)**2 for t in x)/36)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.bernoulli.gain-from-one-bet
+  title: "Writing a Bet With 0 and 1"
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.discrete.linear-changes] }
+  subsection: "Bernoulli models"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390, synthesis: 1410 }
+  variants:
+    - { c: 3, p: '0.2', w: 10, g: 7, q: '0.8', m: '-1', r: '0.4', s: '4' }
+    - { c: 5, p: '0.1', w: 30, g: 25, q: '0.9', m: '-2', r: '0.3', s: '9' }
+    - { c: 4, p: '0.5', w: 9, g: 5, q: '0.5', m: '0.5', r: '0.5', s: '4.5' }
+    - { c: 2, p: '0.2', w: 8, g: 6, q: '0.8', m: '-0.4', r: '0.4', s: '3.2' }
+  stem: |
+    A player pays \${{c}} to play a game. With probability {{p}} the player wins, and is paid \${{w}}. Otherwise the player gets nothing. Let $X = 1$ for a win and $X = 0$ for a loss, and let $G$ be the player's gain in dollars.
+  parts:
+    - id: a
+      prompt: Write $G$ in terms of $X$.
+      rating: 1340
+      answer: { type: expression, key: '{{w}}X - {{c}}', vars: { X: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find the mean of $G$.
+      rating: 1360
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: Find the standard deviation of $G$.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The player always pays \${{c}}, and gets \${{w}} only if $X = 1$. So $G = {{w}}X - {{c}}$. (Check: a win gives ${{w}} - {{c}} = {{g}}$, and a loss gives $-{{c}}$.)
+
+    **(b)** $E(X) = {{p}}$, so $E(G) = {{w}} \times {{p}} - {{c}} = {{m}}$.
+
+    **(c)** The standard deviation of $X$ is $\sqrt{ {{p}} \times {{q}} } = {{r}}$. Taking away {{c}} doesn't change the spread, so the standard deviation of $G$ is ${{w}} \times {{r}} = {{s}}$.
+  verify: |
+    def answers(c, p, w, **rest):
+        X = symbols("X")
+        p = Rational(str(p))
+        lose, win = -c, w - c
+        m = lose*(1 - p) + win*p
+        return {"a": interpolate([(0, lose), (1, win)], X), "b": m, "c": sqrt((lose - m)**2*(1 - p) + (win - m)**2*p)}
+
+- id: meth.discrete.bernoulli.variance-as-a-fraction-of-the-mean
+  title: "When the Variance Is a Fraction of the Mean"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1400
+  responseSkills: { calculation: 1360, reasoning: 1390 }
+  variants:
+    - { a: 3, b: 4, f: '\frac{3}{4}', p: '\frac{1}{4}', s: '\frac{\sqrt{3}}{4}', d: '0.43' }
+    - { a: 2, b: 3, f: '\frac{2}{3}', p: '\frac{1}{3}', s: '\frac{\sqrt{2}}{3}', d: '0.47' }
+    - { a: 4, b: 5, f: '\frac{4}{5}', p: '\frac{1}{5}', s: '\frac{2}{5}', d: '0.40' }
+    - { a: 2, b: 5, f: '\frac{2}{5}', p: '\frac{3}{5}', s: '\frac{\sqrt{6}}{5}', d: '0.49' }
+  stem: |
+    A Bernoulli random variable $X$ can take both of its values. Its variance is ${{f}}$ of its mean.
+  parts:
+    - id: a
+      prompt: Find the probability of success.
+      rating: 1390
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find the standard deviation of $X$.
+      rating: 1400
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The variance is $p(1 - p)$ and the mean is $p$, so
+    $$p(1 - p) = {{f}}p.$$
+
+    $X$ can be 1, so $p$ isn't 0, and we can divide by it: $1 - p = {{f}}$. So $p = {{p}}$. In general, the variance divided by the mean is the probability of *failure*.
+
+    **(b)** $\sqrt{ {{p}} \times {{f}} } = {{s}}$, which is about {{d}}.
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p")
+        s = [r for r in solve(p*(1 - p) - Rational(a, b)*p, p) if 0 < r < 1]
+        assert len(s) == 1
+        return {"a": s[0], "b": sqrt(s[0]*(1 - s[0]))}
+
+- id: meth.discrete.bernoulli.hardest-to-predict
+  title: "Which Shot Is Hardest to Predict?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1430
+  responseSkills: { reasoning: 1430, proof: 1410, clarity: 1390 }
+  stem: |
+    An archer hits the target with probability $p$. Let $X = 1$ for a hit and $X = 0$ for a miss.
+  parts:
+    - id: a
+      prompt: Prove that the variance of $X$ is greatest when $p = 0.5$.
+      marks: 2
+      rating: 1410
+      rubric:
+        criteria:
+          - { id: write, description: "Uses Var(X) = p(1 − p)", points: 1, dimension: reasoning }
+          - { id: greatest, description: "Shows that this is greatest at p = 0.5 (e.g. by differentiating, completing the square, or the axis of symmetry of the parabola)", points: 1, dimension: proof }
+    - id: b
+      prompt: Archer A has $p = 0.95$ and archer B has $p = 0.1$. Whose next shot is easier to predict? Use the variances, and explain what they mean here.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds variances of 0.0475 and 0.09, so archer A's shot is easier to predict", points: 1, dimension: reasoning }
+          - { id: meaning, description: "Explains that a small variance means that the result is nearly always the same (a hit for A, a miss for B), so it is easy to guess", points: 1, dimension: clarity }
+  solution: |
+    **(a)** $\text{Var}(X) = p(1 - p) = p - p^2$. Its derivative is $1 - 2p$, which is 0 when $p = 0.5$, positive before this and negative after it. So the variance is greatest when $p = 0.5$.
+
+    **(b)** For archer A the variance is $0.95 \times 0.05 = 0.0475$. For archer B it is $0.1 \times 0.9 = 0.09$. Archer A has the smaller variance, so A's next shot is easier to predict.
+
+    A small variance means that the results are nearly always the same. Archer A almost always hits, so guessing "hit" is wrong only 5% of the time. Archer B nearly always misses, so guessing "miss" is wrong 10% of the time. Being easy to predict isn't the same as being a good shot: B misses most of the time, and is still quite easy to predict.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.bernoulli.exactly-one-of-two
+  title: "Combining Two Bernoulli Variables"
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.probability.independence] }
+  subsection: "Bernoulli models"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560, synthesis: 1550 }
+  variants:
+    - { p: '0.6', r: '0.5', m: '0.3', m1: '0.7', v: '0.21', r1: '0.5', p1: '0.4', x: '0.3', y: '0.2', d: '0.5', k: '\frac{3}{5}' }
+    - { p: '0.4', r: '0.7', m: '0.28', m1: '0.72', v: '0.2016', r1: '0.3', p1: '0.6', x: '0.12', y: '0.42', d: '0.54', k: '\frac{2}{9}' }
+    - { p: '0.8', r: '0.3', m: '0.24', m1: '0.76', v: '0.1824', r1: '0.7', p1: '0.2', x: '0.56', y: '0.06', d: '0.62', k: '\frac{28}{31}' }
+    - { p: '0.9', r: '0.6', m: '0.54', m1: '0.46', v: '0.2484', r1: '0.4', p1: '0.1', x: '0.36', y: '0.06', d: '0.42', k: '\frac{6}{7}' }
+  stem: |
+    $X$ and $Y$ are independent Bernoulli random variables, with $P(X = 1) = {{p}}$ and $P(Y = 1) = {{r}}$. Let $M = XY$ and $D = (X - Y)^2$.
+  parts:
+    - id: a
+      prompt: $M$ is also a Bernoulli random variable. Find its variance.
+      rating: 1500
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
+    - id: b
+      prompt: $D$ is also a Bernoulli random variable. Find its mean.
+      rating: 1550
+      answer: { type: numeric, key: '{{d}}', rounding: probability }
+    - id: c
+      prompt: Find $P(X = 1 \mid D = 1)$.
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $XY$ is 1 only when both are 1, and otherwise it is 0. So $P(M = 1) = {{p}} \times {{r}} = {{m}}$. The variance is ${{m}} \times {{m1}} = {{v}}$.
+
+    **(b)** If $X$ and $Y$ are equal, then $D = 0$. If one is 1 and the other is 0, then $D = (\pm 1)^2 = 1$. So $D = 1$ when *exactly one* of them is 1:
+    $$P(D = 1) = {{p}} \times {{r1}} + {{p1}} \times {{r}} = {{x}} + {{y}} = {{d}}.$$
+
+    This is the mean of $D$.
+
+    **(c)** Of the two ways to have $D = 1$, only the first has $X = 1$:
+    $$P(X = 1 \mid D = 1) = \frac{ {{x}} }{ {{d}} } = {{k}}.$$
+  verify: |
+    def answers(p, r, **rest):
+        p, r = Rational(str(p)), Rational(str(r))
+        J = {(x, y): (p if x else 1 - p)*(r if y else 1 - r) for x in (0, 1) for y in (0, 1)}
+        E = lambda f: sum(f(x, y)*w for (x, y), w in J.items())
+        m = E(lambda x, y: x*y)
+        d = E(lambda x, y: (x - y)**2)
+        return {"a": E(lambda x, y: (x*y)**2) - m**2, "b": d, "c": J[(1, 0)]/d}
+
+- id: meth.discrete.bernoulli.powers-of-a-bernoulli
+  title: "The Mean of a High Power"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { n: 7, p: '0.3', a: 2, k: 4, b: 3, c: 81, q: '0.7', v: '25' }
+    - { n: 9, p: '0.2', a: 1, k: 6, b: 2, c: 64, q: '0.8', v: '13.6' }
+    - { n: 12, p: '0.6', a: 3, k: 3, b: 4, c: 64, q: '0.4', v: '38.8' }
+    - { n: 20, p: '0.1', a: 4, k: 3, b: 5, c: 125, q: '0.9', v: '13.4' }
+  stem: |
+    $X$ is a Bernoulli random variable, and $E(X^{ {{n}} }) = {{p}}$. Find $E\left(({{a}}X + 1)^{ {{k}} }\right)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $X$ is 0 or 1, so $X^{ {{n}} }$ is the same as $X$. So $E(X) = {{p}}$, which means that $P(X = 1) = {{p}}$.
+
+    There is no need to expand the bracket. $({{a}}X + 1)^{ {{k}} }$ has only two possible values:
+
+    - if $X = 0$, it is $1^{ {{k}} } = 1$, with probability {{q}};
+    - if $X = 1$, it is ${{b}}^{ {{k}} } = {{c}}$, with probability {{p}}.
+
+    So the mean is $1 \times {{q}} + {{c}} \times {{p}} = {{v}}$.
+  verify: |
+    def answers(n, p, a, k, **rest):
+        x = symbols("x")
+        p = Rational(str(p))
+        # every power of X has mean p, so expand and take means term by term
+        P = Poly(expand((a*x + 1)**k), x)
+        return {"a": sum(c*(p if e[0] else 1) for e, c in P.terms())}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.bernoulli.always-guess-the-likely-one
+  title: "Always Guess the Likely One"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1700
+  responseSkills: { proof: 1700, reasoning: 1690, clarity: 1650 }
+  stem: |
+    A light flashes red with probability $p$ and green with probability $1 - p$, where $\frac{1}{2} < p < 1$. Each flash is independent of all the others. A player guesses the color of each flash before it happens.
+
+    - **Plan A:** always guess red.
+    - **Plan B:** guess red with probability $p$ and green with probability $1 - p$, at random, so that the guesses are red as often as the flashes are.
+  parts:
+    - id: a
+      prompt: Find the probability of a right guess under each plan, in terms of $p$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: plan-a, description: "Gives p for Plan A", points: 1, dimension: reasoning }
+          - { id: plan-b, description: "Gives p² + (1 − p)² for Plan B (both red, or both green)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that Plan A is better for every such $p$, and explain in words why copying the pattern of the light doesn't help.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: difference, description: "Takes the difference and factorizes it, e.g. p − p² − (1 − p)² = (1 − p)(2p − 1)", points: 1, dimension: proof }
+          - { id: positive, description: "Shows that it is positive, because p < 1 and p > 1/2", points: 1, dimension: proof }
+          - { id: words, description: "Explains that whenever Plan B guesses green it is guessing the less likely color, and it doesn't know when green will come", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Under Plan A, the guess is right whenever the light is red, with probability $p$.
+
+    Under Plan B, the guess is right if both the guess and the light are red, or if both are green. The guess is independent of the light, so the probability is $p \times p + (1 - p)(1 - p) = p^2 + (1 - p)^2$.
+
+    **(b)** The difference is
+    $$p - p^2 - (1 - p)^2 = p(1 - p) - (1 - p)^2 = (1 - p)\left(p - (1 - p)\right) = (1 - p)(2p - 1).$$
+
+    Since $p < 1$, the first bracket is positive. Since $p > \frac{1}{2}$, the second is positive too. So Plan A always has the higher probability of a right guess.
+
+    In words: each flash is a new trial, and red is always the more likely color. Plan B sometimes guesses green. Its greens come about as often as the light's, but not at the same times, because the player can't know when green is coming. Every green guess is right with probability only $1 - p$, when a red guess would have been right with probability $p$.
+
+- id: meth.discrete.bernoulli.odd-number-of-switches
+  title: "An Odd Number of Successes"
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.probability.independence] }
+  subsection: "Bernoulli models"
+  rating: 1750
+  responseSkills: { proof: 1740, reasoning: 1740, synthesis: 1740, calculation: 1690 }
+  stem: |
+    $X$ and $Y$ are independent Bernoulli random variables with $P(X = 1) = p$ and $P(Y = 1) = r$. Let $S = 1$ if exactly one of $X$ and $Y$ is 1, and $S = 0$ if not. Let $s = P(S = 1)$.
+  parts:
+    - id: a
+      prompt: Prove that $1 - 2s = (1 - 2p)(1 - 2r)$.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: s, description: "Finds s = p(1 − r) + r(1 − p) = p + r − 2pr", points: 1, dimension: reasoning }
+          - { id: match, description: "Shows that 1 − 2s and (1 − 2p)(1 − 2r) expand to the same thing", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Five switches are flicked independently. Each one changes over with probability $0.3$. A lamp turns on if an *odd* number of them change over. Use part (a) again and again to find the probability that the lamp turns on.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '0.49488', rounding: probability }
+  solution: |
+    **(a)** $S = 1$ if $X$ is 1 and $Y$ isn't, or the other way round. So
+    $$s = p(1 - r) + r(1 - p) = p + r - 2pr.$$
+
+    Then $1 - 2s = 1 - 2p - 2r + 4pr$. Expanding the other side gives $(1 - 2p)(1 - 2r) = 1 - 2p - 2r + 4pr$. They are equal.
+
+    **(b)** Exactly one of two switches changing over is the same as an *odd* number of the two changing over. Now bring in the third switch. An odd number of the three change over if exactly one of these happens: an odd number of the first two change over, or the third changes over. So the rule in part (a) works again, with the first two switches together in place of $X$. The same step brings in the fourth and the fifth.
+
+    Each step multiplies by another factor of $1 - 2 \times 0.3 = 0.4$. So if $s$ is the probability of an odd number out of five,
+    $$1 - 2s = 0.4^5 = 0.01024, \qquad \text{so} \qquad s = \frac{1 - 0.01024}{2} = 0.49488.$$
+  verify: |
+    from itertools import product
+    def answers(**rest):
+        p = Rational(3, 10)
+        t = 0
+        for z in product([0, 1], repeat=5):
+            if sum(z) % 2:
+                w = 1
+                for i in z: w *= p if i else 1 - p
+                t += w
+        return {"b": t}
+
+- id: meth.discrete.bernoulli.when-variances-add
+  title: "When Do Two Variances Add?"
+  skills: { primary: meth.discrete.bernoulli, secondary: [meth.probability.independence] }
+  subsection: "Mean and variance"
+  rating: 1740
+  responseSkills: { proof: 1740, reasoning: 1730, synthesis: 1740 }
+  stem: |
+    $A$ and $B$ are two events, with $P(A) = p$, $P(B) = r$ and $P(A \cap B) = c$. Let $X = 1$ if $A$ happens and 0 if not, and let $Y = 1$ if $B$ happens and 0 if not. The number of the two events that happen is $N = X + Y$.
+  parts:
+    - id: a
+      prompt: Write $P(N = 2)$ and $P(N = 1)$ in terms of $p$, $r$ and $c$, and show that $E(N) = p + r$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: probabilities, description: "Finds P(N = 2) = c and P(N = 1) = p + r − 2c", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds E(N) = 2c + (p + r − 2c) = p + r", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\text{Var}(N) = \text{Var}(X) + \text{Var}(Y)$ if $A$ and $B$ are independent, and that this is not true if they aren't independent.
+      marks: 4
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: square, description: "Finds E(N²) = 4c + (p + r − 2c) = p + r + 2c", points: 1, dimension: reasoning }
+          - { id: variance, description: "Finds Var(N) = p + r + 2c − (p + r)²", points: 1, dimension: reasoning }
+          - { id: compare, description: "Subtracts p(1 − p) + r(1 − r) to show that the difference is 2(c − pr)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes both ways: the difference is 0 exactly when c = pr, which is the condition for independence", points: 1, dimension: proof }
+  solution: |
+    **(a)** $N = 2$ when both events happen, so $P(N = 2) = c$. $N = 1$ when exactly one happens: $A$ without $B$ has probability $p - c$, and $B$ without $A$ has probability $r - c$. So $P(N = 1) = p + r - 2c$. Then
+    $$E(N) = 2c + 1 \times (p + r - 2c) = p + r.$$
+
+    **(b)** For the squares, $E(N^2) = 4c + 1 \times (p + r - 2c) = p + r + 2c$. So
+    $$\text{Var}(N) = p + r + 2c - (p + r)^2 = p + r + 2c - p^2 - 2pr - r^2.$$
+
+    $X$ and $Y$ are Bernoulli, so $\text{Var}(X) + \text{Var}(Y) = p - p^2 + r - r^2$. Subtract:
+    $$\text{Var}(N) - \left(\text{Var}(X) + \text{Var}(Y)\right) = 2c - 2pr = 2(c - pr).$$
+
+    $A$ and $B$ are independent exactly when $P(A \cap B) = P(A)P(B)$, which is $c = pr$.
+
+    - If they are independent, the difference is 0, so the variances add.
+    - If they aren't, then $c \ne pr$ and the difference isn't 0, so the variances don't add.
+
+# ─────────────── Extra questions ───────────────
+# Rating: tests each combination on every pair of values; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.bernoulli.still-zero-or-one
+  title: "Which Combinations Are Still Bernoulli?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Two-outcome situations"
+  rating: 1420
+  responseSkills: { reasoning: 1410 }
+  stem: |
+    $X$ and $Y$ are Bernoulli random variables, and each pair of values of $X$ and $Y$ is possible. Which of these must also be Bernoulli random variables? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$1 - X$' }
+        - { id: b, text: '$X + Y$' }
+        - { id: c, text: '$XY$' }
+        - { id: d, text: '$X + Y - XY$' }
+        - { id: e, text: '$X - Y$' }
+        - { id: f, text: '$\dfrac{X + Y}{2}$' }
+      answer: { type: multi-select, key: [a, c, d] }
+  solution: |
+    A Bernoulli random variable takes only the values 0 and 1. So find the value of each expression for every pair of values of $X$ and $Y$.
+
+    | $X$ | $Y$ | $1 - X$ | $X + Y$ | $XY$ | $X + Y - XY$ | $X - Y$ | $\frac{X + Y}{2}$ |
+    |---|---|---|---|---|---|---|---|
+    | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+    | 0 | 1 | 1 | 1 | 0 | 1 | $-1$ | $\frac{1}{2}$ |
+    | 1 | 0 | 0 | 1 | 0 | 1 | 1 | $\frac{1}{2}$ |
+    | 1 | 1 | 0 | 2 | 1 | 1 | 0 | 1 |
+
+    Only $1 - X$, $XY$ and $X + Y - XY$ are always 0 or 1.
+
+    Each of them has a meaning. $1 - X$ is 1 when the first trial fails. $XY$ is 1 when both trials succeed. $X + Y - XY$ is 1 when at least one succeeds.
+
+# Rating: sees that equal variances mean two probabilities that add to 1; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.bernoulli.better-but-no-steadier
+  title: "A Better Player With the Same Variance"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1430 }
+  variants:
+    - { d: '0.3', p: '0.35', q: '0.65', w: '0.7' }
+    - { d: '0.12', p: '0.44', q: '0.56', w: '0.88' }
+    - { d: '0.4', p: '0.3', q: '0.7', w: '0.6' }
+    - { d: '0.24', p: '0.38', q: '0.62', w: '0.76' }
+  stem: |
+    Let $X = 1$ if a player scores with a shot, and $X = 0$ if the player misses. After a month of training, the probability that the player scores has gone up by {{d}}, but the variance of $X$ is exactly the same as before. Find the probability that the player scored with a shot before the training.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    Let $p$ be the probability before the training. After it, the probability is $p + {{d}}$. The variances are equal, so
+    $$p(1 - p) = (p + {{d}})(1 - p - {{d}}).$$
+
+    The graph of $p(1 - p)$ is a parabola that is symmetrical about $p = \frac{1}{2}$. Two different probabilities give the same variance only if they are the same distance from $\frac{1}{2}$, on opposite sides. So they add to 1:
+    $$p + (p + {{d}}) = 1, \qquad 2p = {{w}}, \qquad p = {{p}}.$$
+
+    The probability went from ${{p}}$ to ${{q}}$. The player is better, but the result of one shot is just as hard to predict as before.
+  verify: |
+    def answers(d, **rest):
+        p, d = symbols("p"), Rational(str(d))
+        s = [r for r in solve(p*(1 - p) - (p + d)*(1 - p - d), p) if 0 < r < 1 - d]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: a comparison that turns on the standard deviation never passing 1/2; nearest anchor: Tier 4 proofs with a step to see (1550 to 1600).
+- id: meth.discrete.bernoulli.average-distance-from-the-mean
+  title: "The Average Distance From the Mean"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1570 }
+  stem: |
+    $X$ is a Bernoulli random variable with $P(X = 1) = p$, where $0 < p < 1$. Its mean is $p$. Let $D$ be the distance between $X$ and $p$ on the number line, so $D$ is never negative.
+  parts:
+    - id: a
+      prompt: Show that $E(D) = 2p(1 - p)$.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: values, description: "Finds the two values of D and their probabilities: 1 − p with probability p, and p with probability 1 − p", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds E(D) = (1 − p)p + p(1 − p) = 2p(1 − p)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $E(D)$ is never greater than the standard deviation of $X$, and find the value of $p$ for which they are equal.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: link, description: "Writes both in a form that can be compared (e.g. with s for the standard deviation, E(D) = 2s²)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Proves the comparison for every p (e.g. s ≤ 1/2 because p(1 − p) is at most 1/4, so 2s² ≤ s)", points: 1, dimension: proof }
+          - { id: equal, description: "Finds that they are equal only when p = 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** If $X = 1$, then $D = 1 - p$. This has probability $p$. If $X = 0$, then $D = p$. This has probability $1 - p$. So
+    $$E(D) = (1 - p) \times p + p \times (1 - p) = 2p(1 - p).$$
+
+    **(b)** Let $s$ be the standard deviation of $X$, so $s = \sqrt{p(1 - p)}$ and $E(D) = 2s^2$.
+
+    The greatest value of $p(1 - p)$ is $\frac{1}{4}$, when $p = \frac{1}{2}$. So $s \le \frac{1}{2}$, which means $2s \le 1$. Multiply both sides by $s$, which is positive:
+    $$2s^2 \le s, \qquad \text{so} \qquad E(D) \le s.$$
+
+    They are equal only if $2s = 1$. Then $p(1 - p) = \frac{1}{4}$, and this happens only for $p = \frac{1}{2}$.
+
+# Rating: sets the distribution of the next day equal to the same distribution; nearest anchor: Tier 4 setups that have to be seen (1550).
+- id: meth.discrete.bernoulli.same-chance-every-day
+  title: "A Chance of Rain That Stays the Same"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1550
+  responseSkills: { calculation: 1500, reading: 1510, reasoning: 1540 }
+  variants:
+    - { a: '0.7', b: '0.2', c: '0.5', e: '0.5', p: '0.4', q: '0.6', v: '0.24', s: '0.489897948557', o: '\approx 0.49' }
+    - { a: '0.9', b: '0.15', c: '0.75', e: '0.25', p: '0.6', q: '0.4', v: '0.24', s: '0.489897948557', o: '\approx 0.49' }
+    - { a: '0.85', b: '0.05', c: '0.8', e: '0.2', p: '0.25', q: '0.75', v: '0.1875', s: '0.433012701892', o: '\approx 0.43' }
+    - { a: '0.6', b: '0.1', c: '0.5', e: '0.5', p: '0.2', q: '0.8', v: '0.16', s: '0.4', o: '= 0.4' }
+  stem: |
+    In a certain town, if one day is wet, the next day is wet with probability {{a}}. If one day is dry, the next day is wet with probability {{b}}.
+
+    Let $X = 1$ if today is wet and $X = 0$ if it is dry, with $P(X = 1) = p$. Let $Y = 1$ if tomorrow is wet and $Y = 0$ if it is dry.
+  parts:
+    - id: a
+      prompt: Find $E(Y)$ in terms of $p$.
+      rating: 1440
+      answer: { type: expression, key: '{{c}}p + {{b}}', vars: { p: { domain: [0, 1] } } }
+    - id: b
+      prompt: Find the value of $p$ for which $X$ and $Y$ have the same distribution.
+      rating: 1550
+      answer: { type: numeric, key: '{{p}}' }
+    - id: c
+      prompt: For this value of $p$, find the standard deviation of $Y$.
+      rating: 1500
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    **(a)** The mean of a Bernoulli random variable is its probability of success. Tomorrow can be wet after a wet day or after a dry day:
+    $$E(Y) = P(Y = 1) = {{a}}p + {{b}}(1 - p) = {{c}}p + {{b}}.$$
+
+    **(b)** A Bernoulli distribution is fixed by its probability of success. So the distributions are the same when $P(Y = 1) = P(X = 1)$:
+    $${{c}}p + {{b}} = p, \qquad {{e}}p = {{b}}, \qquad p = {{p}}.$$
+
+    If this is the chance of a wet day today, it is also the chance tomorrow, the day after, and so on.
+
+    **(c)** $Y$ has probability of success ${{p}}$, so its variance is ${{p}} \times {{q}} = {{v}}$. Its standard deviation is $\sqrt{ {{v}} } {{o}}$.
+  verify: |
+    def answers(a, b, **rest):
+        p = symbols("p")
+        a, b = Rational(str(a)), Rational(str(b))
+        m = a*p + b*(1 - p)
+        r = solve(m - p, p)[0]
+        return {"a": m, "b": r, "c": sqrt(m.subs(p, r) - m.subs(p, r)**2)}
+
+# Rating: turns a count into a sum of 0s and 1s, with the sum rule given; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.bernoulli.how-many-records
+  title: "How Many Rainfall Records Will There Be?"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1720
+  responseSkills: { reasoning: 1710, calculation: 1670 }
+  stem: |
+    A town starts to measure its rainfall. The totals for different years are never equal, and every order of the totals, from least to greatest, is equally likely.
+
+    A year sets a *record* if its total is greater than the total of every earlier year. The first year always sets a record. Let $X_k = 1$ if year $k$ sets a record, and $X_k = 0$ if it doesn't.
+
+    You may use the fact that the mean of a sum of random variables is the sum of their means.
+  parts:
+    - id: a
+      prompt: Explain why $E(X_k) = \dfrac{1}{k}$.
+      marks: 2
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: largest, description: "Says that year k sets a record exactly when it has the greatest total of the first k years", points: 1, dimension: reasoning }
+          - { id: equal, description: "Explains that each of these k years is equally likely to have the greatest total, so the probability, and the mean of the Bernoulli variable, is 1/k", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Find the expected number of records in the first 5 years, as a fraction.
+      rating: 1660
+      answer: { type: numeric, key: '\frac{137}{60}', form: [exact] }
+    - id: c
+      prompt: What is the smallest number of years for which the expected number of records is more than 3?
+      rating: 1720
+      answer: { type: numeric, key: '11' }
+  solution: |
+    **(a)** Look only at the first $k$ years. Year $k$ sets a record exactly when its total is the greatest of these $k$ totals. All orders are equally likely, so each of the $k$ years has the same chance of having the greatest total. So $P(X_k = 1) = \dfrac{1}{k}$. $X_k$ is a Bernoulli random variable, so this is also its mean.
+
+    **(b)** Each record adds 1 to $X_1 + X_2 + X_3 + X_4 + X_5$, and every other year adds 0. So this sum is the number of records. Its mean is
+    $$1 + \frac{1}{2} + \frac{1}{3} + \frac{1}{4} + \frac{1}{5} = \frac{137}{60} \approx 2.28.$$
+
+    **(c)** Keep adding $\dfrac{1}{6}$, $\dfrac{1}{7}$ and so on. After 10 years the expected number is about $2.929$. After 11 years it is about $2.929 + 0.091 = 3.020$. So 11 years are needed.
+
+    Records become rare very quickly.
+  verify: |
+    from itertools import permutations
+    def answers():
+        ps = list(permutations(range(5)))
+        recs = sum(sum(1 for k in range(5) if q[k] == max(q[:k + 1])) for q in ps)
+        t, n = Rational(0), 0
+        while t <= 3:
+            n += 1
+            t += Rational(1, n)
+        return {"b": Rational(recs, len(ps)), "c": n}
+
+# Rating: writes the code as 2 minus a Bernoulli variable; nearest anchor: at least one of a group (1380), with a change of variable.
+- id: meth.discrete.bernoulli.coded-as-one-and-two
+  title: "Yes Is 1 and No Is 2"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { m: '1.36', p: '0.64', q: '0.36', s: '0.48' }
+    - { m: '1.2', p: '0.8', q: '0.2', s: '0.4' }
+    - { m: '1.9', p: '0.1', q: '0.9', s: '0.3' }
+    - { m: '1.64', p: '0.36', q: '0.64', s: '0.48' }
+  stem: |
+    A form asks a question with the answers yes and no. The computer stores 1 for yes and 2 for no. One of the forms is chosen at random, and $C$ is the number stored for it. The mean of $C$ is {{m}}.
+  parts:
+    - id: a
+      prompt: |
+        What proportion of the people said yes?
+      rating: 1400
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the standard deviation of $C$.
+      rating: 1410
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Let $X = 1$ if the form says yes, and $X = 0$ if it says no. Then $X$ is a Bernoulli random variable with some probability $p$, and $C = 2 - X$. (Check: yes gives $2 - 1 = 1$, and no gives $2 - 0 = 2$.)
+
+    **(a)** $E(C) = 2 - E(X) = 2 - p$. So $2 - p = {{m}}$, and $p = {{p}}$.
+
+    **(b)** Subtracting from 2 doesn't change the spread, so $C$ has the same standard deviation as $X$:
+    $$\sqrt{p(1 - p)} = \sqrt{ {{p}} \times {{q}} } = {{s}}.$$
+  verify: |
+    def answers(m, **rest):
+        p = symbols("p")
+        v = solve(1*p + 2*(1 - p) - Rational(m), p)[0]
+        var = 1*v + 4*(1 - v) - Rational(m)**2
+        return {"a": v, "b": sqrt(var)}
+
+# Rating: translates "and" and "or" into products, then a condition; nearest anchor: a vector projection used for a distance (1500).
+- id: meth.discrete.bernoulli.a-circuit-in-zeros-and-ones
+  title: "A Circuit Written in Zeros and Ones"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1520
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1480 }
+  variants:
+    - { p: '0.8', q: '0.5', r: '0.6', a: '0.5', b: '0.4', c: '0.2', o: '0.8', e: '0.64', n: '0.36', t: '0.16', k: '\frac{4}{9}' }
+    - { p: '0.9', q: '0.6', r: '0.5', a: '0.4', b: '0.5', c: '0.2', o: '0.8', e: '0.72', n: '0.28', t: '0.18', k: '\frac{9}{14}' }
+    - { p: '0.5', q: '0.2', r: '0.5', a: '0.8', b: '0.5', c: '0.4', o: '0.6', e: '0.3', n: '0.7', t: '0.2', k: '\frac{2}{7}' }
+    - { p: '0.6', q: '0.7', r: '0.5', a: '0.3', b: '0.5', c: '0.15', o: '0.85', e: '0.51', n: '0.49', t: '0.09', k: '\frac{9}{49}' }
+  stem: |
+    A lamp has three switches. It is on when the first switch is closed *and* at least one of the other two is closed. Otherwise it is off. The Bernoulli random variables $X$, $Y$ and $Z$ are 1 when the first, second and third switches are closed, and 0 when they are open. They are independent, with
+    $$P(X = 1) = {{p}}, \qquad P(Y = 1) = {{q}}, \qquad P(Z = 1) = {{r}}.$$
+    Let $W = 1$ when the lamp is on, and $W = 0$ when it is off.
+  parts:
+    - id: a
+      prompt: |
+        Which of these is always equal to $W$?
+      rating: 1470
+      options:
+        - { id: a, text: '$X(Y + Z)$' }
+        - { id: b, text: '$X + YZ$' }
+        - { id: c, text: '$X\left(1 - (1 - Y)(1 - Z)\right)$' }
+        - { id: d, text: '$XYZ$' }
+      answer: { type: mcq, key: c }
+    - id: b
+      prompt: |
+        Find $E(W)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{e}}', rounding: probability }
+    - id: c
+      prompt: |
+        The lamp is off. Find the probability that the first switch is closed.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    **(a)** $(1 - Y)(1 - Z)$ is 1 only when $Y$ and $Z$ are both 0. So $1 - (1 - Y)(1 - Z)$ is 1 when at least one of them is 1, and 0 otherwise. Multiplying by $X$ gives 1 only when the first switch is closed as well. So $W = X\left(1 - (1 - Y)(1 - Z)\right)$.
+
+    The others fail. When all three switches are closed, $X(Y + Z)$ and $X + YZ$ both equal 2. When only the third is open, the lamp is on but $XYZ = 0$.
+
+    **(b)** The mean of a Bernoulli random variable is the probability that it is 1. The probability that at least one of the last two switches is closed is $1 - {{a}} \times {{b}} = {{o}}$. So
+    $$E(W) = P(W = 1) = {{p}} \times {{o}} = {{e}}.$$
+
+    **(c)** The first switch is closed and the lamp is off when both of the others are open. This has probability ${{p}} \times {{c}} = {{t}}$. The lamp is off with probability $1 - {{e}} = {{n}}$. So
+    $$P(X = 1 \mid W = 0) = \frac{ {{t}} }{ {{n}} } = {{k}}.$$
+  verify: |
+    def answers(p, q, r, **rest):
+        from itertools import product
+        P = [Rational(p), Rational(q), Rational(r)]
+        rules = {"a": lambda x, y, z: x*(y + z), "b": lambda x, y, z: x + y*z,
+                 "c": lambda x, y, z: x*(1 - (1 - y)*(1 - z)), "d": lambda x, y, z: x*y*z}
+        lamp = lambda x, y, z: int(x == 1 and (y == 1 or z == 1))
+        cases = list(product([0, 1], repeat=3))
+        good = [k for k, f in rules.items() if all(f(*c) == lamp(*c) for c in cases)]
+        assert len(good) == 1
+        pr = lambda c: prod([a if v else 1 - a for a, v in zip(P, c)])
+        on = sum(pr(c) for c in cases if lamp(*c))
+        return {"a": good[0], "b": on, "c": sum(pr(c) for c in cases if c[0] == 1 and not lamp(*c))/(1 - on)}
+
+# Rating: compares a square root with p in both directions; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.bernoulli.spread-larger-than-the-mean
+  title: "When the Spread Is Larger Than the Mean"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Mean and variance"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1540, proof: 1560 }
+  variants:
+    - { k: 3, w: '3 times', s: 9, a: '\frac{1}{10}' }
+    - { k: 2, w: twice, s: 4, a: '\frac{1}{5}' }
+    - { k: 7, w: '7 times', s: 49, a: '\frac{1}{50}' }
+    - { k: 5, w: '5 times', s: 25, a: '\frac{1}{26}' }
+  stem: |
+    $X$ is a Bernoulli random variable with $P(X = 1) = p$, where $0 < p < 1$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the standard deviation of $X$ is greater than its mean exactly when $p < \dfrac{1}{2}$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: compare, description: "Writes the comparison as √(p(1 − p)) > p", points: 1, dimension: reasoning }
+          - { id: square, description: "Squares both sides, or divides by √p, and says why this is allowed (both sides are positive)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Divides by p, which is positive, reaches p < 1/2, and makes clear that the steps work in both directions", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The standard deviation of $X$ is {{w}} its mean. Find $p$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+  solution: |
+    The mean is $p$ and the standard deviation is $\sqrt{p(1 - p)}$.
+
+    **(a)** Both of these are positive, so comparing them is the same as comparing their squares:
+    $$\sqrt{p(1 - p)} > p \iff p(1 - p) > p^2.$$
+    Divide by $p$, which is positive:
+    $$1 - p > p \iff p < \frac{1}{2}.$$
+    Every step works in both directions. So the standard deviation is greater than the mean exactly when $p < \dfrac{1}{2}$.
+
+    **(b)** $\sqrt{p(1 - p)} = {{k}}p$. Square both sides, and then divide by $p$, which isn't 0:
+    $$p(1 - p) = {{s}}p^2 \quad\Rightarrow\quad 1 - p = {{s}}p \quad\Rightarrow\quad p = {{a}}.$$
+  verify: |
+    def answers(k, **rest):
+        p = symbols("p", positive=True)
+        s = [v for v in solve(p*(1 - p) - k**2*p**2, p) if 0 < v < 1 and sqrt(v*(1 - v)) == k*v]
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: writes a gain as a linear change of a Bernoulli variable, and a sum of letters cancels; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.bernoulli.spread-of-a-fair-bet
+  title: "The Spread of a Fair Bet"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Bernoulli models"
+  rating: 1600
+  responseSkills: { calculation: 1520, reasoning: 1590, proof: 1590 }
+  variants:
+    - { b: 5, s: 15, S: 225, a: 45 }
+    - { b: 4, s: 10, S: 100, a: 25 }
+    - { b: 2, s: 12, S: 144, a: 72 }
+    - { b: 9, s: 12, S: 144, a: 16 }
+  stem: |
+    In a bet, a player wins \$$a$ with probability $p$, and otherwise loses \$$b$, where $a$ and $b$ are positive. The bet is *fair*: the player's mean gain is \$0. Let $X = 1$ if the player wins and $X = 0$ if not.
+  parts:
+    - id: a
+      prompt: |
+        Write the player's gain in terms of $X$, and use it to show that $p = \dfrac{b}{a + b}$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: gain, description: "Writes the gain as (a + b)X − b, or an equal expression", points: 1, dimension: reasoning }
+          - { id: mean, description: "Sets the mean, (a + b)p − b, equal to 0 and solves for p", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the standard deviation of the gain is $\sqrt{ab}$ dollars.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: scale, description: "Says that the standard deviation of the gain is (a + b) times that of X, and that subtracting b has no effect", points: 1, dimension: reasoning }
+          - { id: bernoulli, description: "Uses √(p(1 − p)) with p = b/(a + b) and 1 − p = a/(a + b)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels a + b to reach √(ab)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        In a fair bet, a player can lose \${{b}}. The standard deviation of the gain is \${{s}}. How much can the player win, in dollars?
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+  solution: |
+    **(a)** The gain is $G = (a + b)X - b$. This is $a$ when $X = 1$ and $-b$ when $X = 0$. The mean is
+    $$E(G) = (a + b)E(X) - b = (a + b)p - b.$$
+    The bet is fair, so $(a + b)p - b = 0$ and $p = \dfrac{b}{a + b}$.
+
+    **(b)** Subtracting $b$ doesn't change the spread, so the standard deviation of $G$ is $(a + b)$ times that of $X$. Also, $1 - p = \dfrac{a}{a + b}$. So
+    $$\sigma_G = (a + b)\sqrt{p(1 - p)} = (a + b)\sqrt{\frac{b}{a + b} \times \frac{a}{a + b}} = (a + b) \times \frac{\sqrt{ab}}{a + b} = \sqrt{ab}.$$
+
+    **(c)** $\sqrt{a \times {{b}} } = {{s}}$, so ${{b}}a = {{S}}$ and $a = {{a}}$. The player can win \${{a}}.
+  verify: |
+    def answers(b, s, **rest):
+        a = symbols("a", positive=True)
+        p = Rational(b)/(a + b)
+        assert simplify(a*p - b*(1 - p)) == 0
+        var = simplify(a**2*p + b**2*(1 - p))
+        v = solve(var - s**2, a)
+        assert len(v) == 1
+        return {"c": v[0]}
+
+# Rating: one idea, counting equally likely results to see that a third is impossible; nearest: Specialist questions near 1640.
+- id: meth.discrete.bernoulli.one-in-three-from-a-fair-coin
+  title: "A One-in-Three Chance From a Fair Coin"
+  skills: { primary: meth.discrete.bernoulli }
+  subsection: "Two-outcome situations"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    You need a Bernoulli random variable $X$ with $P(X = 1) = \dfrac{1}{3}$, but all you have is a fair coin. You may use the fact that 3 doesn't divide any power of 2.
+  parts:
+    - id: a
+      prompt: |
+        {{who}} plans to toss the coin a fixed number of times, $n$. For some of the possible results $X$ will be 1, and for all the others it will be 0. Prove that this can't work, whatever $n$ is and however the results are chosen.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: count, description: "Says that the n tosses have 2ⁿ equally likely results", points: 1, dimension: reasoning }
+          - { id: fraction, description: "Writes P(X = 1) as k/2ⁿ, where the whole number k is how many results give X = 1", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that k/2ⁿ = 1/3 would mean 3k = 2ⁿ, which is impossible because 3 doesn't divide a power of 2", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Describe a method that does work, if the number of tosses doesn't have to be fixed. Prove that it gives $P(X = 1) = \dfrac{1}{3}$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: method, description: "Describes a complete method, including what to do after every result (e.g. toss twice, start again after TT, and let X = 1 for HH only)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Finds the probability of X = 1 given that the method stops, from equally likely results", points: 1, dimension: reasoning }
+          - { id: every, description: "Says why this gives 1/3 overall (e.g. it is the same in whichever round the method stops)", points: 1, dimension: proof }
+  words: { who: person }
+  solution: |
+    **(a)** Each toss has 2 results, so $n$ tosses have $2^n$ results, and they are all equally likely. Suppose that $k$ of them give $X = 1$. Then
+    $$P(X = 1) = \frac{k}{2^n}.$$
+    If this were $\dfrac{1}{3}$, then $3k = 2^n$. But $k$ is a whole number, so 3 would divide a power of 2. That is impossible. So no choice of $n$ and of the results can work.
+
+    **(b)** Toss the coin twice. The results HH, HT, TH and TT are equally likely.
+    - After HH, let $X = 1$.
+    - After HT or TH, let $X = 0$.
+    - After TT, forget both tosses and start again.
+
+    Look at the round in which the method stops. In that round, the result was not TT, so it was HH, HT or TH, and these three are equally likely:
+    $$P(X = 1 \mid \text{the method stops in this round}) = \frac{\frac{1}{4}}{\frac{3}{4}} = \frac{1}{3}.$$
+    This is the same for every round, whichever one is the last. So $P(X = 1) = \dfrac{1}{3}$.
+
+    (The probability of needing more than $r$ rounds is $\left(\frac{1}{4}\right)^r$, which gets as close to 0 as you like. So the method doesn't go on forever.)

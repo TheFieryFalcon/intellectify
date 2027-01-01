@@ -1,0 +1,3166 @@
+# Areas under and between curves (3.2.19, 3.2.20): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.integrals.areas.under-a-parabola
+  title: "The Area Under a Parabola"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1160
+  responseSkills: { calculation: 1110 }
+  variants:
+    - { m: 3, c: 1, b: 2, f: '3x^2 + 1', F: 'x^3 + x', k: 10 }
+    - { m: 6, c: 5, b: 3, f: '6x^2 + 5', F: '2x^3 + 5x', k: 69 }
+    - { m: 3, c: 4, b: 4, f: '3x^2 + 4', F: 'x^3 + 4x', k: 80 }
+    - { m: 9, c: 2, b: 2, f: '9x^2 + 2', F: '3x^3 + 2x', k: 28 }
+  stem: |
+    Find the area of the region between the curve $y = {{f}}$ and the $x$-axis from $x = 0$ to $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curve is above the $x$-axis everywhere, because $x^2$ is never negative. So the area is the integral:
+    $$\int_0^{ {{b}} } ({{f}})\,dx = \Big[{{F}}\Big]_0^{ {{b}} } = {{k}}.$$
+  verify: |
+    def answers(m, c, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(m*x**2 + c, (x, 0, b))}
+
+- id: meth.integrals.areas.which-integral
+  title: "Which Integral Gives the Area?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1140
+  responseSkills: { reading: 1140 }
+  stem: |
+    The graph shows the parabola $y = x^2$ and the line $y = x + 2$. They meet at $x = -1$ and $x = 2$.
+
+    ```diagram
+    view: [-2.4, 3.2, -0.8, 5]
+    width: 300
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "The parabola y = x squared and the line y = x + 2. The region between them, from x = −1 to x = 2, is shaded. The line is above the parabola there"
+    draw:
+      - { type: region, fn: 'x + 2', fn2: 'x^2', from: -1, to: 2, color: good }
+      - { type: function, fn: 'x^2', domain: [-2.1, 2.2], color: accent }
+      - { type: function, fn: 'x + 2', domain: [-2.3, 2.8], color: accent }
+    ```
+
+    Which integral gives the area of the shaded region?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\int_{-1}^2 (x^2 - x - 2)\,dx$' }
+        - { id: b, text: '$\displaystyle\int_{-1}^2 (x + 2 - x^2)\,dx$' }
+        - { id: c, text: '$\displaystyle\int_{-1}^2 (x + 2 + x^2)\,dx$' }
+        - { id: d, text: '$\displaystyle\int_0^4 (x + 2 - x^2)\,dx$' }
+      answer: { type: mcq, key: b }
+  solution: |
+    The area between two curves is the integral of top minus bottom. Between $x = -1$ and $x = 2$ the line is on top. So the integrand is $(x + 2) - x^2$, and the limits are the $x$-coordinates of the points where the graphs meet:
+    $$\int_{-1}^2 (x + 2 - x^2)\,dx.$$
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.integrals.areas.all-below-the-axis
+  title: "The Area of a Region Below the Axis"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1280
+  responseSkills: { calculation: 1230 }
+  variants:
+    - { a: 1, b: 5, f: 'x^2 - 6x + 5', g: '(x - 1)(x - 5)', F: '\frac{x^3}{3} - 3x^2 + 5x', u: '-\frac{25}{3}', v: '\frac{7}{3}', k: '\frac{32}{3}' }
+    - { a: 2, b: 4, f: 'x^2 - 6x + 8', g: '(x - 2)(x - 4)', F: '\frac{x^3}{3} - 3x^2 + 8x', u: '\frac{16}{3}', v: '\frac{20}{3}', k: '\frac{4}{3}' }
+    - { a: 1, b: 3, f: 'x^2 - 4x + 3', g: '(x - 1)(x - 3)', F: '\frac{x^3}{3} - 2x^2 + 3x', u: 0, v: '\frac{4}{3}', k: '\frac{4}{3}' }
+    - { a: 2, b: 5, f: 'x^2 - 7x + 10', g: '(x - 2)(x - 5)', F: '\frac{x^3}{3} - \frac{7x^2}{2} + 10x', u: '\frac{25}{6}', v: '\frac{26}{3}', k: '\frac{9}{2}' }
+  stem: |
+    Find the area of the region enclosed by the curve $y = {{f}}$ and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curve meets the axis when ${{g}} = 0$, so at $x = {{a}}$ and $x = {{b}}$.
+
+    The parabola opens upward, so it is below the axis between these points. The integral is negative there, and the area is
+    $$-\int_{ {{a}} }^{ {{b}} } ({{f}})\,dx = -\left[{{F}}\right]_{ {{a}} }^{ {{b}} } = -\left({{u}} - {{v}}\right) = {{k}}.$$
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        return {"a": integrate(Abs(expand((x - a)*(x - b))), (x, a, b))}
+
+- id: meth.integrals.areas.one-arch
+  title: "One Arch of a Sine Curve"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { A: 3, p: 2, q: 1, f: '3\sin 2x', i: '2x', b: '\frac{\pi}{2}', F: '-\frac{3}{2}\cos 2x', h: '\frac{3}{2}', k: 3 }
+    - { A: 5, p: 2, q: 1, f: '5\sin 2x', i: '2x', b: '\frac{\pi}{2}', F: '-\frac{5}{2}\cos 2x', h: '\frac{5}{2}', k: 5 }
+    - { A: 6, p: 4, q: 1, f: '6\sin 4x', i: '4x', b: '\frac{\pi}{4}', F: '-\frac{3}{2}\cos 4x', h: '\frac{3}{2}', k: 3 }
+    - { A: 3, p: 1, q: 2, f: '3\sin\left(\frac{x}{2}\right)', i: '\frac{x}{2}', b: '2\pi', F: '-6\cos\left(\frac{x}{2}\right)', h: 6, k: 12 }
+    - { A: 2, p: 1, q: 3, f: '2\sin\left(\frac{x}{3}\right)', i: '\frac{x}{3}', b: '3\pi', F: '-6\cos\left(\frac{x}{3}\right)', h: 6, k: 12 }
+  stem: |
+    Find the area of the region enclosed by the $x$-axis and one arch of the curve $y = {{f}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    One arch starts at $x = 0$. It ends where the sine is next 0. This is when ${{i}} = \pi$, so $x = {{b}}$.
+
+    The arch is above the axis, so its area is
+    $$\int_0^{ {{b}} } {{f}}\,dx = \left[{{F}}\right]_0^{ {{b}} } = {{h}} - \left(-{{h}}\right) = {{k}},$$
+    because $\cos \pi = -1$ and $\cos 0 = 1$.
+  verify: |
+    def answers(A, p, q, **rest):
+        x = symbols("x")
+        n = Rational(p, q)
+        return {"a": integrate(A*sin(n*x), (x, 0, pi/n))}
+
+- id: meth.integrals.areas.exponential-above-a-line
+  title: "Between an Exponential Curve and Its Starting Height"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { n: 1, b: 2, f: 'e^x', F: 'e^x - x', u: '(e^2 - 2)', v: '1', k: 'e^2 - 3' }
+    - { n: 2, b: 1, f: 'e^{2x}', F: '\frac{e^{2x}}{2} - x', u: '\left(\frac{e^2}{2} - 1\right)', v: '\frac{1}{2}', k: '\frac{e^2}{2} - \frac{3}{2}' }
+    - { n: 3, b: 1, f: 'e^{3x}', F: '\frac{e^{3x}}{3} - x', u: '\left(\frac{e^3}{3} - 1\right)', v: '\frac{1}{3}', k: '\frac{e^3}{3} - \frac{4}{3}' }
+    - { n: 2, b: 3, f: 'e^{2x}', F: '\frac{e^{2x}}{2} - x', u: '\left(\frac{e^6}{2} - 3\right)', v: '\frac{1}{2}', k: '\frac{e^6}{2} - \frac{7}{2}' }
+  stem: |
+    Find the exact area of the region bounded by the curve $y = {{f}}$, the line $y = 1$ and the line $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve meets $y = 1$ when ${{f}} = 1$, so at $x = 0$. For $x > 0$ the curve is above the line. The region runs from $x = 0$ to $x = {{b}}$, and top minus bottom is ${{f}} - 1$:
+    $$\int_0^{ {{b}} } ({{f}} - 1)\,dx = \left[{{F}}\right]_0^{ {{b}} } = {{u}} - {{v}} = {{k}}.$$
+  verify: |
+    def answers(n, b, **rest):
+        x = symbols("x")
+        return {"a": expand(integrate(exp(n*x) - 1, (x, 0, b)))}
+
+- id: meth.integrals.areas.parabola-and-line
+  title: "The Region Between a Parabola and a Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1350
+  responseSkills: { calculation: 1300, reasoning: 1330 }
+  variants:
+    - { a: -1, b: 3, m: 2, c: 3, l: '2x + 3', q: 'x^2 - 2x - 3', g: '(x + 1)(x - 3)', F: 'x^2 + 3x - \frac{x^3}{3}', u: 9, v: '-\frac{5}{3}', k: '\frac{32}{3}' }
+    - { a: -2, b: 3, m: 1, c: 6, l: 'x + 6', q: 'x^2 - x - 6', g: '(x + 2)(x - 3)', F: '\frac{x^2}{2} + 6x - \frac{x^3}{3}', u: '\frac{27}{2}', v: '-\frac{22}{3}', k: '\frac{125}{6}' }
+    - { a: -1, b: 2, m: 1, c: 2, l: 'x + 2', q: 'x^2 - x - 2', g: '(x + 1)(x - 2)', F: '\frac{x^2}{2} + 2x - \frac{x^3}{3}', u: '\frac{10}{3}', v: '-\frac{7}{6}', k: '\frac{9}{2}' }
+    - { a: -2, b: 4, m: 2, c: 8, l: '2x + 8', q: 'x^2 - 2x - 8', g: '(x + 2)(x - 4)', F: 'x^2 + 8x - \frac{x^3}{3}', u: '\frac{80}{3}', v: '-\frac{28}{3}', k: 36 }
+    - { a: -1, b: 5, m: 4, c: 5, l: '4x + 5', q: 'x^2 - 4x - 5', g: '(x + 1)(x - 5)', F: '2x^2 + 5x - \frac{x^3}{3}', u: '\frac{100}{3}', v: '-\frac{8}{3}', k: 36 }
+  stem: |
+    Find the area of the region enclosed by $y = x^2$ and $y = {{l}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graphs meet when $x^2 = {{l}}$. This is ${{q}} = 0$, or ${{g}} = 0$, so $x = {{a}}$ and $x = {{b}}$.
+
+    At $x = 0$ the line is at {{c}} and the parabola is at 0, so the line is on top. The area is
+    $$\int_{ {{a}} }^{ {{b}} } \left({{l}} - x^2\right)dx = \left[{{F}}\right]_{ {{a}} }^{ {{b}} } = {{u}} - \left({{v}}\right) = {{k}}.$$
+  verify: |
+    def answers(m, c, **rest):
+        x = symbols("x")
+        r = sorted(solve(x**2 - m*x - c, x))
+        return {"a": integrate(m*x + c - x**2, (x, r[0], r[1]))}
+
+- id: meth.integrals.areas.total-area-one-crossing
+  title: "A Curve That Crosses the Axis Once"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1380
+  responseSkills: { calculation: 1330, reasoning: 1370 }
+  variants:
+    - { c: 3, b: 2, r: 1, f: '3x^2 - 3', F: 'x^3 - 3x', u: 2, w: 2, v: 4, k: 6 }
+    - { c: 3, b: 3, r: 1, f: '3x^2 - 3', F: 'x^3 - 3x', u: 2, w: 18, v: 20, k: 22 }
+    - { c: 12, b: 3, r: 2, f: '3x^2 - 12', F: 'x^3 - 12x', u: 16, w: -9, v: 7, k: 23 }
+    - { c: 12, b: 4, r: 2, f: '3x^2 - 12', F: 'x^3 - 12x', u: 16, w: 16, v: 32, k: 48 }
+  stem: |
+    Find the total area between the curve $y = {{f}}$ and the $x$-axis from $x = 0$ to $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curve crosses the axis when ${{f}} = 0$. Between 0 and {{b}} this is only at $x = {{r}}$. The curve is below the axis before {{r}} and above it after {{r}}, so work out the two areas separately. An antiderivative is ${{F}}$.
+
+    - From 0 to {{r}}: $\Big[{{F}}\Big]_0^{ {{r}} } = -{{u}}$, so the area is {{u}}.
+    - From {{r}} to {{b}}: $\Big[{{F}}\Big]_{ {{r}} }^{ {{b}} } = {{w}} - (-{{u}}) = {{v}}$.
+
+    The total area is ${{u}} + {{v}} = {{k}}$.
+  verify: |
+    def answers(c, b, **rest):
+        x = symbols("x")
+        r = sqrt(Rational(c, 3))
+        f = 3*x**2 - c
+        return {"a": -integrate(f, (x, 0, r)) + integrate(f, (x, r, b))}
+
+- id: meth.integrals.areas.how-far-along
+  title: "How Far Along to Reach an Area?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1320
+  responseSkills: { calculation: 1270 }
+  variants:
+    - { m: 3, n: 2, a: 1, A: 26, f: '3x^2', F: 'x^3', G: 'k^3', v: 1, s: 27, k: 3 }
+    - { m: 6, n: 2, a: 1, A: 126, f: '6x^2', F: '2x^3', G: '2k^3', v: 2, s: 128, k: 4 }
+    - { m: 4, n: 3, a: 1, A: 15, f: '4x^3', F: 'x^4', G: 'k^4', v: 1, s: 16, k: 2 }
+    - { m: 3, n: 2, a: 2, A: 117, f: '3x^2', F: 'x^3', G: 'k^3', v: 8, s: 125, k: 5 }
+  stem: |
+    The area under the curve $y = {{f}}$ from $x = {{a}}$ to $x = k$ is {{A}}, where $k > {{a}}$. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curve is above the $x$-axis, so
+    $$\int_{ {{a}} }^k {{f}}\,dx = \Big[{{F}}\Big]_{ {{a}} }^k = {{G}} - {{v}}.$$
+
+    Set this equal to {{A}}. Then ${{G}} = {{s}}$, so $k = {{k}}$.
+  verify: |
+    def answers(m, n, a, A, **rest):
+        x, k = symbols("x k", positive=True)
+        s = [r for r in solve(integrate(m*x**n, (x, a, k)) - A, k) if r > a]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.integrals.areas.cubic-two-regions
+  title: "Two Regions Enclosed by a Cubic"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { a: 1, b: 3, f: 'x^3 - 4x^2 + 3x', g: 'x(x - 1)(x - 3)', F: '\frac{x^4}{4} - \frac{4x^3}{3} + \frac{3x^2}{2}', u: '\frac{5}{12}', v: '-\frac{9}{4}', w: '-\frac{8}{3}', z: '\frac{8}{3}', k: '\frac{37}{12}' }
+    - { a: 1, b: 4, f: 'x^3 - 5x^2 + 4x', g: 'x(x - 1)(x - 4)', F: '\frac{x^4}{4} - \frac{5x^3}{3} + 2x^2', u: '\frac{7}{12}', v: '-\frac{32}{3}', w: '-\frac{45}{4}', z: '\frac{45}{4}', k: '\frac{71}{6}' }
+    - { a: 2, b: 5, f: 'x^3 - 7x^2 + 10x', g: 'x(x - 2)(x - 5)', F: '\frac{x^4}{4} - \frac{7x^3}{3} + 5x^2', u: '\frac{16}{3}', v: '-\frac{125}{12}', w: '-\frac{63}{4}', z: '\frac{63}{4}', k: '\frac{253}{12}' }
+    - { a: 1, b: 5, f: 'x^3 - 6x^2 + 5x', g: 'x(x - 1)(x - 5)', F: '\frac{x^4}{4} - 2x^3 + \frac{5x^2}{2}', u: '\frac{3}{4}', v: '-\frac{125}{4}', w: -32, z: 32, k: '\frac{131}{4}' }
+  stem: |
+    Find the total area of the regions enclosed by the curve $y = {{f}}$ and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Factorize to find where the curve meets the axis: ${{f}} = {{g}}$, so $x = 0$, ${{a}}$ and ${{b}}$.
+
+    An antiderivative is $F(x) = {{F}}$. Its values are $F(0) = 0$, $F({{a}}) = {{u}}$ and $F({{b}}) = {{v}}$.
+
+    - From 0 to {{a}} the integral is ${{u}}$. It is positive, so the curve is above the axis and the area is ${{u}}$.
+    - From {{a}} to {{b}} the integral is ${{v}} - {{u}} = {{w}}$. It is negative, so the curve is below the axis and the area is ${{z}}$.
+
+    The total area is ${{u}} + {{z}} = {{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        f = expand(x*(x - a)*(x - b))
+        return {"a": Abs(integrate(f, (x, 0, a))) + Abs(integrate(f, (x, a, b)))}
+
+- id: meth.integrals.areas.two-parabolas
+  title: "Between Two Parabolas"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1390 }
+  variants:
+    - { p: 2, q: 4, f: 'x^2 - 2x', g: '4x - x^2', d: '2x^2 - 6x', e: '2x(x - 3)', b: 3, h: '6x - 2x^2', H: '3x^2 - \frac{2x^3}{3}', k: 9 }
+    - { p: 4, q: 4, f: 'x^2 - 4x', g: '4x - x^2', d: '2x^2 - 8x', e: '2x(x - 4)', b: 4, h: '8x - 2x^2', H: '4x^2 - \frac{2x^3}{3}', k: '\frac{64}{3}' }
+    - { p: 1, q: 3, f: 'x^2 - x', g: '3x - x^2', d: '2x^2 - 4x', e: '2x(x - 2)', b: 2, h: '4x - 2x^2', H: '2x^2 - \frac{2x^3}{3}', k: '\frac{8}{3}' }
+    - { p: 5, q: 7, f: 'x^2 - 5x', g: '7x - x^2', d: '2x^2 - 12x', e: '2x(x - 6)', b: 6, h: '12x - 2x^2', H: '6x^2 - \frac{2x^3}{3}', k: 72 }
+  stem: |
+    Find the area of the region enclosed by the curves $y = {{f}}$ and $y = {{g}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curves meet when ${{f}} = {{g}}$, so ${{d}} = 0$. This gives ${{e}} = 0$, so $x = 0$ and $x = {{b}}$.
+
+    Between these, $y = {{g}}$ is on top. (It opens downward and the other opens upward.) Part of the region is below the $x$-axis, but this makes no difference, because the height of each strip is still top minus bottom:
+    $$\int_0^{ {{b}} } \left(({{g}}) - ({{f}})\right)dx = \int_0^{ {{b}} } ({{h}})\,dx = \left[{{H}}\right]_0^{ {{b}} } = {{k}}.$$
+  verify: |
+    def answers(p, q, **rest):
+        x = symbols("x")
+        f, g = x**2 - p*x, q*x - x**2
+        r = sorted(solve(f - g, x))
+        return {"a": integrate(g - f, (x, r[0], r[1]))}
+
+- id: meth.integrals.areas.cubic-and-a-line
+  title: "A Line That Meets a Cubic Three Times"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { p: 1, m: 3, f: 'x^3 - x', l: '3x', d: 'x^3 - 4x', e: 'x(x - 2)(x + 2)', r: 2, D: '\frac{x^4}{4} - 2x^2', u: -4, w: 4, k: 8 }
+    - { p: 4, m: 5, f: 'x^3 - 4x', l: '5x', d: 'x^3 - 9x', e: 'x(x - 3)(x + 3)', r: 3, D: '\frac{x^4}{4} - \frac{9x^2}{2}', u: '-\frac{81}{4}', w: '\frac{81}{4}', k: '\frac{81}{2}' }
+    - { p: 3, m: 1, f: 'x^3 - 3x', l: 'x', d: 'x^3 - 4x', e: 'x(x - 2)(x + 2)', r: 2, D: '\frac{x^4}{4} - 2x^2', u: -4, w: 4, k: 8 }
+    - { p: 3, m: -2, f: 'x^3 - 3x', l: '-2x', d: 'x^3 - x', e: 'x(x - 1)(x + 1)', r: 1, D: '\frac{x^4}{4} - \frac{x^2}{2}', u: '-\frac{1}{4}', w: '\frac{1}{4}', k: '\frac{1}{2}' }
+  stem: |
+    Find the total area of the regions enclosed by the curve $y = {{f}}$ and the line $y = {{l}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graphs meet when ${{f}} = {{l}}$, so ${{d}} = 0$. This is ${{e}} = 0$, so $x = -{{r}}$, $0$ and ${{r}}$. There are two regions.
+
+    The difference (curve minus line) is ${{d}}$, with antiderivative ${{D}}$.
+
+    - From $-{{r}}$ to 0 it is positive, so the curve is on top. The area is $\left[{{D}}\right]_{-{{r}} }^0 = 0 - \left({{u}}\right) = {{w}}$.
+    - From 0 to {{r}} it is negative, so the line is on top. The area is $-\left[{{D}}\right]_0^{ {{r}} } = {{w}}$.
+
+    The total area is $2 \times {{w}} = {{k}}$.
+  verify: |
+    def answers(p, m, **rest):
+        x = symbols("x")
+        d = x**3 - p*x - m*x
+        r = sorted(solve(d, x))
+        assert len(r) == 3
+        return {"a": sum(Abs(integrate(d, (x, r[i], r[i + 1]))) for i in range(2))}
+
+- id: meth.integrals.areas.sine-and-cosine
+  title: "The Area Between Sine and Cosine"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    The curves $y = \sin x$ and $y = \cos x$ are drawn for $0 \le x \le \pi$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the point where they cross.
+      rating: 1280
+      answer: { type: numeric, key: '\frac{\pi}{4}', form: [exact] }
+    - id: b
+      prompt: Find the exact total area between the curves from $x = 0$ to $x = \pi$.
+      rating: 1460
+      answer: { type: numeric, key: '2\sqrt{2}', form: [exact] }
+  solution: |
+    **(a)** $\sin x = \cos x$ when $\tan x = 1$. (Where $\cos x = 0$, $\sin x$ is 1, so nothing is lost by dividing.) For $0 \le x \le \pi$ the only solution is $x = \dfrac{\pi}{4}$.
+
+    **(b)** At $x = 0$, cosine is on top. After $x = \dfrac{\pi}{4}$, sine is on top. So there are two pieces.
+    $$\int_0^{\frac{\pi}{4}} (\cos x - \sin x)\,dx = \Big[\sin x + \cos x\Big]_0^{\frac{\pi}{4}} = \left(\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}\right) - (0 + 1) = \sqrt{2} - 1$$
+    $$\int_{\frac{\pi}{4}}^{\pi} (\sin x - \cos x)\,dx = \Big[-\cos x - \sin x\Big]_{\frac{\pi}{4}}^{\pi} = (1 - 0) - \left(-\sqrt{2}\right) = 1 + \sqrt{2}$$
+
+    The total area is $\left(\sqrt{2} - 1\right) + \left(1 + \sqrt{2}\right) = 2\sqrt{2}$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        d = cos(x) - sin(x)
+        c = [r for r in solve(tan(x) - 1, x) if 0 <= r <= pi]
+        assert len(c) == 1
+        return {"a": c[0], "b": integrate(d, (x, 0, c[0])) - integrate(d, (x, c[0], pi))}
+
+- id: meth.integrals.areas.cubic-and-its-tangent
+  title: "Between a Cubic and Its Tangent"
+  skills: { primary: meth.integrals.areas, secondary: [meth.differentiation.tangents] }
+  subsection: "Area between two curves"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1470, synthesis: 1490 }
+  variants:
+    - { a: 1, m: 3, y: 1, l: '3x - 2', g: '(x - 1)^2(x + 2)', q: -2, d: 'x^3 - 3x + 2', lo: -2, hi: 1, sg: 'positive', tp: 'the curve', h: 'x^3 - 3x + 2', H: '\frac{x^4}{4} - \frac{3x^2}{2} + 2x', k: '\frac{27}{4}' }
+    - { a: 2, m: 12, y: 8, l: '12x - 16', g: '(x - 2)^2(x + 4)', q: -4, d: 'x^3 - 12x + 16', lo: -4, hi: 2, sg: 'positive', tp: 'the curve', h: 'x^3 - 12x + 16', H: '\frac{x^4}{4} - 6x^2 + 16x', k: 108 }
+    - { a: -1, m: 3, y: -1, l: '3x + 2', g: '(x + 1)^2(x - 2)', q: 2, d: 'x^3 - 3x - 2', lo: -1, hi: 2, sg: 'negative', tp: 'the tangent', h: '3x + 2 - x^3', H: '\frac{3x^2}{2} + 2x - \frac{x^4}{4}', k: '\frac{27}{4}' }
+  stem: |
+    The tangent to the curve $y = x^3$ at the point where $x = {{a}}$ meets the curve again at a point $Q$.
+  parts:
+    - id: a
+      prompt: Find the equation of the tangent.
+      rating: 1290
+      answer: { type: equation, key: 'y = {{l}}', vars: { x: {}, y: {} } }
+    - id: b
+      prompt: Find the $x$-coordinate of $Q$.
+      rating: 1410
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: Find the area of the region enclosed by the curve and the tangent.
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 3x^2 = {{m}}$ at $x = {{a}}$, where $y = {{y}}$. So the tangent is $y - ({{y}}) = {{m}}(x - ({{a}}))$, which is $y = {{l}}$.
+
+    **(b)** The curve and the tangent meet when ${{d}} = 0$. We already know one solution, $x = {{a}}$, because the tangent touches the curve there. Taking that factor out (it comes out twice) gives ${{g}} = 0$. So $Q$ is at $x = {{q}}$.
+
+    **(c)** Between $x = {{lo}}$ and $x = {{hi}}$, the squared bracket is positive, and the other bracket is {{sg}}. So {{tp}} is on top, and the area is
+    $$\int_{ {{lo}} }^{ {{hi}} } \left({{h}}\right)dx = \left[{{H}}\right]_{ {{lo}} }^{ {{hi}} } = {{k}}.$$
+  verify: |
+    def answers(a, **rest):
+        x, y = symbols("x y")
+        f = x**3
+        tan_ = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        q = [r for r in solve(f - tan_, x) if r != a][0]
+        return {"a": Eq(y, expand(tan_)), "b": q, "c": Abs(integrate(f - tan_, (x, a, q)))}
+
+- id: meth.integrals.areas.vertical-line-in-half
+  title: "Cutting a Region in Half With a Vertical Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1410 }
+  requiresCalculator: true
+  variants:
+    - { b: 4, w: 8, K: '\left(\frac{8}{2}\right)^{\frac{2}{3}}', dec: '2.52' }
+    - { b: 9, w: 27, K: '\left(\frac{27}{2}\right)^{\frac{2}{3}}', dec: '5.67' }
+    - { b: 16, w: 64, K: '\left(\frac{64}{2}\right)^{\frac{2}{3}}', dec: '10.08' }
+    - { b: 25, w: 125, K: '\left(\frac{125}{2}\right)^{\frac{2}{3}}', dec: '15.75' }
+  stem: |
+    A region is bounded by the curve $y = \sqrt{x}$, the $x$-axis and the line $x = {{b}}$. The line $x = k$ cuts it into two parts with equal areas. Find $k$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    The area from 0 to $k$ is
+    $$\int_0^k x^{\frac{1}{2}}\,dx = \left[\frac{2}{3}x^{\frac{3}{2}}\right]_0^k = \frac{2}{3}k^{\frac{3}{2}}.$$
+
+    In the same way, the whole area is $\dfrac{2}{3} \times {{b}}^{\frac{3}{2}} = \dfrac{2}{3} \times {{w}}$. The left part has to be half of this, so
+    $$k^{\frac{3}{2}} = \frac{ {{w}} }{2}, \qquad \text{so} \qquad k = \left(\frac{ {{w}} }{2}\right)^{\frac{2}{3}} \approx {{dec}}.$$
+
+    This is more than half of {{b}}, as we should expect, because the region is taller on the right.
+  verify: |
+    def answers(b, **rest):
+        x = symbols("x", positive=True)
+        k = b*Rational(1, 2)**Rational(2, 3)
+        A = lambda p, q: integrate(sqrt(x), (x, p, q))
+        assert simplify(A(0, k) - A(k, b)) == 0
+        return {"a": k}
+
+- id: meth.integrals.areas.line-that-cuts-off-an-area
+  title: "Which Line Cuts Off This Area?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { c: 27, A: '\frac{9}{2}', k: 3 }
+    - { c: 64, A: '\frac{32}{3}', k: 4 }
+    - { c: 216, A: 36, k: 6 }
+    - { c: 125, A: '\frac{125}{6}', k: 5 }
+  stem: |
+    The region enclosed by the curve $y = x^2$ and the line $y = mx$, where $m > 0$, has an area of ${{A}}$. Find $m$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graphs meet when $x^2 = mx$, so at $x = 0$ and $x = m$. The line is on top between them. The area is
+    $$\int_0^m (mx - x^2)\,dx = \left[\frac{mx^2}{2} - \frac{x^3}{3}\right]_0^m = \frac{m^3}{2} - \frac{m^3}{3} = \frac{m^3}{6}.$$
+
+    So $\dfrac{m^3}{6} = {{A}}$, which gives $m^3 = {{c}}$ and $m = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        x, m = symbols("x m", positive=True)
+        s = solve(integrate(m*x - x**2, (x, 0, m)) - Rational(c, 6), m)
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.areas.unknown-curves-known-areas
+  title: "Two Unknown Curves and Two Known Areas"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1400 }
+  variants:
+    - { P: 7, Q: 4, I: 20, d: 3, k: 17 }
+    - { P: 3, Q: 8, I: 10, d: -5, k: 15 }
+    - { P: 9, Q: 5, I: -2, d: 4, k: -6 }
+    - { P: 2, Q: 11, I: 6, d: -9, k: 15 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ cross at $x = 0$, $x = 2$ and $x = 5$, and nowhere else. $f(x) > g(x)$ for $0 < x < 2$, and $f(x) < g(x)$ for $2 < x < 5$.
+
+    The area between the graphs is {{P}} from $x = 0$ to $x = 2$, and {{Q}} from $x = 2$ to $x = 5$. Also, $\displaystyle\int_0^5 f(x)\,dx = {{I}}$. Find $\displaystyle\int_0^5 g(x)\,dx$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Write each area as an integral of top minus bottom:
+    $$\int_0^2 (f(x) - g(x))\,dx = {{P}}, \qquad \int_2^5 (g(x) - f(x))\,dx = {{Q}}.$$
+
+    In the second one, change the sign to get $\displaystyle\int_2^5 (f(x) - g(x))\,dx = -{{Q}}$. Now add the two parts:
+    $$\int_0^5 (f(x) - g(x))\,dx = {{P}} - {{Q}} = {{d}}.$$
+
+    So $\displaystyle\int_0^5 g(x)\,dx = \int_0^5 f(x)\,dx - ({{d}}) = {{I}} - ({{d}}) = {{k}}$.
+  verify: |
+    def answers(P, Q, I, **rest):
+        F, G = symbols("F G")  # the integrals of f and g from 0 to 5
+        f2, g2, f5, g5 = symbols("f2 g2 f5 g5")
+        s = solve([f2 - g2 - P, g5 - f5 - Q, f2 + f5 - I, g2 + g5 - G], [G, f2, g2, f5], dict=True)[0]
+        return {"a": simplify(s[G])}
+
+- id: meth.integrals.areas.concrete-tunnel
+  title: "Concrete for a Tunnel"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1440
+  responseSkills: { calculation: 1390, reading: 1430 }
+  variants:
+    - { P: 9, Q: 4, p: 3, q: 2, u: 36, v: '\frac{32}{3}', w: '\frac{76}{3}', L: 12, k: 304 }
+    - { P: 16, Q: 9, p: 4, q: 3, u: '\frac{256}{3}', v: 36, w: '\frac{148}{3}', L: 30, k: 1480 }
+    - { P: 25, Q: 16, p: 5, q: 4, u: '\frac{500}{3}', v: '\frac{256}{3}', w: '\frac{244}{3}', L: 15, k: 1220 }
+    - { P: 16, Q: 4, p: 4, q: 2, u: '\frac{256}{3}', v: '\frac{32}{3}', w: '\frac{224}{3}', L: 9, k: 672 }
+  stem: |
+    A straight concrete tunnel is {{L}} m long and has the same cross-section all the way along. The outside of the cross-section is the curve $y = {{P}} - x^2$ and the inside is the curve $y = {{Q}} - x^2$. The ground is the $x$-axis, and all lengths are in meters.
+
+    ```diagram
+    view: [-5, 5, -1, 8]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "Two arches standing on the x-axis, one inside the other. The space between them, which is concrete, is shaded"
+    draw:
+      - { type: region, fn: '7 - 7*x^2/16', from: -4, to: -2.6, color: good }
+      - { type: region, fn: '7 - 7*x^2/16', fn2: '5 - 5*x^2/6.76', from: -2.6, to: 2.6, color: good }
+      - { type: region, fn: '7 - 7*x^2/16', from: 2.6, to: 4, color: good }
+      - { type: function, fn: '7 - 7*x^2/16', domain: [-4, 4], color: accent }
+      - { type: function, fn: '5 - 5*x^2/6.76', domain: [-2.6, 2.6], color: accent }
+    ```
+
+    The diagram is not to scale. Find the volume of concrete in the tunnel.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', unit: 'm^3' }
+  solution: |
+    The cross-section of the concrete is the area under the outer curve minus the area under the inner curve. The two curves meet the ground at different places, so each needs its own limits.
+
+    - The outer curve meets the ground at $x = \pm {{p}}$. The area under it is $\displaystyle\int_{-{{p}} }^{ {{p}} } ({{P}} - x^2)\,dx = {{u}}$.
+    - The inner curve meets the ground at $x = \pm {{q}}$. The area under it is $\displaystyle\int_{-{{q}} }^{ {{q}} } ({{Q}} - x^2)\,dx = {{v}}$.
+
+    The concrete has a cross-section of ${{u}} - {{v}} = {{w}}$ m². The volume is ${{w}} \times {{L}} = {{k}}$ m³.
+  verify: |
+    def answers(P, Q, L, **rest):
+        x = symbols("x")
+        A = lambda h: integrate(h - x**2, (x, -sqrt(h), sqrt(h)))
+        return {"a": L*(A(P) - A(Q))}
+
+- id: meth.integrals.areas.leaf-on-a-tile
+  title: "A Leaf Printed on a Square Tile"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1400 }
+  variants:
+    - { n: 2, f: 'x^2', g: '\sqrt{x}', G: '\frac{2}{3}x^{\frac{3}{2}}', F: '\frac{x^3}{3}', u: '\frac{2}{3}', v: '\frac{1}{3}', k: '\frac{1}{3}' }
+    - { n: 3, f: 'x^3', g: 'x^{\frac{1}{3}}', G: '\frac{3}{4}x^{\frac{4}{3}}', F: '\frac{x^4}{4}', u: '\frac{3}{4}', v: '\frac{1}{4}', k: '\frac{1}{2}' }
+    - { n: 4, f: 'x^4', g: 'x^{\frac{1}{4}}', G: '\frac{4}{5}x^{\frac{5}{4}}', F: '\frac{x^5}{5}', u: '\frac{4}{5}', v: '\frac{1}{5}', k: '\frac{3}{5}' }
+  stem: |
+    A square tile has its corners at $(0, 0)$, $(1, 0)$, $(1, 1)$ and $(0, 1)$. A leaf shape is printed on it, between the curves $y = {{f}}$ and $y = {{g}}$. What fraction of the tile does the leaf cover?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Both curves go through $(0, 0)$ and $(1, 1)$, and they don't meet between these points. At $x = \dfrac{1}{2}$, for example, a power greater than 1 makes the value smaller, and a power less than 1 makes it larger. So $y = {{g}}$ is on top.
+    $$\int_0^1 \left({{g}} - {{f}}\right)dx = \left[{{G}} - {{F}}\right]_0^1 = {{u}} - {{v}} = {{k}}$$
+
+    The tile has an area of 1, so the leaf covers ${{k}}$ of it.
+  verify: |
+    def answers(n, **rest):
+        x = symbols("x", positive=True)
+        return {"a": integrate(x**Rational(1, n) - x**n, (x, 0, 1))}
+
+- id: meth.integrals.areas.exponential-and-its-chord
+  title: "Between an Exponential Curve and a Chord"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { b: 1, u: '\frac{1 + e}{2}', k: '\frac{3 - e}{2}' }
+    - { b: 2, u: '1 + e^2', k: 2 }
+    - { b: 4, u: '2 + 2e^4', k: '3 + e^4' }
+    - { b: 6, u: '3 + 3e^6', k: '4 + 2e^6' }
+  stem: |
+    A straight line joins the points on the curve $y = e^x$ where $x = 0$ and $x = {{b}}$. Find the exact area of the region between the line and the curve.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve is concave up, so the line joining two of its points is above it.
+
+    There is no need for the equation of the line. The region under it is a trapezium of width {{b}}, with parallel sides $e^0 = 1$ and $e^{ {{b}} }$. Its area is
+    $$\frac{1 + e^{ {{b}} }}{2} \times {{b}} = {{u}}.$$
+
+    The area under the curve is $\displaystyle\int_0^{ {{b}} } e^x\,dx = e^{ {{b}} } - 1$.
+
+    So the area between them is
+    $${{u}} - \left(e^{ {{b}} } - 1\right) = {{k}}.$$
+  verify: |
+    def answers(b, **rest):
+        x = symbols("x")
+        line = 1 + (exp(b) - 1)/b*x
+        return {"a": expand(integrate(line - exp(x), (x, 0, b)))}
+
+- id: meth.integrals.areas.the-area-is-not-zero
+  title: "An Area That Seems to Be Zero"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1440
+  responseSkills: { reasoning: 1430, calculation: 1400, clarity: 1390 }
+  words: { who: person }
+  stem: |
+    {{who}} wants the total area of the regions enclosed by $y = x^3$ and $y = 4x$. The graphs meet at $x = -2$, $x = 0$ and $x = 2$, so {{who}} writes
+    $$\int_{-2}^2 (x^3 - 4x)\,dx = \left[\frac{x^4}{4} - 2x^2\right]_{-2}^2 = (4 - 8) - (4 - 8) = 0$$
+    and says that the area is 0.
+  parts:
+    - id: a
+      prompt: Explain what went wrong, and find the correct area.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: why, description: "Explains that the graphs swap over at x = 0, so x³ − 4x is positive on one side and negative on the other", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Says clearly that the integral adds signed areas, and the two parts cancel", points: 1, dimension: clarity }
+          - { id: split, description: "Splits the region at x = 0 and uses top minus bottom in each part (or uses the symmetry)", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds the total area, 8", points: 1, dimension: calculation }
+  solution: |
+    The integral of $x^3 - 4x$ gives the area between the graphs only where $y = x^3$ is on top. Take one value on each side of 0.
+
+    - At $x = -1$, $x^3 = -1$ and $4x = -4$. The cubic is on top, so $x^3 - 4x$ is positive.
+    - At $x = 1$, $x^3 = 1$ and $4x = 4$. The line is on top, so $x^3 - 4x$ is negative.
+
+    The integral adds *signed* areas. The two regions have the same size but opposite signs, so they cancel. This doesn't mean that there is no area.
+
+    To find the area, split at $x = 0$ and use top minus bottom each time:
+    $$\int_{-2}^0 (x^3 - 4x)\,dx = \left[\frac{x^4}{4} - 2x^2\right]_{-2}^0 = 0 - (4 - 8) = 4$$
+    $$\int_0^2 (4x - x^3)\,dx = \left[2x^2 - \frac{x^4}{4}\right]_0^2 = 8 - 4 = 4$$
+
+    The total area is $4 + 4 = 8$.
+
+- id: meth.integrals.areas.three-sided-region
+  title: "A Region With Three Sides"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  variants:
+    - { c: 2, s: 1, p: 1, u: '\frac{2}{3}', v: '\frac{1}{2}', k: '\frac{7}{6}' }
+    - { c: 6, s: 4, p: 2, u: '\frac{16}{3}', v: 2, k: '\frac{22}{3}' }
+    - { c: 12, s: 9, p: 3, u: 18, v: '\frac{9}{2}', k: '\frac{45}{2}' }
+    - { c: 20, s: 16, p: 4, u: '\frac{128}{3}', v: 8, k: '\frac{152}{3}' }
+  stem: |
+    Find the area of the region enclosed by the curve $y = \sqrt{x}$, the line $y = {{c}} - x$ and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First find where the curve and the line meet. At $x = {{s}}$, $\sqrt{x} = {{p}}$ and ${{c}} - x = {{p}}$, so they meet at $({{s}}, {{p}})$. There is only one meeting point, because $\sqrt{x}$ increases and ${{c}} - x$ decreases.
+
+    The line meets the $x$-axis at $x = {{c}}$. So the top edge of the region is the curve from 0 to {{s}}, and then the line from {{s}} to {{c}}.
+
+    - Under the curve: $\displaystyle\int_0^{ {{s}} } x^{\frac{1}{2}}\,dx = \left[\frac{2}{3}x^{\frac{3}{2}}\right]_0^{ {{s}} } = {{u}}$.
+    - Under the line there is a triangle with base ${{c}} - {{s}} = {{p}}$ and height {{p}}. Its area is ${{v}}$.
+
+    The total area is ${{u}} + {{v}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        x, y = symbols("x y", nonnegative=True)
+        # slice the other way: at height y the region runs from x = y^2 to x = c - y
+        top = solve(y**2 + y - c, y)[0]
+        return {"a": integrate((c - y) - y**2, (y, 0, top))}
+
+- id: meth.integrals.areas.two-filling-rates
+  title: "What the Area Between Two Rates Means"
+  skills: { primary: meth.integrals.areas, secondary: [meth.integrals.total-change] }
+  subsection: "Area between two curves"
+  rating: 1480
+  responseSkills: { calculation: 1430, reading: 1470, synthesis: 1480 }
+  variants:
+    - { p: 8, q: 2, r: 2, s: 1, f: '8 - 2t', g: '2 + t', T: 4, c: 2, d: '6 - 3t', D: '6t - \frac{3t^2}{2}', e: 6, E: '6T - \frac{3T^2}{2}', G: '\frac{T}{2}(12 - 3T)' }
+    - { p: 12, q: 1, r: 3, s: 2, f: '12 - t', g: '3 + 2t', T: 6, c: 3, d: '9 - 3t', D: '9t - \frac{3t^2}{2}', e: '\frac{27}{2}', E: '9T - \frac{3T^2}{2}', G: '\frac{T}{2}(18 - 3T)' }
+    - { p: 10, q: 1, r: 2, s: 1, f: '10 - t', g: '2 + t', T: 8, c: 4, d: '8 - 2t', D: '8t - t^2', e: 16, E: '8T - T^2', G: 'T(8 - T)' }
+    - { p: 20, q: 2, r: 5, s: 1, f: '20 - 2t', g: '5 + t', T: 10, c: 5, d: '15 - 3t', D: '15t - \frac{3t^2}{2}', e: '\frac{75}{2}', E: '15T - \frac{3T^2}{2}', G: '\frac{T}{2}(30 - 3T)' }
+  stem: |
+    Two empty tanks start filling at the same time. After $t$ minutes, water is flowing into tank $A$ at ${{f}}$ liters per minute and into tank $B$ at ${{g}}$ liters per minute, for $0 \le t \le {{T}}$.
+  parts:
+    - id: a
+      prompt: The graphs of the two rates cross once. Find the area between the graphs from $t = 0$ to the time when they cross.
+      rating: 1390
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: At what time do the tanks contain equal amounts of water again?
+      rating: 1480
+      answer: { type: numeric, key: '{{T}}', unit: min }
+  solution: |
+    **(a)** The rates are equal when ${{f}} = {{g}}$, so at $t = {{c}}$. Before that, tank $A$ fills faster. The area between the graphs is
+    $$\int_0^{ {{c}} } \left(({{f}}) - ({{g}})\right)dt = \int_0^{ {{c}} } ({{d}})\,dt = \left[{{D}}\right]_0^{ {{c}} } = {{e}}.$$
+
+    This area is the extra water that tank $A$ has at that moment, in liters.
+
+    **(b)** The tanks don't have equal amounts when the *rates* are equal. At that moment tank $A$ is furthest ahead. After it, tank $B$ fills faster and catches up. The amounts are equal at time $T$ if
+    $$\int_0^T ({{d}})\,dt = {{E}} = 0.$$
+
+    This is ${{G}} = 0$, and $T > 0$, so $T = {{T}}$. They contain equal amounts after {{T}} minutes.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        t, T = symbols("t T", positive=True)
+        A, B = p - q*t, r + s*t
+        c = solve(A - B, t)[0]
+        return {"a": integrate(A - B, (t, 0, c)), "b": solve(integrate(A - B, (t, 0, T)), T)[0]}
+
+- id: meth.integrals.areas.cosine-above-a-line
+  title: "The Part of a Cosine Curve Above a Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1430 }
+  variants:
+    - { a: 2, h: 1, H: 'x', u: '\sqrt{3}', v: '\frac{\pi}{3}', k: '2\sqrt{3} - \frac{2\pi}{3}' }
+    - { a: 4, h: 2, H: '2x', u: '2\sqrt{3}', v: '\frac{2\pi}{3}', k: '4\sqrt{3} - \frac{4\pi}{3}' }
+    - { a: 6, h: 3, H: '3x', u: '3\sqrt{3}', v: '\pi', k: '6\sqrt{3} - 2\pi' }
+  stem: |
+    Consider the curve $y = {{a}}\cos x$ for $-\dfrac{\pi}{2} \le x \le \dfrac{\pi}{2}$. Find the exact area of the region that is below this curve and above the line $y = {{h}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curve meets the line when $\cos x = \dfrac{1}{2}$, so at $x = -\dfrac{\pi}{3}$ and $x = \dfrac{\pi}{3}$. The curve is on top between them.
+
+    The region is symmetrical about the $y$-axis, so find the right half and double it:
+    $$2\int_0^{\frac{\pi}{3}} ({{a}}\cos x - {{h}})\,dx = 2\Big[{{a}}\sin x - {{H}}\Big]_0^{\frac{\pi}{3}} = 2\left({{u}} - {{v}}\right) = {{k}}.$$
+  verify: |
+    def answers(a, h, **rest):
+        x = symbols("x")
+        r = acos(Rational(h, a))
+        return {"a": expand(integrate(a*cos(x) - h, (x, -r, r)))}
+
+- id: meth.integrals.areas.select-the-expressions
+  title: "Which Expressions Give the Total Area?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1420
+  responseSkills: { reasoning: 1420 }
+  stem: |
+    The graph of $y = f(x)$ is above the $x$-axis for $0 < x < 2$ and below it for $2 < x < 5$. It meets the axis at $x = 0$, $x = 2$ and $x = 5$. Which of these give the total area between the graph and the $x$-axis from $x = 0$ to $x = 5$? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$\displaystyle\int_0^5 f(x)\,dx$' }
+        - { id: b, text: '$\displaystyle\int_0^2 f(x)\,dx - \int_2^5 f(x)\,dx$' }
+        - { id: c, text: '$\displaystyle\int_0^2 f(x)\,dx + \int_5^2 f(x)\,dx$' }
+        - { id: d, text: '$\displaystyle\left|\int_0^5 f(x)\,dx\right|$' }
+        - { id: e, text: '$\displaystyle 2\int_0^2 f(x)\,dx - \int_0^5 f(x)\,dx$' }
+      answer: { type: multi-select, key: [b, c, e] }
+  solution: |
+    Let the area above the axis be $P$ and the area below it be $Q$. Then $\int_0^2 f(x)\,dx = P$ and $\int_2^5 f(x)\,dx = -Q$. We want $P + Q$.
+
+    - $\int_0^5 f(x)\,dx$ is $P - Q$, which is wrong.
+    - $\int_0^2 f(x)\,dx - \int_2^5 f(x)\,dx$ is $P - (-Q) = P + Q$. **Right.**
+    - Swapping the limits changes the sign: $\int_5^2 f(x)\,dx = Q$. So $\int_0^2 f(x)\,dx + \int_5^2 f(x)\,dx$ is $P + Q$. **Right.**
+    - $\left|\int_0^5 f(x)\,dx\right|$ is the size of $P - Q$. This only makes the final answer positive. The two areas have already partly canceled.
+    - $2\int_0^2 f(x)\,dx - \int_0^5 f(x)\,dx$ is $2P - (P - Q) = P + Q$. **Right.**
+
+- id: meth.integrals.areas.raised-curve
+  title: "An Area Without an Antiderivative"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1400 }
+  variants:
+    - { f: 'e^{x^2}', c: 3, a: -1, b: 4, k: 15 }
+    - { f: '\sin\left(x^2\right)', c: 2, a: -3, b: 5, k: 16 }
+    - { f: 'e^{-x^2}', c: 5, a: -2, b: 1, k: 15 }
+    - { f: '\cos\left(x^3\right)', c: 4, a: -1, b: 6, k: 28 }
+  stem: |
+    Nobody can write down an antiderivative of ${{f}}$ using the functions in this course. Even so, find the exact area of the region between the curves $y = {{f}}$ and $y = {{f}} + {{c}}$ from $x = {{a}}$ to $x = {{b}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The second curve is the first one raised by {{c}}. Top minus bottom is
+    $$\left({{f}} + {{c}}\right) - {{f}} = {{c}}$$
+    for every $x$. The part we can't integrate cancels. So the area is
+    $$\int_{ {{a}} }^{ {{b}} } {{c}}\,dx = {{c}} \times ({{b}} - ({{a}})) = {{k}}.$$
+
+    The region isn't a rectangle, but every vertical strip of it has height {{c}}, so it has the same area as a rectangle.
+  verify: |
+    def answers(c, a, b, **rest):
+        # add up many thin strips of the true region, using a stand-in curve
+        x = symbols("x")
+        bottom = sin(x)
+        return {"a": simplify(integrate(bottom + c, (x, a, b)) - integrate(bottom, (x, a, b)))}
+
+- id: meth.integrals.areas.outside-the-tangent
+  title: "Under a Parabola but Outside Its Tangent"
+  skills: { primary: meth.integrals.areas, secondary: [meth.differentiation.tangents] }
+  subsection: "Area under a curve"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1490 }
+  variants:
+    - { a: 2, s: 4, m: 4, h: 1, u: '\frac{8}{3}', v: 2, k: '\frac{2}{3}' }
+    - { a: 3, s: 9, m: 6, h: '\frac{3}{2}', u: 9, v: '\frac{27}{4}', k: '\frac{9}{4}' }
+    - { a: 4, s: 16, m: 8, h: 2, u: '\frac{64}{3}', v: 16, k: '\frac{16}{3}' }
+    - { a: 6, s: 36, m: 12, h: 3, u: 72, v: 54, k: 18 }
+  stem: |
+    A region is enclosed by the curve $y = x^2$, the tangent to the curve at the point $({{a}}, {{s}})$, and the $x$-axis. Find its area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The gradient at $x = {{a}}$ is $2 \times {{a}} = {{m}}$, so the tangent is $y - {{s}} = {{m}}(x - {{a}})$. It meets the $x$-axis when $-{{s}} = {{m}}(x - {{a}})$, so at $x = {{h}}$.
+
+    The curve touches the $x$-axis at $x = 0$. So the region is everything under the curve from 0 to {{a}}, except the triangle under the tangent.
+
+    - Under the curve: $\displaystyle\int_0^{ {{a}} } x^2\,dx = {{u}}$.
+    - The triangle has base ${{a}} - {{h}} = {{h}}$ and height {{s}}. Its area is ${{v}}$.
+
+    The area of the region is ${{u}} - {{v}} = {{k}}$.
+  verify: |
+    def answers(a, **rest):
+        x = symbols("x")
+        tan_ = a**2 + 2*a*(x - a)
+        z = solve(tan_, x)[0]
+        return {"a": integrate(x**2, (x, 0, z)) + integrate(x**2 - tan_, (x, z, a))}
+
+- id: meth.integrals.areas.parabola-from-its-area
+  title: "The Parabola With a Given Area"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  variants:
+    - { a: 0, b: 6, A: 72, g: 'x(x - 6)', e: 'x^2 - 6x', F: '\frac{x^3}{3} - 3x^2', w: -36, c: -2, k: '-2x(x - 6)' }
+    - { a: 1, b: 4, A: 9, g: '(x - 1)(x - 4)', e: 'x^2 - 5x + 4', F: '\frac{x^3}{3} - \frac{5x^2}{2} + 4x', w: '-\frac{9}{2}', c: -2, k: '-2(x - 1)(x - 4)' }
+    - { a: -1, b: 3, A: 16, g: '(x + 1)(x - 3)', e: 'x^2 - 2x - 3', F: '\frac{x^3}{3} - x^2 - 3x', w: '-\frac{32}{3}', c: '-\frac{3}{2}', k: '-\frac{3}{2}(x + 1)(x - 3)' }
+    - { a: -2, b: 1, A: 18, g: '(x + 2)(x - 1)', e: 'x^2 + x - 2', F: '\frac{x^3}{3} + \frac{x^2}{2} - 2x', w: '-\frac{9}{2}', c: -4, k: '-4(x + 2)(x - 1)' }
+  stem: |
+    A parabola meets the $x$-axis at $x = {{a}}$ and $x = {{b}}$. Between these points it is above the axis, and the region enclosed by the parabola and the axis has an area of {{A}}. Find the equation of the parabola.
+  parts:
+    - id: a
+      answer: { type: equation, key: 'y = {{k}}', vars: { x: {}, y: {} } }
+  solution: |
+    A parabola with these $x$-intercepts has an equation $y = c{{g}}$ for some number $c$. It is above the axis between them, so $c$ is negative.
+    $$\int_{ {{a}} }^{ {{b}} } c{{g}}\,dx = c\int_{ {{a}} }^{ {{b}} } ({{e}})\,dx = c\left[{{F}}\right]_{ {{a}} }^{ {{b}} } = {{w}}c$$
+
+    So ${{w}}c = {{A}}$ and $c = {{c}}$. The equation is $y = {{k}}$.
+  verify: |
+    def answers(a, b, A, **rest):
+        x, y, c = symbols("x y c")
+        s = solve(integrate(c*(x - a)*(x - b), (x, a, b)) - A, c)[0]
+        return {"a": Eq(y, expand(s*(x - a)*(x - b)))}
+
+- id: meth.integrals.areas.under-the-derivative
+  title: "The Area Under the Graph of a Derivative"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1500
+  responseSkills: { calculation: 1450, reasoning: 1500 }
+  variants:
+    - { p: 2, q: 7, r: -3, s: 0, u: 5, v: 10, w: 3, k: 18 }
+    - { p: 1, q: 5, r: -2, s: 4, u: 4, v: 7, w: 6, k: 17 }
+    - { p: -1, q: 6, r: 2, s: 3, u: 7, v: 4, w: 1, k: 12 }
+    - { p: 3, q: 8, r: -1, s: 1, u: 5, v: 9, w: 2, k: 16 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le 6$ is smooth. It has only two stationary points: a local maximum at $(1, {{q}})$ and a local minimum at $(4, {{r}})$. Also, $f(0) = {{p}}$ and $f(6) = {{s}}$.
+
+    Find the total area between the graph of $y = f'(x)$ and the $x$-axis from $x = 0$ to $x = 6$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The graph of $f'$ crosses the axis only at the stationary points. $f$ rises up to $x = 1$, falls from 1 to 4 and then rises again. So $f'$ is positive, then negative, then positive.
+
+    On each piece, the integral of $f'$ is the change in $f$:
+    $$\int_0^1 f'(x)\,dx = f(1) - f(0) = {{u}}, \qquad \int_1^4 f'(x)\,dx = f(4) - f(1) = -{{v}}, \qquad \int_4^6 f'(x)\,dx = f(6) - f(4) = {{w}}.$$
+
+    Make each area positive and add: ${{u}} + {{v}} + {{w}} = {{k}}$. This is the total distance that the graph of $f$ goes up and down.
+  verify: |
+    def answers(p, q, r, s, **rest):
+        # the sizes of the rises and falls between turning points
+        h = [p, q, r, s]
+        return {"a": sum(Abs(h[i + 1] - h[i]) for i in range(3))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.integrals.areas.horizontal-line-in-half
+  title: "Cutting a Region in Half With a Horizontal Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  requiresCalculator: true
+  variants:
+    - { s: 1, w: 1, K: '\left(\frac{1}{2}\right)^{\frac{2}{3}}', dec: '0.63' }
+    - { s: 4, w: 8, K: '\left(\frac{8}{2}\right)^{\frac{2}{3}}', dec: '2.52' }
+    - { s: 9, w: 27, K: '\left(\frac{27}{2}\right)^{\frac{2}{3}}', dec: '5.67' }
+    - { s: 16, w: 64, K: '\left(\frac{64}{2}\right)^{\frac{2}{3}}', dec: '10.08' }
+  stem: |
+    A region is enclosed by the curve $y = x^2$ and the line $y = {{s}}$. The line $y = h$ cuts it into two parts with equal areas. Find $h$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{K}}' }
+  solution: |
+    Look at the lower part, which is enclosed by $y = x^2$ and $y = h$. The graphs meet at $x = \pm\sqrt{h}$, so its area is
+    $$\int_{-\sqrt{h} }^{\sqrt{h} } (h - x^2)\,dx = \left[hx - \frac{x^3}{3}\right]_{-\sqrt{h} }^{\sqrt{h} } = \frac{4}{3}h\sqrt{h} = \frac{4}{3}h^{\frac{3}{2}}.$$
+
+    The whole region is the same thing with $h = {{s}}$, so its area is $\dfrac{4}{3} \times {{s}}^{\frac{3}{2}} = \dfrac{4}{3} \times {{w}}$.
+
+    The lower part is half of the whole, so $h^{\frac{3}{2}} = \dfrac{ {{w}} }{2}$ and
+    $$h = \left(\frac{ {{w}} }{2}\right)^{\frac{2}{3}} \approx {{dec}}.$$
+  verify: |
+    def answers(s, **rest):
+        y = symbols("y", positive=True)
+        h = s*Rational(1, 2)**Rational(2, 3)
+        # slice horizontally: width 2*sqrt(y)
+        A = lambda p, q: integrate(2*sqrt(y), (y, p, q))
+        assert simplify(A(0, h) - A(h, s)) == 0
+        return {"a": h}
+
+- id: meth.integrals.areas.chords-of-equal-width
+  title: "Chords of the Same Width on a Parabola"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590, clarity: 1550 }
+  stem: |
+    $P$ and $Q$ are the points on the parabola $y = x^2$ where $x = a$ and $x = a + w$, with $w > 0$. The chord $PQ$ and the parabola enclose a region.
+
+    Prove that the area of the region depends only on $w$, and not on $a$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: chord, description: "Finds the area under the chord (e.g. as a trapezium) or the equation of the chord, in terms of a and w", points: 1, dimension: reasoning }
+          - { id: integral, description: "Writes the area of the region as an integral (or a trapezium minus an integral), with the chord above the parabola", points: 1, dimension: proof }
+          - { id: evaluate, description: "Evaluates it correctly in terms of a and w", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Simplifies to w³/6, showing that every term with a cancels", points: 1, dimension: proof }
+          - { id: clear, description: "Sets out the algebra clearly and ends with a conclusion", points: 1, dimension: clarity }
+  solution: |
+    The parabola is concave up, so the chord is above it between $P$ and $Q$. The area we want is the area under the chord minus the area under the parabola.
+
+    **Under the chord.** This is a trapezium of width $w$ with parallel sides $a^2$ and $(a + w)^2$. Its area is
+    $$\frac{w}{2}\left(a^2 + (a + w)^2\right) = \frac{w}{2}\left(2a^2 + 2aw + w^2\right) = a^2w + aw^2 + \frac{w^3}{2}.$$
+
+    **Under the parabola.**
+    $$\int_a^{a + w} x^2\,dx = \frac{(a + w)^3 - a^3}{3} = \frac{3a^2w + 3aw^2 + w^3}{3} = a^2w + aw^2 + \frac{w^3}{3}.$$
+
+    **Subtract.** The terms $a^2w$ and $aw^2$ are in both, so they cancel:
+    $$\text{area} = \frac{w^3}{2} - \frac{w^3}{3} = \frac{w^3}{6}.$$
+
+    There is no $a$ in this, so the area depends only on $w$.
+
+- id: meth.integrals.areas.smallest-slice-through-a-point
+  title: "The Smallest Slice Through a Point"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Finding a limit from an area"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640, synthesis: 1650 }
+  variants:
+    - { p: 1, q: 2, pm: 'm', D: 'm^2 - 4m + 8', M: 2, c: 4, w: 2, k: '\frac{4}{3}' }
+    - { p: 1, q: 5, pm: 'm', D: 'm^2 - 4m + 20', M: 2, c: 16, w: 4, k: '\frac{32}{3}' }
+    - { p: 2, q: 5, pm: '2m', D: 'm^2 - 8m + 20', M: 4, c: 4, w: 2, k: '\frac{4}{3}' }
+    - { p: 3, q: 13, pm: '3m', D: 'm^2 - 12m + 52', M: 6, c: 16, w: 4, k: '\frac{32}{3}' }
+  stem: |
+    The point $P({{p}}, {{q}})$ is inside the parabola $y = x^2$. A line through $P$ with gradient $m$ cuts the parabola at $x = a$ and $x = b$, where $a < b$. The area between the line and the parabola is $\dfrac{(b - a)^3}{6}$. (You may use this without proving it.)
+  parts:
+    - id: a
+      prompt: Find $(b - a)^2$ in terms of $m$.
+      rating: 1580
+      answer: { type: expression, key: '{{D}}', vars: { m: { domain: [-5, 5] } } }
+    - id: b
+      prompt: Which value of $m$ gives the smallest area?
+      rating: 1600
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: Find the smallest area.
+      rating: 1650
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The line is $y = {{q}} + m(x - {{p}})$. It meets the parabola when
+    $$x^2 - mx + ({{pm}} - {{q}}) = 0.$$
+
+    By the quadratic formula, the two solutions are $\dfrac{m \pm \sqrt{\Delta}}{2}$, where $\Delta$ is the discriminant. So they differ by $\sqrt{\Delta}$, and
+    $$(b - a)^2 = \Delta = m^2 - 4({{pm}} - {{q}}) = {{D}}.$$
+
+    **(b)** The area is smallest when $b - a$ is smallest, and so when its square is smallest. Complete the square:
+    $${{D}} = (m - {{M}})^2 + {{c}}.$$
+
+    This is least when $m = {{M}}$.
+
+    **(c)** Then $(b - a)^2 = {{c}}$, so $b - a = {{w}}$ and the area is $\dfrac{ {{w}}^3 }{6} = {{k}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x, m = symbols("x m", real=True)
+        line = q + m*(x - p)
+        r = solve(x**2 - line, x)
+        d2 = expand((r[1] - r[0])**2)
+        M = solve(diff(d2, m), m)[0]
+        e = sorted(s.subs(m, M) for s in r)
+        return {"a": d2, "b": M, "c": integrate(line.subs(m, M) - x**2, (x, e[0], e[1]))}
+
+- id: meth.integrals.areas.circle-over-a-parabola
+  title: "Inside a Circle and Above a Parabola"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1640
+  responseSkills: { calculation: 1590, reasoning: 1640 }
+  variants:
+    - { s: 1, R: 2, f: 'x^2', sy: 'y', t2: 2, u: '\frac{\pi}{2}', h: '\frac{1}{2}', j: '\frac{1}{3}', v: '\frac{1}{3}', k: '\frac{\pi}{2} + \frac{1}{3}' }
+    - { s: 2, R: 8, f: '\frac{x^2}{2}', sy: '2y', t2: 4, u: '2\pi', h: 2, j: '\frac{4}{3}', v: '\frac{4}{3}', k: '2\pi + \frac{4}{3}' }
+    - { s: 3, R: 18, f: '\frac{x^2}{3}', sy: '3y', t2: 6, u: '\frac{9\pi}{2}', h: '\frac{9}{2}', j: 3, v: 3, k: '\frac{9\pi}{2} + 3' }
+  stem: |
+    Find the exact area of the region that is inside the circle $x^2 + y^2 = {{R}}$ and above the parabola $y = {{f}}$.
+  parts:
+    - id: a
+      prompt: The curves meet at two points. Find them.
+      rating: 1430
+      answer: { type: set, element: point, key: ['({{s}}, {{s}})', '(-{{s}}, {{s}})'] }
+    - id: b
+      prompt: Find the area.
+      rating: 1640
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** From the parabola, $x^2 = {{sy}}$. In the circle this gives $y^2 + {{sy}} = {{R}}$, so $(y - {{s}})(y + {{t2}}) = 0$. Since $y$ can't be negative on the parabola, $y = {{s}}$ and $x = \pm {{s}}$.
+
+    **(b)** This course has no method for integrating $\sqrt{ {{R}} - x^2}$, but we don't need one. Join the two points to the origin, along the lines $y = x$ and $y = -x$. This cuts the region into two parts.
+
+    - **Above both lines**, there is a sector of the circle. The two lines are perpendicular, so it is a quarter of the circle: $\dfrac{1}{4}\pi \times {{R}} = {{u}}$.
+    - **Between the lines and the parabola**, there are two equal pieces, one on each side of the $y$-axis. On the right, the line $y = x$ is above the parabola from 0 to {{s}}. The two pieces together have area
+    $$2\int_0^{ {{s}} } \left(x - {{f}}\right)dx = 2\left({{h}} - {{j}}\right) = {{v}}.$$
+
+    The total area is ${{k}}$.
+  verify: |
+    def answers(s, **rest):
+        x = symbols("x", real=True)
+        # total: circle's upper arc minus the parabola
+        y = symbols("y", nonnegative=True)
+        ys = solve(y**2 + s*y - 2*s**2, y)
+        r = sqrt(s*ys[0])
+        A = 2*integrate(sqrt(2*s**2 - x**2) - x**2/s, (x, 0, r))
+        return {"a": [Tuple(r, ys[0]), Tuple(-r, ys[0])], "b": simplify(A)}
+
+- id: meth.integrals.areas.parabola-that-shares-a-region
+  title: "A Parabola That Shares Out a Region"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  variants:
+    - { c: 4, n: 2, cc: 64, u: '\frac{32}{3}', k: '\sqrt{2} - 1' }
+    - { c: 6, n: 3, cc: 216, u: 36, k: '\sqrt{3} - 1' }
+    - { c: 3, n: 5, cc: 27, u: '\frac{9}{2}', k: '\sqrt{5} - 1' }
+    - { c: 5, n: 2, cc: 125, u: '\frac{125}{6}', k: '\sqrt{2} - 1' }
+  stem: |
+    The curve $y = {{c}}x - x^2$ and the $x$-axis enclose a region $R$. The curve $y = ax^2$, where $a > 0$, cuts $R$ into two parts. The part above $y = ax^2$ is $\dfrac{1}{ {{n}} }$ of the area of $R$. Find the exact value of $a$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The area of $R$ is $\displaystyle\int_0^{ {{c}} } ({{c}}x - x^2)\,dx = {{u}}$.
+
+    The two curves meet when ${{c}}x - x^2 = ax^2$, so at $x = 0$ and $x = \dfrac{ {{c}} }{1 + a}$. Call this second value $p$. The part above $y = ax^2$ has area
+    $$\int_0^p \left({{c}}x - (1 + a)x^2\right)dx = \frac{ {{c}}p^2}{2} - \frac{(1 + a)p^3}{3}.$$
+
+    Since $(1 + a)p = {{c}}$, the second term is $\dfrac{ {{c}}p^2}{3}$. So the area is $\dfrac{ {{c}}p^2}{6} = \dfrac{ {{cc}} }{6(1 + a)^2}$, which is ${{u}} \div (1 + a)^2$.
+
+    So the curve leaves $\dfrac{1}{(1 + a)^2}$ of $R$ above it. We need $(1 + a)^2 = {{n}}$, and $1 + a$ is positive, so $a = {{k}}$.
+  verify: |
+    def answers(c, n, **rest):
+        x, a = symbols("x a", positive=True)
+        R = integrate(c*x - x**2, (x, 0, c))
+        top = integrate(c*x - (1 + a)*x**2, (x, 0, c/(1 + a)))
+        s = [r for r in solve(simplify(top/R) - Rational(1, n), a) if r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.integrals.areas.trapping-pi
+  title: "What an Area Says About π"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1580 }
+  stem: |
+    The curve $y = \sin x$ is concave down for $0 \le x \le \dfrac{\pi}{2}$. Let $O$ be the origin and let $A$ be the point $\left(\dfrac{\pi}{2}, 1\right)$ on the curve.
+  parts:
+    - id: a
+      prompt: Find the area between the curve and the chord $OA$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '1 - \frac{\pi}{4}', form: [exact] }
+    - id: b
+      prompt: The tangent to the curve at $O$ is $y = x$. Find the area between this tangent and the curve from $x = 0$ to $x = \dfrac{\pi}{2}$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '\frac{\pi^2}{8} - 1', form: [exact] }
+    - id: c
+      prompt: Use your answers, and the fact that the curve is concave down, to prove that $2\sqrt{2} < \pi < 4$.
+      marks: 3
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: positions, description: "Says that a concave-down curve is above its chord and below its tangent, so both areas are positive", points: 1, dimension: reasoning }
+          - { id: upper, description: "Deduces π < 4 from 1 − π/4 > 0", points: 1, dimension: proof }
+          - { id: lower, description: "Deduces π > 2√2 from π²/8 − 1 > 0, using the fact that π is positive", points: 1, dimension: proof }
+  solution: |
+    The area under the curve is $\displaystyle\int_0^{\frac{\pi}{2}} \sin x\,dx = \Big[-\cos x\Big]_0^{\frac{\pi}{2}} = 0 - (-1) = 1$.
+
+    **(a)** The region under the chord is a triangle with base $\dfrac{\pi}{2}$ and height 1. Its area is $\dfrac{\pi}{4}$. So the area between the curve and the chord is $1 - \dfrac{\pi}{4}$.
+
+    **(b)** The region under $y = x$ is a triangle with base $\dfrac{\pi}{2}$ and height $\dfrac{\pi}{2}$. Its area is $\dfrac{\pi^2}{8}$. So the area between the tangent and the curve is $\dfrac{\pi^2}{8} - 1$.
+
+    **(c)** The curve is concave down, so it is above the chord $OA$ and below its tangent at $O$. So each of the areas above is top minus bottom, and both are positive.
+
+    - From (a), $1 - \dfrac{\pi}{4} > 0$, so $\pi < 4$.
+    - From (b), $\dfrac{\pi^2}{8} > 1$, so $\pi^2 > 8$. Since $\pi$ is positive, $\pi > \sqrt{8} = 2\sqrt{2}$.
+
+    Therefore $2\sqrt{2} < \pi < 4$.
+  verify: |
+    def answers(**rest):
+        x = symbols("x")
+        return {"a": integrate(sin(x) - 2*x/pi, (x, 0, pi/2)), "b": integrate(x - sin(x), (x, 0, pi/2))}
+
+- id: meth.integrals.areas.where-to-put-the-line
+  title: "The Height That Makes Two Areas Smallest"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Curves that cross"
+  rating: 1630
+  responseSkills: { calculation: 1580, reasoning: 1620, synthesis: 1630 }
+  variants:
+    - { c: 2, u: '\frac{8}{3}', ck: '2k^2', f: '\frac{4k^3}{3} - 2k^2 + \frac{8}{3}', d: '4k^2 - 4k', e: '2k(2k - 2)', m: 1, h: 1, v: 2 }
+    - { c: 4, u: '\frac{64}{3}', ck: '4k^2', f: '\frac{4k^3}{3} - 4k^2 + \frac{64}{3}', d: '4k^2 - 8k', e: '2k(2k - 4)', m: 2, h: 4, v: 16 }
+    - { c: 6, u: 72, ck: '6k^2', f: '\frac{4k^3}{3} - 6k^2 + 72', d: '4k^2 - 12k', e: '2k(2k - 6)', m: 3, h: 9, v: 54 }
+  stem: |
+    The horizontal line $y = k^2$, where $0 \le k \le {{c}}$, crosses the curve $y = x^2$ at $x = k$. Let $A(k)$ be the total area between the line and the curve from $x = 0$ to $x = {{c}}$.
+  parts:
+    - id: a
+      prompt: Find $A(k)$.
+      rating: 1540
+      answer: { type: expression, key: '{{f}}', vars: { k: { domain: [0, 5] } } }
+    - id: b
+      prompt: Find the height of the line that makes the total area smallest.
+      rating: 1610
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: Find the smallest total area.
+      rating: 1630
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The line is on top from 0 to $k$, and the curve is on top from $k$ to {{c}}.
+    $$\int_0^k (k^2 - x^2)\,dx = k^3 - \frac{k^3}{3} = \frac{2k^3}{3}$$
+    $$\int_k^{ {{c}} } (x^2 - k^2)\,dx = \left[\frac{x^3}{3} - k^2x\right]_k^{ {{c}} } = \left({{u}} - {{ck}}\right) - \left(\frac{k^3}{3} - k^3\right) = {{u}} - {{ck}} + \frac{2k^3}{3}$$
+
+    So $A(k) = {{f}}$.
+
+    **(b)** $A'(k) = {{d}} = {{e}}$, which is 0 when $k = 0$ or $k = {{m}}$. It is negative for $0 < k < {{m}}$ and positive for $k > {{m}}$, so $A$ is smallest at $k = {{m}}$. The height of the line is $k^2 = {{h}}$.
+
+    **(c)** $A({{m}}) = {{v}}$.
+  verify: |
+    def answers(c, **rest):
+        x, k = symbols("x k", positive=True)
+        A = integrate(k**2 - x**2, (x, 0, k)) + integrate(x**2 - k**2, (x, k, c))
+        s = solve(diff(A, k), k)
+        assert len(s) == 1 and diff(A, k, 2).subs(k, s[0]) > 0
+        return {"a": expand(A), "b": s[0]**2, "c": A.subs(k, s[0])}
+
+- id: meth.integrals.areas.lines-through-the-inflection
+  title: "Lines Through a Point of Inflection"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.concavity] }
+  subsection: "Curves that cross"
+  rating: 1660
+  responseSkills: { proof: 1660, reasoning: 1650, synthesis: 1660 }
+  stem: |
+    The curve $C$ is $y = x^3 - 6x^2 + 9x + 1$. A line through the point of inflection of $C$ meets $C$ at two other points as well.
+  parts:
+    - id: a
+      prompt: Find the point of inflection.
+      marks: 2
+      rating: 1330
+      rubric:
+        criteria:
+          - { id: second, description: "Finds the second derivative, 6x − 12, and that it is 0 at x = 2 and changes sign there", points: 1, dimension: reasoning }
+          - { id: point, description: "Gives the point (2, 3)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the two regions enclosed by $C$ and the line have equal areas, whatever the gradient of the line is. It may help to move the graphs so that the point of inflection is at the origin.
+      marks: 4
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: move, description: "Moves the point of inflection to the origin and finds the new equation of the cubic, y = x³ − 3x (or works with x − 2 throughout)", points: 1, dimension: reasoning }
+          - { id: meet, description: "Shows that a line y = mx meets the new curve at 0 and at two values ±r", points: 1, dimension: reasoning }
+          - { id: areas, description: "Writes the two areas as integrals and shows that they are equal (e.g. both are r⁴/4, or by half-turn symmetry about the origin)", points: 1, dimension: proof }
+          - { id: conclude, description: "Says that moving the graphs doesn't change areas, and concludes for every gradient", points: 1, dimension: proof }
+  solution: |
+    **(a)** $\dfrac{dy}{dx} = 3x^2 - 12x + 9$ and $\dfrac{d^2y}{dx^2} = 6x - 12$. This is 0 at $x = 2$, and it changes from negative to positive there. When $x = 2$, $y = 8 - 24 + 18 + 1 = 3$. The point of inflection is $(2, 3)$.
+
+    **(b)** Move both graphs 2 to the left and 3 down. This doesn't change any area, and the point of inflection goes to the origin. The cubic becomes
+    $$y = (x + 2)^3 - 6(x + 2)^2 + 9(x + 2) + 1 - 3.$$
+
+    Expand: $(x^3 + 6x^2 + 12x + 8) - (6x^2 + 24x + 24) + (9x + 18) - 2 = x^3 - 3x$.
+
+    The line now goes through the origin, so it is $y = mx$ for some $m$. It meets the cubic when
+    $$x^3 - 3x = mx, \qquad \text{so} \qquad x\left(x^2 - (m + 3)\right) = 0.$$
+
+    We are told that there are two more meeting points, so $m + 3 > 0$. Let $r = \sqrt{m + 3}$. Then the graphs meet at $x = -r$, $0$ and $r$, and the difference between them is $x^3 - r^2x$, with antiderivative $\dfrac{x^4}{4} - \dfrac{r^2x^2}{2}$.
+
+    - From 0 to $r$: $\dfrac{r^4}{4} - \dfrac{r^4}{2} = -\dfrac{r^4}{4}$, so the area is $\dfrac{r^4}{4}$.
+    - From $-r$ to 0: $0 - \left(\dfrac{r^4}{4} - \dfrac{r^4}{2}\right) = \dfrac{r^4}{4}$, so the area is $\dfrac{r^4}{4}$ too.
+
+    The two areas are equal for every possible $m$, so they are equal for every such line.
+
+- id: meth.integrals.areas.dividing-every-rectangle
+  title: "A Curve That Divides Every Rectangle the Same Way"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1570
+  responseSkills: { reasoning: 1560, proof: 1570, calculation: 1520 }
+  stem: |
+    Let $n$ be a positive number, and let $P$ be any point on the curve $y = x^n$ with $x > 0$. The $x$-axis, the $y$-axis and the horizontal and vertical lines through $P$ form a rectangle. The curve divides this rectangle into a part above the curve and a part below it.
+  parts:
+    - id: a
+      prompt: Prove that the area above the curve is always $n$ times the area below it, wherever $P$ is.
+      marks: 4
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: rectangle, description: "Lets P be (a, aⁿ), or similar, and finds the area of the rectangle, aⁿ⁺¹", points: 1, dimension: reasoning }
+          - { id: below, description: "Integrates to find the area below the curve, aⁿ⁺¹/(n + 1)", points: 1, dimension: reasoning }
+          - { id: above, description: "Subtracts to find the area above the curve, naⁿ⁺¹/(n + 1)", points: 1, dimension: proof }
+          - { id: ratio, description: "Compares the two and says that the result doesn't depend on a", points: 1, dimension: proof }
+    - id: b
+      prompt: For one such curve, the part above the curve is 40% of the rectangle. Find $n$.
+      marks: 1
+      rating: 1440
+      answer: { type: numeric, key: '\frac{2}{3}' }
+  solution: |
+    **(a)** Let $P$ be $(a, a^n)$. The rectangle has width $a$ and height $a^n$, so its area is $a \times a^n = a^{n+1}$.
+
+    The area below the curve is
+    $$\int_0^a x^n\,dx = \left[\frac{x^{n+1} }{n + 1}\right]_0^a = \frac{a^{n+1} }{n + 1}.$$
+
+    The rest of the rectangle is above the curve:
+    $$a^{n+1} - \frac{a^{n+1} }{n + 1} = \frac{(n + 1)a^{n+1} - a^{n+1} }{n + 1} = \frac{na^{n+1} }{n + 1}.$$
+
+    This is $n$ times the area below the curve. The value of $a$ made no difference, so it is true wherever $P$ is.
+
+    **(b)** If 40% is above, then 60% is below. So $n = \dfrac{40}{60} = \dfrac{2}{3}$.
+  verify: |
+    def answers(**rest):
+        n = symbols("n", positive=True)
+        below = 1/(n + 1)  # the integral of x^n from 0 to 1, as a fraction of the rectangle
+        return {"b": solve(1 - below - Rational(2, 5), n)[0]}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.integrals.areas.tangent-that-hugs-a-curve
+  title: "The Tangent That Hugs a Curve Most Closely"
+  skills: { primary: meth.integrals.areas, secondary: [meth.differentiation.tangents, meth.further-differentiation.optimization] }
+  subsection: "Area between two curves"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710, synthesis: 1700 }
+  variants:
+    - { b: 2, h: 2, n: 2, m: 1, f: 'e^2 - 1 - 2e^p(2 - p)' }
+    - { b: 4, h: 8, n: 3, m: 2, f: 'e^4 - 1 - 4e^p(3 - p)' }
+    - { b: 6, h: 18, n: 4, m: 3, f: 'e^6 - 1 - 6e^p(4 - p)' }
+  stem: |
+    The tangent to $y = e^x$ at the point where $x = p$ is drawn, where $0 \le p \le {{b}}$. Let $A$ be the area between the curve and this tangent from $x = 0$ to $x = {{b}}$.
+  parts:
+    - id: a
+      prompt: The curve is concave up, so it is never below its tangent. Find $A$ in terms of $p$.
+      rating: 1640
+      answer: { type: expression, key: '{{f}}', vars: { p: { domain: [0, 4] } } }
+    - id: b
+      prompt: Find the value of $p$ that makes $A$ as small as possible.
+      rating: 1710
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** The gradient at $x = p$ is $e^p$, so the tangent is $y = e^p + e^p(x - p) = e^p(x + 1 - p)$.
+
+    The curve is on top, so
+    $$A = \int_0^{ {{b}} } e^x\,dx - \int_0^{ {{b}} } e^p(x + 1 - p)\,dx.$$
+
+    The first integral is $e^{ {{b}} } - 1$. In the second one, $p$ is a constant:
+    $$e^p\left[\frac{x^2}{2} + (1 - p)x\right]_0^{ {{b}} } = e^p\left({{h}} + {{b}}(1 - p)\right) = {{b}}e^p({{n}} - p).$$
+
+    So $A = {{f}}$.
+
+    **(b)** The first part, $e^{ {{b}} } - 1$, doesn't depend on $p$. So $A$ is smallest when ${{b}}e^p({{n}} - p)$ is largest. By the product rule,
+    $$\frac{dA}{dp} = -{{b}}\left(e^p({{n}} - p) - e^p\right) = -{{b}}e^p({{m}} - p).$$
+
+    This is 0 at $p = {{m}}$. It is negative before that and positive after it, so $A$ is smallest at $p = {{m}}$. The best tangent is the one at the middle of the interval.
+  verify: |
+    def answers(b, **rest):
+        x, p = symbols("x p", real=True)
+        A = integrate(exp(x) - (exp(p) + exp(p)*(x - p)), (x, 0, b))
+        s = [r for r in solve(simplify(diff(A, p)*exp(-p)), p) if 0 <= r <= b]
+        assert len(s) == 1 and N(diff(A, p, 2).subs(p, s[0])) > 0
+        return {"a": simplify(A), "b": s[0]}
+
+- id: meth.integrals.areas.a-line-with-equal-areas
+  title: "A Horizontal Line That Balances Two Areas"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1740
+  responseSkills: { calculation: 1690, reasoning: 1740, reading: 1690 }
+  variants:
+    - { p: 6, q: 1, f: '6x - x^3', F: '3b^2 - \frac{b^4}{4}', g: '3b - \frac{b^3}{4}', h: '6b - b^3', u: '\frac{3}{4}', v: '3', w: 4, h2: '6 \times 2 - 2^3', b: 2, c: 4 }
+    - { p: 24, q: 1, f: '24x - x^3', F: '12b^2 - \frac{b^4}{4}', g: '12b - \frac{b^3}{4}', h: '24b - b^3', u: '\frac{3}{4}', v: '12', w: 16, h2: '24 \times 4 - 4^3', b: 4, c: 32 }
+    - { p: 3, q: 2, f: '3x - 2x^3', F: '\frac{3b^2}{2} - \frac{b^4}{2}', g: '\frac{3b}{2} - \frac{b^3}{2}', h: '3b - 2b^3', u: '\frac{3}{2}', v: '\frac{3}{2}', w: 1, h2: '3 \times 1 - 2 \times 1^3', b: 1, c: 1 }
+    - { p: 12, q: 2, f: '12x - 2x^3', F: '6b^2 - \frac{b^4}{2}', g: '6b - \frac{b^3}{2}', h: '12b - 2b^3', u: '\frac{3}{2}', v: '6', w: 4, h2: '12 \times 2 - 2 \times 2^3', b: 2, c: 8 }
+  stem: |
+    For $x \ge 0$, the line $y = c$ crosses the curve $y = {{f}}$ twice. The first shaded region is between the $y$-axis, the line and the curve, below the line. The second is below the curve and above the line. The two shaded regions have equal areas. The diagram is a sketch, not to scale.
+
+    ```diagram
+    view: [-0.5, 3, -0.6, 3.6]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "A curve from the origin that rises to a peak and falls again. A horizontal line y = c cuts it twice. The region between the y-axis, the line and the curve is shaded below the line, and the region under the peak is shaded above the line"
+    draw:
+      - { type: region, fn: '2', fn2: '3x - 0.5x^3', from: 0, to: 0.7321, color: good }
+      - { type: region, fn: '3x - 0.5x^3', fn2: '2', from: 0.7321, to: 2, color: good }
+      - { type: function, fn: '3x - 0.5x^3', domain: [0, 2.44], color: accent }
+      - { type: line, y: 2 }
+      - { type: text, at: [2.75, 2.25], text: 'y = c' }
+    ```
+
+    The line crosses the curve for the second time at $x = b$.
+  parts:
+    - id: a
+      prompt: Find $b$.
+      rating: 1740
+      answer: { type: numeric, key: '{{b}}' }
+    - id: b
+      prompt: Find $c$.
+      rating: 1740
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    Finding where the line first crosses the curve would mean solving a cubic. We can avoid it.
+
+    Look at $\displaystyle\int_0^b (\text{curve} - \text{line})\,dx$. It counts the second region as positive and the first as negative. The areas are equal, so this one integral over the whole way from 0 to $b$ is 0:
+    $$\int_0^b \left({{f}} - c\right)dx = {{F}} - cb = 0.$$
+
+    Since $b \ne 0$, divide by $b$: $c = {{g}}$.
+
+    The point $(b, c)$ is also on the curve, so $c = {{h}}$. Put these equal:
+    $${{g}} = {{h}}, \qquad \text{so} \qquad {{u}}b^3 = {{v}}b \qquad \text{and} \qquad b^2 = {{w}}.$$
+
+    So **(a)** $b = {{b}}$, and **(b)** $c = {{h2}} = {{c}}$.
+  verify: |
+    def answers(p, q, **rest):
+        x, b = symbols("x b", positive=True)
+        f = p*x - q*x**3
+        s = solve(integrate(f - f.subs(x, b), (x, 0, b)), b)
+        assert len(s) == 1
+        c = f.subs(x, s[0])
+        # the first crossing really is before b, and the two areas match
+        r = [N(z) for z in Poly(f - c, x).nroots() if abs(im(z)) < 1e-9 and 0 < re(z) < s[0] - Rational(1, 1000)]
+        assert len(r) == 1
+        assert abs(N(integrate(c - f, (x, 0, r[0])) - integrate(f - c, (x, r[0], s[0])))) < 1e-9
+        return {"a": s[0], "b": c}
+
+- id: meth.integrals.areas.chord-and-two-tangents
+  title: "Outside the Parabola and Inside It"
+  skills: { primary: meth.integrals.areas, secondary: [meth.differentiation.tangents] }
+  subsection: "Area between two curves"
+  rating: 1770
+  responseSkills: { proof: 1770, reasoning: 1760, synthesis: 1770 }
+  stem: |
+    $A$ and $B$ are the points on the parabola $y = x^2$ where $x = -k$ and $x = k + 2$, with $k > 0$. The tangents at $A$ and $B$ meet at $T$.
+  parts:
+    - id: a
+      prompt: Show that $T$ is at $x = 1$, halfway between $A$ and $B$ horizontally.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: tangents, description: "Finds the equations of both tangents, y = −2kx − k² and y = 2(k + 2)x − (k + 2)²", points: 1, dimension: reasoning }
+          - { id: meet, description: "Solves them together to get x = 1, and notes that this is the mean of −k and k + 2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The chord $AB$ cuts off a region of area $\dfrac{4(k + 1)^3}{3}$ inside the parabola. (You may use this without proving it.) Prove that the region outside the parabola, enclosed by the two tangents and the curve, has exactly half this area for every $k$.
+      marks: 4
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: split, description: "Splits the outer region at x = 1, because the lower edge changes from one tangent to the other", points: 1, dimension: proof }
+          - { id: square, description: "Shows that the height of the curve above each tangent is a perfect square, (x + k)² and (x − k − 2)² (or writes correct integrands in another form)", points: 1, dimension: reasoning }
+          - { id: integrate, description: "Integrates to find that each piece has area (k + 1)³/3", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Adds them to get 2(k + 1)³/3 and concludes that this is half the area cut off by the chord", points: 1, dimension: proof }
+  solution: |
+    **(a)** The gradient of the parabola is $2x$.
+
+    - At $A(-k, k^2)$ the gradient is $-2k$, so the tangent is $y = k^2 - 2k(x + k) = -2kx - k^2$.
+    - At $B(k + 2, (k + 2)^2)$ the gradient is $2(k + 2)$, so the tangent is $y = 2(k + 2)x - (k + 2)^2$.
+
+    They meet when $2(k + 2)x + 2kx = (k + 2)^2 - k^2$. This is $4(k + 1)x = 4k + 4$, so $x = 1$. The mean of $-k$ and $k + 2$ is also 1.
+
+    **(b)** The parabola is concave up, so it is above both tangents. From $A$ to $T$ the lower edge of the region is the first tangent, and from $T$ to $B$ it is the second. So split the region at $x = 1$.
+
+    **From $-k$ to 1**, top minus bottom is
+    $$x^2 - (-2kx - k^2) = x^2 + 2kx + k^2 = (x + k)^2.$$
+    Its integral is $\left[\dfrac{(x + k)^3}{3}\right]_{-k}^1 = \dfrac{(k + 1)^3}{3}$.
+
+    **From 1 to $k + 2$**, top minus bottom is
+    $$x^2 - 2(k + 2)x + (k + 2)^2 = \left(x - (k + 2)\right)^2.$$
+    Its integral is $\left[\dfrac{(x - k - 2)^3}{3}\right]_1^{k + 2} = 0 - \dfrac{(-k - 1)^3}{3} = \dfrac{(k + 1)^3}{3}$.
+
+    Together the area outside the parabola is
+    $$\frac{2(k + 1)^3}{3} = \frac{1}{2} \times \frac{4(k + 1)^3}{3}.$$
+
+    This is half of the area cut off by the chord, for every $k > 0$.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: turns an integral and a total area into two simple equations; nearest anchor: at least one of a group by the complement (1380).
+- id: meth.integrals.areas.above-and-below
+  title: "How Much Is Above and How Much Is Below?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { a: 0, b: 6, I: 5, T: 17, s: 22, k: 11, j: 6 }
+    - { a: 1, b: 8, I: -4, T: 20, s: 16, k: 8, j: 12 }
+    - { a: -2, b: 5, I: 9, T: 15, s: 24, k: 12, j: 3 }
+    - { a: 2, b: 9, I: -7, T: 13, s: 6, k: 3, j: 10 }
+  stem: |
+    The graph of $y = f(x)$ crosses the $x$-axis several times between $x = {{a}}$ and $x = {{b}}$. The total area between the graph and the $x$-axis from $x = {{a}}$ to $x = {{b}}$ is {{T}}, and $\displaystyle\int_{ {{a}} }^{ {{b}} } f(x)\,dx = {{I}}$.
+  parts:
+    - id: a
+      prompt: Find the total area of the regions that are above the $x$-axis.
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the total area of the regions that are below the $x$-axis.
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    Let $A$ be the total area above the axis and $B$ the total area below it. The total area counts both as positive. The integral counts the area below the axis as negative. So
+    $$A + B = {{T}}, \qquad A - B = {{I}}.$$
+
+    Add the equations: $2A = {{s}}$, so $A = {{k}}$. Then $B = {{T}} - {{k}} = {{j}}$.
+  verify: |
+    def answers(I, T, **rest):
+        A, B = symbols("A B")
+        s = solve([A + B - T, A - B - I], [A, B])
+        return {"a": s[A], "b": s[B]}
+
+# Rating: two crossings from tan x, then an exact integral; nearest anchor: ∫ (1 + tan x)² dx (1450).
+- id: meth.integrals.areas.two-waves-crossing
+  title: "One Region Between Two Waves"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  stem: |
+    The curves $y = \sin x$ and $y = \sqrt{3}\cos x$ cross again and again. Between each crossing and the next, they enclose a region.
+  parts:
+    - id: a
+      prompt: Find the smallest positive value of $x$ where the curves cross.
+      rating: 1340
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+    - id: b
+      prompt: Find the exact area of the region that starts at this crossing and ends at the next one.
+      rating: 1470
+      answer: { type: numeric, key: '4', form: [exact] }
+  solution: |
+    **(a)** The curves cross when $\sin x = \sqrt{3}\cos x$. Here $\cos x$ can't be 0, because then $\sin x$ would be 1 or $-1$. So divide by it: $\tan x = \sqrt{3}$. The smallest positive solution is $x = \dfrac{\pi}{3}$.
+
+    **(b)** The solutions of $\tan x = \sqrt{3}$ are $\pi$ apart, so the next crossing is at $x = \dfrac{4\pi}{3}$. At $x = \pi$, which is between them, $\sin x = 0$ and $\sqrt{3}\cos x = -\sqrt{3}$. So $y = \sin x$ is on top. The area is
+    $$\int_{\frac{\pi}{3} }^{\frac{4\pi}{3} } \left(\sin x - \sqrt{3}\cos x\right)dx = \Big[-\cos x - \sqrt{3}\sin x\Big]_{\frac{\pi}{3} }^{\frac{4\pi}{3} }.$$
+
+    At the top limit, the value is $\dfrac{1}{2} + \dfrac{3}{2} = 2$. At the bottom limit it is $-\dfrac{1}{2} - \dfrac{3}{2} = -2$. The area is $2 - (-2) = 4$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        s = sorted(solveset(tan(x) - sqrt(3), x, Interval(0, 2*pi)), key=N)
+        assert len(s) == 2
+        return {"a": s[0], "b": Abs(simplify(integrate(sin(x) - sqrt(3)*cos(x), (x, s[0], s[1]))))}
+
+# Rating: sees that equal areas make one integral 0, then solves in letters; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.areas.equal-hump-and-dip
+  title: "A Hump and a Dip With Equal Areas"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  stem: |
+    Let $0 < a < b$. The curve $y = x(x - a)(x - b)$ is above the $x$-axis for $0 < x < a$ and below it for $a < x < b$. The two regions enclosed by the curve and the $x$-axis have equal areas. Find $b$ in terms of $a$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: expression, key: '2a', vars: { a: { domain: [0.5, 5] } } }
+  solution: |
+    The integral from 0 to $b$ counts the first region as positive and the second as negative. Their areas are equal, so
+    $$\int_0^b x(x - a)(x - b)\,dx = 0.$$
+
+    There is no need to find either area. Expand and integrate:
+    $$\int_0^b \left(x^3 - (a + b)x^2 + abx\right)dx = \frac{b^4}{4} - \frac{(a + b)b^3}{3} + \frac{ab^3}{2} = 0.$$
+
+    Multiply by 12 and divide by $b^3$, which isn't 0:
+    $$3b - 4(a + b) + 6a = 0, \qquad 2a - b = 0, \qquad b = 2a.$$
+
+    So the middle intercept has to be exactly halfway between the other two.
+  verify: |
+    def answers():
+        x, a, b = symbols("x a b", positive=True)
+        f = expand(x*(x - a)*(x - b))
+        up, down = integrate(f, (x, 0, a)), -integrate(f, (x, a, b))
+        s = [v for v in solve(up - down, b) if v.subs(a, 1).is_real and v.subs(a, 1) > 1]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: sees a circle, then cuts the region into a sector and a triangle; nearest anchor: a pentagon angle (1550) and z⁴ = −4 (1580).
+- id: meth.integrals.areas.piece-of-a-circle
+  title: "An Area With No Antiderivative to Find"
+  skills: { primary: meth.integrals.areas, secondary: [meth.trigonometry.radians] }
+  subsection: "Area under a curve"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1580 }
+  variants:
+    - { r: 2, q: 4, h: 1, y: '\sqrt{3}', s: '\frac{\pi}{3}', t: '\frac{\sqrt{3}}{2}', k: '\frac{\pi}{3} + \frac{\sqrt{3}}{2}' }
+    - { r: 4, q: 16, h: 2, y: '2\sqrt{3}', s: '\frac{4\pi}{3}', t: '2\sqrt{3}', k: '\frac{4\pi}{3} + 2\sqrt{3}' }
+    - { r: 6, q: 36, h: 3, y: '3\sqrt{3}', s: '3\pi', t: '\frac{9\sqrt{3}}{2}', k: '3\pi + \frac{9\sqrt{3}}{2}' }
+  stem: |
+    The rules in this course don't give an antiderivative of $\sqrt{ {{q}} - x^2}$. Even so, find the exact area under the curve $y = \sqrt{ {{q}} - x^2}$ from $x = 0$ to $x = {{h}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    Square both sides: $x^2 + y^2 = {{q}}$. So the curve is the top half of a circle with center $O$ and radius {{r}}.
+
+    ```diagram
+    view: [-0.5, 2.6, -0.45, 2.45]
+    width: 260
+    axes: { x: x, y: y }
+    alt: "A quarter of a circle with center O. A radius OP goes to the point P on the circle, directly above A on the x-axis. It cuts the region under the curve into a sector next to the y-axis and a right-angled triangle OAP"
+    points: { O: [0, 0], A: [1, 0], P: [1, 'sqrt(3)'], B: [0, 2] }
+    draw:
+      - { type: region, fn: 'sqrt(4 - x^2)', from: 0, to: 1, color: good }
+      - { type: function, fn: 'sqrt(4 - x^2)', domain: [0, 2], color: accent }
+      - { type: segment, from: O, to: P }
+      - { type: segment, from: A, to: P }
+      - { type: point, at: A, label: 'A', pos: s }
+      - { type: point, at: P, label: 'P', pos: ne }
+      - { type: point, at: B, label: 'B', pos: w }
+    ```
+
+    Let $P$ be the point on the curve where $x = {{h}}$. Its height is $\sqrt{ {{q}} - {{h}}^2} = {{y}}$. The radius $OP$ cuts the region into two parts.
+
+    - **The triangle $OAP$** has base {{h}} and height ${{y}}$. Its area is ${{t}}$.
+    - **The sector $BOP$.** Let $\theta$ be its angle, between the $y$-axis and $OP$. Then $\sin\theta = \dfrac{ {{h}} }{ {{r}} } = \dfrac{1}{2}$, so $\theta = \dfrac{\pi}{6}$. The area of the sector is $\dfrac{1}{2} \times {{r}}^2 \times \dfrac{\pi}{6} = {{s}}$.
+
+    The total area is ${{k}}$.
+  verify: |
+    def answers(r, q, h, **rest):
+        x = symbols("x", nonnegative=True)
+        return {"a": simplify(integrate(sqrt(q - x**2), (x, 0, h)))}
+
+# Rating: finds the second crossing in letters and sees that the area depends only on the width; nearest anchor: Specialist questions near 1650.
+- id: meth.integrals.areas.least-area-at-right-angles
+  title: "Cutting a Parabola at Right Angles"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.optimization] }
+  subsection: "Finding a limit from an area"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, synthesis: 1700 }
+  stem: |
+    $P$ is the point on the parabola $y = x^2$ where $x = a$, with $a > 0$. The line through $P$ at right angles to the tangent at $P$ meets the parabola again at $Q$, and cuts off a region from the parabola.
+
+    You may use this fact without proving it: when a line meets $y = x^2$ at two points whose $x$-coordinates differ by $w$, the area between the line and the parabola is $\dfrac{w^3}{6}$.
+  parts:
+    - id: a
+      prompt: Find the value of $a$ for which the area of the region is least.
+      rating: 1700
+      answer: { type: numeric, key: '\frac{1}{2}' }
+    - id: b
+      prompt: Find the least area.
+      rating: 1690
+      answer: { type: numeric, key: '\frac{4}{3}' }
+  solution: |
+    **Where the line meets the parabola again.** The tangent at $P$ has gradient $2a$, so the line has gradient $-\dfrac{1}{2a}$. Its equation is $y - a^2 = -\dfrac{1}{2a}(x - a)$. On the parabola $y = x^2$, so
+    $$x^2 - a^2 = -\frac{1}{2a}(x - a), \qquad (x - a)(x + a) = -\frac{1}{2a}(x - a).$$
+
+    One solution is $x = a$, which is $P$. For $Q$, divide by $x - a$:
+    $$x + a = -\frac{1}{2a}, \qquad x = -a - \frac{1}{2a}.$$
+
+    **The width.** $Q$ is to the left of $P$, and the $x$-coordinates differ by
+    $$w = a - \left(-a - \frac{1}{2a}\right) = 2a + \frac{1}{2a}.$$
+
+    **(a)** The area is $\dfrac{w^3}{6}$, which is least when $w$ is least. So there is no need to differentiate the cube.
+    $$\frac{dw}{da} = 2 - \frac{1}{2a^2},$$
+    which is 0 when $a^2 = \dfrac{1}{4}$, so $a = \dfrac{1}{2}$. The second derivative is $\dfrac{1}{a^3}$, which is positive for every $a > 0$. So this is the global minimum.
+
+    **(b)** When $a = \dfrac{1}{2}$, $w = 1 + 1 = 2$. The least area is $\dfrac{2^3}{6} = \dfrac{4}{3}$.
+  verify: |
+    def answers():
+        x, a = symbols("x a", positive=True)
+        X = symbols("X", real=True)
+        line = a**2 - (X - a)/(2*a)
+        q = [v for v in solve(X**2 - line, X) if simplify(v - a) != 0][0]
+        A = simplify(integrate(expand(line - X**2), (X, q, a)))
+        s = [v for v in solve(diff(A, a), a) if v.is_positive]
+        assert len(s) == 1 and A.subs(a, s[0]) < min(A.subs(a, s[0]/2), A.subs(a, 2*s[0]))
+        return {"a": s[0], "b": A.subs(a, s[0])}
+
+# Rating: follows an area through a dilation or a translation; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.areas-after-transformations
+  title: "What Transformations Do to an Area"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1450
+  responseSkills: { calculation: 1380, reasoning: 1440 }
+  variants:
+    - { w: 4, A: 10, m: 3, r: 30, h: 2, s: 5, d: 1, e: 5, u: 2, R: 8, v: 18 }
+    - { w: 6, A: 14, m: 2, r: 28, h: 3, s: 7, d: 2, e: 8, u: 5, R: 30, v: 44 }
+    - { w: 8, A: 18, m: 5, r: 90, h: 4, s: 9, d: 3, e: 11, u: 1, R: 8, v: 26 }
+    - { w: 10, A: 24, m: 4, r: 96, h: 5, s: 12, d: 2, e: 12, u: 3, R: 30, v: 54 }
+  stem: |
+    For $0 \le x \le {{w}}$, the graph of $y = f(x)$ is above the $x$-axis. The area under it from $x = 0$ to $x = {{w}}$ is {{A}}. Find the area under each of these graphs.
+  parts:
+    - id: a
+      prompt: $y = {{m}}f(x)$ from $x = 0$ to $x = {{w}}$
+      rating: 1300
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: $y = f(2x)$ from $x = 0$ to $x = {{h}}$
+      rating: 1440
+      answer: { type: numeric, key: '{{s}}' }
+    - id: c
+      prompt: $y = f(x - {{d}}) + {{u}}$ from $x = {{d}}$ to $x = {{e}}$
+      rating: 1450
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** This is a vertical dilation by a factor of {{m}}. Every thin strip becomes {{m}} times as tall and keeps its width, so the area is ${{m}} \times {{A}} = {{r}}$.
+
+    **(b)** This is a horizontal dilation by a factor of $\dfrac{1}{2}$. The graph from 0 to {{w}} is squeezed into the interval from 0 to {{h}}. Every strip keeps its height, but has half its width. So the area is $\dfrac{1}{2} \times {{A}} = {{s}}$.
+
+    **(c)** Moving the graph {{d}} to the right moves the region too: from ${{d}}$ to ${{e}}$ it is the same shape as before, with area {{A}}. Moving it up by {{u}} puts a rectangle under it, with width {{w}} and height {{u}}. So the area is ${{A}} + {{w}} \times {{u}} = {{A}} + {{R}} = {{v}}$.
+  verify: |
+    def answers(w, A, m, h, d, e, u, **rest):
+        x, c = symbols("x c", positive=True)
+        # A rising curve scaled to have the given area.
+        f0 = 1 + x**2
+        f = f0*A/integrate(f0, (x, 0, w))
+        return {"a": integrate(m*f, (x, 0, w)), "b": integrate(f.subs(x, 2*x), (x, 0, h)), "c": integrate(f.subs(x, x - d) + u, (x, d, e))}
+
+# Rating: finds the edges of a three-sided region with one unknown, then uses its symmetry; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.areas.between-two-parabolas-and-the-axis
+  title: "The Space Between Two Bowls"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1480
+  responseSkills: { calculation: 1440, reasoning: 1470 }
+  variants:
+    - { A: '18', c: 216, k: 6, a: 18 }
+    - { A: '\frac{9}{4}', c: 27, k: 3, a: '9/4' }
+    - { A: '\frac{2}{3}', c: 8, k: 2, a: '2/3' }
+    - { A: '144', c: 1728, k: 12, a: 144 }
+  stem: |
+    The curves $y = x^2$ and $y = (x - k)^2$, where $k > 0$, each touch the $x$-axis. The region enclosed by the two curves and the $x$-axis has an area of ${{A}}$. Find $k$.
+  parts:
+    - id: a
+      prompt: $k =$
+      marks: 4
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The second curve is the first one moved $k$ to the right. They touch the axis at $x = 0$ and $x = k$. They meet where $x^2 = (x - k)^2$. Since $x \ne x - k$, this means $x = -(x - k)$, so $x = \dfrac{k}{2}$.
+
+    The top edge of the region is $y = x^2$ from 0 to $\dfrac{k}{2}$, and then $y = (x - k)^2$ from $\dfrac{k}{2}$ to $k$. The bottom edge is the axis.
+
+    ```diagram
+    view: [-1.6, 4.6, -0.5, 3.2]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "Two parabolas of the same shape side by side, each touching the x-axis. The region above the axis between them, below the lower of the two curves, is shaded"
+    draw:
+      - { type: region, fn: 'x^2', from: 0, to: 1.5, color: good }
+      - { type: region, fn: '(x - 3)^2', from: 1.5, to: 3, color: good }
+      - { type: function, fn: 'x^2', domain: [-1.4, 1.75], color: accent }
+      - { type: function, fn: '(x - 3)^2', domain: [1.25, 4.4], color: accent }
+    ```
+
+    The two halves are reflections of each other, so they have equal areas:
+    $$\text{area} = 2\int_0^{\frac{k}{2}} x^2\,dx = 2 \times \frac{1}{3}\left(\frac{k}{2}\right)^3 = \frac{k^3}{12}.$$
+
+    So $\dfrac{k^3}{12} = {{A}}$. This gives $k^3 = {{c}}$ and $k = {{k}}$.
+  verify: |
+    def answers(a, **rest):
+        x, k = symbols("x k", positive=True)
+        area = integrate(x**2, (x, 0, k/2)) + integrate(expand((x - k)**2), (x, k/2, k))
+        s = [r for r in solve(area - Rational(str(a)), k) if r.is_real and r > 0]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+# Rating: sets up a general parabola from its width and height; nearest anchor: solve XA = X + B (1480).
+- id: meth.integrals.areas.two-thirds-of-the-box
+  title: "Two Thirds of the Box"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1500
+  responseSkills: { calculation: 1400, reasoning: 1490, proof: 1500 }
+  variants:
+    - { w: 12, h: 5, A: 40, n: 2, a: 3, b: 2, D: 12, k: 28 }
+    - { w: 9, h: 4, A: 24, n: 1, a: 3, b: 2, D: 6, k: 18 }
+    - { w: 15, h: 6, A: 60, n: 2, a: 4, b: 3, D: 24, k: 36 }
+  stem: |
+    The end wall of a hall is bounded by the ground and a parabola. It is $w$ meters wide at the ground and $h$ meters high in the middle.
+  parts:
+    - id: a
+      prompt: Prove that the area of the wall is exactly $\dfrac{2}{3}$ of the area of a rectangle with the same width and height.
+      marks: 4
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: axes, description: "Chooses axes and writes an equation for the parabola with one unknown constant, e.g. y = kx(w − x)", points: 1, dimension: reasoning }
+          - { id: height, description: "Finds the constant from the height in the middle, e.g. k = 4h/w²", points: 1, dimension: reasoning }
+          - { id: integral, description: "Writes the area as a definite integral with correct limits and finds an antiderivative", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Gets 2wh/3 and compares it with the rectangle's area wh", points: 1, dimension: proof }
+    - id: b
+      prompt: One such wall is {{w}} m wide and {{h}} m high. It has {{n}} rectangular door openings, each {{a}} m high and {{b}} m wide. Find the area of the rest of the wall, in square meters.
+      rating: 1300
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Put the $x$-axis along the ground, with the wall from $x = 0$ to $x = w$. The parabola crosses the axis at 0 and $w$, so its equation is $y = kx(w - x)$ for some constant $k$.
+
+    In the middle, $x = \dfrac{w}{2}$ and $y = h$. So $k \times \dfrac{w}{2} \times \dfrac{w}{2} = h$, and $k = \dfrac{4h}{w^2}$.
+
+    The area is
+    $$\int_0^w k(wx - x^2)\,dx = k\left[\frac{wx^2}{2} - \frac{x^3}{3}\right]_0^w = k\left(\frac{w^3}{2} - \frac{w^3}{3}\right) = \frac{kw^3}{6}.$$
+
+    Substitute $k$:
+    $$\text{area} = \frac{4h}{w^2} \times \frac{w^3}{6} = \frac{2}{3}wh.$$
+
+    The rectangle has area $wh$, so the wall is exactly $\dfrac{2}{3}$ of it.
+
+    **(b)** The whole wall is $\dfrac{2}{3} \times {{w}} \times {{h}} = {{A}}$ m². The openings take up ${{n}} \times {{a}} \times {{b}} = {{D}}$ m². That leaves ${{A}} - {{D}} = {{k}}$ m².
+  verify: |
+    def answers(w, h, n, a, b, **rest):
+        x, c = symbols("x c")
+        y = c*x*(w - x)
+        y = y.subs(c, solve(y.subs(x, Rational(w, 2)) - h, c)[0])
+        # The openings fit under the curve: together they are lower than it at their outer edges.
+        assert y.subs(x, Rational(w - n*b, 2)) > a
+        return {"b": integrate(y, (x, 0, w)) - n*a*b}
+
+# Rating: solves a trigonometric equation by factorizing, then splits the area where the curves cross; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.integrals.areas.one-wave-twice-as-fast
+  title: "A Wave Against One Twice as Fast"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1480 }
+  stem: |
+    The curves $y = \sin x$ and $y = \sin 2x$ are drawn for $0 \le x \le \pi$. They meet at both ends, and at one point in between. You may use the identity $\sin 2x = 2\sin x\cos x$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinate of the point in between.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '\frac{\pi}{3}', form: [exact] }
+    - id: b
+      prompt: Find the total area between the curves from $x = 0$ to $x = \pi$.
+      marks: 4
+      rating: 1500
+      answer: { type: numeric, key: '\frac{5}{2}' }
+  solution: |
+    **(a)** The curves meet where $2\sin x\cos x = \sin x$, so
+    $$\sin x\,(2\cos x - 1) = 0.$$
+
+    $\sin x = 0$ only at the ends, 0 and $\pi$. Otherwise $\cos x = \dfrac{1}{2}$, and $x = \dfrac{\pi}{3}$.
+
+    **(b)** The curves cross at $\dfrac{\pi}{3}$, so split the area there. At $x = \dfrac{\pi}{4}$, $\sin 2x = 1$ is greater than $\sin x$. So $\sin 2x$ is on top first. At $x = \dfrac{\pi}{2}$, $\sin 2x = 0$ and $\sin x = 1$, so $\sin x$ is on top after the crossing.
+    $$\int_0^{\frac{\pi}{3}} (\sin 2x - \sin x)\,dx = \left[-\frac{\cos 2x}{2} + \cos x\right]_0^{\frac{\pi}{3}} = \left(\frac{1}{4} + \frac{1}{2}\right) - \left(-\frac{1}{2} + 1\right) = \frac{1}{4}$$
+    $$\int_{\frac{\pi}{3}}^{\pi} (\sin x - \sin 2x)\,dx = \left[-\cos x + \frac{\cos 2x}{2}\right]_{\frac{\pi}{3}}^{\pi} = \left(1 + \frac{1}{2}\right) - \left(-\frac{1}{2} - \frac{1}{4}\right) = \frac{9}{4}$$
+
+    The total area is $\dfrac{1}{4} + \dfrac{9}{4} = \dfrac{5}{2}$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        d = sin(2*x) - sin(x)
+        c = pi/3
+        # d changes sign only once inside the interval.
+        s = [sign(N(d.subs(x, pi*Rational(i, 200)))) for i in range(1, 200)]
+        assert sum(1 for i in range(198) if s[i] != s[i + 1]) == 1 and simplify(d.subs(x, c)) == 0
+        return {"a": c, "b": simplify(integrate(d, (x, 0, c)) - integrate(d, (x, c, pi)))}
+
+# Rating: a proof by contradiction that the student sets up, about graphs with no formula; nearest anchor: Specialist proofs by contradiction near 1580.
+- id: meth.integrals.areas.equal-areas-must-meet
+  title: "Equal Areas Force the Graphs to Meet"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1570
+  responseSkills: { reasoning: 1550, proof: 1570 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ are above the $x$-axis and have no breaks for $0 \le x \le 4$. The area under each graph from $x = 0$ to $x = 4$ is 10.
+  parts:
+    - id: a
+      prompt: Prove that the two graphs meet for at least one value of $x$ from 0 to 4.
+      marks: 3
+      rating: 1570
+      rubric:
+        criteria:
+          - { id: assume, description: "Supposes that they never meet, and deduces that one graph is above the other all the way (since neither has a break)", points: 1, dimension: proof }
+          - { id: area, description: "Says that the area between the graphs is then the integral of top minus bottom, and is greater than 0", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that this integral is also 10 − 10 = 0, and concludes from the contradiction", points: 1, dimension: proof }
+    - id: b
+      prompt: Give two functions like this whose graphs meet exactly once from $x = 0$ to $x = 4$, and show that they satisfy every condition above.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: example, description: "Gives two functions that are positive from 0 to 4 and meet exactly once there, e.g. f(x) = 5/2 and g(x) = x/2 + 3/2", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that both areas are 10 and that the graphs meet only once", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Suppose that the graphs never meet for $0 \le x \le 4$. Neither graph has a break, so one can't get from above the other to below it without meeting it. So one of them is above the other all the way. Say that $f(x) > g(x)$ for every $x$ from 0 to 4.
+
+    Then there is a region between the graphs, and its area is greater than 0. This area is
+    $$\int_0^4 \left(f(x) - g(x)\right)dx = \int_0^4 f(x)\,dx - \int_0^4 g(x)\,dx = 10 - 10 = 0.$$
+
+    An area can't be both 0 and greater than 0. This is a contradiction. If $g$ is above $f$, the same argument works with the two swapped. So the graphs must meet.
+
+    **(b)** There are many examples. Take the horizontal line $f(x) = \dfrac{5}{2}$ and a sloping line that crosses it in the middle, $g(x) = \dfrac{x}{2} + \dfrac{3}{2}$.
+
+    Both are positive from 0 to 4. The first area is a rectangle, $4 \times \dfrac{5}{2} = 10$. The second is
+    $$\int_0^4 \left(\frac{x}{2} + \frac{3}{2}\right)dx = \left[\frac{x^2}{4} + \frac{3x}{2}\right]_0^4 = 4 + 6 = 10.$$
+
+    They meet where $\dfrac{x}{2} + \dfrac{3}{2} = \dfrac{5}{2}$, which is only at $x = 2$.
+
+# Rating: solves a basic trigonometric equation, then two exact integrals with a sign change; nearest anchor: the area between x = y² − 2y and the y-axis (1400), with more steps.
+- id: meth.integrals.areas.wave-moved-down
+  title: "The Areas Around a Wave That Was Moved Down"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1480
+  responseSkills: { calculation: 1470, reasoning: 1440 }
+  variants:
+    - { h: '1', z: '\frac{\pi}{3}', c: '\frac{1}{2}', P: '\sqrt{3} - \frac{\pi}{3}', Q: '\sqrt{3} + \frac{2\pi}{3}', k: '2\sqrt{3} + \frac{\pi}{3}', H: 1 }
+    - { h: '\sqrt{2}', z: '\frac{\pi}{4}', c: '\frac{\sqrt{2} }{2}', P: '\sqrt{2} - \frac{\sqrt{2}\pi}{4}', Q: '\sqrt{2} + \frac{3\sqrt{2}\pi}{4}', k: '2\sqrt{2} + \frac{\sqrt{2}\pi}{2}', H: 2 }
+    - { h: '\sqrt{3}', z: '\frac{\pi}{6}', c: '\frac{\sqrt{3} }{2}', P: '1 - \frac{\sqrt{3}\pi}{6}', Q: '1 + \frac{5\sqrt{3}\pi}{6}', k: '2 + \frac{2\sqrt{3}\pi}{3}', H: 3 }
+  stem: |
+    The graph of $y = 2\cos x$ is translated down by ${{h}}$. Find the exact total area between the new curve and the $x$-axis from $x = 0$ to $x = \pi$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The new curve is $y = 2\cos x - {{h}}$. It crosses the axis where $\cos x = {{c}}$, so at $x = {{z}}$. It is above the axis before this point and below it afterward. An antiderivative is $2\sin x - {{h}}x$.
+
+    **Above the axis**, from 0 to ${{z}}$:
+    $$\Big[2\sin x - {{h}}x\Big]_0^{ {{z}} } = {{P}}.$$
+
+    **Below the axis**, from ${{z}}$ to $\pi$. The integral is negative, so change its sign:
+    $$-\Big[2\sin x - {{h}}x\Big]_{ {{z}} }^{\pi} = {{Q}}.$$
+
+    The total area is the sum, ${{k}}$ square units.
+  verify: |
+    def answers(H, **rest):
+        x = symbols("x", real=True)
+        f = 2*cos(x) - sqrt(H)
+        z = acos(sqrt(H)/2)
+        return {"a": simplify(integrate(f, (x, 0, z)) - integrate(f, (x, z, pi)))}
+
+# Rating: works with a new curve defined in words, then an area as a fraction and an unknown index; nearest anchor: the area between x = y² − 2y and the y-axis (1400), harder to read.
+- id: meth.integrals.areas.shares-of-the-income
+  title: "Measuring How Unequal Incomes Are"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1510
+  responseSkills: { calculation: 1450, reasoning: 1490, reading: 1490 }
+  variants:
+    - { a: '0.4', b: '0.6', s: 35, g: '0.2', w: '0.1', G: '\frac{1}{2}', n: 3, N: 4 }
+    - { a: '0.1', b: '0.9', s: '27.5', g: '0.3', w: '0.15', G: '\frac{1}{3}', n: 2, N: 3 }
+    - { a: '0.7', b: '0.3', s: '42.5', g: '0.1', w: '0.05', G: '\frac{3}{5}', n: 4, N: 5 }
+  stem: |
+    Put the people of a country in order of income, from lowest to highest. For $0 \le x \le 1$, let $L(x)$ be the fraction of the country's total income that goes to the lowest-paid fraction $x$ of the people. For example, $L(0.2) = 0.05$ would mean that the lowest-paid 20% of people get 5% of all the income.
+
+    If everyone earned the same, $L(x)$ would be $x$. So economists measure how unequal the incomes are by
+    $$G = \frac{\text{the area between } y = x \text{ and } y = L(x)}{\text{the area under } y = x}, \qquad 0 \le x \le 1.$$
+  parts:
+    - id: a
+      prompt: |
+        In one country, $L(x) = {{a}}x + {{b}}x^2$. What percentage of the total income goes to the lowest-paid half of the people? (Leave out the % sign.)
+      rating: 1300
+      answer: { type: numeric, key: '{{s}}' }
+    - id: b
+      prompt: |
+        Find $G$ for this country.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: |
+        In another country, $L(x) = x^n$ for some number $n > 1$, and $G = {{G}}$. Find $n$.
+      marks: 3
+      rating: 1510
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** $L(0.5) = {{a}} \times 0.5 + {{b}} \times 0.25 = {{s}}\%$ of the income.
+
+    **(b)** The curve is below the line $y = x$ between 0 and 1. The area between them is
+    $$\int_0^1 \left(x - {{a}}x - {{b}}x^2\right)dx = {{b}}\int_0^1 (x - x^2)\,dx = {{b}}\left(\frac{1}{2} - \frac{1}{3}\right) = {{w}}.$$
+
+    The area under $y = x$ is $\dfrac{1}{2}$. So $G = {{w}} \div \dfrac{1}{2} = {{g}}$.
+
+    **(c)** Now the area between is
+    $$\int_0^1 (x - x^n)\,dx = \frac{1}{2} - \frac{1}{n + 1}, \qquad \text{so} \qquad G = 1 - \frac{2}{n + 1}.$$
+
+    Then $1 - \dfrac{2}{n + 1} = {{G}}$ gives $n + 1 = {{N}}$, and $n = {{n}}$.
+
+    $G$ is 0 when everyone earns the same. It gets closer to 1 when a few people earn almost everything.
+  verify: |
+    def answers(a, b, G, **rest):
+        x, n = symbols("x n", positive=True)
+        L = Rational(str(a))*x + Rational(str(b))*x**2
+        gini = lambda f: 2*integrate(x - f, (x, 0, 1))
+        target = {r"\frac{1}{2}": Rational(1, 2), r"\frac{1}{3}": Rational(1, 3), r"\frac{3}{5}": Rational(3, 5)}[G]
+        s = [k for k in range(2, 12) if gini(x**k) == target]
+        assert len(s) == 1
+        return {"a": 100*L.subs(x, Rational(1, 2)), "b": gini(L), "c": s[0]}
+
+# Rating: sees the top half of the curve as a dilated semicircle; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.integrals.areas.circle-pulled-out-of-shape
+  title: "The Area Inside a Circle Pulled Out of Shape"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { e: '4x^2 + 25y^2 = 100', a: 5, A: 25, b: 2, k: 10, m: 4, n: 25, c: 100, r: '\frac{2}{5}', half: '\frac{25\pi}{2}', h: 5 }
+    - { e: '9x^2 + 16y^2 = 144', a: 4, A: 16, b: 3, k: 12, m: 9, n: 16, c: 144, r: '\frac{3}{4}', half: '8\pi', h: 6 }
+    - { e: 'x^2 + 4y^2 = 36', a: 6, A: 36, b: 3, k: 18, m: 1, n: 4, c: 36, r: '\frac{1}{2}', half: '18\pi', h: 9 }
+  stem: |
+    The equation ${{e}}$ describes a closed curve that looks like a circle, but wider than it is high. The rules in this course don't give an antiderivative for the function that you need here.
+  parts:
+    - id: a
+      prompt: |
+        The top half of the curve is the graph of a function. Find $y$ in terms of $x$ for the top half. $y =$
+      rating: 1380
+      answer: { type: expression, key: '{{r}}\sqrt{ {{A}} - x^2}', vars: { x: { domain: [0, 3.9] } } }
+    - id: b
+      prompt: |
+        Find the exact area inside the whole curve.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}\pi', form: [exact] }
+  solution: |
+    **(a)** Make $y^2$ the subject: $y^2 = \dfrac{ {{c}} - {{m}}x^2}{ {{n}} } = \dfrac{ {{m}} }{ {{n}} }({{A}} - x^2)$. For the top half, $y \ge 0$, so
+    $$y = {{r}}\sqrt{ {{A}} - x^2}.$$
+
+    **(b)** The curve goes from $x = -{{a}}$ to $x = {{a}}$. The area under the top half is
+    $$\int_{-{{a}} }^{ {{a}} } {{r}}\sqrt{ {{A}} - x^2}\,dx = {{r}}\int_{-{{a}} }^{ {{a}} } \sqrt{ {{A}} - x^2}\,dx.$$
+
+    The graph of $y = \sqrt{ {{A}} - x^2}$ is the top half of a circle of radius {{a}}. So the last integral is the area of a semicircle, ${{half}}$, and the area under the top half of our curve is ${{r}} \times {{half}} = {{h}}\pi$.
+
+    The bottom half is a reflection of the top half in the $x$-axis. So the whole area is $2 \times {{h}}\pi = {{k}}\pi$ square units.
+
+    The curve is a circle of radius {{a}} whose heights have all been multiplied by ${{r}}$, and its area is multiplied by the same number.
+  verify: |
+    def answers(m, n, c, a, **rest):
+        x = symbols("x", positive=True)
+        y = sqrt(Rational(c, n) - Rational(m, n)*x**2)
+        total = Integral(2*sqrt(Rational(c, n) - Rational(m, n)*x**2), (x, -a, a)).evalf(20)
+        return {"a": y, "b": pi*nsimplify(total/N(pi, 20), rational=True, tolerance=Rational(1, 10**8))}
+
+# Rating: explains a sum of infinitely many areas by fitting them together in one triangle; nearest anchor: a Specialist proof near 1600.
+- id: meth.integrals.areas.slicing-a-triangle
+  title: "Slicing a Triangle With Curves"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1640
+  responseSkills: { calculation: 1450, reasoning: 1630, proof: 1620 }
+  stem: |
+    The graphs of $y = x$, $y = x^2$, $y = x^3$, and so on are drawn for $0 \le x \le 1$. They cut the triangle below $y = x$ into thin regions. For each positive whole number $n$, let $A_n$ be the area of the region between $y = x^n$ and $y = x^{n+1}$.
+
+    ```diagram
+    view: [-0.15, 1.25, -0.15, 1.15]
+    width: 280
+    alt: "The graphs of y = x, y = x squared, y = x cubed and y = x to the fourth from 0 to 1. They all join the origin to the point (1, 1), and each is below the one before"
+    axes: true
+    draw:
+      - { type: region, fn: 'x', fn2: 'x^2', from: 0, to: 1 }
+      - { type: function, fn: 'x', domain: [0, 1] }
+      - { type: function, fn: 'x^2', domain: [0, 1] }
+      - { type: function, fn: 'x^3', domain: [0, 1] }
+      - { type: function, fn: 'x^4', domain: [0, 1] }
+      - { type: line, x: 1, dashed: true, color: muted }
+      - { type: text, at: [0.52, 0.4], text: 'A_1' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find $A_n$ in terms of $n$, as a single fraction.
+      marks: 2
+      rating: 1400
+      answer: { type: expression, key: '\frac{1}{(n + 1)(n + 2)}', vars: { n: { domain: [1, 9] } } }
+    - id: b
+      prompt: |
+        Without adding any fractions, use the regions to explain why
+        $$A_1 + A_2 + A_3 + \cdots + A_N = \frac{1}{2} - \frac{1}{N + 2}$$
+        for every positive whole number $N$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: fit, description: "Explains that the first N regions fit together without gaps or overlaps (each curve is below the one before for 0 < x < 1)", points: 1, dimension: reasoning }
+          - { id: region, description: "Says that together they make the whole region between y = x and y = x^(N + 1)", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds the area of this region with one integral, 1/2 − 1/(N + 2)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        More and more terms of this sum are added. What number does the total get closer and closer to?
+        $$\frac{1}{2 \times 3} + \frac{1}{3 \times 4} + \frac{1}{4 \times 5} + \frac{1}{5 \times 6} + \cdots$$
+      rating: 1500
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** For $0 < x < 1$, multiplying by $x$ makes a number smaller. So $x^{n+1} < x^n$, and
+    $$A_n = \int_0^1 \left(x^n - x^{n+1}\right)dx = \frac{1}{n + 1} - \frac{1}{n + 2} = \frac{1}{(n + 1)(n + 2)}.$$
+
+    **(b)** For $0 < x < 1$ each curve is below the one before it: $x > x^2 > x^3 > \cdots$ The first region is between $y = x$ and $y = x^2$. The second starts at $y = x^2$, where the first one stops, and goes down to $y = x^3$. This continues, without gaps or overlaps. The $N$th region goes down to $y = x^{N+1}$.
+
+    So the first $N$ regions together make the whole region between $y = x$ and $y = x^{N+1}$. Its area is
+    $$\int_0^1 \left(x - x^{N+1}\right)dx = \frac{1}{2} - \frac{1}{N + 2}.$$
+
+    **(c)** By (a), the terms are $A_1, A_2, A_3, \ldots$ By (b), the total after $N$ terms is $\dfrac{1}{2} - \dfrac{1}{N + 2}$. As $N$ grows, $\dfrac{1}{N + 2}$ approaches 0. So the total gets closer and closer to $\dfrac{1}{2}$.
+
+    This is the area of the whole triangle: the curves get closer and closer to the $x$-axis, and in the end the regions fill it.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        k = symbols("k", integer=True, positive=True)
+        A = integrate(x**n - x**(n + 1), (x, 0, 1))
+        return {"a": simplify(A), "c": Sum(1/((k + 1)*(k + 2)), (k, 1, oo)).doit()}
+
+# Rating: a general proof with letters, and one idea, that the second tangent is the first with a new letter; nearest anchor: Specialist proofs near 1620.
+- id: meth.integrals.areas.sixteen-times-the-area
+  title: "Sixteen Times the Area, Every Time"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1710
+  responseSkills: { calculation: 1620, reasoning: 1700, proof: 1710 }
+  stem: |
+    You may use this fact: for every $c \ne 0$, the tangent to the curve $y = x^3$ at $x = c$ meets the curve again at $x = -2c$, and nowhere else.
+
+    $P$ is the point on $y = x^3$ where $x = a$, with $a > 0$. The tangent at $P$ meets the curve again at $Q$. The tangent at $Q$ meets the curve again at $R$.
+
+    The first region is enclosed by the curve and the tangent at $P$. The second is enclosed by the curve and the tangent at $Q$. Prove that the area of the second region is exactly 16 times the area of the first, whatever the value of $a$ is.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: tangent, description: "Finds the tangent at P in terms of a (e.g. y = 3a²x − 2a³)", points: 1, dimension: reasoning }
+          - { id: integral, description: "Sets up an integral for the area of the first region with the correct limits and the correct graph on top", points: 1, dimension: reasoning }
+          - { id: value, description: "Evaluates it as 27a⁴/4", points: 1, dimension: calculation }
+          - { id: reuse, description: "Finds the area of the second region (e.g. with a second integral, or by using the first result with 2a in place of a and explaining why this is allowed)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Shows that the ratio is 16 for every a", points: 1, dimension: proof }
+  solution: |
+    **The first region.** The gradient at $P(a, a^3)$ is $3a^2$, so the tangent is $y = a^3 + 3a^2(x - a) = 3a^2x - 2a^3$. By the fact, $Q$ is where $x = -2a$, so the region runs from $x = -2a$ to $x = a$. The two graphs meet only at its ends, so one of them is on top all the way. At $x = 0$ the curve has height 0 and the tangent has height $-2a^3$, so the curve is on top. The area is
+    $$\begin{aligned} \int_{-2a}^a \left(x^3 - 3a^2x + 2a^3\right)dx &= \left[\frac{x^4}{4} - \frac{3a^2x^2}{2} + 2a^3x\right]_{-2a}^a \\ &= \left(\frac{1}{4} - \frac{3}{2} + 2\right)a^4 - (4 - 6 - 4)a^4 \\ &= \frac{3}{4}a^4 + 6a^4 = \frac{27}{4}a^4. \end{aligned}$$
+
+    **The second region.** The curve $y = x^3$ doesn't change when it is rotated by 180° about the origin. So a tangent at $x = -c$ encloses the same area as a tangent at $x = c$. The tangent at $Q$, where $x = -2a$, therefore encloses the same area as the tangent at $x = 2a$. That is the result above with $2a$ in place of $a$:
+    $$\frac{27}{4}(2a)^4 = 16 \times \frac{27}{4}a^4.$$
+
+    So the second region is 16 times as large as the first, for every $a$. If we go on from $R$ in the same way, each region is 16 times the one before.
+
+# Rating: turns the least and greatest values into rectangles, whatever the sign of f; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.areas.measured-from-the-lowest-point
+  title: "Areas Measured From the Lowest and Highest Points"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440 }
+  variants:
+    - { w: 6, l: 4, h: 7, I: 5, s: 24, a: 29, t: 42, b: 37 }
+    - { w: 5, l: 3, h: 8, I: 11, s: 15, a: 26, t: 40, b: 29 }
+    - { w: 8, l: 2, h: 5, I: 9, s: 16, a: 25, t: 40, b: 31 }
+    - { w: 4, l: 6, h: 9, I: -7, s: 24, a: 17, t: 36, b: 43 }
+  stem: |
+    The graph of $y = f(x)$ for $0 \le x \le {{w}}$ has no breaks. It goes above and below the $x$-axis. Its lowest point has height $-{{l}}$ and its highest point has height ${{h}}$. Also, $\displaystyle\int_0^{ {{w}} } f(x)\,dx = {{I}}$.
+
+    Find the area between each line and the graph of $y = f(x)$, from $x = 0$ to $x = {{w}}$.
+  parts:
+    - id: a
+      prompt: |
+        The line $y = -{{l}}$
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        The line $y = {{h}}$
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    The area between two graphs is the integral of the top one minus the bottom one. It doesn't matter where the $x$-axis is.
+
+    **(a)** The graph is never below $y = -{{l}}$, so the area is
+    $$\int_0^{ {{w}} } \left(f(x) - (-{{l}})\right)dx = \int_0^{ {{w}} } f(x)\,dx + \int_0^{ {{w}} } {{l}}\,dx = {{I}} + {{s}} = {{a}}.$$
+
+    **(b)** The graph is never above $y = {{h}}$, so the area is
+    $$\int_0^{ {{w}} } \left({{h}} - f(x)\right)dx = {{t}} - ({{I}}) = {{b}}.$$
+
+    To check, the two regions fill the whole rectangle between the lines. Its area is ${{w}} \times ({{h}} + {{l}})$, which is ${{a}} + {{b}}$.
+  verify: |
+    def answers(w, l, h, I, **rest):
+        # The heights and the integral fix both areas, so any curve with this integral gives them: here, a parabola.
+        x, k = symbols("x k")
+        f = -l + (h + l)*x/w + k*x*(w - x)
+        K = solve(integrate(f, (x, 0, w)) - I, k)[0]
+        g = f.subs(k, K)
+        return {"a": integrate(g + l, (x, 0, w)), "b": integrate(h - g, (x, 0, w))}
+
+# Rating: finds which curve is on top on each side of the crossing, then adds two exponential integrals; nearest anchor: Specialist questions near 1430.
+- id: meth.integrals.areas.growth-meets-decay
+  title: "Between a Growth Curve and a Decay Curve"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1440
+  responseSkills: { calculation: 1430, reasoning: 1420 }
+  variants:
+    - { a: 1, b: 2, A: 'e + e^{-1} - 2', B: 'e^2 + e^{-2} - 2', k: 'e^2 + e + e^{-1} + e^{-2} - 4' }
+    - { a: 1, b: 3, A: 'e + e^{-1} - 2', B: 'e^3 + e^{-3} - 2', k: 'e^3 + e + e^{-1} + e^{-3} - 4' }
+    - { a: 2, b: 3, A: 'e^2 + e^{-2} - 2', B: 'e^3 + e^{-3} - 2', k: 'e^3 + e^2 + e^{-2} + e^{-3} - 4' }
+    - { a: 4, b: 2, A: 'e^4 + e^{-4} - 2', B: 'e^2 + e^{-2} - 2', k: 'e^4 + e^2 + e^{-2} + e^{-4} - 4' }
+  stem: |
+    Find the exact total area between the curves $y = e^x$ and $y = e^{-x}$ from $x = -{{a}}$ to $x = {{b}}$.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The curves cross where $e^x = e^{-x}$, which is $e^{2x} = 1$, so only at $x = 0$. To the left of 0, $e^{-x}$ is larger. To the right, $e^x$ is larger. So split the area at 0.
+
+    From $x = -{{a}}$ to 0:
+    $$\int_{-{{a}} }^0 \left(e^{-x} - e^x\right)dx = \left[-e^{-x} - e^x\right]_{-{{a}} }^0 = {{A}}.$$
+
+    From 0 to $x = {{b}}$:
+    $$\int_0^{ {{b}} } \left(e^x - e^{-x}\right)dx = \left[e^x + e^{-x}\right]_0^{ {{b}} } = {{B}}.$$
+
+    The total area is ${{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        x = symbols("x")
+        left = integrate(exp(-x) - exp(x), (x, -a, 0))
+        right = integrate(exp(x) - exp(-x), (x, 0, b))
+        assert N(left) > 0 and N(right) > 0
+        return {"a": N(left + right, 25)}
+
+# Rating: finds the arch in terms of k, then sees that every k cancels; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.areas.arches-with-the-same-area
+  title: "Taller, Thinner, but the Same Area"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1560
+  responseSkills: { calculation: 1510, proof: 1550 }
+  stem: |
+    For each number $k > 0$, the curve $y = k^2x - k^3x^2$ and the $x$-axis enclose an arch. As $k$ increases, the arch gets taller and thinner.
+  parts:
+    - id: a
+      prompt: |
+        Prove that every one of these arches has the same area, and find the area.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: ends, description: "Finds both ends of the arch, x = 0 and x = 1/k", points: 1, dimension: proof }
+          - { id: integral, description: "Integrates k²x − k³x² correctly between these limits (e.g. k²x²/2 − k³x³/3)", points: 1, dimension: proof }
+          - { id: cancel, description: "Substitutes 1/k and shows that every k cancels", points: 1, dimension: proof }
+          - { id: area, description: "Concludes that the area is 1/6 for every k > 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        One of the arches is exactly as tall as it is wide. Find $k$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: 2 }
+  solution: |
+    **(a)** The curve meets the $x$-axis where $k^2x(1 - kx) = 0$, at $x = 0$ and $x = \dfrac{1}{k}$. Between these, $y$ is positive. So the area is
+    $$\int_0^{\frac{1}{k}} \left(k^2x - k^3x^2\right)dx = \left[\frac{k^2x^2}{2} - \frac{k^3x^3}{3}\right]_0^{\frac{1}{k}} = \frac{k^2}{2k^2} - \frac{k^3}{3k^3} = \frac{1}{2} - \frac{1}{3} = \frac{1}{6}.$$
+
+    There is no $k$ left, so the area is $\dfrac{1}{6}$ for every $k > 0$.
+
+    **(b)** The width is $\dfrac{1}{k}$. By symmetry, the highest point is halfway along, at $x = \dfrac{1}{2k}$, and its height is
+    $$k^2 \times \frac{1}{2k} - k^3 \times \frac{1}{4k^2} = \frac{k}{2} - \frac{k}{4} = \frac{k}{4}.$$
+
+    The arch is as tall as it is wide when $\dfrac{k}{4} = \dfrac{1}{k}$. So $k^2 = 4$, and $k = 2$ because $k > 0$.
+  verify: |
+    def answers():
+        x, k = symbols("x k", positive=True)
+        y = k**2*x - k**3*x**2
+        end = solve(y, x)[0]
+        assert simplify(integrate(y, (x, 0, end)) - Rational(1, 6)) == 0
+        top = y.subs(x, solve(diff(y, x), x)[0])
+        return {"b": solve(simplify(top - end), k)[0]}
+
+# Rating: finds a greatest area in terms of a letter, then compares it with an integral in the same letter; nearest anchor: Specialist questions near 1580.
+- id: meth.integrals.areas.share-taken-by-the-best-rectangle
+  title: "The Share Taken by the Best Rectangle"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1580 }
+  stem: |
+    The curve $y = a^2 - x^2$, where $a > 0$, and the $x$-axis enclose a region. A rectangle is drawn inside the region. Two of its corners are on the $x$-axis, at $x = -t$ and $x = t$, and the other two are on the curve.
+
+    ```diagram
+    view: [-2.7, 2.7, -0.8, 4.8]
+    width: 300
+    axes: { x: x, y: y }
+    alt: "A parabola that opens downward, with a rectangle inside it. Two corners of the rectangle are on the x-axis and two are on the curve"
+    points: { P: [-1.1, 0], Q: [1.1, 0], R: [1.1, 2.79], S: [-1.1, 2.79] }
+    draw:
+      - { type: function, fn: '4 - x^2', domain: [-2, 2], color: accent }
+      - { type: polygon, points: [P, Q, R, S], fill: true, color: good }
+      - { type: text, at: [-1.1, -0.4], text: '-t', pos: c }
+      - { type: text, at: [1.1, -0.4], text: 't', pos: c }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Find, in terms of $a$, the value of $t$ for which the rectangle has the greatest area. $t =$
+      marks: 2
+      rating: 1520
+      answer: { type: expression, key: '\frac{a}{\sqrt{3}}', vars: { a: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: |
+        This largest rectangle takes up the same fraction of the region, whatever $a$ is. Find the fraction exactly.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '\frac{\sqrt{3}}{3}', form: [exact] }
+  solution: |
+    **(a)** The rectangle is $2t$ wide and $a^2 - t^2$ high, so its area is $R = 2a^2t - 2t^3$, for $0 < t < a$. Then
+    $$\frac{dR}{dt} = 2a^2 - 6t^2 = 0 \qquad \text{when} \qquad t^2 = \frac{a^2}{3}, \quad t = \frac{a}{\sqrt{3}}.$$
+
+    $\dfrac{dR}{dt}$ is positive before this value and negative after it, so $R$ is greatest here.
+
+    **(b)** The largest rectangle has area
+    $$2t(a^2 - t^2) = \frac{2a}{\sqrt{3}} \times \frac{2a^2}{3} = \frac{4a^3}{3\sqrt{3}}.$$
+
+    The curve meets the $x$-axis at $x = -a$ and $x = a$, so the region has area
+    $$\int_{-a}^a (a^2 - x^2)\,dx = \left[a^2x - \frac{x^3}{3}\right]_{-a}^a = \frac{4a^3}{3}.$$
+
+    The fraction is $\dfrac{4a^3}{3\sqrt{3}} \div \dfrac{4a^3}{3} = \dfrac{1}{\sqrt{3}} = \dfrac{\sqrt{3}}{3}$, about 58%. The $a^3$ cancels, so it is the same for every $a$.
+  verify: |
+    def answers():
+        a, t, x = symbols("a t x", positive=True)
+        R = 2*t*(a**2 - t**2)
+        s = solve(diff(R, t), t)
+        assert len(s) == 1 and diff(R, t, 2).subs(t, s[0]).is_negative
+        region = integrate(a**2 - x**2, (x, -a, a))
+        return {"a": s[0], "b": radsimp(simplify(R.subs(t, s[0])/region))}
+
+# Rating: writes an area with an unknown function as an equation, then differentiates it; the function to study next is given; nearest anchor: Specialist questions near 1650.
+# Rating: sees that the lower boundary changes, so one integral isn't enough; nearest anchor: Specialist questions near 1550.
+- id: meth.integrals.areas.floor-that-changes
+  title: "The Region Whose Floor Changes"
+  skills: { primary: meth.integrals.areas, secondary: [meth.functions.circles] }
+  subsection: "Area between two curves"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560, synthesis: 1540 }
+  variants:
+    - { c: 2, b: 2, p: 1, q: 4, z: 'x^2 - 5x + 4 = 0', f: '(x - 1)(x - 4) = 0', u: '\frac{4}{3}', v: '\frac{19}{6}', k: '\frac{9}{2}', ma: '-1' }
+    - { c: 6, b: 3, p: 4, q: 9, z: 'x^2 - 13x + 36 = 0', f: '(x - 4)(x - 9) = 0', u: '\frac{32}{3}', v: '\frac{61}{6}', k: '\frac{125}{6}', ma: '-2' }
+    - { c: 12, b: 4, p: 9, q: 16, z: 'x^2 - 25x + 144 = 0', f: '(x - 9)(x - 16) = 0', u: '36', v: '\frac{127}{6}', k: '\frac{343}{6}', ma: '-3' }
+    - { c: 20, b: 5, p: 16, q: 25, z: 'x^2 - 41x + 400 = 0', f: '(x - 16)(x - 25) = 0', u: '\frac{256}{3}', v: '\frac{217}{6}', k: '\frac{243}{2}', ma: '-4' }
+  stem: |
+    The graph of $y^2 = x$ is made of two curves: $y = \sqrt{x}$ and $y = -\sqrt{x}$. The line $y = x - {{c}}$ cuts off a region from it.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of the two points where the line meets the graph of $y^2 = x$.
+      marks: 2
+      rating: 1440
+      answer: { type: set, key: ['{{p}}', '{{q}}'] }
+    - id: b
+      prompt: |
+        Find the area of the region enclosed by the line and the graph of $y^2 = x$.
+      marks: 4
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Substitute $y = x - {{c}}$: $(x - {{c}})^2 = x$, so ${{z}}$ and ${{f}}$. The solutions are $x = {{p}}$ and $x = {{q}}$.
+
+    At $x = {{p}}$ the line gives $y = {{ma}}$, on the lower curve. At $x = {{q}}$ it gives $y = {{b}}$, on the upper curve.
+
+    **(b)** The top of the region is always $y = \sqrt{x}$, but the bottom changes at $x = {{p}}$. From $x = 0$ to $x = {{p}}$ it is the lower curve $y = -\sqrt{x}$. From $x = {{p}}$ to $x = {{q}}$ it is the line. So use two integrals:
+    $$\int_0^{ {{p}} } \left(\sqrt{x} - (-\sqrt{x})\right)dx = \left[\frac{4}{3}x^{\frac{3}{2} }\right]_0^{ {{p}} } = {{u}},$$
+    $$\int_{ {{p}} }^{ {{q}} } \left(\sqrt{x} - (x - {{c}})\right)dx = \left[\frac{2}{3}x^{\frac{3}{2} } - \frac{x^2}{2} + {{c}}x\right]_{ {{p}} }^{ {{q}} } = {{v}}.$$
+
+    The area is ${{u}} + {{v}} = {{k}}$.
+  verify: |
+    def answers(c, **rest):
+        # Measure across instead: for each y the region goes from x = y**2 to x = y + c
+        y = symbols("y", real=True)
+        ends = sorted(solve(y**2 - y - c, y))
+        return {"a": [e**2 for e in ends], "b": integrate(y + c - y**2, (y, ends[0], ends[1]))}
+
+# Rating: finds a common factor in a general area and turns it into a condition; nearest anchor: a typical exam question near 1530.
+- id: meth.integrals.areas.strips-that-shrink-by-one-factor
+  title: "Strips That Shrink by One Factor"
+  skills: { primary: meth.integrals.areas, secondary: [meth.sequences.geometric] }
+  subsection: "Area under a curve"
+  rating: 1540
+  requiresCalculator: true
+  responseSkills: { calculation: 1510, reasoning: 1540, synthesis: 1520 }
+  variants:
+    - { a: 6, n1: 1, d1: 2, K: '-\frac{x}{2}', e: '-\frac{1}{2}', A: 12, v: '9.21', n: 11, m: 10, R: '0.6065' }
+    - { a: 4, n1: 1, d1: 5, K: '-\frac{x}{5}', e: '-\frac{1}{5}', A: 20, v: '23.03', n: 25, m: 24, R: '0.8187' }
+    - { a: 3, n1: 1, d1: 1, K: '-x', e: '-1', A: 3, v: '4.61', n: 6, m: 5, R: '0.3679' }
+    - { a: 5, n1: 1, d1: 4, K: '-\frac{x}{4}', e: '-\frac{1}{4}', A: 20, v: '18.42', n: 20, m: 19, R: '0.7788' }
+  stem: |
+    The region under the curve $y = {{a}}e^{ {{K}} }$ for $x \ge 0$ is cut by vertical lines into strips that are 1 unit wide. $A_1$ is the area of the strip from $x = 0$ to $x = 1$, $A_2$ is the area of the strip from $x = 1$ to $x = 2$, and so on.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $A_1$.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{A}}\left(1 - e^{ {{e}} }\right)', form: [exact] }
+    - id: b
+      prompt: |
+        Each strip's area is $r$ times the area of the strip before it. Find the exact value of $r$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: 'e^{ {{e}} }', form: [exact] }
+    - id: c
+      prompt: |
+        Which is the first strip whose area is less than 1% of $A_1$? Give the value of $n$ for this strip, $A_n$.
+      marks: 2
+      rating: 1540
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    **(a)** $A_1 = \displaystyle\int_0^1 {{a}}e^{ {{K}} }\,dx = \Big[-{{A}}e^{ {{K}} }\Big]_0^1 = {{A}}\left(1 - e^{ {{e}} }\right).$
+
+    **(b)** Take any strip, from $x = m$ to $x = m + 1$, and the next one, from $x = m + 1$ to $x = m + 2$. The next one is the same piece of the graph moved 1 unit along. Moving 1 unit to the right multiplies every height by the same number:
+    $${{a}}e^{ {{K}} } \quad \text{becomes} \quad {{a}}e^{ {{K}} } \times e^{ {{e}} }.$$
+    So every area is multiplied by $r = e^{ {{e}} }$ as well.
+
+    **(c)** The areas are a geometric sequence, so $A_n = A_1r^{n-1}$. We need $r^{n-1} < 0.01$, where $r \approx {{R}}$. Solving $r^{n-1} = 0.01$ on a calculator gives $n - 1 \approx {{v}}$. The powers of $r$ get smaller as the index goes up, so the first whole number that works is $n - 1 = {{m}}$, and $n = {{n}}$.
+  verify: |
+    def answers(a, n1, d1, **rest):
+        x = symbols("x", real=True)
+        f = a*exp(-Rational(n1, d1)*x)
+        A = lambda n: integrate(f, (x, n - 1, n))
+        r = simplify(A(2)/A(1))
+        assert abs(N(A(7)/A(6) - r)) < 1e-12
+        n = 1
+        while N(A(n)/A(1)) >= 0.01:
+            n += 1
+        return {"a": A(1), "b": exp(-Rational(n1, d1)) if abs(N(r - exp(-Rational(n1, d1)))) < 1e-12 else r, "c": n}
+
+# Rating: uses equal areas to find a level, then a second area above it; nearest anchor: a typical exam question near 1530.
+- id: meth.integrals.areas.leveling-a-heap-of-sand
+  title: "Leveling a Heap of Sand"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1530
+  responseSkills: { calculation: 1500, reasoning: 1520, reading: 1490 }
+  variants:
+    - { w: 6, s: 6, h: '1', A: '12', g: '6', L: '2', up: '1', W: 6, z: 'x^2 - 6x + 6 = 0', a: '\sqrt{3}', c: 3, I: '4\sqrt{3}', k: '\frac{2\sqrt{3} }{3}', hw: '6' }
+    - { w: 6, s: 12, h: '0.5', A: '6', g: '3', L: '1', up: '0.5', W: 6, z: 'x^2 - 6x + 6 = 0', a: '\sqrt{3}', c: 3, I: '4\sqrt{3}', k: '\frac{\sqrt{3} }{3}', hw: '3' }
+    - { w: 12, s: 12, h: '1', A: '36', g: '24', L: '3', up: '2', W: 24, z: 'x^2 - 12x + 24 = 0', a: '2\sqrt{3}', c: 6, I: '32\sqrt{3}', k: '\frac{8\sqrt{3} }{3}', hw: '12' }
+    - { w: 12, s: 24, h: '2', A: '36', g: '12', L: '3', up: '1', W: 24, z: 'x^2 - 12x + 24 = 0', a: '2\sqrt{3}', c: 6, I: '32\sqrt{3}', k: '\frac{4\sqrt{3} }{3}', hw: '24' }
+  stem: |
+    Sand lies between two vertical walls, {{w}} m apart. Seen from the front, the top of the sand is the curve
+    $$y = {{h}} + \frac{x({{w}} - x)}{ {{s}} }, \qquad 0 \le x \le {{w}},$$
+    where the floor is the $x$-axis, the walls are at $x = 0$ and $x = {{w}}$, and lengths are in meters. A worker rakes the sand until its top is flat. The heap looks the same all the way back, and no sand is added or taken away.
+  parts:
+    - id: a
+      prompt: |
+        Find the height of the flat top above the floor.
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{L}}', unit: m }
+    - id: b
+      prompt: |
+        Look at the front view before the raking. Find the exact area of the sand that was above the height in part (a), in m².
+      marks: 4
+      rating: 1530
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The area of the front view doesn't change. Before the raking it is
+    $$\int_0^{ {{w}} } \left({{h}} + \frac{ {{w}}x - x^2}{ {{s}} }\right)dx = {{h}} \times {{w}} + \frac{1}{ {{s}} }\left[\frac{ {{w}}x^2}{2} - \frac{x^3}{3}\right]_0^{ {{w}} } = {{hw}} + {{g}} = {{A}}.$$
+    Afterward it is a rectangle {{w}} m wide, so its height is ${{A}} \div {{w}} = {{L}}$ m.
+
+    **(b)** The curve is at the new height when $\dfrac{ {{w}}x - x^2}{ {{s}} } = {{L}} - {{h}} = {{up}}$. This gives ${{w}}x - x^2 = {{W}}$, so
+    $${{z}}, \qquad x = {{c}} \pm {{a}}.$$
+
+    Between these values the curve is above the flat top. Its height above it is
+    $$\frac{ {{w}}x - x^2 - {{W}} }{ {{s}} } = \frac{\left({{a}}\right)^2 - (x - {{c}})^2}{ {{s}} }.$$
+    Move the graph {{c}} units to the left, so that the limits are $\pm{{a}}$. This doesn't change the area:
+    $$\frac{1}{ {{s}} }\int_{-{{a}} }^{ {{a}} } \left(\left({{a}}\right)^2 - x^2\right)dx = \frac{1}{ {{s}} } \times \frac{4}{3}\left({{a}}\right)^3 = \frac{ {{I}} }{ {{s}} } = {{k}} \text{ m}^2.$$
+  verify: |
+    def answers(w, s, h, **rest):
+        x = symbols("x", real=True)
+        y = Rational(str(h)) + x*(w - x)/s
+        level = integrate(y, (x, 0, w))/w
+        r = sorted(solve(y - level, x))
+        above = simplify(integrate(expand(y - level), (x, r[0], r[1])))
+        below = simplify(integrate(expand(level - y), (x, 0, r[0])) + integrate(expand(level - y), (x, r[1], w)))
+        assert simplify(above - below) == 0
+        return {"a": level, "b": above}
+
+# Rating: counts whole arches and then solves for part of one; nearest anchor: a typical exam question near 1480.
+- id: meth.integrals.areas.how-far-until-the-area-is-reached
+  title: "How Far Until the Area Is Reached?"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1490
+  responseSkills: { calculation: 1460, reasoning: 1490 }
+  variants:
+    - { T: '5', F: 4, fp: '2\pi', r: '1', cu: '0', u: '\frac{\pi}{2}', k: '\frac{5\pi}{2}', g: '1', w: 'two complete arches' }
+    - { T: '2.5', F: 2, fp: '\pi', r: '0.5', cu: '\frac{1}{2}', u: '\frac{\pi}{3}', k: '\frac{4\pi}{3}', g: '1.5', w: 'one complete arch' }
+    - { T: '7.5', F: 6, fp: '3\pi', r: '1.5', cu: '-\frac{1}{2}', u: '\frac{2\pi}{3}', k: '\frac{11\pi}{3}', g: '0.5', w: 'three complete arches' }
+    - { T: '4.5', F: 4, fp: '2\pi', r: '0.5', cu: '\frac{1}{2}', u: '\frac{\pi}{3}', k: '\frac{7\pi}{3}', g: '0.5', w: 'two complete arches' }
+    - { T: '3.5', F: 2, fp: '\pi', r: '1.5', cu: '-\frac{1}{2}', u: '\frac{2\pi}{3}', k: '\frac{5\pi}{3}', g: '0.5', w: 'one complete arch' }
+  stem: |
+    The total area between the curve $y = \sin x$ and the $x$-axis, from $x = 0$ to $x = k$, is exactly ${{T}}$. (Areas above and below the axis both count as positive.)
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $k$.
+      marks: 4
+      rating: 1490
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find $\displaystyle\int_0^k \sin x\,dx$.
+      rating: 1400
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** The arch from $x = 0$ to $x = \pi$ has an area of
+    $$\int_0^{\pi} \sin x\,dx = \Big[-\cos x\Big]_0^{\pi} = 1 + 1 = 2.$$
+    Every other arch, above or below the axis, has the same shape, so its area is 2 as well.
+
+    So ${{T}}$ is made of {{w}}, with a total area of {{F}}, and an area of ${{r}}$ from the next arch. Let the part of the next arch be $u$ units wide. It has the same area as the first $u$ units of the first arch:
+    $$\int_0^u \sin x\,dx = 1 - \cos u = {{r}}, \qquad \cos u = {{cu}}, \qquad u = {{u}}.$$
+    So $k = {{fp}} + {{u}} = {{k}}$.
+
+    **(b)** Here areas below the axis count as negative, but the antiderivative takes care of that:
+    $$\int_0^k \sin x\,dx = 1 - \cos k = {{g}}.$$
+  verify: |
+    def answers(T, **rest):
+        T = Rational(str(T))
+        # Try every multiple of pi/6 and add up the area one arch at a time
+        def total(j):
+            whole, part = divmod(j, 6)
+            return 2*whole + 1 - cos(pi*part/6)
+        ks = [Rational(j, 6)*pi for j in range(1, 60) if total(j) == T]
+        assert len(ks) == 1
+        x = symbols("x")
+        return {"a": ks[0], "b": integrate(sin(x), (x, 0, ks[0]))}
+
+# Rating: sees one region as a moved copy of another and compares what is left; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.areas.path-with-one-width
+  title: "A Winding Path With One Width"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1610
+  responseSkills: { calculation: 1480, reasoning: 1590, proof: 1610 }
+  stem: |
+    The function $f$ is increasing for $0 \le x \le b$, and its graph has no breaks. Also, $f(0) = 0$ and $f(b) = h$. The graph of $y = f(x)$ is one edge of a path. The other edge is the same graph moved $c$ units to the right, where $c > 0$. The path runs from the line $y = 0$ up to the line $y = h$.
+
+    ```diagram
+    view: [-0.6, 7.6, -0.7, 4.9]
+    width: 360
+    axes: { x: x, y: y }
+    alt: "A rising curve from the origin to the horizontal line y = h, and the same curve moved c units to the right. The region between the curves is the path"
+    points: { A: [4, 4], B: [6, 4], O: [0, 0], C: [2, 0] }
+    draw:
+      - { type: line, y: 4, dashed: true, color: muted }
+      - { type: function, fn: 'x^2/4', domain: [0, 4], color: accent }
+      - { type: function, fn: '(x - 2)^2/4', domain: [2, 6], color: accent }
+      - { type: segment, from: O, to: C, color: good, label: 'c' }
+      - { type: segment, from: A, to: B, color: good, label: 'c' }
+      - { type: text, at: [-0.3, 4.35], text: 'h' }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area of the path is $ch$, whatever the function $f$ is.
+      marks: 4
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: region, description: "Chooses regions whose difference is the path (e.g. the regions between the y-axis and each edge, below y = h)", points: 1, dimension: reasoning }
+          - { id: first, description: "Finds the area of the first region in terms of the integral of f (e.g. bh minus the integral of f from 0 to b), or names it", points: 1, dimension: reasoning }
+          - { id: moved, description: "Explains that moving the graph doesn't change the area, so the second region is the first one plus a rectangle c wide and h high", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Subtracts to get ch, and points out that nothing else about f is left", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A path crosses a park between the lines $y = 0$ and $y = 40$. Its edges are $y = \dfrac{x^2}{10}$, for $x \ge 0$, and the same curve moved 3 units to the right. Lengths are in meters. Find the area of the path, in m².
+      rating: 1470
+      answer: { type: numeric, key: '120' }
+  solution: |
+    **(a)** Look at the region between the $y$-axis and the first edge, below $y = h$. It is a rectangle $b$ wide and $h$ high without the part under the graph, so its area is
+    $$S = bh - \int_0^b f(x)\,dx.$$
+
+    Now look at the region between the $y$-axis and the *second* edge, below $y = h$. Cut it with the vertical line $x = c$.
+
+    - To the left of $x = c$ is a rectangle $c$ wide and $h$ high, with area $ch$.
+    - To the right of $x = c$ is the first region again, moved $c$ units to the right. Moving a region doesn't change its area, so this is $S$.
+
+    So the second region has area $ch + S$. The path is what is left when the first region is taken away from the second:
+    $$(ch + S) - S = ch.$$
+    The integral of $f$ has canceled, so the area is the same for every such function.
+
+    **(b)** Here $c = 3$ and $h = 40$. The function $f(x) = \dfrac{x^2}{10}$ is increasing from 0 at $x = 0$ to 40 at $x = 20$. So the area is $3 \times 40 = 120$ m².
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = x**2/10
+        # Under y = 40 and above the first edge, less the part above the second edge
+        first = integrate(40 - f, (x, 0, 20))
+        second = 3*40 + integrate(40 - f.subs(x, x - 3), (x, 3, 23))
+        return {"b": second - first}
+
+# Rating: chooses line minus curve and finds where the edge is; nearest anchor: Specialist questions near 1360.
+- id: meth.integrals.areas.between-a-curve-and-the-y-axis
+  title: "A Region Beside the y-axis"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1360
+  responseSkills: { calculation: 1340, reasoning: 1350 }
+  variants:
+    - { F: 'sqrt(x)', f: '\sqrt{x}', c: 3, b: 9, G: '3x - \frac{2}{3}x^{\frac{3}{2} }', w: '27 - 18', k: 9 }
+    - { F: 'x**3', f: 'x^3', c: 8, b: 2, G: '8x - \frac{x^4}{4}', w: '16 - 4', k: 12 }
+    - { F: 'x**2 + 1', f: 'x^2 + 1', c: 10, b: 3, G: '9x - \frac{x^3}{3}', w: '27 - 9', k: 18 }
+    - { F: '2*sqrt(x)', f: '2\sqrt{x}', c: 6, b: 9, G: '6x - \frac{4}{3}x^{\frac{3}{2} }', w: '54 - 36', k: 18 }
+  stem: |
+    Let $x \ge 0$. Find the area of the region enclosed by the curve $y = {{f}}$, the line $y = {{c}}$ and the $y$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The region is to the right of the $y$-axis, *above* the curve and below the line. It ends where the curve meets the line: ${{f}} = {{c}}$ gives $x = {{b}}$.
+
+    So the line is the top edge, the curve is the bottom edge, and $x$ goes from 0 to {{b}}:
+    $$\int_0^{ {{b}} } \left({{c}} - \left({{f}}\right)\right)dx = \left[{{G}}\right]_0^{ {{b}} } = {{w}} = {{k}}.$$
+
+    The area *under* the curve is a different region, between the curve and the $x$-axis.
+  verify: |
+    def answers(F, c, **rest):
+        x, y = symbols("x y", nonnegative=True)
+        # measure across from the y-axis instead: x in terms of y, from the height at x = 0 up to the line
+        f = sympify(F, locals={"x": x})
+        across = [s for s in solve(f - y, x)]
+        g = [s for s in across if s.subs(y, c).is_real and s.subs(y, c) >= 0][0]
+        return {"a": simplify(integrate(g, (y, f.subs(x, 0), c)))}
+
+# Rating: a three-sided region whose top edge changes from a curve to a line; nearest anchor: Specialist questions near 1490.
+- id: meth.integrals.areas.two-parabolas-and-a-lid
+  title: "Two Parabolas Under One Line"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1490 }
+  variants:
+    - { n: 4, c: 4, p: 1, q: 2, i: '3x^2', I: 'x^3', A: '1', J: '4x - \frac{x^3}{3}', B: '\frac{5}{3}', k: '\frac{8}{3}' }
+    - { n: 9, c: 9, p: 1, q: 3, i: '8x^2', I: '\frac{8x^3}{3}', A: '\frac{8}{3}', J: '9x - \frac{x^3}{3}', B: '\frac{28}{3}', k: '12' }
+    - { n: 4, c: 16, p: 2, q: 4, i: '3x^2', I: 'x^3', A: '8', J: '16x - \frac{x^3}{3}', B: '\frac{40}{3}', k: '\frac{64}{3}' }
+    - { n: 9, c: 36, p: 2, q: 6, i: '8x^2', I: '\frac{8x^3}{3}', A: '\frac{64}{3}', J: '36x - \frac{x^3}{3}', B: '\frac{224}{3}', k: '96' }
+  stem: |
+    Look only at $x \ge 0$. A region is enclosed by the curves $y = x^2$ and $y = {{n}}x^2$ and the line $y = {{c}}$. Find its area.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    The curves meet at the origin. The line meets $y = {{n}}x^2$ at $x = {{p}}$ and $y = x^2$ at $x = {{q}}$.
+
+    The bottom edge of the region is always $y = x^2$. But the top edge changes at $x = {{p}}$: first it is the curve $y = {{n}}x^2$, and then it is the line $y = {{c}}$. So split the region there.
+
+    From 0 to {{p}}:
+    $$\int_0^{ {{p}} } ({{n}}x^2 - x^2)\,dx = \int_0^{ {{p}} } {{i}}\,dx = \left[{{I}}\right]_0^{ {{p}} } = {{A}}.$$
+
+    From {{p}} to {{q}}:
+    $$\int_{ {{p}} }^{ {{q}} } ({{c}} - x^2)\,dx = \left[{{J}}\right]_{ {{p}} }^{ {{q}} } = {{B}}.$$
+
+    The area is ${{A}} + {{B}} = {{k}}$.
+  verify: |
+    def answers(n, c, **rest):
+        y = symbols("y", nonnegative=True)
+        # slices across: from x = sqrt(y/n) to x = sqrt(y)
+        return {"a": simplify(integrate(sqrt(y) - sqrt(y)/sqrt(Integer(n)), (y, 0, c)))}
+
+# Rating: finds an unknown point of contact first, then the area between a curve and that tangent; nearest anchor: Specialist questions near 1530.
+- id: meth.integrals.areas.tangent-from-the-origin
+  title: "Under an Exponential, Over Its Tangent"
+  skills: { primary: meth.integrals.areas, secondary: [meth.further-differentiation.exponential-derivatives] }
+  subsection: "Area between two curves"
+  rating: 1540
+  responseSkills: { calculation: 1510, reasoning: 1530, synthesis: 1530 }
+  variants:
+    - { A: 3, m: 2, f: '3e^{2x}', a: '\frac{1}{2}', h: '3e', g: '6e', G: '\frac{3e^{2x} }{2} - 3ex^2', w: '\left(\frac{3e}{2} - \frac{3e}{4}\right) - \frac{3}{2}', k: '\frac{3e}{4} - \frac{3}{2}' }
+    - { A: 1, m: 2, f: 'e^{2x}', a: '\frac{1}{2}', h: 'e', g: '2e', G: '\frac{e^{2x} }{2} - ex^2', w: '\left(\frac{e}{2} - \frac{e}{4}\right) - \frac{1}{2}', k: '\frac{e}{4} - \frac{1}{2}' }
+    - { A: 6, m: 3, f: '6e^{3x}', a: '\frac{1}{3}', h: '6e', g: '18e', G: '2e^{3x} - 9ex^2', w: '\left(2e - e\right) - 2', k: 'e - 2' }
+    - { A: 4, m: 2, f: '4e^{2x}', a: '\frac{1}{2}', h: '4e', g: '8e', G: '2e^{2x} - 4ex^2', w: '\left(2e - e\right) - 2', k: 'e - 2' }
+  stem: |
+    One tangent to the curve $y = {{f}}$ passes through the origin.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinate of the point where this tangent touches the curve.
+      rating: 1470
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find the exact area of the region enclosed by the curve, this tangent and the $y$-axis.
+      rating: 1540
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** Let the tangent touch the curve at $x = a$. Its gradient is the derivative of ${{f}}$ at $x = a$. The derivative is ${{m}}$ times the function itself. So if the point has height $h$, the gradient is ${{m}}h$.
+
+    The line from the origin to the point $(a, h)$ has gradient $\dfrac{h}{a}$. These are equal:
+    $$\frac{h}{a} = {{m}}h, \qquad a = {{a}}.$$
+
+    **(b)** At $x = {{a}}$ the height is ${{h}}$, and the gradient is ${{g}}$. So the tangent is $y = {{g}}x$. The curve is concave up, so it is above its tangent. The region goes from the $y$-axis, $x = 0$, to the point where they touch:
+    $$\int_0^{ {{a}} } \left({{f}} - {{g}}x\right)dx = \left[{{G}}\right]_0^{ {{a}} } = {{w}} = {{k}}.$$
+  verify: |
+    def answers(A, m, **rest):
+        x, a = symbols("x a", positive=True)
+        f = A*exp(m*x)
+        line = f.subs(x, a) + diff(f, x).subs(x, a)*(x - a)
+        c = solve(simplify(line.subs(x, 0)/exp(m*a)), a)
+        assert len(c) == 1
+        return {"a": c[0], "b": simplify(integrate(f - line.subs(a, c[0]), (x, 0, c[0])))}
+
+# Rating: an area with an edge that has no usable equation, found by symmetry; nearest anchor: Specialist questions near 1600.
+- id: meth.integrals.areas.a-cubic-and-its-reflection
+  title: "Petals Between a Cubic and Its Reflection"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1610 }
+  variants:
+    - { a: 1, D: 2, m: 1, f: '\frac{x^3 + x}{2}', c: 'x^3 - x', g: '\frac{x - x^3}{2}', G: '\frac{x^2}{4} - \frac{x^4}{8}', q: '\frac{1}{8}', k: '\frac{1}{2}' }
+    - { a: 4, D: 8, m: 2, f: '\frac{x^3 + 4x}{8}', c: 'x^3 - 4x', g: '\frac{4x - x^3}{8}', G: '\frac{x^2}{4} - \frac{x^4}{32}', q: '\frac{1}{2}', k: '2' }
+    - { a: 3, D: 4, m: 1, f: '\frac{x^3 + 3x}{4}', c: 'x^3 - x', g: '\frac{x - x^3}{4}', G: '\frac{x^2}{8} - \frac{x^4}{16}', q: '\frac{1}{16}', k: '\frac{1}{4}' }
+    - { a: 9, D: 18, m: 3, f: '\frac{x^3 + 9x}{18}', c: 'x^3 - 9x', g: '\frac{9x - x^3}{18}', G: '\frac{x^2}{4} - \frac{x^4}{72}', q: '\frac{9}{8}', k: '\frac{9}{2}' }
+  stem: |
+    The curve $y = {{f}}$ goes up all the way from left to right. It is reflected in the line $y = x$. The reflection has an equation too, but it is too complicated to integrate. You may use the fact that the curve and its reflection meet only at points of the line $y = x$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the points where the curve meets its reflection.
+      rating: 1460
+      answer: { type: set, key: ['-{{m}}', '0', '{{m}}'] }
+    - id: b
+      prompt: |
+        Find the total area of the regions enclosed by the curve and its reflection.
+      rating: 1610
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The points are on the line $y = x$, so solve ${{f}} = x$. This gives ${{c}} = 0$, so $x = -{{m}}$, $0$ or ${{m}}$.
+
+    **(b)** For $0 < x < {{m}}$, the curve is below the line $y = x$. So its reflection is above the line. The line cuts the region between them into two halves that are reflections of each other, with equal areas. So we never need the equation of the reflection.
+
+    The area between the line and the curve from 0 to {{m}} is
+    $$\int_0^{ {{m}} } \left(x - {{f}}\right)dx = \int_0^{ {{m}} } {{g}}\,dx = \left[{{G}}\right]_0^{ {{m}} } = {{q}}.$$
+
+    So the region on the right has an area of $2 \times {{q}}$. The curve has only odd powers of $x$, so a half turn about the origin takes the region on the right to the region on the left. Altogether there are four equal pieces:
+    $$4 \times {{q}} = {{k}}.$$
+  verify: |
+    def answers(a, D, **rest):
+        x = symbols("x", real=True)
+        f = (x**3 + a*x)/Integer(D)
+        meet = sorted(solve(f - x, x))
+        # the area inside the curve and its reflection, by integrating the inverse numerically
+        top = float(meet[-1])
+        n = 2000
+        def inverse(y):
+            lo, hi = 0.0, top
+            for _ in range(60):
+                mid = (lo + hi)/2
+                if (mid**3 + a*mid)/D < y:
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        rough = 2*sum((inverse(top*(i + 0.5)/n) - ((top*(i + 0.5)/n)**3 + a*top*(i + 0.5)/n)/D)*top/n for i in range(n))
+        exact_ = sum(2*abs(integrate(x - f, (x, p, q))) for p, q in zip(meet, meet[1:]))
+        assert abs(rough - float(exact_)) < 1e-3
+        return {"a": meet, "b": exact_}
+
+# Rating: one idea, that an area grows at a rate equal to its width, used to design a shape; nearest anchor: Specialist questions near 1640.
+- id: meth.integrals.areas.a-shape-made-from-its-areas
+  title: "Designing a Shape From Its Areas"
+  skills: { primary: meth.integrals.areas, secondary: [meth.integrals.fundamental-theorem] }
+  subsection: "Finding a limit from an area"
+  rating: 1720
+  requiresCalculator: true
+  responseSkills: { calculation: 1670, reasoning: 1720, synthesis: 1710 }
+  stem: |
+    The cross-section of a long water channel is symmetrical about the $y$-axis, and its lowest point is at the origin. All lengths are in meters. The channel gets wider toward the top. At a height of $h$ above the lowest point, the inside is $w(h)$ meters wide, and the graph of $w$ has no breaks.
+
+    Let $A(h)$ m² be the area of the part of the cross-section that is below the height $h$.
+  parts:
+    - id: a
+      prompt: |
+        By thinking about a thin horizontal strip, explain why $A'(h) = w(h)$.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: strip, description: "Describes the extra area between heights h and h + δh as a thin horizontal strip", points: 1, dimension: reasoning }
+          - { id: size, description: "Says that this area is about w(h) × δh (or traps it between w(h) × δh and w(h + δh) × δh)", points: 1, dimension: reasoning }
+          - { id: limit, description: "Divides by δh and lets it approach 0 to get A′(h) = w(h)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        An engineer wants the area to be $A(h) = 4h\sqrt{h}$ for every $h \ge 0$. Find the equation of the curve that the cross-section must follow, with $y$ in terms of $x$. $y =$
+      rating: 1720
+      answer: { type: expression, key: '\frac{x^2}{9}', vars: { x: { domain: [-5, 5] } } }
+    - id: c
+      prompt: |
+        This channel is 2 m deep. How deep is the water, in meters, when the channel is filled to exactly *half* of its area? Give your answer correct to 2 decimal places.
+      rating: 1600
+      answer: { type: numeric, key: '2^{\frac{1}{3}}' }
+  solution: |
+    **(a)** Raise the level from $h$ to $h + \delta h$. The extra area is $A(h + \delta h) - A(h)$. It is a thin horizontal strip with height $\delta h$. The strip is $w(h)$ wide at the bottom and $w(h + \delta h)$ wide at the top, so
+    $$w(h) \times \delta h \le A(h + \delta h) - A(h) \le w(h + \delta h) \times \delta h.$$
+
+    Divide by $\delta h$, and let $\delta h$ approach 0. The graph of $w$ has no breaks, so $w(h + \delta h)$ approaches $w(h)$. The fraction in the middle is trapped, and it approaches $w(h)$ too. But its limit is $A'(h)$. So $A'(h) = w(h)$.
+
+    **(b)** Write $A(h) = 4h^{\frac{3}{2} }$. By part (a), the width is
+    $$w(h) = A'(h) = 6h^{\frac{1}{2} } = 6\sqrt{h}.$$
+
+    The channel is symmetrical about the $y$-axis. So at the height $y$, the right edge is at half of the width:
+    $$x = 3\sqrt{y}, \qquad x^2 = 9y, \qquad y = \frac{x^2}{9}.$$
+
+    The left edge, $x = -3\sqrt{y}$, gives the same equation. The cross-section must be a parabola.
+
+    **(c)** The full area is $A(2) = 4 \times 2^{\frac{3}{2} }$. We need
+    $$4h^{\frac{3}{2} } = \frac{1}{2} \times 4 \times 2^{\frac{3}{2} }, \qquad h^{\frac{3}{2} } = 2^{\frac{1}{2} }, \qquad h = 2^{\frac{1}{3} } \approx 1.26.$$
+
+    So the water is about $1.26$ m deep, which is more than half of the full depth, because the channel is narrower at the bottom.
+  verify: |
+    def answers():
+        x, h = symbols("x h", positive=True)
+        c = symbols("c", positive=True)
+        # area of y = c x^2 below height h, and the c that makes it 4 h^(3/2)
+        half = sqrt(h/c)
+        area = 2*integrate(h - c*x**2, (x, 0, half))
+        k = solve(simplify(area/(4*h**Rational(3, 2))) - 1, c)[0]
+        A = 4*h**Rational(3, 2)
+        depth = nsimplify(solve(A**2 - (A.subs(h, 2)/2)**2, h)[0])
+        X = symbols("x", real=True)
+        return {"b": k*X**2, "c": depth}
+
+# Rating: finds a total area with letters, then solves for the zero; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.how-far-apart-are-the-zeros
+  title: "From the Shaded Area Back to the Zeros"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area below the x-axis"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1460 }
+  variants:
+    - { A: 8, F: 16, k: 2 }
+    - { A: '40.5', F: 81, k: 3 }
+    - { A: 128, F: 256, k: 4 }
+    - { A: '312.5', F: 625, k: 5 }
+  stem: |
+    The curve $y = x(x - k)(x + k)$, where $k > 0$, crosses the $x$-axis three times. The curve and the axis enclose two regions, with a total area of ${{A}}$.
+  parts:
+    - id: a
+      prompt: "Find $k$. $k =$"
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        By what exact factor must $k$ be multiplied to double the total area?
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '\sqrt[4]{2}', form: [exact] }
+  solution: |
+    **(a)** Expanding, $y = x^3 - k^2x$. The curve crosses the axis at $-k$, 0 and $k$. It is above the axis for $-k < x < 0$ and below it for $0 < x < k$. For the first region,
+    $$\int_{-k}^0 (x^3 - k^2x)\,dx = \left[\frac{x^4}{4} - \frac{k^2x^2}{2}\right]_{-k}^0 = 0 - \left(\frac{k^4}{4} - \frac{k^4}{2}\right) = \frac{k^4}{4}.$$
+    For the second, the integral from 0 to $k$ is $-\dfrac{k^4}{4}$, so the area is $\dfrac{k^4}{4}$ again. The total area is
+    $$\frac{k^4}{2} = {{A}} \quad\Rightarrow\quad k^4 = {{F}} \quad\Rightarrow\quad k = {{k}}.$$
+    (One integral from $-k$ to $k$ would give 0, because the two parts cancel.)
+
+    **(b)** The total area is $\dfrac{k^4}{2}$. If $k$ is multiplied by $m$, the area is multiplied by $m^4$. So $m^4 = 2$ and $m = \sqrt[4]{2} \approx 1.19$.
+  verify: |
+    def answers(A, **rest):
+        x, k, m = symbols("x k m", positive=True)
+        f = x*(x - k)*(x + k)
+        g = f.subs(x, -x)
+        area = integrate(expand(g), (x, 0, k)) - integrate(expand(f), (x, 0, k))
+        s = solve(area - Rational(str(A)), k)
+        assert len(s) == 1
+        r = solve(simplify(area.subs(k, m*k)/area) - 2, m)
+        assert len(r) == 1
+        return {"a": s[0], "b": r[0]}
+
+# Rating: finds three crossings and uses symmetry; nearest anchor: a three-set Venn count (1420).
+- id: meth.integrals.areas.parabola-against-a-fourth-power
+  title: "A Parabola Against a Fourth Power"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1400 }
+  variants:
+    - { f: 'x^2', c: 1, k: 1, l: '\frac{x^3}{3} - \frac{x^5}{5}', h: '\frac{2}{15}', a: '\frac{4}{15}' }
+    - { f: '4x^2', c: 4, k: 2, l: '\frac{4x^3}{3} - \frac{x^5}{5}', h: '\frac{64}{15}', a: '\frac{128}{15}' }
+    - { f: '9x^2', c: 9, k: 3, l: '3x^3 - \frac{x^5}{5}', h: '\frac{162}{5}', a: '\frac{324}{5}' }
+    - { f: '25x^2', c: 25, k: 5, l: '\frac{25x^3}{3} - \frac{x^5}{5}', h: '\frac{1250}{3}', a: '\frac{2500}{3}' }
+  stem: |
+    Find the exact total area of the regions enclosed by the curves $y = {{f}}$ and $y = x^4$.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+  solution: |
+    The curves meet where $x^4 = {{f}}$, which is $x^2(x^2 - {{c}}) = 0$. So $x = 0$ or $x = \pm{{k}}$.
+
+    Between $-{{k}}$ and ${{k}}$, $x^2 < {{c}}$, so $x^4 < {{f}}$ except at 0, where the curves touch. So the parabola is on top in both regions. Both curves are symmetrical in the $y$-axis, so the two regions have equal areas. The one on the right is
+    $$\int_0^{ {{k}} } \left({{f}} - x^4\right)dx = \left[{{l}}\right]_0^{ {{k}} } = {{h}}.$$
+
+    The total area is twice this, ${{a}}$.
+  verify: |
+    def answers(c, **rest):
+        x = symbols("x", real=True)
+        s = sorted(solve(x**4 - c*x**2, x))
+        assert len(s) == 3
+        return {"a": sum(Abs(integrate(c*x**2 - x**4, (x, p, q))) for p, q in zip(s, s[1:]))}
+
+# Rating: turns "area equals height" into an equation, linear and then quadratic; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.areas.when-area-catches-up-with-height
+  title: "When the Area Catches Up With the Height"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1460
+  responseSkills: { calculation: 1450, reasoning: 1450 }
+  variants:
+    - { f: '5x^2', c: 5, n: 2, I: '\frac{5k^3}{3}', H: '5k^2', k: 3, p: 3, q: 4, l: '3x + 4', J: '\frac{3m^2}{2} + 4m', L: '3m + 4', Q: '3m^2 + 2m - 8', F: '(3m - 4)(m + 2)', m: '\frac{4}{3}' }
+    - { f: '2x^3', c: 2, n: 3, I: '\frac{2k^4}{4}', H: '2k^3', k: 4, p: 4, q: 3, l: '4x + 3', J: '2m^2 + 3m', L: '4m + 3', Q: '2m^2 - m - 3', F: '(2m - 3)(m + 1)', m: '\frac{3}{2}' }
+    - { f: '7x^4', c: 7, n: 4, I: '\frac{7k^5}{5}', H: '7k^4', k: 5, p: 12, q: 5, l: '12x + 5', J: '6m^2 + 5m', L: '12m + 5', Q: '6m^2 - 7m - 5', F: '(3m - 5)(2m + 1)', m: '\frac{5}{3}' }
+    - { f: '3x^5', c: 3, n: 5, I: '\frac{3k^6}{6}', H: '3k^5', k: 6, p: 8, q: 15, l: '8x + 15', J: '4m^2 + 15m', L: '8m + 15', Q: '4m^2 + 7m - 15', F: '(4m - 5)(m + 3)', m: '\frac{5}{4}' }
+  stem: |
+    Look at the area under a graph from $x = 0$ to a point further along. At first this area is a smaller number than the height of the graph at that point. Later the two numbers are equal.
+  parts:
+    - id: a
+      prompt: |
+        The area under $y = {{f}}$ from $x = 0$ to $x = k$ is equal to the height of the curve at $x = k$, where $k > 0$. $k =$
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        The area under $y = {{l}}$ from $x = 0$ to $x = m$ is equal to the height of the line at $x = m$, where $m > 0$. Find the exact value of $m$. $m =$
+      marks: 3
+      rating: 1460
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+  solution: |
+    **(a)** The area is $\displaystyle\int_0^k {{f}}\,dx = {{I}}$, and the height is ${{H}}$. Set them equal, and divide both sides by ${{H}}$, which isn't 0:
+    $${{I}} = {{H}} \quad\Rightarrow\quad \frac{k}{ {{k}} } = 1 \quad\Rightarrow\quad k = {{k}}.$$
+
+    **(b)** The area is $\displaystyle\int_0^m ({{l}})\,dx = {{J}}$. So
+    $${{J}} = {{L}} \quad\Rightarrow\quad {{Q}} = 0 \quad\Rightarrow\quad {{F}} = 0.$$
+    (In some cases both sides were multiplied by 2 to clear a fraction.) Since $m > 0$, $m = {{m}}$.
+  verify: |
+    def answers(c, n, p, q, **rest):
+        x, k = symbols("x k", positive=True)
+        one = solve(simplify((integrate(c*x**n, (x, 0, k)) - c*k**n)/k**n), k)
+        two = solve(integrate(p*x + q, (x, 0, k)) - (p*k + q), k)
+        assert len(one) == 1 and len(two) == 1
+        return {"a": one[0], "b": two[0]}
+
+# Rating: a limit in terms of the unknown gradient, then a cube root; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.line-that-shares-an-arch
+  title: "A Line Through the Origin That Shares an Arch"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Finding a limit from an area"
+  rating: 1570
+  responseSkills: { calculation: 1550, reasoning: 1560 }
+  variants:
+    - { c: 6, C: 216, k: '6 - \frac{6}{\sqrt[3]{2}}', d: '1.24' }
+    - { c: 4, C: 64, k: '4 - \frac{4}{\sqrt[3]{2}}', d: '0.83' }
+    - { c: 3, C: 27, k: '3 - \frac{3}{\sqrt[3]{2}}', d: '0.62' }
+    - { c: 5, C: 125, k: '5 - \frac{5}{\sqrt[3]{2}}', d: '1.03' }
+  stem: |
+    The curve $y = {{c}}x - x^2$ and the $x$-axis enclose a region. The line $y = mx$, where $0 < m < {{c}}$, cuts it into two parts with equal areas. Find the exact value of $m$.
+  parts:
+    - id: a
+      prompt: "$m =$"
+      marks: 4
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    The whole region goes from $x = 0$ to $x = {{c}}$. Its area is
+    $$\int_0^{ {{c}} } ({{c}}x - x^2)\,dx = \frac{ {{c}}^3}{2} - \frac{ {{c}}^3}{3} = \frac{ {{c}}^3}{6} = \frac{ {{C}} }{6}.$$
+
+    The line meets the curve where ${{c}}x - x^2 = mx$, so $x = 0$ or $x = {{c}} - m$. Let $w = {{c}} - m$. The part above the line has area
+    $$\int_0^w ({{c}}x - x^2 - mx)\,dx = \int_0^w (wx - x^2)\,dx = \frac{w^3}{2} - \frac{w^3}{3} = \frac{w^3}{6}.$$
+
+    This must be half of the whole area:
+    $$w^3 = \frac{ {{C}} }{2} \quad\Rightarrow\quad w = \frac{ {{c}} }{\sqrt[3]{2} }.$$
+    So $m = {{c}} - w = {{k}} \approx {{d}}$.
+  verify: |
+    def answers(c, **rest):
+        x, w = symbols("x w", positive=True)
+        whole = integrate(c*x - x**2, (x, 0, c))
+        part = integrate(expand(c*x - x**2 - (c - w)*x), (x, 0, w))
+        s = [v for v in solve(part - whole/2, w) if v.is_real]
+        assert len(s) == 1
+        return {"a": N(c - s[0], 20)}
+
+# Rating: one idea, that the chords to the highest point are below the curve; nearest: Specialist questions near 1650.
+- id: meth.integrals.areas.more-than-half-the-box
+  title: "Always More Than Half of the Box"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1710
+  responseSkills: { calculation: 1560, reasoning: 1700, proof: 1700 }
+  stem: |
+    A curve $y = f(x)$ has no breaks for $0 \le x \le w$. It starts at $(0, 0)$, ends at $(w, 0)$, and is concave down all the way. Its highest point is $(c, h)$, with $0 < c < w$. The curve just fits inside a box: the rectangle with width $w$ and height $h$ that stands on the $x$-axis.
+
+    You may use this fact: when a curve is concave down, the straight line joining two of its points is below the curve between those points.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the area under the curve is more than half of the area of the box, whatever the curve is.
+      marks: 4
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds a region with an area that can be found and that the curve stays above (e.g. the triangle with corners (0, 0), (c, h) and (w, 0))", points: 1, dimension: reasoning }
+          - { id: below, description: "Uses the given fact to say that the curve is above both of its sloping sides", points: 1, dimension: reasoning }
+          - { id: area, description: "Finds that this region has area wh/2, whatever c is", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the area under the curve is greater than half of wh", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The area can be as close to the *whole* box as you like. Let $n$ be an even whole number, and look at the curve $y = 1 - x^n$ from $x = -1$ to $x = 1$, which has a box of width 2 and height 1. Find the fraction of the box that is under this curve, in terms of $n$.
+      marks: 2
+      rating: 1480
+      answer: { type: expression, key: '\frac{n}{n + 1}', vars: { n: { domain: [2, 20] } } }
+    - id: c
+      prompt: |
+        Find the smallest even number $n$ for which more than 95% of the box in part (b) is under the curve.
+      rating: 1450
+      answer: { type: numeric, key: '20' }
+  solution: |
+    **(a)** Join $(0, 0)$ to the highest point $(c, h)$, and join $(c, h)$ to $(w, 0)$. Both ends of each line are on the curve. The curve is concave down, so it is above both lines, except at the ends.
+
+    So the area under the curve is greater than the area under the two lines. Together with the $x$-axis, the lines make a triangle with base $w$ and height $h$. Its area is $\dfrac{1}{2}wh$, and $c$ makes no difference. The box has area $wh$. So the area under the curve is more than half of the area of the box.
+
+    **(b)** Since $n$ is even, the curve is symmetrical in the $y$-axis:
+    $$\int_{-1}^1 (1 - x^n)\,dx = 2\left[x - \frac{x^{n+1} }{n + 1}\right]_0^1 = 2\left(1 - \frac{1}{n + 1}\right) = \frac{2n}{n + 1}.$$
+    The box has area 2, so the fraction is $\dfrac{n}{n + 1}$. As $n$ increases, this gets closer and closer to 1.
+
+    **(c)** We need $\dfrac{n}{n + 1} > 0.95$. Multiply by $n + 1$, which is positive: $n > 0.95n + 0.95$, so $0.05n > 0.95$ and $n > 19$. The smallest even number is 20.
+  verify: |
+    def answers():
+        x, n = symbols("x n", positive=True)
+        part = simplify(integrate(1 - x**n, (x, 0, 1)))
+        least = next(m for m in range(2, 200, 2) if part.subs(n, m) > Rational(95, 100))
+        return {"b": part, "c": least}
+
+# Rating: the difference of the two curves is halved; short proof and one step further; nearest anchor: sec²x = 2 tan x (1420).
+- id: meth.integrals.areas.curve-halfway-between
+  title: "A Curve Halfway Between Two Others"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, proof: 1450 }
+  variants:
+    - { p: '\frac{1}{5}', A: 40, B: 8 }
+    - { p: '\frac{1}{3}', A: 36, B: 12 }
+    - { p: '\frac{1}{4}', A: 28, B: 7 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ have no breaks. They meet at $x = a$ and at $x = b$, and $f(x) > g(x)$ for $a < x < b$. So they enclose a region.
+  parts:
+    - id: a
+      prompt: |
+        Let $h(x) = \dfrac{f(x) + g(x)}{2}$. Prove that the graph of $y = h(x)$ cuts the region into two parts with equal areas.
+      marks: 3
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: between, description: "Shows that the graph of h is between the other two for a < x < b (e.g. from the signs of f − h and h − g)", points: 1, dimension: reasoning }
+          - { id: differences, description: "Finds that the two vertical gaps, f − h and h − g, are equal for every x (each is half of f − g)", points: 1, dimension: reasoning }
+          - { id: areas, description: "Integrates the gaps from a to b and concludes that the two areas are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The whole region has an area of {{A}}. Now let $k(x) = f(x) - c\left(f(x) - g(x)\right)$, where $c$ is a constant. The area between the graphs of $y = f(x)$ and $y = k(x)$ is {{B}}, and $k(x) < f(x)$ for $a < x < b$. Find $c$.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** The vertical gaps between the graphs are
+    $$f(x) - h(x) = \frac{f(x) - g(x)}{2} \qquad \text{and} \qquad h(x) - g(x) = \frac{f(x) - g(x)}{2}.$$
+    Both are positive for $a < x < b$, so the graph of $h$ is between the other two. The gaps are equal for every $x$, so
+    $$\int_a^b \left(f(x) - h(x)\right)dx = \int_a^b \left(h(x) - g(x)\right)dx.$$
+    These integrals are the areas of the parts of the region above and below the graph of $h$, so the two parts have equal areas.
+
+    **(b)** Here the gap is $f(x) - k(x) = c\left(f(x) - g(x)\right)$. So the area between $f$ and $k$ is
+    $$\int_a^b c\left(f(x) - g(x)\right)dx = c \times {{A}} = {{B}} \quad\Rightarrow\quad c = {{p}}.$$
+  verify: |
+    def answers(A, B, **rest):
+        # an example with the right area: f - g is a multiple of x(6 - x) from 0 to 6
+        x, c = symbols("x c")
+        f, d = sin(x), Rational(A, 36)*x*(6 - x)
+        assert integrate(d, (x, 0, 6)) == A
+        k = f - c*d
+        s = solve(integrate(expand(f - k), (x, 0, 6)) - B, c)
+        assert len(s) == 1
+        return {"b": s[0]}
+
+# Rating: seeing that the sum and the difference of the two totals are known; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.whichever-graph-is-higher
+  title: "The Area Under Whichever Graph Is Higher"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Curves that cross"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550 }
+  variants:
+    - { b: 6, F: 20, G: 14, A: 10, S: 34, u: 22, l: 12 }
+    - { b: 8, F: 17, G: 25, A: 12, S: 42, u: 27, l: 15 }
+    - { b: 5, F: 11, G: 13, A: 8, S: 24, u: 16, l: 8 }
+    - { b: 9, F: 30, G: 18, A: 20, S: 48, u: 34, l: 14 }
+  stem: |
+    The graphs of $y = f(x)$ and $y = g(x)$ have no breaks, and they cross several times between $x = 0$ and $x = {{b}}$. All that is known is
+    $$\int_0^{ {{b}} } f(x)\,dx = {{F}}, \qquad \int_0^{ {{b}} } g(x)\,dx = {{G}},$$
+    and that the total area between the two graphs from $x = 0$ to $x = {{b}}$ is {{A}}.
+
+    For each $x$, let $M(x)$ be the larger of the two numbers $f(x)$ and $g(x)$. (If they are equal, $M(x)$ is that number.)
+  parts:
+    - id: a
+      prompt: |
+        Find $\displaystyle\int_0^{ {{b}} } M(x)\,dx$.
+      marks: 3
+      answer: { type: numeric, key: '{{u}}' }
+  solution: |
+    Let $m(x)$ be the *smaller* of the two numbers. For every $x$, one of $f(x)$ and $g(x)$ is $M(x)$ and the other is $m(x)$. So
+    $$M(x) + m(x) = f(x) + g(x) \quad\Rightarrow\quad \int_0^{ {{b}} } M(x)\,dx + \int_0^{ {{b}} } m(x)\,dx = {{F}} + {{G}} = {{S}}.$$
+
+    The vertical gap between the graphs is always $M(x) - m(x)$, whichever graph is higher. So the total area between them is
+    $$\int_0^{ {{b}} } M(x)\,dx - \int_0^{ {{b}} } m(x)\,dx = {{A}}.$$
+
+    Add the two equations:
+    $$2\int_0^{ {{b}} } M(x)\,dx = {{S}} + {{A}} \quad\Rightarrow\quad \int_0^{ {{b}} } M(x)\,dx = {{u}}.$$
+    (The integral of the smaller number is ${{l}}$.)
+  verify: |
+    def answers(b, F, G, A, **rest):
+        # split the interval into two pieces: f is higher on the first, g on the second
+        p, q = symbols("p q")
+        # p = area where f is higher, q = area where g is higher
+        s = solve([p + q - A, p - q - (F - G)], [p, q])
+        assert s[p] >= 0 and s[q] >= 0
+        return {"a": G + s[p]}
+
+# Rating: the corners decide where the top boundary changes; nearest anchor: a three-set Venn count (1420) with more steps.
+- id: meth.integrals.areas.three-conditions-at-once
+  title: "Points That Satisfy Three Conditions"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1500
+  responseSkills: { calculation: 1480, reasoning: 1480, reading: 1450 }
+  variants:
+    - { a: 1, b: 3, k: 2, l: '2x + 3', K: 4, t: '\frac{1}{2}', u: '\frac{15}{4}', v: '6', w: '3', r: '\frac{27}{4}', B: 9 }
+    - { a: 1, b: 4, k: 2, l: '3x + 4', K: 4, t: '0', u: '\frac{5}{2}', v: '8', w: '3', r: '\frac{15}{2}', B: 16 }
+    - { a: 1, b: 4, k: 3, l: '3x + 4', K: 9, t: '\frac{5}{3}', u: '\frac{40}{3}', v: '12', w: '\frac{28}{3}', r: '16', B: 16 }
+    - { a: 1, b: 5, k: 3, l: '4x + 5', K: 9, t: '1', u: '10', v: '18', w: '\frac{28}{3}', r: '\frac{56}{3}', B: 25 }
+  stem: |
+    A region is made of all the points $(x, y)$ that satisfy all three of these conditions:
+    $$y \ge x^2, \qquad y \le {{l}}, \qquad y \le {{K}}.$$
+    Find the exact area of the region.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    The bottom of the region is the parabola. The top is whichever of the lines $y = {{l}}$ and $y = {{K}}$ is *lower*.
+
+    Find where the graphs meet.
+    - The line $y = {{l}}$ meets the parabola at $x = -{{a}}$ and $x = {{b}}$, where the heights are 1 and {{B}}.
+    - The line $y = {{K}}$ meets the parabola at $x = \pm {{k}}$.
+    - The two lines meet at $x = {{t}}$.
+
+    So the region starts at $x = -{{a}}$. The line $y = {{l}}$ is the top until $x = {{t}}$. After that $y = {{K}}$ is the top, until it meets the parabola at $x = {{k}}$.
+
+    The area under the top, from $x = -{{a}}$ to $x = {{k}}$, is
+    $$\int_{-{{a}} }^{ {{t}} } ({{l}})\,dx + {{K}}\left({{k}} - {{t}}\right) = {{u}} + {{v}}.$$
+    The area under the parabola is $\displaystyle\int_{-{{a}} }^{ {{k}} } x^2\,dx = {{w}}$. So the area of the region is
+    $${{u}} + {{v}} - {{w}} = {{r}}.$$
+  verify: |
+    def answers(a, b, k, **rest):
+        # slice the other way: for each height y, find the width of the region
+        y = symbols("y", positive=True)
+        m, c = b - a, a*b
+        left = lambda: (y - c)/m
+        # up to height a**2 the parabola is the left edge, and after that the line is
+        low = integrate(2*sqrt(y), (y, 0, a**2))
+        high = integrate(sqrt(y) - left(), (y, a**2, k**2))
+        return {"a": nsimplify(low + high)}
+
+# Rating: recognizes a perfect square after checking the touching points; nearest: Specialist questions near 1560.
+- id: meth.integrals.areas.line-that-rests-on-a-curve
+  title: "The Region Above a Line That Touches Twice"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area between two curves"
+  rating: 1550
+  responseSkills: { calculation: 1530, reasoning: 1540 }
+  variants:
+    - { a: 2, s: 4, f: 'x^4 - 8x^2 + 3x + 20', l: '3x + 4', d: 'x^4 - 8x^2 + 16', T: '\frac{x^5}{5} - \frac{8x^3}{3} + 16x', h: '\frac{256}{15}', r: '\frac{512}{15}', q: 8, c1: 3, c0: 20, m0: 4 }
+    - { a: 1, s: 1, f: 'x^4 - 2x^2 + 2x + 6', l: '2x + 5', d: 'x^4 - 2x^2 + 1', T: '\frac{x^5}{5} - \frac{2x^3}{3} + x', h: '\frac{8}{15}', r: '\frac{16}{15}', q: 2, c1: 2, c0: 6, m0: 5 }
+    - { a: 3, s: 9, f: 'x^4 - 18x^2 + 5x + 88', l: '5x + 7', d: 'x^4 - 18x^2 + 81', T: '\frac{x^5}{5} - 6x^3 + 81x', h: '\frac{648}{5}', r: '\frac{1296}{5}', q: 18, c1: 5, c0: 88, m0: 7 }
+  stem: |
+    The line $y = {{l}}$ meets the curve $y = {{f}}$ at exactly two points, and it doesn't cross the curve at either of them.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of the two points. $x =$
+      marks: 2
+      rating: 1480
+      answer: { type: set, key: ['-{{a}}', '{{a}}'] }
+    - id: b
+      prompt: |
+        Find the exact area of the region enclosed by the line and the curve.
+      marks: 3
+      rating: 1550
+      answer: { type: numeric, key: '{{r}}', form: [exact] }
+  solution: |
+    **(a)** Subtract the line from the curve:
+    $$({{f}}) - ({{l}}) = {{d}} = \left(x^2 - {{s}}\right)^2.$$
+    This is 0 when $x^2 = {{s}}$, so $x = \pm {{a}}$. It is a square, so it is never negative. The curve is above the line everywhere else, and it only touches the line at these points.
+
+    **(b)** The curve is on top from $x = -{{a}}$ to $x = {{a}}$, and the difference is symmetrical about the $y$-axis. So the area is
+    $$2\int_0^{ {{a}} } \left({{d}}\right)dx = 2\left[{{T}}\right]_0^{ {{a}} } = 2 \times {{h}} = {{r}}.$$
+  verify: |
+    def answers(q, c1, c0, m0, **rest):
+        x = symbols("x", real=True)
+        d = (x**4 - q*x**2 + c1*x + c0) - (c1*x + m0)
+        s = sorted(solve(d, x))
+        assert len(s) == 2 and all(diff(d, x).subs(x, t) == 0 for t in s)
+        return {"a": s, "b": integrate(d, (x, s[0], s[1]))}
+
+# Rating: one idea, that a limit on the gradient keeps the graph above two lines; nearest: Specialist questions near 1650.
+- id: meth.integrals.areas.graph-that-cannot-drop-fast
+  title: "A Graph That Can't Drop Too Fast"
+  skills: { primary: meth.integrals.areas }
+  subsection: "Area under a curve"
+  rating: 1720
+  responseSkills: { calculation: 1600, reasoning: 1710, proof: 1710 }
+  stem: |
+    The function $f$ can be differentiated for every real $x$, and the graph of $f'$ has no breaks. Also,
+    $$f(x) \ge 0 \qquad \text{and} \qquad -1 \le f'(x) \le 1 \qquad \text{for every real } x.$$
+    Nothing else is known about $f$, except that $f(5) = 3$.
+  parts:
+    - id: a
+      prompt: |
+        By integrating $f'$, prove that $f(x) \ge 8 - x$ for every $x \ge 5$.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: change, description: "Writes the change f(x) − f(5) as the integral of f′ from 5 to x", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses f′ ≥ −1 to show that this is at least −(x − 5), and concludes that f(x) ≥ 8 − x", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the area under the graph of $y = f(x)$ from $x = 2$ to $x = 8$ is at least 9.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: left, description: "Finds a similar lower limit for f(x) to the left of x = 5 (f(x) ≥ x − 2), using f′ ≤ 1", points: 1, dimension: reasoning }
+          - { id: region, description: "Compares the region under the graph with the region under the two lines (e.g. a triangle with base 6 and height 3)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Finds that this region has area 9 and concludes that the area under the graph is at least 9", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Another function $g$ satisfies $g(x) \ge 0$ and $-2 \le g'(x) \le 2$ for every real $x$, and $g(0) = 10$. In the same way, find the greatest number that the area under $y = g(x)$ from $x = -5$ to $x = 5$ is *certain* to be at least.
+      marks: 2
+      rating: 1600
+      answer: { type: numeric, key: '50' }
+  solution: |
+    **(a)** Let $x \ge 5$. Since $f'(t) \ge -1$ for every $t$,
+    $$f(x) - f(5) = \int_5^x f'(t)\,dt \ge \int_5^x (-1)\,dt = -(x - 5).$$
+    So $f(x) \ge 3 - (x - 5) = 8 - x$.
+
+    **(b)** Let $x \le 5$. Since $f'(t) \le 1$ for every $t$,
+    $$f(5) - f(x) = \int_x^5 f'(t)\,dt \le 5 - x \quad\Rightarrow\quad f(x) \ge 3 - (5 - x) = x - 2.$$
+
+    So from $x = 2$ to $x = 5$ the graph is never below the line $y = x - 2$, and from $x = 5$ to $x = 8$ it is never below the line $y = 8 - x$. These lines and the $x$-axis make a triangle with base $8 - 2 = 6$ and height 3. The area under the graph is at least the area of this triangle:
+    $$\frac{1}{2} \times 6 \times 3 = 9.$$
+
+    **(c)** In the same way, $g(x) \ge 10 - 2x$ for $x \ge 0$ and $g(x) \ge 10 + 2x$ for $x \le 0$. These lines reach the $x$-axis at $x = 5$ and $x = -5$. So the area is at least $\dfrac{1}{2} \times 10 \times 10 = 50$.
+
+    No greater number is certain. The two lines meet in a sharp corner, but a graph can follow them as closely as we like and just round off the corner, so its area can be as close to 50 as we like.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        return {"c": integrate(10 + 2*x, (x, -5, 0)) + integrate(10 - 2*x, (x, 0, 5))}

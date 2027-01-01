@@ -1,0 +1,1200 @@
+# Combinations: unordered selections, nCr and its formula (1.1.1, 1.1.2).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.probability.combinations.formula-by-hand
+  title: "A Combination Without a Calculator"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1060
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { n: 9, r: 3, k: 6, v: 84, top: '9 \times 8 \times 7', bot: '3 \times 2 \times 1' }
+    - { n: 7, r: 3, k: 4, v: 35, top: '7 \times 6 \times 5', bot: '3 \times 2 \times 1' }
+    - { n: 10, r: 3, k: 7, v: 120, top: '10 \times 9 \times 8', bot: '3 \times 2 \times 1' }
+    - { n: 9, r: 4, k: 5, v: 126, top: '9 \times 8 \times 7 \times 6', bot: '4 \times 3 \times 2 \times 1' }
+    - { n: 11, r: 2, k: 9, v: 55, top: '11 \times 10', bot: '2 \times 1' }
+  stem: |
+    Without a calculator, evaluate $\dbinom{ {{n}} }{ {{r}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    $$\binom{ {{n}} }{ {{r}} } = \frac{ {{n}}! }{ {{r}}!\,{{k}}! } = \frac{ {{top}} }{ {{bot}} } = {{v}},$$
+    after canceling ${{k}}!$ from the top and bottom.
+  verify: |
+    def answers(n, r, k, v, top, bot):
+        return {"a": factorial(n) / (factorial(r) * factorial(n - r))}
+
+- id: meth.probability.combinations.holiday-books
+  title: "Books for a Holiday"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1100
+  responseSkills: { calculation: 1080, reading: 1100 }
+  words: { who: person }
+  variants:
+    - { n: 8, r: 3, v: 56 }
+    - { n: 10, r: 4, v: 210 }
+    - { n: 9, r: 2, v: 36 }
+    - { n: 12, r: 3, v: 220 }
+  stem: |
+    {{who}} has {{n}} different unread books and picks {{r}} of them to take on holiday. How many different sets of {{r}} books could {{who}} take?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The order in which the books are picked doesn't matter, so the number of sets is $\dbinom{ {{n}} }{ {{r}} } = {{v}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, r, v):
+        return {"a": len(list(combos(range(n), r)))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.probability.combinations.band-set-list
+  title: "A Band's Set List"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1270
+  responseSkills: { calculation: 1250, reading: 1270 }
+  variants:
+    - { o: 7, c: 5, x: 3, y: 2, p: 35, q: 10, v: 350 }
+    - { o: 8, c: 6, x: 4, y: 2, p: 70, q: 15, v: 1050 }
+    - { o: 6, c: 5, x: 4, y: 3, p: 15, q: 10, v: 150 }
+    - { o: 9, c: 4, x: 3, y: 2, p: 84, q: 6, v: 504 }
+  stem: |
+    A band knows {{o}} original songs and {{c}} cover songs. For a short concert it chooses {{x}} of its original songs and {{y}} of its cover songs. Ignoring the order the songs are played in, how many different choices are there?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Original songs: $\dbinom{ {{o}} }{ {{x}} } = {{p}}$ ways. Cover songs: $\dbinom{ {{c}} }{ {{y}} } = {{q}}$ ways.
+
+    Any choice of originals can go with any choice of covers, so there are ${{p}} \times {{q}} = {{v}}$ choices.
+  verify: |
+    from itertools import combinations as combos
+    def answers(o, c, x, y, p, q, v):
+        return {"a": sum(1 for t in combos(range(o + c), x + y) if sum(1 for s in t if s < o) == x)}
+
+- id: meth.probability.combinations.captain-and-injury
+  title: "A Captain and an Injured Player"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1290
+  responseSkills: { calculation: 1260, reading: 1290 }
+  words: { p1: person, p2: person, sport: sport }
+  variants:
+    - { n: 12, r: 5, m: 10, s: 4, v: 210 }
+    - { n: 11, r: 6, m: 9, s: 5, v: 126 }
+    - { n: 14, r: 4, m: 12, s: 3, v: 220 }
+    - { n: 10, r: 4, m: 8, s: 3, v: 56 }
+  stem: |
+    A {{sport}} squad has {{n}} players, and {{r}} of them are chosen to travel to a tournament. {{p1}} is the captain and must travel. {{p2}} is injured and can't travel. How many different groups of {{r}} can be chosen?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    {{p1}} fills one of the {{r}} places, leaving {{s}} places. Leaving out {{p1}} and {{p2}}, there are {{m}} players to fill them, so there are $\dbinom{ {{m}} }{ {{s}} } = {{v}}$ groups.
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, r, m, s, v):
+        return {"a": sum(1 for t in combos(range(n), r) if 0 in t and 1 not in t)}
+
+- id: meth.probability.combinations.flat-batteries
+  title: "Avoiding the Flat Batteries"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1300
+  responseSkills: { calculation: 1280, reading: 1300 }
+  variants:
+    - { n: 10, f: 4, g: 6, a: 20, b: 120, v: '\frac{1}{6}' }
+    - { n: 8, f: 3, g: 5, a: 10, b: 56, v: '\frac{5}{28}' }
+    - { n: 10, f: 3, g: 7, a: 35, b: 120, v: '\frac{7}{24}' }
+    - { n: 9, f: 3, g: 6, a: 20, b: 84, v: '\frac{5}{21}' }
+  stem: |
+    A drawer holds {{n}} batteries that look the same, and {{f}} of them are flat. Three batteries are taken out at random. Find the exact probability that none of the three is flat.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    There are $\dbinom{ {{n}} }{3} = {{b}}$ equally likely groups of 3 batteries.
+
+    If none is flat, all 3 come from the {{g}} good batteries, in $\dbinom{ {{g}} }{3} = {{a}}$ ways. The probability is
+    $$\frac{ {{a}} }{ {{b}} } = {{v}}.$$
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, f, g, a, b, v):
+        groups = list(combos(range(n), 3))
+        return {"a": Rational(sum(1 for t in groups if min(t) >= f), len(groups))}
+
+- id: meth.probability.combinations.round-robin
+  title: "How Many Teams Are in the League?"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1330
+  responseSkills: { calculation: 1300, reading: 1330 }
+  words: { sport: sport }
+  variants:
+    - { g: 66, d: 132, n: 12, m: 11 }
+    - { g: 91, d: 182, n: 14, m: 13 }
+    - { g: 55, d: 110, n: 11, m: 10 }
+    - { g: 78, d: 156, n: 13, m: 12 }
+  stem: |
+    In a {{sport}} league, every team plays every other team exactly once. There are {{g}} games altogether. How many teams are in the league?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Let there be $n$ teams. Each game is a choice of 2 teams, so $\dbinom{n}{2} = {{g}}$.
+
+    Canceling $(n-2)!$ in the formula gives $\dbinom{n}{2} = \dfrac{n(n-1)}{2}$, so $n(n-1) = {{d}}$.
+
+    Since ${{n}} \times {{m}} = {{d}}$, there are {{n}} teams.
+  verify: |
+    def answers(g, d, n, m):
+        return {"a": next(t for t in range(2, 200) if sum(1 for i in range(t) for j in range(i)) == g)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.probability.combinations.both-year-groups
+  title: "A Committee with Both Year Groups"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1400, reasoning: 1400 }
+  variants:
+    - { a: 6, b: 5, n: 11, t: 330, x: 15, y: 5, v: 310 }
+    - { a: 7, b: 5, n: 12, t: 495, x: 35, y: 5, v: 455 }
+    - { a: 6, b: 4, n: 10, t: 210, x: 15, y: 1, v: 194 }
+  stem: |
+    A ball committee of 4 is chosen from {{a}} Year 11 students and {{b}} Year 12 students. It must include at least one student from each year. How many committees are possible?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    There are $\dbinom{ {{n}} }{4} = {{t}}$ committees with no restrictions. The ones that aren't allowed have students from only one year:
+
+    - all Year 11: $\dbinom{ {{a}} }{4} = {{x}}$
+    - all Year 12: $\dbinom{ {{b}} }{4} = {{y}}$
+
+    No committee is in both lists, so ${{t}} - {{x}} - {{y}} = {{v}}$ committees are possible.
+  verify: |
+    def answers(a, b, n, t, x, y, v):
+        return {"a": sum(binomial(a, k) * binomial(b, 4 - k) for k in range(1, 4))}
+
+- id: meth.probability.combinations.one-of-two-twins
+  title: "One Twin, or at Least One"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1410
+  responseSkills: { calculation: 1370, reading: 1400, reasoning: 1400 }
+  words: { p1: person, p2: person }
+  stem: |
+    Twins {{p1}} and {{p2}} are among 11 students who apply for 5 places on an exchange trip. The 5 students who go are to be chosen from the 11.
+  parts:
+    - id: a
+      prompt: In how many of the possible groups is exactly one of the twins chosen?
+      marks: 2
+      rating: 1370
+      answer: { type: numeric, key: 252 }
+    - id: b
+      prompt: In how many of the possible groups is at least one of the twins chosen?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: 336 }
+  solution: |
+    **(a)** Choose which twin goes: 2 ways. The other 4 places are filled from the 9 students who aren't twins: $\dbinom{9}{4} = 126$ ways. That gives $2 \times 126 = 252$ groups.
+
+    **(b)** There are $\dbinom{11}{5} = 462$ groups in all. In $\dbinom{9}{5} = 126$ of them neither twin is chosen. So $462 - 126 = 336$ groups have at least one twin.
+
+    Check: groups with both twins number $\dbinom{9}{3} = 84$, and $252 + 84 = 336$.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        counts = [len({0, 1} & set(t)) for t in combos(range(11), 5)]
+        return {"a": counts.count(1), "b": counts.count(1) + counts.count(2)}
+
+- id: meth.probability.combinations.matching-numbers
+  title: "Matching Three Numbers in a Raffle"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1430
+  responseSkills: { calculation: 1400, reading: 1430, reasoning: 1410 }
+  requiresCalculator: true
+  words: { who: person }
+  stem: |
+    In a school raffle, {{who}} chooses 5 different numbers from 1 to 20. Then 5 different winning numbers from 1 to 20 are drawn at random. Find the probability that exactly 3 of {{who}}'s numbers are winning numbers, to 4 decimal places.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{175}{2584}', rounding: probability }
+  solution: |
+    There are $\dbinom{20}{5} = 15\,504$ equally likely sets of winning numbers.
+
+    For exactly 3 matches, 3 of the winning numbers are among the 5 that {{who}} chose, and the other 2 are among the 15 that {{who}} didn't choose:
+    $$\binom{5}{3}\binom{15}{2} = 10 \times 105 = 1050.$$
+
+    The probability is $\dfrac{1050}{15\,504} \approx 0.0677$.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        draws = list(combos(range(20), 5))
+        return {"a": Rational(sum(1 for d in draws if sum(1 for x in d if x < 5) == 3), len(draws))}
+
+- id: meth.probability.combinations.leader-identity
+  title: "Moving a Factor Through nCr"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1470
+  responseSkills: { proof: 1460, reasoning: 1460, clarity: 1420 }
+  stem: |
+    Let $n$ and $r$ be whole numbers with $1 \le r \le n$. Use the formula for $\dbinom{n}{r}$ to prove that
+    $$r\binom{n}{r} = n\binom{n-1}{r-1}.$$
+  parts:
+    - id: a
+      marks: 4
+      rubric:
+        criteria:
+          - { id: write, description: "Writes both combinations correctly in factorials, including (n − 1) − (r − 1) = n − r for the right side (e.g. n!/(r!(n − r)!) and (n − 1)!/((r − 1)!(n − r)!))", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Deals with the factors r and n correctly (e.g. r/r! = 1/(r − 1)! and n × (n − 1)! = n!)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Completes the argument by showing that the two sides are the same expression", points: 1, dimension: proof }
+          - { id: clear, description: "Sets the proof out in a clear order, without assuming the result to be proved", points: 1, dimension: clarity }
+  solution: |
+    Since $r! = r \times (r-1)!$, the left side is
+    $$r\binom{n}{r} = \frac{r \times n!}{r!\,(n-r)!} = \frac{n!}{(r-1)!\,(n-r)!}.$$
+
+    For the right side, the number left out is $(n-1) - (r-1) = n - r$, so
+    $$n\binom{n-1}{r-1} = \frac{n \times (n-1)!}{(r-1)!\,(n-r)!} = \frac{n!}{(r-1)!\,(n-r)!}.$$
+
+    The two sides are equal.
+
+- id: meth.probability.combinations.same-color-counters
+  title: "Working Out What Is in the Bag"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1520
+  responseSkills: { calculation: 1480, reading: 1490, reasoning: 1510 }
+  variants:
+    - { n: 10, p: '\frac{8}{15}', t: 45, s: 24, r: 7, b: 3, c1: 21, c2: 3 }
+    - { n: 9, p: '\frac{4}{9}', t: 36, s: 16, r: 5, b: 4, c1: 10, c2: 6 }
+    - { n: 12, p: '\frac{17}{33}', t: 66, s: 34, r: 8, b: 4, c1: 28, c2: 6 }
+  stem: |
+    A bag holds {{n}} counters. Some are red, the rest are blue, and there are more red than blue. Two counters are taken out together at random. The probability that they are the same color is ${{p}}$. How many red counters are in the bag?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    There are $\dbinom{ {{n}} }{2} = {{t}}$ equally likely pairs, so ${{p}} \times {{t}} = {{s}}$ of them are pairs of the same color.
+
+    With $r$ red counters there are ${{n}} - r$ blue, so
+    $$\frac{r(r-1)}{2} + \frac{({{n}}-r)({{n}}-r-1)}{2} = {{s}}.$$
+
+    Solving this quadratic (or testing whole numbers) gives $r = {{r}}$ or $r = {{b}}$. There are more red than blue, so there are {{r}} red counters.
+
+    Check: $\dbinom{ {{r}} }{2} + \dbinom{ {{b}} }{2} = {{c1}} + {{c2}} = {{s}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, p, t, s, r, b, c1, c2):
+        target = {10: Rational(8, 15), 9: Rational(4, 9), 12: Rational(17, 33)}[n]
+        found = []
+        for k in range(n + 1):
+            pairs = list(combos(range(n), 2))
+            same = sum(1 for i, j in pairs if (i < k) == (j < k))
+            if Rational(same, len(pairs)) == target and k > n - k:
+                found.append(k)
+        assert len(found) == 1
+        return {"a": found[0]}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.probability.combinations.two-conditions
+  title: "A Hiking Group with Two Conditions"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1560
+  responseSkills: { calculation: 1510, reading: 1540, reasoning: 1560, synthesis: 1550 }
+  words: { p1: person, p2: person, p3: person, p4: person }
+  stem: |
+    A hiking group of 5 is chosen from 10 friends. {{p1}} and {{p2}} won't both go. {{p3}} will go only if {{p4}} goes too, but {{p4}} is happy to go without {{p3}}. How many groups are possible?
+  parts:
+    - id: a
+      answer: { type: numeric, key: 141 }
+  solution: |
+    Split into cases by {{p3}} and {{p4}}. In each case the remaining places are filled from the other 8 friends, who include {{p1}} and {{p2}}, and we subtract the choices that contain both {{p1}} and {{p2}}.
+
+    - **Neither {{p3}} nor {{p4}} goes:** 5 places from 8, in $\dbinom{8}{5} = 56$ ways. With both {{p1}} and {{p2}}, the other 3 places come from 6 friends: $\dbinom{6}{3} = 20$. That leaves $36$.
+    - **{{p4}} goes without {{p3}}:** 4 places, so $\dbinom{8}{4} - \dbinom{6}{2} = 70 - 15 = 55$.
+    - **Both go:** 3 places, so $\dbinom{8}{3} - \dbinom{6}{1} = 56 - 6 = 50$.
+
+    The fourth case, {{p3}} without {{p4}}, isn't allowed. The total is $36 + 55 + 50 = 141$.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        return {"a": sum(1 for t in combos(range(10), 5) if not (0 in t and 1 in t) and (2 not in t or 3 in t))}
+
+- id: meth.probability.combinations.pair-of-shoes
+  title: "At Least One Matching Pair of Shoes"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1580
+  responseSkills: { calculation: 1530, reading: 1550, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { n: 5, s: 10, t: 210, c: 5, d: 80, e: 130, v: '\frac{13}{21}' }
+    - { n: 6, s: 12, t: 495, c: 15, d: 240, e: 255, v: '\frac{17}{33}' }
+  stem: |
+    A wardrobe holds {{n}} different pairs of shoes, all mixed up. In the dark, 4 of the {{s}} shoes are taken out at random. Find the exact probability that they include at least one matching pair.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    There are $\dbinom{ {{s}} }{4} = {{t}}$ equally likely groups of 4 shoes. Count the groups with **no** matching pair.
+
+    In such a group the 4 shoes come from 4 different pairs. Choose which pairs: $\dbinom{ {{n}} }{4} = {{c}}$ ways. From each of those 4 pairs, take the left shoe or the right shoe: $2^4 = 16$ ways. That gives ${{c}} \times 16 = {{d}}$ groups.
+
+    So ${{t}} - {{d}} = {{e}}$ groups include a matching pair, and the probability is
+    $$\frac{ {{e}} }{ {{t}} } = {{v}}.$$
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, s, t, c, d, e, v):
+        groups = list(combos(range(2 * n), 4))
+        return {"a": Rational(sum(1 for g in groups if len({x // 2 for x in g}) < 4), len(groups))}
+
+- id: meth.probability.combinations.rowing-sides
+  title: "Rowers Who Can Row on Either Side"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1590
+  responseSkills: { calculation: 1530, reading: 1560, reasoning: 1590, synthesis: 1580 }
+  stem: |
+    A rowing boat needs 2 people on the left side and 2 on the right side. The coach has 7 rowers: 3 who can row only on the left, 2 who can row only on the right, and 2 who can row on either side. In how many ways can the coach choose which 2 people row on the left and which 2 row on the right? (Where people sit within a side doesn't matter.)
+  parts:
+    - id: a
+      answer: { type: numeric, key: 37 }
+  solution: |
+    The rowers who can use either side link the two choices, so split into cases by how many of them row on the right.
+
+    - **None on the right:** both right-only rowers are used, in 1 way. The left pair comes from the 3 left-only rowers and both either-side rowers: $\dbinom{5}{2} = 10$. Total $10$.
+    - **One on the right:** choose the either-side rower (2 ways) and a right-only rower (2 ways). The left pair comes from the 3 left-only rowers and the remaining either-side rower: $\dbinom{4}{2} = 6$. Total $2 \times 2 \times 6 = 24$.
+    - **Two on the right:** 1 way. The left pair comes from the 3 left-only rowers: $\dbinom{3}{2} = 3$. Total $3$.
+
+    Altogether there are $10 + 24 + 3 = 37$ ways.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        left, right = {0, 1, 2, 5, 6}, {3, 4, 5, 6}
+        return {"a": sum(1 for L in combos(left, 2) for R in combos(right, 2) if not set(L) & set(R))}
+
+- id: meth.probability.combinations.one-is-the-average
+  title: "One Number Is the Average of the Others"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1640, synthesis: 1620 }
+  variants:
+    - { n: 20, h: 10, c: 45, v: 90 }
+    - { n: 30, h: 15, c: 105, v: 210 }
+    - { n: 40, h: 20, c: 190, v: 380 }
+  stem: |
+    Three different whole numbers are chosen from $1, 2, 3, \dots, {{n}}$. In how many of the possible groups of three is one of the numbers the average of the other two? For example, $\{4, 7, 10\}$ is such a group, because 7 is the average of 4 and 10.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    The average of two numbers lies between them, so the middle number must be the average of the smallest and the largest. Once the smallest and largest are chosen, the middle number is decided.
+
+    The average is a whole number only when the smallest and largest are both even or both odd. There are {{h}} even numbers and {{h}} odd numbers, so these two can be chosen in
+    $$\binom{ {{h}} }{2} + \binom{ {{h}} }{2} = {{c}} + {{c}} = {{v}}$$
+    ways. Each choice gives exactly one group, so there are {{v}} groups.
+  verify: |
+    from itertools import combinations as combos
+    def answers(n, h, c, v):
+        return {"a": sum(1 for a, b, d in combos(range(1, n + 1), 3) if 2 * b == a + d)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.probability.combinations.consecutive-product
+  title: "Dividing a Product of Consecutive Numbers"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1700
+  responseSkills: { reasoning: 1700, proof: 1690, clarity: 1650, synthesis: 1690 }
+  stem: |
+    The product $7 \times 8 \times 9 \times 10$ of four consecutive whole numbers is $5040$, which is divisible by $4! = 24$. Prove that for every positive whole number $r$, the product of any $r$ consecutive positive whole numbers is divisible by $r!$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: general, description: "Sets up a general product of r consecutive positive whole numbers, not just examples (e.g. n(n − 1)…(n − r + 1) with n ≥ r)", points: 1, dimension: proof }
+          - { id: factorials, description: "Expresses the product in a form that can be compared with a count (e.g. as n!/(n − r)!, or as the number of ordered picks of r from n)", points: 1, dimension: reasoning }
+          - { id: link, description: "Shows that the product divided by r! equals a combination (e.g. n!/(r!(n − r)!) = C(n, r))", points: 1, dimension: reasoning }
+          - { id: whole, description: "Justifies that the quotient is a whole number (e.g. because C(n, r) counts groups) and concludes divisibility by r!", points: 1, dimension: proof }
+          - { id: clear, description: "Clear and complete, with the symbols explained", points: 1, dimension: clarity }
+  solution: |
+    Let the largest of the $r$ numbers be $n$. The numbers are $n, n-1, \dots, n-r+1$. The smallest is positive, so $n - r + 1 \ge 1$, which means $n \ge r$. Their product is
+    $$n(n-1)\cdots(n-r+1) = \frac{n!}{(n-r)!}.$$
+
+    Divide by $r!$:
+    $$\frac{n(n-1)\cdots(n-r+1)}{r!} = \frac{n!}{r!\,(n-r)!} = \binom{n}{r}.$$
+
+    Now $\dbinom{n}{r}$ is the number of ways to choose $r$ objects from $n$ different objects. It counts something, so it is a whole number. The product is therefore $r!$ times a whole number, so it is divisible by $r!$.
+
+- id: meth.probability.combinations.cards-dealt-to-two
+  title: "Comparing Two Hands of Numbered Cards"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1710
+  responseSkills: { calculation: 1630, reading: 1670, reasoning: 1710, synthesis: 1700 }
+  words: { p1: person, p2: person }
+  stem: |
+    Cards numbered 1 to 50 are shuffled. {{p1}} is dealt 3 cards and {{p2}} is dealt 4 cards. Find the exact probability that every one of {{p1}}'s cards is higher than at least two of {{p2}}'s cards.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{2}{7}', form: [exact] }
+  solution: |
+    Only the order of the 7 dealt cards matters, not the numbers on them. Whichever 7 cards are dealt, line them up from lowest to highest. {{p1}}'s 3 cards are equally likely to be in any 3 of the 7 positions, so there are $\dbinom{7}{3} = 35$ equally likely cases.
+
+    Every one of {{p1}}'s cards beats at least two of {{p2}}'s exactly when {{p1}}'s lowest card does. That happens exactly when the two lowest of the 7 cards both belong to {{p2}}: if {{p1}} had either of them, that card would be higher than at most one other card.
+
+    So {{p1}}'s 3 cards take 3 of the top 5 positions: $\dbinom{5}{3} = 10$ cases. The probability is $\dfrac{10}{35} = \dfrac{2}{7}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        # Deal from a 10-card deck and count directly; the answer doesn't depend on the size of the deck.
+        good = total = 0
+        for A in combos(range(10), 3):
+            rest = [x for x in range(10) if x not in A]
+            for B in combos(rest, 4):
+                total += 1
+                good += all(sum(1 for y in B if y < x) >= 2 for x in A)
+        return {"a": Rational(good, total)}
+
+- id: meth.probability.combinations.every-three-share-a-table
+  title: "Every Three Share Exactly One Table"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1740
+  responseSkills: { calculation: 1660, reading: 1700, reasoning: 1740, synthesis: 1730 }
+  words: { p1: person, p2: person }
+  stem: |
+    At a conference, 10 people have a series of lunches at a table for 4. The organizer plans the lunches so that every group of 3 people eats together at exactly one of the lunches.
+  parts:
+    - id: a
+      prompt: How many lunches are there?
+      marks: 2
+      rating: 1620
+      answer: { type: numeric, key: 30 }
+    - id: b
+      prompt: At how many of the lunches is neither {{p1}} nor {{p2}}, two of the 10 people, at the table?
+      marks: 4
+      rating: 1740
+      answer: { type: numeric, key: 10 }
+  solution: |
+    **(a)** Count groups of 3 in two ways. There are $\dbinom{10}{3} = 120$ groups of 3, and each appears at exactly one lunch. Each lunch has 4 people, so it includes $\dbinom{4}{3} = 4$ groups of 3. So the number of lunches is $120 \div 4 = 30$.
+
+    **(b)** Use the same idea for the lunches with particular people.
+
+    - **Lunches with {{p1}}:** {{p1}} is in $\dbinom{9}{2} = 36$ groups of 3. A lunch with {{p1}} has 3 other people, so it includes $\dbinom{3}{2} = 3$ of those groups. So {{p1}} is at $36 \div 3 = 12$ lunches, and {{p2}} is at 12 as well.
+    - **Lunches with both:** {{p1}} and {{p2}} are together in 8 groups of 3, one for each other person. A lunch with both has 2 other people, so it includes 2 of those groups. So they are together at $8 \div 2 = 4$ lunches.
+
+    Adding $12 + 12$ counts the 4 shared lunches twice, so at least one of them is at $12 + 12 - 4 = 20$ lunches. Neither is at $30 - 20 = 10$ lunches.
+  verify: |
+    from itertools import combinations as combos
+    def answers():
+        # Build such a plan by search, then count in it directly.
+        blocks = list(combos(range(10), 4))
+        triples = {b: list(combos(b, 3)) for b in blocks}
+        used, plan = set(), []
+        order = list(combos(range(10), 3))
+        def go():
+            t = next((t for t in order if t not in used), None)
+            if t is None:
+                return True
+            for x in range(10):
+                if x in t:
+                    continue
+                b = tuple(sorted(t + (x,)))
+                if any(s in used for s in triples[b]):
+                    continue
+                used.update(triples[b]); plan.append(b)
+                if go():
+                    return True
+                used.difference_update(triples[b]); plan.pop()
+            return False
+        assert go()
+        return {"a": len(plan), "b": sum(1 for b in plan if 0 not in b and 1 not in b)}
+
+# ─────────────── Extra questions ───────────────
+# Rating: a group fixed by its largest or middle member; nearest anchor: a three-set Venn count (1420).
+- id: meth.probability.combinations.largest-and-middle
+  title: "The Largest Number and the Middle Number"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1450
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  variants:
+    - { N: 20, L: 15, l: 14, a: 1001, M: 8, u: 7, w: 12, p: 21, q: 66, b: 1386 }
+    - { N: 30, L: 12, l: 11, a: 330, M: 10, u: 9, w: 20, p: 36, q: 190, b: 6840 }
+    - { N: 25, L: 16, l: 15, a: 1365, M: 9, u: 8, w: 16, p: 28, q: 120, b: 3360 }
+    - { N: 18, L: 11, l: 10, a: 210, M: 6, u: 5, w: 12, p: 10, q: 66, b: 660 }
+  stem: |
+    Five different numbers are chosen from the whole numbers $1$ to ${{N}}$. The order they are chosen in doesn't matter.
+  parts:
+    - id: a
+      prompt: In how many of the possible groups is ${{L}}$ the largest number?
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: The five numbers are written from smallest to largest. In how many of the possible groups is ${{M}}$ in the middle?
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The number {{L}} must be chosen, and so must 4 numbers smaller than it. There are {{l}} smaller numbers, so the number of groups is
+    $$\binom{ {{l}} }{4} = {{a}}.$$
+
+    **(b)** The number {{M}} must be chosen. For it to be in the middle, 2 of the others must be smaller and 2 must be larger.
+
+    - There are {{u}} smaller numbers, which gives $\dbinom{ {{u}} }{2} = {{p}}$ choices.
+    - There are ${{N}} - {{M}} = {{w}}$ larger numbers, which gives $\dbinom{ {{w}} }{2} = {{q}}$ choices.
+
+    Any choice of smaller numbers can go with any choice of larger ones, so the number of groups is ${{p}} \times {{q}} = {{b}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(N, L, M, **rest):
+        a = b = 0
+        for g in combos(range(1, N + 1), 5):
+            a += g[4] == L
+            b += g[2] == M
+        return {"a": a, "b": b}
+
+# Rating: sees that only odd numbers matter, then adds three cases; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.probability.combinations.even-total
+  title: "Groups of Numbers With an Even Total"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { N: 9, o: 5, e: 4, a: 1, b: 10, c: 6, d: 60, f: 5, t: 66 }
+    - { N: 11, o: 6, e: 5, a: 5, b: 15, c: 10, d: 150, f: 15, t: 170 }
+    - { N: 12, o: 6, e: 6, a: 15, b: 15, c: 15, d: 225, f: 15, t: 255 }
+    - { N: 15, o: 8, e: 7, a: 35, b: 28, c: 21, d: 588, f: 70, t: 693 }
+  stem: |
+    Four different numbers are chosen from the whole numbers $1$ to ${{N}}$. In how many of the possible groups of four is the total of the numbers even?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    Even numbers never change whether a total is odd or even, and two odd numbers add to an even number. So the total is even exactly when the group has 0, 2 or 4 odd numbers.
+
+    From 1 to {{N}} there are {{o}} odd numbers and {{e}} even numbers.
+
+    - **0 odd, 4 even:** $\dbinom{ {{e}} }{4} = {{a}}$ groups.
+    - **2 odd, 2 even:** $\dbinom{ {{o}} }{2} \times \dbinom{ {{e}} }{2} = {{b}} \times {{c}} = {{d}}$ groups.
+    - **4 odd, 0 even:** $\dbinom{ {{o}} }{4} = {{f}}$ groups.
+
+    The number of groups is ${{a}} + {{d}} + {{f}} = {{t}}$.
+  verify: |
+    from itertools import combinations as combos
+    def answers(N, **rest):
+        return {"a": sum(1 for g in combos(range(1, N + 1), 4) if sum(g) % 2 == 0)}
+
+# Rating: sees a route as a choice of which moves go east, then counts through a point; nearest anchor: Tier 4 setups that have to be seen (1550 to 1600).
+- id: meth.probability.combinations.routes-past-a-closed-crossing
+  title: "Walking Around a Closed Crossing"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, reading: 1530 }
+  words: { who: person }
+  variants:
+    - { E: 6, N: 4, n: 10, T: 210, p: 2, q: 3, s: 5, a: 10, r: 4, y: 1, m: 5, b: 5, c: 50, k: 160 }
+    - { E: 5, N: 5, n: 10, T: 252, p: 2, q: 2, s: 4, a: 6, r: 3, y: 3, m: 6, b: 20, c: 120, k: 132 }
+    - { E: 7, N: 3, n: 10, T: 120, p: 3, q: 1, s: 4, a: 4, r: 4, y: 2, m: 6, b: 15, c: 60, k: 60 }
+    - { E: 6, N: 3, n: 9, T: 84, p: 4, q: 1, s: 5, a: 5, r: 2, y: 2, m: 4, b: 6, c: 30, k: 54 }
+  stem: |
+    The streets of a town make a grid of square blocks. The library is {{E}} blocks east and {{N}} blocks north of the school. {{who}} walks from the school to the library along the streets, and every block that {{who}} walks is either to the east or to the north.
+  parts:
+    - id: a
+      prompt: How many different routes are there?
+      rating: 1500
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: The crossing that is {{p}} blocks east and {{q}} blocks north of the school is closed, so no route can go through it. How many routes are left?
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Every route is ${{E}} + {{N}} = {{n}}$ blocks long, and {{E}} of these blocks go east. Once we choose which {{E}} of the {{n}} blocks go east, the others must go north and the route is settled. So there is one route for each choice, and the number of routes is
+    $$\binom{ {{n}} }{ {{E}} } = {{T}}.$$
+
+    **(b)** Count the routes that go through the closed crossing, in two stages.
+
+    - **From the school to the crossing:** {{s}} blocks, of which {{p}} go east. There are $\dbinom{ {{s}} }{ {{p}} } = {{a}}$ ways.
+    - **From the crossing to the library:** {{r}} blocks east and {{y}} north, which is {{m}} blocks. There are $\dbinom{ {{m}} }{ {{r}} } = {{b}}$ ways.
+
+    So ${{a}} \times {{b}} = {{c}}$ routes go through the crossing, and ${{T}} - {{c}} = {{k}}$ routes are left.
+  verify: |
+    def answers(E, N, p, q, **rest):
+        def count(closed):
+            w = {}
+            for i in range(E + 1):
+                for j in range(N + 1):
+                    if (i, j) == closed: w[i, j] = 0
+                    elif i == j == 0: w[i, j] = 1
+                    else: w[i, j] = w.get((i - 1, j), 0) + w.get((i, j - 1), 0)
+            return w[E, N]
+        return {"a": count(None), "b": count((p, q))}
+
+# Rating: pairs each group with the people left out, or finds a factor of 2 in the formula; nearest anchor: Tier 4 proofs with a step to be seen (1600).
+- id: meth.probability.combinations.half-of-a-group-is-even
+  title: "Why Choosing Exactly Half Is Always Even"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1600 }
+  stem: |
+    The number of ways to choose exactly half of a group seems to be even every time: $\dbinom{4}{2} = 6$, $\dbinom{6}{3} = 20$ and $\dbinom{10}{5} = 252$.
+
+    Prove that $\dbinom{2m}{m}$ is even for every positive whole number $m$.
+  parts:
+    - id: a
+      marks: 3
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to show a factor of 2, such as pairing each group of m with the m people left out, or writing the formula as 2 times another number", points: 1, dimension: reasoning }
+          - { id: justify, description: "Justifies it: e.g. a group is never its own partner and each group has exactly one partner, or the other number is a whole number because it is a value of nCr", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the number is even for every positive whole number m", points: 1, dimension: proof }
+  solution: |
+    Think of $\dbinom{2m}{m}$ as the number of groups of $m$ people that can be chosen from $2m$ people.
+
+    Choosing a group of $m$ leaves out the other $m$ people, who are a group of $m$ as well. Call each of these two groups the partner of the other.
+
+    - Every group has exactly one partner, the people it leaves out.
+    - The partner of a group's partner is the group itself.
+    - A group is never its own partner, because nobody is both in a group and left out of it.
+
+    So all the groups of $m$ can be put into pairs with none left over. Therefore the number of groups, $\dbinom{2m}{m}$, is even.
+
+    **Another way, from the formula.** Take one factor out of $(2m)!$ and one out of $m!$:
+    $$\binom{2m}{m} = \frac{(2m)!}{m!\,m!} = \frac{2m \times (2m - 1)!}{m \times (m - 1)!\,m!} = 2 \times \frac{(2m - 1)!}{(m - 1)!\,m!} = 2\binom{2m - 1}{m - 1}.$$
+
+    $\dbinom{2m - 1}{m - 1}$ counts groups, so it is a whole number. Twice a whole number is even.
+
+# Rating: compares neighboring probabilities to find the greatest, with a long simplification; nearest anchor: Specialist questions near 1650.
+- id: meth.probability.combinations.most-likely-number-of-fish
+  title: "Which Number of Fish Explains the Catch Best?"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1750
+  responseSkills: { calculation: 1700, reasoning: 1750 }
+  requiresCalculator: true
+  variants:
+    - { T: 40, c: 30, k: 7, j: 23, L: 150, u: 110, P: '0.1688', K: '0.168768725459356', z: 63, A: 1200, Q: '171.4', R: 171, V: 172 }
+    - { T: 50, c: 20, k: 3, j: 17, L: 200, u: 150, P: '0.1312', K: '0.131189278860099', z: 67, A: 1000, Q: '333.3', R: 333, V: 334 }
+    - { T: 30, c: 25, k: 4, j: 21, L: 150, u: 120, P: '0.1965', K: '0.196518849542380', z: 51, A: 750, Q: '187.5', R: 187, V: 188 }
+    - { T: 60, c: 40, k: 7, j: 33, L: 300, u: 240, P: '0.1594', K: '0.159372130254956', z: 93, A: 2400, Q: '342.9', R: 342, V: 343 }
+  stem: |
+    Scientists catch {{T}} fish in a lake, tag them and put them back. When the fish have mixed, they catch {{c}} fish at random, all together, and exactly {{k}} of these have tags.
+  parts:
+    - id: a
+      prompt: Suppose that there are {{L}} fish in the lake. Find the probability that exactly {{k}} of the {{c}} fish have tags, to 4 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{K}}', rounding: probability }
+    - id: b
+      prompt: Which number of fish in the lake makes the probability of this result as large as possible?
+      rating: 1750
+      answer: { type: numeric, key: '{{R}}' }
+  solution: |
+    **(a)** Of the {{L}} fish, {{T}} have tags and {{u}} don't. All groups of {{c}} fish are equally likely, and the result needs {{k}} with tags and {{j}} without:
+    $$\frac{\binom{ {{T}} }{ {{k}} }\binom{ {{u}} }{ {{j}} }}{\binom{ {{L}} }{ {{c}} }} \approx {{P}}.$$
+
+    **(b)** Let $P(N)$ be the probability of this result when there are $N$ fish. Then
+    $$P(N) = \frac{\binom{ {{T}} }{ {{k}} }\binom{N - {{T}} }{ {{j}} }}{\binom{N}{ {{c}} }}.$$
+
+    To see whether one more fish makes the result more likely, divide $P(N)$ by $P(N - 1)$. Write each combination with factorials. Nearly everything cancels:
+    $$\frac{\binom{N - {{T}} }{ {{j}} }}{\binom{N - 1 - {{T}} }{ {{j}} }} = \frac{N - {{T}} }{N - {{z}} } \qquad \text{and} \qquad \frac{\binom{N - 1}{ {{c}} }}{\binom{N}{ {{c}} }} = \frac{N - {{c}} }{N}.$$
+
+    So
+    $$\frac{P(N)}{P(N - 1)} = \frac{(N - {{T}})(N - {{c}})}{N(N - {{z}})}.$$
+
+    The probability goes up when this is more than 1, which means that the top is larger than the bottom:
+    $$N^2 - ({{T}} + {{c}})N + {{A}} > N^2 - {{z}}N, \qquad \text{so} \qquad {{A}} > {{k}}N, \qquad N < {{Q}}\ldots$$
+
+    So the probability rises with each extra fish up to $N = {{R}}$, and falls from $N = {{V}}$ on. The result is most likely when there are {{R}} fish.
+
+    This is close to a simple estimate: if the share of tagged fish in the lake is $\dfrac{ {{k}} }{ {{c}} }$, then $N = {{T}} \times \dfrac{ {{c}} }{ {{k}} } \approx {{Q}}$.
+  verify: |
+    def answers(T, c, k, L, **rest):
+        P = lambda n: Rational(binomial(T, k)*binomial(n - T, c - k), binomial(n, c))
+        best = max(range(T + c - k, 1200), key=P)
+        assert sum(1 for n in range(T + c - k, 1200) if P(n) == P(best)) == 1
+        return {"a": P(L), "b": best}
+
+# Rating: lists the ways to split the places among three groups, then finds why a tempting count is too large; nearest anchor: Specialist questions near 1510.
+- id: meth.probability.combinations.one-from-each-year-first
+  title: "At Least One From Each Year"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1530
+  words: { who: person }
+  responseSkills: { calculation: 1470, reasoning: 1530, proof: 1510 }
+  variants:
+    - { a: 3, b: 4, c: 5, r: 9, w: 540, x: 60, y: 90, z: 120, k: 270 }
+    - { a: 4, b: 4, c: 3, r: 8, w: 384, x: 72, y: 72, z: 48, k: 192 }
+    - { a: 5, b: 3, c: 4, r: 9, w: 540, x: 120, y: 60, z: 90, k: 270 }
+    - { a: 2, b: 5, c: 6, r: 10, w: 600, x: 30, y: 120, z: 150, k: 300 }
+  stem: |
+    A school play needs 4 students to build the set. The volunteers are {{a}} from Year 10, {{b}} from Year 11 and {{c}} from Year 12. The group of 4 must have at least one student from each year.
+  parts:
+    - id: a
+      prompt: |
+        How many different groups are possible?
+      marks: 3
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        {{who}} counts like this: "First choose one student from each year. Then choose the fourth from the {{r}} students who are left. That gives ${{a}} \times {{b}} \times {{c}} \times {{r}} = {{w}}$ groups." Explain the mistake, and prove that this counts every group exactly the same number of times.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: order, description: "Says that the method can reach the same group in more than one way", points: 1, dimension: reasoning }
+          - { id: two, description: "Uses the fact that every group has exactly two students from one of the years", points: 1, dimension: reasoning }
+          - { id: twice, description: "Concludes that every group is counted exactly twice, because either of these two can be the one chosen last", points: 1, dimension: proof }
+  solution: |
+    **(a)** There are 4 places and 3 years, and every year gets at least one. So exactly one year has two students, and the others have one each.
+
+    | Year with two | Number of groups |
+    |---|---|
+    | 10 | $\dbinom{ {{a}} }{2} \times {{b}} \times {{c}} = {{x}}$ |
+    | 11 | ${{a}} \times \dbinom{ {{b}} }{2} \times {{c}} = {{y}}$ |
+    | 12 | ${{a}} \times {{b}} \times \dbinom{ {{c}} }{2} = {{z}}$ |
+
+    Altogether there are ${{x}} + {{y}} + {{z}} = {{k}}$ groups.
+
+    **(b)** In a group, order doesn't matter. But this method treats the first student chosen from a year differently from the student who is chosen last.
+
+    Every group has exactly two students, $A$ and $B$, from the same year. The method can choose $A$ for that year and $B$ last, or $B$ for that year and $A$ last. The other two students are the only ones from their years, so they must be chosen first. So every group is counted exactly twice, and the right number is ${{w}} \div 2 = {{k}}$.
+  verify: |
+    def answers(a, b, c, **rest):
+        from itertools import combinations
+        people = [(y, i) for y, n in ((10, a), (11, b), (12, c)) for i in range(n)]
+        return {"a": sum(1 for g in combinations(people, 4) if len({p[0] for p in g}) == 3)}
+
+# Rating: counts triangles by which line has two corners, then matches crossings to pairs of pairs; nearest anchor: Specialist questions near 1560.
+- id: meth.probability.combinations.points-on-two-parallel-lines
+  title: "Points on Two Parallel Lines"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { m: 4, n: 5, t: 9, p: 30, q: 40, k: 70, T: 84, v: '\frac{5}{6}', f: 6, g: 10, x: 60 }
+    - { m: 3, n: 6, t: 9, p: 18, q: 45, k: 63, T: 84, v: '\frac{3}{4}', f: 3, g: 15, x: 45 }
+    - { m: 5, n: 6, t: 11, p: 60, q: 75, k: 135, T: 165, v: '\frac{9}{11}', f: 10, g: 15, x: 150 }
+    - { m: 4, n: 6, t: 10, p: 36, q: 60, k: 96, T: 120, v: '\frac{4}{5}', f: 6, g: 15, x: 90 }
+  stem: |
+    There are {{m}} points on a line, and {{n}} points on another line that is parallel to it.
+  parts:
+    - id: a
+      prompt: |
+        How many triangles have all their corners at these points?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Three of the {{t}} points are chosen at random. Find the exact probability that they are the corners of a triangle.
+      rating: 1460
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+    - id: c
+      prompt: |
+        Every point on the first line is joined to every point on the second by a straight line segment. The points are spaced so that no three of these segments cross at the same place. How many crossing points are there between the two lines?
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{x}}' }
+  solution: |
+    **(a)** Three points on the same line don't make a triangle. So two corners are on one line and one is on the other:
+    $$\binom{ {{m}} }{2} \times {{n}} + {{m}} \times \binom{ {{n}} }{2} = {{p}} + {{q}} = {{k}}.$$
+
+    **(b)** There are $\dbinom{ {{t}} }{3} = {{T}}$ equally likely groups of three points. The probability is $\dfrac{ {{k}} }{ {{T}} } = {{v}}$.
+
+    **(c)** Two segments that cross between the lines have four different ends, two on each line. Now go the other way. Choose any two points on the first line and any two on the second. They are the corners of a shape with four sides. Of the segments that join them across, exactly one pair crosses: the two diagonals. So each choice of two points and two points gives exactly one crossing, and every crossing comes from exactly one choice:
+    $$\binom{ {{m}} }{2} \times \binom{ {{n}} }{2} = {{f}} \times {{g}} = {{x}}.$$
+  verify: |
+    def answers(m, n, **rest):
+        from itertools import combinations
+        top, low = [(i, 1) for i in range(m)], [(i, 0) for i in range(n)]
+        area = lambda a, b, c: (b[0] - a[0])*(c[1] - a[1]) - (c[0] - a[0])*(b[1] - a[1])
+        groups = list(combinations(top + low, 3))
+        good = sum(1 for g in groups if area(*g) != 0)
+        joins = [(i, j) for i in range(m) for j in range(n)]
+        cross = sum(1 for (i, j), (p, q) in combinations(joins, 2) if (i - p)*(j - q) < 0)
+        return {"a": good, "b": Rational(good, len(groups)), "c": cross}
+
+# Rating: counts groups of every size by deciding each person, then pairs each group with the people left out; nearest anchor: Specialist questions near 1590.
+- id: meth.probability.combinations.groups-of-every-size
+  title: "Groups of Every Size at Once"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1600
+  words: { p1: person, p2: person }
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1600 }
+  variants:
+    - { n: 6, T: 64, m: 4, A: 16 }
+    - { n: 8, T: 256, m: 6, A: 64 }
+    - { n: 10, T: 1024, m: 8, A: 256 }
+    - { n: 7, T: 128, m: 5, A: 32 }
+  stem: |
+    {{p1}} has {{n}} friends, and may invite any of them to dinner. {{p1}} may invite all of them, some of them or nobody. {{p2}} is one of the friends, and so is Dana.
+  parts:
+    - id: a
+      prompt: |
+        How many different groups of friends could {{p1}} invite? Count the group with nobody in it.
+      rating: 1410
+      answer: { type: numeric, key: '{{T}}' }
+    - id: b
+      prompt: |
+        How many of these groups include {{p2}} but not Dana?
+      rating: 1450
+      answer: { type: numeric, key: '{{A}}' }
+    - id: c
+      prompt: |
+        Now there are $n$ friends. Prove that the average size of all the possible groups is $\dfrac{n}{2}$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: idea, description: "Finds a way to compare or count the sizes (e.g. pairs each group with the group of friends who are left out, or counts the groups that include each friend)", points: 1, dimension: reasoning }
+          - { id: use, description: "Uses it correctly (e.g. the two sizes in each pair add to n, or each friend is in half of the groups)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the average is n/2, with every group used the same number of times", points: 1, dimension: proof }
+  solution: |
+    **(a)** Go through the friends one at a time. Each one is either invited or not, which is 2 choices, whatever was decided about the others. So there are $2^{ {{n}} } = {{T}}$ groups.
+
+    **(b)** {{p2}} must be in and Dana must be out, so there is nothing to decide for them. Each of the other {{m}} friends is in or out, which gives $2^{ {{m}} } = {{A}}$ groups.
+
+    **(c)** For every possible group, look at the friends who are *left out*. They are also a possible group, so match the two. If one group has $r$ friends, the other has $n - r$, so the two sizes add to $n$ and their average is $\dfrac{n}{2}$.
+
+    When $n \ge 1$, no group is matched with itself, so this splits all the groups into pairs. The average size in every pair is $\dfrac{n}{2}$. So the average size of all the groups is $\dfrac{n}{2}$ as well.
+  verify: |
+    def answers(n, **rest):
+        groups = range(2**n)
+        assert sum(bin(g).count("1") for g in groups) == n*2**n/Integer(2)
+        return {"a": len(groups), "b": sum(1 for g in groups if g & 1 and not g & 2)}
+
+# Rating: one idea, putting the chosen days into the gaps between the others; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.combinations.no-two-days-in-a-row
+  title: "Training Days With Rest in Between"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1700
+  words: { who: person }
+  responseSkills: { calculation: 1650, reasoning: 1700 }
+  variants:
+    - { n: 14, k: 5, r: 9, g: 10, v: 252, t: 2002, p: '\frac{18}{143}' }
+    - { n: 12, k: 4, r: 8, g: 9, v: 126, t: 495, p: '\frac{14}{55}' }
+    - { n: 10, k: 4, r: 6, g: 7, v: 35, t: 210, p: '\frac{1}{6}' }
+    - { n: 15, k: 4, r: 11, g: 12, v: 495, t: 1365, p: '\frac{33}{91}' }
+  stem: |
+    {{who}} plans to train on {{k}} of the next {{n}} days, but never on two days in a row.
+  parts:
+    - id: a
+      prompt: |
+        In how many ways can {{who}} choose the training days?
+      marks: 4
+      rating: 1700
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Instead, {{who}} chooses {{k}} of the {{n}} days completely at random. Find the exact probability that no two of them are in a row.
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}', form: [exact] }
+  solution: |
+    **(a)** There are ${{n}} - {{k}} = {{r}}$ rest days. Write them in a line first, with a gap before, between and after them:
+    $$\_\;R\;\_\;R\;\_\;\cdots\;\_\;R\;\_$$
+
+    There are {{g}} gaps. Two training days are never in a row, so each gap holds at most one training day. So choose {{k}} of the {{g}} gaps, and put one training day in each. Every such choice gives a different plan, and every allowed plan comes from one choice. The number of ways is
+    $$\binom{ {{g}} }{ {{k}} } = {{v}}.$$
+
+    **(b)** There are $\dbinom{ {{n}} }{ {{k}} } = {{t}}$ equally likely choices of {{k}} days, and {{v}} of them have no two days in a row. The probability is $\dfrac{ {{v}} }{ {{t}} } = {{p}}$.
+  verify: |
+    def answers(n, k, **rest):
+        from itertools import combinations
+        days = list(combinations(range(n), k))
+        good = sum(1 for d in days if all(b - a > 1 for a, b in zip(d, d[1:])))
+        return {"a": good, "b": Rational(good, len(days))}
+
+# Rating: counts the places left after fixing one person, then three people; nearest anchor: Specialist questions near 1470.
+- id: meth.probability.combinations.friends-on-the-same-team
+  title: "Will Friends Be on the Same Team?"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Probabilities by counting"
+  rating: 1490
+  words: { p1: person, p2: person, p3: person }
+  responseSkills: { calculation: 1450, reasoning: 1490 }
+  variants:
+    - { N: 10, m: 5, T: 252, a: 3, b: 8, x: 56, k: '\frac{4}{9}', c: 2, d: 7, y: 21, l: '\frac{1}{6}', e: 4, o: 9 }
+    - { N: 12, m: 6, T: 924, a: 4, b: 10, x: 210, k: '\frac{5}{11}', c: 3, d: 9, y: 84, l: '\frac{2}{11}', e: 5, o: 11 }
+    - { N: 8, m: 4, T: 70, a: 2, b: 6, x: 15, k: '\frac{3}{7}', c: 1, d: 5, y: 5, l: '\frac{1}{7}', e: 3, o: 7 }
+    - { N: 14, m: 7, T: 3432, a: 5, b: 12, x: 792, k: '\frac{6}{13}', c: 4, d: 11, y: 330, l: '\frac{5}{26}', e: 6, o: 13 }
+  stem: |
+    {{N}} players are split at random into a red team and a blue team, with {{m}} players in each. Three of the players, {{p1}}, {{p2}} and {{p3}}, are friends. Give exact answers.
+  parts:
+    - id: a
+      prompt: |
+        Find the probability that {{p1}} and {{p2}} are on the same team.
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Find the probability that all three friends are on the same team.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{l}}', form: [exact] }
+    - id: c
+      prompt: |
+        {{p3}} says, "There are two teams, so the probability in part (a) must be $\frac{1}{2}$." Explain why it is less than this.
+      marks: 1
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: places, description: "Explains that once one friend is on a team, that team has fewer places left than the other (or fewer teammates than opponents remain)", points: 1, dimension: reasoning }
+  solution: |
+    The red team is a group of {{m}} chosen from {{N}}, and all $\dbinom{ {{N}} }{ {{m}} } = {{T}}$ groups are equally likely.
+
+    **(a)** If both friends are on the red team, the other {{a}} red players come from the other {{b}} people. This gives $\dbinom{ {{b}} }{ {{a}} } = {{x}}$ groups. If both are on the blue team, there are {{x}} groups as well. The probability is
+    $$\frac{2 \times {{x}} }{ {{T}} } = {{k}}.$$
+
+    **(b)** In the same way, if all three are red, the other {{c}} red players come from the other {{d}} people, in $\dbinom{ {{d}} }{ {{c}} } = {{y}}$ ways. The probability is
+    $$\frac{2 \times {{y}} }{ {{T}} } = {{l}}.$$
+
+    **(c)** Once {{p1}} is on a team, that team has only {{e}} places left, but the other team still has {{m}}. {{p2}} is equally likely to get any of these {{o}} places. So {{p2}} is less likely to be on the same team than on the other one, and the probability is $\dfrac{ {{e}} }{ {{o}} }$.
+  verify: |
+    def answers(N, m, **rest):
+        from itertools import combinations
+        teams = [set(t) for t in combinations(range(N), m)]
+        same = lambda k: sum(1 for t in teams if len(t & set(range(k))) in (0, k))
+        return {"a": Rational(same(2), len(teams)), "b": Rational(same(3), len(teams))}
+
+# Rating: writes two combinations with the formula and cancels most of the factors; nearest anchor: at least one of a group (1380).
+- id: meth.probability.combinations.threes-against-twos
+  title: "More Groups of Three Than Groups of Two"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1410
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  variants:
+    - { m: 4, w: 'four times', t: 12, n: 14, a: 91, b: 364 }
+    - { m: 2, w: 'twice', t: 6, n: 8, a: 28, b: 56 }
+    - { m: 5, w: 'five times', t: 15, n: 17, a: 136, b: 680 }
+    - { m: 3, w: 'three times', t: 9, n: 11, a: 55, b: 165 }
+  stem: |
+    A chess club has $n$ members, where $n \ge 3$. There are exactly {{w}} as many ways to choose a group of 3 members as there are to choose a group of 2. Find $n$.
+  parts:
+    - id: a
+      prompt: |
+        $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    Write out both combinations:
+    $$\frac{n(n - 1)(n - 2)}{6} = {{m}} \times \frac{n(n - 1)}{2}.$$
+
+    Since $n \ge 3$, $n(n - 1)$ isn't 0, so we can divide both sides by it:
+    $$\frac{n - 2}{6} = \frac{ {{m}} }{2}, \qquad n - 2 = {{t}}, \qquad n = {{n}}.$$
+
+    Check: $\dbinom{ {{n}} }{2} = {{a}}$ and $\dbinom{ {{n}} }{3} = {{b}} = {{m}} \times {{a}}$.
+  verify: |
+    def answers(m, **rest):
+        fits = [n for n in range(3, 200) if binomial(n, 3) == m*binomial(n, 2)]
+        assert len(fits) == 1
+        return {"a": fits[0]}
+
+# Rating: one idea, matching each pair of people to a lock of their own; nearest anchor: Specialist questions near 1640.
+- id: meth.probability.combinations.locks-that-need-three-people
+  title: "Locks That Need Three People"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Who must or mustn't be chosen"
+  rating: 1720
+  responseSkills: { calculation: 1650, reasoning: 1710, proof: 1710 }
+  stem: |
+    Five people own a treasure chest. They want to put several different locks on it, and give each person the keys to some of the locks. Any number of people can have a copy of the same key. The chest opens only when every lock is open. The rules are:
+
+    - no two of the five people can open the chest by themselves
+    - any three of the five people can open it together.
+
+    So for every pair of people, there is at least one lock that neither of them can open.
+  parts:
+    - id: a
+      prompt: |
+        A certain lock can't be opened by either person in one pair. Prove that all three of the other people have a key to this lock.
+      marks: 2
+      rating: 1590
+      rubric:
+        criteria:
+          - { id: add, description: "Takes any one of the other three people together with the pair, a group of three that must be able to open the chest", points: 1, dimension: proof }
+          - { id: key, description: "Concludes that this person must have the key, because the pair doesn't", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that at least 10 locks are needed.
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: pairs, description: "Counts the pairs of people: there are 10 (5 choose 2)", points: 1, dimension: reasoning }
+          - { id: different, description: "Shows that the same lock can't be the closed lock for two different pairs, because by part (a) only the two people in the pair have no key to it", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that 10 pairs need 10 different locks", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        The owners use exactly 10 locks. How many keys does each person have?
+      rating: 1650
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** Let the pair be $A$ and $B$, and let $C$ be any one of the other three people. $A$, $B$ and $C$ are three people, so together they can open every lock, including this one. Neither $A$ nor $B$ has a key to it, so $C$ must have one. This is true for each of the other three people.
+
+    **(b)** For every pair, choose a lock that neither person in the pair can open. By part (a), the other three people all have a key to it. So the only people *without* a key to this lock are the two in the pair.
+
+    This means that the lock tells us which pair it belongs to, and two different pairs can't have the same lock. There are $\dbinom{5}{2} = 10$ pairs, so there are at least 10 different locks.
+
+    **(c)** With exactly 10 locks, there is one lock for each pair, and the keys to it go to the three people who aren't in that pair. So a person has a key to every lock whose pair doesn't include them. Those pairs are chosen from the other 4 people:
+    $$\binom{4}{2} = 6 \text{ keys}.$$
+
+    This plan does work. In any group of three people, at most two are in the pair of any one lock, so at least one of the three has its key.
+  verify: |
+    def answers():
+        from itertools import combinations as combos
+        people = range(5)
+        locks = list(combos(people, 2))   # the two people without a key
+        opens = lambda group: all(any(p not in lock for p in group) for lock in locks)
+        assert not any(opens(g) for g in combos(people, 2)) and all(opens(g) for g in combos(people, 3))
+        keys = {sum(1 for lock in locks if p not in lock) for p in people}
+        assert len(locks) == 10 and len(keys) == 1
+        return {"c": keys.pop()}
+
+# Rating: chooses the two colors first, then takes away the groups that use only one of them; nearest anchor: Specialist questions near 1550.
+- id: meth.probability.combinations.exactly-two-colors
+  title: "Four Cards of Exactly Two Colors"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing from categories"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { c: 'three', C: 3, m: 5, M: 10, P: 3, A: 210, B: 5, D: 10, E: 200, k: 600, N: 15 }
+    - { c: 'three', C: 3, m: 4, M: 8, P: 3, A: 70, B: 1, D: 2, E: 68, k: 204, N: 12 }
+    - { c: 'four', C: 4, m: 5, M: 10, P: 6, A: 210, B: 5, D: 10, E: 200, k: 1200, N: 20 }
+    - { c: 'three', C: 3, m: 6, M: 12, P: 3, A: 495, B: 15, D: 30, E: 465, k: 1395, N: 18 }
+  stem: |
+    A set of {{N}} cards has {{c}} colors. In each color there are {{m}} cards, numbered from 1 to {{m}}. In how many ways can 4 cards be chosen so that *exactly* two colors appear among them?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First choose which two colors appear. There are $\dbinom{ {{C}} }{2} = {{P}}$ ways.
+
+    These two colors have {{M}} cards between them, and there are $\dbinom{ {{M}} }{4} = {{A}}$ ways to choose 4 of these. But some of the choices use only one of the two colors. There are $\dbinom{ {{m}} }{4} = {{B}}$ of these for each color, so take away {{D}}:
+    $${{A}} - {{D}} = {{E}}.$$
+
+    Altogether there are ${{P}} \times {{E}} = {{k}}$ ways.
+
+    Without the subtraction, a group with only one color would be counted as well, once for each pair of colors that includes it.
+  verify: |
+    def answers(C, m, **rest):
+        from itertools import combinations as combos
+        cards = [(c, i) for c in range(C) for i in range(m)]
+        return {"a": sum(1 for g in combos(cards, 4) if len({c for c, _ in g}) == 2)}
+
+# Rating: counts crossing points as pairs and triangles as threes, taking away the groups that parallel lines spoil; nearest anchor: Specialist questions near 1530.
+- id: meth.probability.combinations.lines-with-some-parallel
+  title: "Crossing Points When Some Lines Are Parallel"
+  skills: { primary: meth.probability.combinations }
+  subsection: "Choosing a group"
+  rating: 1540
+  responseSkills: { calculation: 1490, reasoning: 1530 }
+  variants:
+    - { n: 10, k: 4, r: 6, A: 45, B: 6, x: 39, C: 120, D: 4, E: 36, t: 80 }
+    - { n: 9, k: 3, r: 6, A: 36, B: 3, x: 33, C: 84, D: 1, E: 18, t: 65 }
+    - { n: 12, k: 5, r: 7, A: 66, B: 10, x: 56, C: 220, D: 10, E: 70, t: 140 }
+    - { n: 8, k: 4, r: 4, A: 28, B: 6, x: 22, C: 56, D: 4, E: 24, t: 28 }
+  stem: |
+    {{n}} straight lines are drawn on a very large sheet of paper. Exactly {{k}} of them are parallel to each other. No other two lines are parallel, and no three lines pass through the same point.
+  parts:
+    - id: a
+      prompt: |
+        At how many points do two of the lines cross?
+      rating: 1420
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: |
+        In how many ways can three of the lines be chosen so that they make the sides of a triangle?
+      rating: 1540
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    **(a)** Two lines cross once, unless they are parallel. No three lines share a point, so different pairs cross at different points. There are $\dbinom{ {{n}} }{2} = {{A}}$ pairs of lines, and $\dbinom{ {{k}} }{2} = {{B}}$ of them are parallel. So there are ${{A}} - {{B}} = {{x}}$ crossing points.
+
+    **(b)** Three lines make a triangle if no two of them are parallel. There are $\dbinom{ {{n}} }{3} = {{C}}$ ways to choose three lines. Take away the choices with
+
+    - all three from the parallel lines: $\dbinom{ {{k}} }{3} = {{D}}$
+    - exactly two from the parallel lines, and one of the other {{r}}: ${{B}} \times {{r}} = {{E}}$.
+
+    This leaves ${{C}} - {{D}} - {{E}} = {{t}}$ triangles.
+  verify: |
+    def answers(n, k, **rest):
+        from itertools import combinations as combos
+        slopes = [0]*k + list(range(1, n - k + 1))
+        cross = sum(1 for g in combos(slopes, 2) if g[0] != g[1])
+        tri = sum(1 for g in combos(slopes, 3) if len(set(g)) == 3)
+        return {"a": cross, "b": tri}
+
+# Rating: a ratio of neighbors that cancels to one fraction, then the size where it passes 1; nearest anchor: Specialist questions near 1570.
+- id: meth.probability.combinations.when-bigger-groups-stop-helping
+  title: "When Larger Groups Stop Giving More Choices"
+  skills: { primary: meth.probability.combinations }
+  subsection: "The formula for nCr"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1570, proof: 1560 }
+  variants:
+    - { n: 20, h: 10, N: 21, a: '10.5', j: 11 }
+    - { n: 30, h: 15, N: 31, a: '15.5', j: 16 }
+    - { n: 24, h: 12, N: 25, a: '12.5', j: 13 }
+    - { n: 16, h: 8, N: 17, a: '8.5', j: 9 }
+  stem: |
+    There are more ways to choose 2 people from a class than to choose 1. But there aren't always more ways to choose a larger group.
+  parts:
+    - id: a
+      prompt: |
+        Let $n$ and $r$ be whole numbers with $1 \le r \le n$. Prove that
+        $$\binom{n}{r} = \frac{n - r + 1}{r} \times \binom{n}{r - 1}.$$
+      marks: 3
+      rating: 1540
+      rubric:
+        criteria:
+          - { id: formula, description: "Writes both combinations with factorials (or as products)", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels correctly, using r! = r(r − 1)! and (n − r + 1)! = (n − r + 1)(n − r)!", points: 1, dimension: reasoning }
+          - { id: finish, description: "Reaches the given result", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        A class has {{n}} students. Find the largest $r$ for which there are more groups of $r$ students than groups of $r - 1$ students. $r =$
+      rating: 1540
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: |
+        A class has $2m$ students, where $m$ is a positive whole number. Prove that there are more groups of $m$ students than groups of any other size.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: compare, description: "Uses the fraction from part (a) with n = 2m and compares it with 1", points: 1, dimension: reasoning }
+          - { id: rise, description: "Shows that the number of groups goes up for every r up to m", points: 1, dimension: proof }
+          - { id: fall, description: "Shows that the number of groups goes down from r = m + 1 on (or uses the symmetry of nCr)", points: 1, dimension: proof }
+  solution: |
+    **(a)** Start from the right side:
+    $$\frac{n - r + 1}{r} \times \frac{n!}{(r - 1)!\,(n - r + 1)!}.$$
+    Since $(n - r + 1)! = (n - r + 1) \times (n - r)!$, the factor $n - r + 1$ cancels. On the bottom, $r \times (r - 1)! = r!$. This leaves
+    $$\frac{n!}{r!\,(n - r)!} = \binom{n}{r}.$$
+
+    **(b)** There are more groups of $r$ than of $r - 1$ when the fraction is more than 1:
+    $$\frac{ {{n}} - r + 1}{r} > 1, \qquad {{N}} - r > r, \qquad r < {{a}}.$$
+    The largest whole number is $r = {{h}}$.
+
+    **(c)** With $n = 2m$, the fraction is $\dfrac{2m + 1 - r}{r}$. It is more than 1 when $2r < 2m + 1$. Since $r$ and $m$ are whole numbers, this means $r \le m$. For $r \ge m + 1$ we have $2r > 2m + 1$, so the fraction is less than 1.
+
+    So the number of groups goes up at every step from $r = 0$ to $r = m$, and down at every step after that. It is greatest at $r = m$, and nowhere else.
+  verify: |
+    def answers(n, **rest):
+        return {"b": max(r for r in range(1, n + 1) if binomial(n, r) > binomial(n, r - 1))}

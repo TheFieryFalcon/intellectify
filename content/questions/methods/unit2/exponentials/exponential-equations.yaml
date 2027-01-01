@@ -1,0 +1,1126 @@
+# Exponential equations (2.1.7): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.exponentials.exponential-equations.known-power
+  title: "Which Power Gives This Number?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1070
+  responseSkills: { calculation: 1020 }
+  variants:
+    - { b: 2, n: 64, d: 1, t: '64', v: 6 }
+    - { b: 5, n: 1, d: 25, t: '\frac{1}{25}', v: -2 }
+    - { b: 3, n: 81, d: 1, t: '81', v: 4 }
+    - { b: 10, n: 1, d: 1000, t: '0.001', v: -3 }
+    - { b: 7, n: 1, d: 1, t: '1', v: 0 }
+  stem: |
+    Solve ${{b}}^x = {{t}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write the right side as a power of ${{b}}$: ${{t}} = {{b}}^{ {{v}} }$. The bases are the same, so the indices are equal: $x = {{v}}$.
+  verify: |
+    def answers(b, n, d, **rest):
+        hits = [k for k in range(-20, 21) if Integer(b)**k == Rational(n, d)]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.undo-a-root
+  title: "Undoing a Root"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1100
+  responseSkills: { calculation: 1050 }
+  variants:
+    - { q: 3, r: 4, v: 64 }
+    - { q: 4, r: 3, v: 81 }
+    - { q: 5, r: 2, v: 32 }
+    - { q: 3, r: 10, v: 1000 }
+  stem: |
+    Solve $x^{\frac{1}{ {{q}} }} = {{r}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Raise both sides to the power ${{q}}$, which undoes the index $\dfrac{1}{ {{q}} }$: $x = {{r}}^{ {{q}} } = {{v}}$.
+  verify: |
+    def answers(q, r, v):
+        x = symbols("x", positive=True)
+        sols = solve(Eq(x**Rational(1, q), r), x)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.exponentials.exponential-equations.two-related-bases
+  title: "Two Different Powers of One Prime"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { A: 9, B: 27, s: 'x + 1', t: 'x - 2', b: 3, p: 2, q: 3, r1: 1, r2: -2, l: '2x + 2', m: '3x - 6', v: 8 }
+    - { A: 25, B: 125, s: 'x - 1', t: 'x + 2', b: 5, p: 2, q: 3, r1: -1, r2: 2, l: '2x - 2', m: '3x + 6', v: -8 }
+    - { A: 16, B: 8, s: 'x + 1', t: 'x + 3', b: 2, p: 4, q: 3, r1: 1, r2: 3, l: '4x + 4', m: '3x + 9', v: 5 }
+    - { A: 4, B: 32, s: 'x + 3', t: 'x - 3', b: 2, p: 2, q: 5, r1: 3, r2: -3, l: '2x + 6', m: '5x - 15', v: 7 }
+  stem: |
+    Solve ${{A}}^{ {{s}} } = {{B}}^{ {{t}} }$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Both bases are powers of ${{b}}$: ${{A}} = {{b}}^{ {{p}} }$ and ${{B}} = {{b}}^{ {{q}} }$. So
+    $${{b}}^{ {{p}}({{s}}) } = {{b}}^{ {{q}}({{t}}) }.$$
+
+    Equate the indices: ${{l}} = {{m}}$, so $x = {{v}}$.
+  verify: |
+    def answers(A, B, r1, r2, **rest):
+        hits = [k for k in range(-30, 31) if Integer(A)**(k + r1) == Integer(B)**(k + r2)]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.undo-a-fractional-index
+  title: "Undoing a Fractional Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1270
+  responseSkills: { calculation: 1220 }
+  variants:
+    - { p: '\frac{3}{4}', pn: 3, pd: 4, n: 27, d: 1, t: '27', i: '\frac{4}{3}', v: '81' }
+    - { p: '-\frac{2}{3}', pn: -2, pd: 3, n: 1, d: 25, t: '\frac{1}{25}', i: '-\frac{3}{2}', v: '125' }
+    - { p: '\frac{3}{2}', pn: 3, pd: 2, n: 8, d: 27, t: '\frac{8}{27}', i: '\frac{2}{3}', v: '\frac{4}{9}' }
+    - { p: '-\frac{3}{5}', pn: -3, pd: 5, n: 8, d: 1, t: '8', i: '-\frac{5}{3}', v: '\frac{1}{32}' }
+  stem: |
+    Solve $x^{ {{p}} } = {{t}}$ for $x > 0$, giving an exact answer.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    Raise both sides to the power ${{i}}$, because ${{p}} \times \left({{i}}\right) = 1$:
+    $$x = \left({{t}}\right)^{ {{i}} } = {{v}}.$$
+  verify: |
+    def answers(pn, pd, n, d, **rest):
+        x = symbols("x", positive=True)
+        # Clear the index with whole powers: x^pn = (n/d)^pd.
+        sols = solve(Eq(x**pn, Rational(n, d)**pd), x)
+        assert len(sols) == 1
+        return {"a": sols[0]}
+
+- id: meth.exponentials.exponential-equations.isolate-then-solve
+  title: "Leaving the Power on Its Own"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1250
+  requiresCalculator: true
+  responseSkills: { calculation: 1200 }
+  variants:
+    - { k: 3, b: '1.5', op: '-', c: 4, r: 20, u: 24, w: '8', v: '5.128533874', s: '5.13' }
+    - { k: 2, b: '1.2', op: '-', c: 5, r: 31, u: 36, w: '18', v: '15.853154222', s: '15.85' }
+    - { k: 7, b: '1.1', op: '-', c: 3, r: 60, u: 63, w: '9', v: '23.053409214', s: '23.05' }
+    - { k: 4, b: '0.8', op: '+', c: 1, r: 2, u: 1, w: '0.25', v: '6.212567439', s: '6.21' }
+  stem: |
+    Solve ${{k}} \times {{b}}^x {{op}} {{c}} = {{r}}$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Leave the power on its own first: ${{k}} \times {{b}}^x = {{u}}$, so ${{b}}^x = {{w}}$.
+
+    ${{w}}$ isn't a convenient power of ${{b}}$, so use a calculator's solve command, or find where the graph of $y = {{b}}^x$ meets the line $y = {{w}}$: $x \approx {{s}}$.
+  verify: |
+    def answers(k, b, op, c, r, **rest):
+        x = symbols("x")
+        shift = c if op == "+" else -c
+        return {"a": nsolve(k*Rational(b)**x + shift - r, x, 6, prec=20)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.exponentials.exponential-equations.two-unknown-indices
+  title: "Two Equations, Two Unknown Indices"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410 }
+  stem: |
+    Find $x$ and $y$ if $4^x \times 8^y = \dfrac{1}{2}$ and $\dfrac{9^x}{3^y} = 27$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: $y =$
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    Write the first equation with base 2: $2^{2x} \times 2^{3y} = 2^{-1}$, so $2x + 3y = -1$.
+
+    Write the second with base 3: $3^{2x - y} = 3^3$, so $2x - y = 3$.
+
+    Subtract the second from the first: $4y = -4$, so $y = -1$. Then $2x + 1 = 3$ and $x = 1$.
+  verify: |
+    def answers():
+        hits = [(x, y) for x in range(-12, 13) for y in range(-12, 13)
+                if Integer(4)**x * Integer(8)**y == Rational(1, 2) and Integer(9)**x / Integer(3)**y == 27]
+        assert len(hits) == 1
+        return {"a": hits[0][0], "b": hits[0][1]}
+
+- id: meth.exponentials.exponential-equations.product-of-roots-equation
+  title: "Two Roots of the Same Unknown"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { p: 2, q: 3, lhs: '\sqrt{x} \times \sqrt[3]{x}', sum: '\frac{1}{2} + \frac{1}{3} = \frac{5}{6}', r: 32, i: '\frac{6}{5}', v: 64 }
+    - { p: 2, q: 4, lhs: '\sqrt{x} \times \sqrt[4]{x}', sum: '\frac{1}{2} + \frac{1}{4} = \frac{3}{4}', r: 125, i: '\frac{4}{3}', v: 625 }
+    - { p: 3, q: 6, lhs: '\sqrt[3]{x} \times \sqrt[6]{x}', sum: '\frac{1}{3} + \frac{1}{6} = \frac{1}{2}', r: 9, i: '2', v: 81 }
+  stem: |
+    Solve ${{lhs}} = {{r}}$.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Write the radicals as fractional indices and add them: ${{sum}}$. So the left side is a single power of $x$.
+
+    Undo that index by raising both sides to the power ${{i}}$, which gives $x = {{r}}^{ {{i}} } = {{v}}$.
+  verify: |
+    def answers(p, q, r, **rest):
+        # Put x = u^12, so that every root is a whole power of u.
+        u = symbols("u", positive=True)
+        sols = solve(Eq(u**(12//p + 12//q), r), u)
+        assert len(sols) == 1
+        return {"a": simplify(sols[0]**12)}
+
+- id: meth.exponentials.exponential-equations.sum-of-two-powers
+  title: "When Two Powers Are Added"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1420 }
+  variants:
+    - { b: 3, op: '-', sq: 9, f: 8, r: 72, w: 9, e: '3^2', x1: '2', v: '3' }
+    - { b: 5, op: '+', sq: 25, f: 26, r: 130, w: 5, e: '5^1', x1: '1', v: '2' }
+    - { b: 2, op: '+', sq: 4, f: 5, r: 80, w: 16, e: '2^4', x1: '4', v: '5' }
+    - { b: 4, op: '-', sq: 16, f: 15, r: 30, w: 2, e: '4^{\frac{1}{2}}', x1: '\frac{1}{2}', v: '\frac{3}{2}' }
+  stem: |
+    Solve ${{b}}^{x + 1} {{op}} {{b}}^{x - 1} = {{r}}$, giving an exact answer.
+  parts:
+    - id: a
+      prompt: $x =$
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The left side isn't a single power, so the indices can't be equated yet. Factorize, using the smaller power ${{b}}^{x - 1}$. Since ${{b}}^{x + 1} = {{b}}^2 \times {{b}}^{x - 1}$,
+    $${{b}}^{x - 1}({{sq}} {{op}} 1) = {{r}}, \qquad \text{so} \qquad {{b}}^{x - 1} = \frac{ {{r}} }{ {{f}} } = {{w}}.$$
+
+    Now ${{w}} = {{e}}$, so $x - 1 = {{x1}}$ and $x = {{v}}$.
+  verify: |
+    def answers(b, op, r, **rest):
+        s = 1 if op == "+" else -1
+        # The left side changes in one direction only, so there is one solution: search the halves.
+        hits = [Rational(k, 2) for k in range(-20, 21)
+                if simplify(Integer(b)**(Rational(k, 2) + 1) + s*Integer(b)**(Rational(k, 2) - 1) - r) == 0]
+        assert len(hits) == 1
+        return {"a": hits[0]}
+
+- id: meth.exponentials.exponential-equations.curve-and-line
+  title: "Where 3ˣ Equals x + 4"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1400
+  requiresCalculator: true
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  stem: |
+    The equation $3^x = x + 4$ has exactly two solutions. Find each one, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: The smaller solution, $x =$
+      answer: { type: numeric, key: '-3.987483384' }
+    - id: b
+      prompt: The larger solution, $x =$
+      answer: { type: numeric, key: '1.561918766' }
+  solution: |
+    The unknown is both in the index and outside it, so index laws can't solve this. Draw $y = 3^x$ and $y = x + 4$ on a calculator, and find where they cross.
+
+    - On the left, $3^x$ is very close to 0, so the line crosses the curve just after it crosses the $x$-axis at $x = -4$: $x \approx -3.99$.
+    - On the right, $3^1 = 3 < 5$ but $3^2 = 9 > 6$, so there is a solution between 1 and 2: $x \approx 1.56$.
+
+    A solve command may give only one of these, so the graph is the safer check.
+  verify: |
+    def answers():
+        x = symbols("x")
+        f = 3**x - x - 4
+        return {"a": nsolve(f, x, (-5, -3), solver="bisect", prec=20), "b": nsolve(f, x, (1, 2), solver="bisect", prec=20)}
+
+- id: meth.exponentials.exponential-equations.true-for-every-x
+  title: "An Exponential Equation True for Every x"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1460
+  responseSkills: { calculation: 1410, reasoning: 1450 }
+  stem: |
+    For one value of $k$, the equation $27^{2x + k} = \sqrt{3} \times 9^{3x - 1}$ is true for every real number $x$. For any other value of $k$ it has no solutions. Find $k$ exactly.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '-\frac{1}{2}', form: [exact] }
+  solution: |
+    Write everything with base 3.
+    - Left: $27^{2x + k} = 3^{3(2x + k)} = 3^{6x + 3k}$.
+    - Right: $\sqrt{3} \times 9^{3x - 1} = 3^{\frac{1}{2}} \times 3^{6x - 2} = 3^{6x - \frac{3}{2}}$.
+
+    Equate the indices: $6x + 3k = 6x - \dfrac{3}{2}$. The $6x$ cancels, which leaves $3k = -\dfrac{3}{2}$.
+
+    So the equation is true for every $x$ when $k = -\dfrac{1}{2}$, and for no $x$ otherwise.
+  verify: |
+    def answers():
+        k = symbols("k", real=True)
+        found = set()
+        for x0 in (-2, 0, 1, 5):
+            c = sqrt(3) * Integer(9)**(3*x0 - 1) / Integer(27)**(2*x0)
+            # 27^k = c
+            found.add(nsimplify(N(log(c)/log(27), 30), rational=True, tolerance=1e-20))
+        assert len(found) == 1
+        return {"a": found.pop()}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.exponentials.exponential-equations.matching-prime-powers
+  title: "Three Bases, Three Primes"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  stem: |
+    $a$, $b$ and $c$ are positive integers with $6^a \times 10^b \times 15^c = 2^7 \times 3^5 \times 5^4$. Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: $a, b, c$, in that order
+      answer: { type: list, key: ['4', '3', '1'] }
+  solution: |
+    Break each base into primes: $6 = 2 \times 3$, $10 = 2 \times 5$ and $15 = 3 \times 5$. The left side is
+    $$2^a3^a \times 2^b5^b \times 3^c5^c = 2^{a + b} \times 3^{a + c} \times 5^{b + c}.$$
+
+    A whole number breaks into primes in only one way, so the index of each prime must match:
+    $$a + b = 7, \qquad a + c = 5, \qquad b + c = 4.$$
+
+    Add all three: $2(a + b + c) = 16$, so $a + b + c = 8$. Subtract each equation from this: $c = 1$, $b = 3$ and $a = 4$.
+  verify: |
+    def answers():
+        target = 2**7 * 3**5 * 5**4
+        hits = [(a, b, c) for a in range(1, 14) for b in range(1, 14) for c in range(1, 14) if 6**a * 10**b * 15**c == target]
+        assert len(hits) == 1
+        return {"a": list(hits[0])}
+
+- id: meth.exponentials.exponential-equations.unknown-base-and-index
+  title: "The Unknown in the Base and the Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    Find every positive number $x$ with $x^{\sqrt{x}} = \left(\sqrt{x}\right)^x$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['1', '4'] }
+  solution: |
+    Write the right side with base $x$: $\left(x^{\frac{1}{2}}\right)^x = x^{\frac{x}{2}}$. The equation is
+    $$x^{\sqrt{x}} = x^{\frac{x}{2}}.$$
+
+    Equal powers of the same base have equal indices only when the base is not 1, so there are two cases.
+
+    **If $x = 1$,** both sides are 1, so $x = 1$ is a solution.
+
+    **If $x \ne 1$,** the indices are equal: $\sqrt{x} = \dfrac{x}{2}$. Since $x = \sqrt{x} \times \sqrt{x}$ and $\sqrt{x} > 0$, divide both sides by $\sqrt{x}$: $1 = \dfrac{\sqrt{x}}{2}$. So $\sqrt{x} = 2$ and $x = 4$.
+
+    Check: $4^{\sqrt{4}} = 16$ and $2^4 = 16$. The solutions are 1 and 4.
+  verify: |
+    def answers():
+        import math
+        # Compare the logarithms of the two sides across (0, 50] and locate every zero.
+        g = lambda t: math.sqrt(t)*math.log(t) - t*math.log(math.sqrt(t))
+        zeros, step = [], 0.01
+        t = 0.013
+        while t < 50:
+            if g(t)*g(t + step) < 0:
+                lo, hi = t, t + step
+                for _ in range(80):
+                    mid = (lo + hi)/2
+                    if g(lo)*g(mid) <= 0:
+                        hi = mid
+                    else:
+                        lo = mid
+                zeros.append(Rational(round(lo*10**8), 10**8))
+            t += step
+        return {"a": zeros}
+
+- id: meth.exponentials.exponential-equations.line-cuts-a-gap-of-three
+  title: "A Line That Cuts y = 2ˣ Three Apart"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1600
+  requiresCalculator: true
+  responseSkills: { calculation: 1550, reasoning: 1590 }
+  stem: |
+    The line $y = x + k$ meets the graph of $y = 2^x$ at two points whose $x$-coordinates differ by 3. Find $k$, correct to 2 decimal places.
+  parts:
+    - id: a
+      prompt: $k =$
+      answer: { type: numeric, key: '1.65096385' }
+  solution: |
+    Let the $x$-coordinates be $p$ and $p + 3$. Both points are on the line and on the curve:
+    $$2^p = p + k, \qquad 2^{p + 3} = p + 3 + k.$$
+
+    Subtract the first from the second. The $p$ and $k$ cancel on the right:
+    $$2^{p + 3} - 2^p = 3, \qquad \text{so} \qquad 7 \times 2^p = 3 \qquad \text{and} \qquad 2^p = \frac{3}{7}.$$
+
+    A calculator gives $p \approx -1.2224$. From the first equation, $k = 2^p - p = \dfrac{3}{7} + 1.2224 \approx 1.65$.
+  verify: |
+    def answers():
+        p, k = symbols("p k")
+        sol = nsolve([2**p - p - k, 2**(p + 3) - p - 3 - k], [p, k], [-1, 1.5], prec=20)
+        return {"a": sol[1]}
+
+- id: meth.exponentials.exponential-equations.swapped-base-and-index
+  title: "Swapping the Base and the Index"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1650
+  responseSkills: { calculation: 1600, reasoning: 1640 }
+  stem: |
+    $a$ and $b$ are positive numbers with $a^b = b^a$ and $b = ka$, where $k$ is positive and not 1.
+  parts:
+    - id: a
+      prompt: Find $a$ in terms of $k$.
+      rating: 1650
+      answer: { type: expression, key: 'k^{\frac{1}{k - 1}}', vars: { k: { domain: [1.5, 6] } } }
+    - id: b
+      prompt: Find the exact value of $b$ when $k = \dfrac{3}{2}$.
+      rating: 1650
+      answer: { type: numeric, key: '\frac{27}{8}', form: [exact] }
+  solution: |
+    **(a)** Substitute $b = ka$: $a^{ka} = (ka)^a$.
+
+    Every index has the factor $a$, and $a > 0$, so raise both sides to the power $\dfrac{1}{a}$:
+    $$a^k = ka.$$
+
+    Divide by $a$: $a^{k - 1} = k$. Since $k \ne 1$, undo the index by raising both sides to the power $\dfrac{1}{k - 1}$:
+    $$a = k^{\frac{1}{k - 1}}.$$
+
+    **(b)** With $k = \dfrac{3}{2}$, $\dfrac{1}{k - 1} = 2$. So $a = \left(\dfrac{3}{2}\right)^2 = \dfrac{9}{4}$ and $b = \dfrac{3}{2} \times \dfrac{9}{4} = \dfrac{27}{8}$.
+  verify: |
+    def answers():
+        k, a = symbols("k a", positive=True)
+        # From b*ln(a) = a*ln(b) with b = k*a: k*ln(a) = ln(k) + ln(a).
+        s = solve(Eq(k*log(a), log(k) + log(a)), a)
+        assert len(s) == 1
+        a1 = nsimplify(N(s[0].subs(k, Rational(3, 2)), 30), rational=True, tolerance=1e-20)
+        b1 = a1*Rational(3, 2)
+        assert abs(N(a1**b1 - b1**a1, 30)) < 1e-20
+        return {"a": s[0].rewrite(Pow), "b": b1}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.exponentials.exponential-equations.three-four-five-powers
+  title: "3ˣ + 4ˣ = 5ˣ Has One Solution"
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.exponentials.exponential-graphs] }
+  subsection: "Writing both sides with one base"
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700, clarity: 1660, synthesis: 1690 }
+  stem: |
+    Prove that $x = 2$ is the only real solution of $3^x + 4^x = 5^x$.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: check, description: "Shows that x = 2 is a solution", points: 1, dimension: reasoning }
+          - { id: rewrite, description: "Rewrites the equation so that one side changes in only one direction (e.g. divides by 5^x to get (3/5)^x + (4/5)^x = 1)", points: 2, dimension: proof }
+          - { id: direction, description: "Justifies the direction (e.g. both bases are between 0 and 1, so both powers decrease and so does their sum)", points: 1, dimension: reasoning }
+          - { id: only, description: "Concludes there is no solution on either side of x = 2", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **It is a solution.** $3^2 + 4^2 = 9 + 16 = 25 = 5^2$.
+
+    **There are no others.** $5^x$ is never 0, so divide both sides by it:
+    $$\left(\frac{3}{5}\right)^x + \left(\frac{4}{5}\right)^x = 1.$$
+    This equation has exactly the same solutions as the original.
+
+    Both bases are between 0 and 1, so each power on the left decreases as $x$ increases. Therefore their sum decreases too.
+
+    The sum is 1 at $x = 2$. For $x < 2$ it is greater than 1, and for $x > 2$ it is less than 1. So it equals 1 only at $x = 2$.
+
+- id: meth.exponentials.exponential-equations.powers-that-differ-by-one
+  title: "A Power of 3 Just After a Power of 2"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1790
+  responseSkills: { reasoning: 1780, proof: 1780, clarity: 1740 }
+  stem: |
+    Find every pair of positive integers $m$ and $n$ with $3^n - 2^m = 1$, and prove that there are no others.
+
+    You may use this fact: when $n$ is odd, $3^n$ is 3 more than a multiple of 4.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: pairs, description: "Finds both solutions: m = 1, n = 1 and m = 3, n = 2", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits into cases that cover every n (e.g. n odd and n even)", points: 1, dimension: proof }
+          - { id: odd, description: "Settles odd n (e.g. by the given fact, 2^m = 3ⁿ − 1 isn't a multiple of 4, so m = 1 and n = 1)", points: 1, dimension: reasoning }
+          - { id: even, description: "For even n = 2k, factorizes 2^m as (3^k − 1)(3^k + 1) and notes both factors are powers of 2", points: 2, dimension: reasoning }
+          - { id: differ, description: "Uses the factors differing by 2 to force 2 and 4, so k = 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    The equation is $2^m = 3^n - 1$. Treat odd and even $n$ separately.
+
+    **If $n$ is odd.** By the given fact, $3^n$ is 3 more than a multiple of 4. (It is true for $3^1 = 3$, and going to the next odd index adds $9 \times 3^n - 3^n = 8 \times 3^n$, a multiple of 4.) So $2^m = 3^n - 1$ is 2 more than a multiple of 4, and it is not a multiple of 4 itself. The only possibility is $m = 1$. Then $3^n = 3$ and $n = 1$.
+
+    **If $n$ is even.** Write $n = 2k$, where $k$ is a positive integer. The right side is a difference of two squares:
+    $$2^m = 3^{2k} - 1 = (3^k - 1)(3^k + 1).$$
+
+    The only factors of a power of 2 are powers of 2, so $3^k - 1$ and $3^k + 1$ are both powers of 2. They differ by 2.
+
+    The powers of 2 are $1, 2, 4, 8, 16, \ldots$ The gap from 2 to 4 is 2. From 4 onward, any two different powers of 2 are at least 4 apart, and 1 is an odd distance from every other power. So the factors are 2 and 4.
+
+    Then $3^k - 1 = 2$, so $k = 1$ and $n = 2$. This gives $2^m = 8$ and $m = 3$.
+
+    So the only pairs are $m = 1$, $n = 1$ (since $3 - 2 = 1$) and $m = 3$, $n = 2$ (since $9 - 8 = 1$).
+
+# Rating: undoes a fractional index, then uses it on a ratio with no starting values; nearest anchor: a three-set Venn count (1420), easier because the rule is given.
+- id: meth.exponentials.exponential-equations.years-of-the-planets
+  title: "How Far Out Is a Planet With a Long Year?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1410
+  responseSkills: { calculation: 1390, reasoning: 1400 }
+  variants:
+    - { T: 27, k: 9, r: 8, R: '2^3', c: 2, j: 4 }
+    - { T: 8, k: 4, r: 27, R: '3^3', c: 3, j: 9 }
+    - { T: 125, k: 25, r: 8, R: '2^3', c: 2, j: 4 }
+    - { T: 64, k: 16, r: 27, R: '3^3', c: 3, j: 9 }
+  stem: |
+    A planet's distance from its star is $d$ times the Earth's distance from the Sun. For stars like the Sun, the planet takes $T = d^{\frac{3}{2}}$ years to go around its star once.
+  parts:
+    - id: a
+      prompt: A planet takes {{T}} years to go around its star. Find $d$.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Two planets go around the same star. One takes {{r}} times as long as the other to go around. How many times as far from the star is it?
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{j}}' }
+  solution: |
+    **(a)** Solve $d^{\frac{3}{2}} = {{T}}$ by raising both sides to the power $\dfrac{2}{3}$, since $\dfrac{3}{2} \times \dfrac{2}{3} = 1$:
+    $$d = {{T}}^{\frac{2}{3}} = \left(\sqrt[3]{ {{T}} }\right)^2 = {{k}}.$$
+
+    **(b)** Let the distances be $a$ and $b$, where the planet at distance $b$ takes longer. Then
+    $$\frac{b^{\frac{3}{2}}}{a^{\frac{3}{2}}} = \left(\frac{b}{a}\right)^{\frac{3}{2}} = {{r}}.$$
+
+    This is the same kind of equation, with the ratio $\dfrac{b}{a}$ as the unknown. Since ${{r}} = {{R}}$,
+    $$\frac{b}{a} = {{r}}^{\frac{2}{3}} = {{c}}^2 = {{j}}.$$
+
+    The longer year needs {{j}} times the distance, whatever the two distances are.
+  verify: |
+    def answers(T, r, **rest):
+        d, q = symbols("d q", positive=True)
+        s = solve(d**3 - T**2, d)
+        u = solve(q**3 - r**2, q)
+        return {"a": s[0], "b": u[0]}
+
+# Rating: sees that different bases can be joined when the indices match; nearest anchor: solve XA = X + B (1480).
+- id: meth.exponentials.exponential-equations.bases-with-nothing-in-common
+  title: "Two Bases With Nothing in Common"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1470 }
+  variants:
+    - { l: '5^{2x - 6}', r: '7^{x - 3}', a: 5, b: 7, m: 2, c: -6, d: -3, u: '2(x - 3)', s: '25^{x - 3}', q: '\left(\frac{25}{7}\right)^{x - 3}', w: 'x - 3', k: 3 }
+    - { l: '3^{4x - 8}', r: '10^{x - 2}', a: 3, b: 10, m: 4, c: -8, d: -2, u: '4(x - 2)', s: '81^{x - 2}', q: '\left(\frac{81}{10}\right)^{x - 2}', w: 'x - 2', k: 2 }
+    - { l: '2^{3x + 3}', r: '5^{x + 1}', a: 2, b: 5, m: 3, c: 3, d: 1, u: '3(x + 1)', s: '8^{x + 1}', q: '\left(\frac{8}{5}\right)^{x + 1}', w: 'x + 1', k: -1 }
+    - { l: '6^{2x - 10}', r: '11^{x - 5}', a: 6, b: 11, m: 2, c: -10, d: -5, u: '2(x - 5)', s: '36^{x - 5}', q: '\left(\frac{36}{11}\right)^{x - 5}', w: 'x - 5', k: 5 }
+  stem: |
+    Solve ${{l}} = {{r}}$ without a calculator, giving the exact answer.
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 3
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    {{a}} and {{b}} aren't powers of the same whole number. But the two *indices* are related: the one on the left is ${{u}}$. So
+    $${{l}} = {{s}}.$$
+
+    Now both sides have the index ${{w}}$. Divide both sides by the right side, which is never 0, and join the powers:
+    $${{q}} = 1.$$
+
+    A power of a positive number other than 1 equals 1 only when its index is 0. So ${{w}} = 0$, and $x = {{k}}$ is the only solution.
+  verify: |
+    def answers(a, b, m, c, d, **rest):
+        x = symbols("x", real=True)
+        # Take logarithms of both sides: a linear equation, so it has one solution.
+        s = solve((m*x + c)*log(a) - (x + d)*log(b), x)
+        assert len(s) == 1
+        g = Integer(round(N(s[0], 25)))
+        assert Integer(a)**(m*g + c) == Integer(b)**(g + d)
+        return {"a": g}
+
+# Rating: finds every crossing of two curves, one of which a solve command may miss; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.exponentials.exponential-equations.square-against-exponential
+  title: "Where x² Equals 2ˣ"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1500
+  requiresCalculator: true
+  responseSkills: { calculation: 1450, reasoning: 1500 }
+  stem: |
+    Compare the graphs of $y = x^2$ and $y = a^x$ for two values of $a$.
+  parts:
+    - id: a
+      prompt: The equation $2^x = x^2$ has two whole-number solutions. Find both.
+      rating: 1400
+      answer: { type: set, key: ['2', '4'] }
+    - id: b
+      prompt: It has one more solution. Find it, correct to 2 decimal places.
+      rating: 1460
+      answer: { type: numeric, key: '-0.76666469596212' }
+    - id: c
+      prompt: How many real solutions does $3^x = x^2$ have?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '1' }
+  solution: |
+    **(a)** Try small whole numbers. $2^2 = 4 = 2^2$ and $2^4 = 16 = 4^2$, so $x = 2$ and $x = 4$ both work.
+
+    **(b)** Draw both graphs. To the left of the $y$-axis, $y = x^2$ falls toward 0 and $y = 2^x$ rises toward 1, so they must cross there. A calculator gives $x \approx -0.77$. For negative numbers further left, $x^2$ is large and $2^x$ is close to 0, so they don't cross again.
+
+    **(c)** On the left the same thing happens, so there is one negative solution, near $-0.69$.
+
+    On the right, the graph shows $3^x$ above $x^2$ all the way. For example, $3^1 = 3 > 1$, $3^2 = 9 > 4$ and $3^3 = 27 > 9$. So there are no positive solutions, and the equation has 1 solution.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        whole = [v for v in range(1, 60) if 2**v == v**2]
+        neg = nsolve(2**x - x**2, x, (-2, 0), solver="bisect", prec=20)
+        def crossings(a):
+            s = [sign(N(a**Rational(i, 100) - Rational(i, 100)**2)) for i in range(-1001, 1002, 2)]
+            return sum(1 for i in range(len(s) - 1) if s[i] != s[i + 1])
+        assert crossings(2) == 3
+        return {"a": whole, "b": neg, "c": crossings(3)}
+
+# Rating: combines two equations by multiplying and dividing instead of adding; nearest anchor: Specialist questions near 1560.
+- id: meth.exponentials.exponential-equations.multiply-the-equations
+  title: "Multiplying Two Equations Together"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1560
+  responseSkills: { calculation: 1530, reasoning: 1560 }
+  variants:
+    - { p: 72, q: 108, a: 2, b: 3, n: 7776, m: 6, r: '\frac{2}{3}', s: 4 }
+    - { p: 432, q: 576, a: 3, b: 4, n: 248832, m: 12, r: '\frac{3}{4}', s: 9 }
+    - { p: 200, q: 500, a: 2, b: 5, n: 100000, m: 10, r: '\frac{2}{5}', s: 4 }
+    - { p: 500, q: 200, a: 5, b: 2, n: 100000, m: 10, r: '\frac{5}{2}', s: 25 }
+  stem: |
+    $a$ and $b$ are positive numbers, not necessarily whole numbers, with
+    $$a^3b^2 = {{p}} \qquad \text{and} \qquad a^2b^3 = {{q}}.$$
+  parts:
+    - id: a
+      prompt: Find $a$ and $b$, in that order.
+      marks: 4
+      answer: { type: list, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Adding or subtracting these equations doesn't help, but multiplying and dividing them does.
+
+    **Multiply.** The left sides give $a^5b^5 = (ab)^5$, so $(ab)^5 = {{p}} \times {{q}} = {{n}}$. Raise both sides to the power $\dfrac{1}{5}$: $ab = {{n}}^{\frac{1}{5}} = {{m}}$.
+
+    **Divide.** $\dfrac{a^3b^2}{a^2b^3} = \dfrac{a}{b}$, so $\dfrac{a}{b} = \dfrac{ {{p}} }{ {{q}} } = {{r}}$.
+
+    Now multiply these two results together:
+    $$a^2 = ab \times \frac{a}{b} = {{m}} \times {{r}} = {{s}}.$$
+
+    Since $a$ is positive, $a = {{a}}$. Then $b = \dfrac{ {{m}} }{ {{a}} } = {{b}}$.
+  verify: |
+    def answers(p, q, **rest):
+        # Take logarithms: a linear system for ln a and ln b.
+        u, v = symbols("u v")
+        s = solve([3*u + 2*v - log(p), 2*u + 3*v - log(q)], [u, v])
+        a, b = [Integer(round(N(exp(s[w]), 25))) for w in (u, v)]
+        assert a**3*b**2 == p and a**2*b**3 == q
+        return {"a": [a, b]}
+
+# Rating: finds a comparison of two powers that avoids solving either equation; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.exponentials.exponential-equations.half-the-rate-twice-the-time
+  title: "Half the Rate, but Not Twice the Time"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1610
+  requiresCalculator: true
+  responseSkills: { calculation: 1330, reasoning: 1600, proof: 1610 }
+  stem: |
+    One town grows by 2% each year, and another by 1% each year. Let $x$ be the solution of $1.02^x = 2$, and let $y$ be the solution of $1.01^y = 2$. So the towns take $x$ years and $y$ years to double.
+  parts:
+    - id: a
+      prompt: Find $y - 2x$, correct to 2 decimal places.
+      marks: 2
+      rating: 1380
+      answer: { type: numeric, key: '-0.344860668718' }
+    - id: b
+      prompt: |
+        Prove that $y < 2x$, without using a calculator to solve either equation. (It may help to compare $1.01^{2x}$ with 2.)
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: square, description: "Compares the growth of the second town over 2 years with the first town's over 1 year: 1.01² = 1.0201 > 1.02", points: 1, dimension: reasoning }
+          - { id: raise, description: "Raises both to the power x, where x > 0, to show that 1.01 to the power 2x is greater than 2", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that y < 2x, because 1.01 to a power increases as the index increases", points: 1, dimension: proof }
+  solution: |
+    **(a)** A calculator gives $x \approx 35.0028$ and $y \approx 69.6607$. So $y - 2x \approx -0.34$. The slower town takes a little less than twice as long.
+
+    **(b)** Over 2 years, the slower town is multiplied by $1.01^2 = 1.0201$. This is more than $1.02$, because there is growth on the growth.
+
+    Raise both sides of $1.01^2 > 1.02$ to the power $x$. Since $x > 0$, the larger base gives the larger power:
+    $$1.01^{2x} = \left(1.01^2\right)^x > 1.02^x = 2.$$
+
+    So after $2x$ years the slower town has *more* than doubled. It is exactly doubled after $y$ years. The function $1.01^t$ increases as $t$ increases, so $y$ must come before $2x$. That is, $y < 2x$.
+  verify: |
+    def answers():
+        t = symbols("t", real=True)
+        x = nsolve(Rational(102, 100)**t - 2, t, 35, prec=25)
+        y = nsolve(Rational(101, 100)**t - 2, t, 70, prec=25)
+        return {"a": y - 2*x}
+
+# Third batch of extra questions, 25 December 2026
+
+# Rating: a graph that dips below 1 gives two solutions, which a solve command can miss; nearest anchor: a three-set Venn count (1420).
+- id: meth.exponentials.exponential-equations.number-to-its-own-power
+  title: "A Number to Its Own Power"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1430
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1410 }
+  stem: |
+    Look at the graph of $y = x^x$ for $x > 0$ on a calculator, where the unknown is in the base *and* in the index.
+  parts:
+    - id: a
+      prompt: |
+        Solve $x^x = 100$, correct to 2 decimal places. $x =$
+      rating: 1390
+      answer: { type: numeric, key: '3.5972850235' }
+    - id: b
+      prompt: |
+        The equation $x^x = 0.8$ has two solutions. Find the smaller one, correct to 2 decimal places. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '0.0946497109' }
+    - id: c
+      prompt: |
+        Find the larger one, correct to 2 decimal places. $x =$
+      rating: 1430
+      answer: { type: numeric, key: '0.73953365' }
+  solution: |
+    There is no common base to use, so work from the graph.
+
+    **(a)** Trap the solution first: $3^3 = 27$ and $4^4 = 256$, so it is between 3 and 4. The graph of $y = x^x$ crosses $y = 100$ once, at $x \approx 3.60$.
+
+    **(b)** and **(c)** For $x$ between 0 and 1, the graph starts near a height of 1, falls to a lowest point of about 0.69, and climbs back to 1 at $x = 1$. So the line $y = 0.8$ crosses it twice, at $x \approx 0.09$ and at $x \approx 0.74$.
+
+    A solve command often gives only one of these. The graph shows that there are two.
+  verify: |
+    def answers(**rest):
+        import mpmath as mp
+        mp.mp.dps = 30
+        f = lambda c: (lambda t: t*mp.log(t) - mp.log(c))
+        low = mp.exp(-1)
+        return {"a": Float(mp.findroot(f(100), (3, 4), solver="anderson"), 20),
+                "b": Float(mp.findroot(f(mp.mpf(4)/5), (mp.mpf("0.001"), low), solver="anderson"), 20),
+                "c": Float(mp.findroot(f(mp.mpf(4)/5), (low, 1), solver="anderson"), 20)}
+
+# Rating: thinks about signs before undoing a fractional index; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.exponentials.exponential-equations.roots-of-negative-numbers
+  title: "Fractional Indices With Negative Numbers"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1450 }
+  variants:
+    - { A: 4, a: 2, x: 8, B: 8, b: 2, y: 32 }
+    - { A: 9, a: 3, x: 27, B: 27, b: 3, y: 243 }
+    - { A: 16, a: 4, x: 64, B: 8, b: 2, y: 32 }
+    - { A: 25, a: 5, x: 125, B: 27, b: 3, y: 243 }
+  stem: |
+    Every real number has exactly one real cube root and one real fifth root, even if the number is negative. For example, $\sqrt[3]{-8} = -2$. So for any real $x$ we can write
+    $$x^{\frac{2}{3}} = \left(\sqrt[3]{x}\right)^2 \qquad \text{and} \qquad x^{\frac{3}{5}} = \left(\sqrt[5]{x}\right)^3.$$
+  parts:
+    - id: a
+      prompt: |
+        Find all the real solutions of $x^{\frac{2}{3}} = {{A}}$. $x =$
+      marks: 2
+      rating: 1450
+      answer: { type: set, key: ['{{x}}', '-{{x}}'] }
+    - id: b
+      prompt: |
+        Find all the real solutions of $x^{\frac{3}{5}} = -{{B}}$. $x =$
+      marks: 2
+      rating: 1420
+      answer: { type: set, key: ['-{{y}}'] }
+    - id: c
+      prompt: |
+        For which value of $k$ does $x^{\frac{2}{3}} = k$ have exactly one real solution? $k =$
+      rating: 1440
+      answer: { type: numeric, key: '0' }
+  solution: |
+    **(a)** The equation says that $\left(\sqrt[3]{x}\right)^2 = {{A}}$. Two numbers have this square, so
+    $$\sqrt[3]{x} = {{a}} \quad \text{or} \quad \sqrt[3]{x} = -{{a}}.$$
+    Cube both: $x = {{x}}$ or $x = -{{x}}$.
+
+    **(b)** The equation says that $\left(\sqrt[5]{x}\right)^3 = -{{B}}$. Only one real number has this cube, so $\sqrt[5]{x} = -{{b}}$. Then $x = (-{{b}})^5 = -{{y}}$.
+
+    **(c)** As in part (a), a positive $k$ gives two solutions. A square is never negative, so a negative $k$ gives none. When $k = 0$, the cube root of $x$ must be 0, so $x = 0$ is the only solution. So $k = 0$.
+  verify: |
+    def answers(A, B, **rest):
+        u = symbols("u", real=True)
+        a = [r**3 for r in solve(u**2 - A, u)]
+        b = [r**5 for r in solve(u**3 + B, u)]
+        k = [c for c in range(-5, 6) if len({r**3 for r in solve(u**2 - c, u)}) == 1]
+        assert len(k) == 1
+        return {"a": a, "b": b, "c": k[0]}
+
+# Rating: takes out the smallest power, then uses odd and even to find each index in turn; nearest anchor: every z with z z̄ − 2iz = 7 − 4i (1500).
+- id: meth.exponentials.exponential-equations.three-powers-of-two
+  title: "Three Powers of Two"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1520
+  responseSkills: { calculation: 1480, reasoning: 1510 }
+  variants:
+    - { N: 148, a: 2, b: 4, c: 7, A: 4, M: 37, L: 36, d: 2, D: 4, K: 9, J: 8, e: 3 }
+    - { N: 328, a: 3, b: 6, c: 8, A: 8, M: 41, L: 40, d: 3, D: 8, K: 5, J: 4, e: 2 }
+    - { N: 276, a: 2, b: 4, c: 8, A: 4, M: 69, L: 68, d: 2, D: 4, K: 17, J: 16, e: 4 }
+    - { N: 208, a: 4, b: 6, c: 7, A: 16, M: 13, L: 12, d: 2, D: 4, K: 3, J: 2, e: 1 }
+  stem: |
+    $a$, $b$ and $c$ are whole numbers with $a < b < c$, and
+    $$2^a + 2^b + 2^c = {{N}}.$$
+    Find $a$, $b$ and $c$.
+  parts:
+    - id: a
+      prompt: |
+        $a, b, c$, in that order
+      marks: 3
+      answer: { type: list, key: ['{{a}}', '{{b}}', '{{c}}'] }
+  solution: |
+    Take out the smallest power as a factor:
+    $$2^a\left(1 + 2^{b - a} + 2^{c - a}\right) = {{N}}.$$
+
+    Since $b$ and $c$ are greater than $a$, the two powers in the bracket are even, so the bracket is odd. So $2^a$ holds *all* the factors of 2 in {{N}}. Since ${{N}} = {{A}} \times {{M}}$ and {{M}} is odd, $2^a = {{A}}$ and $a = {{a}}$.
+
+    That leaves $2^{b - a} + 2^{c - a} = {{M}} - 1 = {{L}}$. Do the same again:
+    $$2^{b - a}\left(1 + 2^{c - b}\right) = {{L}} = {{D}} \times {{K}}.$$
+
+    The bracket is odd, so $2^{b - a} = {{D}}$ and $b = {{a}} + {{d}} = {{b}}$. Then $2^{c - b} = {{K}} - 1 = {{J}}$, so $c = {{b}} + {{e}} = {{c}}$.
+
+    As a check, $2^{ {{a}} } + 2^{ {{b}} } + 2^{ {{c}} } = {{N}}$. Each step had only one choice, so there is no other answer.
+  verify: |
+    def answers(N, **rest):
+        s = [(a, b, c) for a in range(12) for b in range(a + 1, 12) for c in range(b + 1, 12) if 2**a + 2**b + 2**c == N]
+        assert len(s) == 1
+        return {"a": list(s[0])}
+
+# Rating: three separate reasons for a power to equal 1, listed in the stem, with one case to reject; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.exponentials.exponential-equations.when-is-a-power-equal-to-one
+  title: "When Is a Power Equal to 1?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { m: 2, s: '+', z: '-2', B: 19, keep: 2, drop: 3, ek: 4, ed: 5 }
+    - { m: 5, s: '-', z: 5, B: 5, keep: 3, drop: 2, ek: '-2', ed: '-3' }
+    - { m: 6, s: '+', z: '-6', B: 71, keep: 2, drop: 3, ek: 8, ed: 9 }
+    - { m: 7, s: '-', z: 7, B: 19, keep: 3, drop: 2, ek: '-4', ed: '-5' }
+  stem: |
+    A power with a whole-number index, positive or negative, is equal to 1 in only three cases:
+
+    - the base is 1
+    - the index is 0, and the base isn't 0
+    - the base is $-1$, and the index is even.
+
+    Find every integer $x$ for which
+    $$\left(x^2 - 5x + 5\right)^{x {{s}} {{m}} } = 1.$$
+  parts:
+    - id: a
+      prompt: |
+        $x =$
+      marks: 4
+      answer: { type: set, key: ['1', '4', '{{keep}}', '{{z}}'] }
+  solution: |
+    Take the three cases one at a time.
+
+    **The base is 1.** Then $x^2 - 5x + 5 = 1$, so $x^2 - 5x + 4 = 0$ and $(x - 1)(x - 4) = 0$. Both $x = 1$ and $x = 4$ work, whatever the index is.
+
+    **The index is 0.** Then $x = {{z}}$. The base is then {{B}}, which isn't 0, so $x = {{z}}$ works.
+
+    **The base is $-1$.** Then $x^2 - 5x + 5 = -1$, so $x^2 - 5x + 6 = 0$ and $(x - 2)(x - 3) = 0$. Check whether the index is even.
+
+    - At $x = {{keep}}$ the index is ${{ek}}$, which is even. This works.
+    - At $x = {{drop}}$ the index is ${{ed}}$, which is odd. The power is $-1$, so this doesn't work.
+
+    So the solutions are $1$, $4$, ${{keep}}$ and ${{z}}$.
+  verify: |
+    def answers(m, s, **rest):
+        k = m if s == "+" else -m
+        out = []
+        for x in range(-60, 61):
+            b, e = x**2 - 5*x + 5, x + k
+            if b != 0 and Rational(b)**e == 1:
+                out.append(x)
+        return {"a": out}
+
+# Rating: one idea, comparing each piece's share of the area with the whole lump's (or cubing both sides and comparing); nearest anchor: points on y = x² are never collinear (1700).
+- id: meth.exponentials.exponential-equations.pieces-have-more-surface
+  title: "Breaking a Lump Makes More Surface"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1700
+  responseSkills: { calculation: 1650, reasoning: 1690, proof: 1700 }
+  variants:
+    - { k: 5, n: 125 }
+    - { k: 3, n: 27 }
+    - { k: 4, n: 64 }
+    - { k: 6, n: 216 }
+  stem: |
+    Lumps of salt that all have the same shape, large or small, have surface area $A = cV^{\frac{2}{3}}$. Here $V$ is the volume of the lump, and $c$ is a positive constant that is the same for all of them.
+
+    A lump is broken into smaller pieces. No salt is lost, and every piece has the same shape as the lump.
+  parts:
+    - id: a
+      prompt: |
+        The lump is broken into $n$ pieces of equal volume. Their total surface area is {{k}} times the surface area of the lump. Find $n$. $n =$
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        Another lump is broken into two pieces, with volumes $x$ and $y$ that may be different. Prove that the total surface area of the two pieces is greater than the surface area of the lump.
+      marks: 4
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: setup, description: "Uses the volume x + y for the lump to write what has to be proved: x^(2/3) + y^(2/3) > (x + y)^(2/3), with or without c", points: 1, dimension: reasoning }
+          - { id: rewrite, description: "Writes the powers in a form that can be compared (e.g. V^(2/3) = V ÷ V^(1/3), dividing both sides by (x + y)^(2/3), or cubing both sides)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Makes a correct comparison, with a reason (e.g. x^(1/3) < (x + y)^(1/3) because x < x + y, or the difference of the cubes is positive)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the argument for both pieces together and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let the lump have volume $V$. Each piece has volume $\dfrac{V}{n}$, so the total surface area of the $n$ pieces is
+    $$n \times c\left(\frac{V}{n}\right)^{\frac{2}{3} } = \frac{n}{n^{\frac{2}{3} } } \times cV^{\frac{2}{3} } = n^{\frac{1}{3} } \times cV^{\frac{2}{3} }.$$
+
+    This is $n^{\frac{1}{3} }$ times the surface area of the lump, so $n^{\frac{1}{3} } = {{k}}$. Cube both sides: $n = {{k}}^3 = {{n}}$.
+
+    **(b)** The lump has volume $x + y$. Since $c$ is positive, we need to prove that
+    $$x^{\frac{2}{3} } + y^{\frac{2}{3} } > (x + y)^{\frac{2}{3} }.$$
+
+    For any positive $V$, $V^{\frac{2}{3} } = V^{1 - \frac{1}{3} } = \dfrac{V}{V^{\frac{1}{3} } }$. Use this for the lump, and split the top:
+    $$(x + y)^{\frac{2}{3} } = \frac{x + y}{(x + y)^{\frac{1}{3} } } = \frac{x}{(x + y)^{\frac{1}{3} } } + \frac{y}{(x + y)^{\frac{1}{3} } }.$$
+
+    Both $x$ and $y$ are less than $x + y$, and a smaller positive number has a smaller cube root. So $x^{\frac{1}{3} }$ and $y^{\frac{1}{3} }$ are both less than $(x + y)^{\frac{1}{3} }$. Dividing by a smaller positive number gives a larger result, so
+    $$\frac{x}{(x + y)^{\frac{1}{3} } } + \frac{y}{(x + y)^{\frac{1}{3} } } < \frac{x}{x^{\frac{1}{3} } } + \frac{y}{y^{\frac{1}{3} } } = x^{\frac{2}{3} } + y^{\frac{2}{3} }.$$
+
+    So the two pieces have a greater total surface area than the lump. This is one reason why crushed salt dissolves faster than a single lump.
+  verify: |
+    def answers(k, **rest):
+        # A lump of volume 1 in m equal pieces, with c = 1
+        s = [m for m in range(1, 300) if simplify(m*Rational(1, m)**Rational(2, 3) - k) == 0]
+        assert len(s) == 1
+        for x in (Rational(1, 100), Rational(1, 3), 1, 7):
+            assert N(x**Rational(2, 3) + 1 - (x + 1)**Rational(2, 3)) > 0
+        return {"a": s[0]}
+
+# Rating: models two changing amounts and solves an equation that can't be written with one base, leaving out the solution at the start; nearest anchor: tape vowels together and arrange (1450).
+- id: meth.exponentials.exponential-equations.back-to-the-same-total
+  title: "Back to the Same Total"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Solving with technology"
+  rating: 1450
+  requiresCalculator: true
+  responseSkills: { calculation: 1420, reasoning: 1430, reading: 1430 }
+  variants:
+    - { A: 200, B: 300, g: '1.05', d: '0.9', i: 5, j: 10, S: 500, t: '16.4942178921', T: '16.49' }
+    - { A: 100, B: 400, g: '1.1', d: '0.8', i: 10, j: 20, S: 500, t: '16.6813939637', T: '16.68' }
+    - { A: 150, B: 250, g: '1.08', d: '0.85', i: 8, j: 15, S: 400, t: '11.4054828828', T: '11.41' }
+    - { A: 300, B: 200, g: '1.04', d: '0.8', i: 4, j: 20, S: 500, t: '12.3709014805', T: '12.37' }
+  stem: |
+    A nature reserve has {{A}} red kangaroos and {{B}} gray kangaroos. The number of red kangaroos grows by {{i}}% each year, and the number of gray kangaroos falls by {{j}}% each year. So the total falls at first, but later it rises.
+
+    After how many years is the total back to exactly what it was at the start? Treat the numbers as changing smoothly, and give your answer correct to 2 decimal places.
+  parts:
+    - id: a
+      marks: 3
+      answer: { type: numeric, key: '{{t}}' }
+  solution: |
+    After $t$ years the total is ${{A}} \times {{g}}^t + {{B}} \times {{d}}^t$. At the start it is {{S}}. So solve
+    $${{A}} \times {{g}}^t + {{B}} \times {{d}}^t = {{S}}.$$
+
+    The two terms can't be written as one power, so use a graph or the solve command on a calculator. The graph of the left side falls and then rises, so it meets the line $y = {{S}}$ twice. One of the solutions is $t = 0$, the start itself. The other is $t \approx {{T}}$.
+
+    The total is back to {{S}} after about {{T}} years.
+  verify: |
+    def answers(A, B, g, d, **rest):
+        f = lambda t: A*Rational(g)**t + B*Rational(d)**t - (A + B)
+        lo, hi = Float(3, 30), Float(60, 30)
+        assert f(lo) < 0 < f(hi)
+        for _ in range(60):
+            mid = (lo + hi)/2
+            lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
+        return {"a": N(hi, 16)}
+
+# Rating: turns a question about powers into one about divisors of the index, then of two indices at once; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-equations.ways-to-write-a-power
+  title: "How Many Ways to Write One Power?"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1570
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { p: 2, e: 60, n: 12, l: '1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60', u: 12, v: 18, m: 4, L: '1, 2, 3 and 6' }
+    - { p: 3, e: 48, n: 10, l: '1, 2, 3, 4, 6, 8, 12, 16, 24, 48', u: 20, v: 30, m: 4, L: '1, 2, 5 and 10' }
+    - { p: 5, e: 36, n: 9, l: '1, 2, 3, 4, 6, 9, 12, 18, 36', u: 24, v: 36, m: 6, L: '1, 2, 3, 4, 6 and 12' }
+    - { p: 7, e: 72, n: 12, l: '1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72', u: 16, v: 40, m: 4, L: '1, 2, 4 and 8' }
+  stem: |
+    The number 64 can be written as $a^b$, where $a$ and $b$ are positive integers, in four ways: $64^1$, $8^2$, $4^3$ and $2^6$.
+  parts:
+    - id: a
+      prompt: |
+        In how many ways can ${{p}}^{ {{e}} }$ be written as $a^b$, where $a$ and $b$ are positive integers?
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{n}}' }
+    - id: b
+      prompt: |
+        In how many ways can $2^{ {{u}} } \times 3^{ {{v}} }$ be written as $a^b$, where $a$ and $b$ are positive integers?
+      marks: 2
+      rating: 1570
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** If $a^b = {{p}}^{ {{e}} }$, then {{p}} is the only prime number that divides $a$. So $a = {{p}}^c$ for a positive integer $c$, and
+    $${{p}}^{bc} = {{p}}^{ {{e}} }, \qquad \text{so} \qquad bc = {{e}}.$$
+
+    There is one way for each positive integer $b$ that divides {{e}}: ${{l}}$. That is {{n}} ways.
+
+    **(b)** Now $a = 2^c \times 3^d$, and $a^b = 2^{bc} \times 3^{bd}$. So $bc = {{u}}$ and $bd = {{v}}$, which means that $b$ must divide both {{u}} and {{v}}. The numbers that do are {{L}}. For each of these, $c$ and $d$ are fixed. So there are {{m}} ways.
+  verify: |
+    def answers(p, e, u, v, **rest):
+        def ways(powers):
+            return sum(1 for b in range(1, max(powers) + 1) if all(q % b == 0 for q in powers))
+        small = [(a, b) for a in range(2, 65) for b in range(1, 7) if a**b == 64]
+        assert len(small) == ways([6]) == 4
+        return {"a": ways([e]), "b": ways([u, v])}
+
+# Rating: sees that a sixth root turns both roots into whole powers, then solves a cubic by testing values; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.exponentials.exponential-equations.square-root-minus-cube-root
+  title: "The Gap Between Two Roots"
+  skills: { primary: meth.exponentials.exponential-equations, secondary: [meth.functions.polynomials] }
+  subsection: "Equations with fractional indices"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, synthesis: 1570 }
+  variants:
+    - { c: 4, t: 2, q: 8, r: 4, N: 64 }
+    - { c: 18, t: 3, q: 27, r: 9, N: 729 }
+    - { c: 48, t: 4, q: 64, r: 16, N: 4096 }
+    - { c: 100, t: 5, q: 125, r: 25, N: 15625 }
+  stem: |
+    The square root of a positive number $x$ is {{c}} more than its cube root:
+    $$\sqrt{x} - \sqrt[3]{x} = {{c}}.$$
+    Find $x$ without a calculator.
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 3
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    The roots are $x^{\frac{1}{2} }$ and $x^{\frac{1}{3} }$, or $x^{\frac{3}{6} }$ and $x^{\frac{2}{6} }$. Both are whole powers of $t = x^{\frac{1}{6} }$, so the equation becomes
+    $$t^3 - t^2 = {{c}}, \qquad \text{or} \qquad t^2(t - 1) = {{c}}.$$
+
+    Test small whole numbers: $t = {{t}}$ gives ${{q}} - {{r}} = {{c}}$.
+
+    There is no other solution. Since $t > 0$ and the right side is positive, $t > 1$. There, $t^2$ and $t - 1$ are both positive and increasing, so $t^2(t - 1)$ takes the value {{c}} only once.
+
+    So $x = {{t}}^6 = {{N}}$. As a check, $\sqrt{ {{N}} } = {{q}}$ and $\sqrt[3]{ {{N}} } = {{r}}$.
+  verify: |
+    def answers(c, **rest):
+        t = symbols("t", real=True)
+        s = [r for r in solve(t**3 - t**2 - c, t) if r.is_real and r > 0]
+        assert len(s) == 1 and sqrt(s[0]**6) - real_root(s[0]**6, 3) == c
+        return {"a": s[0]**6}
+
+# Rating: writes a power as a product and factorizes by grouping, with nothing in the stem to point to it; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.exponentials.exponential-equations.equation-that-factorizes
+  title: "Three Bases, One Factorization"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Writing both sides with one base"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  variants:
+    - { p: 2, q: 3, w: 6, u: 9, v: 8, k: 72, a: 3, b: 2 }
+    - { p: 2, q: 5, w: 10, u: 5, v: 16, k: 80, a: 4, b: 1 }
+    - { p: 3, q: 5, w: 15, u: 25, v: 3, k: 75, a: 1, b: 2 }
+    - { p: 2, q: 7, w: 14, u: 7, v: 8, k: 56, a: 3, b: 1 }
+  stem: |
+    Find every real solution of
+    $${{w}}^x + {{k}} = {{u}} \times {{p}}^x + {{v}} \times {{q}}^x.$$
+  parts:
+    - id: a
+      prompt: $x =$
+      marks: 4
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    Since ${{w}} = {{p}} \times {{q}}$, ${{w}}^x = {{p}}^x \times {{q}}^x$. Take everything to one side:
+    $${{p}}^x \times {{q}}^x - {{u}} \times {{p}}^x - {{v}} \times {{q}}^x + {{k}} = 0.$$
+
+    Group the terms in pairs. The first two share the factor ${{p}}^x$, and the last two share $-{{v}}$, because ${{u}} \times {{v}} = {{k}}$:
+    $${{p}}^x\left({{q}}^x - {{u}}\right) - {{v}}\left({{q}}^x - {{u}}\right) = 0,$$
+    $$\left({{p}}^x - {{v}}\right)\left({{q}}^x - {{u}}\right) = 0.$$
+
+    So ${{p}}^x = {{v}} = {{p}}^{ {{a}} }$, which gives $x = {{a}}$, or ${{q}}^x = {{u}} = {{q}}^{ {{b}} }$, which gives $x = {{b}}$.
+  verify: |
+    def answers(p, q, w, u, v, k, **rest):
+        f = lambda x: Integer(w)**x + k - u*Integer(p)**x - v*Integer(q)**x
+        roots = [n for n in range(-10, 11) if f(n) == 0]
+        # The sign changes at each root and nowhere else on a fine grid, so no root is missing.
+        signs = [sign(N(f(Rational(2*i + 1, 40)))) for i in range(-200, 200)]
+        assert sum(1 for i in range(len(signs) - 1) if signs[i] != signs[i + 1]) == len(roots)
+        return {"a": roots}
+
+# Rating: turns a fraction into whole-number powers and uses lowest terms to leave one case; nearest anchor: Specialist proofs near 1660. Methods Tier 5 (§7).
+- id: meth.exponentials.exponential-equations.third-solution-is-not-a-fraction
+  title: "The Third Solution Isn't a Fraction"
+  skills: { primary: meth.exponentials.exponential-equations }
+  subsection: "Equations with fractional indices"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    The equation $2^x = x^2$ has the solutions 2 and 4, and also one negative solution, close to $-0.77$.
+
+    Prove that the negative solution can't be written as a fraction $-\dfrac{m}{n}$, where $m$ and $n$ are positive integers.
+
+    You may use this fact: if $m$ and $n$ have no common factor greater than 1, then no power of $m$ has a common factor greater than 1 with any power of $n$.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: assume, description: "Assumes that the solution is −m/n, with the fraction in lowest terms", points: 1, dimension: proof }
+          - { id: integers, description: "Rewrites the equation with whole-number powers only (e.g. n^(2n) = 2^m × m^(2n))", points: 2, dimension: reasoning }
+          - { id: one, description: "Uses the fact to show that m = 1", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Shows that m = 1 leaves an equation for n with no solution, and concludes", points: 1, dimension: proof }
+  solution: |
+    Suppose that $x = -\dfrac{m}{n}$ is a solution, where $m$ and $n$ are positive integers. Write the fraction in lowest terms, so that $m$ and $n$ have no common factor greater than 1. Then
+    $$2^{-\frac{m}{n} } = \frac{m^2}{n^2}.$$
+
+    Raise both sides to the power $n$, to get rid of the fractional index:
+    $$2^{-m} = \frac{m^{2n} }{n^{2n} }, \qquad \text{so} \qquad n^{2n} = 2^m \times m^{2n}.$$
+
+    Every number here is a positive integer. The right side is a multiple of $m^{2n}$, so $m^{2n}$ divides $n^{2n}$. But by the fact, these two powers have no common factor greater than 1. So $m^{2n} = 1$, which means that $m = 1$.
+
+    The equation is now $n^{2n} = 2$. If $n = 1$, the left side is 1. If $n \ge 2$, it is at least $2^4 = 16$. So it is never 2, which is a contradiction.
+
+    So the negative solution can't be written as a fraction.

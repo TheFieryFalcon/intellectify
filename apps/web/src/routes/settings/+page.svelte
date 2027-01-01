@@ -7,7 +7,8 @@
   import { loadByok, loadEffort, PROVIDER_LABEL, saveByok, saveEffort, testKey, type ByokProvider } from "$lib/byok";
   import { profileFor } from "$lib/profile.svelte";
   import ShiftKeySettings from "$lib/components/ShiftKeySettings.svelte";
-  import { ENROLLED_COURSES, ITERATE_FACTS } from "$lib/iterate.svelte";
+  import { ITERATE_FACTS } from "$lib/iterate.svelte";
+  import { courseLabel, loadCourseIndex, questionTotal, type CourseEntry } from "$lib/courses";
   import { setStylus, stylusOn } from "$lib/ink";
   import HelpTip from "$lib/components/HelpTip.svelte";
   import { session } from "$lib/session.svelte";
@@ -45,6 +46,16 @@
     effort = v;
     saveEffort(marker, v);
   };
+
+  /** Courses (SPEC §2.2): every course on the site, to sign up to or leave, and the default one. */
+  let courseList = $state<CourseEntry[]>([]);
+  $effect(() => void loadCourseIndex(fetch).then((l) => (courseList = l)));
+  const enrolled = $derived(profile?.loaded ? profile.enrolled : []);
+  let courseError = $state("");
+  async function changeCourses(run: () => Promise<void>) {
+    courseError = "";
+    await run().catch((e) => (courseError = (e as Error).message));
+  }
 
   /** Year (SPEC §5.3a): corrects the year group for this school year, keeping its starting totals. */
   const year = $derived(profile?.loaded ? currentYear(profile.profile) : null);
@@ -87,6 +98,31 @@
 <div class="wrap narrow">
   <h1>Settings</h1>
   {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a> <a href="/admin/monthly">Monthly moderation</a> <a href="/admin/bans">Bans</a></p>{/if}
+  {#if session.user && profile?.loaded && courseList.length}
+    <section class="card">
+      <h2>Courses</h2>
+      <div class="toggles">
+        {#each courseList as c (c.id)}
+          {@const on = enrolled.includes(c.id)}
+          <div class="toggle">
+            <label class="switch"><input type="checkbox" checked={on} disabled={profile.failed || (on && enrolled.length === 1)} onchange={(e) => void changeCourses(() => profile.setEnrolled(c.id, e.currentTarget.checked))} /> {c.name}</label>
+            {#if !questionTotal(c)}<span class="muted tag">No questions yet</span>{/if}
+          </div>
+        {/each}
+        {#if enrolled.length > 1}
+          <div class="toggle">
+            <label class="switch">Default course
+              <select value={profile.defaultCourse} disabled={profile.failed} onchange={(e) => void changeCourses(() => profile.setDefaultCourse(e.currentTarget.value))}>
+                {#each enrolled as id (id)}<option value={id}>{courseLabel(id, courseList)}</option>{/each}
+              </select>
+            </label>
+            <HelpTip text="Opens after you sign in" />
+          </div>
+        {/if}
+        {#if courseError}<p class="err" role="alert">{courseError}</p>{/if}
+      </div>
+    </section>
+  {/if}
   <section class="card">
     <h2>General</h2>
     <div class="toggles">
@@ -95,9 +131,9 @@
         <HelpTip text="Write maths with a pen or finger" />
       </div>
       {#if session.user && profile}
-        {#each ENROLLED_COURSES as c (c.id)}
+        {#each enrolled as id (id)}
           <div class="toggle">
-            <label class="switch"><input type="checkbox" checked={profile.iterateOn(c.id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(c.id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({c.name})</label>
+            <label class="switch"><input type="checkbox" checked={profile.iterateOn(id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({courseLabel(id, courseList)})</label>
             <HelpTip text={ITERATE_FACTS} />
           </div>
         {/each}
@@ -243,6 +279,7 @@
   .keyrow input#key { flex: 1; min-width: 0; font: inherit; font-family: ui-monospace, monospace; font-size: 13px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
   .actions { display: flex; gap: 8px; }
   .wrap > .card + .card { margin-top: 16px; }
+  .tag { font-size: 12px; }
   .admin { margin: -8px 0 16px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
   .legal { margin: 20px 0 0; font-size: 13px; }
   .legal a { color: var(--muted); }

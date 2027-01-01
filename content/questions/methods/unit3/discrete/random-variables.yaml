@@ -1,0 +1,1349 @@
+# Discrete random variables and their probability functions (3.3.1 to 3.3.4): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.random-variables.which-are-discrete
+  title: "Which Random Variables Are Discrete?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1090
+  responseSkills: { reading: 1090 }
+  stem: |
+    Which of these are discrete random variables? Select all that apply.
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'The number of emails you get tomorrow' }
+        - { id: b, text: 'The exact height of a tree chosen at random' }
+        - { id: c, text: 'The number of coin tosses until the first head' }
+        - { id: d, text: 'The exact time until the next bus arrives' }
+        - { id: e, text: 'The number of red cards in a hand of 5 cards' }
+      answer: { type: multi-select, key: [a, c, e] }
+  solution: |
+    A random variable is discrete if its possible values can be listed one by one.
+
+    - The number of emails, the number of tosses and the number of red cards are all counts, so they are discrete. The number of tosses has no greatest value, but the values 1, 2, 3, … can still be listed in order.
+    - An exact height or an exact time can be any number in an interval, so its values can't be listed. These are not discrete.
+
+- id: meth.discrete.random-variables.missing-table-entry
+  title: "A Missing Entry in a Distribution"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1140
+  responseSkills: { calculation: 1090 }
+  variants:
+    - { a: '0.1', b: '0.25', c: '0.2', d: '0.15', k: '0.65' }
+    - { a: '0.08', b: '0.22', c: '0.3', d: '0.1', k: '0.7' }
+    - { a: '0.15', b: '0.3', c: '0.12', d: '0.08', k: '0.55' }
+    - { a: '0.05', b: '0.18', c: '0.35', d: '0.2', k: '0.77' }
+  stem: |
+    The table shows the probability distribution of $X$, the number of phone calls a doctor gets in an evening.
+
+    | $x$ | 0 | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|---|
+    | $P(X = x)$ | {{a}} | {{b}} | $p$ | {{c}} | {{d}} |
+
+    Find $P(X \ge 2)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The probabilities add to 1. The values that aren't in $X \ge 2$ are 0 and 1, so there is no need to find $p$:
+    $$P(X \ge 2) = 1 - {{a}} - {{b}} = {{k}}.$$
+  verify: |
+    def answers(a, b, c, d, **rest):
+        a, b, c, d = (Rational(str(z)) for z in (a, b, c, d))
+        p = symbols("p")
+        P = solve(a + b + p + c + d - 1, p)[0]
+        assert 0 < P < 1
+        return {"a": P + c + d}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.random-variables.random-locker
+  title: "A Locker Chosen at Random"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1270
+  responseSkills: { calculation: 1220, reading: 1240 }
+  variants:
+    - { a: 12, b: 41, c: 30, d: 20, n: 30, c1: 31, u: 11, v: 19, w: 11, k: '\frac{11}{30}', l: '\frac{11}{19}', red: '' }
+    - { a: 101, b: 150, c: 120, d: 111, n: 50, c1: 121, u: 30, v: 20, w: 10, k: '\frac{3}{5}', l: '\frac{1}{2}', red: ' = \frac{1}{2}' }
+    - { a: 7, b: 30, c: 18, d: 10, n: 24, c1: 19, u: 12, v: 12, w: 9, k: '\frac{1}{2}', l: '\frac{3}{4}', red: ' = \frac{3}{4}' }
+    - { a: 25, b: 64, c: 40, d: 33, n: 40, c1: 41, u: 24, v: 16, w: 8, k: '\frac{3}{5}', l: '\frac{1}{2}', red: ' = \frac{1}{2}' }
+  stem: |
+    Lockers are numbered from {{a}} to {{b}}. One is chosen at random, and $X$ is its number.
+  parts:
+    - id: a
+      prompt: Find $P(X > {{c}})$.
+      rating: 1230
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $P(X \ge {{d}} \mid X \le {{c}})$.
+      rating: 1270
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+  solution: |
+    $X$ has a uniform distribution, so probabilities come from counting. There are ${{b}} - {{a}} + 1 = {{n}}$ lockers.
+
+    **(a)** The numbers above {{c}} are the ones from {{c1}} to {{b}}. There are {{u}} of them, so the probability is $\dfrac{ {{u}} }{ {{n}} } = {{k}}$.
+
+    **(b)** Given that $X \le {{c}}$, the possible numbers are {{a}} to {{c}}, which is {{v}} numbers. Of these, {{d}} to {{c}} are at least {{d}}, which is {{w}} numbers. The probability is $\dfrac{ {{w}} }{ {{v}} }{{red}}$.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        S = range(a, b + 1)
+        low = [z for z in S if z <= c]
+        return {"a": Rational(len([z for z in S if z > c]), len(S)), "b": Rational(len([z for z in low if z >= d]), len(low))}
+
+- id: meth.discrete.random-variables.constant-in-a-formula
+  title: "The Constant in a Probability Formula"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1330
+  responseSkills: { calculation: 1280 }
+  variants:
+    - { e: '5-x', f: 'k(5 - x)', lo: 0, hi: 4, xs: '0, 1, 2, 3, 4', list: '$5k$, $4k$, $3k$, $2k$ and $k$', s: 15, t: 6, k: '\frac{1}{15}', p: '\frac{2}{5}' }
+    - { e: 'x**2', f: 'kx^2', lo: 1, hi: 4, xs: '1, 2, 3, 4', list: '$k$, $4k$, $9k$ and $16k$', s: 30, t: 29, k: '\frac{1}{30}', p: '\frac{29}{30}' }
+    - { e: 'x+3', f: 'k(x + 3)', lo: 0, hi: 4, xs: '0, 1, 2, 3, 4', list: '$3k$, $4k$, $5k$, $6k$ and $7k$', s: 25, t: 18, k: '\frac{1}{25}', p: '\frac{18}{25}' }
+    - { e: '2**x', f: 'k \times 2^x', lo: 0, hi: 3, xs: '0, 1, 2, 3', list: '$k$, $2k$, $4k$ and $8k$', s: 15, t: 12, k: '\frac{1}{15}', p: '\frac{4}{5}' }
+  stem: |
+    A discrete random variable $X$ has the probability function $P(X = x) = {{f}}$ for $x = {{xs}}$.
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $P(X \ge 2)$.
+      rating: 1330
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** Substitute each value of $x$. The probabilities are {{list}}. They add to ${{s}}k$, which must be 1, so $k = {{k}}$.
+
+    **(b)** The values 2 or more have probabilities that add to ${{t}}k = {{p}}$.
+  verify: |
+    def answers(e, lo, hi, **rest):
+        k, x = symbols("k x")
+        f = sympify(e)
+        xs = range(lo, hi + 1)
+        K = solve(sum(k*f.subs(x, z) for z in xs) - 1, k)[0]
+        return {"a": K, "b": sum(K*f.subs(x, z) for z in xs if z >= 2)}
+
+- id: meth.discrete.random-variables.difference-of-two-spinners
+  title: "The Difference Between Two Spinners"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1360
+  responseSkills: { calculation: 1310, reasoning: 1340 }
+  variants:
+    - { n: 5, N: 25, m: 4, m2: 3, c1: 8, c2: 6, c3: 6, p0: '\frac{1}{5}', p1: '\frac{8}{25}', p2: '\frac{6}{25}', q: '\frac{6}{25}' }
+    - { n: 6, N: 36, m: 5, m2: 4, c1: 10, c2: 8, c3: 12, p0: '\frac{1}{6}', p1: '\frac{5}{18}', p2: '\frac{2}{9}', q: '\frac{1}{3}' }
+    - { n: 8, N: 64, m: 7, m2: 6, c1: 14, c2: 12, c3: 30, p0: '\frac{1}{8}', p1: '\frac{7}{32}', p2: '\frac{3}{16}', q: '\frac{15}{32}' }
+    - { n: 10, N: 100, m: 9, m2: 8, c1: 18, c2: 16, c3: 56, p0: '\frac{1}{10}', p1: '\frac{9}{50}', p2: '\frac{4}{25}', q: '\frac{14}{25}' }
+  stem: |
+    Two fair spinners each show one of the numbers 1 to {{n}}. $D$ is the larger number minus the smaller number (so $D = 0$ if the numbers are equal).
+  parts:
+    - id: a
+      prompt: Find $P(D = 0)$, $P(D = 1)$ and $P(D = 2)$, in that order.
+      rating: 1350
+      answer: { type: list, key: ['{{p0}}', '{{p1}}', '{{p2}}'] }
+    - id: b
+      prompt: Find $P(D \ge 3)$.
+      rating: 1360
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    There are ${{n}} \times {{n}} = {{N}}$ equally likely pairs.
+
+    **(a)**
+
+    - $D = 0$: the {{n}} pairs $(1, 1), (2, 2), \dots, ({{n}}, {{n}})$. The probability is $\dfrac{ {{n}} }{ {{N}} } = {{p0}}$.
+    - $D = 1$: the smaller number can be 1 to {{m}}, and either spinner can show it. That is $2 \times {{m}} = {{c1}}$ pairs, so the probability is $\dfrac{ {{c1}} }{ {{N}} } = {{p1}}$.
+    - $D = 2$: the smaller number can be 1 to {{m2}}, which gives $2 \times {{m2}} = {{c2}}$ pairs. The probability is $\dfrac{ {{c2}} }{ {{N}} } = {{p2}}$.
+
+    **(b)** The rest of the {{N}} pairs have a difference of 3 or more: ${{N}} - {{n}} - {{c1}} - {{c2}} = {{c3}}$ pairs. The probability is $\dfrac{ {{c3}} }{ {{N}} } = {{q}}$.
+  verify: |
+    def answers(n, **rest):
+        d = [abs(i - j) for i in range(1, n + 1) for j in range(1, n + 1)]
+        P = lambda z: Rational(d.count(z), n*n)
+        return {"a": [P(0), P(1), P(2)], "b": 1 - P(0) - P(1) - P(2)}
+
+- id: meth.discrete.random-variables.goals-per-game
+  title: "Estimating Goals per Game"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1260 }
+  variants:
+    - { a: 6, b: 12, c: 14, d: 5, e: 3, m: 20, n: 40, s: 22, k: '0.55', p: '0.15', l: 3 }
+    - { a: 9, b: 16, c: 13, d: 8, e: 4, m: 50, n: 50, s: 25, k: '0.5', p: '0.18', l: 9 }
+    - { a: 5, b: 7, c: 6, d: 4, e: 3, m: 30, n: 25, s: 13, k: '0.52', p: '0.2', l: 6 }
+    - { a: 12, b: 18, c: 16, d: 9, e: 5, m: 25, n: 60, s: 30, k: '0.5', p: '0.2', l: 5 }
+  stem: |
+    A hockey team recorded the number of goals it scored in each of its last {{n}} games.
+
+    | Goals | 0 | 1 | 2 | 3 | 4 or more |
+    |---|---|---|---|---|---|
+    | Games | {{a}} | {{b}} | {{c}} | {{d}} | {{e}} |
+
+    Let $X$ be the number of goals in the team's next game.
+  parts:
+    - id: a
+      prompt: Use the data to estimate $P(X \ge 2)$.
+      rating: 1230
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Next season the team will play {{m}} games. In about how many of them would you expect it to score no goals?
+      rating: 1290
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    **(a)** The relative frequency of 2 or more goals is
+    $$\frac{ {{c}} + {{d}} + {{e}} }{ {{n}} } = \frac{ {{s}} }{ {{n}} } = {{k}}.$$
+
+    **(b)** The estimate of $P(X = 0)$ is $\dfrac{ {{a}} }{ {{n}} } = {{p}}$. In {{m}} games, expect about ${{p}} \times {{m}} = {{l}}$ with no goals.
+  verify: |
+    def answers(a, b, c, d, e, m, **rest):
+        n = a + b + c + d + e
+        return {"a": 1 - Rational(a + b, n), "b": Rational(a, n)*m}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.random-variables.quadratic-probabilities
+  title: "Probabilities That Contain a Square"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1410 }
+  variants:
+    - { A: 'k', B: '2*k**2', C: 'k**2', D: 'k', a: 'k', b: '2k^2', c: 'k^2', d: 'k', q: '3k^2 + 2k', e: '3k^2 + 2k - 1', f: '(3k - 1)(k + 1)', k: '\frac{1}{3}', r: -1, u: '\frac{1}{3}', v: '\frac{1}{3}', w: '\frac{2}{3}', p: '\frac{1}{2}' }
+    - { A: '4*k**2', B: 'k', C: '6*k**2', D: '2*k', a: '4k^2', b: 'k', c: '6k^2', d: '2k', q: '10k^2 + 3k', e: '10k^2 + 3k - 1', f: '(5k - 1)(2k + 1)', k: '\frac{1}{5}', r: '-\frac{1}{2}', u: '\frac{2}{5}', v: '\frac{4}{25}', w: '\frac{21}{25}', p: '\frac{10}{21}' }
+    - { A: 'k', B: '4*k**2', C: '2*k**2', D: '4*k', a: 'k', b: '4k^2', c: '2k^2', d: '4k', q: '6k^2 + 5k', e: '6k^2 + 5k - 1', f: '(6k - 1)(k + 1)', k: '\frac{1}{6}', r: -1, u: '\frac{2}{3}', v: '\frac{1}{6}', w: '\frac{5}{6}', p: '\frac{4}{5}' }
+    - { A: '3*k**2', B: 'k', C: 'k', D: '5*k**2', a: '3k^2', b: 'k', c: 'k', d: '5k^2', q: '8k^2 + 2k', e: '8k^2 + 2k - 1', f: '(4k - 1)(2k + 1)', k: '\frac{1}{4}', r: '-\frac{1}{2}', u: '\frac{5}{16}', v: '\frac{3}{16}', w: '\frac{13}{16}', p: '\frac{5}{13}' }
+  stem: |
+    The table shows the probability distribution of $X$.
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | ${{a}}$ | ${{b}}$ | ${{c}}$ | ${{d}}$ |
+  parts:
+    - id: a
+      prompt: Find $k$.
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $P(X = 3 \mid X > 0)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** The probabilities add to 1:
+    $${{q}} = 1, \qquad \text{so} \qquad {{e}} = 0 \qquad \text{and} \qquad {{f}} = 0.$$
+
+    So $k = {{k}}$ or $k = {{r}}$. A negative $k$ would make some of the probabilities negative, so $k = {{k}}$.
+
+    **(b)** $P(X = 3) = {{u}}$ and $P(X > 0) = 1 - {{v}} = {{w}}$. So
+    $$P(X = 3 \mid X > 0) = {{u}} \div {{w}} = {{p}}.$$
+  verify: |
+    def answers(A, B, C, D, **rest):
+        k = symbols("k")
+        f = [sympify(z) for z in (A, B, C, D)]
+        s = [r for r in solve(sum(f) - 1, k) if all(0 <= g.subs(k, r) <= 1 for g in f)]
+        assert len(s) == 1
+        g = [z.subs(k, s[0]) for z in f]
+        return {"a": s[0], "b": g[3]/(g[1] + g[2] + g[3])}
+
+- id: meth.discrete.random-variables.ripe-avocados
+  title: "How Many Avocados Are Ripe?"
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.combinations] }
+  subsection: "Probability functions"
+  rating: 1430
+  responseSkills: { calculation: 1390, reading: 1400, synthesis: 1430 }
+  variants:
+    - { n: 10, r: 4, u: 6, N: 120, A: 36, B: 20, k: '\frac{3}{10}', l: '\frac{5}{6}', m: '\frac{9}{25}' }
+    - { n: 9, r: 5, u: 4, N: 84, A: 40, B: 4, k: '\frac{10}{21}', l: '\frac{20}{21}', m: '\frac{1}{2}' }
+    - { n: 12, r: 5, u: 7, N: 220, A: 70, B: 35, k: '\frac{7}{22}', l: '\frac{37}{44}', m: '\frac{14}{37}' }
+    - { n: 8, r: 3, u: 5, N: 56, A: 15, B: 10, k: '\frac{15}{56}', l: '\frac{23}{28}', m: '\frac{15}{46}' }
+  stem: |
+    A box contains {{n}} avocados, and {{r}} of them are ripe. {{who}} takes 3 at random, without looking. Let $X$ be the number of ripe ones taken.
+  words: { who: person }
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$.
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find $P(X \ge 1)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{l}}', rounding: probability }
+    - id: c
+      prompt: Find $P(X = 2 \mid X \ge 1)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}', rounding: probability }
+  solution: |
+    There are $\binom{ {{n}} }{3} = {{N}}$ ways to take 3 avocados, all equally likely. {{u}} of the avocados aren't ripe.
+
+    **(a)** For $X = 2$, choose 2 of the {{r}} ripe ones and 1 of the {{u}} others:
+    $$P(X = 2) = \frac{\binom{ {{r}} }{2}\binom{ {{u}} }{1} }{ {{N}} } = \frac{ {{A}} }{ {{N}} } = {{k}}.$$
+
+    **(b)** $P(X = 0) = \dfrac{\binom{ {{u}} }{3} }{ {{N}} } = \dfrac{ {{B}} }{ {{N}} }$, so $P(X \ge 1) = 1 - \dfrac{ {{B}} }{ {{N}} } = {{l}}$.
+
+    **(c)** $X = 2$ is one of the ways to have $X \ge 1$. So divide the numbers of ways: $\dfrac{ {{A}} }{ {{N}} - {{B}} } = {{m}}$.
+  verify: |
+    from itertools import combinations
+    def answers(n, r, **rest):
+        x = [sum(1 for i in c if i < r) for c in combinations(range(n), 3)]
+        two, some = x.count(2), len(x) - x.count(0)
+        return {"a": Rational(two, len(x)), "b": Rational(some, len(x)), "c": Rational(two, some)}
+
+- id: meth.discrete.random-variables.how-many-tickets
+  title: "How Many Tickets Are in the Drum?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { a: 6, b: 20, t: '2.5', k: 50 }
+    - { a: 5, b: 12, t: '3', k: 36 }
+    - { a: 7, b: 30, t: '1.4', k: 42 }
+    - { a: 4, b: 15, t: '4', k: 60 }
+  stem: |
+    Tickets numbered $1, 2, 3, \dots, n$ are in a drum, and one is drawn at random. $X$ is its number. $P(X \le {{a}} \mid X \le {{b}})$ is {{t}} times $P(X \le {{a}})$, where $n > {{b}}$. Find $n$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    $X$ is uniform, so $P(X \le {{a}}) = \dfrac{ {{a}} }{n}$.
+
+    Given that $X \le {{b}}$, there are {{b}} equally likely numbers, so $P(X \le {{a}} \mid X \le {{b}}) = \dfrac{ {{a}} }{ {{b}} }$.
+
+    So $\dfrac{ {{a}} }{ {{b}} } = {{t}} \times \dfrac{ {{a}} }{n}$, which gives $n = {{t}} \times {{b}} = {{k}}$.
+  verify: |
+    def answers(a, b, t, **rest):
+        t = Rational(str(t))
+        s = [n for n in range(b + 1, 1000) if Rational(a, b) == t*Rational(a, n)]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.discrete.random-variables.toss-until-two-match
+  title: "Tossing Until Two in a Row Match"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  stem: |
+    A fair coin is tossed until two tosses in a row give the same result, or until it has been tossed 5 times. Let $X$ be the number of tosses.
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$, $P(X = 3)$, $P(X = 4)$ and $P(X = 5)$, in that order.
+      rating: 1470
+      answer: { type: list, key: ['\frac{1}{2}', '\frac{1}{4}', '\frac{1}{8}', '\frac{1}{8}'] }
+    - id: b
+      prompt: Given that $X = 5$, find the probability that the last two tosses match.
+      rating: 1480
+      answer: { type: numeric, key: '\frac{1}{2}', rounding: probability }
+  solution: |
+    After the first toss, each toss matches the one before it with probability $\frac{1}{2}$, whatever has happened so far.
+
+    **(a)**
+
+    - $X = 2$: the second toss matches the first, with probability $\frac{1}{2}$.
+    - $X = 3$: the second doesn't match, and the third matches the second: $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$.
+    - $X = 4$: two tosses that don't match, then one that does: $\frac{1}{8}$.
+    - $X = 5$: the first three chances to match all fail. Then the fifth toss is the last one, whether it matches or not: $\left(\frac{1}{2}\right)^3 = \frac{1}{8}$.
+
+    They add to $\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{8} = 1$.
+
+    **(b)** If $X = 5$, the first four alternate, such as HTHT. The fifth matches the fourth with probability $\frac{1}{2}$.
+  verify: |
+    from itertools import product
+    def answers(**rest):
+        cnt, match5 = {2: 0, 3: 0, 4: 0, 5: 0}, 0
+        for s in product("HT", repeat=5):
+            n = next((i + 1 for i in range(1, 5) if s[i] == s[i - 1]), 5)
+            cnt[n] += 1
+            if n == 5 and s[4] == s[3]: match5 += 1
+        return {"a": [Rational(cnt[z], 32) for z in (2, 3, 4, 5)], "b": Rational(match5, cnt[5])}
+
+- id: meth.discrete.random-variables.is-the-spinner-uniform
+  title: "Is the Spinner Uniform?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1440
+  responseSkills: { reasoning: 1440, clarity: 1390, calculation: 1390 }
+  words: { who: person }
+  stem: |
+    A spinner has 4 equal sections, numbered 1 to 4. {{who}} spins it 20 times and records the results.
+
+    | Number | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|
+    | Times | 4 | 7 | 6 | 3 |
+
+    Then {{who}} spins it 2000 times.
+
+    | Number | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|
+    | Times | 398 | 702 | 605 | 295 |
+  parts:
+    - id: a
+      prompt: How many times would each number be expected in 20 spins, and in 2000 spins, if the distribution were uniform?
+      marks: 1
+      rating: 1200
+      rubric:
+        criteria:
+          - { id: expected, description: "Gives 5 for 20 spins and 500 for 2000 spins", points: 1, dimension: calculation }
+    - id: b
+      prompt: For each experiment, say whether the results give good evidence that the distribution isn't uniform. Explain why your answers are different or the same.
+      marks: 3
+      rating: 1440
+      rubric:
+        criteria:
+          - { id: small, description: "Says that the 20 spins aren't good evidence, because differences this size happen easily by chance in so few spins", points: 1, dimension: reasoning }
+          - { id: large, description: "Says that the 2000 spins are good evidence, because relative frequencies from many spins should be close to 0.25 and these (about 0.20, 0.35, 0.30, 0.15) aren't", points: 1, dimension: reasoning }
+          - { id: clear, description: "Explains clearly that the proportions are about the same in both, and it is the number of spins that makes the difference", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Each number has probability $\frac{1}{4}$, so expect $\frac{1}{4} \times 20 = 5$ of each in 20 spins and $\frac{1}{4} \times 2000 = 500$ of each in 2000 spins.
+
+    **(b)** **20 spins.** The results are 4, 7, 6 and 3 instead of 5 each. Every one is within 2 of what we expect. With so few spins, differences like these happen easily by chance, even with a uniform spinner. So this isn't good evidence.
+
+    **2000 spins.** The relative frequencies are about $0.20$, $0.35$, $0.30$ and $0.15$. With so many spins, they should all be close to the true probabilities. For a uniform spinner that is $0.25$ each, and these are far from it: number 2 came up about 200 times more than expected. This is strong evidence that the distribution isn't uniform.
+
+    The proportions are nearly the same in the two experiments. What differs is the number of spins. More data gives more reliable estimates.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.random-variables.higher-of-two-tickets
+  title: "The Higher of Two Numbers"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { n: 10, a: 7, b: 6, N: 100, k: '\frac{13}{100}', h: 50, l: 8, l1: 7, s1: 49, s2: 64 }
+    - { n: 20, a: 12, b: 11, N: 400, k: '\frac{23}{400}', h: 200, l: 15, l1: 14, s1: 196, s2: 225 }
+    - { n: 12, a: 9, b: 8, N: 144, k: '\frac{17}{144}', h: 72, l: 9, l1: 8, s1: 64, s2: 81 }
+    - { n: 30, a: 20, b: 19, N: 900, k: '\frac{13}{300}', h: 450, l: 22, l1: 21, s1: 441, s2: 484 }
+  stem: |
+    A computer picks two whole numbers from 1 to {{n}} at random, independently, so they may be equal. $M$ is the higher of the two (or their common value if they are equal).
+  parts:
+    - id: a
+      prompt: Find $P(M \le m)$ in terms of $m$, where $m$ is a whole number from 1 to {{n}}.
+      rating: 1540
+      answer: { type: expression, key: '\frac{m^2}{ {{N}} }', vars: { m: { domain: [1, 10] } } }
+    - id: b
+      prompt: Find $P(M = {{a}})$.
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: c
+      prompt: Find the smallest whole number $m$ for which $P(M \le m)$ is at least $0.5$.
+      rating: 1570
+      answer: { type: numeric, key: '{{l}}' }
+  solution: |
+    **(a)** The higher number is at most $m$ exactly when *both* numbers are at most $m$. Each is at most $m$ with probability $\dfrac{m}{ {{n}} }$, and they are independent. So
+    $$P(M \le m) = \left(\frac{m}{ {{n}} }\right)^2 = \frac{m^2}{ {{N}} }.$$
+
+    **(b)** $M = {{a}}$ when $M \le {{a}}$ but not $M \le {{b}}$:
+    $$P(M = {{a}}) = \frac{ {{a}}^2 - {{b}}^2}{ {{N}} } = {{k}}.$$
+
+    **(c)** We need $m^2 \ge {{h}}$. Since ${{l1}}^2 = {{s1}}$ is too small and ${{l}}^2 = {{s2}}$ is enough, $m = {{l}}$.
+  verify: |
+    def answers(n, a, **rest):
+        M = [max(i, j) for i in range(1, n + 1) for j in range(1, n + 1)]
+        le = lambda z: Rational(sum(1 for v in M if v <= z), n*n)
+        m = symbols("m")
+        f = interpolate([(z, le(z)) for z in range(1, n + 1)], m)
+        return {"a": f, "b": Rational(M.count(a), n*n), "c": next(z for z in range(1, n + 1) if le(z) >= Rational(1, 2))}
+
+- id: meth.discrete.random-variables.canceling-sum
+  title: "A Distribution Whose Sum Collapses"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1600 }
+  variants:
+    - { n: 9, a: 4, m: 10, b: 5, k: '\frac{10}{9}', d: '\frac{1}{10}', p: '\frac{1}{9}' }
+    - { n: 11, a: 3, m: 12, b: 4, k: '\frac{12}{11}', d: '\frac{1}{6}', p: '\frac{2}{11}' }
+    - { n: 19, a: 4, m: 20, b: 5, k: '\frac{20}{19}', d: '\frac{3}{20}', p: '\frac{3}{19}' }
+    - { n: 14, a: 2, m: 15, b: 3, k: '\frac{15}{14}', d: '\frac{4}{15}', p: '\frac{2}{7}' }
+  stem: |
+    A random variable $X$ has the probability function
+    $$P(X = x) = \frac{k}{x(x + 1)} \quad \text{for } x = 1, 2, 3, \dots, {{n}}.$$
+    You may use the fact that $\dfrac{1}{x(x + 1)} = \dfrac{1}{x} - \dfrac{1}{x + 1}$.
+  parts:
+    - id: a
+      prompt: Find $k$ as a fraction.
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: Find $P(X > {{a}})$.
+      rating: 1600
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+  solution: |
+    **(a)** Use the given fact in every term of the sum:
+    $$k\left[\left(1 - \frac{1}{2}\right) + \left(\frac{1}{2} - \frac{1}{3}\right) + \left(\frac{1}{3} - \frac{1}{4}\right) + \dots + \left(\frac{1}{ {{n}} } - \frac{1}{ {{m}} }\right)\right] = 1.$$
+
+    Each fraction that is subtracted is added back in the next bracket. Only the first and the last are left:
+    $$k\left(1 - \frac{1}{ {{m}} }\right) = 1, \qquad \text{so} \qquad k = \frac{ {{m}} }{ {{n}} }.$$
+
+    **(b)** For $x = {{b}}$ up to {{n}}, the sum collapses in the same way:
+    $$P(X > {{a}}) = k\left(\frac{1}{ {{b}} } - \frac{1}{ {{m}} }\right) = \frac{ {{m}} }{ {{n}} } \times {{d}} = {{p}}.$$
+  verify: |
+    def answers(n, a, **rest):
+        f = [Rational(1, z*(z + 1)) for z in range(1, n + 1)]
+        K = 1/sum(f)
+        return {"a": K, "b": K*sum(f[a:])}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.random-variables.two-most-likely-values
+  title: "Two Values Tied for Most Likely"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1710
+  responseSkills: { calculation: 1660, reasoning: 1710 }
+  variants:
+    - { p: 4, q: 5, r: '\frac{4}{5}', a: 4, b: 5 }
+    - { p: 2, q: 3, r: '\frac{2}{3}', a: 2, b: 3 }
+    - { p: 9, q: 10, r: '\frac{9}{10}', a: 9, b: 10 }
+    - { p: 6, q: 7, r: '\frac{6}{7}', a: 6, b: 7 }
+  stem: |
+    A random variable $X$ can be any of the numbers $1, 2, 3, \dots$ without end. Its probability function is
+    $$P(X = x) = kx\left({{r}}\right)^x,$$
+    where $k$ is a positive constant. Two values of $X$ are equally likely, and are more likely than every other value. Find these two values.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{a}}', '{{b}}'] }
+  solution: |
+    There is no need to find $k$. Compare each probability with the one before it by dividing:
+    $$\frac{P(X = x + 1)}{P(X = x)} = \frac{k(x + 1)\left({{r}}\right)^{x + 1} }{kx\left({{r}}\right)^x} = \frac{x + 1}{x} \times {{r}}.$$
+
+    - The probabilities go up while this ratio is more than 1: ${{p}}(x + 1) > {{q}}x$, so $x < {{a}}$.
+    - The ratio is exactly 1 when $x = {{a}}$, so $P(X = {{b}}) = P(X = {{a}})$.
+    - After that the ratio is less than 1, so the probabilities go down.
+
+    The two most likely values are {{a}} and {{b}}.
+  verify: |
+    def answers(p, q, **rest):
+        f = {z: z*Rational(p, q)**z for z in range(1, 200)}
+        top = max(f.values())
+        return {"a": [z for z in f if f[z] == top]}
+
+- id: meth.discrete.random-variables.thirty-six-equally-likely
+  title: "Two Dice and 36 Equally Likely Numbers"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1730
+  responseSkills: { proof: 1730, reasoning: 1720, clarity: 1680 }
+  stem: |
+    A red die and a blue die are both fair. $R$ and $B$ are the numbers they show, and
+    $$X = 6(R - 1) + B.$$
+  parts:
+    - id: a
+      prompt: Prove that $X$ has a uniform distribution on the whole numbers from 1 to 36.
+      marks: 3
+      rating: 1680
+      rubric:
+        criteria:
+          - { id: range, description: "Shows that X is always a whole number from 1 to 36", points: 1, dimension: reasoning }
+          - { id: once, description: "Shows that each number comes from exactly one pair (R, B), e.g. each R gives its own block of six numbers in a row", points: 1, dimension: proof }
+          - { id: equal, description: "Concludes that each number has probability 1/36, because the 36 pairs are equally likely", points: 1, dimension: proof }
+    - id: b
+      prompt: You want to choose one of 10 people so that each is equally likely, using only these two dice. Describe a way to do it, and prove that it is fair. (You may roll the dice again if you need to.)
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: rule, description: "Gives a rule that uses a number of values of X that is a multiple of 10, and rolls again for the rest (e.g. use 1 to 30, roll again for 31 to 36)", points: 1, dimension: clarity }
+          - { id: same, description: "Gives each person the same number of values of X", points: 1, dimension: reasoning }
+          - { id: conditional, description: "Shows that, given that X is one of the values used, each person has probability 1/10", points: 1, dimension: proof }
+  solution: |
+    **(a)** For a fixed $R$, the number $B$ goes from 1 to 6, so $X$ goes through six whole numbers in a row, from $6(R - 1) + 1$ to $6(R - 1) + 6$:
+
+    - $R = 1$ gives 1 to 6,
+    - $R = 2$ gives 7 to 12,
+    - and so on, up to $R = 6$, which gives 31 to 36.
+
+    These blocks don't overlap, and together they contain every whole number from 1 to 36 once. So each number comes from exactly one pair $(R, B)$. The 36 pairs are equally likely, so every number has probability $\frac{1}{36}$. The distribution is uniform.
+
+    **(b)** 36 isn't a multiple of 10, but 30 is. Number the people 1 to 10. Roll the dice and work out $X$.
+
+    - If $X$ is 31 or more, ignore it and roll again.
+    - If $X$ is 1 to 30, choose person 1 for 1, 2 or 3, person 2 for 4, 5 or 6, and so on, up to person 10 for 28, 29 or 30.
+
+    For any one person, given that $X \le 30$, the probability is
+    $$\frac{P(X \text{ is one of the person's 3 numbers})}{P(X \le 30)} = \frac{3/36}{30/36} = \frac{1}{10}.$$
+
+    This is the same for all 10 people. Rolling again starts the same experiment again, so it doesn't favor anyone. The choice is fair.
+
+- id: meth.discrete.random-variables.one-fair-die-fixes-a-biased-one
+  title: "One Fair Die Fixes a Biased One"
+  skills: { primary: meth.discrete.random-variables, secondary: [meth.probability.independence] }
+  subsection: "Uniform distributions"
+  rating: 1760
+  responseSkills: { proof: 1760, reasoning: 1750, synthesis: 1760 }
+  stem: |
+    A biased die shows the numbers 1 to 6 with probabilities $p_1, p_2, \dots, p_6$. Nobody knows these probabilities. A second die is fair, and the two are rolled independently. The total is found, and if it is more than 6, then 6 is subtracted. Call the result $X$, so $X$ is a number from 1 to 6. (For example, totals of 4 and 10 both give $X = 4$, and a total of 12 gives $X = 6$.)
+  parts:
+    - id: a
+      prompt: The biased die shows 5. What must the fair die show to make $X = 2$?
+      marks: 1
+      rating: 1300
+      rubric:
+        criteria:
+          - { id: three, description: "Finds that the fair die must show 3, because 5 + 3 − 6 = 2", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $X$ has a uniform distribution, whatever the probabilities $p_1, \dots, p_6$ are.
+      marks: 4
+      rating: 1760
+      rubric:
+        criteria:
+          - { id: one-way, description: "Shows that, for any number on the biased die and any target value of X, exactly one number on the fair die works", points: 1, dimension: proof }
+          - { id: product, description: "Uses independence to find that the biased die showing i and X = x has probability pᵢ × 1/6", points: 1, dimension: reasoning }
+          - { id: add, description: "Adds over the six numbers on the biased die to get P(X = x) = (p₁ + … + p₆)/6", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses p₁ + … + p₆ = 1 to conclude that every value has probability 1/6", points: 1, dimension: proof }
+  solution: |
+    **(a)** The total has to be 2 or 8. With a 5 already, only 8 is possible, so the fair die must show 3.
+
+    **(b)** Suppose that the biased die shows $i$. As the fair die goes from 1 to 6, the total goes through the six numbers from $i + 1$ to $i + 6$. After subtracting 6 from the ones above 6, these are $i + 1, \dots, 6$ followed by $1, \dots, i$. That is every number from 1 to 6, once each. So for each target value $x$, exactly one number on the fair die gives $X = x$.
+
+    That number has probability $\frac{1}{6}$. The dice are independent, so
+    $$P(\text{biased die shows } i \text{ and } X = x) = p_i \times \frac{1}{6}.$$
+
+    Add the six cases $i = 1, 2, \dots, 6$, which can't happen together:
+    $$P(X = x) = \frac{1}{6}(p_1 + p_2 + p_3 + p_4 + p_5 + p_6) = \frac{1}{6} \times 1 = \frac{1}{6}.$$
+
+    This is the same for every $x$ from 1 to 6. So $X$ is uniform, and we never needed to know how the first die is biased.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: lists the values two new variables can take, without repeats; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.what-values-are-possible
+  title: "Which Values Are Possible?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1410, reading: 1380 }
+  stem: |
+    A random variable can only take certain values.
+  parts:
+    - id: a
+      prompt: |
+        A fair coin is tossed 5 times. $X$ is the number of heads minus the number of tails. Find every possible value of $X$.
+      rating: 1370
+      answer: { type: set, key: ['-5', '-3', '-1', '1', '3', '5'] }
+    - id: b
+      prompt: |
+        Find $P(X = 1)$ for the variable in (a), as a fraction.
+      rating: 1390
+      answer: { type: numeric, key: '\frac{5}{16}' }
+    - id: c
+      prompt: |
+        Two ordinary dice are rolled. $Y$ is the product of the two numbers. How many different values can $Y$ take?
+      rating: 1420
+      answer: { type: numeric, key: '18' }
+  solution: |
+    **(a)** With $h$ heads there are $5 - h$ tails, so $X = h - (5 - h) = 2h - 5$. As $h$ goes from 0 to 5, $X$ is $-5, -3, -1, 1, 3, 5$. It can't be 0 or any other even number, because 5 is odd.
+
+    **(b)** $X = 1$ means that $2h - 5 = 1$, so $h = 3$. There are $\binom{5}{3} = 10$ ways to choose which tosses are heads, out of $2^5 = 32$ equally likely results. So $P(X = 1) = \dfrac{10}{32} = \dfrac{5}{16}$.
+
+    **(c)** Go through the larger number on the two dice, and list only the products that are new.
+
+    | Larger number | New products |
+    |---|---|
+    | 1 | 1 |
+    | 2 | 2, 4 |
+    | 3 | 3, 6, 9 |
+    | 4 | 8, 12, 16 |
+    | 5 | 5, 10, 15, 20, 25 |
+    | 6 | 18, 24, 30, 36 |
+
+    With 4, the product 4 is already in the list. With 6, the products 6 and 12 are too. That gives $1 + 2 + 3 + 3 + 5 + 4 = 18$ values.
+  verify: |
+    def answers():
+        from itertools import product
+        xs = [2*sum(t) - 5 for t in product((0, 1), repeat=5)]
+        return {"a": sorted(set(xs)), "b": Rational(xs.count(1), len(xs)),
+                "c": len({i*j for i in range(1, 7) for j in range(1, 7)})}
+
+# Rating: joins values that a new variable makes equal, then conditions; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.two-values-become-one
+  title: "Two Values Become One"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400 }
+  variants:
+    - { p1: '0.1', p2: '0.25', p3: '0.3', p4: '0.2', p5: '0.15', u: '0.45', v: '0.25', w: '0.7', f: '\frac{5}{14}' }
+    - { p1: '0.2', p2: '0.1', p3: '0.25', p4: '0.3', p5: '0.15', u: '0.4', v: '0.35', w: '0.75', f: '\frac{7}{15}' }
+    - { p1: '0.05', p2: '0.3', p3: '0.2', p4: '0.25', p5: '0.2', u: '0.55', v: '0.25', w: '0.8', f: '\frac{5}{16}' }
+  stem: |
+    The table shows the probability distribution of $X$.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $P(X = x)$ | {{p1}} | {{p2}} | {{p3}} | {{p4}} | {{p5}} |
+
+    A new random variable is $Y = (X - 3)^2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(Y = 1)$.
+      rating: 1340
+      answer: { type: numeric, key: '{{u}}' }
+    - id: b
+      prompt: |
+        Find $P(Y = 4 \mid Y > 0)$, as a fraction.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{f}}' }
+  solution: |
+    Find the value of $Y$ for each value of $X$.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $y = (x - 3)^2$ | 4 | 1 | 0 | 1 | 4 |
+
+    **(a)** $Y = 1$ when $X$ is 2 or 4. So $P(Y = 1) = {{p2}} + {{p4}} = {{u}}$.
+
+    **(b)** $Y = 4$ when $X$ is 1 or 5, so $P(Y = 4) = {{p1}} + {{p5}} = {{v}}$. $Y > 0$ unless $X = 3$, so $P(Y > 0) = 1 - {{p3}} = {{w}}$. If $Y = 4$, then $Y > 0$ too, so
+    $$P(Y = 4 \mid Y > 0) = \frac{ {{v}} }{ {{w}} } = {{f}}.$$
+  verify: |
+    def answers(p1, p2, p3, p4, p5, **rest):
+        p = dict(zip(range(1, 6), map(Rational, (p1, p2, p3, p4, p5))))
+        assert sum(p.values()) == 1
+        q = lambda c: sum(v for x, v in p.items() if c((x - 3)**2))
+        return {"a": q(lambda y: y == 1), "b": q(lambda y: y == 4)/q(lambda y: y > 0)}
+
+# Rating: weighs two samples by their sizes, then plans a third; nearest anchor: a three-set count (1420).
+- id: meth.discrete.random-variables.combining-two-samples
+  title: "One Estimate From Two Samples"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1420
+  responseSkills: { calculation: 1370, reasoning: 1410, reading: 1390 }
+  variants:
+    - { a: 12, b: 40, c: 60, d: 160, r: '0.3', s: '0.375', m: '0.3375', S: 72, T: 200, e: '0.36', f: 100, F: 300, g: '0.4', G: 120, k: 48 }
+    - { a: 33, b: 60, c: 75, d: 140, r: '0.55', s: '0.536', m: '0.543', S: 108, T: 200, e: '0.54', f: 50, F: 250, g: '0.6', G: 150, k: 42 }
+    - { a: 15, b: 50, c: 60, d: 250, r: '0.3', s: '0.24', m: '0.27', S: 75, T: 300, e: '0.25', f: 100, F: 400, g: '0.3', G: 120, k: 45 }
+  stem: |
+    Seeds of one kind are planted in trays, all in the same conditions. In the first test, {{a}} of {{b}} seeds grew. In the second test, {{c}} of {{d}} seeds grew.
+  parts:
+    - id: a
+      prompt: |
+        Use all of the data to estimate the probability that a seed of this kind grows. Give the exact value as a decimal.
+      rating: 1390
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        A third test will use {{f}} more seeds. How many of them must grow for the estimate from all three tests to be exactly {{g}}?
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Every seed counts equally, so put the two tests together. ${{a}} + {{c}} = {{S}}$ seeds grew out of ${{b}} + {{d}} = {{T}}$. The estimate is ${{S}} \div {{T}} = {{e}}$.
+
+    Taking the average of the two relative frequencies, about {{r}} and {{s}}, would give about {{m}}. That counts the smaller test as much as the larger one, although it has less data.
+
+    **(b)** There will be ${{T}} + {{f}} = {{F}}$ seeds in total. For an estimate of {{g}}, the number that grow must be ${{g}} \times {{F}} = {{G}}$. So far {{S}} have grown, so ${{G}} - {{S}} = {{k}}$ more are needed.
+  verify: |
+    def answers(a, b, c, d, f, g, **rest):
+        k = symbols("k")
+        return {"a": Rational(a + c, b + d), "b": solve((a + c + k)/(b + d + f) - Rational(g), k)[0]}
+
+# Rating: the sum rule gives nothing, so the other rule limits the unknown; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.random-variables.table-that-always-adds-to-one
+  title: "A Table That Always Adds to 1"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { a: '0.3', b: '0.5', c: '0.2', l: '-0.2', h: '0.25', na: '-0.3', K: '[-0.2, 0.25]', s: '0.7', g: '0.9', P: '0.1, 0.9 and 0' }
+    - { a: '0.4', b: '0.5', c: '0.1', l: '-0.1', h: '0.25', na: '-0.4', K: '[-0.1, 0.25]', s: '0.6', g: '0.7', P: '0.3, 0.7 and 0' }
+    - { a: '0.25', b: '0.6', c: '0.15', l: '-0.15', h: '0.3', na: '-0.25', K: '[-0.15, 0.3]', s: '0.75', g: '0.9', P: '0.1, 0.9 and 0' }
+  stem: |
+    The table shows the probability distribution of $X$, where $t$ is a constant.
+
+    | $x$ | 0 | 1 | 2 |
+    |---|---|---|---|
+    | $P(X = x)$ | ${{a}} + t$ | ${{b}} - 2t$ | ${{c}} + t$ |
+  parts:
+    - id: a
+      prompt: Find all the possible values of $t$.
+      marks: 3
+      rating: 1550
+      answer: { type: interval, variable: t, key: '{{K}}' }
+    - id: b
+      prompt: |
+        Find the greatest possible value of $P(X \ge 1)$.
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** The probabilities add to ${{a}} + {{b}} + {{c}} + t - 2t + t = 1$ for every $t$, so that rule doesn't tell us anything about $t$. But no probability can be negative:
+
+    - ${{a}} + t \ge 0$ gives $t \ge {{na}}$.
+    - ${{b}} - 2t \ge 0$ gives $t \le {{h}}$.
+    - ${{c}} + t \ge 0$ gives $t \ge {{l}}$.
+
+    All three must be true, so ${{l}} \le t \le {{h}}$. When none of them is negative and they add to 1, none can be more than 1. So there are no other conditions.
+
+    **(b)** $P(X \ge 1) = 1 - P(X = 0) = {{s}} - t$. This is greatest when $t$ is as low as possible, at $t = {{l}}$. The value is ${{s}} - ({{l}}) = {{g}}$.
+
+    As a check, the probabilities are then {{P}}.
+  verify: |
+    def answers(a, b, c, **rest):
+        t = symbols("t", real=True)
+        p = [Rational(a) + t, Rational(b) - 2*t, Rational(c) + t]
+        assert simplify(sum(p)) == 1
+        s = Reals
+        for q in p:
+            s = s.intersect(solveset(q >= 0, t, Reals)).intersect(solveset(q <= 1, t, Reals))
+        return {"a": s, "b": max((p[1] + p[2]).subs(t, e) for e in (s.start, s.end))}
+
+# Rating: compares the players one round at a time in place of adding an endless list; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.random-variables.fair-race-to-a-head
+  title: "A Fair Race to the First Head"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1720
+  responseSkills: { proof: 1720, reasoning: 1700 }
+  stem: |
+    Two players take turns to toss their own coins, and the first to get a head wins. Player 1 goes first, with a coin that shows heads with probability $p$. Player 2's coin shows heads with probability $q$. Here $0 < p < 1$ and $0 < q \le 1$, and all the tosses are independent. $X$ is the total number of tosses until the game ends.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 1)$, $P(X = 2)$, $P(X = 3)$ and $P(X = 4)$ in terms of $p$ and $q$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: first, description: "Finds P(X = 1) = p and P(X = 2) = (1 − p)q", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds P(X = 3) and P(X = 4), as the first two multiplied by (1 − p)(1 − q)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that the two players are equally likely to win exactly when $q = \dfrac{p}{1 - p}$. (You may assume that the game ends, with probability 1.)
+      marks: 3
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: rounds, description: "Compares the players' chances of winning in the same round (one toss each), or adds the two geometric series", points: 1, dimension: proof }
+          - { id: ratio, description: "Shows that the comparison is the same in every round, so it depends only on p and (1 − p)q", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes in both directions: equal chances if p = (1 − p)q, and unequal chances if not", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For which values of $p$ is there no coin that Player 2 can use to make the game fair? Explain.
+      marks: 1
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: limit, description: "Uses q ≤ 1 to find that the game can't be fair when p > 1/2", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The game ends on toss $x$ if every toss before it is a tail and toss $x$ is a head. Player 1 has the odd tosses.
+    $$\begin{aligned} P(X = 1) &= p \\ P(X = 2) &= (1 - p)q \\ P(X = 3) &= (1 - p)(1 - q)p \\ P(X = 4) &= (1 - p)(1 - q)(1 - p)q \end{aligned}$$
+
+    **(b)** Call one toss by each player a round. Round $n$ is reached only if all the earlier rounds had two tails, which has probability $r^{n-1}$, where $r = (1 - p)(1 - q)$. So
+
+    - Player 1 wins in round $n$ with probability $r^{n-1} \times p$.
+    - Player 2 wins in round $n$ with probability $r^{n-1} \times (1 - p)q$.
+
+    Compare these in each round.
+
+    - If $p = (1 - p)q$, the two chances are equal in every round. So the players are equally likely to win.
+    - If $p > (1 - p)q$, Player 1 has the greater chance in round 1, and at least as great a chance in every other round. So Player 1 is more likely to win.
+    - If $p < (1 - p)q$, Player 2 is more likely to win, for the same reason.
+
+    So the game is fair exactly when $p = (1 - p)q$. Since $1 - p \ne 0$, this is $q = \dfrac{p}{1 - p}$.
+
+    **(c)** $q$ is a probability, so it can't be more than 1. We need $\dfrac{p}{1 - p} \le 1$, so $p \le 1 - p$ and $p \le \dfrac{1}{2}$. If $p > \dfrac{1}{2}$, no coin makes the game fair: Player 1 wins on the very first toss more than half of the time.
+
+# Rating: turns one random variable into another and collects the probabilities of its values; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.random-variables.product-of-next-door-numbers
+  title: "The Last Digit of Two Next-Door Numbers Multiplied"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1440 }
+  stem: |
+    A whole number from 1 to 100 is chosen at random and multiplied by the next whole number. $D$ is the last digit of the result. For example, if the number is 17, the result is $17 \times 18 = 306$ and $D = 6$.
+  parts:
+    - id: a
+      prompt: |
+        Find all the values that $D$ can take.
+      marks: 2
+      rating: 1420
+      answer: { type: set, key: ['0', '2', '6'] }
+    - id: b
+      prompt: |
+        Find $P(D = 6)$.
+      rating: 1420
+      answer: { type: numeric, key: '0.2' }
+    - id: c
+      prompt: |
+        Find the exact value of $P(D = 2 \mid D \ne 0)$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    The last digit of the result depends only on the last digit of the chosen number. For example, a number that ends in 7 is multiplied by one that ends in 8, and $7 \times 8 = 56$ ends in 6.
+
+    | Last digit of the number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | $D$ | 0 | 2 | 6 | 2 | 0 | 0 | 2 | 6 | 2 | 0 |
+
+    From 1 to 100, each last digit comes up 10 times. So each column has probability $0.1$.
+
+    **(a)** $D$ can only be 0, 2 or 6.
+
+    **(b)** $D = 6$ in two of the columns, so $P(D = 6) = 0.2$.
+
+    **(c)** $D = 2$ in four columns, so $P(D = 2) = 0.4$. $D$ isn't 0 in six columns, so $P(D \ne 0) = 0.6$. Then
+    $$P(D = 2 \mid D \ne 0) = \frac{0.4}{0.6} = \frac{2}{3}.$$
+  verify: |
+    def answers():
+        D = [n*(n + 1) % 10 for n in range(1, 101)]
+        other = [d for d in D if d != 0]
+        return {"a": sorted(set(D)), "b": Rational(D.count(6), 100), "c": Rational(other.count(2), len(other))}
+
+# Rating: finds a simple probability, then uses it to judge an estimate of 0; nearest anchor: at least one of a group by the complement (1380).
+- id: meth.discrete.random-variables.nothing-has-gone-wrong-yet
+  title: "Nothing Has Gone Wrong Yet"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Estimates from data"
+  rating: 1450
+  requiresCalculator: true
+  words: { who: person }
+  responseSkills: { calculation: 1390, reasoning: 1450 }
+  variants:
+    - { n: 30, p: '0.04', q: '0.96', k: '0.29385764323071', r: '0.2939', w: 29 }
+    - { n: 40, p: '0.05', q: '0.95', k: '0.1285121565651', r: '0.1285', w: 13 }
+    - { n: 60, p: '0.02', q: '0.98', k: '0.29755314269212', r: '0.2976', w: 30 }
+  stem: |
+    A factory has a new machine. In its first {{n}} days, the number of faults each day was recorded, and there were no faults at all. Let $X$ be the number of faults on a day.
+
+    {{who}} says, "The data gives an estimate of 0 for $P(X \ge 1)$. So this machine can't have a fault."
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $P(X \ge 1)$ is really ${{p}}$ each day, independently of the other days. Find the probability that {{n}} days in a row have no faults.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Is {{who}} right about the estimate? Is {{who}} right about the machine? Explain, using your answer to part (a).
+      marks: 3
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: estimate, description: "Says that the estimate from the data is 0, because the relative frequency is 0 out of the number of days", points: 1, dimension: reasoning }
+          - { id: conclusion, description: "Says that an estimate of 0 doesn't prove that a fault is impossible", points: 1, dimension: reasoning }
+          - { id: evidence, description: "Uses part (a) to explain that a run with no faults could easily happen even if faults are possible", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Each day has no fault with probability $1 - {{p}} = {{q}}$. The days are independent, so the probability is ${{q}}^{ {{n}} } \approx {{r}}$.
+
+    **(b)** The estimate is right. The relative frequency of days with a fault is $\dfrac{0}{ {{n}} } = 0$, and that is the estimate from this data.
+
+    But the conclusion about the machine is wrong. An estimate is only close to the true probability, not equal to it. Part (a) shows that a machine that really does have faults would still have a run like this about {{w}}% of the time. So the data fits a small probability too. All it tells us is that faults aren't common. More days would give a better estimate.
+  verify: |
+    def answers(n, p, **rest):
+        return {"a": N((1 - Rational(str(p)))**n, 20)}
+
+# Rating: separates "same distribution" from "same value" with a symmetry and a parity; nearest anchor: Specialist questions near 1480.
+- id: meth.discrete.random-variables.same-table-never-equal
+  title: "The Same Distribution, but Never Equal"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1500
+  words: { who: person }
+  responseSkills: { calculation: 1430, reasoning: 1500, clarity: 1450 }
+  stem: |
+    A fair coin is tossed 5 times. $X$ is the number of heads and $Y$ is the number of tails.
+  parts:
+    - id: a
+      prompt: |
+        Explain why $X$ and $Y$ have the same probability distribution, without working out all the probabilities.
+      marks: 2
+      rating: 1460
+      rubric:
+        criteria:
+          - { id: swap, description: "Says that heads and tails are equally likely on each toss, so swapping them changes no probabilities", points: 1, dimension: reasoning }
+          - { id: every, description: "Concludes that P(X = k) = P(Y = k) for every value k", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Find $P(X = Y)$.
+      rating: 1430
+      answer: { type: numeric, key: 0 }
+    - id: c
+      prompt: |
+        {{who}} says, "If two random variables have the same distribution, then they are always equal." Use this example to explain what having the same distribution does and doesn't mean.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: does, description: "Says that it means each value is equally likely for both variables (or that both have the same table of probabilities)", points: 1, dimension: clarity }
+          - { id: not, description: "Says that it doesn't mean the two take the same value in one experiment, because here X and Y are never equal", points: 1, dimension: reasoning }
+    - id: d
+      prompt: |
+        Find $P(X > Y)$.
+      rating: 1440
+      answer: { type: numeric, key: '\frac{1}{2}' }
+  solution: |
+    **(a)** The coin is fair, so heads and tails are equally likely on every toss. If every head is swapped with a tail, each list of 5 results changes into another list with the same probability. A list with $k$ heads becomes a list with $k$ tails. So $P(X = k) = P(Y = k)$ for every $k$ from 0 to 5.
+
+    **(b)** There are 5 tosses, so $X + Y = 5$. If $X = Y$, then $2X = 5$, which is impossible for a whole number. So $P(X = Y) = 0$.
+
+    **(c)** Having the same distribution means that both variables have the same table: each value has the same probability for $X$ as for $Y$. It says how likely the values are, not what happens in a single experiment. Here $X$ and $Y$ have the same table, but whenever $X$ is 3, $Y$ is 2. They are never equal.
+
+    **(d)** One of $X$ and $Y$ is always larger. By part (a), each is equally likely to be the larger one. So $P(X > Y) = \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        P = lambda ok: Rational(sum(1 for m in range(32) if ok(bin(m).count("1"), 5 - bin(m).count("1"))), 32)
+        return {"b": P(lambda x, y: x == y), "d": P(lambda x, y: x > y)}
+
+# Rating: counts how often each remainder comes up, then proves an "exactly when"; nearest anchor: Specialist questions near 1550.
+- id: meth.discrete.random-variables.when-are-remainders-fair
+  title: "When Are the Remainders Equally Likely?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1560
+  responseSkills: { calculation: 1480, reasoning: 1550, proof: 1550 }
+  variants:
+    - { N: 22, k: '\frac{3}{11}', c: 6, l: 21 }
+    - { N: 30, k: '\frac{4}{15}', c: 8, l: 29 }
+    - { N: 38, k: '\frac{5}{19}', c: 10, l: 37 }
+    - { N: 14, k: '\frac{2}{7}', c: 4, l: 13 }
+  stem: |
+    To share people out into four teams, numbered 0, 1, 2 and 3, a computer picks a whole number $X$ from 1 to $N$ for each person. All the numbers are equally likely. The person's team is $R$, the remainder when $X$ is divided by 4.
+  parts:
+    - id: a
+      prompt: |
+        Find the exact value of $P(R = 1)$ when $N = {{N}}$.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: b
+      prompt: |
+        Prove that $R$ has a uniform distribution exactly when $N$ is a multiple of 4.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: blocks, description: "Notices that each block of four numbers in a row contains every remainder once", points: 1, dimension: reasoning }
+          - { id: if, description: "Proves that if N is a multiple of 4, the numbers split into whole blocks, so each remainder has probability 1/4", points: 1, dimension: proof }
+          - { id: extra, description: "For any other N, looks at the one to three numbers left over after the whole blocks (or says that four equal counts must add to a multiple of 4)", points: 1, dimension: reasoning }
+          - { id: onlyif, description: "Concludes that the remainders then don't all come up equally often, so R isn't uniform", points: 1, dimension: proof }
+  solution: |
+    **(a)** The numbers with remainder 1 are $1, 5, 9, \ldots, {{l}}$. There are {{c}} of them, so
+    $$P(R = 1) = \frac{ {{c}} }{ {{N}} } = {{k}}.$$
+    This is a little more than $\dfrac{1}{4}$.
+
+    **(b)** Let each remainder come up $n_0$, $n_1$, $n_2$ and $n_3$ times among the numbers from 1 to $N$. Every number has exactly one remainder, so
+    $$n_0 + n_1 + n_2 + n_3 = N.$$
+
+    *If $N$ is a multiple of 4.* Split the numbers into blocks of four in a row: 1 to 4, 5 to 8, and so on. Nothing is left over. Each block has the remainders 1, 2, 3 and 0, once each. So all four counts are $\dfrac{N}{4}$, and each remainder has probability $\dfrac{1}{4}$. $R$ is uniform.
+
+    *If $R$ is uniform.* Then all four counts are equal to the same whole number, $n$. So $N = 4n$, which is a multiple of 4.
+
+    So $R$ is uniform exactly when $N$ is a multiple of 4.
+  verify: |
+    def answers(N, **rest):
+        return {"a": Rational(sum(1 for x in range(1, N + 1) if x % 4 == 1), N)}
+
+# Rating: finds a pattern for a draw without replacement and proves it for every n; nearest anchor: Specialist questions near 1590.
+- id: meth.discrete.random-variables.first-of-two-winning-tickets
+  title: "Waiting for the First of Two Winning Tickets"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1600
+  responseSkills: { calculation: 1550, reasoning: 1590, proof: 1600 }
+  variants:
+    - { m: 20, k: 6, h: 380, g: 190, x: 5, a: 210, b: 182, u: '15 \times 14', v: '14 \times 13' }
+    - { m: 30, k: 9, h: 870, g: 435, x: 8, a: 462, b: 420, u: '22 \times 21', v: '21 \times 20' }
+    - { m: 12, k: 4, h: 132, g: 66, x: 3, a: 72, b: 56, u: '9 \times 8', v: '8 \times 7' }
+  stem: |
+    A box holds $n$ tickets, and exactly two of them win a prize. The tickets are taken out at random, one at a time, without putting any back. $X$ is the number of tickets taken out up to and including the *first* winning ticket.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 2)$ when $n = 5$.
+      rating: 1400
+      answer: { type: numeric, key: '0.3' }
+    - id: b
+      prompt: |
+        Prove that $P(X = x) = \dfrac{2(n - x)}{n(n - 1)}$ for $x = 1, 2, 3, \ldots, n - 1$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: count, description: "Sets up a correct count or product (e.g. counts the pairs of places that the two winning tickets can have)", points: 1, dimension: reasoning }
+          - { id: first, description: "Shows that, with the first winner in place x, the other can be in any of the n − x later places (or cancels the product correctly)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by the total, n(n − 1)/2 pairs of places, to reach the formula (or simplifies the product to reach it)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For $n = {{m}}$, find the smallest value of $x$ for which $P(X \le x)$ is at least $0.5$.
+      marks: 3
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The first ticket doesn't win and the second does: $\dfrac{3}{5} \times \dfrac{2}{4} = 0.3$.
+
+    **(b)** Imagine all $n$ tickets laid out in the order in which they would be taken. The two winning tickets are equally likely to be in any two of the $n$ places, so there are
+    $$\binom{n}{2} = \frac{n(n - 1)}{2}$$
+    equally likely pairs of places.
+
+    $X = x$ means that the first winner is in place $x$. The other must be in one of the $n - x$ places after it. So $n - x$ of the pairs give $X = x$, and
+    $$P(X = x) = \frac{n - x}{\frac{n(n - 1)}{2} } = \frac{2(n - x)}{n(n - 1)}.$$
+
+    **(c)** It is quicker to find $P(X > x)$. This means that the first $x$ tickets all lose, so both winners are in the last $n - x$ places:
+    $$P(X > x) = \frac{(n - x)(n - x - 1)}{n(n - 1)}.$$
+
+    We want this to be at most $0.5$. With $n = {{m}}$, the bottom is {{h}}, so we need $({{m}} - x)({{m}} - x - 1) \le {{g}}$.
+
+    - $x = {{x}}$ gives ${{u}} = {{a}}$, which is too large.
+    - $x = {{k}}$ gives ${{v}} = {{b}}$, which is small enough.
+
+    So the smallest value is $x = {{k}}$.
+  verify: |
+    def answers(m, **rest):
+        def dist(n):
+            pairs = [(i, j) for i in range(1, n + 1) for j in range(i + 1, n + 1)]
+            return {x: Rational(sum(1 for p in pairs if p[0] == x), len(pairs)) for x in range(1, n)}
+        P = dist(m)
+        k = next(x for x in range(1, m) if sum(P[i] for i in range(1, x + 1)) >= Rational(1, 2))
+        return {"a": dist(5)[2], "c": k}
+
+# Rating: subtracts running totals, then a condition; nearest anchor: a three-set Venn count (1420), but shorter.
+- id: meth.discrete.random-variables.from-running-totals
+  title: "A Distribution Given by Running Totals"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1400, reading: 1370 }
+  variants:
+    - { a: '0.15', b: '0.4', c: '0.75', d: '0.9', p: '0.35', q: '0.6', k: '\frac{7}{12}' }
+    - { a: '0.05', b: '0.2', c: '0.45', d: '0.85', p: '0.25', q: '0.8', k: '\frac{5}{16}' }
+    - { a: '0.1', b: '0.3', c: '0.6', d: '0.8', p: '0.3', q: '0.7', k: '\frac{3}{7}' }
+    - { a: '0.25', b: '0.5', c: '0.6', d: '0.95', p: '0.1', q: '0.5', k: '\frac{1}{5}' }
+  stem: |
+    $X$ is the number of bedrooms in a home chosen at random in a certain suburb. The values that it can take are 1, 2, 3, 4 and 5. Read the second row of the table carefully.
+
+    | $x$ | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $P(X \le x)$ | {{a}} | {{b}} | {{c}} | {{d}} | 1 |
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 3)$.
+      rating: 1370
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X = 3 \mid X \ge 3)$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    Each number in the second row is a total: the probability of that value *or any smaller one*.
+
+    **(a)** "3 or fewer" is made up of "2 or fewer" and "exactly 3". So
+    $$P(X = 3) = P(X \le 3) - P(X \le 2) = {{c}} - {{b}} = {{p}}.$$
+
+    **(b)** $P(X \ge 3) = 1 - P(X \le 2) = 1 - {{b}} = {{q}}$. So
+    $$P(X = 3 \mid X \ge 3) = \frac{ {{p}} }{ {{q}} } = {{k}}.$$
+  verify: |
+    def answers(a, b, c, d, **rest):
+        t = [0] + [Rational(v) for v in (a, b, c, d)] + [1]
+        f = {x: t[x] - t[x - 1] for x in range(1, 6)}
+        assert sum(f.values()) == 1 and min(f.values()) >= 0
+        return {"a": f[3], "b": f[3]/(f[3] + f[4] + f[5])}
+
+# Rating: a careful count with repeated faces, then an explanation; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.strange-dice-usual-totals
+  title: "Strange Dice With the Usual Totals"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1480
+  responseSkills: { calculation: 1410, reasoning: 1480, clarity: 1430 }
+  variants:
+    - { t: 5, k: '\frac{1}{9}', c: 4, w: '1 + 4 (once), 2 + 3 (twice) and 4 + 1 (once)' }
+    - { t: 6, k: '\frac{5}{36}', c: 5, w: '1 + 5 (once), 2 + 4 (twice) and 3 + 3 (twice)' }
+    - { t: 8, k: '\frac{5}{36}', c: 5, w: '2 + 6 (twice), 3 + 5 (twice) and 4 + 4 (once)' }
+    - { t: 9, k: '\frac{1}{9}', c: 4, w: '1 + 8 (once), 3 + 6 (twice) and 4 + 5 (once)' }
+  stem: |
+    Two fair dice have unusual numbers on their six faces.
+
+    - The red die has 1, 2, 2, 3, 3 and 4.
+    - The blue die has 1, 3, 4, 5, 6 and 8.
+
+    Both dice are rolled, and $T$ is the total.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(T = {{t}})$.
+      marks: 2
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find the probability that the two dice show equal numbers.
+      rating: 1420
+      answer: { type: numeric, key: '\frac{1}{9}', rounding: probability }
+    - id: c
+      prompt: |
+        It can be shown that $T$ has exactly the same probability distribution as the total of two ordinary dice. {{who}} says, "So these dice can replace ordinary dice in any game, and nobody's chances will change." Is this right? Explain your answer.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: total, description: "Says that the chances stay the same in a game that uses only the total", points: 1, dimension: reasoning }
+          - { id: other, description: "Says that they can change in other games, and gives an example with a probability (e.g. a rule about doubles: 1/9 with these dice, but 1/6 with ordinary ones)", points: 1, dimension: clarity }
+  words: { who: person }
+  solution: |
+    Each die has 6 equally likely faces, so there are $6 \times 6 = 36$ equally likely pairs of faces. A number that is on two faces counts twice.
+
+    **(a)** Write the red number first. The pairs with a total of {{t}} are {{w}}. That is {{c}} of the 36 pairs, so $P(T = {{t}}) = {{k}}$.
+
+    **(b)** Both dice have a 1, a 3 and a 4. Two 1s can happen in 1 way. Two 3s can happen in 2 ways, because the red die has two 3s. Two 4s can happen in 1 way. The probability is $\dfrac{4}{36} = \dfrac{1}{9}$.
+
+    **(c)** It isn't right for every game. If a game uses only the total, nothing changes, because the totals have the same probabilities. But many games also use something else. For example, some give an extra turn for a double. With ordinary dice, a double has probability $\dfrac{6}{36} = \dfrac{1}{6}$. With these dice it is only $\dfrac{1}{9}$.
+  verify: |
+    def answers(t, **rest):
+        from collections import Counter
+        R, B, O = [1, 2, 2, 3, 3, 4], [1, 3, 4, 5, 6, 8], range(1, 7)
+        T = Counter(r + b for r in R for b in B)
+        assert T == Counter(r + b for r in O for b in O)
+        return {"a": Rational(T[t], 36), "b": Rational(sum(r == b for r in R for b in B), 36)}
+
+# Rating: counts numbers by their digits, with the first digit not 0; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.how-many-different-digits
+  title: "How Many Different Digits?"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Random variables"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  stem: |
+    A whole number from 100 to 999 is chosen at random. $D$ is the number of *different* digits in it. For example, 353 has the digits 3 and 5, so $D = 2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $P(D = 1)$, $P(D = 2)$ and $P(D = 3)$, in that order. Give exact values.
+      marks: 3
+      rating: 1470
+      answer: { type: list, key: ['\frac{1}{100}', '\frac{27}{100}', '\frac{18}{25}'] }
+    - id: b
+      prompt: |
+        The number has three different digits. Find the probability that one of them is 0.
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '\frac{2}{9}', rounding: probability }
+  solution: |
+    There are 900 numbers, and they are equally likely.
+
+    **(a)** $D = 1$ for 111, 222, …, 999. That is 9 numbers, so $P(D = 1) = \dfrac{9}{900} = \dfrac{1}{100}$.
+
+    $D = 3$: the first digit can't be 0, so there are 9 choices. The second can be any digit except the first, so there are 9 choices again. The third can't be either of these, so there are 8. That is $9 \times 9 \times 8 = 648$ numbers, and $P(D = 3) = \dfrac{648}{900} = \dfrac{18}{25}$.
+
+    $D$ can only be 1, 2 or 3, so
+    $$P(D = 2) = 1 - \frac{1}{100} - \frac{72}{100} = \frac{27}{100}.$$
+
+    **(b)** Count the numbers with three different digits, one of which is 0. The 0 can be in the second or the third place, which is 2 choices. The other two places have two different digits from 1 to 9, which is $9 \times 8 = 72$ choices. That is $2 \times 72 = 144$ numbers out of 648:
+    $$P(\text{one digit is 0} \mid D = 3) = \frac{144}{648} = \frac{2}{9}.$$
+  verify: |
+    def answers():
+        N = [str(n) for n in range(100, 1000)]
+        P = [Rational(sum(1 for s in N if len(set(s)) == d), 900) for d in (1, 2, 3)]
+        three = [s for s in N if len(set(s)) == 3]
+        return {"a": P, "b": Rational(sum("0" in s for s in three), len(three))}
+
+# Rating: builds every probability from one unknown, then uses the total; nearest anchor: tape vowels together (1450).
+- id: meth.discrete.random-variables.each-from-the-one-before
+  title: "Each Probability From the One Before"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Probability functions"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { r: 2, a: '2c', b: '2c', d: '\frac{4}{3}c', s: '\frac{19}{3}c', k: '\frac{3}{19}', u: '\frac{10}{3}', t: '\frac{10}{19}' }
+    - { r: 3, a: '3c', b: '\frac{9}{2}c', d: '\frac{9}{2}c', s: '13c', k: '\frac{1}{13}', u: '9', t: '\frac{9}{13}' }
+    - { r: 1, a: 'c', b: '\frac{1}{2}c', d: '\frac{1}{6}c', s: '\frac{8}{3}c', k: '\frac{3}{8}', u: '\frac{2}{3}', t: '\frac{1}{4}' }
+    - { r: 6, a: '6c', b: '18c', d: '36c', s: '61c', k: '\frac{1}{61}', u: '54', t: '\frac{54}{61}' }
+  stem: |
+    $X$ can be 0, 1, 2 or 3. Its probabilities are linked by the rule
+    $$P(X = x + 1) = \frac{ {{r}} }{x + 1} \times P(X = x) \quad \text{for } x = 0, 1, 2.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $P(X = 0)$.
+      marks: 2
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: |
+        Find $P(X \ge 2)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{t}}', rounding: probability }
+  solution: |
+    **(a)** Let $P(X = 0) = c$. The rule gives the others one at a time.
+
+    - With $x = 0$, $P(X = 1) = \dfrac{ {{r}} }{1} \times c = {{a}}$.
+    - With $x = 1$, $P(X = 2) = \dfrac{ {{r}} }{2} \times P(X = 1) = {{b}}$.
+    - With $x = 2$, $P(X = 3) = \dfrac{ {{r}} }{3} \times P(X = 2) = {{d}}$.
+
+    The four probabilities add to 1:
+    $$c + {{a}} + {{b}} + {{d}} = {{s}} = 1 \quad\Rightarrow\quad c = {{k}}.$$
+
+    **(b)** $P(X \ge 2) = {{b}} + {{d}} = {{u}} \times {{k}} = {{t}}$.
+  verify: |
+    def answers(r, **rest):
+        c = symbols("c")
+        f = [c]
+        for x in range(3):
+            f.append(Rational(r, x + 1)*f[-1])
+        v = solve(sum(f) - 1, c)[0]
+        return {"a": v, "b": (f[2] + f[3]).subs(c, v)}
+
+# Rating: one idea, that X = 1 can never be ahead, and an example that reaches the limit; nearest: Specialist questions near 1650.
+- id: meth.discrete.random-variables.ahead-most-of-the-time
+  title: "Ahead Most of the Time, but No Better"
+  skills: { primary: meth.discrete.random-variables }
+  subsection: "Uniform distributions"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    Two screens in a game each show a whole number from 1 to 6. The left screen shows $X$ and the right screen shows $Y$. Each of $X$ and $Y$ has a uniform distribution on the numbers 1 to 6. But the two numbers don't have to be independent: the computer may choose one of them by looking at the other.
+  parts:
+    - id: a
+      prompt: |
+        The computer chooses $X$ by rolling a fair die. If $X > 1$, it shows $Y = X - 1$. If $X = 1$, it shows $Y = 6$. Prove that $Y$ has a uniform distribution, and find $P(X > Y)$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: match, description: "Shows that each value of Y from 1 to 6 comes from exactly one value of X", points: 1, dimension: reasoning }
+          - { id: uniform, description: "Concludes that each value of Y has probability 1/6", points: 1, dimension: proof }
+          - { id: ahead, description: "Finds P(X > Y) = 5/6, because X is ahead unless X = 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        The computer may use any other method, as long as $X$ and $Y$ each have a uniform distribution. Prove that $P(X > Y)$ can never be more than $\dfrac{5}{6}$.
+      marks: 2
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: never, description: "Sees a case in which X can't be ahead, whatever the method is (e.g. X = 1, or Y = 6)", points: 1, dimension: reasoning }
+          - { id: bound, description: "Uses the probability of this case, 1/6, to show that P(X > Y) ≤ 1 − 1/6", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        {{who}} says, "In part (a) the left number is higher 5 times out of 6. So the left numbers must be larger on average." Explain why this is wrong.
+      marks: 2
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: same, description: "Says that X and Y have the same distribution, so they have the same average in the long run", points: 1, dimension: reasoning }
+          - { id: balance, description: "Explains the balance: X is usually ahead by only 1, but when it is behind, it is behind by 5", points: 1, dimension: reasoning }
+  words: { who: person }
+  solution: |
+    **(a)** The values of $X$ and $Y$ go together like this.
+
+    | $X$ | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|
+    | $Y$ | 6 | 1 | 2 | 3 | 4 | 5 |
+
+    Each number from 1 to 6 appears exactly once in the second row. So each value of $Y$ comes from exactly one value of $X$, and has probability $\dfrac{1}{6}$. So $Y$ has a uniform distribution.
+
+    $X > Y$ in every column except the first. So $P(X > Y) = \dfrac{5}{6}$.
+
+    **(b)** When $X = 1$, $X$ can't be greater than $Y$, because $Y$ is at least 1. This is true for every method. $X$ has a uniform distribution, so $P(X = 1) = \dfrac{1}{6}$. So at least $\dfrac{1}{6}$ of the probability belongs to cases where $X > Y$ is false, and
+    $$P(X > Y) \le 1 - \frac{1}{6} = \frac{5}{6}.$$
+
+    **(c)** $X$ and $Y$ have exactly the same distribution, so in the long run their averages are the same. How often one number is higher doesn't say by how much. In part (a), $X$ is ahead by only 1 in five cases out of six. In the other case it is behind by 5, and this cancels all the small leads.

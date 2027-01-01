@@ -1,0 +1,2152 @@
+# Composite functions and the chain rule (3.1.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.further-differentiation.chain-rule.evaluate-both-orders
+  title: "One Function Inside Another, Both Ways"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1080
+  responseSkills: { calculation: 1030 }
+  variants:
+    - { ft: 'x^2 + 1', gt: '3x - 2', f: 'x**2 + 1', g: '3*x - 2', p: 2, gp: 4, fp: 5, r: 17, s: 13 }
+    - { ft: 'x^2 - 5', gt: '2x + 1', f: 'x**2 - 5', g: '2*x + 1', p: 3, gp: 7, fp: 4, r: 44, s: 9 }
+    - { ft: 'x^3', gt: '4 - x', f: 'x**3', g: '4 - x', p: 1, gp: 3, fp: 1, r: 27, s: 3 }
+    - { ft: '2x^2', gt: 'x + 5', f: '2*x**2', g: 'x + 5', p: -1, gp: 4, fp: 2, r: 32, s: 7 }
+  stem: |
+    Let $f(x) = {{ft}}$ and $g(x) = {{gt}}$. Find:
+  parts:
+    - id: a
+      prompt: $f(g({{p}}))$
+      answer: { type: numeric, key: '{{r}}' }
+    - id: b
+      prompt: $g(f({{p}}))$
+      answer: { type: numeric, key: '{{s}}' }
+  solution: |
+    Work from the inside out.
+
+    **(a)** $g({{p}}) = {{gp}}$, so $f(g({{p}})) = f({{gp}}) = {{r}}$.
+
+    **(b)** $f({{p}}) = {{fp}}$, so $g(f({{p}})) = g({{fp}}) = {{s}}$.
+  verify: |
+    def answers(f, g, p, **rest):
+        x = symbols("x")
+        F, G = sympify(f), sympify(g)
+        return {"a": F.subs(x, G).subs(x, p), "b": G.subs(x, F).subs(x, p)}
+
+- id: meth.further-differentiation.chain-rule.power-of-a-linear
+  title: "A Power of a Linear Expression"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { f: '(2*x + 5)**7', t: '(2x + 5)^7', w: '7(2x + 5)^6 \times 2', d: '14(2x + 5)^6' }
+    - { f: '(3*x - 1)**4', t: '(3x - 1)^4', w: '4(3x - 1)^3 \times 3', d: '12(3x - 1)^3' }
+    - { f: '(6 - x)**5', t: '(6 - x)^5', w: '5(6 - x)^4 \times (-1)', d: '-5(6 - x)^4' }
+    - { f: '(1 - 4*x)**3', t: '(1 - 4x)^3', w: '3(1 - 4x)^2 \times (-4)', d: '-12(1 - 4x)^2' }
+  stem: |
+    Differentiate $y = {{t}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{d}}', vars: { x: { domain: [-2, 2] } } }
+  solution: |
+    Differentiate the power, keep the bracket, then multiply by the derivative of the bracket:
+    $$\frac{dy}{dx} = {{w}} = {{d}}.$$
+  verify: |
+    def answers(f, **rest):
+        return {"a": diff(sympify(f), symbols("x"))}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.further-differentiation.chain-rule.nonlinear-inside
+  title: "When the Inside Function Is Not Linear"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1260
+  responseSkills: { calculation: 1210 }
+  variants:
+    - { f: '(x**2 - 3)**5', t: '(x^2 - 3)^5', u: 'x^2 - 3', o: 'u^5', du: '5u^4', di: '2x', d: '10x(x^2 - 3)^4' }
+    - { f: 'exp(x**3)', t: 'e^{x^3}', u: 'x^3', o: 'e^u', du: 'e^u', di: '3x^2', d: '3x^2e^{x^3}' }
+    - { f: 'sin(x**2 + 1)', t: '\sin(x^2 + 1)', u: 'x^2 + 1', o: '\sin u', du: '\cos u', di: '2x', d: '2x\cos(x^2 + 1)' }
+    - { f: 'cos(x)**4', t: '\cos^4 x', u: '\cos x', o: 'u^4', du: '4u^3', di: '-\sin x', d: '-4\sin x\cos^3 x' }
+    - { f: 'exp(cos(x))', t: 'e^{\cos x}', u: '\cos x', o: 'e^u', du: 'e^u', di: '-\sin x', d: '-e^{\cos x}\sin x' }
+  stem: |
+    Differentiate $y = {{t}}$.
+  parts:
+    - id: a
+      prompt: $\dfrac{dy}{dx} =$
+      answer: { type: expression, key: '{{d}}', vars: { x: { domain: [-1.5, 1.5] } } }
+  solution: |
+    The inside function is $u = {{u}}$, and $y = {{o}}$. So $\dfrac{dy}{du} = {{du}}$ and $\dfrac{du}{dx} = {{di}}$.
+
+    Multiply, and replace $u$ with ${{u}}$:
+    $$\frac{dy}{dx} = {{d}}.$$
+  verify: |
+    def answers(f, **rest):
+        return {"a": diff(sympify(f), symbols("x"))}
+
+- id: meth.further-differentiation.chain-rule.derivative-from-a-table
+  title: "The Chain Rule From a Table of Values"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1300
+  responseSkills: { calculation: 1250, reading: 1260 }
+  stem: |
+    The table gives values of two functions and their derivatives.
+
+    | $x$ | $1$ | $2$ | $3$ |
+    |---|---|---|---|
+    | $f(x)$ | $2$ | $3$ | $1$ |
+    | $f'(x)$ | $-4$ | $5$ | $6$ |
+    | $g(x)$ | $3$ | $1$ | $2$ |
+    | $g'(x)$ | $7$ | $-2$ | $4$ |
+  parts:
+    - id: a
+      prompt: Find the derivative of $f(g(x))$ at $x = 1$.
+      answer: { type: numeric, key: '42' }
+    - id: b
+      prompt: Find the derivative of $g(f(x))$ at $x = 1$.
+      answer: { type: numeric, key: '8' }
+  solution: |
+    **(a)** The derivative is $f'(g(x)) \times g'(x)$. At $x = 1$, $g(1) = 3$, so it is $f'(3) \times g'(1) = 6 \times 7 = 42$.
+
+    **(b)** The derivative is $g'(f(x)) \times f'(x)$. At $x = 1$, $f(1) = 2$, so it is $g'(2) \times f'(1) = -2 \times (-4) = 8$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        def fit(vals, ders):
+            c = symbols("c0:6")
+            p = sum(c[i]*x**i for i in range(6))
+            s = solve([p.subs(x, k + 1) - vals[k] for k in range(3)] + [diff(p, x).subs(x, k + 1) - ders[k] for k in range(3)], c)
+            return p.subs(s)
+        f, g = fit([2, 3, 1], [-4, 5, 6]), fit([3, 1, 2], [7, -2, 4])
+        return {"a": diff(f.subs(x, g), x).subs(x, 1), "b": diff(g.subs(x, f), x).subs(x, 1)}
+
+- id: meth.further-differentiation.chain-rule.gradient-of-a-square-root
+  title: "The Gradient of a Square Root Curve"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { f: 'sqrt(x**2 + 9)', u: 'x^2 + 9', p: 4, di: '2x', b: 5, dv: 8, m: '\frac{4}{5}' }
+    - { f: 'sqrt(6*x + 1)', u: '6x + 1', p: 4, di: '6', b: 5, dv: 6, m: '\frac{3}{5}' }
+    - { f: 'sqrt(x**3 + 1)', u: 'x^3 + 1', p: 2, di: '3x^2', b: 3, dv: 12, m: '2' }
+    - { f: 'sqrt(10 - x**2)', u: '10 - x^2', p: 1, di: '-2x', b: 3, dv: -2, m: '-\frac{1}{3}' }
+  stem: |
+    Find the exact gradient of $y = \sqrt{ {{u}} }$ at $x = {{p}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}', form: [exact] }
+  solution: |
+    Let $u = {{u}}$, so $y = \sqrt{u}$ and $\dfrac{dy}{du} = \dfrac{1}{2\sqrt{u}}$. Then
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{ {{u}} }} \times ({{di}}).$$
+    At $x = {{p}}$, the root is ${{b}}$ and the derivative of the inside is ${{dv}}$. The gradient is $\dfrac{ {{dv}} }{2 \times {{b}} } = {{m}}$.
+  verify: |
+    def answers(f, p, **rest):
+        x = symbols("x")
+        return {"a": diff(sympify(f), x).subs(x, p)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.further-differentiation.chain-rule.order-does-not-matter
+  title: "Two Functions Whose Order Doesn't Matter"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { a: 3, c: 4, k: 5, ak: 15, kc: 20, a1: 2, b: 8 }
+    - { a: 2, c: 3, k: 7, ak: 14, kc: 21, a1: 1, b: 18 }
+    - { a: 4, c: 6, k: 3, ak: 12, kc: 18, a1: 3, b: 4 }
+    - { a: 5, c: 2, k: 9, ak: 45, kc: 18, a1: 4, b: 4 }
+  stem: |
+    Let $f(x) = {{a}}x + {{c}}$ and $g(x) = {{k}}x + b$. Find the value of $b$ for which $f(g(x)) = g(f(x))$ for every $x$.
+  parts:
+    - id: a
+      prompt: $b =$
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    $$f(g(x)) = {{a}}({{k}}x + b) + {{c}} = {{ak}}x + {{a}}b + {{c}}$$
+    $$g(f(x)) = {{k}}({{a}}x + {{c}}) + b = {{ak}}x + {{kc}} + b$$
+
+    The $x$ terms already match, so the constants must be equal: ${{a}}b + {{c}} = {{kc}} + b$. This gives ${{a1}}b = {{kc}} - {{c}}$, so $b = {{b}}$.
+  verify: |
+    def answers(a, c, k, **rest):
+        x, b = symbols("x b")
+        f, g = a*x + c, k*x + b
+        d = expand(f.subs(x, g) - g.subs(x, f))
+        assert diff(d, x) == 0
+        return {"a": solve(d, b)[0]}
+
+- id: meth.further-differentiation.chain-rule.cube-of-a-quadratic
+  title: "The Stationary Points of a Cubed Quadratic"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460 }
+  variants:
+    - { q: 'x^2 - 4x', b: 4, r: 4, h: 2, d: '2x - 4', m: -4, y: -64 }
+    - { q: 'x^2 - 2x', b: 2, r: 2, h: 1, d: '2x - 2', m: -1, y: -1 }
+    - { q: 'x^2 + 4x', b: -4, r: -4, h: -2, d: '2x + 4', m: -4, y: -64 }
+  stem: |
+    Consider the graph of $y = \left({{q}}\right)^3$.
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinates of all the stationary points.
+      rating: 1410
+      answer: { type: set, key: ['0', '{{h}}', '{{r}}'] }
+    - id: b
+      prompt: Only one of them is a turning point. Find its $x$-coordinate.
+      rating: 1470
+      answer: { type: numeric, key: '{{h}}' }
+    - id: c
+      prompt: Find the $y$-coordinate of the turning point.
+      rating: 1300
+      answer: { type: numeric, key: '{{y}}' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 3\left({{q}}\right)^2({{d}})$.
+
+    **(a)** This is 0 when ${{q}} = 0$, so $x = 0$ or $x = {{r}}$, or when ${{d}} = 0$, so $x = {{h}}$.
+
+    **(b), (c)** The factor $\left({{q}}\right)^2$ is a square, so it never changes sign. At $x = 0$ and $x = {{r}}$ the gradient is 0 but has the same sign on both sides, so these aren't turning points.
+
+    The factor ${{d}}$ changes from negative to positive at $x = {{h}}$, so the turning point (a minimum) is there. Its height is $({{m}})^3 = {{y}}$, so it is $({{h}}, {{y}})$.
+  verify: |
+    def answers(b, **rest):
+        x = symbols("x", real=True)
+        f = (x**2 - b*x)**3
+        s = solve(diff(f, x), x)
+        e = Rational(1, 100)
+        turn = [r for r in s if diff(f, x).subs(x, r - e)*diff(f, x).subs(x, r + e) < 0]
+        assert len(s) == 3 and len(turn) == 1
+        return {"a": s, "b": turn[0], "c": f.subs(x, turn[0])}
+
+- id: meth.further-differentiation.chain-rule.growing-shape
+  title: "A Growing Shape"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1410
+  responseSkills: { calculation: 1360, reading: 1370 }
+  variants:
+    - { s: 'An oil slick is a circle.', q: 'area', Q: 'A', F: 'pi*r**2', fm: '\pi(2 + 0.5t)^2', fu: '\pi u^2', dF: '2\pi u', c: 2, k: '0.5', t: 6, r: 5, dv: '10\pi', v: '5\pi', dec: '15.71', u: 'm', U: 'square meters' }
+    - { s: 'A balloon is a sphere.', q: 'volume', Q: 'V', F: '4*pi*r**3/3', fm: '\frac{4}{3}\pi(3 + 0.2t)^3', fu: '\frac{4}{3}\pi u^3', dF: '4\pi u^2', c: 3, k: '0.2', t: 10, r: 5, dv: '100\pi', v: '20\pi', dec: '62.83', u: 'cm', U: 'cubic centimeters' }
+    - { s: 'A bubble is a sphere.', q: 'surface area', Q: 'A', F: '4*pi*r**2', fm: '4\pi(1 + 0.5t)^2', fu: '4\pi u^2', dF: '8\pi u', c: 1, k: '0.5', t: 4, r: 3, dv: '24\pi', v: '12\pi', dec: '37.70', u: 'cm', U: 'square centimeters' }
+  stem: |
+    {{s}} After $t$ seconds its {{q}} is ${{Q}} = {{fm}}$ {{U}}. Find how fast its {{q}} is increasing when $t = {{t}}$, in {{U}} per second.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Let $u = {{c}} + {{k}}t$, so ${{Q}} = {{fu}}$. By the chain rule,
+    $$\frac{d{{Q}}}{dt} = \frac{d{{Q}}}{du} \times \frac{du}{dt} = {{dF}} \times {{k}}.$$
+
+    At $t = {{t}}$, $u = {{r}}$. So $\dfrac{d{{Q}}}{dt} = {{dv}} \times {{k}} = {{v}} \approx {{dec}}$.
+  verify: |
+    def answers(F, c, k, t, **rest):
+        T = symbols("T")
+        f = sympify(F).subs(symbols("r"), c + Rational(k)*T)
+        return {"a": diff(expand(f), T).subs(T, t)}
+
+- id: meth.further-differentiation.chain-rule.unknown-outside-function
+  title: "Gradients With an Unknown Function"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { p: 3, p2: 9, v: -1, a: 4, b: 5, x2: 6, A: -30, sq: 1, B: 12 }
+    - { p: 2, p2: 4, v: 5, a: -2, b: 7, x2: 4, A: -28, sq: 25, B: -150 }
+    - { p: 4, p2: 16, v: 2, a: 3, b: -1, x2: 8, A: 8, sq: 4, B: 36 }
+  stem: |
+    A differentiable function $f$ has $f({{p}}) = {{v}}$, $f'({{p}}) = {{a}}$ and $f'({{p2}}) = {{b}}$.
+  parts:
+    - id: a
+      prompt: Find the gradient of $y = f(x^2)$ at $x = -{{p}}$.
+      rating: 1410
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Find the gradient of $y = \left(f(x)\right)^3$ at $x = {{p}}$.
+      rating: 1370
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    **(a)** Here $x^2$ is inside $f$, so $\dfrac{dy}{dx} = f'(x^2) \times 2x$. At $x = -{{p}}$ this is $f'({{p2}}) \times (-{{x2}}) = {{A}}$.
+
+    **(b)** Here $f(x)$ is inside the cube, so $\dfrac{dy}{dx} = 3\left(f(x)\right)^2 \times f'(x)$. At $x = {{p}}$ this is $3 \times {{sq}} \times ({{a}}) = {{B}}$.
+  verify: |
+    def answers(p, p2, v, a, b, **rest):
+        x, c, d = symbols("x c d")
+        f = v + a*(x - p) + c*(x - p)**2 + d*(x - p)**3
+        f = f.subs(c, solve(diff(f, x).subs(x, p2) - b, c)[0]).subs(d, 2)
+        assert (f.subs(x, p), diff(f, x).subs(x, p), diff(f, x).subs(x, p2)) == (v, a, b)
+        return {"a": diff(f.subs(x, x**2), x).subs(x, -p), "b": diff(f**3, x).subs(x, p)}
+
+- id: meth.further-differentiation.chain-rule.f-of-f-from-a-graph
+  title: "A Graph Put Inside Itself"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1470
+  responseSkills: { calculation: 1420, reading: 1430 }
+  stem: |
+    The graph of $f$ is made of two straight lines, as shown.
+
+    ```diagram
+    view: [-0.8, 7, -0.8, 6.8]
+    width: 340
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "The graph of f, going down from (0, 4) to (2, 0), then up to (6, 6)"
+    points: { A: [0, 4], B: [2, 0], C: [6, 6] }
+    draw:
+      - { type: segment, from: A, to: B, color: accent }
+      - { type: segment, from: B, to: C, color: accent }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C, label: 'f', pos: e }
+    ```
+  parts:
+    - id: a
+      prompt: Find the gradient of $y = f(x^2)$ at $x = 2$.
+      rating: 1410
+      answer: { type: numeric, key: '6' }
+    - id: b
+      prompt: Find the gradient of $y = f(f(x))$ at $x = \dfrac{1}{2}$.
+      rating: 1470
+      answer: { type: numeric, key: '-3' }
+  solution: |
+    The first line has gradient $\dfrac{0 - 4}{2} = -2$ and the second has gradient $\dfrac{6 - 0}{4} = \dfrac{3}{2}$.
+
+    **(a)** $\dfrac{dy}{dx} = f'(x^2) \times 2x$. At $x = 2$ the inside is 4, which is on the second line, so the gradient is $f'(4) \times 4 = \dfrac{3}{2} \times 4 = 6$.
+
+    **(b)** $\dfrac{dy}{dx} = f'(f(x)) \times f'(x)$. At $x = \dfrac{1}{2}$, on the first line, $f\left(\dfrac{1}{2}\right) = 4 - 2 \times \dfrac{1}{2} = 3$. The input 3 is on the second line. So the gradient is $f'(3) \times f'\left(\dfrac{1}{2}\right) = \dfrac{3}{2} \times (-2) = -3$.
+  verify: |
+    def answers():
+        f = lambda t: 4 - 2*t if t <= 2 else Rational(3, 2)*(t - 2)
+        e = Rational(1, 10**9)
+        grad = lambda h, p: (h(p + e) - h(p - e))/(2*e)
+        return {"a": grad(lambda t: f(t**2), Integer(2)), "b": grad(lambda t: f(f(t)), Rational(1, 2))}
+
+- id: meth.further-differentiation.chain-rule.constant-inside-a-cube
+  title: "A Constant Inside a Cube"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1400
+  responseSkills: { calculation: 1350 }
+  variants:
+    - { G: 54, sq: 9, r: 3, k1: 2, k2: -4 }
+    - { G: 24, sq: 4, r: 2, k1: 1, k2: -3 }
+    - { G: 150, sq: 25, r: 5, k1: 4, k2: -6 }
+    - { G: 96, sq: 16, r: 4, k1: 3, k2: -5 }
+  stem: |
+    The gradient of $y = (x^2 + k)^3$ at $x = 1$ is ${{G}}$. Find all possible values of $k$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k1}}', '{{k2}}'] }
+  solution: |
+    $\dfrac{dy}{dx} = 3(x^2 + k)^2 \times 2x = 6x(x^2 + k)^2$. At $x = 1$ this is $6(1 + k)^2$.
+
+    So $6(1 + k)^2 = {{G}}$ and $(1 + k)^2 = {{sq}}$. Then $1 + k = {{r}}$ or $1 + k = -{{r}}$, which gives $k = {{k1}}$ or $k = {{k2}}$.
+  verify: |
+    def answers(G, **rest):
+        x, k = symbols("x k")
+        return {"a": solve(diff(expand((x**2 + k)**3), x).subs(x, 1) - G, k)}
+
+- id: meth.further-differentiation.chain-rule.least-value-of-an-exponential
+  title: "The Least Value of an Exponential of a Quadratic"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1400
+  responseSkills: { calculation: 1350, reasoning: 1390 }
+  variants:
+    - { q: 'x^2 - 4x', e: 'x**2 - 4*x', d: '2x - 4', p: 2, v: 'e^{-4}' }
+    - { q: 'x^2 + 6x + 7', e: 'x**2 + 6*x + 7', d: '2x + 6', p: -3, v: 'e^{-2}' }
+    - { q: 'x^2 - 10x + 28', e: 'x**2 - 10*x + 28', d: '2x - 10', p: 5, v: 'e^3' }
+    - { q: '2x^2 - 4x + 7', e: '2*x**2 - 4*x + 7', d: '4x - 4', p: 1, v: 'e^5' }
+  stem: |
+    Find the exact least value of $y = e^{ {{q}} }$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = ({{d}})e^{ {{q}} }$.
+
+    The exponential is always positive, so the sign of the gradient is the sign of ${{d}}$. That is negative before $x = {{p}}$ and positive after it. So the least value is at $x = {{p}}$, where $y = {{v}}$.
+  verify: |
+    def answers(e, **rest):
+        x = symbols("x", real=True)
+        f = exp(sympify(e).subs(symbols("x"), x))
+        s = solve(diff(f, x), x)
+        assert len(s) == 1 and f.subs(x, s[0]) < min(f.subs(x, s[0] - 1), f.subs(x, s[0] + 1))
+        return {"a": f.subs(x, s[0])}
+
+- id: meth.further-differentiation.chain-rule.three-layers
+  title: "A Function With Three Layers"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1430
+  responseSkills: { calculation: 1380 }
+  variants:
+    - { f: 'sqrt(1 + sin(4*x))', t: '\sqrt{1 + \sin 4x}', p: '0', P: '0', o: '\frac{1}{2\sqrt{1 + \sin 4x}}', m: '\cos 4x', i: '4', w: '\frac{1}{2} \times 1 \times 4', v: '2' }
+    - { f: '(1 + exp(2*x))**5', t: '\left(1 + e^{2x}\right)^5', p: '0', P: '0', o: '5\left(1 + e^{2x}\right)^4', m: 'e^{2x}', i: '2', w: '80 \times 1 \times 2', v: '160' }
+    - { f: '(2 + cos(2*x))**2', t: '(2 + \cos 2x)^2', p: 'pi/4', P: '\frac{\pi}{4}', o: '2(2 + \cos 2x)', m: '(-\sin 2x)', i: '2', w: '4 \times (-1) \times 2', v: '-8' }
+    - { f: 'exp(sin(3*x))', t: 'e^{\sin 3x}', p: 'pi/3', P: '\frac{\pi}{3}', o: 'e^{\sin 3x}', m: '\cos 3x', i: '3', w: '1 \times (-1) \times 3', v: '-3' }
+  stem: |
+    Find the gradient of $y = {{t}}$ at $x = {{P}}$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Differentiate one layer at a time, from the outside in:
+    $$\frac{dy}{dx} = {{o}} \times {{m}} \times {{i}}.$$
+    At $x = {{P}}$ this is ${{w}} = {{v}}$.
+  verify: |
+    def answers(f, p, **rest):
+        x = symbols("x")
+        return {"a": diff(sympify(f), x).subs(x, sympify(p))}
+
+- id: meth.further-differentiation.chain-rule.tangent-meets-radius
+  title: "A Circle's Tangent and Radius by the Chain Rule"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1480
+  responseSkills: { reasoning: 1470, proof: 1470, clarity: 1430 }
+  stem: |
+    The graph of $y = \sqrt{r^2 - x^2}$ is the top half of a circle with center $(0, 0)$ and radius $r$. The point $P$ on it has $x$-coordinate $a$, where $-r < a < r$. Use the chain rule to prove that the tangent at $P$ is at right angles to the radius $OP$, where $O$ is the center.
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: derivative, description: "Differentiates √(r² − x²) correctly", points: 1, dimension: reasoning }
+          - { id: radius, description: "Finds the gradient of OP (e.g. √(r² − a²)/a)", points: 1, dimension: reasoning }
+          - { id: product, description: "Shows that the product of the gradients is −1 when a ≠ 0, and concludes that the lines are perpendicular", points: 1, dimension: proof }
+          - { id: zero, description: "Deals with a = 0 separately, where the radius is vertical and the tangent is horizontal", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    With inside function $r^2 - x^2$, whose derivative is $-2x$,
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{r^2 - x^2}} \times (-2x) = -\frac{x}{\sqrt{r^2 - x^2}}.$$
+
+    Let $b = \sqrt{r^2 - a^2}$ be the height of $P$. Since $-r < a < r$, $b$ isn't 0. The tangent at $P$ has gradient $-\dfrac{a}{b}$.
+
+    **If $a \ne 0$,** the radius from $(0, 0)$ to $(a, b)$ has gradient $\dfrac{b}{a}$. The product of the gradients is
+    $$-\frac{a}{b} \times \frac{b}{a} = -1,$$
+    so the tangent and the radius are at right angles.
+
+    **If $a = 0$,** $P$ is the top of the circle, $(0, r)$. The radius is vertical and has no gradient, but the tangent has gradient 0, so it is horizontal. They are at right angles here too.
+
+- id: meth.further-differentiation.chain-rule.tangent-of-a-shifted-power
+  title: "Finding a Point From Where Its Tangent Lands"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1500 }
+  variants:
+    - { c: 3, n: 5, n1: 4, x0: 7, l: 4, p: 8 }
+    - { c: 1, n: 4, n1: 3, x0: 7, l: 6, p: 9 }
+    - { c: 2, n: 6, n1: 5, x0: 12, l: 10, p: 14 }
+    - { c: 4, n: 3, n1: 2, x0: 10, l: 6, p: 13 }
+  stem: |
+    The tangent to $y = (x - {{c}})^{ {{n}} }$ at the point $P$ crosses the $x$-axis at $x = {{x0}}$. Find the $x$-coordinate of $P$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    Let $P$ have $x$-coordinate $p$. Its height is $(p - {{c}})^{ {{n}} }$, and the gradient there is ${{n}}(p - {{c}})^{ {{n1}} }$.
+
+    The tangent goes from $P$ to $({{x0}}, 0)$, so its gradient is also $\dfrac{(p - {{c}})^{ {{n}} }}{p - {{x0}} }$:
+    $${{n}}(p - {{c}})^{ {{n1}} } = \frac{(p - {{c}})^{ {{n}} }}{p - {{x0}} }.$$
+
+    If $p = {{c}}$, the tangent is the $x$-axis itself, so $p \ne {{c}}$ and we can divide by $(p - {{c}})^{ {{n1}} }$:
+    $${{n}}(p - {{x0}}) = p - {{c}}.$$
+
+    So ${{n1}}p = {{n}} \times {{x0}} - {{c}}$, and $p = {{p}}$.
+  verify: |
+    def answers(c, n, x0, **rest):
+        x, q = symbols("x q")
+        f = (x - c)**n
+        s = [r for r in roots(Poly(expand(f.subs(x, q) + diff(f, x).subs(x, q)*(x0 - q)), q)) if r != c]
+        assert len(s) == 1
+        return {"a": s[0]}
+
+- id: meth.further-differentiation.chain-rule.tangent-to-a-buried-function
+  title: "The Tangent to a Function Buried in a Root"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { m: 6, c: -14, line: '6x - 14', v: 4, r: 2, g: 3, key: 'y = 3x - 1' }
+    - { m: 9, c: -18, line: '9x - 18', v: 9, r: 3, g: 3, key: 'y = 3x' }
+    - { m: -4, c: 28, line: '28 - 4x', v: 16, r: 4, g: -1, key: 'y = -x + 5' }
+  stem: |
+    The tangent to $y = f(x)$ at $x = 3$ is $y = {{line}}$. Find the equation of the tangent to $y = \sqrt{f(2x + 1)}$ at $x = 1$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{key}}', vars: { x: {}, y: {} } }
+  solution: |
+    At $x = 1$, the innermost part is $2x + 1 = 3$. From the given tangent, $f(3) = {{v}}$ and $f'(3) = {{m}}$. So the height of the new curve is $\sqrt{ {{v}} } = {{r}}$.
+
+    There are three layers: the root, then $f$, then $2x + 1$. So
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{f(2x + 1)}} \times f'(2x + 1) \times 2.$$
+
+    At $x = 1$ this is $\dfrac{1}{2 \times {{r}} } \times ({{m}}) \times 2 = {{g}}$. The tangent through $(1, {{r}})$ is ${{key}}$.
+  verify: |
+    def answers(m, c, **rest):
+        x, y = symbols("x y")
+        f = m*x + c + 3*(x - 3)**2   # any curve with this tangent
+        h = sqrt(f.subs(x, 2*x + 1))
+        return {"a": Eq(y, expand(diff(h, x).subs(x, 1)*(x - 1) + h.subs(x, 1)))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.further-differentiation.chain-rule.gradients-of-even-functions
+  title: "Gradients on Either Side of a Mirror Line"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1540, clarity: 1500 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and $f(-x) = f(x)$ for every $x$. So its graph is symmetrical in the $y$-axis.
+  parts:
+    - id: a
+      prompt: Prove that $f'(-x) = -f'(x)$ for every $x$, and deduce the value of $f'(0)$.
+      marks: 4
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates f(−x) as a composite function to get −f′(−x)", points: 2, dimension: reasoning }
+          - { id: equate, description: "Differentiates both sides of f(−x) = f(x) and rearranges to f′(−x) = −f′(x)", points: 1, dimension: proof }
+          - { id: zero, description: "Puts x = 0 to get f′(0) = −f′(0), so f′(0) = 0", points: 1, dimension: reasoning }
+    - id: b
+      prompt: The graph of a different function $g$ is symmetrical in the vertical line $x = 3$. Write this symmetry as an equation, and prove that $g'(3) = 0$, given that $g$ is differentiable.
+      marks: 3
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: equation, description: "Writes a correct symmetry equation (e.g. g(6 − x) = g(x), or g(3 + x) = g(3 − x))", points: 1, dimension: reasoning }
+          - { id: finish, description: "Differentiates with the chain rule and substitutes a value that gives g′(3) = −g′(3)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Differentiate both sides of $f(-x) = f(x)$. On the left, the inside function is $-x$, with derivative $-1$. By the chain rule,
+    $$f'(-x) \times (-1) = f'(x), \qquad \text{so} \qquad f'(-x) = -f'(x).$$
+
+    Put $x = 0$: $f'(0) = -f'(0)$, so $2f'(0) = 0$ and $f'(0) = 0$.
+
+    **(b)** Points at equal distances on each side of $x = 3$ have the same height, so $g(3 + x) = g(3 - x)$ for every $x$.
+
+    Differentiate both sides. The inside functions have derivatives 1 and $-1$:
+    $$g'(3 + x) = -g'(3 - x).$$
+
+    Put $x = 0$: $g'(3) = -g'(3)$, so $g'(3) = 0$.
+
+- id: meth.further-differentiation.chain-rule.gradient-of-an-undoing-function
+  title: "The Gradient of a Function That Undoes a Cubic"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { f: 'x**3 + x', t: 'x^3 + x', d: '3x^2 + 1', a: 10, b: 2, D: 13 }
+    - { f: 'x**3 + 2*x', t: 'x^3 + 2x', d: '3x^2 + 2', a: 33, b: 3, D: 29 }
+    - { f: 'x**3 + 5*x', t: 'x^3 + 5x', d: '3x^2 + 5', a: 6, b: 1, D: 8 }
+    - { f: 'x**5 + x', t: 'x^5 + x', d: '5x^4 + 1', a: 34, b: 2, D: 81 }
+  stem: |
+    Let $f(x) = {{t}}$. The function $g$ is differentiable, and $f(g(x)) = x$ for every real $x$. Find the exact value of $g'({{a}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '\frac{1}{ {{D}} }', form: [exact] }
+  solution: |
+    We don't need a formula for $g$. Differentiate both sides of $f(g(x)) = x$ with the chain rule:
+    $$f'(g(x)) \times g'(x) = 1, \qquad \text{so} \qquad g'({{a}}) = \frac{1}{f'(g({{a}}))}.$$
+
+    **Find $g({{a}})$.** It is the number that $f$ sends to ${{a}}$. Trying small whole numbers, $f({{b}}) = {{a}}$. Since $f'(x) = {{d}}$ is always positive, $f$ is always increasing, so no other number works. So $g({{a}}) = {{b}}$.
+
+    Then $f'({{b}}) = {{D}}$, and $g'({{a}}) = \dfrac{1}{ {{D}} }$.
+  verify: |
+    def answers(f, a, **rest):
+        # Work out g numerically on each side of a, then compare its gradient with the exact value.
+        x = symbols("x")
+        F = sympify(f)
+        g = lambda v: nsolve(F - v, x, 2, prec=40)
+        h = Rational(1, 10**8)
+        est = (g(a + h) - g(a - h))/(2*h)
+        b = [r for r in roots(Poly(F - a, x)) if r.is_integer] or [Integer(k) for k in range(-9, 10) if F.subs(x, k) == a]
+        exact = 1/diff(F, x).subs(x, b[0])
+        assert len(b) == 1 and abs(est - exact) < 1e-12
+        return {"a": exact}
+
+- id: meth.further-differentiation.chain-rule.four-times-over
+  title: "A Function Applied Four Times"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  stem: |
+    Let $f(x) = x^2 - 6$, and let $F(x) = f(f(f(f(x))))$. Without expanding $F(x)$, find:
+  parts:
+    - id: a
+      prompt: $F'(3)$
+      rating: 1570
+      answer: { type: numeric, key: '1296' }
+    - id: b
+      prompt: $F'(-3)$
+      rating: 1580
+      answer: { type: numeric, key: '-1296' }
+  solution: |
+    Apply the chain rule one layer at a time. $F'(x)$ is a product of four values of $f'$, one for the input to each layer:
+    $$F'(x) = f'(f(f(f(x)))) \times f'(f(f(x))) \times f'(f(x)) \times f'(x), \qquad f'(x) = 2x.$$
+
+    **(a)** $f(3) = 9 - 6 = 3$, so every layer has input 3. Each factor is $f'(3) = 6$, and $F'(3) = 6^4 = 1296$.
+
+    **(b)** $f(-3) = 3$ as well, so after the first layer every input is 3. The innermost factor is $f'(-3) = -6$ and the other three are 6. So $F'(-3) = 6^3 \times (-6) = -1296$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        F = x
+        for _ in range(4):
+            F = expand(F**2 - 6)
+        return {"a": diff(F, x).subs(x, 3), "b": diff(F, x).subs(x, -3)}
+
+- id: meth.further-differentiation.chain-rule.closest-point-on-a-parabola
+  title: "The Closest Point on a Parabola"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550 }
+  variants:
+    - { q: 3, x0: 1, D: '\sqrt{5}', cu: '2x^3 + x - 3', fac: '(x - 1)(2x^2 + 2x + 3)', qd: '2x^2 + 2x + 3', disc: '4 - 24 = -20', P: '(1, 1)' }
+    - { q: 18, x0: 2, D: '4\sqrt{17}', cu: '2x^3 + x - 18', fac: '(x - 2)(2x^2 + 4x + 9)', qd: '2x^2 + 4x + 9', disc: '16 - 72 = -56', P: '(2, 4)' }
+  stem: |
+    Find the exact shortest distance from the point $({{q}}, 0)$ to the curve $y = x^2$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{D}}', form: [exact] }
+  solution: |
+    A point on the curve is $(x, x^2)$. Its distance from $({{q}}, 0)$ is $D = \sqrt{s}$, where
+    $$s = (x - {{q}})^2 + x^4.$$
+
+    By the chain rule, $\dfrac{dD}{dx} = \dfrac{1}{2\sqrt{s}} \times \dfrac{ds}{dx}$. Since $\dfrac{1}{2\sqrt{s}}$ is positive, $\dfrac{dD}{dx}$ has the same sign as
+    $$\frac{ds}{dx} = 2(x - {{q}}) + 4x^3 = 2\left({{cu}}\right).$$
+
+    Trying small whole numbers, the cubic is 0 at $x = {{x0}}$, and it factorizes as ${{fac}}$. The quadratic ${{qd}}$ has discriminant ${{disc}}$, so it is never 0 and is always positive.
+
+    So $D$ decreases until $x = {{x0}}$ and increases after it. The closest point is ${{P}}$, and the distance is ${{D}}$.
+  verify: |
+    def answers(q, **rest):
+        x = symbols("x", real=True)
+        s = (x - q)**2 + x**4
+        r = [t for t in solve(diff(s, x), x) if t.is_real]
+        assert len(r) == 1
+        return {"a": sqrt(s.subs(x, r[0]))}
+
+- id: meth.further-differentiation.chain-rule.squared-quadratic-with-a-constant
+  title: "The Peak Between Two Zeros"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { b: 6, h: 3, h2: 9, H: 16, r: 4, k: 5 }
+    - { b: 4, h: 2, h2: 4, H: 9, r: 3, k: 1 }
+    - { b: 8, h: 4, h2: 16, H: 36, r: 6, k: 10 }
+  stem: |
+    Consider the graph of $y = (x^2 - {{b}}x + k)^2$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: Find every value of $k$ for which the graph has exactly three stationary points.
+      rating: 1550
+      answer: { type: interval, variable: k, key: '(-\infty, {{h2}})' }
+    - id: b
+      prompt: Find the value of $k$ for which the graph has three stationary points and its local maximum has height ${{H}}$.
+      rating: 1550
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 2(x^2 - {{b}}x + k)(2x - {{b}})$. So there is a stationary point at $x = {{h}}$, and others wherever $x^2 - {{b}}x + k = 0$.
+
+    **(a)** Completing the square, $x^2 - {{b}}x + k = 0$ becomes $(x - {{h}})^2 = {{h2}} - k$. For two more stationary points, different from $x = {{h}}$, we need ${{h2}} - k > 0$. So $k < {{h2}}$.
+
+    **(b)** The height is 0 where the quadratic is 0, and it is never negative, so those two points are minimums. The local maximum is between them, at $x = {{h}}$. There, $x^2 - {{b}}x + k = k - {{h2}}$, so
+    $$(k - {{h2}})^2 = {{H}}, \qquad k - {{h2}} = \pm {{r}}.$$
+
+    Since $k < {{h2}}$, we need $k - {{h2}} = -{{r}}$, so $k = {{k}}$.
+  verify: |
+    def answers(b, H, **rest):
+        x = symbols("x", real=True)
+        K = symbols("K", real=True)
+        edge = solve(discriminant(x**2 - b*x + K, x), K)[0]
+        n = lambda v: len(set(solve(diff((x**2 - b*x + v)**2, x), x)))
+        assert n(edge - 1) == 3 and n(edge) == 1 and n(edge + 1) == 1
+        ks = [v for v in solve((Rational(b, 2)**2 - b*Rational(b, 2) + K)**2 - H, K) if v < edge]
+        assert len(ks) == 1
+        return {"a": r"(-\infty, %s)" % edge, "b": ks[0]}
+
+- id: meth.further-differentiation.chain-rule.stationary-points-of-a-triple
+  title: "Counting Stationary Points Without Expanding"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610 }
+  stem: |
+    Let $f(x) = x^2 - 2$.
+  parts:
+    - id: a
+      prompt: How many stationary points does the graph of $y = f(f(f(x)))$ have?
+      rating: 1620
+      answer: { type: numeric, key: '7' }
+    - id: b
+      prompt: Find the exact $x$-coordinate of the stationary point furthest to the right.
+      rating: 1600
+      answer: { type: numeric, key: '\sqrt{2 + \sqrt{2}}', form: [exact] }
+  solution: |
+    Since $f'(x) = 2x$, the chain rule gives
+    $$\frac{dy}{dx} = 2f(f(x)) \times 2f(x) \times 2x = 8x \times f(x) \times f(f(x)).$$
+
+    So stationary points are where one of these three factors is 0.
+    - $x = 0$: one solution.
+    - $f(x) = 0$: $x^2 = 2$, so $x = \pm\sqrt{2}$. Two solutions.
+    - $f(f(x)) = 0$: $(f(x))^2 = 2$, so $f(x) = \pm\sqrt{2}$ and $x^2 = 2 \pm \sqrt{2}$. Both of these are positive, so $x = \pm\sqrt{2 + \sqrt{2}}$ or $x = \pm\sqrt{2 - \sqrt{2}}$. Four solutions.
+
+    **(a)** The values of $x^2$ are $0$, $2$, $2 + \sqrt{2}$ and $2 - \sqrt{2}$, all different, so no solution is counted twice. There are $1 + 2 + 4 = 7$ stationary points.
+
+    **(b)** The largest value of $x^2$ is $2 + \sqrt{2}$, so the point furthest to the right has $x = \sqrt{2 + \sqrt{2}}$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        F = x
+        for _ in range(3):
+            F = expand(F**2 - 2)
+        d = Poly(diff(F, x), x)
+        r = real_roots(d)
+        assert len(set(r)) == len(r)
+        return {"a": len(r), "b": max(N(t, 30) for t in r)}
+
+- id: meth.further-differentiation.chain-rule.fractional-power-rule
+  title: "The Power Rule for Fractional Indices"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1600
+  responseSkills: { reasoning: 1590, proof: 1590, clarity: 1550 }
+  stem: |
+    Let $y = x^{\frac{p}{q}}$, where $p$ and $q$ are positive integers and $x > 0$. You may assume that $y$ is differentiable, and that the power rule $\dfrac{d}{dx}(x^n) = nx^{n-1}$ holds when $n$ is a positive integer. Prove that
+    $$\frac{dy}{dx} = \frac{p}{q}x^{\frac{p}{q} - 1}.$$
+  parts:
+    - id: a
+      rubric:
+        criteria:
+          - { id: remove, description: "Turns the equation into one with positive integer powers only (e.g. y^q = x^p)", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates both sides with respect to x, using the chain rule on the power of y", points: 1, dimension: reasoning }
+          - { id: solve, description: "Rearranges for dy/dx and writes it in terms of x only", points: 1, dimension: proof }
+          - { id: indices, description: "Simplifies the indices correctly to reach p/q − 1", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    Raise both sides to the power $q$: $y^q = x^p$. Now both indices are positive integers.
+
+    Differentiate both sides with respect to $x$. On the left, $y$ is a function of $x$ inside a power, so the chain rule gives
+    $$qy^{q-1} \times \frac{dy}{dx} = px^{p-1}.$$
+
+    Since $x > 0$, $y$ is positive, so we can divide by $qy^{q-1}$:
+    $$\frac{dy}{dx} = \frac{p}{q} \times \frac{x^{p-1}}{y^{q-1}}.$$
+
+    Replace $y$ with $x^{\frac{p}{q}}$. The bottom becomes $x^{\frac{p}{q}(q - 1)} = x^{p - \frac{p}{q}}$. Subtract the indices:
+    $$(p - 1) - \left(p - \frac{p}{q}\right) = \frac{p}{q} - 1.$$
+
+    So $\dfrac{dy}{dx} = \dfrac{p}{q}x^{\frac{p}{q} - 1}$.
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.further-differentiation.chain-rule.partners-with-swapped-derivatives
+  title: "A Pair of Functions That Are Each Other's Derivatives"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1740
+  responseSkills: { reasoning: 1730, proof: 1730, clarity: 1690 }
+  stem: |
+    Two functions $f$ and $g$ are differentiable for every real $x$, with $f'(x) = g(x)$ and $g'(x) = -f(x)$. You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that $(f(x))^2 + (g(x))^2$ is constant.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates each square with the chain rule", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Substitutes f′ = g and g′ = −f, and shows that the terms cancel", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes from the zero derivative that the sum is constant", points: 1, dimension: proof }
+    - id: b
+      prompt: Suppose also that $f(0) = 0$ and $g(0) = 1$. Let $p(x) = f(x) - \sin x$ and $q(x) = g(x) - \cos x$. By finding $p'(x)$ and $q'(x)$, prove that $f(x) = \sin x$ and $g(x) = \cos x$ for every $x$.
+      marks: 5
+      rating: 1740
+      rubric:
+        criteria:
+          - { id: compare, description: "Differentiates to get p′ = q and q′ = −p, or makes another valid comparison", points: 2, dimension: reasoning }
+          - { id: same-rule, description: "Notices that p and q satisfy the same two conditions as f and g, so part a applies to them", points: 1, dimension: proof }
+          - { id: zero, description: "Finds that the constant is 0 from the values at x = 0, and deduces that both squares are 0 everywhere", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Let $S(x) = (f(x))^2 + (g(x))^2$. By the chain rule,
+    $$S'(x) = 2f(x)f'(x) + 2g(x)g'(x).$$
+    Substitute $f' = g$ and $g' = -f$:
+    $$S'(x) = 2f(x)g(x) - 2g(x)f(x) = 0.$$
+    So $S$ is constant.
+
+    **(b)** We can't just notice that $\sin x$ and $\cos x$ work, because there might be another pair that also works. The functions $p$ and $q$ measure the differences, so we show that both are always 0. Differentiate:
+    $$p'(x) = g(x) - \cos x = q(x), \qquad q'(x) = -f(x) + \sin x = -p(x).$$
+
+    So $p$ and $q$ satisfy the same two conditions as $f$ and $g$. By part (a), $(p(x))^2 + (q(x))^2$ is constant. At $x = 0$,
+    $$p(0) = 0 - \sin 0 = 0, \qquad q(0) = 1 - \cos 0 = 0,$$
+    so the constant is 0, and $(p(x))^2 + (q(x))^2 = 0$ for every $x$.
+
+    Squares are never negative, so a sum of two squares is 0 only when both are 0. So $p(x) = 0$ and $q(x) = 0$ for every $x$, which means that $f(x) = \sin x$ and $g(x) = \cos x$.
+
+- id: meth.further-differentiation.chain-rule.doubling-forces-a-line
+  title: "When Doubling the Input Doubles the Output"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740, clarity: 1700 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and $f(2x) = 2f(x)$ for every $x$. Also, $f'(x) \to f'(0)$ as $x \to 0$.
+  parts:
+    - id: a
+      prompt: Prove that $f'(2x) = f'(x)$ for every $x$.
+      marks: 2
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates f(2x) with the chain rule to get 2f′(2x)", points: 1, dimension: reasoning }
+          - { id: finish, description: "Equates it to 2f′(x) and divides by 2", points: 1, dimension: proof }
+    - id: b
+      prompt: Explain why $f'(12) = f'(6) = f'(3) = f'(1.5)$, and what happens if you keep halving. Then prove that $f'(x) = f'(0)$ for every $x$.
+      marks: 4
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: halve, description: "Uses part a with halved inputs to explain the four equal values", points: 1, dimension: reasoning }
+          - { id: general, description: "Does the same for any x, so f′(x) = f′(x/2ⁿ) for every positive integer n", points: 1, dimension: reasoning }
+          - { id: limit, description: "Lets n grow, so that x/2ⁿ → 0, and concludes that f′(x) = f′(0)", points: 1, dimension: proof }
+          - { id: clear, description: "Clearly set out, with x fixed while n changes", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Differentiate both sides of $f(2x) = 2f(x)$. On the left the inside function is $2x$, so
+    $$f'(2x) \times 2 = 2f'(x), \qquad \text{which gives} \qquad f'(2x) = f'(x).$$
+
+    **(b)** Part (a) says that doubling an input doesn't change $f'$. So halving an input doesn't change it either. Since 6 is half of 12, 3 is half of 6 and 1.5 is half of 3, all four values are equal. If you keep halving, the inputs get closer and closer to 0, and the value of $f'$ stays the same.
+
+    The same works for any $x$. Fix a value of $x$, and halve again and again:
+    $$f'(x) = f'\left(\frac{x}{2}\right) = f'\left(\frac{x}{4}\right) = \cdots = f'\left(\frac{x}{2^n}\right)$$
+    for every positive integer $n$.
+
+    As $n$ grows, $\dfrac{x}{2^n} \to 0$, so the right side approaches $f'(0)$. But the left side is always the same number, $f'(x)$. So $f'(x) = f'(0)$.
+
+    The gradient is the same everywhere, so the graph of $f$ is a straight line.
+
+- id: meth.further-differentiation.chain-rule.no-such-function
+  title: "A Function That Can't Exist"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1780
+  responseSkills: { reasoning: 1770, proof: 1770, clarity: 1730 }
+  stem: |
+    Suppose that $f$ is a function, differentiable for every real $x$, with
+    $$f(f(x)) = x^2 - 2$$
+    for every real $x$.
+  parts:
+    - id: a
+      prompt: Show that $f'(f(x)) \times f'(x) = 2x$ for every $x$.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates both sides, using the chain rule on the left", points: 1, dimension: reasoning }
+    - id: b
+      prompt: It can be shown that either $f(2) = 2$ and $f(-1) = -1$, or $f(2) = -1$ and $f(-1) = 2$. Use part (a) to prove that neither is possible, so that no such function $f$ exists.
+      marks: 4
+      rating: 1780
+      rubric:
+        criteria:
+          - { id: case-one, description: "Finds a contradiction when f(−1) = −1 (e.g. (f′(−1))² = −2)", points: 1, dimension: proof }
+          - { id: case-two, description: "Finds a contradiction when f swaps 2 and −1 (e.g. f′(2)f′(−1) would equal both 4 and −2)", points: 2, dimension: proof }
+          - { id: clear, description: "Clearly set out, stating that both cases are impossible, so f can't exist", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Differentiate both sides of $f(f(x)) = x^2 - 2$. On the left the inside function is $f(x)$, so the chain rule gives
+    $$f'(f(x)) \times f'(x) = 2x.$$
+
+    **(b)** **Case 1: $f(2) = 2$ and $f(-1) = -1$.** Put $x = -1$ in part (a):
+    $$f'(-1) \times f'(-1) = -2.$$
+    But the left side is a square, which can't be negative.
+
+    **Case 2: $f(2) = -1$ and $f(-1) = 2$.** Put $x = 2$, then $x = -1$:
+    $$f'(-1) \times f'(2) = 4, \qquad f'(2) \times f'(-1) = -2.$$
+    The left sides are the same product, so it would have to equal both 4 and $-2$.
+
+    Both cases are impossible. So no such function exists.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: sets a product to 0 and solves x² equal to each stationary value, one of them negative; nearest anchor: solve XA = X + B (1480).
+- id: meth.further-differentiation.chain-rule.stationary-points-of-f-of-x-squared
+  title: "Where Is f(x²) Flat?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { n: -4, p: 1, q: 9, P: 1, Q: 3, u: 2, v: 5, w: -3 }
+    - { n: -1, p: 4, q: 9, P: 2, Q: 3, u: 6, v: -2, w: 7 }
+    - { n: -9, p: 4, q: 16, P: 2, Q: 4, u: -1, v: 8, w: 3 }
+    - { n: -25, p: 1, q: 25, P: 1, Q: 5, u: 4, v: 9, w: -6 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. It has exactly three stationary points, and the table shows where they are.
+
+    | $x$ | ${{n}}$ | ${{p}}$ | ${{q}}$ |
+    |---|---|---|---|
+    | $f(x)$ | ${{u}}$ | ${{v}}$ | ${{w}}$ |
+  parts:
+    - id: a
+      prompt: Find the $x$-coordinates of all the stationary points of $y = f(x^2)$.
+      rating: 1480
+      answer: { type: set, key: ['0', '{{P}}', '-{{P}}', '{{Q}}', '-{{Q}}'] }
+    - id: b
+      prompt: Find the $y$-coordinate of the stationary point that is furthest to the right.
+      rating: 1380
+      answer: { type: numeric, key: '{{w}}' }
+  solution: |
+    **(a)** By the chain rule,
+    $$\frac{dy}{dx} = f'(x^2) \times 2x.$$
+
+    This is 0 when either factor is 0.
+
+    - $2x = 0$ gives $x = 0$, whatever $f$ is.
+    - $f'(x^2) = 0$ when $x^2$ is ${{n}}$, ${{p}}$ or ${{q}}$. A square can't be negative, so $x^2 = {{n}}$ is impossible. $x^2 = {{p}}$ gives $x = \pm {{P}}$, and $x^2 = {{q}}$ gives $x = \pm {{Q}}$.
+
+    So the $x$-coordinates are $0$, $\pm {{P}}$ and $\pm {{Q}}$.
+
+    **(b)** Furthest to the right is $x = {{Q}}$. There $y = f({{Q}}^2) = f({{q}}) = {{w}}$.
+  verify: |
+    def answers(n, p, q, w, **rest):
+        x = symbols("x", real=True)
+        s = solve(2*x*(x**2 - n)*(x**2 - p)*(x**2 - q), x)
+        assert max(s)**2 == q
+        return {"a": s, "b": w}
+
+# Rating: the stationary points come from the index, and the ratio from an index law; nearest anchor: a routine setup with one choice (1390 to 1420).
+- id: meth.further-differentiation.chain-rule.wave-in-the-index
+  title: "A Wave in the Index"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1410
+  responseSkills: { calculation: 1360, reasoning: 1400 }
+  variants:
+    - { k: 2, r: 4 }
+    - { k: 3, r: 6 }
+    - { k: 4, r: 8 }
+    - { k: 5, r: 10 }
+  stem: |
+    Let $y = e^{ {{k}}\sin x}$ for $0 \le x \le 2\pi$.
+  parts:
+    - id: a
+      prompt: Find the exact $x$-coordinates of the stationary points.
+      rating: 1400
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}'], form: [exact] }
+    - id: b
+      prompt: How many times as large is the greatest value of $y$ as its least value? Give an exact answer.
+      rating: 1410
+      answer: { type: numeric, key: 'e^{ {{r}} }', form: [exact] }
+  solution: |
+    **(a)** The inside function is ${{k}}\sin x$, with derivative ${{k}}\cos x$. So
+    $$\frac{dy}{dx} = e^{ {{k}}\sin x} \times {{k}}\cos x.$$
+
+    An exponential is never 0, so the gradient is 0 only when $\cos x = 0$. For $0 \le x \le 2\pi$ that gives $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
+
+    **(b)** The exponential function always increases, so $y$ is greatest when $\sin x = 1$ and least when $\sin x = -1$. These are the two stationary points, and the values are $e^{ {{k}} }$ and $e^{-{{k}} }$. Divide them:
+    $$\frac{e^{ {{k}} } }{e^{-{{k}} } } = e^{ {{k}} - (-{{k}})} = e^{ {{r}} }.$$
+  verify: |
+    def answers(k, **rest):
+        x = symbols("x", real=True)
+        y = exp(k*sin(x))
+        s = [v for v in (pi*Rational(n, 12) for n in range(0, 25)) if simplify(diff(y, x).subs(x, v)) == 0]
+        v = [y.subs(x, t) for t in s + [0, 2*pi]]
+        return {"a": s, "b": simplify(max(v, key=N)/min(v, key=N))}
+
+# Rating: two chain rules that agree only after sin² + cos² = 1, then what equal derivatives mean; nearest anchor: a vector projection to find a distance (1500).
+- id: meth.further-differentiation.chain-rule.different-powers-same-derivative
+  title: "Different Powers, the Same Derivative"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1500
+  responseSkills: { calculation: 1400, reasoning: 1490, proof: 1490 }
+  stem: |
+    Let $f(x) = \sin^4 x - \cos^4 x$ and $g(x) = 2\sin^2 x$.
+  parts:
+    - id: a
+      prompt: Prove that $f$ and $g$ have the same derivative.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: f, description: "Differentiates both fourth powers with the chain rule, with the correct sign for the cosine", points: 1, dimension: reasoning }
+          - { id: g, description: "Differentiates 2 sin² x correctly", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses sin² x + cos² x = 1 to show that the two derivatives are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: Two functions with the same derivative for every $x$ differ by a constant, so $f(x) = g(x) + c$. Find $c$.
+      rating: 1380
+      answer: { type: numeric, key: '-1' }
+  solution: |
+    **(a)** $\sin^4 x$ means $(\sin x)^4$, so its derivative is $4\sin^3 x \times \cos x$. The derivative of $\cos x$ is $-\sin x$, so the derivative of $\cos^4 x$ is $4\cos^3 x \times (-\sin x)$. So
+    $$f'(x) = 4\sin^3 x\cos x + 4\cos^3 x\sin x = 4\sin x\cos x\left(\sin^2 x + \cos^2 x\right) = 4\sin x\cos x.$$
+
+    For $g$, the chain rule gives
+    $$g'(x) = 2 \times 2\sin x \times \cos x = 4\sin x\cos x.$$
+
+    So $f'(x) = g'(x)$ for every $x$.
+
+    **(b)** The constant is the same for every $x$, so use an easy value. At $x = 0$, $f(0) = 0 - 1 = -1$ and $g(0) = 0$. So $c = -1$.
+  verify: |
+    def answers():
+        x = symbols("x")
+        c = simplify(sin(x)**4 - cos(x)**4 - 2*sin(x)**2)
+        assert simplify(diff(sin(x)**4 - cos(x)**4, x) - diff(2*sin(x)**2, x)) == 0
+        return {"b": c}
+
+# Rating: turns f′(f(x)) = 0 into counting where two horizontal lines cross a graph; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.chain-rule.counting-from-a-graph
+  title: "Counting Flat Points of f(f(x)) From a Graph"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1610
+  responseSkills: { calculation: 1560, reading: 1570, reasoning: 1600 }
+  stem: |
+    This is the graph of a cubic function $f$. Its only stationary points are $(0, 3)$ and $(2, -1)$.
+
+    ```diagram
+    view: [-1.9, 3.9, -2.6, 4.8]
+    width: 300
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic curve that rises from the lower left to a local maximum at (0, 3), falls to a local minimum at (2, −1), and then rises to the upper right"
+    points: { M: [0, 3], N: [2, -1] }
+    draw:
+      - { type: function, fn: 'x^3 - 3x^2 + 3', color: accent }
+      - { type: point, at: M }
+      - { type: point, at: N }
+    ```
+
+    How many stationary points does the graph of $y = f(f(x))$ have?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '8' }
+  solution: |
+    By the chain rule, the derivative of $f(f(x))$ is $f'(f(x)) \times f'(x)$. It is 0 when either factor is 0.
+
+    **When $f'(x) = 0$.** This happens at the stationary points of $f$: $x = 0$ and $x = 2$. That gives 2 points.
+
+    **When $f'(f(x)) = 0$.** The derivative $f'$ is 0 only when its input is 0 or 2. Here the input is $f(x)$, so we need $f(x) = 0$ or $f(x) = 2$. Read these from the graph.
+
+    - $f(x) = 0$: the graph crosses the $x$-axis 3 times.
+    - $f(x) = 2$: the line $y = 2$ is between the heights of the local minimum and the local maximum, so the graph crosses it 3 times.
+
+    That gives 6 more points. None of them is at $x = 0$ or $x = 2$, because $f(0) = 3$ and $f(2) = -1$. And no point is in both lists, because $f(x)$ can't be 0 and 2 at once.
+
+    The total is $2 + 3 + 3 = 8$.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        f = lambda v: v**3 - 3*v**2 + 3
+        assert solve(diff(f(x), x), x) == [0, 2] and f(0) == 3 and f(2) == -1
+        d = Poly(diff(expand(f(f(x))), x), x)
+        return {"a": len(set(real_roots(d)))}
+
+# Rating: studies the change over one period as a function of its own; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.chain-rule.when-the-derivative-repeats
+  title: "If the Derivative Repeats, Does the Function?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1710
+  responseSkills: { proof: 1700, reasoning: 1700 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and $T$ is a positive constant. We say that a function *repeats every $T$* if its value at $x + T$ is the same as its value at $x$, for every $x$. You may use the fact that a function whose derivative is always 0 is constant.
+  parts:
+    - id: a
+      prompt: Prove that if $f$ repeats every $T$, then $f'$ also repeats every $T$.
+      marks: 2
+      rating: 1470
+      rubric:
+        criteria:
+          - { id: write, description: "Writes the repeating property as f(x + T) = f(x) for every x", points: 1, dimension: proof }
+          - { id: chain, description: "Differentiates both sides, using the chain rule on f(x + T)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Give an example of a function $f$ that never repeats, although $f'$ repeats every $2\pi$. Show that your example works.
+      marks: 2
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: example, description: "Gives a suitable function (e.g. f(x) = x + sin x)", points: 1, dimension: reasoning }
+          - { id: check, description: "Shows that its derivative repeats every 2π and that the function itself doesn't repeat", points: 1, dimension: reasoning }
+    - id: c
+      prompt: Suppose that $f'$ repeats every $T$, and that $f(T) = f(0)$. Prove that $f$ repeats every $T$.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: difference, description: "Studies the change over a distance T, e.g. g(x) = f(x + T) − f(x)", points: 1, dimension: proof }
+          - { id: zero, description: "Shows that its derivative is always 0, so it is constant", points: 1, dimension: reasoning }
+          - { id: value, description: "Uses f(T) = f(0) to show that the constant is 0, and concludes that f repeats", points: 1, dimension: proof }
+  solution: |
+    **(a)** For every $x$, $f(x + T) = f(x)$. Differentiate both sides. On the left, the inside function $x + T$ has derivative 1, so the chain rule gives
+    $$f'(x + T) \times 1 = f'(x).$$
+
+    So $f'$ also repeats every $T$.
+
+    **(b)** Let $f(x) = x + \sin x$. Then $f'(x) = 1 + \cos x$, which repeats every $2\pi$.
+
+    But $f$ never repeats. Suppose that it repeated every $S$, for some positive number $S$. Then $f(S)$, $f(2S)$, $f(3S)$ and so on would all equal $f(0) = 0$. But $\sin x \ge -1$, so $f(nS) \ge nS - 1$, and this is positive once $n$ is large enough. So $f$ can't repeat.
+
+    **(c)** Look at how much $f$ changes over a distance of $T$. Let
+    $$g(x) = f(x + T) - f(x).$$
+
+    We want to show that $g(x)$ is always 0. By the chain rule,
+    $$g'(x) = f'(x + T) - f'(x).$$
+
+    $f'$ repeats every $T$, so this is 0 for every $x$. So $g$ is constant. To find the constant, put $x = 0$:
+    $$g(0) = f(T) - f(0) = 0.$$
+
+    So $g(x) = 0$ for every $x$, which means that $f(x + T) = f(x)$ for every $x$. So $f$ repeats every $T$.
+
+# Third batch of extra questions, 24 December 2026
+# Rating: two changes of unit, one inside and one outside; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.changing-the-units
+  title: "The Same Gradient in Different Units"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1420
+  responseSkills: { calculation: 1370, reading: 1410, reasoning: 1390 }
+  variants:
+    - { g: '-6.5', a: '-10.4', b: '-18.72' }
+    - { g: '-6', a: '-9.6', b: '-17.28' }
+    - { g: '-7', a: '-11.2', b: '-20.16' }
+    - { g: '-5.5', a: '-8.8', b: '-15.84' }
+  stem: |
+    The temperature $x$ kilometers above a town is $f(x)$ °C, and $f'(2) = {{g}}$. A pilot measures heights in miles, and 1 mile is $1.6$ km. Let $T(m)$ be the temperature in °C at a height of $m$ miles, so $T(m) = f(1.6m)$.
+  parts:
+    - id: a
+      prompt: |
+        Find $T'(1.25)$.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        A temperature of $C$ °C is $1.8C + 32$ in degrees Fahrenheit. Let $F(m)$ be the temperature in degrees Fahrenheit at a height of $m$ miles. Find $F'(1.25)$.
+      rating: 1420
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** The inside function is $1.6m$, with derivative $1.6$. By the chain rule,
+    $$T'(m) = f'(1.6m) \times 1.6.$$
+
+    When $m = 1.25$, the height is $1.6 \times 1.25 = 2$ km. So
+    $$T'(1.25) = f'(2) \times 1.6 = {{g}} \times 1.6 = {{a}}.$$
+
+    The temperature changes by ${{g}}$ °C per kilometer, and a mile is $1.6$ times as long, so the change per mile is $1.6$ times as large.
+
+    **(b)** $F(m) = 1.8T(m) + 32$, so $F'(m) = 1.8T'(m)$. The 32 disappears, because it is a constant. So
+    $$F'(1.25) = 1.8 \times ({{a}}) = {{b}}.$$
+  verify: |
+    def answers(g, **rest):
+        x, m, c = symbols("x m c")
+        # any function with the right gradient at x = 2 will do
+        f = c*(x - 2)**2 + Rational(str(g))*(x - 2) + 7
+        T = f.subs(x, Rational(8, 5)*m)
+        F = Rational(9, 5)*T + 32
+        at = Rational(5, 4)
+        return {"a": diff(T, m).subs(m, at), "b": diff(F, m).subs(m, at)}
+
+# Rating: the sign of a product of two functions read from one graph; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.further-differentiation.chain-rule.squaring-a-graph
+  title: "Where Does the Square of a Function Increase?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1520
+  responseSkills: { calculation: 1450, reasoning: 1510, reading: 1470 }
+  stem: |
+    The graph of a function $f$ is a parabola. It crosses the $x$-axis at $x = 1$ and $x = 5$, and its lowest point is at $x = 3$.
+
+    ```diagram
+    view: [-0.9, 6.9, -2.9, 3.6]
+    width: 320
+    grid: true
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A parabola that opens upward, crosses the x-axis at 1 and 5, and has its lowest point at (3, −2)"
+    points: { A: [1, 0], B: [5, 0], C: [3, -2] }
+    draw:
+      - { type: function, fn: '0.5(x - 1)(x - 5)', color: accent, label: 'f', labelAt: 6 }
+      - { type: point, at: A }
+      - { type: point, at: B }
+      - { type: point, at: C }
+    ```
+
+    Let $y = (f(x))^2$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y$.
+      rating: 1440
+      answer: { type: set, key: ['1', '3', '5'] }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\dfrac{dy}{dx} > 0$?
+      rating: 1520
+      answer: { type: interval, variable: x, key: '(1, 3) \cup (5, \infty)' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = 2f(x) \times f'(x)$.
+
+    **(a)** This is 0 when $f(x) = 0$, at $x = 1$ and $x = 5$, or when $f'(x) = 0$, at $x = 3$.
+
+    **(b)** $\dfrac{dy}{dx}$ is positive when $f(x)$ and $f'(x)$ have the same sign. Read the signs from the graph.
+
+    | | $x < 1$ | $1 < x < 3$ | $3 < x < 5$ | $x > 5$ |
+    |---|---|---|---|---|
+    | $f(x)$ | $+$ | $-$ | $-$ | $+$ |
+    | $f'(x)$ | $-$ | $-$ | $+$ | $+$ |
+    | $\frac{dy}{dx}$ | $-$ | $+$ | $-$ | $+$ |
+
+    So $\dfrac{dy}{dx} > 0$ for $1 < x < 3$ and for $x > 5$. Between 1 and 3 the graph of $f$ is falling, but it is falling *away* from 0, so its square is growing.
+  verify: |
+    def answers():
+        x = symbols("x", real=True)
+        y = ((x - 1)*(x - 5)/2)**2
+        d = diff(y, x)
+        S = solveset(d > 0, x, Reals)
+        return {"a": sorted(solve(d, x)), "b": r" \cup ".join("(%s, %s)" % (latex(i.start), latex(i.end)) for i in S.args)}
+
+# Rating: sees that the square root of a square has two different gradients at a zero; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.chain-rule.root-of-a-square
+  title: "A Square Root That Doesn't Quite Undo a Square"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { c: 4, r: 2, p: 3, P: 5, q: 1, Q: -3, a: 6, b: -2, m: 4 }
+    - { c: 9, r: 3, p: 4, P: 7, q: 2, Q: -5, a: 8, b: -4, m: 6 }
+    - { c: 16, r: 4, p: 5, P: 9, q: 3, Q: -7, a: 10, b: -6, m: 8 }
+    - { c: 25, r: 5, p: 6, P: 11, q: 2, Q: -21, a: 12, b: -4, m: 10 }
+  stem: |
+    Let $y = \sqrt{\left(x^2 - {{c}}\right)^2}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $\dfrac{dy}{dx}$ when $x = {{p}}$.
+      rating: 1430
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        Find $\dfrac{dy}{dx}$ when $x = {{q}}$.
+      rating: 1490
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: |
+        Find every value of $x$ for which $y$ has no derivative.
+      rating: 1560
+      answer: { type: set, key: ['{{r}}', '-{{r}}'] }
+  solution: |
+    Write $u = x^2 - {{c}}$, so $y = \sqrt{u^2}$. A square root is never negative. So $y = u$ when $u$ is positive, but $y = -u$ when $u$ is negative.
+
+    The chain rule says the same thing:
+    $$\frac{dy}{dx} = \frac{1}{2\sqrt{u^2}} \times 2u \times 2x = \frac{u}{\sqrt{u^2}} \times 2x.$$
+    The fraction is 1 when $u > 0$ and $-1$ when $u < 0$.
+
+    **(a)** When $x = {{p}}$, $u = {{P}}$ is positive. So $\dfrac{dy}{dx} = 2 \times {{p}} = {{a}}$.
+
+    **(b)** When $x = {{q}}$, $u = {{Q}}$ is negative. So $\dfrac{dy}{dx} = -2 \times {{q}} = {{b}}$.
+
+    **(c)** The formula fails when $u = 0$, at $x = {{r}}$ and $x = -{{r}}$. This isn't only a problem with the formula. Just to the left of $x = {{r}}$, $y = -u$ and the gradient is close to $-{{m}}$. Just to the right, $y = u$ and the gradient is close to ${{m}}$. The graph has a sharp corner there, so there is no derivative. The same happens at $x = -{{r}}$, by symmetry.
+  verify: |
+    def answers(c, p, q, **rest):
+        x = symbols("x", real=True)
+        u = x**2 - c
+        # the size of u has gradient 2x just beside any point where u > 0, and -2x where u < 0
+        slope = lambda a, s: 2*a*sign(u.subs(x, a + s*Rational(1, 10**6)))
+        no = [a for a in solve(u, x) if slope(a, 1) != slope(a, -1)]
+        for a in (p, q):
+            assert slope(Integer(a), 1) == slope(Integer(a), -1)
+        return {"a": slope(Integer(p), 1), "b": slope(Integer(q), 1), "c": no}
+
+# Rating: compares two tangents in letters, then uses the result with a fractional power; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.tangent-of-a-power
+  title: "How a Power Pulls the Tangent In"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1580 }
+  variants:
+    - { a: 5, c: 2, d: 3, D: 6, k: -1 }
+    - { a: 7, c: 3, d: 4, D: 8, k: -1 }
+    - { a: 4, c: 3, d: 1, D: 2, k: 2 }
+    - { a: 9, c: 4, d: 5, D: 10, k: -1 }
+  stem: |
+    A function $f$ is differentiable, with $f(a) > 0$ and $f'(a) > 0$. The tangent to $y = f(x)$ at $x = a$ crosses the $x$-axis at a horizontal distance $d$ to the left of $x = a$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that $d = \dfrac{f(a)}{f'(a)}$.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: gradient, description: "Uses the gradient of the tangent, a rise of f(a) over a run of d (or finds where the equation of the tangent gives y = 0)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Let $n$ be a positive number. Prove that the tangent to $y = (f(x))^n$ at $x = a$ crosses the $x$-axis at a distance $\dfrac{d}{n}$ to the left of $x = a$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates (f(x))ⁿ with the chain rule", points: 1, dimension: reasoning }
+          - { id: apply, description: "Applies part (a) to the new function, dividing its value by its gradient at x = a", points: 1, dimension: reasoning }
+          - { id: cancel, description: "Cancels the powers of f(a) to get d/n", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        For one function $f$, the tangent to $y = f(x)$ at $x = {{a}}$ crosses the $x$-axis at $x = {{c}}$. Where does the tangent to $y = \sqrt{f(x)}$ at $x = {{a}}$ cross the $x$-axis?
+      rating: 1600
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The tangent goes from $(a - d, 0)$ up to $(a, f(a))$. Its gradient is $\dfrac{f(a)}{d}$, and it is also $f'(a)$. So $d = \dfrac{f(a)}{f'(a)}$.
+
+    **(b)** Let $g(x) = (f(x))^n$. By the chain rule, $g'(x) = n(f(x))^{n - 1}f'(x)$. Both $g(a)$ and $g'(a)$ are positive, so part (a) works for $g$ too. The distance is
+    $$\frac{g(a)}{g'(a)} = \frac{(f(a))^n}{n(f(a))^{n - 1}f'(a)} = \frac{1}{n} \times \frac{f(a)}{f'(a)} = \frac{d}{n}.$$
+
+    **(c)** Here $d = {{a}} - {{c}} = {{d}}$. A square root is the power $n = \dfrac{1}{2}$, so the new distance is
+    $${{d}} \div \frac{1}{2} = {{D}}.$$
+    This is farther away, not closer. The tangent crosses at $x = {{a}} - {{D}} = {{k}}$.
+  verify: |
+    def answers(a, c, **rest):
+        x = symbols("x")
+        out = set()
+        # two different functions whose tangent at x = a passes through (c, 0)
+        for f in (3*(x - c), 2*(x - c) + (x - a)**2):
+            y = sqrt(f)
+            line = y.subs(x, a) + diff(y, x).subs(x, a)*(x - a)
+            out.add(simplify(solve(line, x)[0]))
+        assert len(out) == 1
+        return {"c": out.pop()}
+
+# Rating: one idea, that a product equal to 1 can never pass through 0; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.chain-rule.undoing-itself-must-fall
+  title: "A Function That Undoes Itself Must Fall"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1730
+  responseSkills: { calculation: 1560, reasoning: 1720, proof: 1720 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and the graph of $f'$ has no breaks. Using $f$ twice brings every number back to itself:
+    $$f(f(x)) = x \qquad \text{for every real } x.$$
+    Also, $f(1) = 3$ and $f'(1) = -2$.
+  parts:
+    - id: a
+      prompt: |
+        Find $f'(3)$.
+      rating: 1560
+      answer: { type: numeric, key: '-\frac{1}{2}' }
+    - id: b
+      prompt: |
+        Prove that $f'(x) < 0$ for every real $x$.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: product, description: "Differentiates f(f(x)) = x to get f′(f(x)) × f′(x) = 1", points: 1, dimension: reasoning }
+          - { id: never, description: "Deduces that f′(x) is never 0", points: 1, dimension: reasoning }
+          - { id: sign, description: "Uses f′(1) < 0 and the graph having no breaks to show that f′ can't be positive anywhere", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Suppose that $f(p) = p$ for some number $p$. Prove that $f'(p) = -1$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: square, description: "Puts x = p into the product to get (f′(p))² = 1", points: 1, dimension: reasoning }
+          - { id: choose, description: "Uses part (b) to reject f′(p) = 1", points: 1, dimension: proof }
+  solution: |
+    Differentiate both sides of $f(f(x)) = x$. By the chain rule,
+    $$f'(f(x)) \times f'(x) = 1 \qquad \text{for every } x.$$
+
+    **(a)** Put $x = 1$. Since $f(1) = 3$, this gives $f'(3) \times f'(1) = 1$, so $f'(3) \times (-2) = 1$ and $f'(3) = -\dfrac{1}{2}$.
+
+    **(b)** The product above is 1 for every $x$, so $f'(x)$ is never 0. We know that $f'(1) = -2$, which is negative. Suppose that $f'$ were positive for some other value of $x$. Its graph has no breaks, so to get from below the $x$-axis to above it, it would have to cross the axis somewhere between. There $f'$ would be 0, which is impossible. So $f'(x) < 0$ for every real $x$.
+
+    **(c)** Put $x = p$. Since $f(p) = p$,
+    $$f'(p) \times f'(p) = 1, \qquad (f'(p))^2 = 1.$$
+
+    So $f'(p)$ is 1 or $-1$. By part (b) it is negative, so $f'(p) = -1$.
+  verify: |
+    def answers():
+        a = symbols("a")
+        # near x = 1, f(x) = 3 - 2(x - 1); near x = 3, f(x) = 1 + a(x - 3); the composite must have gradient 1
+        x = symbols("x")
+        inner = 3 - 2*(x - 1)
+        return {"a": solve(diff(1 + a*(inner - 3), x) - 1, a)[0]}
+
+# Fourth batch of extra questions, 25 December 2026
+
+# Rating: a height and a gradient give two equations, solved one after the other; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.cube-from-its-start
+  title: "Finding a Cube From Where It Starts"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1420
+  responseSkills: { calculation: 1400, reasoning: 1400 }
+  variants:
+    - { a: 3, b: 2, B: 8, g: 36, q: 4, t: 12 }
+    - { a: 2, b: 3, B: 27, g: 54, q: 9, t: 27 }
+    - { a: 4, b: 2, B: 8, g: 48, q: 4, t: 12 }
+    - { a: -5, b: -1, B: -1, g: -15, q: 1, t: 3 }
+  stem: |
+    The graph of $y = (ax + b)^3$ crosses the $y$-axis at $(0, {{B}})$, and its gradient there is ${{g}}$. Find $a$ and $b$.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      marks: 2
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: |
+        $b =$
+      rating: 1300
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    At $x = 0$ the height is $b^3 = {{B}}$. A number has only one real cube root, so $b = {{b}}$.
+
+    By the chain rule,
+    $$\frac{dy}{dx} = 3(ax + b)^2 \times a.$$
+
+    At $x = 0$ this is $3ab^2 = 3a \times {{q}} = {{t}}a$. So ${{t}}a = {{g}}$, and $a = {{a}}$.
+  verify: |
+    def answers(B, g, **rest):
+        x, a, b = symbols("x a b", real=True)
+        y = (a*x + b)**3
+        s = solve([y.subs(x, 0) - B, diff(y, x).subs(x, 0) - g], [a, b], dict=True)
+        assert len(s) == 1
+        return {"a": s[0][a], "b": s[0][b]}
+
+# Rating: the sign of a product of two gradients, applied to several composite functions; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.further-differentiation.chain-rule.two-falls-make-a-rise
+  title: "Two Falling Functions Make a Rising One"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1550
+  responseSkills: { reasoning: 1540, proof: 1530 }
+  stem: |
+    $f$ and $g$ are differentiable for every real $x$, and their derivatives are negative everywhere: $f'(x) < 0$ and $g'(x) < 0$ for every $x$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the derivative of $g(f(x))$ is positive for every $x$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: chain, description: "Writes the derivative as g′(f(x)) × f′(x)", points: 1, dimension: reasoning }
+          - { id: signs, description: "Explains that both factors are negative, including that g′ is negative at the input f(x), so the product is positive", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Which of these must have a positive derivative for every $x$? Select all that apply.
+      marks: 2
+      rating: 1550
+      options:
+        - { id: a, text: '$f(-x)$' }
+        - { id: b, text: '$f(f(f(x)))$' }
+        - { id: c, text: '$\left(f(x)\right)^2$' }
+        - { id: d, text: '$g(f(x)) - g(x)$' }
+        - { id: e, text: '$f(x^2)$' }
+        - { id: f, text: '$f(5 - g(x))$' }
+      answer: { type: multi-select, key: [a, d] }
+  solution: |
+    **(a)** By the chain rule, the derivative of $g(f(x))$ is
+    $$g'(f(x)) \times f'(x).$$
+
+    The derivative of $g$ is negative at every input, and $f(x)$ is one of these inputs, so $g'(f(x)) < 0$. Also, $f'(x) < 0$. The product of two negative numbers is positive.
+
+    **(b)** Find each derivative and look at its sign.
+
+    - $f(-x)$ has the derivative $-f'(-x)$, which is always positive.
+    - $f(f(f(x)))$ has the derivative $f'(f(f(x))) \times f'(f(x)) \times f'(x)$. Three negative numbers have a negative product, so this is always negative.
+    - $(f(x))^2$ has the derivative $2f(x)f'(x)$, which is negative wherever $f(x) > 0$. For example, if $f(x) = -x$, the square is $x^2$, which falls for $x < 0$.
+    - $g(f(x)) - g(x)$ has the derivative $g'(f(x))f'(x) - g'(x)$. The first part is positive by part (a), and subtracting a negative number makes it larger. So it is always positive.
+    - $f(x^2)$ has the derivative $2xf'(x^2)$, which is negative for $x > 0$.
+    - $f(5 - g(x))$ has the derivative $f'(5 - g(x)) \times (-g'(x))$, which is a negative number times a positive one. It is always negative.
+
+    So the answers are $f(-x)$ and $g(f(x)) - g(x)$.
+
+# Rating: undoes the chain rule and changes the input, neither of which is routine; nearest anchor: ∫ tan⁴x dx from 0 to π/4 (1560).
+- id: meth.further-differentiation.chain-rule.derivative-of-a-hidden-function
+  title: "Taking the Chain Rule Apart"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1560
+  responseSkills: { calculation: 1520, reasoning: 1550 }
+  variants:
+    - { A: 8, B: 6, p: 4, q: 3, k: 9, r: 3, v: 39 }
+    - { A: 6, B: 10, p: 3, q: 5, k: 16, r: 4, v: 53 }
+    - { A: 4, B: 14, p: 2, q: 7, k: 25, r: 5, v: 57 }
+    - { A: 10, B: 4, p: 5, q: 2, k: 4, r: 2, v: 22 }
+  stem: |
+    You aren't told the rule for a differentiable function $f$. But for every $x > 0$, the derivative of $f(x^2)$ is
+    $${{A}}x^3 + {{B}}x.$$
+  parts:
+    - id: a
+      prompt: |
+        Find $f'({{k}})$.
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{v}}' }
+    - id: b
+      prompt: |
+        Find $f'(x)$ in terms of $x$, for $x > 0$. $f'(x) =$
+      marks: 2
+      rating: 1560
+      answer: { type: expression, key: '{{p}}x + {{q}}', vars: { x: { domain: [0.5, 6] } } }
+  solution: |
+    By the chain rule, the derivative of $f(x^2)$ is $2x \times f'(x^2)$. So
+    $$2x \times f'(x^2) = {{A}}x^3 + {{B}}x.$$
+
+    Divide by $2x$, which isn't 0:
+    $$f'(x^2) = {{p}}x^2 + {{q}}.$$
+
+    **(a)** To get the input {{k}}, use $x = {{r}}$. Then $f'({{k}}) = {{p}} \times {{k}} + {{q}} = {{v}}$.
+
+    **(b)** The rule says that when the input is $x^2$, the output is {{p}} times this input, plus {{q}}. Every positive number is the square of some positive $x$, so the rule works for every positive input:
+    $$f'(x) = {{p}}x + {{q}}.$$
+
+    The derivative of $f(x^2)$ is not the same thing as $f'(x^2)$. The first one has the extra factor $2x$.
+  verify: |
+    def answers(A, B, k, **rest):
+        x, u = symbols("x u", positive=True)
+        F = integrate(A*x**3 + B*x, x).subs(x, sqrt(u))
+        d = simplify(diff(F, u))
+        return {"a": d.subs(u, k), "b": d.subs(u, x)}
+
+# Rating: compares two gradients in letters and reads the result as a condition on the height; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.when-a-root-flattens-a-graph
+  title: "When Does a Square Root Flatten a Graph?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560, proof: 1500 }
+  stem: |
+    $f$ is a differentiable function, and $f(x) > 0$ for every $x$. Let $g(x) = \sqrt{f(x)}$ and $h(x) = (f(x))^2$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the graphs of $f$ and $g$ have stationary points at exactly the same values of $x$.
+      marks: 3
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds g′(x) = f′(x) ÷ (2√f(x)), or an equal form", points: 1, dimension: reasoning }
+          - { id: nonzero, description: "Explains that the bottom is positive (or that the factor multiplying f′(x) is never 0)", points: 1, dimension: reasoning }
+          - { id: both, description: "Concludes in both directions: g′(x) = 0 exactly when f′(x) = 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        At a point where $f'(x) \ne 0$, the height of the graph of $f$ is $k$. For which values of $k$ is the graph of $g$ less steep than the graph of $f$ at this $x$?
+      marks: 2
+      rating: 1570
+      answer: { type: interval, variable: k, key: '\left(\frac{1}{4}, \infty\right)' }
+    - id: c
+      prompt: |
+        For which values of $k$ is the graph of $h$ less steep than the graph of $f$ at this $x$?
+      marks: 2
+      rating: 1560
+      answer: { type: interval, variable: k, key: '\left(0, \frac{1}{2}\right)' }
+  solution: |
+    **(a)** Write $g(x) = (f(x))^{\frac{1}{2}}$. By the chain rule,
+    $$g'(x) = \frac{1}{2}(f(x))^{-\frac{1}{2}} \times f'(x) = \frac{f'(x)}{2\sqrt{f(x)}}.$$
+
+    The bottom of this fraction is positive, because $f(x) > 0$. So the fraction is 0 when its top is 0, and at no other time. In other words, $g'(x) = 0$ exactly when $f'(x) = 0$.
+
+    **(b)** At a point where $f(x) = k$, the gradient of $g$ is the gradient of $f$ multiplied by $\dfrac{1}{2\sqrt{k}}$. The graph of $g$ is less steep when this number is less than 1:
+    $$\frac{1}{2\sqrt{k}} < 1, \qquad \sqrt{k} > \frac{1}{2}, \qquad k > \frac{1}{4}.$$
+
+    **(c)** By the chain rule, $h'(x) = 2f(x)f'(x)$. So the gradient of $f$ is multiplied by $2k$. The graph of $h$ is less steep when $2k < 1$. Since $k$ is a height of $f$, it is positive, so $0 < k < \dfrac{1}{2}$.
+  verify: |
+    def answers():
+        k = symbols("k", positive=True)
+        t = symbols("t", positive=True)
+        root = diff(sqrt(t), t).subs(t, k)
+        square = diff(t**2, t).subs(t, k)
+        x = symbols("x", real=True)
+        b = solve(root - 1, k)[0]
+        c = solve(square - 1, k)[0]
+        assert root.subs(k, 2*b) < 1 < root.subs(k, b/2) and square.subs(k, c/2) < 1 < square.subs(k, 2*c)
+        return {"b": Interval.open(b, oo), "c": Interval.open(0, c)}
+
+# Rating: puts one tangent inside another in letters and checks both the point and the gradient; nearest anchor: z⁴ + 4 as two real quadratics (1620).
+- id: meth.further-differentiation.chain-rule.one-tangent-inside-another
+  title: "Putting One Tangent Inside Another"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1620
+  responseSkills: { calculation: 1500, reasoning: 1610, proof: 1620 }
+  variants:
+    - { m: 2, c: '- 1', a: 3, b: 5, n: -4, d: 3, K: -8, D: '+ 7', cc: -1, w: '3 - 4(2x - 1)' }
+    - { m: 3, c: '- 4', a: 2, b: 2, n: -5, d: 6, K: -15, D: '+ 26', cc: -4, w: '6 - 5(3x - 4)' }
+    - { m: 4, c: '- 3', a: 1, b: 1, n: -2, d: 9, K: -8, D: '+ 15', cc: -3, w: '9 - 2(4x - 3)' }
+    - { m: 2, c: '+ 1', a: 4, b: 9, n: -3, d: 8, K: -6, D: '+ 5', cc: 1, w: '8 - 3(2x + 1)' }
+  stem: |
+    $f$ and $g$ are differentiable functions. The tangent to $y = f(x)$ at $x = a$ is $y = L(x)$. The tangent to $y = g(x)$ at $x = f(a)$ is $y = M(x)$. So $L$ and $M$ are linear functions.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the tangent to $y = g(f(x))$ at $x = a$ is $y = M(L(x))$.
+      marks: 4
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: facts, description: "States what the two tangents give: L(a) = f(a) with gradient f′(a), and M(f(a)) = g(f(a)) with gradient g′(f(a))", points: 1, dimension: reasoning }
+          - { id: line, description: "Explains that M(L(x)) is a linear function, and that its gradient is the product of the gradients of L and M", points: 1, dimension: reasoning }
+          - { id: gradient, description: "Uses the chain rule to show that this equals the gradient of g(f(x)) at x = a", points: 1, dimension: proof }
+          - { id: point, description: "Shows that the line and the curve have the same height at x = a, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The tangent to $y = f(x)$ at $x = {{a}}$ is $y = {{m}}x {{c}}$, and the tangent to $y = g(x)$ at $x = {{b}}$ is $y = {{d}} {{n}}x$. Find the equation of the tangent to $y = g(f(x))$ at $x = {{a}}$. $y =$
+      marks: 2
+      rating: 1500
+      answer: { type: expression, key: '{{K}}x {{D}}', vars: { x: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** A tangent has the same height and the same gradient as the curve at the point where it touches. So:
+
+    - $L(a) = f(a)$, and the gradient of $L$ is $f'(a)$
+    - $M(f(a)) = g(f(a))$, and the gradient of $M$ is $g'(f(a))$.
+
+    *The gradient.* Putting one linear function into another gives a linear function. If $L(x) = px + q$ and $M(x) = rx + s$, then $M(L(x)) = r(px + q) + s$, with gradient $rp$. So the gradient of $y = M(L(x))$ is
+    $$g'(f(a)) \times f'(a).$$
+    By the chain rule, this is the gradient of $y = g(f(x))$ at $x = a$.
+
+    *The point.* At $x = a$, the height of the line is
+    $$M(L(a)) = M(f(a)) = g(f(a)),$$
+    which is the height of the curve.
+
+    The line $y = M(L(x))$ goes through the right point with the right gradient, so it is the tangent.
+
+    **(b)** At $x = {{a}}$ the first tangent has height ${{m}} \times {{a}} {{c}} = {{b}}$, so $f({{a}}) = {{b}}$. This is where the second tangent touches $y = g(x)$, so part (a) applies. Put the first line into the second:
+    $$y = {{w}} = {{K}}x {{D}}.$$
+  verify: |
+    def answers(m, cc, a, n, d, **rest):
+        # any curves with these tangents will do: add a squared term that is flat at the point
+        x = symbols("x")
+        b = m*a + cc
+        f = m*x + cc + 7*(x - a)**2
+        g = d + n*x + 3*(x - b)**2
+        y = g.subs(x, f)
+        return {"b": expand(y.subs(x, a) + diff(y, x).subs(x, a)*(x - a))}
+
+# Rating: works backward through three uses of the rule in a table; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.missing-entries-in-a-table
+  title: "Missing Derivatives in a Table"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420 }
+  variants:
+    - { u: 4, v: 3, w: -2, s: 6, p: '5', q: '2', D: '-10', E: '6', c: '10' }
+    - { u: 2, v: -4, w: 3, s: 1, p: '-2', q: '5', D: '-6', E: '-20', c: '-10' }
+    - { u: -1, v: 5, w: 2, s: 3, p: '4', q: '-3', D: '8', E: '-15', c: '-12' }
+    - { u: 3, v: 2, w: -5, s: -4, p: '-2', q: '7', D: '10', E: '14', c: '-14' }
+  stem: |
+    The table gives values of two functions and their derivatives. Two entries are missing.
+
+    | $x$ | $1$ | $2$ | $3$ |
+    |---|---|---|---|
+    | $f(x)$ | $2$ | $3$ | $1$ |
+    | $f'(x)$ | ${{u}}$ | ${{v}}$ | ${{w}}$ |
+    | $g(x)$ | $3$ | $1$ | $2$ |
+    | $g'(x)$ | $p$ | ${{s}}$ | $q$ |
+
+    The derivative of $f(g(x))$ at $x = 1$ is ${{D}}$. The derivative of $g(f(x))$ at $x = 2$ is ${{E}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find $p$. $p =$
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find $q$. $q =$
+      rating: 1410
+      answer: { type: numeric, key: '{{q}}' }
+    - id: c
+      prompt: |
+        Find the derivative of $g(g(x))$ at $x = 1$.
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    **(a)** The derivative of $f(g(x))$ is $f'(g(x)) \times g'(x)$. At $x = 1$, $g(1) = 3$, so
+    $$f'(3) \times g'(1) = {{w}}p = {{D}}, \qquad \text{so} \qquad p = {{p}}.$$
+
+    **(b)** The derivative of $g(f(x))$ is $g'(f(x)) \times f'(x)$. At $x = 2$, $f(2) = 3$, so
+    $$g'(3) \times f'(2) = {{v}}q = {{E}}, \qquad \text{so} \qquad q = {{q}}.$$
+
+    **(c)** The derivative of $g(g(x))$ is $g'(g(x)) \times g'(x)$. At $x = 1$, $g(1) = 3$, so it is
+    $$g'(3) \times g'(1) = qp = {{c}}.$$
+  verify: |
+    def answers(u, v, w, s, D, E, **rest):
+        p, q = symbols("p q")
+        f, g = {1: 2, 2: 3, 3: 1}, {1: 3, 2: 1, 3: 2}
+        df, dg = {1: u, 2: v, 3: w}, {1: p, 2: s, 3: q}
+        sol = solve([df[g[1]]*dg[1] - int(D), dg[f[2]]*df[2] - int(E)], [p, q], dict=True)
+        assert len(sol) == 1
+        return {"a": sol[0][p], "b": sol[0][q], "c": (dg[g[1]]*dg[1]).subs(sol[0])}
+
+# Rating: an unknown index in a gradient, found by trying whole numbers; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.power-hidden-in-a-gradient
+  title: "A Power Hidden in a Gradient"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Powers of functions"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1410 }
+  variants:
+    - { u: 'x^2 + 1', du: '2x', U: 2, d: 2, G: 160, n: 5, k: 'n \times 2^n', L: 'n = 4', l: 64, H: 'n = 6', h: 384 }
+    - { u: 'x^2 + x', du: '2x + 1', U: 2, d: 3, G: 96, n: 4, k: '3n \times 2^{n - 1}', L: 'n = 3', l: 36, H: 'n = 5', h: 240 }
+    - { u: 'x^2 + x + 1', du: '2x + 1', U: 3, d: 3, G: 324, n: 4, k: 'n \times 3^n', L: 'n = 3', l: 81, H: 'n = 5', h: 1215 }
+    - { u: 'x^3 + 1', du: '3x^2', U: 2, d: 3, G: 576, n: 6, k: '3n \times 2^{n - 1}', L: 'n = 5', l: 240, H: 'n = 7', h: 1344 }
+  stem: |
+    The curve $y = \left({{u}}\right)^n$, where $n$ is a positive whole number, has a gradient of {{G}} at $x = 1$.
+  parts:
+    - id: a
+      prompt: |
+        Find $n$. $n =$
+      answer: { type: numeric, key: '{{n}}' }
+  solution: |
+    By the chain rule,
+    $$\frac{dy}{dx} = n\left({{u}}\right)^{n - 1} \times ({{du}}).$$
+    At $x = 1$ the bracket is {{U}} and its derivative is {{d}}, so the gradient is
+    $$n \times {{U}}^{n - 1} \times {{d}} = {{k}}.$$
+    This must equal {{G}}. The expression gets larger as $n$ gets larger, so there is only one solution, and we can look for it by trying whole numbers. ${{L}}$ gives {{l}}, which is too small, and ${{H}}$ gives {{h}}, which is too large. $n = {{n}}$ gives {{G}}.
+  verify: |
+    def answers(u, G, **rest):
+        x = symbols("x")
+        inside = {"x^2 + 1": x**2 + 1, "x^2 + x": x**2 + x, "x^2 + x + 1": x**2 + x + 1, "x^3 + 1": x**3 + 1}[u]
+        good = [n for n in range(1, 15) if diff(inside**n, x).subs(x, 1) == G]
+        assert len(good) == 1
+        return {"a": good[0]}
+
+# Rating: compares two tangent lines given only by letters; nearest anchor: ∫ tan⁴x dx (1560).
+- id: meth.further-differentiation.chain-rule.tangents-that-share-an-intercept
+  title: "Two Tangents That Cross the y-axis Together"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1550, proof: 1550 }
+  variants:
+    - { k: 3, a: 4, b: 12, l: '2x - 5', m: '2', g: '6x - 5', M: '2', C: '-5' }
+    - { k: 2, a: 5, b: 10, l: '-3x + 7', m: '(-3)', g: '-6x + 7', M: '-3', C: '7' }
+    - { k: 4, a: 2, b: 8, l: '\frac{1}{2}x + 3', m: '\frac{1}{2}', g: '2x + 3', M: '1/2', C: '3' }
+    - { k: 5, a: 2, b: 10, l: '4x - 9', m: '4', g: '20x - 9', M: '4', C: '-9' }
+  stem: |
+    A function $f$ is differentiable for every real $x$. Let $g(x) = f(kx)$, where $k$ is a constant that isn't 0.
+  parts:
+    - id: a
+      prompt: |
+        Let $a$ be any number. Prove that the tangent to $y = g(x)$ at $x = a$ and the tangent to $y = f(x)$ at $x = ka$ cross the $y$-axis at the same point.
+      marks: 4
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: derivative, description: "Finds g'(a) = k f'(ka) by the chain rule", points: 1, dimension: reasoning }
+          - { id: first, description: "Writes the tangent to y = f(x) at x = ka and finds its y-intercept, f(ka) − ka f'(ka)", points: 1, dimension: reasoning }
+          - { id: second, description: "Finds the y-intercept of the tangent to y = g(x) at x = a in the same way", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Shows that the two intercepts are equal", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        For one function $f$, the tangent to $y = f(x)$ at $x = {{b}}$ is $y = {{l}}$. Find the equation of the tangent to $y = f({{k}}x)$ at $x = {{a}}$.
+      rating: 1470
+      answer: { type: equation, key: 'y = {{g}}', vars: { x: {}, y: {} } }
+  solution: |
+    **(a)** The tangent to $y = f(x)$ at $x = ka$ goes through $(ka, f(ka))$ with gradient $f'(ka)$:
+    $$y = f(ka) + f'(ka)(x - ka).$$
+    At $x = 0$ its height is $f(ka) - ka\,f'(ka)$.
+
+    By the chain rule, $g'(x) = f'(kx) \times k$, so $g'(a) = k\,f'(ka)$. Also, $g(a) = f(ka)$. So the tangent to $y = g(x)$ at $x = a$ is
+    $$y = f(ka) + k\,f'(ka)(x - a).$$
+    At $x = 0$ its height is $f(ka) - k\,f'(ka) \times a$, which is the same number. So both tangents cross the $y$-axis at the same point.
+
+    (This makes sense. Replacing $x$ by $kx$ is a horizontal dilation. It moves every point of the graph sideways, except the points on the $y$-axis.)
+
+    **(b)** Here $k = {{k}}$ and $a = {{a}}$, and $ka = {{b}}$. The gradient of the new tangent is ${{k}} \times {{m}}$, and by part (a) it has the same $y$-intercept. So it is $y = {{g}}$.
+  verify: |
+    def answers(k, a, b, M, C, **rest):
+        x, y, s = symbols("x y s")
+        M, C = Rational(M), Rational(C)
+        # any function with this tangent will do
+        f = lambda t: M*t + C + 3*(t - b)**2 + (t - b)**3
+        assert b == k*a
+        g = f(k*x)
+        m = diff(g, x).subs(x, a)
+        return {"b": Eq(y, expand(g.subs(x, a) + m*(x - a)))}
+
+# Rating: differentiates an identity with 1/x inside, then uses it at the point that stays still; nearest anchor: derangements of 5 (1600).
+- id: meth.further-differentiation.chain-rule.same-value-at-two-partners
+  title: "The Same Value at x and at Its Partner"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590 }
+  variants:
+    - { k: 16, c: 4, p: 2, q: 8, m: '-12', r: '3', T: '\frac{1}{4}' }
+    - { k: 9, c: 3, p: 1, q: 9, m: '-18', r: '2', T: '\frac{1}{9}' }
+    - { k: 36, c: 6, p: 3, q: 12, m: '8', r: '-2', T: '\frac{1}{4}' }
+    - { k: 4, c: 2, p: 1, q: 4, m: '12', r: '-3', T: '\frac{1}{4}' }
+  stem: |
+    A function $f$ is differentiable for every $x > 0$, and
+    $$f(x) = f\left(\frac{ {{k}} }{x}\right) \qquad \text{for every } x > 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Prove that $f'({{c}}) = 0$.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: differentiate, description: "Differentiates both sides, using the chain rule on the right", points: 1, dimension: reasoning }
+          - { id: inside, description: "Finds the derivative of the inside function, −k/x² for the given number k", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Puts in the number that is its own partner, and shows that the derivative equals its own negative, so it is 0", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        It is given that $f'({{p}}) = {{m}}$. Find $f'({{q}})$.
+      rating: 1560
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Differentiate both sides. On the right the inside function is $\dfrac{ {{k}} }{x} = {{k}}x^{-1}$, with derivative $-\dfrac{ {{k}} }{x^2}$. So by the chain rule,
+    $$f'(x) = -\frac{ {{k}} }{x^2}\,f'\left(\frac{ {{k}} }{x}\right) \qquad \text{for every } x > 0.$$
+
+    **(a)** Put $x = {{c}}$. Then $\dfrac{ {{k}} }{x} = {{c}}$ too, and $\dfrac{ {{k}} }{x^2} = 1$. So
+    $$f'({{c}}) = -f'({{c}}), \qquad 2f'({{c}}) = 0, \qquad f'({{c}}) = 0.$$
+
+    **(b)** Put $x = {{q}}$. Then $\dfrac{ {{k}} }{x} = {{p}}$ and $\dfrac{ {{k}} }{x^2} = {{T}}$. So
+    $$f'({{q}}) = -{{T}} \times f'({{p}}) = {{r}}.$$
+  verify: |
+    def answers(k, c, p, q, m, **rest):
+        x, A = symbols("x A", positive=True)
+        B = symbols("B", real=True)
+        # one family with this symmetry: B(x + k/x) + (x + k/x)^2, with B chosen to fit
+        s = x + Rational(k)/x
+        f = B*s + s**2
+        assert simplify(f - f.subs(x, k/x)) == 0
+        b = solve(diff(f, x).subs(x, p) - int(m), B)
+        assert len(b) == 1
+        d = diff(f, x).subs(B, b[0])
+        assert d.subs(x, c) == 0
+        return {"b": d.subs(x, q)}
+
+# Rating: one idea, applying f three times in two ways, with the steps set out; nearest anchor: Specialist questions near 1660.
+- id: meth.further-differentiation.chain-rule.using-f-twice-gives-a-line
+  title: "Using f Twice Gives a Straight Line"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
+  stem: |
+    A function $f$ is differentiable for every real $x$, and
+    $$f(f(x)) = 4x + 3 \qquad \text{for every real } x.$$
+  parts:
+    - id: a
+      prompt: |
+        By writing $f(f(f(x)))$ in two different ways, prove that $f(4x + 3) = 4f(x) + 3$ for every $x$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: inner, description: "Uses the rule on the two inside functions to get f(4x + 3)", points: 1, dimension: reasoning }
+          - { id: outer, description: "Uses the rule with f(x) in place of x to get 4f(x) + 3, and concludes", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that $f(-1) = -1$.
+      marks: 2
+      rating: 1660
+      rubric:
+        criteria:
+          - { id: choose, description: "Puts x = −1 into part (a), because 4x + 3 = −1 there", points: 1, dimension: reasoning }
+          - { id: solve, description: "Solves the equation for f(−1)", points: 1, dimension: proof }
+    - id: c
+      prompt: |
+        Prove that $f'(-1)$ is either 2 or $-2$, and give an example of a function $f$ for each of these values.
+      marks: 4
+      rating: 1720
+      rubric:
+        criteria:
+          - { id: chain, description: "Differentiates f(f(x)) = 4x + 3 to get f'(f(x)) f'(x) = 4", points: 1, dimension: reasoning }
+          - { id: square, description: "Puts x = −1 and uses f(−1) = −1 to show that the square of f'(−1) is 4", points: 1, dimension: proof }
+          - { id: positive, description: "Gives a function with derivative 2 at −1 that satisfies the rule (e.g. f(x) = 2x + 1)", points: 1, dimension: reasoning }
+          - { id: negative, description: "Gives a function with derivative −2 at −1 that satisfies the rule (e.g. f(x) = −2x − 3)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** Look at $f(f(f(x)))$.
+
+    - The two inside functions together give $f(f(x)) = 4x + 3$. So $f(f(f(x))) = f(4x + 3)$.
+    - The two outside functions act on the number $f(x)$. The rule holds for every number, so $f(f(f(x))) = 4f(x) + 3$.
+
+    These are the same number, so $f(4x + 3) = 4f(x) + 3$.
+
+    **(b)** The number $-1$ is special because $4 \times (-1) + 3 = -1$. Put $x = -1$ into part (a):
+    $$f(-1) = 4f(-1) + 3, \qquad \text{so} \qquad -3f(-1) = 3 \qquad \text{and} \qquad f(-1) = -1.$$
+
+    **(c)** Differentiate both sides of $f(f(x)) = 4x + 3$ with the chain rule:
+    $$f'(f(x)) \times f'(x) = 4.$$
+    Put $x = -1$. Since $f(-1) = -1$, this gives $\left(f'(-1)\right)^2 = 4$, so $f'(-1)$ is 2 or $-2$.
+
+    Both are possible. A straight line works each time.
+
+    - $f(x) = 2x + 1$ has $f(f(x)) = 2(2x + 1) + 1 = 4x + 3$, and its derivative is 2.
+    - $f(x) = -2x - 3$ has $f(f(x)) = -2(-2x - 3) - 3 = 4x + 3$, and its derivative is $-2$.
+
+# Rating: compares a wrong derivative with the right one, without losing the zeros of the common factor; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.when-forgetting-does-no-harm
+  title: "When Forgetting the Inside Does No Harm"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule"
+  rating: 1470
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  words: { who: person }
+  variants:
+    - { u: 'x^2 - 5x + 4', du: '2x - 5', n: 5, n1: 4, g: '(x - 1)(x - 4)', r1: 1, r2: 4, m: 3, U: 'x**2 - 5*x + (4)', s: '$x = 1$ and $x = 4$' }
+    - { u: 'x^2 - 7x + 6', du: '2x - 7', n: 4, n1: 3, g: '(x - 1)(x - 6)', r1: 1, r2: 6, m: 4, U: 'x**2 - 7*x + (6)', s: '$x = 1$ and $x = 6$' }
+    - { u: 'x^2 - x - 6', du: '2x - 1', n: 6, n1: 5, g: '(x + 2)(x - 3)', r1: -2, r2: 3, m: 1, U: 'x**2 - 1*x + (-6)', s: '$x = -2$ and $x = 3$' }
+    - { u: 'x^2 - 3x - 4', du: '2x - 3', n: 3, n1: 2, g: '(x + 1)(x - 4)', r1: -1, r2: 4, m: 2, U: 'x**2 - 3*x + (-4)', s: '$x = -1$ and $x = 4$' }
+  stem: |
+    {{who}} differentiates $y = \left({{u}}\right)^{ {{n}} }$ and writes
+    $$\frac{dy}{dx} = {{n}}\left({{u}}\right)^{ {{n1}} }.$$
+    This forgets the derivative of the inside function.
+  parts:
+    - id: a
+      prompt: |
+        Write down the correct derivative. $\dfrac{dy}{dx} =$
+      rating: 1290
+      answer: { type: expression, key: '{{n}}({{u}})^{ {{n1}} }({{du}})', vars: { x: { domain: [-2, 5] } } }
+    - id: b
+      prompt: |
+        At a few values of $x$, {{who}}'s answer still gives the correct gradient. Find all of them. $x =$
+      rating: 1470
+      answer: { type: set, key: ['{{r1}}', '{{r2}}', '{{m}}'] }
+  solution: |
+    **(a)** The inside function has the derivative ${{du}}$, so
+    $$\frac{dy}{dx} = {{n}}\left({{u}}\right)^{ {{n1}} }({{du}}).$$
+
+    **(b)** The two expressions are equal when
+    $${{n}}\left({{u}}\right)^{ {{n1}} }({{du}} - 1) = 0.$$
+
+    - The missing factor makes no difference when it is 1: ${{du}} = 1$ gives $x = {{m}}$.
+    - It also makes no difference when the other factor is 0. ${{u}} = {{g}}$, so this happens at {{s}}, where both gradients are 0.
+
+    Dividing both sides by $\left({{u}}\right)^{ {{n1}} }$ would lose the last two values.
+  verify: |
+    def answers(U, n, **rest):
+        x = symbols("x", real=True)
+        u = sympify(U, locals={"x": x})
+        right = diff(u**n, x)
+        wrong = n*u**(n - 1)
+        return {"a": right, "b": sorted(solve(factor(right - wrong), x))}
+
+# Rating: a negative inner derivative and a reversed interval, both from a table of signs; nearest anchor: the angle between two vectors (1450).
+- id: meth.further-differentiation.chain-rule.graph-run-backward
+  title: "A Graph Run Backward by Its Input"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1470
+  responseSkills: { calculation: 1420, reasoning: 1460, reading: 1450 }
+  variants:
+    - { p: -1, q: 5, m: 3, n: 2, lo: -1, hi: 2, a: -2, b: 4 }
+    - { p: 1, q: 7, m: 9, n: 2, lo: 1, hi: 4, a: 2, b: 8 }
+    - { p: -2, q: 4, m: 10, n: 3, lo: 2, hi: 4, a: 6, b: 12 }
+    - { p: 0, q: 8, m: 12, n: 4, lo: 1, hi: 3, a: 4, b: 12 }
+  stem: |
+    A function $f$ is differentiable for every real $x$. The table shows the sign of its derivative.
+
+    | | $x < {{p}}$ | $x = {{p}}$ | ${{p}} < x < {{q}}$ | $x = {{q}}$ | $x > {{q}}$ |
+    |---|---|---|---|---|---|
+    | $f'(x)$ | positive | 0 | negative | 0 | positive |
+
+    Let $y = f({{m}} - {{n}}x)$.
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y$. $x =$
+      rating: 1400
+      answer: { type: set, key: ['{{lo}}', '{{hi}}'] }
+    - id: b
+      prompt: |
+        For which values of $x$ is $\dfrac{dy}{dx} > 0$?
+      rating: 1470
+      answer: { type: interval, variable: x, key: '({{lo}}, {{hi}})' }
+  solution: |
+    By the chain rule, $\dfrac{dy}{dx} = -{{n}}f'({{m}} - {{n}}x)$.
+
+    **(a)** This is 0 when the input ${{m}} - {{n}}x$ is ${{p}}$ or ${{q}}$.
+
+    - ${{m}} - {{n}}x = {{p}}$ gives ${{n}}x = {{b}}$, so $x = {{hi}}$.
+    - ${{m}} - {{n}}x = {{q}}$ gives ${{n}}x = {{a}}$, so $x = {{lo}}$.
+
+    **(b)** The factor $-{{n}}$ is negative, so $\dfrac{dy}{dx}$ is positive when $f'({{m}} - {{n}}x)$ is **negative**. The table says that the input is then between ${{p}}$ and ${{q}}$:
+    $${{p}} < {{m}} - {{n}}x < {{q}}, \qquad {{lo}} < x < {{hi}}.$$
+
+    As $x$ increases, the input decreases, so the graph of $f$ is run through backward. Where $f$ falls, $y$ rises.
+  verify: |
+    def answers(p, q, m, n, **rest):
+        x, t = symbols("x t", real=True)
+        f = integrate((t - p)*(t - q), t)
+        d = diff(f.subs(t, m - n*x), x)
+        return {"a": sorted(solve(d, x)), "b": solveset(d > 0, x, S.Reals)}
+
+# Rating: three different positions of an unknown function, where the inside value decides which entry to use; nearest anchor: a three-set Venn count (1420).
+- id: meth.further-differentiation.chain-rule.which-entry-do-you-need
+  title: "Which Entry of the Table Do You Need?"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1430
+  responseSkills: { calculation: 1400, reasoning: 1430 }
+  variants:
+    - { u: 2, v: -1, p: 3, q: 5, b: '3e^{2}', c: -3, n: '3' }
+    - { u: -1, v: 4, p: 2, q: -6, b: '2e^{-1}', c: -2, n: '2' }
+    - { u: 3, v: 2, p: -4, q: 7, b: '-4e^{3}', c: 4, n: '(-4)' }
+    - { u: -2, v: 5, p: 5, q: -3, b: '5e^{-2}', c: -5, n: '5' }
+  stem: |
+    The table gives some values of a differentiable function $f$ and its derivative.
+
+    | $x$ | $0$ | $1$ |
+    |---|---|---|
+    | $f(x)$ | ${{u}}$ | ${{v}}$ |
+    | $f'(x)$ | ${{p}}$ | ${{q}}$ |
+
+    Find the exact gradient of each graph at the given point.
+  parts:
+    - id: a
+      prompt: |
+        $y = f\left(e^x\right)$ at $x = 0$
+      rating: 1400
+      answer: { type: numeric, key: '{{q}}' }
+    - id: b
+      prompt: |
+        $y = e^{f(x)}$ at $x = 0$
+      rating: 1400
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
+    - id: c
+      prompt: |
+        $y = f(\cos x)$ at $x = \dfrac{\pi}{2}$
+      rating: 1430
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The derivative of the outside function is always evaluated at the value of the *inside* function.
+
+    **(a)** $\dfrac{dy}{dx} = f'\left(e^x\right) \times e^x$. At $x = 0$ the inside is $e^0 = 1$, so the gradient is $f'(1) \times 1 = {{q}}$.
+
+    **(b)** $\dfrac{dy}{dx} = e^{f(x)} \times f'(x)$. At $x = 0$ this is $e^{f(0)} \times f'(0) = {{b}}$.
+
+    **(c)** $\dfrac{dy}{dx} = f'(\cos x) \times (-\sin x)$. At $x = \dfrac{\pi}{2}$ the inside is $\cos\dfrac{\pi}{2} = 0$, and $\sin\dfrac{\pi}{2} = 1$. So the gradient is $f'(0) \times (-1) = {{c}}$.
+  verify: |
+    def answers(u, v, p, q, **rest):
+        x, A, B, C, D = symbols("x A B C D")
+        cubic = A*x**3 + B*x**2 + C*x + D
+        s = solve([cubic.subs(x, 0) - u, cubic.subs(x, 1) - v, diff(cubic, x).subs(x, 0) - p, diff(cubic, x).subs(x, 1) - q], [A, B, C, D])
+        f = lambda t: cubic.subs(s).subs(x, t)
+        return {
+            "a": simplify(diff(f(exp(x)), x).subs(x, 0)),
+            "b": N(diff(exp(f(x)), x).subs(x, 0), 15),
+            "c": simplify(diff(f(cos(x)), x).subs(x, pi/2)),
+        }
+
+# Rating: two sources of stationary points and an input the wave can't reach, then the same with a taller wave; nearest anchor: Specialist questions near 1550.
+- id: meth.further-differentiation.chain-rule.wave-inside-an-unknown-function
+  title: "A Wave Inside an Unknown Function"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "The chain rule from tables and graphs"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { k: '\frac{1}{2}', K: '1/2', a: '\frac{\pi}{6}', b: '\frac{5\pi}{6}', B: '\frac{1}{8}' }
+    - { k: '-\frac{1}{2}', K: '-1/2', a: '\frac{7\pi}{6}', b: '\frac{11\pi}{6}', B: '-\frac{1}{8}' }
+    - { k: '\frac{\sqrt{2}}{2}', K: 'sqrt(2)/2', a: '\frac{\pi}{4}', b: '\frac{3\pi}{4}', B: '\frac{\sqrt{2}}{8}' }
+    - { k: '-\frac{\sqrt{3}}{2}', K: '-sqrt(3)/2', a: '\frac{4\pi}{3}', b: '\frac{5\pi}{3}', B: '-\frac{\sqrt{3}}{8}' }
+  stem: |
+    A function $f$ is differentiable for every real $x$. Its derivative is 0 at only two places:
+    $$f'\left({{k}}\right) = 0 \qquad \text{and} \qquad f'(3) = 0.$$
+  parts:
+    - id: a
+      prompt: |
+        Find the $x$-coordinates of all the stationary points of $y = f(\sin x)$ for $0 \le x \le 2\pi$. Give exact answers. $x =$
+      rating: 1530
+      answer: { type: set, key: ['\frac{\pi}{2}', '\frac{3\pi}{2}', '{{a}}', '{{b}}'] }
+    - id: b
+      prompt: |
+        How many stationary points does $y = f(4\sin x)$ have for $0 \le x \le 2\pi$?
+      rating: 1560
+      answer: { type: numeric, key: '6' }
+  solution: |
+    **(a)** By the chain rule,
+    $$\frac{dy}{dx} = f'(\sin x) \times \cos x.$$
+    So there are two ways to get 0.
+
+    - $\cos x = 0$ gives $x = \dfrac{\pi}{2}$ and $x = \dfrac{3\pi}{2}$.
+    - $f'(\sin x) = 0$ needs $\sin x = {{k}}$ or $\sin x = 3$. The first gives $x = {{a}}$ and $x = {{b}}$. The second has no solutions.
+
+    So there are four stationary points.
+
+    **(b)** Now $\dfrac{dy}{dx} = f'(4\sin x) \times 4\cos x$.
+
+    - $\cos x = 0$ still gives 2 points.
+    - $4\sin x = {{k}}$ means that $\sin x = {{B}}$, which has 2 solutions.
+    - $4\sin x = 3$ means that $\sin x = \dfrac{3}{4}$. This is now possible, and it has 2 solutions.
+
+    All of these are different, so there are 6 stationary points.
+  verify: |
+    def answers(K, **rest):
+        k = sympify(K)
+        pts = [n*pi/12 for n in range(25) if simplify(cos(n*pi/12)*(sin(n*pi/12) - k)) == 0]
+        # count sign changes of cos x (4 sin x - k)(4 sin x - 3) on a fine grid that misses the zeros
+        k0 = float(k)
+        import math
+        g = lambda t: math.cos(t)*(4*math.sin(t) - k0)*(4*math.sin(t) - 3)
+        n = 9973
+        v = [g(2*math.pi*(j + 0.37)/n) for j in range(n)]
+        return {"a": pts, "b": sum(1 for s, t in zip(v, v[1:]) if s*t < 0)}
+
+# Rating: the chain rule with an unknown function at two linked points, then a check with numbers; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.further-differentiation.chain-rule.two-numbers-that-swap
+  title: "Two Numbers That a Function Swaps"
+  skills: { primary: meth.further-differentiation.chain-rule }
+  subsection: "Composite functions"
+  rating: 1580
+  responseSkills: { calculation: 1520, reasoning: 1570, proof: 1570 }
+  variants:
+    - { c: 3, p: 1, q: -2, m: -8, P: 2, Q: '(-4)', Z: 4 }
+    - { c: 7, p: 2, q: -3, m: -24, P: 4, Q: '(-6)', Z: 9 }
+    - { c: 13, p: 3, q: -4, m: -48, P: 6, Q: '(-8)', Z: 16 }
+    - { c: 21, p: 4, q: -5, m: -80, P: 8, Q: '(-10)', Z: 25 }
+  stem: |
+    A differentiable function $f$ *swaps* two different numbers $p$ and $q$ if $f(p) = q$ and $f(q) = p$. Let $F(x) = f(f(x))$.
+  parts:
+    - id: a
+      prompt: |
+        Suppose that $f$ swaps $p$ and $q$. Prove that the graph of $y = F(x)$ has the same gradient at $x = p$ as at $x = q$.
+      marks: 3
+      rating: 1580
+      rubric:
+        criteria:
+          - { id: chain, description: "Uses the chain rule to write F′(x) = f′(f(x)) × f′(x)", points: 1, dimension: reasoning }
+          - { id: swap, description: "Uses f(p) = q to get F′(p) = f′(q)f′(p), and f(q) = p for F′(q)", points: 1, dimension: reasoning }
+          - { id: same, description: "Concludes that the two gradients are the same product", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The function $f(x) = x^2 - {{c}}$ swaps ${{p}}$ with another number. Find the gradient of $y = f(f(x))$ at $x = {{p}}$.
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: |
+        For the function in part (b), write down the equation of the tangent to $y = f(f(x))$ at $x = {{p}}$. $y =$
+      rating: 1530
+      answer: { type: expression, key: '{{m}}(x - {{p}}) + {{p}}', vars: { x: { domain: [-5, 5] } } }
+  solution: |
+    **(a)** By the chain rule, $F'(x) = f'(f(x)) \times f'(x)$. Since $f(p) = q$ and $f(q) = p$,
+    $$F'(p) = f'(q) \times f'(p) \qquad \text{and} \qquad F'(q) = f'(p) \times f'(q).$$
+    These are the same two numbers multiplied together, so the gradients are equal.
+
+    **(b)** $f({{p}}) = {{p}}^2 - {{c}} = {{q}}$, and $f({{q}}) = {{Z}} - {{c}} = {{p}}$. So the other number is ${{q}}$. Since $f'(x) = 2x$, the gradient is
+    $$f'({{q}}) \times f'({{p}}) = {{Q}} \times {{P}} = {{m}}.$$
+
+    **(c)** Using $f$ twice takes ${{p}}$ to ${{q}}$ and back to ${{p}}$, so $f(f({{p}})) = {{p}}$. The tangent goes through $({{p}}, {{p}})$ with gradient ${{m}}$:
+    $$y = {{m}}(x - {{p}}) + {{p}}.$$
+  verify: |
+    def answers(c, p, **rest):
+        x = symbols("x", real=True)
+        F = expand((x**2 - c)**2 - c)
+        g = diff(F, x).subs(x, p)
+        return {"b": g, "c": expand(F.subs(x, p) + g*(x - p))}

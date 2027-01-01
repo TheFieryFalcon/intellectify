@@ -15,6 +15,7 @@
   - [1.3 Course roadmap](#13-course-roadmap)
 - [2. Users](#2-users)
   - [2.1a Trying it anonymously](#21a-trying-it-anonymously)
+  - [2.2 Courses and sign-up](#22-courses-and-sign-up)
 - [3. Curriculum structure](#3-curriculum-structure)
   - [3.1 Tutorials](#31-tutorials)
   - [3.2 Skill sizes](#32-skill-sizes)
@@ -87,9 +88,11 @@
   - [14.2 Moderation](#142-moderation)
 - [15. Competitive play (Phase 3)](#15-competitive-play-phase-3)
   - [15.1 Principles](#151-principles)
-  - [15.2 Frontline: maps and setup](#152-frontline-maps-and-setup)
-  - [15.3 Frontline: rounds and actions](#153-frontline-rounds-and-actions)
-  - [15.4 Frontline: snowballing, flags and scoring](#154-frontline-snowballing-flags-and-scoring)
+  - [15.2 Change of State: the map](#152-change-of-state-the-map)
+  - [15.3 Change of State: turns](#153-change-of-state-turns)
+  - [15.4 Change of State: diplomacy and scoring](#154-change-of-state-diplomacy-and-scoring)
+  - [15.4a Change of State Campaign (correspondence)](#154a-change-of-state-campaign-correspondence)
+  - [15.4b Change of State: fair play](#154b-change-of-state-fair-play)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -172,6 +175,15 @@ Sign-in uses **Google** or **email and password** (Firebase Auth, project `intel
 - **Progress comes along.** Signing up (Google or email) adds the login to the anonymous account, so the account and all its data stay as they are. Logging in to an account that already exists (or choosing a Google account that already has one) merges the anonymous progress into it: per skill, the state with more resolved questions wins; XP and problem counts add up; earned achievements combine; written answers and their marks are copied; the account keeps its own placement, daily record and name. The anonymous account's data is left behind, unused. The page then reloads as the permanent account.
 - **Deploy previews have no limit**, for testing (Cloudflare Workers Builds of any branch but `main`; §17.1a).
 
+### 2.2 Courses and sign-up
+- **Courses on the site:** every course in `content/curriculum/` is on the site, in the order its `course.yaml` gives (`order`: Specialist 1, Methods 2, Chemistry 3, Physics 4). A course still being written has its map, and students can sign up to it. It goes public at 100 questions: only then is it on the home page (§16.5b) and in the sitemap, with its public pages prerendered and checked.
+- **Signing up:** a student is signed up to one or more courses, stored on the profile as `courses` (in sign-up order) with a `defaultCourse`. Students who joined before sign-up existed are in Specialist alone.
+- **The default course** opens after sign-in and from the home page, comes first in the header and sets the course leaderboard's first course. Leaving the default course makes the first remaining one the default. A student can't leave their last course.
+- **What it changes:** the header links (one per course signed up to, default first), Iterate Mode (one switch per course signed up to, §6.4), the course leaderboard's first course, and the courses WACE Rewind counts (§5.3a). It never locks anything: any course still opens by its address, like prerequisites (§3).
+- **Onboarding** asks after the maths mark (§16.5), starting from a guess from where the mark is from: a Specialist mark picks Specialist and Methods (SCSA requires Methods alongside Specialist), a Methods mark picks Methods, a Year 10 mark picks Specialist. The first chosen, in course order, is the default. With one course on the site the step is skipped.
+- **Settings › Courses:** a checkbox per course on the site ("No questions yet" beside a course still being written), and **Default course** once more than one is chosen, with a (?) tip: "Opens after you sign in".
+- **Claiming an anonymous account** (§2.1a): the account keeps its own courses; one without any takes the anonymous account's.
+
 ---
 
 ## 3. Curriculum structure
@@ -211,7 +223,7 @@ Course (e.g. Mathematics Specialist)
   - Where a later syllabus *reviews* earlier content (e.g. Specialist 3.1.1–3.1.3, "review Cartesian form"), there is no duplicate review skill. The section's `reviewDotPoints` maps those dot points onto the earlier skill, which then serves both years.
   - Every dot point is covered exactly once, by a skill or by a review mapping.
 
-- **Mathematics Methods sections** (Phase 3; listed now because Specialist skills take prerequisites from them). Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from 2026 and from 2027.
+- **Mathematics Methods sections**. Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from 2026 and from 2027.
 
   | Unit | Section (syllabus topic) | Hours | Dot points |
   |---|---|---|---|
@@ -225,10 +237,50 @@ Course (e.g. Mathematics Specialist)
   | 3 | 3.2 Integrals | 20 | 22 |
   | 3 | 3.3 Discrete random variables | 15 | 16 |
   | 4 | 4.1 The logarithmic function | 18 | 14 |
-  | 4 | 4.2 Continuous random variables and the normal distribution | 15 | ~7 |
-  | 4 | 4.3 Interval estimates for proportions | 22 | ~10 |
+  | 4 | 4.2 Continuous random variables and the normal distribution | 15 | 7 |
+  | 4 | 4.3 Interval estimates for proportions | 22 | 10 |
 
-  The Year 12 Methods syllabi for 2026 and 2027 have **identical unit content**. The 2027 edition is part of the WACE Refreshment and only revises the rationale, aims and General Capabilities.
+  The Year 12 Methods syllabi for 2026 and 2027 have **identical unit content**. The 2027 edition is part of the WACE Refreshment and only revises the rationale, aims and General Capabilities, so one curriculum file (`methods/y12-2026.yaml`) serves both.
+
+  The draft Methods tree is in `content/curriculum/methods/`: 79 skills (IDs `meth.<section>.<skill>`), 111 suggested-prerequisite edges, all within Methods. Skills per section: Counting and probability 6, Functions and graphs 8, Trigonometric functions 7, Exponential functions 4, Sequences and series 5, Introduction to differential calculus 9, Further differentiation 9, Integrals 9, Discrete random variables 6, The logarithmic function 8, Continuous random variables 4, Interval estimates 4. Sizes: Small 8, Medium 34, Large 25, Cornerstone 12 (§3.2).
+- **Methods stays Methods.** Methods skills, subsections, tutorials and questions use only Methods syllabus content. Harder Methods questions get harder through insight and multi-step reasoning, not Specialist techniques (no integration by substitution beyond f(ax − b), no complex numbers, no proof by induction). The build checks that every link from a Specialist skill to a Methods dot point names a version and dot point that exist.
+
+- **Chemistry sections**. Sources: Year 11 syllabus for teaching from 2026; Year 12 syllabus for teaching from January 2024.
+
+  | Unit | Section | Hours | Dot points |
+  |---|---|---|---|
+  | 1 | 1.1 Properties and structure of atoms | 15 | 10 |
+  | 1 | 1.2 Properties and structure of materials | 25 | 21 |
+  | 1 | 1.3 Chemical reactions: reactants, products and energy change | 15 | 6 |
+  | 2 | 2.1 Intermolecular forces and gases | 20 | 7 |
+  | 2 | 2.2 Aqueous solutions and acidity | 20 | 9 |
+  | 2 | 2.3 Rates of chemical reactions | 15 | 6 |
+  | 3 | 3.1 Chemical equilibrium systems | 18 | 11 |
+  | 3 | 3.2 Acids and bases | 19 | 11 |
+  | 3 | 3.3 Oxidation and reduction | 18 | 13 |
+  | 4 | 4.1 Properties and structure of organic materials | 30 | 19 |
+  | 4 | 4.2 Chemical synthesis | 25 | 11 |
+
+  The draft Chemistry tree is in `content/curriculum/chemistry/`: 74 skills, 102 suggested-prerequisite edges. Skills per section: Properties and structure of atoms 5, Properties and structure of materials 11, Chemical reactions 5, Intermolecular forces and gases 6, Aqueous solutions and acidity 8, Rates of chemical reactions 4, Chemical equilibrium systems 4, Acids and bases 7, Oxidation and reduction 7, Properties and structure of organic materials 11, Chemical synthesis 6. Sizes: Small 13, Medium 37, Large 15, Cornerstone 9 (§3.2).
+
+- **Physics sections**. Sources: Year 11 and Year 12 syllabuses for teaching from 2026.
+
+  | Unit | Section | Hours | Dot points |
+  |---|---|---|---|
+  | 1 | 1.1 Motion and forces | 33 | 17 |
+  | 1 | 1.2 Mechanical and thermal energy | 22 | 11 |
+  | 2 | 2.1 Waves | 15 | 6 |
+  | 2 | 2.2 Ionizing radiation and nuclear reactions | 22 | 17 |
+  | 2 | 2.3 Electrical forces and energy | 18 | 10 |
+  | 3 | 3.1 Static equilibrium and circular motion | 20 | 6 |
+  | 3 | 3.2 Gravity and motion | 22 | 8 |
+  | 3 | 3.3 Special relativity | 13 | 4 |
+  | 4 | 4.1 Electromagnetism | 25 | 17 |
+  | 4 | 4.2 Particle accelerators and mass-energy | 12 | 5 |
+  | 4 | 4.3 Quantum theory and cosmology | 18 | 15 |
+
+  The draft Physics tree is in `content/curriculum/physics/`: 71 skills, 82 suggested-prerequisite edges. Skills per section: Motion and forces 12, Mechanical and thermal energy 8, Waves 5, Ionizing radiation and nuclear reactions 9, Electrical forces and energy 5, Static equilibrium and circular motion 5, Gravity and motion 5, Special relativity 3, Electromagnetism 10, Particle accelerators and mass-energy 3, Quantum theory and cosmology 6. Sizes: Small 11, Medium 32, Large 15, Cornerstone 13 (§3.2).
+- **Science syllabuses aren't numbered**, so dot points count the Science Understanding points of a section in printed order, and the hours split each unit's 55 by judgment. Science Inquiry Skills and Science as a Human Endeavour have no skills of their own: questions in the skills they belong to cover them. The exception is Uncertainty in measurements, the first skill in Physics: it has `inquiryPoints` in place of dot points, and its pages show "Science inquiry skills". The rules for writing both courses are in `docs/science-questions.md`.
 
 - The source PDFs live in a gitignored `content/syllabus/` folder. They are SCSA documents, so they aren't committed.
 - **One file per syllabus:** `content/curriculum/<course>/<version>.yaml` (e.g. `specialist/y11-2026.yaml`) records its source document, effective date, dot points and skills, and is the source of truth. Skill IDs don't depend on syllabus numbering. Syllabi change rarely and years apart, so each change is handled by hand when it arrives.
@@ -262,7 +314,7 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 - Use WA terminology everywhere (tutorials, questions, solutions, titles, skill and subsection names): the words of the SCSA syllabus and of WA textbooks and exams. Gradient, not slope (except where the syllabus says slope field); mean line, not midline; auxiliary angle method, not harmonic form or R-form; dilation, not stretch; angle at the center and angle at the circumference, not central and inscribed angle; stationary point, not critical point; oblique asymptote, not slant; Cartesian form, not rectangular form; modulus of $z$, not absolute value; $\sin^{-1} x$, not arcsin; sine and cosine rules, not law of sines; brackets, not parentheses; trapezium, not trapezoid; maths, not math. American spelling still applies to ordinary words; the content build names British spellings (metres, centre, modelled, -ise verbs) in questions and tutorials, with the fix. Past papers are the exception: they keep SCSA's wording and spelling (§8.7).
 
 **Structure** (fixed headings, so tutorials feel consistent):
-1. **Key ideas**: definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
+1. **Key ideas**: each idea opens with a short bold title ending in a full stop ("**Order matters.** …"), which the page shows as a subheading. Definitions, results and formulas, each stated precisely, with proofs where the syllabus asks for them.
 2. **Method**: how to approach the standard question types, as short numbered steps where that helps.
 3. **Worked examples**: **one to three**, rising in difficulty from about Tier 1 to low-to-mid Tier 3. Each is set out as numbered steps, saying what is done and why, laid out the way a top WACE answer would be. A worked example must not duplicate a practice question.
 4. **Watch out** (optional): at most three common mistakes, one line each.
@@ -270,12 +322,14 @@ Every skill has a tutorial. Together the tutorials do the job of a very good WA 
 **Format and behavior**
 - One Markdown file per skill: `content/tutorials/<course>/<skillId>.md`, with the same `$…$` LaTeX and declarative diagram specs (§9.4) as questions.
 - Front matter records the glossary terms it defines and its review status. Dot points come from the curriculum (above).
+- **Lighter to look at, nothing left out.** It stays one scrolling page, like a textbook, not slides: students compare steps and look back at a formula. Ideas have subheadings, and each worked example shows its problem with the steps folded under **Show 4 steps**, so the student can try it first. The panel beside a question does the same.
 - Tutorials are free to read at any time and **never affect θ, ranks or gates**.
 
 **Build checks**
 - Every skill has a tutorial: a missing one is an error once the skill has practice questions, and a warning before that.
 - Each tutorial has 1–3 worked examples and stays within the length budget.
 - Glossary terms are defined exactly once across the course.
+- A link to a tutorial that isn't written is an error.
 
 ---
 
@@ -291,7 +345,7 @@ Every skill has a **size**, set in the curriculum file. Bigger skills are founda
 
 - There is **no maximum**: a skill that deserves more questions gets them.
 - "θ speed" scales K in the rating update (§5.1), so θ moves more slowly in bigger skills and each rank takes more questions to earn.
-- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction.
+- Size is a judgment call, led by **how often exams test the skill**, then its difficulty. Specialist's Cornerstones: proof methods, permutations, combinations, the scalar product, displacement/force/velocity, converses and circle problems, complex arithmetic and induction. Methods' Cornerstones: conditional probability, solving quadratics and the discriminant, trigonometric equations, stationary points and curve sketching (Year 11), combining the differentiation rules, optimization (Year 12), the fundamental theorem, areas under and between curves, the binomial distribution, calculus with ln, normal probabilities and quantiles, and confidence intervals. Chemistry's: stoichiometry with masses and with solutions, intermolecular forces, Le Châtelier's principle, titrations, galvanic cells, organic reactions, empirical formulas and structures, and limiting reagents. Physics': uniform acceleration, Newton's laws, standing waves, circuits, static equilibrium, circular motion, projectiles, satellites, magnetic force, induction, charges in fields, the photoelectric effect and atomic spectra.
 - **First-order foundations that exams rarely test on their own** (counting principles, vectors as directed line segments, component form, logic, matrix arithmetic, 3D vector algebra, …) are **Small**, even though everything builds on them. Their questions stay; only the rank requirements drop.
 - The content build warns when a skill with questions is below its size's minimums.
 - **Geometry is mostly written proofs.** In every Geometry skill (logic, proof methods and the circle theorems), at least 55% of practice questions are written (rubric-marked, §10). The auto-marked questions stay for quick checks. Written questions name their rubric dimensions as response skills (§5.6): Proof for structure, Reasoning for deductive steps, Clarity and Precision for the write-up.
@@ -309,7 +363,17 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 | Tier 5 | 1700–1999 | Beyond the exam: creative, unfamiliar, synthesis. **Never above first-year undergraduate level.** |
 | Tier 6 | 2000+ | Reserved for the **monthly problems** (§8.6). Exceptionally difficult, **up to second-year undergraduate level** in difficulty, but never needing unlearned knowledge (§8.6). |
 
+- **Methods Tier 5 is as hard as Specialist Tier 4.** A Methods question rated 1700–1999 is about as hard as a Specialist question rated 1550–1699: one idea the student has to see, not several stacked together. Tiers 1–4 are read against the Methods exam, and every Tier 4 is easier than the Tier 5s in its skill. In a Methods Section Challenge (§8.4), yellow, red and black problems all stay within Specialist Tier 4, in rising order. So a rating of 1700 or more means different things in the two courses.
 - Tiers are displayed as plain numbers ("Tier 1" … "Tier 6").
+- **Usual solve time** for a strong student, from reading sample questions and the owner's own times (estimates, not measured; the app records no solve times). Used to size game timers and payouts (§15):
+
+  | Tier | Auto-marked | Written proof |
+  |---|---|---|
+  | 1 | 10–20 s | n/a |
+  | 2 | ~1 min | 2–5 min |
+  | 3 | 2–5 min | 5–10 min |
+  | 4 | 5–15 min | 15–30 min |
+  | 5 | 15–30 min | up to 1 hour or more |
 - The rating is estimated when the question is written, and the owner adjusts it during review. **How to rate** (the scale in detail, the method, adjustments, rules and calibration anchors) is in [`docs/rating-criteria.md`](rating-criteria.md).
 - **Rating a proof.** Rate by what the proof needs, not by its place in a file or a pool's quota: one taught fact applied directly is Tier 2 (about 1250–1350); chaining two or three taught facts with no construction is Tier 3 (about 1380–1500); needing a construction, a converse, a case split, a contradiction set-up of its own, or an untaught lemma proved on the way is Tier 4 (about 1550–1680); several of those together, or an unfamiliar idea, is Tier 5. A hint or a given fact in the stem lowers the rating, since it removes the step. If honest ratings leave a pool short (a Challenge grade, a quiz pool's tier mix, a skill's Tier 5 count), write harder questions; never raise a rating to fill a quota.
 - **Bookwork is rated 100 lower.** A question whose whole task is to reproduce a proof the textbook teaches (a syllabus theorem such as "the perpendicular from the center bisects a chord", or a standard worked proof such as the vector proof of the angle in a semicircle) is rated **100 below** what its difficulty would otherwise be: a student who has studied can recall it. The penalty applies to the question, its parts and its rubric dimensions, and the question is marked `bookwork: true`. A proof of the same result by a different, unfamiliar route (e.g. equal tangents from the tangent–secant theorem) is not bookwork.
@@ -320,7 +384,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
 ## 5. Rating and mastery engine (Alcumus-style)
 
 ### 5.1 Student ability θ
-- Each student has an ability **θ per skill**, on the same 1000–2000 scale as questions. θ may go outside the scale; clamp it to [800, 2300].
+- Each student has an ability **θ per skill**, on the same 1000–2000 scale as that course's questions. θ may go outside the scale; clamp it to [800, 2300].
 - Probability of a correct answer: `P(correct) = 1 / (1 + exp(-(θ − d) / S))`, with `S = 100` (tunable).
 - Update after a question resolves: `θ ← θ + K · w · (outcome − P)`
   - `outcome ∈ [0, 1]` (§6.2 credit rules)
@@ -346,6 +410,7 @@ Every question has an **author-set rating `d`**: 1000 is incredibly easy, 2000 i
   | 90–100% | Tier 4 | Tier 5 |
 
   The other course follows from the one-tier shift (e.g. a 95% Methods mark: Methods Tier 5, Specialist Tier 4). A **Year 10** mark starts **one tier lower** (never below Tier 1).
+- **Chemistry and Physics** start at Tier 3: a maths mark says little about them, and θ moves quickly at first.
 - On first opening a skill, θ is set to the **floor of the starting tier's band** (e.g. Tier 4 → 1550) and then updates at normal speed. There is no per-skill tier chooser.
 - At any time the student can **drop a tier**. This is a **non-destructive selection shift**: θ, rank and gates are untouched, and question selection (§5.7) targets the tier below the one θ currently sits in. The student can switch it off at any time. θ keeps updating normally, and easier questions naturally give smaller gains.
 - Placement sets θ only. **Gate counts start at zero**, so placement alone never grants a rank.
@@ -414,7 +479,7 @@ Alongside content skills, every student has **response skills**, each with its o
 | Response skill | Tag when the question… |
 |---|---|
 | Every question | has at least one response skill |
-| Calculation | has a computed answer (anything but MCQ or multi-select) |
+| Calculation | has a computed answer (anything but MCQ, multi-select, a chemical formula or a chemical equation) |
 | Synthesis | is cross-skill (has secondary skills), or combines several results at Tier 4–5 |
 | Rubric dimensions | each rubric criterion's dimension is also listed in `responseSkills` |
 | Reasoning | needs a chain of deductions: choosing which result applies and justifying each step (angle chasing with reasons, case analysis, complements, logical deduction) |
@@ -468,6 +533,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 - Written parts are scored the same way: the marker returns each part's score, and appeals revise part by part.
 
 ### 6.3 Free-response
+- **Auto-checked parts beside written ones (implemented).** A question can mix the two ("(a) Calculate … (b) Hence explain …"). All its parts show on one card, in order, and are submitted together. The auto-checked parts are checked when the mark arrives, all or nothing for each part's points, and show as **answer** rows beside the rubric's criteria, with the checker's message ("Check the units"). They count toward the score, θ and the pass line like any other part, and can be revised with the rest. The marker sees them as context, so a written part that builds on a wrong answer still earns follow-through.
 - **Two submissions (implemented)** in practice, shared problems, revision, quizzes and Section Challenges, in case a step was forgotten. A full mark (100%) is kept automatically, since there's nothing to revise. Otherwise, after the first mark the student chooses **Revise and resubmit** (the answer comes back to edit) or **Keep this score**; the second mark is kept automatically. An undecided first mark is kept automatically 24 hours after it arrives. The worked solution stays hidden until a score is kept. The daily keeps its own unlimited **Try again** (§8.5).
 - Outcome: the pass line on the raw rubric score `s`, then the kept submission's credit: `outcome = (s ≥ 0.6 ? s : 0) × credit`. Credit is 1 for the first submission and **the tier's attempt-2 credit** for the second (T1–2 0.3, T3 0.5, T4 0.7, T5 0.9). One submission covers the whole answer, so every part (and every rubric dimension's response skill) takes the same credit; θ, XP, Lemmas and achievements are applied once, when the score is kept. A second submission is never first-try.
 - One **appeal** (§10.3), on the kept submission; the re-mark keeps that submission's credit.
@@ -476,7 +542,7 @@ Only the **final outcome** counts, so there is one θ update per question. Wrong
 ### 6.4 Iterate Mode (implemented)
 A per-course setting for students who find attempt limits stressful (full rules and rationale: `docs/proposal-iterate-mode.md`).
 - **Where:** skill practice and shared problems only. Revision, quizzes, Challenges, the daily, monthly problems and competitive play keep their own rules.
-- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per enrolled course (Specialist for now), default off, and asked once in onboarding. Both describe it as "Unlimited attempts, but every part must be right" (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
+- **Setting:** **Settings › General › Iterate Mode (Specialist)**, one checkbox per course signed up to (§2.2), default off, and asked once in onboarding (for every course chosen there). Both describe it as "Unlimited attempts, but every part must be right" (in Settings, in the checkbox's (?) tip). Saved to the account (`users/{uid}.iterate: {[course]: {on, at}}`); the most recently changed wins when copies merge. Private: never on the public mirror.
 - **Locked per question:** read when a question is served and kept with the remembered current question (§16.4d) until it's answered. A change applies from the next question.
 - **Auto-marked:** no **Give up**; unlimited attempts per part. Credit follows the tier's table (§6.2), then keeps falling ×0.9 per attempt to a floor of 0.2. MCQ and multi-select get at most options − 1 attempts, then resolve at the floor (tried MCQ choices are greyed out). An answer the same as an earlier wrong one in that part says **Already tried** and uses no attempt. Wrong attempts say the checker's message and the attempt number ("Not correct. Attempt 4").
 - **θ:** the update is computed as usual, then scaled by its sign: **gains × 0.5, losses × 0.25**, for every skill the question touches (primary, secondary, response skills). Rank gates are unchanged (outcome > 0.6), so Tiers 1–3 count only first-try solves, Tier 4 attempts 1–2 and Tier 5 attempts 1–5. Selection is unchanged.
@@ -499,14 +565,20 @@ A per-course setting for students who find attempt limits stressful (full rules 
 | Set / list | Order-insensitive (set) or ordered (list), element by element; elements are expressions, equations or points. Answers are separated by commas, and the line under the box says so ("Every answer, separated by commas"; for a list, "Every answer in order, separated by commas") |
 | Interval | A set of reals in interval notation ((−∞, 2] ∪ (3, 5), ℝ, ∅) or as inequalities in one variable (x ≤ 2 or 3 < x < 5); pieces are merged, so equal sets match; a question can require one notation |
 | Equation | Equivalence up to rearrangement or scaling |
-| MCQ / multi-select | Exact set match |
+| MCQ / multi-select | Exact set match. Options are always shuffled, whatever order the question file lists them in: a question's order stays over a reload and is new the next day, parts with the same options share an order, and pages to read (worksheets, a shared problem signed out) have one fixed shuffled order. So a solution never points at an option by its letter or place ("option b", "the first statement"); the content build checks this |
 | Feature-entry | Graphical answers expressed as features: one labeled box per feature (asymptote equations, intercepts, turning points, locus equations), each a set of equations, points or values in any order, with **None** for a feature the graph doesn't have. All must be right; after the part ends, each box shows right or wrong |
-| Multi-part | (a)(b)(c) composed of the above, each part auto-marked |
+| Multi-part | (a)(b)(c) composed of the above, or mixed with written parts (§6.3) |
+| Quantity | Science: a decimal or scientific notation with significant figures and any equivalent unit (§9.2) |
+| Chemical formula | Typed as text (`Fe^3+`, `CuSO4·5H2O`) with a typeset preview. The atoms, charge and the order they are written in must match |
+| Chemical equation | Typed as text (`2H2 + O2 -> 2H2O`): the right species, balanced in atoms and charge, in the lowest whole numbers, in any order. State symbols and the kind of arrow count only when the question asks |
+| Structure | A drawn Lewis structure, structural formula or repeating unit (§7.2, §9.2), compared atom for atom and bond for bond. No AI |
 | Proof / free-response | LLM rubric marking (§10) |
+
+**Organic salts are written with the metal last** (CH₃COONa, not NaCH₃COO), in formulas and in equations: the other way gets "Write the metal last in an organic salt".
 
 In every type, a digit followed by e means a multiple of e, never scientific notation: 3e − 2 is 3e − 2, not 0.03.
 
-Graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled through **feature-entry**, not drawing. **All formats are implemented.**
+In maths, graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled through **feature-entry**, not drawing. In science, graphs, energy profiles and labeled diagrams are drawn on the **sketch pad** (§7.2). **All formats are implemented.**
 
 ### 7.2 Input methods
 - **Maths keypad (implemented)**, so no student needs LaTeX. Three tabs: **Basic** (fraction, powers, roots, |x|, brackets, π, e, i, ∞, ±, ×, ÷, ≤, ≥, ≠, ≈, degrees, θ, sin, cos, tan, ln, log, eˣ, nCr, n!), **Greek** (every lowercase letter and the capitals that differ from Latin ones) and **Full** (grouped: structures such as overline, hat, dot, prime, nCr and nPr; operators and relations; logic and proof, such as ⇒, ⇔, ∴, ∀, ∃ and ∎; sets and number sets; geometry, such as △, ∠, ∥, ⊥, ≅, ∼, segments, rays and arcs; vectors and matrices, such as the tilde under a letter, arrows, bold, i, j, k, column vectors, matrices, inverse and transpose; functions and calculus, such as inverse trig, log bases, derivatives, integrals, sums and limits; complex numbers, such as cis, Re, Im, Arg and the conjugate; statistics, such as x̄, p̂, μ, σ, P(A) and E(X)). Keys with slots insert empty boxes to fill in; a power or subscript applies to what was just typed.
@@ -518,6 +590,8 @@ Graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are handled t
   - **MyScript iink** reads the strokes, through the Worker route **`/api/ink`**: it holds the owner's application and HMAC keys (`MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`), signs each request (HMAC-SHA512 of the body, keyed by both keys), and calls the Cloud REST batch API for LaTeX. Signed-in students only; at most 400 strokes and 20,000 points; nothing is stored.
   - **AI fallback:** when MyScript's shared monthly quota (2,000 requests on the free tier) runs out, the function answers 429 and that browser skips MyScript until next month; a picture of the ink goes to the vision reader instead (the student's own key, else the free photo reader, §10.5), marked "Read by AI: check it". Any other MyScript failure falls back the same way for that one request.
   - **Settings › General › Handwriting pad** turns the pad on or off (on by default).
+- **Structure editor (implemented).** A `structure` part shows a grid under a row of atoms and, outside Lewis structures, groups (CH₃, CH₂, CH, OH, NH₂, COOH). Tap to place, drag from an atom to bond a new one, tap a bond to make it double, triple and single again. **Move**, **Erase**, Undo and Clear. A Lewis structure has a **lone pair** tool and a charge under the grid, for the whole ion; any other structure has **+** and **−** tools for one atom. A repeating unit has an **open bond** for each end. It works by touch, mouse and keyboard (arrows move, Enter places, Shift and an arrow bond, Delete erases).
+- **Sketch pad (implemented).** A written part whose question asks for a drawing (`drawing`) has a **Draw** button. The pad has a pen, straight lines, arrows, typed labels and an eraser that takes whole marks, and starts with labeled axes when the question gives them. **Use this** sends the picture to the photo reader (§10.5), which describes it in words as `[Drawing: …]`. The student checks the description in the answer ("From drawing: check it"), and the marker marks it with the rest. A drawing on paper works the same way through a photo. The sketch is kept while the question is open, and never stored.
 - **Paste detector (implemented, every answer).** Answers are the student's own writing, in every mode (practice, quizzes, Challenges, daily, revision, shared problems, and monthly problems when they arrive):
   - Text from **outside the site** can't be pasted or dropped into any answer box (MathLive's Paste menu item is removed too); a short note says "Pasting from outside the site is off". Text copied on the site itself (the student's own answer, a question) still pastes, and so do 1–3 characters.
   - Each answer keeps **signals**, never shown as an accusation: blocked pastes, **bursts** (40+ characters arriving at once, not from the keypad, a photo or the pad) and seconds from showing the question to answering. They're saved with the answer history entry and, for written answers, the marking job.
@@ -562,7 +636,7 @@ An endless adaptive stream for one skill (§5.7).
   | Black | 1900–2000 | diamond |
 
   Each Challenge ends on **exactly one black problem**. The build enforces the length, the rising order and the single black finale, and warns if a grade is missing or fewer than a third of the problems are cross-skill.
-- **Later-unit content.** A problem may draw on a later unit of the **same year**, declared by `requires` (section IDs, e.g. `requires: [matrices]`). The problem shows "Uses Unit 2: Matrices" and can be **skipped**: a skipped problem changes no θ and is left out of the average, though it rules out a first-try sweep. The build rejects `requires` outside Section Challenges, on a section that isn't in a later unit, and **any Year 11 Challenge problem that requires Year 12 content**.
+- **Later-unit content.** Any question may draw on a later unit of the **same year**, declared by `requires` (section IDs, e.g. `requires: [matrices]`). It shows "Uses Unit 2: Matrices", and practice leaves it until last while the student has answered nothing in that section. A question that defines everything it uses still counts if the topic belongs to the later unit. The build requires the mark when a secondary skill is in a later unit. In a Section Challenge the problem can be **skipped**: a skipped problem changes no θ and is left out of the average, though it rules out a first-try sweep. The build rejects `requires` on a section that isn't in a later unit, and **any Year 11 question that requires Year 12 content**.
 - **Untimed**, and progress is saved across sessions. "Try again" restarts the same sequence; the best average is kept.
 - **Soft gate:** always available. If any skill in the section is below Gold, a "Recommended at Gold" warning appears before starting.
 - Each problem has one **primary skill** (full update) and secondary skills (0.5× update).
@@ -575,11 +649,11 @@ An endless adaptive stream for one skill (§5.7).
   |---|---|---|---|---|---|---|---|
   | Tier | 1 | 2 | 2 | 3 | 3 | 4 | 4 |
 
-- **One per year group (implemented):** a Year 11 and a Year 12 problem each day, each targeting **the block its year group has just learnt**. Course outlines live in `content/schedules/<course>-y<yearGroup>-<year>.yaml` as blocks of school weeks ("T2 W2" to "T2 W4") and dot points; the build maps dot points to skills and checks them. The school week for a Perth date comes from the calendar files (§8.6), or for a year without one, from the WA rule (Term 1 from the Monday of 1–4 Feb, else the Wednesday of 31 Jan–3 Feb; 10-week terms with 2-week breaks; Early Easter makes Term 1 nine weeks and Term 2 eleven; engine `calendar.ts`, ported from the owner's Connectify). The target is the latest block that has started; in the holidays, the last one before them; in January, the end of the previous year. If that block has no questions yet, the nearest earlier block with questions stands in (labeled "latest with questions"). A year group without an outline revises everything that has questions. A year without its own outline reuses the latest one.
+- **One per year group (implemented):** a Year 11 and a Year 12 problem each day, each targeting **the block its year group has just learnt**. Course outlines live in `content/schedules/<course>-y<yearGroup>-<year>.yaml` as blocks of school weeks ("T2 W2" to "T2 W4") and dot points; the build maps dot points to skills and checks them. The school week for a Perth date comes from the calendar files (§8.6), or for a year without one, from the WA rule (Term 1 from the Monday of 1–4 Feb, else the Wednesday of 31 Jan–3 Feb; 10-week terms with 2-week breaks; Early Easter makes Term 1 nine weeks and Term 2 eleven; engine `calendar.ts`, ported from the owner's Connectify). The target is the latest block that has started; in the holidays, the last one before them; in January, the end of the previous year. If that block has no questions yet, the nearest earlier block with questions stands in (labeled "latest with questions"). A year without its own outline reuses the latest one. Year 11 Specialist and Year 11 Methods have outlines, since both are taught out of syllabus order. Chemistry and Physics are taught mostly in order (`taughtInOrder` in `course.yaml`), so the build makes their outlines: each unit's 15 school weeks are shared among its skills by their number of dot points, and from week 31 the year revises everything it has covered. Any other year group revises everything that has questions.
 - The pick is deterministic from the Perth date, course and year group (seeded hash), so it's the same for everyone with no server; its variant and words are seeded the same way. If the day's tier has no question in the target, the nearest tier stands in (lower first). Students default to their year group (§5.3a) and can switch.
 - Normal attempt rules for its tier. It updates θ like any other problem.
 - It has a **discussion thread** that is open the whole time (§13.1). The thread isn't linked from the problem screen; students find it through Discussions.
-- A **daily streak** (consecutive days solved) feeds a leaderboard. Because attempts are unlimited, a daily problem counts as solved only at **100%**: full credit on an auto-marked question (every part right first time), or full points on a written one (when its mark arrives). Unlimited attempts: after each one the page offers **Try again** (a written answer once its mark is in), and the solution stays behind **Show solution** until it's solved. Showing it before solving ends that day's chance: the problem is recorded as `revealed` (saved with the daily record; across devices solved beats revealed beats tried), later answers still update θ and XP as practice but never count as solved, and the page says so. The first solve of the day extends the streak and earns the bonus; a solve counts as first-try only if it was the day's first attempt at that problem. The streak lives on the profile and is mirrored to the public profile (`dailyStreak`, `dailyBest`).
+- **Daily streaks are per course** (consecutive days solved in that course), each with its own leaderboard. **Only the student's own year group's problem counts**: the other year's can be solved for practice, XP, and Lemmas, and its page says that it doesn't count toward the streak. The first try at the day's own problem (or a look at its solution) fixes the year group for that course and day, so changing Year in Settings can't save a streak. A written answer marked after a later day's solve still joins the streak. Because attempts are unlimited, a daily problem counts as solved only at **100%**: full credit on an auto-marked question (every part right first time), or full points on a written one (when its mark arrives). Unlimited attempts: after each one the page offers **Try again** (a written answer once its mark is in), and the solution stays behind **Show solution** until it's solved. Showing it before solving ends that day's chance: the problem is recorded as `revealed` (saved with the daily record; across devices solved beats revealed beats tried), later answers still update θ and XP as practice but never count as solved, and the page says so. The first solve extends the streak and earns the bonus; a solve counts as first-try only if it was the day's first attempt at that problem. The streaks live on the profile (`daily.courses`) and are mirrored to the public profile. A student whose record is from when one streak covered every course keeps it in each course they solved on every day the record lists; other courses get the run they earned.
 
 ### 8.5a Revision
 Reached from the **Revision** tile above the map (outside the skill tree). Questions come from every pool (practice, quizzes, Challenges) through the question index (§16.3a). Normal attempt rules; answers update θ, XP and achievements like practice, and written answers are marked as usual. A session runs until the student stops, showing questions done and the average score; **Skip** moves on without recording anything.
@@ -589,26 +663,30 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 
 ### 8.6 Monthly problems (Tier 6)
 - **Up to two problems per course each month**, each open for the whole month:
-  - a **Year 11** problem;
+  - a **Year 11** problem, from **March** to December. There is none in January or February, because what Year 10 covers depends on the teacher;
   - a **Year 12** problem, except in a month that starts after Year 12's exams are over (December: Year 12s have finished WACE). The engine's `monthlyYearGroups` reads this from the exam periods tagged with a year group in the calendar files.
 - **Scope: the previous unit.** Each problem covers the unit its year group finished most recently, judged on the first day of the month. Every unit is treated as **15 school weeks**:
 
   | School week (first of the month) | Year 11 problem covers | Year 12 problem covers |
   |---|---|---|
-  | Before Term 1, or weeks 1–15 | Year 10 content (Australian Curriculum, including 10A) | Unit 2 |
+  | Before Term 1, or weeks 1–15 | The opening topics of Unit 1 (from March) | Unit 2 |
   | Weeks 16–30 | Unit 1 | Unit 3 |
   | Week 31 on (Term 4) | Unit 2 | Unit 4 |
 
-  - A problem may also use anything from earlier units and years.
+  - **The opening topics of Unit 1** are what Year 11 has been taught by the first of the month: the skills of every block of the course's outline (§8.5) that has ended. For March 2027 that is logic, proof, the pigeonhole principle, and vectors as directed line segments in Specialist; the sine and cosine rules, radians, and combinations in Methods; the properties and structure of atoms in Chemistry; and vectors to motion graphs in Physics.
+  - In every other month, a skill whose outline block hasn't ended yet is left out too: Year 11 Methods reaches conditional probability only at the end of Term 2, although it is in Unit 1.
+  - A problem may also use anything from earlier units.
   - A Specialist problem may assume Methods content up to the same point, since Specialist students study Methods concurrently.
-- **Never requires unlearned knowledge.** Difficulty comes from insight, not from material the year group hasn't been taught. Every problem lists the dot points it relies on, and the build checks they all come from the allowed scope.
+- **Never requires unlearned knowledge.** Difficulty comes from insight, not from material the year group hasn't been taught. Every problem lists the dot points it relies on, and the build checks they all come from the allowed scope. A fact from Year 10 that some teachers leave out is stated in the problem.
 - **Difficulty differs by course:**
   - **Specialist:** rated 2000+, up to second-year undergraduate level in difficulty.
-  - **Methods:** **substantially easier**: about 1800–2000 on the shared scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
-- **Time standard (Year 11 Specialist):** a gifted Year 11 student scoring 85–90% in Specialist should be able to fully solve the problem in **about 5–10 hours** of work over the month, write-up included. Before a problem is sealed, its author checks this:
+  - **Methods:** **substantially easier**: about 1800–2000 on the Specialist scale, no harder than first-year undergraduate. It is still labeled the course's Tier 6 problem.
+  - **Chemistry and Physics:** rated 2000+, as hard as Specialist. The difficulty is in reasoning from data or a model, not in longer calculations.
+  - **Specialist and Methods problems lead the student in:** numbered parts that build on each other, starting with a case or step a strong student can finish early. The results that later parts depend on are given to be shown, so one missed idea doesn't block the rest. Methods problems start from actual numbers before any letters.
+- **Time standard:** a gifted student scoring 85–90% in the course should be able to fully solve the problem in **about 5–10 hours** of work over the month (**3–6 hours** for Methods), write-up included. Before a problem is sealed, its author checks this:
   1. Rate it against [`docs/rating-criteria.md`](rating-criteria.md) and the hardest Tier 5 questions in the sections it draws on.
   2. Estimate hours for each step of the intended solution, as a low–high range for that student, counting exploration and dead ends for steps that need an idea, then add the write-up.
-  3. The central estimate falls in 5–10 hours, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
+  3. The central estimate falls in the standard, and the first milestone is reachable in about 1–2 hours, so partial progress comes early.
   4. If it falls outside, add or remove a scaffold in the stem and estimate again.
   5. Where possible, someone (the owner or a teacher) attempts it cold before it goes live.
 
@@ -629,10 +707,11 @@ Reached from the **Revision** tile above the map (outside the skill tree). Quest
 - **Secret part**, sealed: what earns each milestone (a rubric criterion each), the solution, a SymPy `verify` check, and the time estimate. The repository is public, so it's encrypted to the owner's public key (`content/monthly/public-key.json`; ECDH P-256, HKDF and AES-256-GCM, bound to the problem ID) and committed only as `sealed:`. The Worker opens it with the secret `MONTHLY_PRIVATE_KEY`; the owner keeps a copy of the private key.
 - **`pnpm monthly`:** `seal <source.yaml>` checks a plaintext source (the public fields plus `course:` and `secret:`) against the time standard and its milestones, runs its `verify` check and writes the sealed file. `open <file>` gives the source back to the key's holder. `reveal <file>` puts the secret part in the open (`revealed:`) once the month has ended. `keygen` makes a key pair, once. Plaintext sources and the private key are refused inside the repository.
 - **Build checks:** file name and ID, that the year group has a problem that month, every dot point and skill within the month's scope, the course's rating band, milestones (5–7, unique, dimensions among the response skills), a well-formed sealed part, and no `revealed:` part before the month ends (Perth time). The public part is served as `/content/<course>/monthly/<month>-y<yearGroup>.json`, listed in the course bundle's `monthly`.
+- **Written ahead:** a problem can be committed before its month. The app doesn't list or show it (monthly page, home gallery, discussions, link previews) until midnight Perth time on the first, though its public part can be read in the public repository.
 
 #### The monthly page (implemented)
 - **Monthly** is a tile above the map (`/<course>/monthly`) showing this month's problem's rating for the student's year group ("Rating 2050, Dec 2026", or "None in Nov 2026"). The page opens on the student's year group, with a Year 11/Year 12 switch; earlier months are linked at the foot (`?m=<month>`).
-- It shows the problem, the milestones with the student's best on each, their submissions (time, marker, points), and the leaderboard. A year group with no problem that month says why (e.g. Year 12 in December).
+- It shows the problem, the milestones with the student's best on each, their submissions (time, marker, points), and the leaderboard. A year group with no problem that month says why (e.g. Year 11 in January, or Year 12 in December).
 - **Honor pledge:** the rules and an "I'll follow these rules" tick, once, before the first submission (saved on the profile as `monthlyPledge`).
 - **Submitting:** the written-answer card (typing, handwriting, photos, paste blocking, §7.2). Each marked submission is saved with its mark and paste signals, and the record keeps the best points per milestone, in one transaction, so a stale page never lowers it. A record that didn't load blocks submitting until a reload.
 - **Follow-up check:** once the best submission scores, the page offers it: `/api/monthly/follow-up` asks one or two questions about that submission (never about the official solution), the student answers in **10 minutes** (pasting blocked; it submits itself when time runs out), and the same endpoint judges the replies (consistent or doubtful, with notes for the moderator). A new best submission is asked about again.
@@ -744,6 +823,15 @@ Numeric answers also take:
 - **`rounding`**: `probability` (4 decimal places), `regression` (3) or `money` (always exactly 2, an optional $ in front); without it, 2. **`places`** sets them when the question names its own ("to 1 decimal place"); the key is then the exact value (tan⁻¹ 4 in degrees, not 76.0). An exact form always counts (13/2, 5 + 3√3/2). A decimal counts when it's the exact value written as it is (6.5; 6.50 gets "Leave off the trailing zeros"), or, when the value needs rounding, the key rounded to exactly those places (7.60 for 7.598…; 7.6 or 7.598 gets "Round to 2 decimal places"). Money not at 2 places gets "Give money to 2 decimal places". `form: [exact]` still turns decimals away, `sigFigs` replaces this rule, and a key with a `tolerance` (an older hand-rounded key) is compared by value alone.
 - **`unit`**: the answer must end with it (`m`, `cm^2`, `h`, `km/h`, `°`). Written as symbol or word, plain or in \mathrm or \text (6.5m, 6.5 m, 6.5 metres, 60 km h⁻¹). Units aren't converted. A right value with no unit gets "Include the units"; another unit gets "Give the answer in meters"; both use an attempt, as a WACE marker would take the point.
 
+- **`sigFigs`**: the number of significant figures, read from the answer as written, scientific notation included. A right value with the wrong number of figures gets "Give the answer to 3 significant figures". Zeros at the end of a whole number may count, so 1500 passes as 2, 3 or 4 figures.
+- **`workOutSigFigs`**: the question says "to the appropriate number of significant figures", and the student works out how many. The message is "Check the number of significant figures", which never names the number, and 1500 counts as 4 figures.
+- **`anyUnit`** (with `unit`): any equivalent unit is right (0.500 kJ for 500 J, 9.80 m s⁻² for 9.80 N kg⁻¹), in any usual notation, with SI prefixes. A right value with no unit gets "Include the units"; a unit of another quantity gets "Check the units".
+- With `sigFigs`, `tolerance` is the relative slack for rounding along the way, and the key is given to at least one more figure than the answer (`verify` checks it).
+
+**Structures** (`type: structure`) are keyed in SMILES (`CC(=O)O`, `[NH4+]`), with `*` for each open bond of a repeating unit (`*CC(*)Cl`). Groups count as their atoms, and every hydrogen atom must be there. `lonePairs: true` is a Lewis structure: the lone pairs count, the build works them out from the valence electrons, and only the total charge counts. Without it, each charge must be on the right atom. `geometry: cis` or `trans` reads the sides of the C=C bond from the drawing. A repeating unit may start anywhere in the chain. The messages are "Right bonds, but check the lone pairs", "Check the charge", "Show every hydrogen atom", "Right atoms and bonds, but the wrong isomer", "Draw the groups above or below the double bond", "Show one open bond at each end" and "Bond every atom to the rest". The build draws and checks every key, so these parts need no `verify`.
+
+**Chemistry answers** (`type: formula`, `type: chemical-equation`) have these messages: "The equation isn't balanced", "Use the lowest whole numbers", "Include the state symbols", "Check the state symbols", "Check the arrow", "Write the metal last in an organic salt", "Right atoms, but write the formula the usual way". All use an attempt. The build rejects a key that doesn't balance, isn't in the lowest whole numbers or writes an organic salt metal first, so these parts need no `verify`. Content writes chemistry as `$\ce{…}$`.
+
 ### 9.3 Parameterized questions
 - **Runtime templates:** parameter ranges plus constraints. The client instantiates random values and computes the key and checker in JS. Used for simple arithmetic-type items, mostly Tiers 1–2.
 - **Pre-generated variants (the default):** concrete variants are written into the question file (about 8–12 per numeric question), each SymPy-verified, and the build renders every variant's figure. A variant may carry its own figure coordinates (parameters starting with `_`, such as `_A: '1.2, -0.8'` and `_view`, used as `A: [{{_A}}]` in the figure; verify code never receives them), so a figure always matches its numbers. Numeric geometry questions have 5 variants each. Chosen over random values per serve: every served instance is checked before it ships, figures stay accurate, and serving, marking and storage only ever handle a variant number. Revisit if logs show students meeting repeats often.
@@ -771,6 +859,7 @@ Numeric answers also take:
   - `slopefield`: short segments of slope dy/dx(x, y) on a grid of spacing `step`, usually with a solution `function` over it.
   - `axes` takes labels (`x: '\text{Re}'`, `y: '\text{Im}'` for an Argand diagram) and `ticks` (one spacing or `[x, y]`); tick numbers have a halo in the background color, so they stay readable over a slope field; a spacing in π (`pi/2`) labels ticks as fractions of π. A tick at the arrow end of an axis is left off, so its number never sits on the arrowhead. The grid follows the tick spacing.
 - **3D (implemented).** With `projection: { azimuth, elevation }` (default 30° and 20°), points take three coordinates and are drawn in an orthographic view (x toward the viewer and left, y right, z up); the view fits the drawing, so `view` is optional. `axes: { length }` draws x, y and z axes, and `ticks` (one spacing or `[x, y, z]`) marks and numbers them (numbers above the x and y axes and right of the z axis; a tick at an arrow end is left off); `vector`, `segment`, `point`, `polygon` (filled for a plane patch), `text`, `line`, `ray`, `parametric` (space curves) and `sphere` (outline and dashed equator) work in 3D. Circles, functions, regions and slope fields are 2D only, and the build says so.
+- **Structures (implemented).** A fenced ` ```molecule ` block takes `smiles`, `alt`, and optionally `lonePairs: true` (with brackets and the charge around an ion) and `geometry`. It is laid out automatically.
 - The build parses and renders every diagram, for every question variant, and fails on unknown points, bad numbers or unfilled placeholders. Both axes share one scale, so it also fails on a diagram over 2.5 times taller than wide: rescale the tall axis (y in hundreds, said in its label). A long axis name widens the drawing rather than being cut off.
 
 ### 9.6 Word variety (implemented)
@@ -796,6 +885,8 @@ Word problems change their story each time, not just their numbers, so they don'
   - It penalizes imprecise language and notation according to the rubric dimensions.
   - When in doubt, it does not award the mark.
 - **Line-by-line check first.** Before any verdict the marker lists every false or unjustified statement in the work (`errors`: part, quote, problem), including a proof that never states what it was asked to prove. A part with any listed error isn't complete, even if errors cancel and the last line is right.
+- **Science answers** are marked by the same marker with rules of their own, chosen by the question's course. Chemistry: every line of a calculation needs a clear subject (n(NaOH) = …), the mole ratio must be shown, and exact terms are needed. Physics: the relationship comes before the numbers, and vectors need a direction. Both: units on final values, 3 significant figures, and explanations that link cause to effect.
+- **No spoilers.** Feedback names what to check, never the right value, the final answer or the missing step, because the student may revise and resubmit.
 - **Any valid method.** A part judged complete gets every criterion in full. Otherwise each criterion is met by the step in the student's own method that serves the same purpose (different origin, base vectors, theorem…); points are lost only for listed errors and missing steps, and an error loses points once, where it happens: a later step that correctly applies a valid method to the student's own earlier result keeps its points (follow-through), unless the error made it trivial. Rubric criteria name their purpose and give the model solution's way as an example.
 
 ### 10.2 Providers and transport
@@ -841,6 +932,8 @@ Word problems change their story each time, not just their numbers, so they don'
 - Written answers can be **photographed**: the Photo button takes a picture with the camera or uploads one.
 - **Several photos** (up to 6 pages of one answer) can be taken one by one with the camera or uploaded together. They show as numbered thumbnails and are read together, in order, as one answer. The reader ignores crossed-out work and straightens rotated pages. Transcription may fall back to Flash-Lite.
 - Each photo is shrunk on the device (longest side 1600 px, JPEG) and sent to **`/api/transcribe`**, or straight to the student's own provider (§10.4). This is a vision model told only to transcribe the handwriting into text with LaTeX maths, marking unreadable parts [illegible].
+- **Drawings** are described in words as `[Drawing: …]`: the parts, labels, arrows and curves, and never whether they are right. The marker marks the description, and doesn't deduct for neatness.
+- **Drawn structures** (`type: structure`, §7.1): the structure pad has **Take photo** and **Upload** too. `/api/transcribe` with `as: "structure"` copies one drawing into atoms with positions, bonds, charges and lone pairs, exactly as drawn, and `structureFromReading` puts it on the pad ("From photo: check it"). Undo brings back what was there. The checked structure is then marked by the checker like any drawn one, so the reader never sees the question or judges the answer.
 - The transcription is added to the answer box, labelled "From photo: check it", for the student to correct before submitting. Marking and appeals then use that text as usual.
 - **Photos are never stored.** `/api/transcribe` uses the same sign-in check as `/api/mark`, accepts one JPEG, PNG or WebP of about 3 MB at most, and reports 429 when over quota.
 
@@ -886,7 +979,7 @@ Language rules for every question and solution:
 2. **Constraint checks:** schema validation, form-rule sanity, diagram spec validity, and the trig simultaneous-equation constraints (§9.3).
 3. **Owner review** in git/PR.
 
-There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss.
+There is **no second-model cross-check** (another model solving every question independently): there isn't the quota for it. Student error reports (§11.4) catch what SymPy and review miss. The one exception is the questions and tutorials written by scheduled runs in December 2026 (Methods, Chemistry and Physics, then extra questions for Methods and Specialist): a separate run solves and reviews them before the owner does (`docs/methods-queue/README.md`).
 
 Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for clarity: each explanation should be followable by a student meeting the topic for the first time.
 
@@ -903,7 +996,7 @@ Tutorials (§3.1) are reviewed by the owner, with a deliberate pass for clarity:
 ### 11.5 Batch question generation
 Drafting questions at volume goes through the **Claude Message Batches API**, at half the price of normal requests; answers come back within 24 hours, usually within one. `pnpm generate` (`packages/content/src/generate/`) runs it, from a checkout or from the **Generate Questions** GitHub workflow.
 
-- **What to ask for:** `--skill <id> --tier <1–5> --count <n>` (repeat `--skill` for several), or `--fill`, which asks for what each skill still needs to meet its size targets (§3.2): the Tier 5 minimum first, a couple each at Tiers 1–2, the rest split between Tiers 3 and 4. `--unit`, `--section` and `--skill` narrow `--fill`. Geometry skills get enough written questions to keep their 55% share. Tier 6 is never generated. One request asks for at most 5 questions; a batch of more than 40 requests needs `--max-requests`. `pnpm generate plan` prints the requests without sending anything (`--dump` writes them to `content/drafts/requests.json`).
+- **What to ask for:** `--skill <id> --tier <1–5> --count <n>` (repeat `--skill` for several), or `--fill`, which asks for what each skill still needs to meet its size targets (§3.2): the Tier 5 minimum first, a couple each at Tiers 1–2, the rest split between Tiers 3 and 4. `--unit`, `--section` and `--skill` narrow `--fill`. Specialist only for now: the prompt is written for Specialist, so `--fill` skips Methods and a Methods `--skill` is refused. Geometry skills get enough written questions to keep their 55% share. Tier 6 is never generated. One request asks for at most 5 questions; a batch of more than 40 requests needs `--max-requests`. `pnpm generate plan` prints the requests without sending anything (`--dump` writes them to `content/drafts/requests.json`).
 - **Prompt:** the system prompt is the same for every request and cached for an hour. It is read from the files that define the rules, so it never drifts from them: the SPEC sections on skill sizes, tiers, response skills, answer formats, checking, question files and verification; [`docs/rating-criteria.md`](rating-criteria.md); the question schema; the SymPy verify convention and geometry helpers; the response skills and word lists; and the first practice question of each kind (variants, words, diagram, written, MCQ, expression, vector, multi-part) as examples. The requested tier is a target for the question, not the rating: the model rates what it wrote, keeps a lower rating rather than rounding up into the band, and adds a `ratingNote` to every question naming its hardest step and the closest calibration anchor. Each request's message carries its skill: place in the course, summary, dot points, subsections with their question counts, suggested-first skills, the glossary terms taught so far, the tutorial, every existing question (title, subsection, rating, kind) and the two existing questions closest to the requested tier.
 - **Model:** `claude-opus-5-5` at high effort, 32,000 output tokens per request (`--model`, `--effort`, `--max-tokens` change them). Batches can't use server-side refusal fallbacks, so a refused request is reported for rerunning.
 - **Collecting:** `pnpm generate collect [batch-id] [--wait]` (default: the last batch submitted from this checkout). Each draft is checked exactly as committed content is: the content build and the SymPy verification, in a scratch copy of `content/`. Drafts that pass are appended to their skill's question file (written ones to `<skill>-proofs.yaml` where it exists; a skill with no file gets `unit<N>/<section>/<skill>.yaml`) under a header naming the batch and date, with any `ratingNote` from the model as a comment above the question. Drafts that fail go to `content/drafts/<batch>/<skill>.yaml` (gitignored) with their errors above them, and answers with no usable YAML are saved there as text with a rerun command. `content/drafts/<batch>/report.md` lists what was added, what failed, the tokens used and the estimated cost.
@@ -931,11 +1024,12 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 
 **Rules**
 - **Secret achievements (🔒)** are fully visible: name, tier and points are shown like any other achievement. Only the **criterion is hidden** ("???") until earned, so the **name serves as the hint**. Secrets are esoteric and skew toward the high tiers.
-- **Course scope:** achievements are earned once per course. When new courses launch, the course-scoped set is instantiated for each one, and cross-course ones (e.g. daily streaks) stay global. The economy ones (P24–P26, D23–D25, R19–R21, T17, V14) read the account-wide Lemma economy (§13) and are checked shortly after it changes.
+- **Course scope:** achievements are earned once per course. When new courses launch, the course-scoped set is instantiated for each one, including the daily streak ones, which use that course's streak. The economy ones (P24–P26, D23–D25, R19–R21, T17, V14) read the account-wide Lemma economy (§13) and are checked shortly after it changes.
 - **Definitions:** criteria are declarative in `content/achievements.yaml` (generated from the tables below; the build checks tier counts, secrets and points against them) and evaluated client-side after each resolved question, quiz, challenge or daily/monthly result. Counters (first-try streaks, per-tier correct counts, weekly counts, one-off flags) and earned dates live in `users/{uid}/courses/{course}/meta/achievements`.
+- **Several devices** share that record. Each event is added to whatever is saved at that moment, in one transaction, so a device with an old copy never overwrites another's stats or achievements, and each one is awarded once. Events that can't be saved wait and are sent again. Coming back to the app, or opening the Achievements page, takes in what other devices earned. An achievement the economy was credited for (§13.10) but the record lacks is put back, marked **Earned** with no date, and the public profile's copy is re-sent at least once a day.
 - Achievements whose feature doesn't exist yet have `pending` rules: they're listed as "Not available yet" and can't be earned until the feature ships. None are pending now.
 - **Feature events (Phase 1).** Daily problems, written answers, appeals, discussion posts and the leaderboards feed the same stats:
-  - **Daily:** each solved day is kept (first try or not; a day counts once, whichever year group's problem it was). Full Week and Perfect Week check the Mon–Sun week; Calendar Month every day of the month; Weekend Warrior and Sunday Best count weekend and first-try Sunday solves; the streak achievements use the daily streak. A solve is first-try only if it was the day's first attempt at that problem (a written answer is one submission, so a 100% first submission is a first-try solve).
+  - **Daily:** each solved day is kept (first try or not; a day counts once, whichever year group's problem it was). Full Week and Perfect Week check the Mon–Sun week; Calendar Month every day of the month; Weekend Warrior and Sunday Best count weekend and first-try Sunday solves; the streak achievements use the course's daily streak. A solve is first-try only if it was the day's first attempt at that problem (a written answer is one submission, so a 100% first submission is a first-try solve).
   - **Written answers:** 100% answers in total and in a row (an appeal that lifts a score to 100% counts toward the total). An appeal from below 60% to 100% earns its achievement.
   - **Discussions:** each thread posted in counts once (any post or comment). The week-and-discussions achievement needs a perfect week with a post in a thread for each of its days.
   - **Monthly problems:** a verified result feeds the stats when it's applied, after the moderation window (§8.6), keeping points, total and whether it was a full solve per month. A milestone means any accepted points; a full solve, every milestone in full; ≥ 50% counts accepted points. "Consecutive" counts back over the months that had a problem for the student's year group, so a month with none (Year 12 in December) doesn't break a run, and a missed one does. Single submission: the record has exactly one. Within 72 hours: the best-so-far across submissions first had every milestone in full within 72 hours of the problem opening (Perth). The only full solver: the only verified full solve on that problem. Annus Mirabilis: every day of the calendar year solved first-try, and every problem that year for the student's year group fully solved.
@@ -1055,7 +1149,7 @@ Achievements are Khan-style badges that **feel like rewards** and must be **deli
 | T12 | Top of the Month | Finish a calendar month #1 on the course θ leaderboard |
 | T13 | 🔒 Grandmaster Opening | Reach Diamond in a skill within 20 questions of first opening it |
 | T14 | 🔒 Contrapositive | Diamond in a skill while every one of its prerequisites is below Gold |
-| T15 | 🔒 Fractal | Every skill, section and unit of a year at the same rank (Platinum or higher) at once |
+| T15 | 🔒 Fractal | Every skill, section, and unit of a year at the same rank (Platinum or higher) at once |
 | T16 | 🔒 Show Your Working | Solve every daily problem of a week first-try and post a solution in each one's discussion |
 | T17 | Hall of Fame | Hold a Diamond card from every era |
 
@@ -1099,19 +1193,19 @@ Thresholds are starting values. Tune them after Phase 1 testing, keeping each ti
 Group-wide boards:
 - achievement points;
 - course θ / rank;
-- daily streak;
+- daily streak, per course;
 - monthly Tier 6 scores, per course and year group;
 - problems done: total, this week, today;
 - **XP and global level** (§12.4): all time, this month and this week;
-- **Elo per game mode** (§15.7): Frontline, Divide, Draft, Exam Board and Race;
+- **Elo per game mode** (§15.7): Change of State, Divide, Dare and Race;
 - Race personal bests (§15.5);
 - cards collected (§13.7);
 - **lifetime Lemmas** (`lemmasEarned`, not the spendable balance) and **Axioms proven**, shown by the highest Axiom's name (§13.6).
 
-**Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streak (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
+**Implementation (Phase 1).** Each student has one `publicProfiles/{uid}` document holding everything the boards and profile pages show: display name, XP, activity counters (problems total, today and this week; XP this week and this month, by Perth day, Monday-start week and month), daily streaks per course (current, best, last solved), earned achievement ids and points per course, and per course the course rank and θ, started skills' and response skills' rank and θ, and the roll-up ranks.
 - **Writes:** changes collect in the browser and are saved together 15 seconds after the last one (and when the page is hidden), in one batch with the private counters on `users/{uid}`. A run of answers costs one write, not one per answer. Each course is also refreshed once per tab session when its map opens, so older progress appears. Anonymous test accounts stay off the mirror.
 - **Reads:** the boards and every profile page share one read of the collection, cached for five minutes per tab (memory and sessionStorage); **Refresh** re-reads. Boards are sorted in the browser; ties share a position; a student with nothing on a board isn't listed. The top 100 show, plus the student's own row if lower.
-- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak (alive while the last solve was today or yesterday), cards collected, lifetime Lemmas and Axioms (§13.10). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
+- Boards now: XP and level (all time, this month, this week), course rank (rank, then score), achievement points, problems done (total, this week, today), daily streak per course (alive while the last solve was today or yesterday), cards collected, lifetime Lemmas and Axioms (§13.10). Each monthly problem has its own board on its page (§8.6). Elo and Race boards arrive with those features.
 
 ### 12.2a Bans (implemented)
 The owner can ban a student who cheats or abuses the site from **monthly problems and leaderboards**.
@@ -1123,7 +1217,7 @@ The owner can ban a student who cheats or abuses the site from **monthly problem
 
 ### 12.3 Profile page
 A public profile shows:
-- display name, global level and tier badge (§12.4);
+- profile picture (with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
 - course ranks, plus the tech tree as a read-only view;
 - response-skill ranks;
 - achievements, earned and secret;
@@ -1131,54 +1225,54 @@ A public profile shows:
 - leaderboard positions;
 - with the economy (§13): banner, framed name and equipped title, the 3-card showcase, the card collection (read-only) and the Axioms proven (§13.11).
 
-Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
+Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
 ### 12.4 Global level
-One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 750 hours of activity over an ATAR career. There is no level cap.
+One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 670 hours of activity over an ATAR career. There is no level cap.
 
 **Level curve.**
 - The XP needed to go from level L to L + 1 is **101 + 2L**, plus an **early extra** below level 50: 60 at level 1, shrinking evenly to 0 at level 50 (each level's extra rounded to a whole number). New students earn much faster than the long-run rate (first-visit, first-read, rank-up and daily bonuses all come early), so without it the first levels came every few minutes; with it, level 1 → 2 costs 163 XP, about **10 minutes** of early play, and costs rise to 200 by level 49. From level 50 the curve is unchanged.
 - So the total XP needed to reach level L is **(L − 1)(L + 101)** plus the early extras of levels 1 to L − 1 (1,500 in all from level 50 on).
-- The hours below assume about **400 XP per hour** of typical practice (tunable). Every XP source was cut to two thirds of its earlier value (from about 600 XP an hour); the curve didn't change.
+- The hours below assume about **450 XP per hour** of typical practice (tunable), up from 400 after question XP was rebalanced by solve time; the curve didn't change.
 
 **Level tiers** use the same ladder as ranks and achievements, with Unranked called **Basic** here. The tier designs match the rank and achievement visuals (§12.1).
 
 | Tier | Levels | Total XP to reach | ≈ Hours |
 |---|---|---|---|
 | Basic | 1–9 | 0 | 0 |
-| Bronze | 10–24 | 1,495 | 3.7 |
-| Silver | 25–49 | 4,127 | 10 |
-| Gold | 50–99 | 8,899 | 22 |
-| Platinum | 100–149 | 21,399 | 53 |
-| Diamond | 150–199 | 38,899 | 97 |
-| Ruby | 200–299 | 61,399 | 153 |
-| Tanzanite | 300–399 | 121,399 | 303 |
-| Vibranium | 400–499 | 201,399 | 503 |
-| Solarium | 500–749 | 301,399 | 753 |
-| Antimatter | 750+ | 638,899 | 1,597 |
+| Bronze | 10–24 | 1,495 | 3.3 |
+| Silver | 25–49 | 4,127 | 9.2 |
+| Gold | 50–99 | 8,899 | 20 |
+| Platinum | 100–149 | 21,399 | 48 |
+| Diamond | 150–199 | 38,899 | 86 |
+| Ruby | 200–299 | 61,399 | 136 |
+| Tanzanite | 300–399 | 121,399 | 270 |
+| Vibranium | 400–499 | 201,399 | 448 |
+| Solarium | 500–749 | 301,399 | 670 |
+| Antimatter | 750+ | 638,899 | 1,420 |
 
 **XP sources** (starting values, tunable):
 
 | Activity | XP |
 |---|---|
-| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 7, Tier 2 → 11, Tier 3 → 16, Tier 4 → 24, Tier 5 → 40, × the outcome (so a later attempt pays less), never below 3. Wrong or given up: 3 (effort) |
-| Free-response marked | 16 × tier × rubric score; a fifth of that for a question already answered (any time) |
+| Resolve a practice, quiz or challenge question | Correct: Tier 1 → 1, Tier 2 → 5, Tier 3 → 20, Tier 4 → 65, Tier 5 → 150, × the outcome (so a later attempt pays less), never below the effort XP or 1. Wrong or given up (effort): a tenth of the correct XP, rounded down (0, 0, 2, 6, 15) |
+| Free-response marked | Tier 1 → 5, Tier 2 → 18, Tier 3 → 45, Tier 4 → 150, Tier 5 → 375, × rubric score; a fifth of that within 30 days of the last XP for the question |
 | Read a tutorial (first time per skill; re-reads earn 0) | 27, once the end is reached **and** the page has been in view for the tutorial's reading time at 600 words a minute (maths counts as one word, diagrams none), so scrolling straight to the end earns nothing |
 | Finish a section quiz / unit quiz | +33 / +67 bonus |
 | Finish a Section Challenge | +133 bonus |
 | Solve the daily problem | 20 + ⅔ × 10 × tier, rounded (on the first solve of each day's problem, per year group; solved means 100%, auto-marked or written) |
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
-| Reach a rank in a skill for the first time | Bronze 27, Silver 53, Gold 107, Platinum 187, Diamond 333. A response skill pays a third (9, 18, 36, 62, 111): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
+| Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Frontline game | 53, plus 27 for first place |
-| Play a 1v1 minigame (Divide, Draft, Exam Board) | 33, plus 20 for a win |
+| Play a Change of State game, Campaign or Live | 67, plus 33 for first place |
+| Play a Divide or Dare game | Easy 27, plus 13 for a win. Hard 67, plus 33 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
 | An error report confirmed by the owner (§11.4) | 33 |
 | First visit of the day | 13 |
 
 **Rules.**
-- **XP per minute is roughly the same across tiers.** A Tier 4 question takes longer than a Tier 1 but pays more, so there is no XP reason to farm easy questions. Hard work is never punished.
+- **Harder questions pay more XP per minute.** From the usual solve times (§4), a correct answer pays about 4 XP a minute at Tier 1, 5 at Tier 2, 5.7 at Tier 3, 6.5 at Tier 4 and 7.5 at Tier 5 (written answers likewise), and rank-ups pay most at Platinum and Diamond, which only Tier 4–5 solves unlock. Challenging yourself is always the faster way to level. Hard work is never punished.
 - **Repeats (implemented):** within 30 days of the last XP for a question, an auto-marked question answered again with **the same numbers and words** earns nothing, and with **a different variant or word pick** earns half; a written question answered again earns **a fifth**, whatever the numbers. After 30 days, full XP again. A question with one fixed form has one generation. A resubmission is the same answer, not a repeat: it pays once, on the kept score. A tutorial pays once.
 - **Daily caps on quick or social sources:** discussion posts as above, and Race XP for at most 10 games a day.
 - XP never decreases.
@@ -1228,7 +1322,7 @@ Theorems are bought with Lemmas and have levels. Level n + 1 costs **base × gro
 | Theorem | Boosts | Per level | Base cost | Growth | Requires |
 |---|---|---|---|---|---|
 | Successor Function | Resolved questions | +⁴⁄₃ ∴ flat per question per level, rounded (two thirds of the earlier +2) | 50 | 1.15 | — |
-| Distributive Law | Quiz, unit quiz and Challenge bonuses | +10% | 200 | 1.15 | Successor Function 5 |
+| Distributive Law | Quiz, unit quiz, and Challenge bonuses | +10% | 200 | 1.15 | Successor Function 5 |
 | Geometric Series | Daily problem | +1% × (1 + r + r² + … + r^(k−1)), r = 0.95, k = days solved ever (approaches +20%) | 300 | 1.15 | Successor Function 5 |
 | Intermediate Value Theorem | Rank-ups (skills and response skills) | +15% | 400 | 1.15 | Distributive Law 3 |
 | Euler's Identity | Achievements | +15% | 500 | 1.15 | Intermediate Value Theorem 3 |
@@ -1286,13 +1380,13 @@ Research comes from **institutes**: one per era, bought with Lemmas and staffed 
   - **Around 250 hours:** a student who skips a day loses little, because Research already out-earns their typical 45 minutes of practice.
   - **From about 500 hours:** a day of Research equals about 35 hours of practice, so Lemmas stop being a constraint.
   - **From about 500 hours:** Conjectures take over. Each one multiplies Research by 2.5 and helps pay for the next, so growth compounds through the large cardinals.
-- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 825 active hours). The Axiom thresholds are fitted to that student's curve, bought packs included (refitted after XP and Lemma gains were cut to two thirds). Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
+- **The end goal: Rank-into-Rank after about 1.5 years of 1.5 hours a day** (about 800 active hours). The Axiom thresholds are fitted to that student's curve, bought packs included (refitted after XP and Lemma gains were cut to two thirds). Every hour figure in this section counts **active hours** (time spent practicing); Research also accrues by calendar day.
 
   | Play per day | Rank-into-Rank (active hours) | Calendar time |
   |---|---|---|
-  | 45 minutes | about 650 | 2.4 years |
-  | 1.5 hours | about 825 | 1.5 years |
-  | 3 hours | about 1,010 | 0.9 years |
+  | 45 minutes | about 630 | 2.3 years |
+  | 1.5 hours | about 800 | 1.5 years |
+  | 3 hours | about 980 | 0.9 years |
 
   Playing more gets there sooner on the calendar but takes more active hours, because there are fewer days for Research to run. The Time Warp keeps that gap small.
 - **Crediting:** in whole hours, whenever the app next loads. There's no cap and no collect button. Elapsed time comes from Firestore server timestamps, so changing the device clock gains nothing.
@@ -1310,7 +1404,7 @@ Conjectures are famous problems that the student's institutes "prove", one at a 
 |---|---|---|---|---|
 | 1 | Bertrand's Postulate | 50 M | For every n > 1 there's a prime between n and 2n | 1852, Chebyshev |
 | 2 | Prime Number Theorem | 500 M | The number of primes up to x is about x / ln x | 1896, Hadamard and de la Vallée Poussin |
-| 3 | Weil Conjectures | 5 G | Counting solutions of polynomial equations over finite fields obeys a Riemann Hypothesis of its own | 1960–1974, Dwork, Grothendieck and Deligne |
+| 3 | Weil Conjectures | 5 G | Counting solutions of polynomial equations over finite fields obeys a Riemann Hypothesis of its own | 1960–1974, Dwork, Grothendieck, and Deligne |
 | 4 | Four Color Theorem | 50 G | Every map can be colored with four colors so no neighbors match | 1976, Appel and Haken |
 | 5 | Mordell Conjecture | 500 G | A curve of genus 2 or more has only finitely many rational points | 1983, Faltings |
 | 6 | Fermat's Last Theorem | 5 T | aⁿ + bⁿ = cⁿ has no positive whole-number solutions for n > 2 | 1994, Wiles (with Taylor) |
@@ -1337,32 +1431,32 @@ Axioms are **milestones of lifetime Lemmas earned**, starting at 10 kilolemmas. 
 - **Some Axioms also give a title** (see Titles).
 - **Spacing:**
   - **Fitted to a curve:** thresholds follow the growth curve of a student who plays 1.5 hours a day (bought packs included), so that Rank-into-Rank arrives after about 1.5 years. They were refitted after XP and Lemma gains were cut to two thirds; Research wasn't changed.
-  - **The nine ZFC axioms** (7 k to 7 M) spread over the first 410 or so active hours, starting with an early taste about 15 hours in.
-  - **The nine large cardinals** (15 M to 700 T) then arrive about every 25–60 active hours, up to Rank-into-Rank at about 825. Conjectures carry students through them.
+  - **The nine ZFC axioms** (7 k to 7 M) spread over the first 390 or so active hours, starting with an early taste about 15 hours in.
+  - **The nine large cardinals** (15 M to 700 T) then arrive about every 25–60 active hours, up to Rank-into-Rank at about 800. Conjectures carry students through them.
 - **Display:** the hub summary shows the next Axiom and its progress, e.g. **Union 440 k∴ / 500 k∴**; once reached it becomes a **Prove Union** button (§13.11).
 - **Statements:** each Axiom's card shows its statement in one plain line, as flavor and a glimpse of set theory.
 - **The "≈ Hours" column** is the simulation's estimate in **active hours** for a student playing 1.5 hours a day. At 45 minutes a day the late Axioms come sooner in active hours (Rank-into-Rank at about 650).
 
 | # | Axiom | At | ≈ Hours | Statement | Cosmetic | Title |
 |---|---|---|---|---|---|---|
-| 1 | Extensionality | 7 k | 15 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
-| 2 | Regularity | 20 k | 28 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
-| 3 | Specification | 50 k | 50 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
-| 4 | Pairing | 150 k | 92 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
-| 5 | Union | 500 k | 170 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
-| 6 | Replacement | 700 k | 198 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
-| 7 | Infinity | 1.5 M | 267 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
-| 8 | Power Set | 3 M | 332 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
-| 9 | Choice | 7 M | 408 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
-| 10 | Inaccessible | 15 M | 466 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
-| 11 | Mahlo | 30 M | 519 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
-| 12 | Weakly Compact | 50 M | 560 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows from the root to the top of the tech tree | — |
-| 13 | Measurable | 70 M | 586 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
-| 14 | Strong | 150 M | 640 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
-| 15 | Woodin | 500 M | 680 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
-| 16 | Supercompact | 3 G | 730 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
-| 17 | Huge | 150 G | 777 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
-| 18 | Rank-into-Rank | 700 T | 825 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
+| 1 | Extensionality | 7 k | 14 | Sets with the same elements are equal | **Venn** banner: two circles slide together and become one | — |
+| 2 | Regularity | 20 k | 26 | Every nonempty set has an element disjoint from it, so there's no endless ∈-descent | **Well-Founded** node theme: the tech tree stands on a drawn ground line, with roots under the first skills | — |
+| 3 | Specification | 50 k | 45 | Any definable property carves a subset out of a set | **Set-Builder** keypad skin: keys framed like { x ∣ … }, with a fine sieve texture | — |
+| 4 | Pairing | 150 k | 82 | For any a and b, {a, b} is a set | **Pair** celebration: two sparks spiral together into one | — |
+| 5 | Union | 500 k | 156 | The members of a set's members form a set | **Union** banner: many small sets drift together into one | — |
+| 6 | Replacement | 700 k | 183 | The image of a set under a definable function is a set | **Image** celebration: each symbol of the answer maps, one to one, onto a star | — |
+| 7 | Infinity | 1.5 M | 250 | There is an infinite (inductive) set | **∞ Lemma icon**: the ∴ in the header becomes a slowly tracing ∞ | Inductive |
+| 8 | Power Set | 3 M | 315 | Every set has a set of all its subsets | **Hasse** node theme: tree edges drawn as the lattice of a power set | — |
+| 9 | Choice | 7 M | 390 | Every family of nonempty sets has a choice function | **Banach–Tarski** celebration: a sphere splits into pieces that reassemble into two | Well-Ordered |
+| 10 | Inaccessible | 15 M | 448 | A cardinal that unions and power sets of smaller ones can never reach | **Unreachable** banner: a ladder of ℵ's climbing out of view | Inaccessible |
+| 11 | Mahlo | 30 M | 501 | Inaccessible, with inaccessibles below it so common they form a stationary set | **Stationary** keypad skin: the keys hold still while a field of stars turns behind them | — |
+| 12 | Weakly Compact | 50 M | 540 | Inaccessible, and every tree of its height with small levels has a full-length branch | **Tree Property** node theme: one unbroken branch glows, the longest chain of prerequisites inside a section | — |
+| 13 | Measurable | 70 M | 567 | Carries a two-valued measure: a κ-complete nonprincipal ultrafilter | **Ultrafilter** celebration: light pours down through a funnel of nested sets | Measurable |
+| 14 | Strong | 150 M | 621 | The universe embeds into inner models that agree with it up to any chosen rank | **Embedding** profile banner: the profile shows a smaller faithful copy of itself inside | — |
+| 15 | Woodin | 500 M | 658 | Infinitely many of them make every projective game determined | **Determinacy** keypad skin: keys light alternately, like moves in an infinite game | — |
+| 16 | Supercompact | 3 G | 708 | Embeddings whose targets are closed under sequences of any chosen length | **Supercompact** node theme: the whole tree folds into a single point and unfolds when the map opens | — |
+| 17 | Huge | 150 G | 756 | An embedding whose target is closed under sequences as long as the image of its critical point | **Huge** celebration: the celebration fills the whole screen | Huge |
+| 18 | Rank-into-Rank | 700 T | 801 | A rank of the universe embeds into itself: one step short of what Kunen proved inconsistent | **Edge** name ornament: a hairline of light flickers along the name's edge | Edge of Consistency |
 
 ### 13.7 Packs and cards
 Cards are scientists, mathematicians and philosophers, sorted into **era sets**. A pack holds 3 cards from one era.
@@ -1450,12 +1544,13 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 - **Answer celebrations** for correct answers and rank-ups.
 - **Profile banners.**
 - **Tech-tree node themes.**
+- **For Change of State** (with Phase 3): line-up banners, entrances, city styles, victory effects, and betrayal effects ([`change-of-state.md`](change-of-state.md) §11.2).
 
 **Shop designs are simple, elegant geometry** (hexagons, chevrons, rings, outline keys, ripples, bold or dotted paths …) drawn in the student's **color**, so every design suits every color.
 
 **Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. Each mode of a color is Light or Dark (Eclipse and Midnight Blue are Dark in both), and difficulty and tier colors (§16.1) use the matching set. **Light mode and dark mode each have their own pick** (Default or any owned color), made in **Shop › Colors** or **Settings › General**; each applies only in its mode, so picking Eclipse for light mode keeps the site dark. Equipping an Axiom's color from its celebration sets it for both. Accounts saved before the split use their one color for both until either pick changes. The hub keeps its archive look whatever the color.
 
-Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms.
+Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
 
 ### 13.9 Titles
 - **Every Tanzanite, Vibranium, Solarium and Antimatter achievement unlocks one unique title, and so do six Axioms** (Infinity, Choice, Inaccessible, Measurable, Huge, Rank-into-Rank). Titles can't be bought or dropped, so a title always means its feat.
@@ -1697,7 +1792,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) and `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame).
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), and `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks). Previews never equip or save anything.
 
 ---
 
@@ -1717,6 +1812,7 @@ Three sub-tabs.
 
 ### 14.2 Moderation
 - A **banned-words list** of identity-based slurs (race, ethnicity, sexuality, gender identity, disability) and purely sexual terms applies to posts, comments and display names, checked client-side and again in Firestore rules. Profanity and general insults are not banned.
+- **Blocking** (with Phase 3): hides a player's messages and posts from the blocker, everywhere. The blocked player can still write, and is told once by a message in the table chat of a game they share ([`change-of-state.md`](change-of-state.md) §8.2).
 - No other moderation for now, given the small group.
 - **Phase 1 implementation.** The list is `content/banned-words.txt` (one per line; owner-edited). The content build copies it to `/content/banned-words.json` for the app, and `pnpm moderation` writes it into `firestore.rules` as a `clean()` function (whole words, case-insensitive, plus -s/-es/-ed/-ing); deploy the rules after changing it. Matching catches **swapped numbers and symbols** (`5lut`, `f4g`, `s1ut`, `$lut`: a→4 @, b→8, e→3, g→6 9, h→#, i→1 ! | l, l→1 | i, o→0, s→5 $, t→7 +, z→2), repeated letters (`sluuut`) and, in the app, spaced-out letters (`s.l.u.t`). The same pattern (`packages/content/src/moderation.ts`) runs in the app and in the Firestore rules. A word can't start with a swapped-in digit unless a real letter follows, so plain numbers never match (checked against every number below 100,000 and all course text). Posts and comments with a banned word are refused; a display name with one shows as "Student" on the public mirror and is refused at sign-up.
 
@@ -1724,199 +1820,236 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-Competitive play has one main mode, **Frontline** (2–6 players, territory and capture the flag), and four secondary 1v1 minigames: **Divide**, **Draft**, **Exam Board** and **Race**.
+What players see and do in Campaign (screens, orders, chat, replay, manual, and vanities) is in [`change-of-state.md`](change-of-state.md). The game was called Frontline until January 2027, and its scripts keep that name.
+
+Competitive play has one main mode, **Change of State Campaign** (3–7 players, alliances, territory and a tech tree, played over days), a shorter **Live Change of State** for one sitting, and three 1v1 minigames: **Divide**, **Dare** and **Race**.
 
 ### 15.1 Principles
-- **Depth over speed.** Every mode except Race has:
-  - a fixed number of questions per player, not a fixed time;
-  - a time limit per round or a time bank, never a reward for answering first;
+- **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
+- **Short and simple.** Live Change of State takes about 25 minutes, Race 3, and the other minigames about 10 (25 on Hard). Every mode's rules fit on one screen.
+- **Time is a budget, as in an exam.** Every live mode except Race has:
+  - fixed phase timers or a time bank per player, so no game waits on its slowest player;
+  - no reward for answering before an opponent;
   - simultaneous rounds wherever possible.
 
-  Race is the deliberate exception: a short fluency drill at Tiers 1–2 only (§15.5).
-- **Difficulty is a choice, never a dominant one.** Each mode balances tiers through risk, exposure, durability, time cost or position, so no tier is automatically best.
+  Race is the deliberate exception: a short fluency drill at Tier 1 only (§15.5).
+- **Tiers 1–3 in live games.** An auto-marked Tier 4 question usually takes 5–15 minutes, too long for most live play (§4). The exceptions are the Hard minigames, which run longer and reach Tier 4 (§15.5), and Campaign, with no clock, which uses Tiers 1–4.
+- **Difficulty is a choice, never a dominant one.** In live games, payouts follow those times, so a tier pays about the same per minute and the best tier is the one you'll get right. In Campaign, with a fixed number of questions, harder tiers pay more per question, and the risk is a wrong answer.
 - **Answers count as practice.**
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
-  - The worked solution is shown when the game ends, not mid-game.
-- **Every player has an Elo rating for every game mode** (§15.7): Frontline, Divide, Draft, Exam Board and Race. These ratings are separate from skill θ and never touch mastery ranks.
+  - In live games the worked solution is shown when the game ends, not mid-game. In Campaign it's shown right after the answer, so one game never serves the same question with the same numbers twice.
+- **Every player has an Elo rating for every game mode** (§15.7): Change of State, Divide, Dare and Race. These ratings are separate from skill θ and never touch mastery ranks.
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course) and, for Frontline, the map.
-  - Questions are drawn from that scope at the tier each action needs, preferring ones no player in the game has seen.
+  - The lobby sets the syllabus scope (section, unit or course), Campaign or Live (Campaign unless changed) and battle forecasts on or off for Change of State, and Easy or Hard for Divide and Dare.
+  - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
-- **Live and correspondence play.**
-  - Frontline, Divide, Draft and Exam Board can be played **live** (round timers) or by **correspondence** (one round per day).
-  - Race is live only.
+- **Campaign and live play.**
+  - Change of State is played mainly as **Campaign**, asynchronous and played over days (§15.4a).
+  - Live Change of State and the 1v1 minigames are played in one sitting.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
-### 15.2 Frontline: maps and setup
-A territory and capture-the-flag strategy game for 2–6 players, inspired by territorial.io and openfront.io. Players command troops on a fixed hex map to take territory, raid enemy headquarters and carry flags home.
+### 15.2 Change of State: the map
+A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
 
-**Maps.** There are exactly three, each hand-designed, fixed and balanced, so map knowledge is part of the skill.
+**Two ways to play.**
+- **Campaign,** the main mode: asynchronous, a turn whenever you like, over days, with city-states, a tech tree and alliances (§15.4a).
+- **Live:** about 25 minutes in one sitting, on phase timers.
 
-| Map | Players | Hexes | Spawns | Relics | Rounds | Length |
-|---|---|---|---|---|---|---|
-| Small | 2–3 | ~25 | 4 | 1 | 6 | ~12 min |
-| Medium | 3–4 | ~45 | 6 | 3 | 8 | ~16 min |
-| Large | 5–6 | ~75 | 9 | 5 | 10 | ~20 min |
+§15.2–§15.4 are the rules both share, with Live's timers. Campaign's changes are in §15.4a.
 
-**Terrain is difficulty.** Every hex has a fixed tier, like elevation. Any question asked in a hex is at that hex's tier. The skill comes from the lobby's syllabus scope.
+**Maps.** Three hand-made maps, each with its own geography. Starts are deliberately uneven: some are rich but surrounded, others safe but poor, so every start plays differently and needs different friends.
 
-| Terrain | Tier | Troops per round | Defense bonus |
+| Map | Players | Regions | Cities | Shape |
+|---|---|---|---|---|
+| Strait | 3–4 | ~20 | 9 | Two coasts joined by two narrow crossings |
+| Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
+| Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
+
+- **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
+- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
+- **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
+- Mountains and lakes are impassable and shape the borders.
+- Maps are data files in `content/change-of-state/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
+- **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
+
+### 15.3 Change of State: turns
+**6 years.** Each year is a Supply phase, then Spring orders, then Fall orders: 12 turns of orders in all. Phases have fixed timers, so a game takes about 25 minutes.
+
+**Supply** (2 minutes, everyone at once)
+- Answer questions from the lobby's scope at any of Tiers 1–3, as many as you can. Each correct answer adds troops to your reserve:
+
+  | Tier | 1 | 2 | 3 |
+  |---|---|---|---|
+  | Usual time | 15 s | 1 min | 3 min |
+  | Troops | 1 | 4 | 16 |
+
+- **A wrong answer locks you out of Supply for 10 seconds,** so guessing doesn't pay.
+- **At most 3 Tier 1 questions** a Supply.
+- A question still open when Supply ends carries over to the next Supply. In year 6 it's lost.
+- Chat stays open, so time spent scheming is time not spent raising troops.
+
+**Orders** (Spring, then Fall, 60 seconds each, secret)
+- **Place** your reserve on any of your regions. Placed troops hold there that turn and can move or support from the next.
+- Give each region's troops orders, split however you like:
+  - **Hold:** stay and defend.
+  - **Move** into a neighboring region.
+  - **Support** a fight in a neighboring region: add their number to one army there, anyone's, without moving. Supporting troops still defend their own region, and a support is cut if that region is attacked.
+- **Gift** up to 5 troops of your reserve a turn to another player: payment for a deal, or a bribe.
+- When time is up, everyone's orders are revealed and resolved at once.
+
+**Battles.**
+- Every army in a region, moving in or holding, fights. Its strength is its troops plus any support it gets. Your own armies arriving together join up.
+- The strongest army takes or keeps the region. The others are destroyed, and the winner loses as many troops as the next strongest army had, always keeping at least 1.
+- **Standoff:** on a tie for strongest, nobody moves in. Attackers go back where they came from, unharmed, and the region stays with whoever held it. If the region they left was taken behind them, they go to their reserve.
+- All battles happen at once, so who submitted first never matters.
+- Two armies moving into each other's regions meet on the border first: the stronger carries on, losing as many troops as the weaker had.
+- **Out:** a player with no regions is out of the game, placed behind everyone still in (the earlier out, the lower).
+
+### 15.4 Change of State: diplomacy and scoring
+**Talking.**
+- Private chat with any player or group of players, plus a table chat for everyone, open the whole game. The banned-words list applies (§14.2), and players can block each other (§14.2).
+- Every reveal shows who attacked and who supported whom, so a betrayal is public the moment it happens.
+
+**Winning.**
+- **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
+- **Otherwise,** after year 6: **3 points per city, 1 per other region.**
+- Scores, every region's troops and every player's reserve are always visible. Orders are secret.
+- **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it. It's highlighted when that beats the city's troops.
+- Ties are broken by cities, then by correct answers. Players still level share the place.
+- **Leaving:** a player who leaves holds every turn from then on (in Campaign, a bot takes their seat, §15.4a) and is placed last.
+- **Out** players keep their chats and can still talk to anyone.
+- Final placement updates every player's Change of State Elo (§15.7).
+
+### 15.4a Change of State Campaign (correspondence)
+Change of State's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Change of State rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
+
+**Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
+
+| Map | Players | Regions | Cities | Scientific Revolution |
+|---|---|---|---|---|
+| Strait | 3–4 | ~30 | 15 | 260 Insight |
+| Crossroads | 5 | ~42 | 21 | 360 Insight |
+| Continent | 6–7 | ~54 | 27 | 360 Insight |
+
+**City-states.** Every neutral city is a city-state.
+- It starts with **12 troops** and gains **2 every Fall**, up to 30, so the longer you wait, the more it costs.
+- **They arm up:** whenever one falls, every other city-state gains 3 troops (up to 30), once the turn's battles are done.
+- **It strikes back:** attacked and still standing, it sends half its troops the next turn against the attacker's weakest region next to it. If they win, that region goes neutral. Everyone is told when a city-state is about to strike.
+- Taken, it's an ordinary city.
+
+**Turns.**
+- **35 turns:** Spring and Fall orders, ending in the Spring of year 18.
+- No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
+- **Supply comes first:** orders open once a player has answered their questions or given up the rest. Chat, alliances, and techs are open throughout.
+- **Changing orders:** a submitted turn can be changed until it resolves.
+- **Skip vote:** once a player has had 24 hours on a turn, everyone else can vote to skip them. Their regions hold for that turn.
+- **Votekick:** while a player's most recent turn was skipped, everyone else can vote to remove them.
+- **Bots:** three skipped turns in a row, a votekick, or leaving gives the seat to a bot for good, and the player is placed last. The bot defends, has only its cities' income, ends its alliances with both stakes returned, and can't win. Every missed turn is warned about. When only one person is left, they win.
+- **Notifications,** on the site only: a **Your turn** badge in the header, messages, alliance offers, and missed turns.
+
+**Supply** (each turn, in your own time)
+- Up to **3 questions** a turn, at any of Tiers 1–4, with no timer.
+- Before each question, choose what it pays: **troops** or **Insight** (for research). Opening a question uses one of the 3, so there's no backing out of a hard one.
+
+  | Tier | 1 | 2 | 3 | 4 |
+  |---|---|---|---|---|
+  | Troops or Insight | 1 | 3 | 6 | 10 |
+
+- With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
+
+**Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
+
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every new tech is announced to everyone when the turn resolves, so an early Printing Press gives a science rush away; unspent Insight is private. When a player with the Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost, everyone is told.
+
+| Tech | Insight | Needs | Changes |
 |---|---|---|---|
-| Lowland | 1 | +1 | none |
-| Hills | 2 | +2 | +15% |
-| Highland | 3 | +3 | +30% |
-| Peak | 4 | +5 | +50% |
-| HQ | n/a | +3 | +50% |
+| Embassies | 5 | | Make **alliances** with players who also have Embassies (below) |
+| Navigation | 20 | | Your armies cross lakes and seas, which open new routes on every map |
+| Cavalry | 25 | | Your armies move up to two regions a turn |
+| Printing Press | 40 | | Answers you take as troops also pay half their value in Insight, rounded down, from the turn after it's researched |
+| Cannon | 40 | | **Bombard:** instead of moving or supporting, troops destroy a third of their number in a neighboring region, rounded down. Bombarding never takes a region or leaves it with fewer than 1 troop |
+| Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
+| Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
+| Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
+| Scientific Revolution | 260–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continent you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included (on Continent, also holding one other city) |
 
-**Spawns.**
-- Each map has more spawns than its maximum player count.
-- Spawns differ in character but have roughly equal total value. Example archetypes:
-  - **Coast** (mostly lowland): fast and cheap early expansion, low income, many approaches.
-  - **Valley** (hills, central): best access to relics, contested from several sides.
-  - **Ridge** (highland/peak): rich and defensible, but slow to expand, with a single exit pass.
-- Spawns nobody picks become neutral territory.
+**Sacking.** A player whose home city is taken loses half their unspent Insight.
 
-**Spawn draft.**
-- Players pick spawns in order of **lowest Frontline Elo first**. Picks are visible, with about 20 seconds per pick.
-- The choice draws on the player's comfort tiers, map knowledge, and the visible ranks of their opponents. Counter-picking adds replayability.
+**Alliances** (needs Embassies).
+- **Who:** both players need Embassies, wherever they are on the map.
+- **Terms:** the proposal sets how long the alliance lasts and how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
+  - **Length:** 2–10 turns, or until ended;
+  - **Stake:** troops each ally puts up from their reserve, held aside while the alliance lasts (the proposer's when they propose, back to them if it's declined or changed; the other's when they accept, as much as their reserve holds);
+  - **Infamy:** 0–6 turns.
+- An agreed alliance, or an agreed end, takes effect when the turn resolves, and then everyone sees it (not its terms, until the game ends). Allies can't attack each other, or support an attack on each other.
+- **Breaking it:** either ally can break it as a secret order, in time to attack the same turn, and everyone sees who did when the turn resolves. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong against them, attacking or defending. On the turn of the break, whatever the Infamy, the betrayed player counts 1.5 times as strong against them.
+- **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
+- **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
+- Allies still win alone.
 
-**Map data and balance.**
-- Maps are data files: each hex's coordinates and terrain, plus spawns, relics, HQ positions and the edge ring for each round. They live in `content/frontline/maps/`, carry a version number (e.g. `medium@1.2`), and are edited with a small map editor.
-- Before release, bot simulations at a range of skill levels play each spawn thousands of times and flag outlier win rates.
-- After release, win rate by spawn and rating band is tracked, and maps are retuned by publishing a new version.
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Change of State. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Change of State Elo (§15.7).
 
-**Optional loadout** (lobby setting, off by default):
-- Each player picks 4 skills before the game.
-- Their Claim, Fortify and Rally questions come from their own loadout.
-- Assault questions come from the defender's loadout.
+### 15.4b Change of State: fair play
+**Strategies that would ruin a game, and the rule that stops each:**
 
-**Optional handicap:** Rally payouts scaled to each player's own rating, so every tier has equal expected value (§15.1).
-
-### 15.3 Frontline: rounds and actions
-**Rounds.**
-- Rounds are simultaneous and **2 minutes** long (tunable; Tier 4-heavy play may need 2.5).
-- During a round each player acts whenever they like. All orders resolve together at the end of the round.
-- Each player answers **exactly one question per round**. Finishing early gives planning time only.
-
-**Each round, a player chooses one action**, which determines their question:
-
-| Action | Question tier | Effect |
-|---|---|---|
-| **Claim** | Target hex's tier | Take an adjacent neutral hex, moving at least 1 troop in. |
-| **Assault** | Target hex's tier; on a locked hex, the lock's own question | Attack an adjacent enemy hex. Correct: attack ×1.5. Wrong: ×0.75. A lock is broken only by a correct answer. |
-| **Fortify** | Own hex's tier | Place a lock on the hex, or replace an existing one (below). |
-| **Rally** | Player's choice, Tier 1–4 | Gain emergency troops: Tier 1 → 2, Tier 2 → 3, Tier 3 → 5, Tier 4 → 7. |
-
-**Moves need no question.**
-- Each player gets **3 moves per round, plus 1 for every 5 hexes owned**.
-- A move shifts troops between adjacent owned hexes, or sets up an attack from an owned hex.
-
-**Locks.**
-- To lock a hex at Tier t, the defender must solve a Tier t question themselves. **That exact question becomes the lock.**
-- An attacker must answer **the same question** correctly to break the lock. A lock is literally "solve what I solved".
-  - If the question is a parameterized template, the attacker gets the same variant.
-- If the attacker fails, the attack bounces: the attacker loses half the attacking troops and the defender loses none.
-- **Failed attempts wear a lock down.** An attacker who has failed a lock has seen its question, so a siege gets easier over time. No answer or solution is revealed mid-game (§15.1), so the attacker still has to work it out. The defender can **re-fortify** to replace the question with a fresh one at the hex's tier, which costs their round's action.
-- A lock lasts until it is broken or replaced. A broken lock is gone, and the captured hex starts unlocked.
-
-**Combat** (all values tunable).
-- Attack strength = troops × assault multiplier × (1 + streak bonus) (§15.4).
-- Defense strength = troops × (1 + terrain defense bonus).
-- **If attack beats defense:**
-  - the hex is captured;
-  - surviving attackers = attacking troops × (1 − defense ÷ attack), rounded up;
-  - plunder = half the defender's troops in that hex, added to the attacker.
-- **If attack doesn't beat defense:**
-  - the attacker loses half the attacking troops;
-  - the defender loses troops × attack ÷ (2 × defense), rounded down.
-
-**Resolution order each round:**
-1. Moves.
-2. Assaults, strongest first, so several attacks on one hex resolve in turn.
-3. Claims. If two players claim the same hex, the higher tier solved wins; at equal tiers the claim fails for both.
-4. Income from territory.
-5. Relic points.
-
-### 15.4 Frontline: snowballing, flags and scoring
-**Snowballing is intended and available to everyone.** These engines compound:
-- **Territory:** more hexes produce more troops, which take more hexes.
-- **Command:** extra moves for larger empires.
-- **Plunder:** capturing hexes takes troops.
-- **Flag spoils:** capturing a flag gives an immediate troop burst, half the sacked HQ's garrison.
-- **Hot streak:** consecutive correct answers boost Assault strength and Rally troops. The bonus **doubles with each correct answer** and caps at a 5-answer streak. A wrong answer resets it.
-
-  | Streak | 1 | 2 | 3 | 4 | 5+ |
-  |---|---|---|---|---|---|
-  | Bonus | +2% | +4% | +8% | +15% | +30% |
-
-The streak rewards accuracy, not speed. Spawn archetypes peak at different times (Coast early, Valley mid-game, Ridge late), so the lead changes hands as different engines kick in.
-
-**Bounty on the leader.**
-- The current leader is marked with a visible crown.
-- Each successful assault on a leader's hex gives **+2 points and double plunder**.
-- Capturing the leader's flag scores **+8** instead of +5.
-
-The leader feeds everyone else's snowball, which keeps the game swingy and gives trailing players a target.
-
-**Flags.**
-- Each HQ holds a flag.
-- **Capturing an HQ:**
-  - the HQ is **sacked**: it loses half its garrison and can't be re-flagged for 2 rounds;
-  - a visible **flag carrier** spawns with the attacking survivors, moving 1 hex per round;
-  - carrying it to the capturer's own HQ **banks** it.
-- Intercepting a carrier (capturing its hex) returns the flag to its owner.
-- Players are **never eliminated**. A sacked HQ keeps producing income and can be retaken.
-
-**Late game.**
-- **Relics** pay +2 points per round to whoever holds them.
-- At 75% of the rounds, the map's outer edge ring **collapses**. Those hexes become impassable, and troops on them are lost unless moved inward that round.
-- **Exact scores are hidden** until the final quarter of rounds; only the leader's crown is visible before then.
-
-**Scoring** (at game end):
-
-| Source | Points |
+| Strategy | What stops it |
 |---|---|
-| Flag held or being carried | +5 each (+8 for the leader's flag) |
-| Flag banked at your HQ | +10 each (+13 for the leader's flag) |
-| Relic | +2 per round held |
-| Territory | +1 per 3 hexes |
-| Leader bounty | +2 per successful assault on the leader |
+| Guessing Supply questions as fast as possible | A wrong answer locks Supply for 10 seconds (§15.3) |
+| Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
+| A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
+| Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continent (more where more players make a fair share of wins smaller), about 17–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60%, 75% and 90% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Saving up reserve to drop a surprise army next to a target | Placed troops can't move until the next turn, and every reserve is visible (§15.2, §15.4) |
+| Starting in a quiet corner to tech in peace | Quiet starts are poorer (§15.2), everyone sees who picked them, and map balance tracks win rate by start |
+| Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
+| Bombarding every turn for free damage | Bombard kills a third, never takes a region or leaves fewer than 1 troop, and costs the troops their move and support |
+| Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
+| Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
+| Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
+| Opening questions and backing out of hard ones in Campaign | Opening a question uses the slot (§15.4a) |
+| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
+| Skipping a slower player in Campaign | A skip vote opens only after 24 hours on the turn (§15.4a) |
+| Kicking the leader to stop a win | A votekick needs everyone else to agree, and only while the player's most recent turn was skipped (§15.4a) |
+| Two people sharing a question's solution in Campaign | One game never serves the same question with the same numbers twice (§15.1) |
 
-Final placement updates every player's Frontline Elo (§15.7). Ties in placement are broken by banked flags, then territory.
+**Accepted risks.** Answer keys are in the public bundle (§15.6), and Campaign's untimed questions can be worked with outside help. Lobbies are private games among people who know each other, the same trust as practice (§19).
 
 ### 15.5 1v1 minigames
-Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each uses a time bank per player (chess clock). Points are each question's tier unless stated otherwise.
+Each minigame has its own Elo (§15.7), updated after every game. Except for Race, each player has a time bank (chess clock); questions left when it runs out count as wrong. Points are each question's tier unless stated otherwise.
 
-**Divide** (fair division, about 12–16 min).
-- **Each round** (2 rounds):
-  1. **Reveal:** 6 problems from Tiers 1–4, with full stems visible.
-  2. **Divide:** the **Divider** (alternating each round) splits them into two piles of any size.
-  3. **Choose:** the **Chooser** takes one pile, and the Divider gets the other.
-  4. **Solve:** both solve their piles at the same time.
-- **Steal:** a player may spend clock time attempting a problem their opponent failed, for half points.
-- **Strategy:**
-  - make piles you value equally but your opponent values unequally (their ranks are visible);
-  - plant problems you can solve where a failure lets you steal;
-  - weigh pile size against your time bank.
+**Easy and Hard.** Divide and Dare each have two versions, chosen in the lobby:
 
-**Exam Board** (paper construction, about 12–15 min).
-- **Pool:** 14 problems with visible stems and ratings, spanning a unit's sections.
-- **Build:** each player secretly builds a 4-question paper for the other, under these constraints:
-  - total rating no more than 4 × 1500;
-  - at least one question per section in scope;
-  - at least one Tier 1–2 question.
-- **Sit:** both sit their papers at the same time.
-- **Strategy:**
-  - set questions with the biggest gap between their rating and *this* opponent's ability in that skill;
-  - anticipate the appeal, for example with a decoy;
-  - read what the opponent left in the pool.
+| Version | Tiers | Time bank | Length |
+|---|---|---|---|
+| Easy | As listed below | 10 minutes | about 10 min |
+| Hard | Every tier 1 higher | 25 minutes | about 25 min |
 
-**Race** (fluency minigame, 3 min, live only).
-- **Questions:** both players get the **same stream of Tier 1–2 questions** from the lobby's scope, in the same order.
+Hard games pay their higher tiers as points, and both versions share the mode's Elo.
+
+**Divide** (I cut, you choose).
+- **3 rounds.** Each round:
+  1. 4 problems appear, at Tiers 1, 2, 2 and 3, with full stems visible.
+  2. The **Divider** splits them into two piles, of any size.
+  3. The **Chooser** takes one pile, and the Divider gets the other.
+  4. Both solve their piles at the same time. Each answer shows as right or wrong to both players as soon as it's in.
+  5. **Steal:** any problem your opponent gets wrong is yours to try, for its full points.
+- The Divider alternates. In round 3, whoever is behind chooses, and points count double.
+- **The skill:** split so you're happy with either pile, and plant problems you can solve where your opponent will miss them, so you can steal.
+
+**Dare** (bluffing).
+- **5 rounds**, both players at once. Each round both see the same 3 problems, at Tiers 1, 2 and 3.
+  1. **Dare:** secretly pick one to send to your opponent. Its stake is its tier.
+  2. **Take it or throw it back.** Each throw doubles the stake and passes the problem back, up to two throws (4 × the tier).
+  3. **Whoever ends up holding it solves it.** Right, they score the stake. Wrong, the other player does.
+- Round 5 is **all in**: every stake starts doubled.
+- **The skill:** dare what you can solve and they can't, and know when to throw it back and when they're bluffing.
+
+**Race** (fluency, 3 min).
+- **Questions:** both players get the **same stream of Tier 1 questions** from the lobby's scope, in the same order.
 - **Scoring:**
   - correct +1;
   - +1 bonus for every 5 correct in a row;
@@ -1934,28 +2067,35 @@ Each minigame has its own Elo (§15.7), updated after every game. Except for Rac
 - **Functions:**
   - **create/join game**;
   - **submit answer:** checked on the server, recording the outcome;
-  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer expires.
+  - **resolve round:** run when every player has submitted, or by a scheduled function when the round timer expires (Campaign turns have no deadline).
 - **Firestore:**
   - `games/{gameId}`: mode, map version, scope, players, round and state;
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
-  - only functions write game state.
-- **Live updates:** clients follow game documents with real-time listeners.
+  - `games/{gameId}/messages/{messageId}`: Change of State chat, readable only by its recipients (or everyone, for table chat);
+  - only functions write game state. Players write only their own orders and messages.
+- **Live updates:** each game has a Cloudflare Durable Object that open pages connect to. It carries typing, the lobby, and start picks, tells pages when something changed, and takes submissions one at a time. Nothing it relays is stored.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** an offline script runs bot simulations of Frontline maps (§15.2).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Change of State and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, one strong or weak player among average ones, and Campaign map size against how often science can win (§15.2–§15.4b).
+  - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
+  - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
+  - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
+- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, and a random grid map. No live game, hand-made maps or skip votes.
+- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
 
 ### 15.7 Elo ratings
-Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft, Exam Board and Race. Every completed game is rated, live or correspondence.
+Every player has an Elo rating **for each game mode**: Change of State, Divide, Dare and Race. Every completed game is rated.
 
 **Parameters** (tunable):
 - Everyone starts at **1200**.
 - The step size **K is 40 for a player's first 15 games** in that mode, when the rating is **provisional** and shown with a "?". After that, K is **24**.
 - Ratings never go below 100.
+- **Rated games need signed-in accounts.** After 3 rated games in a day against the same opponent (1v1) or the same group (Change of State), more games that day are unrated, so a second account can't farm a rating.
 
-**1v1 modes** (Divide, Draft, Exam Board, Race) use standard Elo:
+**1v1 modes** (Divide, Dare, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
 
-**Frontline** (2–6 players) uses **pairwise Elo by placement**.
+**Change of State** (3–7 players) uses **pairwise Elo by placement**.
 - Every pair of players is treated as a virtual match: the higher-placed player wins, and equal placement is a draw.
 - Each player's change is (K ÷ (N − 1)) × Σ over opponents of (S − E), where N is the number of players. This keeps a 6-player game's swing comparable to a 1v1.
 
@@ -1970,6 +2110,7 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 
 ### 16.1 Visual identity
 - **Spelling:** all product copy, content (tutorials, questions, solutions, skill names) and code use standard **American** spelling (practice, color, center, factored, modeling). Mathematical notation still follows WACE conventions (§3.1).
+- **Oxford comma:** a list of three or more takes a comma before its "and" or "or" ("Chemistry, Physics, and Methods"), in the same places as the spelling rule. Past papers keep SCSA's punctuation (§8.7).
 - **Copy is minimal:** labels over sentences, no explanatory filler on screens; show a number or a status rather than describe it.
 - **Non-learning information is data, not sentences.** Design rule, applied everywhere (screens, tutorials, questions, emails): metadata such as dot points, prerequisites, counts, dates, statuses and modes is shown as a bare label, list or chip, never wrapped in a sentence. Write "1.2.2, 1.2.3", not "Dot points 1.2.2 and 1.2.3."; "Local mode: saved in this browser", not "Local mode: progress is saved in this browser."; "No questions yet" with no full stop. Full sentences are reserved for learning content: explanations, worked solutions and the marker's comments on written answers.
 - **Dot separators only between twins.** · may join two separate but related facts about one event that are useful in the same way: "New 2 · Duplicates 1" (one pack's cards), "Diamond by 72 · Platinum by 9" (the pity counters). Only where the two stay on one line: where the layout can split them (the result row's XP and ∴), show them side by side instead. Never use it to string a list of rules, a fact and its caveat, or different kinds of information ("Unlimited attempts · no Give up · θ moves at half speed", "80% · keep?"): use a comma, a line break or a short sentence. Never use •. (· as multiplication in formulas is fine.)
@@ -1983,13 +2124,13 @@ Every player has an Elo rating **for each game mode**: Frontline, Divide, Draft,
 - **Logo:** Euclid's *Elements* I.1, the first proposition of the first mathematics text: two compass arcs raise an equilateral triangle on a given line, and the triangle's three corners make ∴ (therefore). It stands for building from first principles and reasoning to a conclusion, not recall. In the header it sits before the name in the accent color, so dark mode and an equipped color theme recolor it (`lib/components/Logo.svelte`). The favicon is the same drawing in white on an accent-blue (#3157c8) rounded tile (`static/favicon.svg`); `scripts/make-icons.mjs` renders `favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180) and the 192 and 512 icons in `site.webmanifest` from it. `static/logo.svg` is the mark alone, in accent blue.
 
 ### 16.2 Home = the tech tree
-- After login, the student lands **directly on the course tech tree**. A course switcher sits at the top.
+- After login, the student lands **directly on the tech tree of their default course** (§2.2). The header links each course they're signed up to.
 - **Vertical tech tree** (strategy-game style). The draft preview is at https://claude.ai/artifact/VhcVGyVCy3CTTMBeRBUmth.
   - **One map per course:** Year 11 sits above Year 12, and units are stacked top to bottom.
-  - **Branching layout:** each unit is a layered graph (dagre-style, with crossing minimization). Sections are compound clusters drawn as soft regions, **not** linear columns, so skills branch the way their prerequisites do.
+  - **Branching layout:** each unit is a layered graph (dagre-style, with crossing minimization). Sections are compound clusters drawn as soft regions, **not** linear columns, so skills branch the way their prerequisites do. A section is at most four skills wide: a wider one goes on a four-column grid, each skill still below what it builds on.
   - **Nodes** are filled with the rank color (Unranked is hollow), with a short label under each. Keep on-map text minimal. The **shape shows skill size** (§3.2): small circle (Small), circle (Medium), small diamond (Large), large diamond (Cornerstone). The legend above the tree explains both colors and shapes.
   - **Progress ring:** each node's ring fills toward the next rank's color, **linearly in the 0–100 score** from the current rank's floor to the next rank's floor (Diamond: toward θ 2000, score 99.3), so the ring always agrees with the number in the node.
-  - **Edges** are suggested prerequisites, drawn as smooth curves routed between nodes (never through a node or label). Only prerequisites **within a section** are drawn all the time, and only they shape the layout, so each section is a compact tree. Links to other sections (drawn sideways, since sections sit side by side) and to earlier units appear when a skill is hovered or selected, and hovering traces the full chain up and down. Each section is laid out on its own, choosing the arrangement with the fewest crossings. Cross-course prerequisites appear in the skill panel.
+  - **Edges** are suggested prerequisites, drawn as smooth curves routed between nodes (never through a node or label). Only prerequisites **within a section** are drawn all the time, and only they shape the layout, so each section is a compact tree. No lines are drawn between sections. Hovering or focusing a skill lights up its full chain, up and down, in every section, and puts a ring on the skills in other sections that it links to directly. Each section is laid out on its own, choosing the arrangement with the fewest crossings. Cross-course prerequisites appear in the skill panel.
   - **Selecting a skill** opens a compact panel: name, rank, score, θ, summary, suggested first, leads to.
   - Section and unit rolled-up ranks show on the region and unit labels.
 - **Table view toggle:** a sortable table of Unit / Section / Skill with rank, score, θ, gate progress (e.g. "Silver 2/3") and question counts.
@@ -2058,33 +2199,34 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings**, top to bottom: **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per enrolled course (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
+- **Settings**, top to bottom: **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
-- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the map. Specialist is the only course for now, so there's no course choice yet. All skills start Unranked.
+- **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Your courses** (§2.2), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the default course's map. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
 - The first time a student meets one, a one-time tip says so (and, for written questions, that the answer can be photographed). "Got it" dismisses it for good in that browser.
 
 ### 16.5b Home page and search
-- **Home page** (`/`): signed in, it goes straight to the course map. Signed out, it leads with what the site stands for: it was built out of a love for mathematics, philosophy and problem solving, against the drift to definitions, recall and rote learning, worksheet tutoring and studying just to pass the test. It's in the site's own style, varied section by section so it doesn't read as a template, with plain sentences where something needs explaining (§16.1) and real content and live counts from the content files:
-  - **Hero**, left-aligned: the approaches it was built against, in the serif, each crossed out by a red-pen line drawn across in turn (still with reduced motion): "Memorizing definitions", "Rote learning", "Worksheet drills", "Studying just to pass". Then **Maths is for thinking**, "Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist in Western Australia.", and the owner's motivation as a quote, attributed to **Founder**: "I built Intellectify out of a love of mathematics, philosophy and problem solving, and out of frustration with teaching that asks students to memorize and drill rather than understand." Then **Start practicing** (login) with a text link "Read a tutorial first". On the right (below on phones), the question count as a column addition: in practice, in section quizzes, in unit quizzes and in Section Challenges, ruled off to the total ("questions in all") (from `questions` in `content/index.json`, which the content build writes per course, so every count follows the content on each deploy; the skill and tutorial counts come from the course file the same way).
-  - **Something for everybody:** a gallery that scrolls on its own. It opens on the first Tier 4 card, lined up with the page content, and loops on through Tiers 5 and 6, then 1 to 3. The cards are in rising rating: hand-picked questions (`SHOWCASE` in `lib/showcase.ts`, at least two per tier from 1 to 5, auto-marked and written, served with a fixed seed so they never change between visits; a test checks they exist), then the latest monthly problems as Tier 6. Each card shows "Tier N" (with "monthly" or "written answer" where it applies), the title and the statement, and links to the problem (a share link, §16.4c) or the monthly page; both send a signed-out visitor to sign in first and back after. Hovering or focusing pauses it; with reduced motion it doesn't move and scrolls by hand. A renamed or removed question drops out.
+- **Home page** (`/`): signed in, it goes straight to the course map. A preview of the visitors' page that opens while signed in is at `/dev/home`. Signed out, it leads with what the site stands for: it was built out of a love for mathematics, philosophy, and problem solving, against the drift to definitions, recall and rote learning, worksheet tutoring and studying just to pass the test. It's in the site's own style, varied section by section so it doesn't read as a template, with plain sentences where something needs explaining (§16.1) and real content and live counts from the content files:
+  - **Hero**, left-aligned: the approaches it was built against, in the serif, each crossed out by a red-pen line drawn across in turn (still with reduced motion): "Memorizing definitions", "Rote learning", "Worksheet drills", "Studying just to pass". Then **Made for thinking**, "Intellectify is a practice site for Year 11 and 12 students taking WACE ATAR Mathematics Specialist, Mathematics Methods, Chemistry, or Physics in Western Australia." (the public courses, from the content), and the owner's motivation as a quote, attributed to **Founder**: "I built Intellectify out of a love of mathematics, philosophy, and problem solving, and out of frustration with teaching that asks students to memorize and drill rather than understand." Then **Start practicing** (login) with a text link "Read a tutorial first". On the right (below on phones), the question count as a column addition: in practice, in section quizzes, in unit quizzes and in Section Challenges, ruled off to the total ("questions in all") (from `questions` in `content/index.json`, which the content build writes per course, so every count follows the content on each deploy; the skill and tutorial counts come from the course file the same way).
+  - **Something for everybody:** a gallery that scrolls on its own, edge to edge, with one problem from each tier. It opens on the Tier 3 card, already partly past the left edge, and loops on through Tiers 4 to 6, then 1 and 2; it starts moving when it first comes into view. Each visit draws the cards at random (`drawGallery` in `lib/showcase.ts`) from a hand-picked list for every course (`SHOWCASE`, at least two per tier from 1 to 5, auto-marked and written; a test checks they exist) and, for Tier 6, the latest monthly problems. The courses are spread across the tiers, so all four appear in every draw. Numbers and names in a question come from a fixed seed. The prerendered page carries a fixed draw for search engines, and the gallery fades in once the visit's own draw is made. Each card shows the course and "Tier N" (with "monthly" or "written answer" where it applies), the title, and the statement, and links to the problem (a share link, §16.4c) or the monthly page; both send a signed-out visitor to sign in first and back after. Hovering or focusing pauses it; with reduced motion it doesn't move and scrolls by hand. A renamed or removed question drops out.
   - **Six tiers:** the tier table (§4: Recall, Application, Exam standard, Top of the exam, Beyond the exam, Monthly), with a note beside it: the rating moves after every answer and the next question matches it; Tiers 1 to 4 cover what the exam asks and Tiers 5 and 6 go further.
   - **How it works**, six plain sentences: no hints; tutorials explain why each method works; proofs and written explanations are marked with feedback; a rank is only earned at its level; the student decides what to practice; rewards never affect the rating (§1, §3.1, §10, §13).
-  - **Skill tree:** the rank key beside the heading, and the real course map, read-only, with example progress (captioned).
-  - **Great thinkers to collect** ("182 cards of mathematicians, scientists and philosophers, from Antiquity to today, collected as you practice"): one ink-wash portrait from each era (`THINKERS` in `lib/showcase.ts`: Socrates, Brahmagupta, Descartes, Leibniz, Gauss, Noether, Terence Tao; a test checks one per era, in order, each with a portrait), with **Portrait credits** (author, license, source) under them. On phones the row scrolls sideways.
-  - **What's covered** ("All four units of the SCSA syllabus, with tutorials for 69 skills and practice questions to print or answer online", linking the tutorials and practice questions indexes): the units and their sections.
+  - **Skill tree:** the rank key beside the heading, and the real course map, read-only, with example progress in the first course (captioned).
+  - **Great thinkers to collect** ("182 cards of mathematicians, scientists, and philosophers, from Antiquity to today, collected as you practice"): one ink-wash portrait from each era (`THINKERS` in `lib/showcase.ts`: Socrates, Brahmagupta, Descartes, Leibniz, Gauss, Noether, Terence Tao; a test checks one per era, in order, each with a portrait), with **Portrait credits** (author, license, source) under them. On phones the row scrolls sideways.
+  - **What's covered** ("All four units of the SCSA syllabus, with tutorials for 69 skills and practice questions to print or answer online", linking the tutorials and practice questions indexes): the units and their sections, once per public course under its name. Each course gives its own tutorial count, and past exams only where it has them (§8.7).
   - A closing panel: "Free to use, with no ads. Sign in with Google or email, or try it without an account." with **Start practicing**, then Tutorials, Practice Questions and Privacy Policy. Nothing promises the site stays free.
 - **Header, signed out:** **Tutorials** and **Sign in** (hidden on the login page).
 - **After signing in**, the login page goes back to the page that sent the student there (`?next=`, a path on this site only), else the course map.
-- **Page title:** "Intellectify: WACE Maths Specialist Practice Questions and Tutorials". **Description** (`SITE_DESCRIPTION` in `lib/seo.ts`): "Free WACE ATAR Mathematics Specialist practice questions, worksheets and tutorials for Years 11 and 12, from first steps to harder than any exam, with instant checking and marked written answers." The layout writes one description tag per page (its load's `meta.description`, or this one), with `og:title` (`meta.title`, or "Intellectify") and `og:description`.
+- **Page title:** "Intellectify: WACE Maths, Chemistry, and Physics Practice Questions". **Description** (`SITE_DESCRIPTION` in `lib/seo.ts`): "Free WACE ATAR practice questions, worksheets, and tutorials for Maths Specialist, Maths Methods, Chemistry, and Physics, Years 11 and 12, with instant checking and marked written answers." The layout writes one description tag per page (its load's `meta.description`, or this one), with `og:title` (`meta.title`, or "Intellectify") and `og:description`.
 - **Keywords stay out of the page.** Search terms (WACE, ATAR, Spec, worksheet, the course name) go in the title, the description and the structured data, which search engines read. What a student sees stays plain: the name, counts as labels, and at most one short line saying what helps them use the page. No paragraphs written for search engines.
 - **Titles name what students search for:** the skill, its section, WACE and the course. A tutorial is "Modulus, argument and polar form: Complex numbers, WACE Mathematics Specialist Tutorial", described as "Free WACE ATAR Mathematics Specialist tutorial on … (Unit 3, Complex numbers): <summary>", with "Mathematics Specialist, Unit 3, Year 12, Complex numbers" above its heading. The tutorials index is "Mathematics Specialist Tutorials for WACE ATAR"; the practice questions are below (§16.5c). Visible headings keep the plain names.
 - **Structured data** (schema.org JSON-LD, `jsonLdScript` in `lib/seo.ts`): on the home page a `WebSite` (the site name in results) and a `WebApplication` (educational, in a web browser, price 0 AUD, for WACE ATAR students in Western Australia, Years 11 and 12); on the tutorials index a `Course` listing its tutorials; on each tutorial a `LearningResource`, a breadcrumb trail and a `DefinedTermSet` of the glossary terms it defines (for "what is …" searches); on the practice questions index a `Course`, and on each skill's page a `LearningResource` (a worksheet) and a breadcrumb trail. Each public page has a canonical link on `https://intellectify.net`.
 - **Prerendered:** the home page, the privacy policy, each tutorials index, every tutorial, each practice questions index, every skill's practice questions and every topic are rendered at build time (`ssr` and `prerender` in their `+page.ts`, found by following links from the home page), so a search engine reads the title, description and the whole page without running the app. Before this, the page was empty until the app ran, and Google listed the home page as a bare "Intellectify" with no snippet. Their data loads with the page: the home page's at build time only (`+page.server.ts`, so the page carries what it shows, not the content files it was read from), a tutorial's with the page. They show at once, without waiting for sign-in (`isPrerenderedPath`), and Firebase starts only in the browser; signed in, the home page still goes to the course map once sign-in is known. app.html's default `<title>Intellectify</title>` is dropped from a page that sets its own (`hooks.server.ts`). `apps/web/scripts/check-build.mjs` fails the build if a public page is missing, or lacks text of its own or exactly one title, description, `og:title` and `og:description`.
+- **Change of State manual** (`/manual`, [`change-of-state.md`](change-of-state.md) §12.1): public and prerendered too, but `noindex` and out of the sitemap until the game can be played.
 - **Indexing:** the home page, the tutorials (§3.1), the practice questions (§16.5c), the topics (§16.5d) and the privacy policy open without signing in, so they're the pages in search. A shared problem opens read-only (§16.4c), so a search result for one shows the question, not a sign-in form. Every other page sends signed-out visitors to the login page, which is `noindex`, so those addresses stay out of results rather than showing as copies of a sign-in form.
 - **robots.txt and sitemap.xml** come from the Worker (`worker/lib/robots.ts`). On `intellectify.net`: everything allowed except `/api/`, `/admin`, `/dev` and `/__/`, and the sitemap: the home page, the privacy policy, and each course's tutorials and practice questions, each after its index (read from the content files). On any other host (branch previews): `Disallow: /` and no sitemap, so previews are never indexed.
 - **Search Console** (owner, by hand): verify `intellectify.net` as a domain property and submit `https://intellectify.net/sitemap.xml`.
@@ -2140,7 +2282,7 @@ Answer checking, θ updates, rank, gate and roll-up computation, question select
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), course enrollments, total XP (§12.4), year group and WACE Rewind (§5.3a)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), courses signed up to and the default course (§2.2), total XP (§12.4), year group and WACE Rewind (§5.3a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
@@ -2166,6 +2308,7 @@ Leaderboards read `publicProfiles` once per tab every five minutes and sort in t
 ```
 apps/web/              SvelteKit app
 packages/engine/       rating, selection, ranks, roll-up, level, economy, school calendar (pure TS, unit-tested)
+packages/game/         Change of State rules: orders, battles, alliances, bots, forecasts, win warnings (pure TS, unit-tested, §15.2–15.4a)
 packages/checker/      answer checkers, intervals, form rules
 packages/content/      content schema and build, diagrams (spec → SVG), marking prompts, verify runner, batch question generator (generate/)
 content/curriculum/    <course>/course.yaml + <version>.yaml
@@ -2173,10 +2316,11 @@ content/syllabus/      source PDFs (gitignored)
 content/questions/     <course>/<unit>/<section>/<skill>.yaml
 content/tutorials/     <course>/<skillId>.md (one per skill) + glossary built from them
 content/schedules/     course outlines by school week (§8.5)
+content/change-of-state/manual/   the Change of State manual, one Markdown file an article (change-of-state.md §12.1)
 content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
-scripts/               SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
+scripts/               Change of State prototype (frontline_play.py) and the games the rules package is checked against (frontline_fixture.py); SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
 worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview, robots)
 netlify/               redirect page for the old Netlify address
 ```
@@ -2197,9 +2341,9 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Frontline (three maps, spawn draft, server-resolved rounds), the 1v1 minigames Divide, Draft, Exam Board and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Change of State on three hand-made maps with chat and server-resolved orders: Campaign, the main mode (growing cities, a tech tree, alliances), and Live, the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
-| 5: Chemistry, Physics | Science-specific answer types (see §19) + content |
+| 5: Chemistry, Physics | Answer types and skill trees (done); tutorials and questions (`docs/science-questions.md`) |
 | 6: Native apps | Capacitor iOS/Android builds |
 
 ---
@@ -2221,17 +2365,16 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Frontline: round length, troop yields, multipliers, combat losses, streak cap, leader bounty and edge-collapse timing (§15.3, §15.4).
-- Frontline map balance: spawn values, checked by bot simulation, then live win rates (§15.2).
-- Minigame lengths, Race lockout and bonus values (§15.5).
+- Change of State: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
+- Change of State map balance: start strength, checked by bot simulation, then live win rates (§15.2).
+- Campaign: map size, the science alert points, the Falls a fallen science city must be held, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
+- Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.
 
 **To tune in Phase 1**
-- XP values and the ~400 XP/hour assumption, checked against real usage so that level 500 stays at roughly 750 hours (§12.4).
+- XP values and the ~450 XP/hour assumption, checked against real usage so that level 500 stays at roughly 670 hours (§12.4).
 - Iterate Mode's factors (gains × 0.5, losses × 0.25), decay (× 0.9) and floor (0.2), checked against Iterate students' later first-try rates. A simulation put Iterate θ about +100 to +140 above ability after 100–200 questions (normal mode +45 to +70); the owner judged that acceptable because Iterate students spend longer and improve as they go. If θ proves inflated, the first levers are a larger loss factor or a lower floor (`docs/proposal-iterate-mode.md` §13).
 
 **To tune when the economy ships**
 - Lemma rates, institute and Conjecture costs and outputs, and the Time Warp (against the calibration targets in §13.3, including Rank-into-Rank after about 1.5 years of 1.5 hours a day, with bought packs), theorem costs and effects, corollary sizes, Axiom thresholds, pack sources, odds, pity (80 packs) and shop prices, per-era pack prices, and the staff-slot schedule (copies per extra slot and the cap, §13.3) (§13), so that an era set takes weeks, not days, and the whole collection stays a long-term goal.
 
-**Owner to specify later**
-- **Science answer types** (before Phase 5): unit-aware numeric answers, significant-figure rules, chemical formula and equation input, balanced-equation checking.

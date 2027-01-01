@@ -46,12 +46,12 @@ function spellings(extra: string): [string, string][] {
 export const unitName = (unit: string): string => SPELLINGS[unit]?.[0] ?? unit;
 
 /** Rewrite the LaTeX a unit can arrive in (MathLive, handwriting, \mathrm, \text) as plain text. */
-function plain(latex: string): string {
+export function plain(latex: string): string {
   let s = latex.trim();
   s = s.replace(/\\(?:,|;|:|!|quad|qquad|\s)|~/g, " ");
   s = s.replace(/\^\s*\{\s*\\circ\s*\}|\^\s*\\circ|\\degree|\\circ|°/g, "°");
-  // Powers of units only (m^{2}, h^{-1}), before and after \mathrm{…} is unwrapped.
-  const powers = (t: string) => t.replace(/(?<=[A-Za-z] ?)\^\s*\{\s*(-?\d)\s*\}/g, "^$1");
+  // Powers of units only (m^{2}, h^{-1}, never the number e^{-2}), before and after \mathrm{…} is unwrapped.
+  const powers = (t: string) => t.replace(/(?<=[A-Za-z] ?)(?<!(?:^|[^A-Za-z])e ?)\^\s*\{\s*(-?\d)\s*\}/g, "^$1");
   s = powers(s);
   // MathLive nests them: \operatorname{\mathrm{km}}.
   for (let prev = ""; prev !== s; ) {

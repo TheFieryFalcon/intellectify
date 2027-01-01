@@ -15,13 +15,13 @@ interface Course {
 }
 
 /**
- * Every public page: the fixed ones, then each course's tutorials (after their index and the topics), worksheets
+ * Every public page: the fixed ones, then each public course's (SPEC §2.2) tutorials (after their index and the topics), worksheets
  * (after their index) and past papers (after their index) (SPEC §3.1, §8.7, §16.5c, §16.5d). A topic is listed once
  * any of its skills has a tutorial or questions; past papers once the course has any.
  */
 export async function sitemapPaths(read: ReadContent): Promise<string[]> {
-  const index = (await read("index.json")) as { id: string }[] | null;
-  const courses = Array.isArray(index) ? index : [];
+  const index = (await read("index.json")) as { id: string; public?: boolean }[] | null;
+  const courses = Array.isArray(index) ? index.filter((c) => c.public !== false) : [];
   const per = await Promise.all(
     courses.map(async ({ id }) => {
       const course = (await read(`${id}/course.json`)) as Course | null;

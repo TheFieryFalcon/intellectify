@@ -2,9 +2,9 @@
   import PastExamQuestions from "$lib/components/pastPapers/PastExamQuestions.svelte";
   import { setGlossarySkill } from "$lib/glossary.svelte";
   import { page } from "$app/state";
-  import Markdown from "$lib/components/Markdown.svelte";
   import ReportButton from "$lib/components/ReportButton.svelte";
-  import { indexSkills } from "$lib/content";
+  import TutorialText from "$lib/components/TutorialText.svelte";
+  import { indexSkills, syllabusLabel } from "$lib/content";
   import { profileFor } from "$lib/profile.svelte";
   import { readingSeconds } from "$lib/reading";
   import { session } from "$lib/session.svelte";
@@ -134,7 +134,7 @@
       <h1>{entry?.skill.name}</h1>
       {#if entry}
         <p class="meta">
-          <span class="dp">{[...entry.skill.dotPoints, ...entry.skill.reviewDotPoints].join(", ")}</span>
+          <span class="dp">{syllabusLabel(entry.skill)}</span>
           {#if prereqs.length || entry.skill.external.length}
             <span class="label">Builds on</span>
             {#each prereqs as k (k.id)}
@@ -144,7 +144,7 @@
           {/if}
         </p>
       {/if}
-      <Markdown text={tutorial.markdown} />
+      <TutorialText markdown={tutorial.markdown} />
     </article>
     <p class="end" bind:this={end}>
       {#if earned}<span class="xp">+{earned} XP</span>{/if}
@@ -181,7 +181,6 @@
   .chip.ext { color: var(--muted); }
   article { line-height: 1.65; max-width: 68ch; }
   article :global(h2) { font-size: 20px; margin: 28px 0 8px; }
-  article :global(h3) { font-family: var(--font-body); font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
   article :global(strong) { font-weight: 600; }
   article :global(ul) { padding-left: 20px; }
   article :global(li) { margin: 4px 0; }

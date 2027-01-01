@@ -25,6 +25,14 @@ describe("claiming anonymous progress", () => {
     expect(m.questionXpAt.q1).toBe(5);
     expect(mergeProfile({ ...emptyProfile() }, from, day).placement!.mark).toBe(50);
   });
+  it("keeps the account's own courses, else takes the anonymous ones (SPEC §2.2)", () => {
+    const day = "2026-12-19";
+    const from = { ...emptyProfile(), courses: ["methods"], defaultCourse: "methods" };
+    const own = mergeProfile({ ...emptyProfile(), courses: ["specialist", "methods"], defaultCourse: "specialist" }, from, day);
+    expect([own.courses, own.defaultCourse]).toEqual([["specialist", "methods"], "specialist"]);
+    const none = mergeProfile({ ...emptyProfile() }, from, day);
+    expect([none.courses, none.defaultCourse]).toEqual([["methods"], "methods"]);
+  });
   it("combines earned achievements", () => {
     const m = mergeAchievements({ stats: { counts: { a: 1 } }, earned: { P1: 10 } }, { stats: { counts: { a: 5 } }, earned: { P1: 5, P2: 7 } });
     expect(m!.earned).toEqual({ P1: 5, P2: 7 });

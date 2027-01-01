@@ -1,0 +1,2369 @@
+# Expected value, variance and standard deviation for discrete random variables (3.3.5, 3.3.6, 3.3.8): practice, Tiers 1–5.
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.discrete.expectation.mean-from-a-table
+  title: "The Mean From a Distribution Table"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1150
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { x1: 1, x2: 2, x3: 3, x4: 4, p1: '0.2', p2: '0.4', p3: '0.3', p4: '0.1', k: '2.3' }
+    - { x1: 0, x2: 5, x3: 10, x4: 20, p1: '0.5', p2: '0.2', p3: '0.2', p4: '0.1', k: '5' }
+    - { x1: 2, x2: 3, x3: 5, x4: 8, p1: '0.3', p2: '0.25', p3: '0.25', p4: '0.2', k: '4.2' }
+    - { x1: -2, x2: 0, x3: 1, x4: 4, p1: '0.1', p2: '0.35', p3: '0.3', p4: '0.25', k: '1.1' }
+  stem: |
+    Find $E(X)$.
+
+    | $x$ | {{x1}} | {{x2}} | {{x3}} | {{x4}} |
+    |---|---|---|---|---|
+    | $P(X = x)$ | {{p1}} | {{p2}} | {{p3}} | {{p4}} |
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    Multiply each value by its probability and add:
+    $$E(X) = {{x1}} \times {{p1}} + {{x2}} \times {{p2}} + {{x3}} \times {{p3}} + {{x4}} \times {{p4}} = {{k}}.$$
+  verify: |
+    def answers(x1, x2, x3, x4, p1, p2, p3, p4, **rest):
+        P = [Rational(str(p)) for p in (p1, p2, p3, p4)]
+        assert sum(P) == 1
+        return {"a": sum(x*p for x, p in zip((x1, x2, x3, x4), P))}
+
+- id: meth.discrete.expectation.spread-from-two-means
+  title: "The Standard Deviation From E(X) and E(X²)"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1170
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { m: '5', s: '34', m2: '25', v: '9', k: '3' }
+    - { m: '4', s: '18.25', m2: '16', v: '2.25', k: '1.5' }
+    - { m: '2.5', s: '8.5', m2: '6.25', v: '2.25', k: '1.5' }
+    - { m: '6', s: '40.41', m2: '36', v: '4.41', k: '2.1' }
+  stem: |
+    A random variable $X$ has $E(X) = {{m}}$ and $E(X^2) = {{s}}$. Find the standard deviation of $X$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    First find the variance: $\text{Var}(X) = E(X^2) - \left(E(X)\right)^2 = {{s}} - {{m2}} = {{v}}$.
+
+    The standard deviation is its square root: $\sqrt{ {{v}} } = {{k}}$.
+  verify: |
+    def answers(m, s, **rest):
+        m, s = Rational(str(m)), Rational(str(s))
+        return {"a": sqrt(s - m**2)}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.discrete.expectation.variance-from-a-table
+  title: "Mean and Variance From a Table"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1310
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { p0: '0.4', p1: '0.3', p2: '0.2', p3: '0.1', m: '1', s: '2', v: '1' }
+    - { p0: '0.3', p1: '0.3', p2: '0.3', p3: '0.1', m: '1.2', s: '2.4', v: '0.96' }
+    - { p0: '0.2', p1: '0.5', p2: '0.1', p3: '0.2', m: '1.3', s: '2.7', v: '1.01' }
+    - { p0: '0.5', p1: '0.2', p2: '0.1', p3: '0.2', m: '1', s: '2.4', v: '1.4' }
+  stem: |
+    $X$ is the number of parcels a house gets in a week.
+
+    | $x$ | 0 | 1 | 2 | 3 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | {{p0}} | {{p1}} | {{p2}} | {{p3}} |
+  parts:
+    - id: a
+      prompt: Find $E(X)$.
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find $\text{Var}(X)$. Give the exact value.
+      rating: 1310
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $E(X) = 0 + 1 \times {{p1}} + 2 \times {{p2}} + 3 \times {{p3}} = {{m}}$.
+
+    **(b)** $E(X^2) = 0 + 1 \times {{p1}} + 4 \times {{p2}} + 9 \times {{p3}} = {{s}}$. So
+    $$\text{Var}(X) = {{s}} - {{m}}^2 = {{v}}.$$
+  verify: |
+    def answers(p0, p1, p2, p3, **rest):
+        P = [Rational(str(p)) for p in (p0, p1, p2, p3)]
+        assert sum(P) == 1
+        m = sum(x*p for x, p in enumerate(P))
+        return {"a": m, "b": sum((x - m)**2*p for x, p in enumerate(P))}
+
+- id: meth.discrete.expectation.raffle-ticket
+  title: "Is the Raffle Ticket Worth It?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1290
+  responseSkills: { calculation: 1240, reading: 1260 }
+  variants:
+    - { n: 500, A: 400, m: 4, B: 50, c: 2, t: 600, e: '1.2', k: '-0.80' }
+    - { n: 200, A: 150, m: 5, B: 20, c: 3, t: 250, e: '1.25', k: '-1.75' }
+    - { n: 1000, A: 1500, m: 10, B: 50, c: 5, t: 2000, e: '2', k: '-3.00' }
+    - { n: 400, A: 300, m: 6, B: 30, c: 2, t: 480, e: '1.2', k: '-0.80' }
+  stem: |
+    A raffle has {{n}} tickets. There is one first prize of \${{A}} and there are {{m}} second prizes of \${{B}}. A ticket costs \${{c}}. Find the expected gain, in dollars, of a person who buys one ticket. Give a loss as a negative number.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    The expected prize is
+    $${{A}} \times \frac{1}{ {{n}} } + {{B}} \times \frac{ {{m}} }{ {{n}} } = \frac{ {{t}} }{ {{n}} } = {{e}} \text{ dollars}.$$
+
+    The ticket costs \${{c}} whether it wins or not, so the expected gain is ${{e}} - {{c}} = {{k}}$ dollars.
+  verify: |
+    def answers(n, A, m, B, c, **rest):
+        gains = [(A - c, 1), (B - c, m), (-c, n - 1 - m)]
+        return {"a": sum(g*Rational(w, n) for g, w in gains)}
+
+- id: meth.discrete.expectation.even-numbers-on-a-wheel
+  title: "The Center of a Symmetrical Distribution"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1260
+  responseSkills: { reasoning: 1260, calculation: 1210 }
+  variants:
+    - { a: 2, b: 4, c: 6, d: 8, e: 10 }
+    - { a: 1, b: 5, c: 9, d: 13, e: 17 }
+    - { a: 10, b: 15, c: 20, d: 25, e: 30 }
+    - { a: 3, b: 6, c: 9, d: 12, e: 15 }
+  stem: |
+    A random variable $X$ takes the values ${{a}}$, ${{b}}$, ${{c}}$, ${{d}}$ and ${{e}}$. The first and last values each have probability $p$, the second and fourth each have probability $q$, and the middle one has probability $r$. Find $E(X)$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The values are equally spaced, and the probabilities are the same on both sides of ${{c}}$. So the distribution is symmetrical, and its mean is in the middle: $E(X) = {{c}}$.
+
+    To check, add the pairs: ${{a}}p + {{e}}p = 2 \times {{c}}p$ and ${{b}}q + {{d}}q = 2 \times {{c}}q$. So $E(X) = {{c}}(2p + 2q + r) = {{c}} \times 1$.
+  verify: |
+    def answers(a, b, c, d, e, **rest):
+        p, q = symbols("p q")
+        r = 1 - 2*p - 2*q
+        return {"a": simplify(a*p + b*q + c*r + d*q + e*p)}
+
+- id: meth.discrete.expectation.greatest-spread
+  title: "Which Distribution Is the Most Spread Out?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1270
+  responseSkills: { reasoning: 1270 }
+  stem: |
+    The table gives the probability distributions of four random variables. Each of them has a mean of 3.
+
+    | Value | 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|
+    | $P(A = x)$ | 0 | 0 | 1 | 0 | 0 |
+    | $P(B = x)$ | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
+    | $P(C = x)$ | 0.5 | 0 | 0 | 0 | 0.5 |
+    | $P(D = x)$ | 0.1 | 0.2 | 0.4 | 0.2 | 0.1 |
+
+    Which has the greatest standard deviation?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: '$A$' }
+        - { id: b, text: '$B$' }
+        - { id: c, text: '$C$' }
+        - { id: d, text: '$D$' }
+      answer: { type: mcq, key: c }
+  solution: |
+    The standard deviation measures how far the values are from the mean, 3. The greatest distance possible here is 2, at the values 1 and 5.
+
+    $C$ is always 2 away from the mean, so its standard deviation is 2. The others are sometimes closer, so theirs are smaller. $A$ never changes, so its standard deviation is 0.
+
+- id: meth.discrete.expectation.one-gap-in-the-table
+  title: "Filling a Gap to Find the Mean"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1290
+  responseSkills: { calculation: 1240 }
+  variants:
+    - { a: '0.2', b: '0.2', t: '0.6', p: '0.2', q: '0.4', k: '5.2' }
+    - { a: '0.15', b: '0.4', t: '0.45', p: '0.15', q: '0.3', k: '5.9' }
+    - { a: '0.3', b: '0.1', t: '0.6', p: '0.2', q: '0.4', k: '4.6' }
+    - { a: '0.05', b: '0.35', t: '0.6', p: '0.2', q: '0.4', k: '6.1' }
+  stem: |
+    $X$ takes the values 2, 4, 6 and 8 with probabilities {{a}}, $p$, $2p$ and {{b}}.
+  parts:
+    - id: a
+      prompt: Find $p$.
+      rating: 1200
+      answer: { type: numeric, key: '{{p}}', rounding: probability }
+    - id: b
+      prompt: Find $E(X)$.
+      rating: 1290
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** The probabilities add to 1, so ${{a}} + 3p + {{b}} = 1$. This gives $3p = {{t}}$ and $p = {{p}}$.
+
+    **(b)** $E(X) = 2 \times {{a}} + 4 \times {{p}} + 6 \times {{q}} + 8 \times {{b}} = {{k}}$.
+  verify: |
+    def answers(a, b, **rest):
+        a, b = Rational(str(a)), Rational(str(b))
+        p = symbols("p")
+        P = solve(a + 3*p + b - 1, p)[0]
+        return {"a": P, "b": 2*a + 4*P + 6*2*P + 8*b}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.discrete.expectation.two-unknown-probabilities
+  title: "Two Unknown Probabilities and a Mean"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1420
+  responseSkills: { calculation: 1380, reasoning: 1400 }
+  variants:
+    - { c: '0.2', d: '0.1', m: '2', a: '0.3', b: '0.4', s: '0.7', t: '1.5', u: '0.8', e: '6.4', v: '2.4', k: '\sqrt{2.4}', ap: ' \approx 1.55' }
+    - { c: '0.15', d: '0.2', m: '2.15', a: '0.4', b: '0.25', s: '0.65', t: '1.15', u: '0.5', e: '7.65', v: '3.0275', k: '\sqrt{3.0275}', ap: ' \approx 1.74' }
+    - { c: '0.4', d: '0.1', m: '1.6', a: '0.2', b: '0.3', s: '0.5', t: '1.1', u: '0.6', e: '5.4', v: '2.84', k: '\sqrt{2.84}', ap: ' \approx 1.69' }
+    - { c: '0.3', d: '0.2', m: '1.8', a: '0.35', b: '0.15', s: '0.5', t: '0.8', u: '0.3', e: '6.7', v: '3.46', k: '\sqrt{3.46}', ap: ' \approx 1.86' }
+  stem: |
+    The table shows the probability distribution of $X$, and $E(X) = {{m}}$.
+
+    | $x$ | 0 | 1 | 3 | 5 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | {{c}} | $a$ | $b$ | {{d}} |
+  parts:
+    - id: a
+      prompt: Find $a$.
+      rating: 1390
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find $b$.
+      rating: 1390
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
+    - id: c
+      prompt: Find the standard deviation of $X$.
+      rating: 1420
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a), (b)** There are two unknowns, so write two equations.
+
+    - The probabilities add to 1: $a + b = 1 - {{c}} - {{d}} = {{s}}$.
+    - The mean is {{m}}: $a + 3b + 5 \times {{d}} = {{m}}$, so $a + 3b = {{t}}$.
+
+    Subtract the first from the second: $2b = {{u}}$. So $b = {{b}}$ and $a = {{a}}$.
+
+    **(c)** $E(X^2) = {{a}} + 9 \times {{b}} + 25 \times {{d}} = {{e}}$. So $\text{Var}(X) = {{e}} - {{m}}^2 = {{v}}$, and the standard deviation is $\sqrt{ {{v}} }{{ap}}$.
+  verify: |
+    def answers(c, d, m, **rest):
+        c, d, m = (Rational(str(z)) for z in (c, d, m))
+        a, b = symbols("a b")
+        s = solve([a + b + c + d - 1, a + 3*b + 5*d - m], [a, b])
+        A, B = s[a], s[b]
+        assert A > 0 and B > 0
+        var = sum((x - m)**2*p for x, p in ((0, c), (1, A), (3, B), (5, d)))
+        return {"a": A, "b": B, "c": sqrt(var)}
+
+- id: meth.discrete.expectation.price-of-a-fair-game
+  title: "The Fair Price for Two Dice"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1420
+  responseSkills: { calculation: 1380, reading: 1400 }
+  variants:
+    - { A: 12, B: 6, T: 7, n: 6, list: '$(1, 6)$, $(2, 5)$, $(3, 4)$, $(4, 3)$, $(5, 2)$ and $(6, 1)$', s: 108, e: '3', k: '3.00' }
+    - { A: 9, B: 18, T: 5, n: 4, list: '$(1, 4)$, $(2, 3)$, $(3, 2)$ and $(4, 1)$', s: 126, e: '3.5', k: '3.50' }
+    - { A: 6, B: 9, T: 10, n: 2, list: '$(4, 6)$ and $(6, 4)$', s: 54, e: '1.5', k: '1.50' }
+    - { A: 15, B: 9, T: 9, n: 4, list: '$(3, 6)$, $(4, 5)$, $(5, 4)$ and $(6, 3)$', s: 126, e: '3.5', k: '3.50' }
+  stem: |
+    In a game, two fair dice are rolled. The player wins \${{A}} for a double (both dice the same), \${{B}} if the total is {{T}} (but not a double), and nothing otherwise. How much, in dollars, should it cost to play if the game is to be fair?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    There are 36 equally likely results. Six of them are doubles. The number of results that are not doubles and have a total of {{T}} is {{n}}: {{list}}.
+
+    The expected amount won is
+    $${{A}} \times \frac{6}{36} + {{B}} \times \frac{ {{n}} }{36} = \frac{ {{s}} }{36} = {{e}}.$$
+
+    The game is fair if the cost is equal to the expected amount won, which is \${{k}}.
+  verify: |
+    def answers(A, B, T, **rest):
+        tot = 0
+        for i in range(1, 7):
+            for j in range(1, 7):
+                tot += A if i == j else B if i + j == T else 0
+        return {"a": Rational(tot, 36)}
+
+- id: meth.discrete.expectation.phone-insurance
+  title: "Setting the Price of Phone Insurance"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1430
+  responseSkills: { calculation: 1390, reading: 1420 }
+  variants:
+    - { p: '0.02', q: '0.1', A: 900, B: 250, g: 15, n: 3000, r: 180, a1: '18', b1: '25', e: '43', k0: '58', k: '58.00', t: 45000, d: 70, u0: '7', u: '7.00' }
+    - { p: '0.03', q: '0.08', A: 800, B: 300, g: 20, n: 2000, r: 200, a1: '24', b1: '24', e: '48', k0: '68', k: '68.00', t: 40000, d: 100, u0: '8', u: '8.00' }
+    - { p: '0.01', q: '0.12', A: 1200, B: 200, g: 18, n: 5000, r: 150, a1: '12', b1: '24', e: '36', k0: '54', k: '54.00', t: 90000, d: 50, u0: '6', u: '6.00' }
+    - { p: '0.04', q: '0.05', A: 600, B: 320, g: 12, n: 4000, r: 200, a1: '24', b1: '16', e: '40', k0: '52', k: '52.00', t: 48000, d: 120, u0: '6', u: '6.00' }
+  stem: |
+    A company insures phones for a year. The probability that a phone is lost in the year is {{p}}, and then the company pays \${{A}}. The probability that it is damaged (but not lost) is {{q}}, and then the company pays \${{B}}. No phone makes more than one claim.
+  parts:
+    - id: a
+      prompt: What yearly price, in dollars, would give the company an expected profit of \${{g}} per phone?
+      rating: 1400
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: b
+      prompt: The company sells {{n}} policies at this price. What total profit, in dollars, does it expect?
+      rating: 1330
+      answer: { type: numeric, key: '{{t}}', rounding: money }
+    - id: c
+      prompt: The company works out that it could also repair damaged phones itself, for \${{r}} each instead of \${{B}}. By how many dollars could it cut the price and still expect the same profit?
+      rating: 1430
+      answer: { type: numeric, key: '{{u}}', rounding: money }
+  solution: |
+    **(a)** The expected payment per phone is
+    $${{A}} \times {{p}} + {{B}} \times {{q}} = {{a1}} + {{b1}} = {{e}}.$$
+
+    The profit is the price minus the payment. For an expected profit of \${{g}}, the price has to be ${{e}} + {{g}} = {{k0}}$, which is \${{k}}.
+
+    **(b)** The company expects \${{g}} from each of {{n}} policies, so ${{g}} \times {{n}} = {{t}}$, which is \${{t}}.00.
+
+    **(c)** Each damaged phone would cost ${{B}} - {{r}} = {{d}}$ dollars less. This happens with probability {{q}}, so the expected saving per phone is ${{d}} \times {{q}} = {{u0}}$. The price could be cut by \${{u}}.
+  verify: |
+    def answers(p, q, A, B, g, n, r, **rest):
+        p, q = Rational(str(p)), Rational(str(q))
+        price = symbols("price")
+        profit = lambda b: (price - A)*p + (price - b)*q + price*(1 - p - q)
+        old = solve(profit(B) - g, price)[0]
+        new = solve(profit(r) - g, price)[0]
+        return {"a": old, "b": g*n, "c": old - new}
+
+- id: meth.discrete.expectation.an-unknown-value
+  title: "An Unknown Value in the Table"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1410
+  responseSkills: { calculation: 1370, reasoning: 1380 }
+  variants:
+    - { p: '0.3', q: '0.5', r: '0.2', m: '4.9', t: '1.8', c: 9, c2: 81, s: '29.9', v: '5.89' }
+    - { p: '0.4', q: '0.2', r: '0.4', m: '5', t: '3.2', c: 8, c2: 64, s: '32.2', v: '7.2' }
+    - { p: '0.25', q: '0.5', r: '0.25', m: '4.75', t: '1.75', c: 7, c2: 49, s: '25.75', v: '3.1875' }
+    - { p: '0.5', q: '0.4', r: '0.1', m: '4', t: '1', c: 10, c2: 100, s: '22', v: '6' }
+  stem: |
+    $X$ takes the value 2 with probability {{p}}, the value 5 with probability {{q}} and the value $c$ with probability {{r}}. The mean of $X$ is {{m}}.
+  parts:
+    - id: a
+      prompt: Find $c$.
+      rating: 1340
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find $\text{Var}(X)$. Give the exact value.
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** $2 \times {{p}} + 5 \times {{q}} + {{r}}c = {{m}}$, so ${{r}}c = {{t}}$ and $c = {{c}}$.
+
+    **(b)** $E(X^2) = 4 \times {{p}} + 25 \times {{q}} + {{c2}} \times {{r}} = {{s}}$. So $\text{Var}(X) = {{s}} - {{m}}^2 = {{v}}$.
+  verify: |
+    def answers(p, q, r, m, **rest):
+        p, q, r, m = (Rational(str(z)) for z in (p, q, r, m))
+        c = symbols("c")
+        C = solve(2*p + 5*q + r*c - m, c)[0]
+        return {"a": C, "b": sum((x - m)**2*w for x, w in ((2, p), (5, q), (C, r)))}
+
+- id: meth.discrete.expectation.probability-from-a-variance
+  title: "Two Probabilities With the Same Variance"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470 }
+  variants:
+    - { a: 0, b: 10, v: '16', mu: '10p', d: 10, D: 100, w: '0.16', k: '0.2', l: '0.8' }
+    - { a: 2, b: 7, v: '6', mu: '2 + 5p', d: 5, D: 25, w: '0.24', k: '0.4', l: '0.6' }
+    - { a: 5, b: 15, v: '9', mu: '5 + 10p', d: 10, D: 100, w: '0.09', k: '0.1', l: '0.9' }
+    - { a: 0, b: 20, v: '84', mu: '20p', d: 20, D: 400, w: '0.21', k: '0.3', l: '0.7' }
+  stem: |
+    A random variable $X$ takes the value {{a}} with probability $1 - p$ and the value {{b}} with probability $p$. Its variance is {{v}}. Find all possible values of $p$.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k}}', '{{l}}'] }
+  solution: |
+    The mean is ${{a}}(1 - p) + {{b}}p = {{mu}}$.
+
+    The distances from the mean are ${{d}}p$ for the value {{a}} and ${{d}}(1 - p)$ for the value {{b}}. So
+    $$\text{Var}(X) = ({{d}}p)^2(1 - p) + ({{d}}(1 - p))^2p = {{D}}p(1 - p)\left(p + (1 - p)\right) = {{D}}p(1 - p).$$
+
+    This is {{v}}, so $p(1 - p) = {{w}}$. That is $p^2 - p + {{w}} = 0$, or $(p - {{k}})(p - {{l}}) = 0$.
+
+    Both $p = {{k}}$ and $p = {{l}}$ are probabilities, so both are possible.
+  verify: |
+    def answers(a, b, v, **rest):
+        p = symbols("p")
+        v = Rational(str(v))
+        m = a*(1 - p) + b*p
+        s = solve(expand((a - m)**2*(1 - p) + (b - m)**2*p - v), p)
+        return {"a": [z for z in s if 0 <= z <= 1]}
+
+- id: meth.discrete.expectation.vouchers-in-a-box
+  title: "Two Vouchers From a Box"
+  skills: { primary: meth.discrete.expectation, secondary: [meth.probability.conditional] }
+  subsection: "Expected value"
+  rating: 1450
+  responseSkills: { calculation: 1410, reasoning: 1430, synthesis: 1450 }
+  variants:
+    - { a: 6, b: 4, x: 5, y: 20, n: 10, a1: 5, b1: 3, n1: 9, p1: '\frac{1}{3}', p2: '\frac{2}{15}', p3: '\frac{8}{15}', t1: 10, t2: 40, t3: 25, k: 22, wh: '\$25 and \$40', q: '\frac{2}{3}' }
+    - { a: 7, b: 3, x: 10, y: 30, n: 10, a1: 6, b1: 2, n1: 9, p1: '\frac{7}{15}', p2: '\frac{1}{15}', p3: '\frac{7}{15}', t1: 20, t2: 60, t3: 40, k: 32, wh: '\$40 and \$60', q: '\frac{8}{15}' }
+    - { a: 5, b: 5, x: 2, y: 10, n: 10, a1: 4, b1: 4, n1: 9, p1: '\frac{2}{9}', p2: '\frac{2}{9}', p3: '\frac{5}{9}', t1: 4, t2: 20, t3: 12, k: 12, wh: 'only \$20', q: '\frac{2}{9}' }
+    - { a: 8, b: 2, x: 10, y: 50, n: 10, a1: 7, b1: 1, n1: 9, p1: '\frac{28}{45}', p2: '\frac{1}{45}', p3: '\frac{16}{45}', t1: 20, t2: 100, t3: 60, k: 36, wh: '\$60 and \$100', q: '\frac{17}{45}' }
+  stem: |
+    A box holds {{a}} vouchers worth \${{x}} each and {{b}} vouchers worth \${{y}} each. A customer takes two at random, without replacement. Let $T$ be the total value in dollars.
+  parts:
+    - id: a
+      prompt: Find $E(T)$.
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Find the probability that $T$ is greater than $E(T)$.
+      rating: 1450
+      answer: { type: numeric, key: '{{q}}', rounding: probability }
+  solution: |
+    There are {{n}} vouchers. Find the probability of each possible total.
+
+    - Two of \${{x}}: $\dfrac{ {{a}} }{ {{n}} } \times \dfrac{ {{a1}} }{ {{n1}} } = {{p1}}$, with $T = {{t1}}$.
+    - Two of \${{y}}: $\dfrac{ {{b}} }{ {{n}} } \times \dfrac{ {{b1}} }{ {{n1}} } = {{p2}}$, with $T = {{t2}}$.
+    - One of each: $1 - {{p1}} - {{p2}} = {{p3}}$, with $T = {{t3}}$.
+
+    **(a)** $E(T) = {{t1}} \times {{p1}} + {{t2}} \times {{p2}} + {{t3}} \times {{p3}} = {{k}}$.
+
+    **(b)** The totals above this are {{wh}}, with probability ${{q}}$.
+  verify: |
+    from itertools import combinations
+    def answers(a, b, x, y, **rest):
+        t = [sum(c) for c in combinations([x]*a + [y]*b, 2)]
+        m = Rational(sum(t), len(t))
+        return {"a": m, "b": Rational(sum(1 for z in t if z > m), len(t))}
+
+- id: meth.discrete.expectation.a-mean-you-never-get
+  title: "An Average That Never Happens"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1400
+  responseSkills: { reasoning: 1400, clarity: 1360 }
+  words: { who: person }
+  stem: |
+    A game pays \$0 with probability $0.9$ and \$50 with probability $0.1$. It costs \$4 to play. {{who}} says, "The expected payment is \$5, so if I play once, I will get about \$5 and make a profit of about \$1."
+  parts:
+    - id: a
+      prompt: Explain what is right and what is wrong in what {{who}} says.
+      marks: 4
+      rubric:
+        criteria:
+          - { id: right, description: "Confirms that the expected payment is 50 × 0.1 = $5, so the expected gain is $1", points: 1, dimension: reasoning }
+          - { id: once, description: "Says that one game pays $0 or $50, never about $5, and that the most likely result is to lose $4 (probability 0.9)", points: 1, dimension: reasoning }
+          - { id: long-run, description: "Explains that the expected value is the average payment over a large number of games", points: 1, dimension: reasoning }
+          - { id: clear, description: "Separates clearly what happens in one game from what happens in the long run", points: 1, dimension: clarity }
+  solution: |
+    **What is right.** The expected payment is $0 \times 0.9 + 50 \times 0.1 = 5$ dollars. The game costs \$4, so the expected gain is \$1.
+
+    **What is wrong.** An expected value isn't what we expect in a single game. One game pays either \$0 or \$50. It never pays about \$5. If {{who}} plays once, the probability of losing \$4 is $0.9$, so a loss is by far the most likely result.
+
+    The expected value is a long-run average. If the game were played a large number of times, the average payment would get close to \$5, and the average gain would get close to \$1 per game.
+
+- id: meth.discrete.expectation.within-one-standard-deviation
+  title: "Within One Standard Deviation of the Mean"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1420 }
+  variants:
+    - { e1: 'x', lo1: 1, hi1: 5, f: 'x', s: 15, xs: '1, 2, 3, 4, 5', list: '$\frac{1}{15}$, $\frac{2}{15}$, $\frac{3}{15}$, $\frac{4}{15}$ and $\frac{5}{15}$', m: '\frac{11}{3}', sd: '\frac{\sqrt{14}}{3}', e: 15, v: '\frac{14}{9}', ds: '1.25', lo: '2.42', hi: '4.91', ins: '3 and 4', k: '\frac{7}{15}' }
+    - { e1: '6-x', lo1: 1, hi1: 5, f: '6 - x', s: 15, xs: '1, 2, 3, 4, 5', list: '$\frac{5}{15}$, $\frac{4}{15}$, $\frac{3}{15}$, $\frac{2}{15}$ and $\frac{1}{15}$', m: '\frac{7}{3}', sd: '\frac{\sqrt{14}}{3}', e: 7, v: '\frac{14}{9}', ds: '1.25', lo: '1.09', hi: '3.58', ins: '2 and 3', k: '\frac{7}{15}' }
+    - { e1: 'x**2', lo1: 1, hi1: 3, f: 'x^2', s: 14, xs: '1, 2, 3', list: '$\frac{1}{14}$, $\frac{4}{14}$ and $\frac{9}{14}$', m: '\frac{18}{7}', sd: '\frac{\sqrt{19}}{7}', e: 7, v: '\frac{19}{49}', ds: '0.62', lo: '1.95', hi: '3.19', ins: '2 and 3', k: '\frac{13}{14}' }
+    - { e1: 'x+1', lo1: 0, hi1: 4, f: 'x + 1', s: 15, xs: '0, 1, 2, 3, 4', list: '$\frac{1}{15}$, $\frac{2}{15}$, $\frac{3}{15}$, $\frac{4}{15}$ and $\frac{5}{15}$', m: '\frac{8}{3}', sd: '\frac{\sqrt{14}}{3}', e: '\frac{26}{3}', v: '\frac{14}{9}', ds: '1.25', lo: '1.42', hi: '3.91', ins: '2 and 3', k: '\frac{7}{15}' }
+  requiresCalculator: true
+  stem: |
+    A discrete random variable $X$ has the probability function $P(X = x) = \dfrac{ {{f}} }{ {{s}} }$ for $x = {{xs}}$. Its mean is $\mu$ and its standard deviation is $\sigma$.
+  parts:
+    - id: a
+      prompt: Find $\mu$.
+      rating: 1330
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find $\sigma$.
+      rating: 1390
+      answer: { type: numeric, key: '{{sd}}' }
+    - id: c
+      prompt: Find the probability that $X$ is within one standard deviation of its mean.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+  solution: |
+    The probabilities are {{list}}.
+
+    **(a)** $\mu = \sum x P(X = x) = {{m}}$.
+
+    **(b)** $E(X^2) = \sum x^2 P(X = x) = {{e}}$, so $\text{Var}(X) = {{e}} - \left({{m}}\right)^2 = {{v}}$ and $\sigma = \sqrt{ {{v}} } \approx {{ds}}$.
+
+    **(c)** $X$ must be between $\mu - \sigma \approx {{lo}}$ and $\mu + \sigma \approx {{hi}}$. The values in this interval are {{ins}}. Their probabilities add to ${{k}}$.
+  verify: |
+    def answers(e1, lo1, hi1, **rest):
+        x = symbols("x")
+        f = {z: sympify(e1).subs(x, z) for z in range(lo1, hi1 + 1)}
+        t = sum(f.values())
+        P = {z: Rational(f[z], t) for z in f}
+        m = sum(z*P[z] for z in P)
+        v = sum((z - m)**2*P[z] for z in P)
+        return {"a": m, "b": sqrt(v), "c": sum(P[z] for z in P if (z - m)**2 < v)}
+
+- id: meth.discrete.expectation.up-to-three-tries
+  title: "Up to Three Attempts at a Driving Test"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1440
+  responseSkills: { calculation: 1410, reading: 1430 }
+  variants:
+    - { p: '0.6', c: 150, q: '0.4', p2: '0.24', p3: '0.16', m: '1.56', k0: '234', k: '234.00', w: '0.936' }
+    - { p: '0.5', c: 120, q: '0.5', p2: '0.25', p3: '0.25', m: '1.75', k0: '210', k: '210.00', w: '0.875' }
+    - { p: '0.7', c: 200, q: '0.3', p2: '0.21', p3: '0.09', m: '1.39', k0: '278', k: '278.00', w: '0.973' }
+    - { p: '0.4', c: 100, q: '0.6', p2: '0.24', p3: '0.36', m: '1.96', k0: '196', k: '196.00', w: '0.784' }
+  words: { who: person }
+  stem: |
+    {{who}} passes a driving test with probability {{p}} on each attempt, independently. {{who}} keeps trying until passing, but gives up after 3 attempts. Each attempt costs \${{c}}.
+  parts:
+    - id: a
+      prompt: Find the expected number of attempts.
+      rating: 1430
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the expected total cost in dollars.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: c
+      prompt: Find the probability that {{who}} passes in the end.
+      rating: 1400
+      answer: { type: numeric, key: '{{w}}', rounding: probability }
+  solution: |
+    Let $X$ be the number of attempts.
+
+    - $X = 1$ if the first attempt is a pass: probability {{p}}.
+    - $X = 2$ if the first is a fail and the second is a pass: ${{q}} \times {{p}} = {{p2}}$.
+    - $X = 3$ if the first two are fails, whatever happens on the third: ${{q}}^2 = {{p3}}$.
+
+    **(a)** $E(X) = 1 \times {{p}} + 2 \times {{p2}} + 3 \times {{p3}} = {{m}}$.
+
+    **(b)** The cost is \${{c}} for every attempt, so the expected cost is ${{c}} \times {{m}} = {{k0}}$, which is \${{k}}.
+
+    **(c)** {{who}} fails in the end only by failing three times. The probability of passing is $1 - {{q}}^3 = {{w}}$.
+  verify: |
+    from itertools import product
+    def answers(p, c, **rest):
+        p = Rational(str(p))
+        m = w = 0
+        for s in product([0, 1], repeat=3):
+            pr = 1
+            for z in s: pr *= p if z else 1 - p
+            n = s.index(1) + 1 if 1 in s else 3
+            m += n*pr
+            w += pr if 1 in s else 0
+        return {"a": m, "b": c*m, "c": w}
+
+- id: meth.discrete.expectation.choosing-an-investment
+  title: "Same Average, Different Risk"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, clarity: 1380 }
+  stem: |
+    A farmer can plant one of two crops. The profit, in thousands of dollars, depends on the season.
+
+    | Season | Dry | Average | Wet |
+    |---|---|---|---|
+    | Probability | 0.3 | 0.5 | 0.2 |
+    | Profit from barley | 20 | 30 | 45 |
+    | Profit from canola | 0 | 36 | 60 |
+  parts:
+    - id: a
+      prompt: Show that the two crops have the same expected profit.
+      marks: 1
+      rating: 1280
+      rubric:
+        criteria:
+          - { id: equal, description: "Finds that both expected profits are 30 (thousand dollars)", points: 1, dimension: calculation }
+    - id: b
+      prompt: Find the standard deviation of the profit from each crop, and use your answers to advise a farmer who can't afford a very bad year.
+      marks: 3
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: barley, description: "Finds the standard deviation for barley, about 8.66 thousand dollars (√75)", points: 1, dimension: calculation }
+          - { id: canola, description: "Finds the standard deviation for canola, about 21.63 thousand dollars (√468)", points: 1, dimension: calculation }
+          - { id: advise, description: "Advises barley, because its smaller standard deviation means that the profit stays closer to 30, so a very bad year is less likely", points: 1, dimension: clarity }
+  solution: |
+    **(a)** Barley: $20 \times 0.3 + 30 \times 0.5 + 45 \times 0.2 = 6 + 15 + 9 = 30$. Canola: $0 + 36 \times 0.5 + 60 \times 0.2 = 18 + 12 = 30$. Both have an expected profit of \$30 000.
+
+    **(b)** The variances are the means of the squared distances from 30.
+
+    - Barley: $10^2 \times 0.3 + 0 + 15^2 \times 0.2 = 30 + 45 = 75$, so $\sigma = \sqrt{75} \approx 8.66$, about \$8660.
+    - Canola: $30^2 \times 0.3 + 6^2 \times 0.5 + 30^2 \times 0.2 = 270 + 18 + 180 = 468$, so $\sigma = \sqrt{468} \approx 21.63$, about \$21 630.
+
+    Both crops make the same profit on average. But the profit from canola is much more spread out, and in a dry year it is nothing. A farmer who can't afford a very bad year should plant barley.
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.discrete.expectation.how-many-loaves
+  title: "How Many Loaves Should the Baker Bake?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1620
+  responseSkills: { calculation: 1570, reasoning: 1610, reading: 1580 }
+  variants:
+    - { c: 4, s: 10, p1: '0.1', p2: '0.3', p3: '0.4', p4: '0.2', cc: 8, t2: '0.9', t3: '0.6', n2: '1.9', d2: '11', e2: '11.00', g1: 6, g2: '5', g3: '2', g4: '-2', n: 3, k: '13.00' }
+    - { c: 3, s: 9, p1: '0.2', p2: '0.2', p3: '0.35', p4: '0.25', cc: 6, t2: '0.8', t3: '0.6', n2: '1.8', d2: '10.2', e2: '10.20', g1: 6, g2: '4.2', g3: '2.4', g4: '-0.75', n: 3, k: '12.60' }
+    - { c: 5, s: 8, p1: '0.15', p2: '0.25', p3: '0.4', p4: '0.2', cc: 10, t2: '0.85', t3: '0.6', n2: '1.85', d2: '4.8', e2: '4.80', g1: 3, g2: '1.8', g3: '-0.2', g4: '-3.4', n: 2, k: '4.80' }
+    - { c: 2, s: 12, p1: '0.1', p2: '0.2', p3: '0.3', p4: '0.4', cc: 4, t2: '0.9', t3: '0.7', n2: '1.9', d2: '18.8', e2: '18.80', g1: 10, g2: '8.8', g3: '6.4', g4: '2.8', n: 4, k: '28.00' }
+  stem: |
+    A baker makes a special loaf that costs \${{c}} to bake and sells for \${{s}}. Loaves that aren't sold on the day are thrown away. The table shows how many customers want one each day.
+
+    | Customers | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|
+    | Probability | {{p1}} | {{p2}} | {{p3}} | {{p4}} |
+  parts:
+    - id: a
+      prompt: The baker bakes 2 loaves. Find the expected profit in dollars.
+      rating: 1510
+      answer: { type: numeric, key: '{{e2}}', rounding: money }
+    - id: b
+      prompt: How many loaves should the baker bake for the greatest expected profit?
+      rating: 1620
+      answer: { type: numeric, key: '{{n}}' }
+    - id: c
+      prompt: What is this greatest expected profit in dollars?
+      rating: 1620
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    **(a)** Baking 2 loaves costs \${{cc}}. The baker sells 1 loaf with probability {{p1}}, and 2 loaves otherwise. The expected number sold is $1 \times {{p1}} + 2 \times {{t2}} = {{n2}}$. The expected profit is ${{s}} \times {{n2}} - {{cc}} = {{d2}}$, which is \${{e2}}.
+
+    **(b)** Think about adding one more loaf at a time. An extra loaf always costs \${{c}}. It brings in \${{s}} only if there are enough customers to sell it.
+
+    - 1st loaf: always sold. It adds ${{s}} - {{c}} = {{g1}}$ dollars.
+    - 2nd loaf: sold with probability {{t2}}. It adds ${{s}} \times {{t2}} - {{c}} = {{g2}}$.
+    - 3rd loaf: sold with probability {{t3}}. It adds ${{s}} \times {{t3}} - {{c}} = {{g3}}$.
+    - 4th loaf: sold with probability {{p4}}. It adds ${{s}} \times {{p4}} - {{c}} = {{g4}}$.
+
+    Each loaf adds less than the one before. Keep adding loaves while the amount is positive: the baker should bake {{n}}.
+
+    **(c)** Add up the amounts from the first {{n}} loaves. The greatest expected profit is \${{k}}.
+  verify: |
+    def answers(c, s, p1, p2, p3, p4, **rest):
+        P = [Rational(str(z)) for z in (p1, p2, p3, p4)]
+        assert sum(P) == 1
+        prof = {b: sum((s*min(b, d) - c*b)*P[d - 1] for d in range(1, 5)) for b in range(0, 5)}
+        best = max(prof, key=lambda b: prof[b])
+        assert list(prof.values()).count(prof[best]) == 1
+        return {"a": prof[2], "b": best, "c": prof[best]}
+
+- id: meth.discrete.expectation.double-after-a-loss
+  title: "Doubling the Bet After Every Loss"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  variants:
+    - { p: '0.4', n: 4, ls: '1 + 2 + 4', m: 7, b: 8, L: 15, B2: 16, q: '0.6', Q: '0.1296', k: '-1.0736', kd: '-1.07' }
+    - { p: '0.45', n: 3, ls: '1 + 2', m: 3, b: 4, L: 7, B2: 8, q: '0.55', Q: '0.166375', k: '-0.331', kd: '-0.33' }
+    - { p: '0.48', n: 4, ls: '1 + 2 + 4', m: 7, b: 8, L: 15, B2: 16, q: '0.52', Q: '0.07311616', k: '-0.16985856', kd: '-0.17' }
+    - { p: '0.4', n: 5, ls: '1 + 2 + 4 + 8', m: 15, b: 16, L: 31, B2: 32, q: '0.6', Q: '0.07776', k: '-1.48832', kd: '-1.49' }
+  words: { who: person }
+  stem: |
+    In a game, a player bets an amount and either wins the same amount (with probability {{p}}) or loses the bet. {{who}} has a plan: bet \$1, and after every loss double the bet. {{who}} stops after the first win, or after {{n}} losses in a row.
+  parts:
+    - id: a
+      prompt: How many dollars does {{who}} gain altogether if the first win is on the last bet allowed?
+      rating: 1400
+      answer: { type: numeric, key: '1' }
+    - id: b
+      prompt: Find {{who}}'s expected gain in dollars. Give a loss as a negative number, to 2 decimal places.
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+  solution: |
+    **(a)** The losses before it are ${{ls}} = {{m}}$ dollars, and the last bet of \${{b}} wins \${{b}}. The gain is ${{b}} - {{m}} = 1$ dollar.
+
+    **(b)** The same thing happens whenever the first win comes: the win is always \$1 more than all the losses before it. So there are only two possible results.
+
+    - A win at some point: a gain of \$1.
+    - {{n}} losses in a row: a loss of ${{ls}} + {{b}} = {{L}}$ dollars. This has probability ${{q}}^{ {{n}} } = {{Q}}$.
+
+    The expected gain is
+    $$1 \times (1 - {{Q}}) - {{L}} \times {{Q}} = 1 - {{B2}} \times {{Q}} \approx {{kd}}.$$
+
+    The plan wins \$1 most of the time, but the rare big loss more than cancels this.
+  verify: |
+    def answers(p, n, **rest):
+        p = Rational(str(p))
+        total, lost, pr = 0, 0, Integer(1)
+        gains = []
+        for i in range(n):
+            bet = 2**i
+            gains.append(bet - lost)
+            total += pr*p*(bet - lost)
+            pr *= 1 - p
+            lost += bet
+        return {"a": gains[-1], "b": total - pr*lost}
+
+- id: meth.discrete.expectation.best-single-guess
+  title: "The Best Number to Guess"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1600
+  responseSkills: { proof: 1600, reasoning: 1590 }
+  stem: |
+    Before a random variable $X$ is observed, you must guess its value. Your guess is a number $c$, and your penalty is $(X - c)^2$. $X$ has mean $\mu$ and variance $\sigma^2$.
+  parts:
+    - id: a
+      prompt: Show that your expected penalty is $E(X^2) - 2c\mu + c^2$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: sum, description: "Writes the expected penalty as a sum of (x − c)² P(X = x) and expands the bracket", points: 1, dimension: reasoning }
+          - { id: three, description: "Recognizes the three sums as E(X²), μ and 1", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that the expected penalty is least when $c = \mu$, and find the least expected penalty.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: rewrite, description: "Writes the expected penalty as σ² + (c − μ)², or differentiates with respect to c", points: 1, dimension: proof }
+          - { id: least, description: "Shows that it is least at c = μ (a square is never negative, or the second derivative is positive)", points: 1, dimension: proof }
+          - { id: value, description: "States that the least expected penalty is σ²", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The expected penalty is
+    $$\sum (x - c)^2 P(X = x) = \sum x^2 P(X = x) - 2c\sum x P(X = x) + c^2\sum P(X = x).$$
+
+    The three sums are $E(X^2)$, $\mu$ and 1. So the expected penalty is $E(X^2) - 2c\mu + c^2$.
+
+    **(b)** Since $\sigma^2 = E(X^2) - \mu^2$, we can replace $E(X^2)$ by $\sigma^2 + \mu^2$:
+    $$E(X^2) - 2c\mu + c^2 = \sigma^2 + \mu^2 - 2c\mu + c^2 = \sigma^2 + (c - \mu)^2.$$
+
+    The first term doesn't depend on $c$. The second is a square, so it is never negative, and it is 0 only when $c = \mu$. So the expected penalty is least when $c = \mu$, and its least value is $\sigma^2$.
+
+    This gives another meaning to the variance: it is the penalty that remains even with the best guess.
+
+- id: meth.discrete.expectation.size-from-a-variance
+  title: "How Many Sides Does the Die Have?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1560 }
+  variants:
+    - { t: 21, u: 4, v: '\frac{21}{4}', s: 64, k: 8 }
+    - { t: 143, u: 12, v: '\frac{143}{12}', s: 144, k: 12 }
+    - { t: 133, u: 4, v: '\frac{133}{4}', s: 400, k: 20 }
+    - { t: 33, u: 4, v: '\frac{33}{4}', s: 100, k: 10 }
+  stem: |
+    A fair die has $n$ sides, numbered 1 to $n$, and $X$ is the number rolled. You may use the facts that
+    $$1 + 2 + \dots + n = \frac{n(n + 1)}{2} \quad \text{and} \quad 1^2 + 2^2 + \dots + n^2 = \frac{n(n + 1)(2n + 1)}{6}.$$
+  parts:
+    - id: a
+      prompt: Find $\text{Var}(X)$ in terms of $n$, in its simplest form.
+      rating: 1560
+      answer: { type: expression, key: '\frac{n^2 - 1}{12}', vars: { n: { domain: [1, 20] } } }
+    - id: b
+      prompt: The variance of $X$ is {{v}}. How many sides does the die have?
+      rating: 1570
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each number has probability $\dfrac{1}{n}$, so divide the two sums by $n$:
+    $$E(X) = \frac{n + 1}{2}, \qquad E(X^2) = \frac{(n + 1)(2n + 1)}{6}.$$
+
+    Then
+    $$\text{Var}(X) = \frac{(n + 1)(2n + 1)}{6} - \frac{(n + 1)^2}{4} = \frac{n + 1}{12}\left(2(2n + 1) - 3(n + 1)\right) = \frac{(n + 1)(n - 1)}{12} = \frac{n^2 - 1}{12}.$$
+
+    **(b)** $\dfrac{n^2 - 1}{12} = {{v}}$ gives $n^2 = {{s}}$, so $n = {{k}}$.
+  verify: |
+    def answers(t, u, **rest):
+        n, i = symbols("n i", positive=True, integer=True)
+        V = factor(summation(i**2, (i, 1, n))/n - (summation(i, (i, 1, n))/n)**2)
+        s = [z for z in range(1, 200) if V.subs(n, z) == Rational(t, u)]
+        assert len(s) == 1
+        return {"a": V, "b": s[0]}
+
+- id: meth.discrete.expectation.two-groups-together
+  title: "The Spread of Two Groups Put Together"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1610
+  responseSkills: { calculation: 1560, reasoning: 1600, reading: 1570 }
+  variants:
+    - { p: '0.6', a: '2', s: '1', b: '4', r: '2', q: '0.4', m: '2.8', e1: '5', e2: '20', e: '11', v: '3.16' }
+    - { p: '0.8', a: '1.5', s: '0.5', b: '3.5', r: '1.5', q: '0.2', m: '1.9', e1: '2.5', e2: '14.5', e: '4.9', v: '1.29' }
+    - { p: '0.5', a: '1', s: '0.5', b: '3', r: '1', q: '0.5', m: '2', e1: '1.25', e2: '10', e: '5.625', v: '1.625' }
+    - { p: '0.7', a: '2', s: '0.5', b: '5', r: '1.5', q: '0.3', m: '2.9', e1: '4.25', e2: '27.25', e: '11.15', v: '2.74' }
+  stem: |
+    A cafe records the number of coffees $X$ in each order. The probability that an order is from a regular customer is {{p}}. For these orders, the number of coffees has a mean of {{a}} and a standard deviation of {{s}}. For all other orders, it has a mean of {{b}} and a standard deviation of {{r}}. An order is chosen at random.
+  parts:
+    - id: a
+      prompt: Find $E(X)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find $\text{Var}(X)$. Give the exact value.
+      rating: 1610
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** In a large number of orders, a fraction {{p}} are from regular customers and have a mean of {{a}}. The other {{q}} have a mean of {{b}}. So
+    $$E(X) = {{p}} \times {{a}} + {{q}} \times {{b}} = {{m}}.$$
+
+    **(b)** We can't just average the two variances. That would leave out the distance between the two groups. But the mean of $X^2$ *can* be averaged in the same way, because it is a mean. For each group, $\text{Var} = E(X^2) - \mu^2$, so $E(X^2) = \sigma^2 + \mu^2$.
+
+    - Regular customers: ${{s}}^2 + {{a}}^2 = {{e1}}$.
+    - Other orders: ${{r}}^2 + {{b}}^2 = {{e2}}$.
+
+    For all the orders, $E(X^2) = {{p}} \times {{e1}} + {{q}} \times {{e2}} = {{e}}$. So
+    $$\text{Var}(X) = {{e}} - {{m}}^2 = {{v}}.$$
+  verify: |
+    def answers(p, a, s, b, r, **rest):
+        p, a, s, b, r = (Rational(str(z)) for z in (p, a, s, b, r))
+        # stand-in groups with the right means and spreads: each is mean ± sd with equal chances
+        d = [(a - s, p/2), (a + s, p/2), (b - r, (1 - p)/2), (b + r, (1 - p)/2)]
+        m = sum(x*w for x, w in d)
+        return {"a": m, "b": sum((x - m)**2*w for x, w in d)}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.discrete.expectation.roll-again-or-stop
+  title: "Keep the Roll or Roll Again?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1720
+  responseSkills: { calculation: 1670, reasoning: 1720, reading: 1670 }
+  variants:
+    - { n: 6, a: 4, m: '3.5', u: 3, l: 3, w: '5', k: '\frac{17}{4}', d: '4.25', b: 5 }
+    - { n: 8, a: 5, m: '4.5', u: 4, l: 4, w: '6.5', k: '\frac{11}{2}', d: '5.50', b: 6 }
+    - { n: 10, a: 6, m: '5.5', u: 5, l: 5, w: '8', k: '\frac{27}{4}', d: '6.75', b: 7 }
+    - { n: 16, a: 9, m: '8.5', u: 8, l: 8, w: '12.5', k: '\frac{21}{2}', d: '10.50', b: 11 }
+  stem: |
+    You roll a fair die with {{n}} sides, numbered 1 to {{n}}. You may keep the number, or roll once more and take the second number instead (even if it is lower). You are paid your final number in dollars, and you want the greatest expected payment.
+  parts:
+    - id: a
+      prompt: What is the smallest first roll that you should keep?
+      rating: 1600
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: Find your expected payment, as an exact number of dollars, if you play in the best way.
+      rating: 1700
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+    - id: c
+      prompt: Now suppose that you may roll again twice, so there are up to three rolls. What is the smallest *first* roll that you should keep?
+      rating: 1720
+      answer: { type: numeric, key: '{{b}}' }
+  solution: |
+    **(a)** If you roll again, the expected payment is the mean of one roll, ${{m}}$. So keep the first number if it is more than ${{m}}$. The smallest such number is {{a}}.
+
+    **(b)** The first roll is one of the {{u}} numbers from {{a}} to {{n}} with probability $\dfrac{ {{u}} }{ {{n}} }$, and then you keep it. The mean of these numbers is ${{w}}$. Otherwise you roll again and expect ${{m}}$. So the expected payment is
+    $$\frac{ {{u}} }{ {{n}} } \times {{w}} + \frac{ {{l}} }{ {{n}} } \times {{m}} = {{k}}.$$
+
+    **(c)** If you don't keep the first roll, you are left with exactly the game in part (b), which is worth ${{k}}$ dollars when it is played well. So keep the first roll only if it is more than this. Since ${{k}} = {{d}}$, the smallest number to keep is {{b}}.
+  verify: |
+    def answers(n, **rest):
+        one = Rational(sum(range(1, n + 1)), n)
+        two = sum(max(Rational(z), one) for z in range(1, n + 1))/n
+        return {"a": min(z for z in range(1, n + 1) if z > one), "b": two, "c": min(z for z in range(1, n + 1) if z > two)}
+
+- id: meth.discrete.expectation.adding-the-tails
+  title: "The Mean as a Sum of At-Least Probabilities"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1750
+  responseSkills: { proof: 1740, reasoning: 1740, calculation: 1690 }
+  stem: |
+    A random variable $X$ takes only the values $0, 1, 2, 3, 4$, with probabilities $p_0, p_1, p_2, p_3, p_4$.
+  parts:
+    - id: a
+      prompt: Prove that $E(X) = P(X \ge 1) + P(X \ge 2) + P(X \ge 3) + P(X \ge 4)$.
+      marks: 3
+      rating: 1690
+      rubric:
+        criteria:
+          - { id: write, description: "Writes each P(X ≥ k) as a sum of the p's", points: 1, dimension: reasoning }
+          - { id: count, description: "Counts how many times each p appears: pᵢ is in exactly i of the sums", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the total is p₁ + 2p₂ + 3p₃ + 4p₄ = E(X)", points: 1, dimension: proof }
+    - id: b
+      prompt: The same rule works for any number of values. Four fair dice, each with sides numbered 1 to 6, are rolled, and $L$ is the lowest number. Find $P(L \ge 3)$.
+      marks: 1
+      rating: 1540
+      answer: { type: numeric, key: '\frac{16}{81}', rounding: probability }
+    - id: c
+      prompt: Find $E(L)$. Give the exact value.
+      marks: 2
+      rating: 1750
+      answer: { type: numeric, key: '\frac{2275}{1296}', form: [exact] }
+  solution: |
+    **(a)** Write out each probability:
+
+    - $P(X \ge 1) = p_1 + p_2 + p_3 + p_4$
+    - $P(X \ge 2) = p_2 + p_3 + p_4$
+    - $P(X \ge 3) = p_3 + p_4$
+    - $P(X \ge 4) = p_4$
+
+    Now add them by columns. $p_1$ appears once, $p_2$ twice, $p_3$ three times and $p_4$ four times. So the total is $p_1 + 2p_2 + 3p_3 + 4p_4$. This is $E(X)$, because the value 0 adds nothing to the mean.
+
+    **(b)** The lowest number is at least 3 exactly when *all four* dice show at least 3. Each does with probability $\frac{4}{6}$, so $P(L \ge 3) = \left(\dfrac{4}{6}\right)^4 = \dfrac{16}{81}$.
+
+    **(c)** In the same way, $P(L \ge k) = \left(\dfrac{7 - k}{6}\right)^4$. Add these from $k = 1$ to $k = 6$:
+    $$E(L) = \frac{6^4 + 5^4 + 4^4 + 3^4 + 2^4 + 1^4}{6^4} = \frac{1296 + 625 + 256 + 81 + 16 + 1}{1296} = \frac{2275}{1296}.$$
+
+    This is about $1.76$. Finding $P(L = k)$ for every $k$ first would take much longer.
+  verify: |
+    from itertools import product
+    def answers(**rest):
+        L = [min(r) for r in product(range(1, 7), repeat=4)]
+        return {"b": Rational(sum(1 for z in L if z >= 3), len(L)), "c": Rational(sum(L), len(L))}
+
+- id: meth.discrete.expectation.greatest-possible-spread
+  title: "How Large Can the Standard Deviation Be?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1770
+  responseSkills: { proof: 1770, reasoning: 1760, calculation: 1700 }
+  stem: |
+    The scores in a quiz are whole numbers from 0 to 10. $X$ is the score of a student chosen at random, and $E(X) = 2$.
+  parts:
+    - id: a
+      prompt: Explain why $x^2 \le 10x$ for every possible score $x$, and deduce that $E(X^2) \le 20$.
+      marks: 2
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: each, description: "Explains that x² = x × x ≤ 10x, because 0 ≤ x ≤ 10", points: 1, dimension: reasoning }
+          - { id: mean, description: "Multiplies by the probabilities and adds to get E(X²) ≤ 10E(X) = 20", points: 1, dimension: proof }
+    - id: b
+      prompt: Prove that the standard deviation of $X$ is at most 4.
+      marks: 1
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: bound, description: "Deduces that Var(X) = E(X²) − 4 ≤ 16, so σ ≤ 4", points: 1, dimension: proof }
+    - id: c
+      prompt: Show that a standard deviation of exactly 4 is possible, and find the only distribution that gives it.
+      marks: 3
+      rating: 1770
+      rubric:
+        criteria:
+          - { id: equality, description: "Says that σ = 4 needs x² = 10x for every score that has a positive probability", points: 1, dimension: reasoning }
+          - { id: values, description: "Deduces that only the scores 0 and 10 are possible", points: 1, dimension: proof }
+          - { id: distribution, description: "Uses E(X) = 2 to find P(X = 10) = 0.2 and P(X = 0) = 0.8, and confirms that the standard deviation is 4", points: 1, dimension: calculation }
+  solution: |
+    **(a)** Every score $x$ is from 0 to 10. Since $x \le 10$ and $x$ isn't negative, $x \times x \le 10 \times x$. So $x^2 \le 10x$.
+
+    Multiply by $P(X = x)$, which isn't negative, and add over all the scores:
+    $$E(X^2) = \sum x^2 P(X = x) \le 10\sum x P(X = x) = 10E(X) = 20.$$
+
+    **(b)** $\text{Var}(X) = E(X^2) - \left(E(X)\right)^2 \le 20 - 4 = 16$. So the standard deviation is at most $\sqrt{16} = 4$.
+
+    **(c)** For a standard deviation of 4, we need $E(X^2) = 20$ exactly. If any score with a positive probability had $x^2 < 10x$, the sum on the left in part (a) would be less than the sum on the right. So every possible score must have $x^2 = 10x$. This gives $x = 0$ or $x = 10$.
+
+    So the only possible scores are 0 and 10. The mean is $10 \times P(X = 10) = 2$, so $P(X = 10) = 0.2$ and $P(X = 0) = 0.8$.
+
+    Check: $E(X^2) = 100 \times 0.2 = 20$, so $\text{Var}(X) = 20 - 4 = 16$ and the standard deviation is 4. This is the only distribution that works.
+
+# ─────────────── Extra questions, December 2026 ───────────────
+# Rating: sees that a variance can't be negative and says why; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.discrete.expectation.a-mean-square-too-small
+  title: "When E(X²) Is Too Small"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1450
+  responseSkills: { reasoning: 1440, clarity: 1400 }
+  stem: |
+    A student works out that a discrete random variable $X$ has $E(X) = 4$ and $E(X^2) = 15$.
+  parts:
+    - id: a
+      prompt: Explain how you can tell, without seeing the distribution of $X$, that the student has made a mistake.
+      marks: 2
+      rating: 1430
+      rubric:
+        criteria:
+          - { id: variance, description: "Finds that these values would give a variance of −1", points: 1, dimension: reasoning }
+          - { id: why, description: "Explains why a variance can't be negative (e.g. it is a mean of squares)", points: 1, dimension: clarity }
+    - id: b
+      prompt: In fact $E(X) = 4$ is right and $E(X^2)$ is as small as it can be. Find $E(X^2)$, and describe the distribution of $X$.
+      marks: 2
+      rating: 1450
+      rubric:
+        criteria:
+          - { id: value, description: "Finds that the least possible value of E(X²) is 16, when the variance is 0", points: 1, dimension: reasoning }
+          - { id: constant, description: "Says that X must always be 4 (X = 4 with probability 1)", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** These values would give $\text{Var}(X) = E(X^2) - \mu^2 = 15 - 4^2 = -1$. But the variance is the mean of $(X - \mu)^2$. A square is never negative, and neither is a probability, so the variance can't be negative. At least one of the two values is wrong.
+
+    **(b)** Since $\text{Var}(X) \ge 0$, $E(X^2) \ge 4^2 = 16$. So the smallest possible value is $E(X^2) = 16$, and then the variance is 0.
+
+    The variance is a sum of terms $(x - 4)^2 \times P(X = x)$, none of them negative. The sum is 0 only if every term is 0, so no value except 4 can have a positive probability. So $X = 4$ with probability 1.
+
+# Rating: writes both distances in terms of one unknown from the mean, then uses the spread; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.expectation.lopsided-two-values
+  title: "Two Values That Aren't Equally Likely"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1550
+  responseSkills: { calculation: 1500, reasoning: 1540 }
+  variants:
+    - { p: '0.9', q: '0.1', m: 10, s: 3, r: 9, S: 9, sq: 81, c: 9, u: 1, v: 9, A: 9, B: 19 }
+    - { p: '0.8', q: '0.2', m: 10, s: 4, r: 4, S: 16, sq: 16, c: 4, u: 2, v: 8, A: 8, B: 18 }
+    - { p: '0.9', q: '0.1', m: 20, s: 6, r: 9, S: 36, sq: 81, c: 9, u: 2, v: 18, A: 18, B: 38 }
+    - { p: '0.8', q: '0.2', m: 15, s: 6, r: 4, S: 36, sq: 16, c: 4, u: 3, v: 12, A: 12, B: 27 }
+  stem: |
+    A random variable $X$ takes only two values, $a$ and $b$, where $a < b$. $P(X = a) = {{p}}$ and $P(X = b) = {{q}}$. The mean of $X$ is {{m}} and its standard deviation is {{s}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: $b =$
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    The mean is between the two values. Let $a = {{m}} - u$ and $b = {{m}} + v$, where $u$ and $v$ are positive.
+
+    **Use the mean.** The average distance from the mean, with signs, is 0:
+    $$-u \times {{p}} + v \times {{q}} = 0, \qquad \text{so} \qquad v = {{r}}u.$$
+
+    **Use the standard deviation.** The variance is ${{s}}^2 = {{S}}$:
+    $$u^2 \times {{p}} + ({{r}}u)^2 \times {{q}} = {{S}}.$$
+    The left side is $({{p}} + {{sq}} \times {{q}})u^2 = {{c}}u^2$. So $u^2 = {{S}} \div {{c}}$, which gives $u = {{u}}$ and $v = {{v}}$.
+
+    **(a)** $a = {{m}} - {{u}} = {{A}}$.
+
+    **(b)** $b = {{m}} + {{v}} = {{B}}$.
+  verify: |
+    def answers(p, q, m, s, **rest):
+        a, b = symbols("a b", real=True)
+        p, q = Rational(p), Rational(q)
+        found = [r for r in solve([p*a + q*b - m, p*a**2 + q*b**2 - m**2 - s**2], [a, b]) if r[0] < r[1]]
+        assert len(found) == 1
+        return {"a": found[0][0], "b": found[0][1]}
+
+# Rating: one free probability, limited by all three being at least 0; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.expectation.what-the-mean-leaves-open
+  title: "What a Mean Alone Leaves Open"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
+  variants:
+    - { m: '2.2', d: '0.2', e: '0.8', L: '0.16', H: '0.96', M: '0.4', c: '0.16', t: '5' }
+    - { m: '2.4', d: '0.4', e: '0.6', L: '0.24', H: '0.84', M: '0.3', c: '0.24', t: '6' }
+    - { m: '2.1', d: '0.1', e: '0.9', L: '0.09', H: '0.99', M: '0.45', c: '0.09', t: '4.5' }
+  stem: |
+    A random variable $X$ takes only the values 1, 2 and 3. Its mean is {{m}}. Let $a = P(X = 1)$.
+  parts:
+    - id: a
+      prompt: Find $P(X = 3)$ in terms of $a$.
+      rating: 1440
+      answer: { type: expression, key: 'a + {{d}}', vars: { a: { domain: [0, 0.3] } } }
+    - id: b
+      prompt: Find the greatest possible value of $a$.
+      rating: 1530
+      answer: { type: numeric, key: '{{M}}' }
+    - id: c
+      prompt: Find the smallest possible variance of $X$. Give the exact value.
+      rating: 1570
+      answer: { type: numeric, key: '{{L}}' }
+    - id: d
+      prompt: Find the greatest possible variance of $X$. Give the exact value.
+      rating: 1590
+      answer: { type: numeric, key: '{{H}}' }
+  solution: |
+    **(a)** Let $c = P(X = 3)$. Then $P(X = 2) = 1 - a - c$, and the mean is
+    $$a + 2(1 - a - c) + 3c = 2 - a + c = {{m}}.$$
+    So $c = a + {{d}}$.
+
+    **(b)** The third probability is $P(X = 2) = 1 - a - (a + {{d}}) = {{e}} - 2a$. It can't be negative, so $a \le {{M}}$. The other two are never negative when $a \ge 0$. So the greatest value of $a$ is {{M}}.
+
+    **(c)** Find the mean of the square:
+    $$E(X^2) = a + 4({{e}} - 2a) + 9(a + {{d}}) = 2a + 4 \times {{e}} + 9 \times {{d}} = 2a + {{t}}.$$
+    So $\text{Var}(X) = 2a + {{t}} - {{m}}^2 = 2a + {{c}}$. This is smallest when $a = 0$, and is then {{L}}.
+
+    **(d)** It is greatest when $a = {{M}}$, and is then $2 \times {{M}} + {{c}} = {{H}}$. In that case $P(X = 2) = 0$, so all of the probability is at the two ends.
+  verify: |
+    def answers(m, **rest):
+        a, c = symbols("a c")
+        m = Rational(m)
+        C = solve(a + 2*(1 - a - c) + 3*c - m, c)[0]
+        B = 1 - a - C
+        top = solve(B, a)[0]
+        assert top > 0 and C.subs(a, 0) > 0
+        v = expand(a + 4*B + 9*C - m**2)
+        ends = [v.subs(a, 0), v.subs(a, top)]
+        return {"a": C, "b": top, "c": min(ends), "d": max(ends)}
+
+# Rating: a fair game keeps the expected amount, then an inequality for a sum with no negative terms; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.expectation.no-plan-beats-a-fair-game
+  title: "No Plan Beats a Fair Game"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1730
+  responseSkills: { calculation: 1560, reasoning: 1720, proof: 1720 }
+  stem: |
+    A player starts with \$30 and makes a series of bets. Every bet is a fair game, and the player never bets more than the money left. So whatever plan the player follows, the expected amount of money at the end is still \$30.
+  parts:
+    - id: a
+      prompt: One plan is to go on until the player has either \$100 or nothing. Assume that this always happens in the end. Find the probability that the player ends with \$100.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{3}{10}' }
+    - id: b
+      prompt: Another player starts with \$30 and follows some other plan. The amount at the end is $W$ dollars, which can take several values, none of them negative. Prove that $P(W \ge 60) \le \dfrac{1}{2}$, whatever the plan is.
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: split, description: "Writes E(W) = 30 as a sum over the values of W, and separates the values that are at least 60", points: 1, dimension: reasoning }
+          - { id: drop, description: "Explains that the other terms aren't negative, so leaving them out can't make the sum larger", points: 1, dimension: proof }
+          - { id: bound, description: "Replaces each remaining value by 60 to get 60 × P(W ≥ 60) ≤ 30, and concludes", points: 1, dimension: proof }
+  solution: |
+    **(a)** Let $p$ be the probability of ending with \$100. The only other way to end is with nothing. So the expected amount at the end is
+    $$100 \times p + 0 \times (1 - p) = 100p.$$
+    This must still be 30, so $p = \dfrac{3}{10}$. The sizes of the bets make no difference.
+
+    **(b)** The expected value of $W$ is the sum of $w \times P(W = w)$ over all of its values, and it is 30. Split this sum into the values that are less than 60 and the values that are at least 60.
+
+    No value of $W$ is negative, so no term in the first group is negative. Leaving that group out can't make the sum larger, so
+    $$\sum_{w \ge 60} w \times P(W = w) \le 30.$$
+
+    In this sum, every $w$ is at least 60. Replacing each one by 60 can't make the sum larger either:
+    $$\sum_{w \ge 60} 60 \times P(W = w) \le 30, \qquad \text{that is,} \qquad 60 \times P(W \ge 60) \le 30.$$
+
+    Therefore $P(W \ge 60) \le \dfrac{1}{2}$. No plan gives a better than even chance of doubling the money.
+  verify: |
+    def answers():
+        # Betting 10 dollars at a time on a fair coin: solve for the probability of reaching 100 from each amount.
+        h = symbols("h0:11")
+        eqs = [h[0], h[10] - 1] + [h[i] - (h[i - 1] + h[i + 1])/2 for i in range(1, 10)]
+        return {"a": solve(eqs, h)[h[3]]}
+
+# Rating: an inequality true for whole numbers, averaged to bound the variance; nearest anchor: Specialist proofs near 1680.
+- id: meth.discrete.expectation.whole-numbers-must-spread
+  title: "Whole Numbers Can't Stay Close to 2.4"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1740 }
+  stem: |
+    $X$ is the number of children in a family chosen at random from a town, so every value of $X$ is a whole number. The mean of $X$ is $2.4$.
+  parts:
+    - id: a
+      prompt: Explain why $(x - 2)(x - 3) \ge 0$ for every whole number $x$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: between, description: "Says that the product is negative only for x between 2 and 3 (e.g. from the signs of the factors)", points: 1, dimension: reasoning }
+          - { id: none, description: "Says that no whole number is between 2 and 3", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Hence prove that $\text{Var}(X) \ge 0.24$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: average, description: "Multiplies the inequality by each probability and adds, to get an inequality for the mean of (X − 2)(X − 3)", points: 1, dimension: proof }
+          - { id: square, description: "Expands and uses the mean and the total probability to find that E(X²) is at least 6", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Subtracts the square of the mean and concludes", points: 1, dimension: proof }
+    - id: c
+      prompt: Find the distribution of $X$ for which $\text{Var}(X) = 0.24$.
+      marks: 2
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: values, description: "Explains that X can take only the values 2 and 3", points: 1, dimension: reasoning }
+          - { id: probabilities, description: "Uses the mean to find the probabilities 0.6 and 0.4", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The product $(x - 2)(x - 3)$ is negative only when $x$ is between 2 and 3. No whole number is between 2 and 3, so for a whole number the product is 0 or positive.
+
+    **(b)** Multiply the inequality in (a) by $P(X = x)$, which isn't negative, and add over all the values of $X$:
+    $$\sum (x - 2)(x - 3)P(X = x) \ge 0.$$
+
+    Expand the bracket to $x^2 - 5x + 6$ and split the sum:
+    $$\sum x^2 P(X = x) - 5\sum x P(X = x) + 6\sum P(X = x) \ge 0.$$
+
+    The three sums are $E(X^2)$, $2.4$ and 1. So $E(X^2) - 5 \times 2.4 + 6 \ge 0$, which gives $E(X^2) \ge 6$. Therefore
+    $$\text{Var}(X) = E(X^2) - 2.4^2 \ge 6 - 5.76 = 0.24.$$
+
+    **(c)** For the variance to be exactly $0.24$, the sum in (b) must be 0. None of its terms is negative, so every term must be 0. So only values with $(x - 2)(x - 3) = 0$ can have a positive probability, which means that $X$ is 2 or 3.
+
+    Let $P(X = 3) = p$. The mean is $2(1 - p) + 3p = 2 + p = 2.4$, so $p = 0.4$. So $P(X = 2) = 0.6$ and $P(X = 3) = 0.4$.
+
+# Rating: sets up a fair game with an unknown amount, in two ways; nearest anchor: Tier 3 questions near 1420.
+- id: meth.discrete.expectation.fair-shares-of-the-pot
+  title: "Fair Shares for a Stronger Player"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1430
+  responseSkills: { calculation: 1380, reading: 1400 }
+  words: { ann: person, bob: person }
+  variants:
+    - { p: '0.6', q: '0.4', A: 30, B: 20, S: 50, T: 80, k: 48 }
+    - { p: '0.75', q: '0.25', A: 24, B: 8, S: 32, T: 60, k: 45 }
+    - { p: '0.4', q: '0.6', A: 12, B: 18, S: 30, T: 90, k: 36 }
+    - { p: '0.8', q: '0.2', A: 40, B: 10, S: 50, T: 75, k: 60 }
+  stem: |
+    {{ann}} beats {{bob}} at chess with probability {{p}}, and there are no draws. Before a game, each puts some money in a pot. The winner takes the whole pot.
+  parts:
+    - id: a
+      prompt: '{{ann}} puts in \${{A}}. How many dollars should {{bob}} put in to make the game fair?'
+      rating: 1420
+      answer: { type: numeric, key: '{{B}}' }
+    - id: b
+      prompt: 'They want a pot of \${{T}} in total. How many dollars should {{ann}} put in to make the game fair?'
+      rating: 1430
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Let {{bob}} put in $b$ dollars. {{ann}} gains $b$ with probability ${{p}}$, and loses {{A}} with probability ${{q}}$. The game is fair if the expected gain is 0:
+    $${{p}}b - {{q}} \times {{A}} = 0, \qquad b = \frac{ {{q}} \times {{A}} }{ {{p}} } = {{B}}.$$
+
+    So {{bob}} should put in \${{B}}. The pot is \${{S}}, and {{ann}} paid ${{A}} \div {{S}} = {{p}}$ of it.
+
+    **(b)** The expected amount that {{ann}} takes from the pot is ${{p}} \times {{T}} = {{k}}$ dollars. In a fair game this is what {{ann}} pays, so {{ann}} should put in \${{k}}.
+
+    In a fair game, each player's share of the pot is that player's probability of winning.
+  verify: |
+    def answers(p, A, T, **rest):
+        b, a = symbols("b a")
+        p = Rational(str(p))
+        return {"a": solve(p*b - (1 - p)*A, b)[0], "b": solve(p*(T - a) - (1 - p)*a, a)[0]}
+
+# Rating: builds the distribution of two bets and compares spreads; nearest anchor: Tier 3 questions near 1450.
+- id: meth.discrete.expectation.one-large-bet-or-two-small
+  title: "One Large Bet or Two Small Ones?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1460 }
+  variants:
+    - { c: 10, L: 20, p: '0.5', q: '0.5', m: '0', pp: '0.25', pq: '0.5', qq: '0.25', L2: 400, VA: '400', EB: '200', VB: '200', se: '= 20', te: '\approx 14.14' }
+    - { c: 5, L: 10, p: '0.4', q: '0.6', m: '-2', pp: '0.16', pq: '0.48', qq: '0.36', L2: 100, VA: '96', EB: '52', VB: '48', se: '\approx 9.80', te: '\approx 6.93' }
+    - { c: 20, L: 40, p: '0.45', q: '0.55', m: '-4', pp: '0.2025', pq: '0.495', qq: '0.3025', L2: 1600, VA: '1584', EB: '808', VB: '792', se: '\approx 39.80', te: '\approx 28.14' }
+    - { c: 50, L: 100, p: '0.48', q: '0.52', m: '-4', pp: '0.2304', pq: '0.4992', qq: '0.2704', L2: 10000, VA: '9984', EB: '5008', VB: '4992', se: '\approx 99.92', te: '\approx 70.65' }
+  stem: |
+    In a game, a player wins with probability {{p}}, independently each time. A player who wins gains the amount of the bet, and a player who loses loses the bet.
+
+    - **Plan A:** make one bet of \${{L}}.
+    - **Plan B:** make two bets of \${{c}}.
+  parts:
+    - id: a
+      prompt: Find the expected gain in dollars, which is the same for both plans. Give a loss as a negative number.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the standard deviation of the gain for Plan A, in dollars.
+      rating: 1410
+      answer: { type: numeric, key: '\sqrt{ {{VA}} }' }
+    - id: c
+      prompt: Find the standard deviation of the gain for Plan B, in dollars.
+      rating: 1480
+      answer: { type: numeric, key: '\sqrt{ {{VB}} }' }
+  solution: |
+    **(a)** For Plan A, the expected gain is ${{L}} \times {{p}} - {{L}} \times {{q}} = {{m}}$ dollars.
+
+    For Plan B, the player can gain \${{L}} (two wins), gain nothing (one of each) or lose \${{L}} (two losses).
+
+    | Gain | {{L}} | 0 | $-{{L}}$ |
+    |---|---|---|---|
+    | Probability | {{pp}} | {{pq}} | {{qq}} |
+
+    The expected gain is ${{L}} \times {{pp}} - {{L}} \times {{qq}} = {{m}}$ dollars, the same as for Plan A.
+
+    **(b)** For Plan A, the square of the gain is always ${{L}}^2 = {{L2}}$. So the variance is ${{L2}} - ({{m}})^2 = {{VA}}$, and the standard deviation is $\sqrt{ {{VA}} } {{se}}$ dollars.
+
+    **(c)** For Plan B, the mean of the square is ${{L2}} \times ({{pp}} + {{qq}}) = {{EB}}$. The variance is ${{EB}} - ({{m}})^2 = {{VB}}$, and the standard deviation is $\sqrt{ {{VB}} } {{te}}$ dollars.
+
+    Splitting the money into two bets keeps the mean but makes the result less spread out, because a win can cancel a loss.
+  verify: |
+    from itertools import product
+    def answers(p, c, L, **rest):
+        p = Rational(str(p))
+        def stats(bet, times):
+            m = e = 0
+            for r in product((1, -1), repeat=times):
+                w = prod([p if i == 1 else 1 - p for i in r])
+                m += w*bet*sum(r)
+                e += w*(bet*sum(r))**2
+            return m, sqrt(e - m**2)
+        (ma, sa), (mb, sb) = stats(L, 1), stats(c, 2)
+        assert ma == mb
+        return {"a": ma, "b": sa, "c": sb}
+
+# Rating: spots that the last fuse needs no test, and compares with halving; nearest anchor: Tier 3 questions with a trap (1480).
+- id: meth.discrete.expectation.finding-the-faulty-fuse
+  title: "Finding the One Faulty Fuse"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1490
+  responseSkills: { calculation: 1440, reasoning: 1480 }
+  variants:
+    - { n: 8, m: 7, l: 6, s: 28, t: 35, k: '4.375', h: 3, w: '8 to 4, 2 and then 1' }
+    - { n: 4, m: 3, l: 2, s: 6, t: 9, k: '2.25', h: 2, w: '4 to 2 and then 1' }
+    - { n: 16, m: 15, l: 14, s: 120, t: 135, k: '8.4375', h: 4, w: '16 to 8, 4, 2 and then 1' }
+    - { n: 32, m: 31, l: 30, s: 496, t: 527, k: '16.46875', h: 5, w: '32 to 16, 8, 4, 2 and then 1' }
+  stem: |
+    Exactly one of {{n}} fuses is faulty, and each is equally likely to be the faulty one. An electrician tests until it is certain which fuse is faulty.
+
+    - **Plan A:** test the fuses one at a time.
+    - **Plan B:** test half of the fuses together, in one test. The test shows whether the faulty one is among them. Then do the same with the half that contains the faulty fuse, and so on.
+  parts:
+    - id: a
+      prompt: Find the expected number of tests for Plan A.
+      rating: 1490
+      answer: { type: numeric, key: '\frac{ {{t}} }{ {{n}} }' }
+    - id: b
+      prompt: Find the number of tests for Plan B.
+      rating: 1380
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** If the faulty fuse is tested 1st, it takes 1 test. If it is tested 2nd, it takes 2 tests, and so on, up to {{l}} tests.
+
+    The end is different. After {{m}} tests, only one fuse is left. If test {{m}} finds the faulty fuse, that is {{m}} tests. If it doesn't, the last fuse must be faulty, and it doesn't need a test. That is {{m}} tests too. So 1, 2, …, {{l}} tests each have probability $\dfrac{1}{ {{n}} }$, and {{m}} tests have probability $\dfrac{2}{ {{n}} }$. The expected number is
+    $$\frac{1 + 2 + \cdots + {{m}} }{ {{n}} } + \frac{ {{m}} }{ {{n}} } = \frac{ {{s}} + {{m}} }{ {{n}} } = \frac{ {{t}} }{ {{n}} } = {{k}}.$$
+
+    **(b)** Each test cuts the number of possible fuses in half: from {{w}}. That is always {{h}} tests.
+  verify: |
+    def answers(n, **rest):
+        def one_by_one(place):
+            left = n
+            for i in range(1, n + 1):
+                left -= 1
+                if i == place or left == 1: return i
+        tests, k = 0, n
+        while k > 1: k, tests = k//2, tests + 1
+        return {"a": Rational(sum(one_by_one(i) for i in range(1, n + 1)), n), "b": tests}
+
+# Rating: names four probabilities with one step size, then finds how large the step can be; nearest anchor: Tier 4 questions near 1580.
+- id: meth.discrete.expectation.probabilities-in-equal-steps
+  title: "Probabilities That Go Up in Equal Steps"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1570 }
+  variants:
+    - { m: '2.7', d: '0.04', p: '0.19', k: '0.31', e: '0.2' }
+    - { m: '3', d: '0.1', p: '0.1', k: '0.4', e: '0.5' }
+    - { m: '2.9', d: '0.08', p: '0.13', k: '0.37', e: '0.4' }
+    - { m: '3.1', d: '0.12', p: '0.07', k: '0.43', e: '0.6' }
+  stem: |
+    A random variable $X$ takes the values 1, 2, 3 and 4. The probabilities $P(X = 1)$, $P(X = 2)$, $P(X = 3)$ and $P(X = 4)$, in this order, form an arithmetic sequence.
+  parts:
+    - id: a
+      prompt: Suppose that $E(X) = {{m}}$. Find $P(X = 4)$.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: Now $E(X)$ is not given. Find the greatest value that it can have, as a fraction.
+      rating: 1580
+      answer: { type: numeric, key: '\frac{10}{3}', form: [exact] }
+  solution: |
+    Let the probabilities be $p$, $p + d$, $p + 2d$ and $p + 3d$. They add to 1:
+    $$4p + 6d = 1. \qquad (1)$$
+
+    The mean is
+    $$E(X) = p + 2(p + d) + 3(p + 2d) + 4(p + 3d) = 10p + 20d.$$
+
+    From (1), $10p = 2.5 - 15d$. So $E(X) = 2.5 + 5d$.
+
+    **(a)** $2.5 + 5d = {{m}}$ gives $5d = {{e}}$, so $d = {{d}}$. Then $4p = 1 - 6 \times {{d}}$, so $p = {{p}}$. So $P(X = 4) = {{p}} + 3 \times {{d}} = {{k}}$.
+
+    **(b)** The mean is greatest when $d$ is as large as possible. No probability can be negative, so $p \ge 0$. From (1), $6d = 1 - 4p \le 1$, so $d \le \dfrac{1}{6}$.
+
+    When $d = \dfrac{1}{6}$, the probabilities are $0, \dfrac{1}{6}, \dfrac{1}{3}, \dfrac{1}{2}$. These add to 1, so this is allowed. The greatest mean is
+    $$2.5 + 5 \times \frac{1}{6} = \frac{10}{3}.$$
+  verify: |
+    def answers(m, **rest):
+        p, d = symbols("p d")
+        ps = [p + i*d for i in range(4)]
+        mean = sum((i + 1)*q for i, q in enumerate(ps))
+        s = solve([sum(ps) - 1, mean - Rational(str(m))], [p, d])
+        assert all(q.subs(s) >= 0 for q in ps)
+        # the mean is linear in d, so check the ends of the values of d that are allowed
+        pd = solve(sum(ps) - 1, p)[0]
+        ends = [solve(q.subs(p, pd), d)[0] for q in (ps[0], ps[3])]
+        return {"a": ps[3].subs(s), "b": max(mean.subs(p, pd).subs(d, e) for e in ends)}
+
+# Rating: one idea, that only the mean square changes, and a square hidden in the difference; nearest anchor: Specialist proofs near 1660.
+- id: meth.discrete.expectation.moving-two-values-together
+  title: "Replacing Two Values by One Between Them"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1750
+  responseSkills: { reasoning: 1740, proof: 1750 }
+  stem: |
+    A random variable $X$ can take several values. Two of them are $a$ and $b$, where $a \ne b$, with probabilities $p$ and $q$, which are both positive.
+
+    Let $c = \dfrac{pa + qb}{p + q}$. A new random variable $Y$ is equal to $c$ whenever $X$ is $a$ or $b$. Otherwise, $Y$ is equal to $X$.
+  parts:
+    - id: a
+      prompt: Prove that $E(Y) = E(X)$.
+      marks: 1
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: mean, description: "Compares only the terms that change: pa + qb is replaced by (p + q)c, which is equal to it", points: 1, dimension: reasoning }
+    - id: b
+      prompt: Prove that $\text{Var}(Y) < \text{Var}(X)$.
+      marks: 3
+      rating: 1750
+      rubric:
+        criteria:
+          - { id: reduce, description: "Uses the equal means to reduce the problem to comparing E(X²) with E(Y²), or pa² + qb² with (p + q)c²", points: 1, dimension: proof }
+          - { id: algebra, description: "Finds the difference in a form whose sign is clear, such as pq(a − b)²/(p + q)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it is positive, using p, q > 0 and a ≠ b", points: 1, dimension: proof }
+  solution: |
+    **(a)** In the sum for the mean, only the terms for $a$ and $b$ change. For $X$ they are $pa + qb$. For $Y$ they are replaced by one term, $(p + q)c$, because $Y = c$ has probability $p + q$ from these two cases. By the definition of $c$, $(p + q)c = pa + qb$. So the means are equal.
+
+    **(b)** The variance is the mean of the square minus the square of the mean. The means are equal, so
+    $$\text{Var}(X) - \text{Var}(Y) = E(X^2) - E(Y^2).$$
+
+    Again, only the terms for $a$ and $b$ change, so this is $pa^2 + qb^2 - (p + q)c^2$. Since $(p + q)c = pa + qb$, the last term is $\dfrac{(pa + qb)^2}{p + q}$. Put everything over $p + q$. The top is
+    $$(pa^2 + qb^2)(p + q) - (pa + qb)^2 = p^2a^2 + pqa^2 + pqb^2 + q^2b^2 - p^2a^2 - 2pqab - q^2b^2,$$
+    which simplifies to $pq(a^2 - 2ab + b^2) = pq(a - b)^2$. So
+    $$\text{Var}(X) - \text{Var}(Y) = \frac{pq(a - b)^2}{p + q}.$$
+
+    Since $p$ and $q$ are positive and $a \ne b$, this is positive. So $\text{Var}(Y) < \text{Var}(X)$.
+
+    Pulling two values together keeps the balance point but always reduces the spread.
+
+# ─────────────── Extra questions, added 2026-12-24 15:09 UTC ───────────────
+# Rating: counts the ways to get each number of different results, then takes a mean; nearest anchor: a tape-together arrangement (1450).
+- id: meth.discrete.expectation.how-many-different-numbers
+  title: "How Many Different Numbers Will You See?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1450 }
+  variants:
+    - { n: 6, m: 5, l: 4, N: 216, a: 6, b: 90, c: 120, k: '\frac{91}{36}' }
+    - { n: 4, m: 3, l: 2, N: 64, a: 4, b: 36, c: 24, k: '\frac{37}{16}' }
+    - { n: 5, m: 4, l: 3, N: 125, a: 5, b: 60, c: 60, k: '\frac{61}{25}' }
+    - { n: 10, m: 9, l: 8, N: 1000, a: 10, b: 270, c: 720, k: '\frac{271}{100}' }
+  stem: |
+    A fair spinner has {{n}} equal sectors, numbered 1 to {{n}}. It is spun 3 times. Let $X$ be the number of *different* numbers that come up. For example, $X = 2$ when the results are 1, 3 and 1.
+  parts:
+    - id: a
+      prompt: Find $P(X = 3)$, as a fraction.
+      rating: 1390
+      answer: { type: numeric, key: '\frac{ {{c}} }{ {{N}} }', rounding: probability }
+    - id: b
+      prompt: Find $E(X)$, as a fraction.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    There are ${{n}}^3 = {{N}}$ equally likely results.
+
+    **(a)** For three different numbers, there are {{n}} choices for the first spin, {{m}} for the second and {{l}} for the third. That is {{c}} results, so $P(X = 3) = \dfrac{ {{c}} }{ {{N}} }$.
+
+    **(b)** $X = 1$ when all three numbers are the same, which happens in {{a}} results. Every other result has $X = 2$, so there are ${{N}} - {{c}} - {{a}} = {{b}}$ of these.
+    $$E(X) = \frac{1 \times {{a}} + 2 \times {{b}} + 3 \times {{c}} }{ {{N}} } = {{k}}.$$
+  verify: |
+    def answers(n, **rest):
+        from itertools import product
+        r = [len(set(t)) for t in product(range(n), repeat=3)]
+        return {"a": Rational(r.count(3), len(r)), "b": Rational(sum(r), len(r))}
+
+# Rating: writes one probability in terms of another and uses the limits on both; nearest anchor: a projection used for a distance (1500).
+- id: meth.discrete.expectation.how-many-winners-can-there-be
+  title: "How Many Winners Can a Contest Have?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1510
+  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1480 }
+  variants:
+    - { s: 5, L: 50, m: '1', b: '0.01', c: 1, C: '0.2', r: 10, d: 9, M: '0.11', l: '0.02' }
+    - { s: 2, L: 20, m: '0.5', b: '0.01', c: 1, C: '0.25', r: 10, d: 9, M: '0.16', l: '0.025' }
+    - { s: 4, L: 100, m: '1', b: '0.004', c: '0.4', C: '0.25', r: 25, d: 24, M: '0.154', l: '0.01' }
+    - { s: 5, L: 20, m: '0.8', b: '0.02', c: 2, C: '0.16', r: 4, d: 3, M: '0.1', l: '0.04' }
+  stem: |
+    Each bottle in a contest wins either \${{s}}, \${{L}} or nothing. The company wants the expected prize for each bottle to be exactly \${{m}}. Let $x$ be the probability that a bottle wins \${{L}}.
+  parts:
+    - id: a
+      prompt: Find the probability that a bottle wins a prize of either kind, in terms of $x$.
+      marks: 2
+      rating: 1490
+      answer: { type: expression, key: '{{C}} - {{d}}x', vars: { x: { domain: [0, 1] } } }
+    - id: b
+      prompt: The company also promises that at least {{c}}% of the bottles win \${{L}}. Find the greatest possible probability that a bottle wins a prize.
+      rating: 1480
+      answer: { type: numeric, key: '{{M}}', places: 3 }
+    - id: c
+      prompt: Find the least possible probability that a bottle wins a prize.
+      rating: 1510
+      answer: { type: numeric, key: '{{l}}', places: 3 }
+  solution: |
+    **(a)** Let $y$ be the probability that a bottle wins \${{s}}. The expected prize is \${{m}}, so
+    $${{s}}y + {{L}}x = {{m}}, \qquad y = {{C}} - {{r}}x.$$
+    The probability of a prize is $x + y = {{C}} - {{d}}x$.
+
+    **(b)** This is greatest when $x$ is as small as it can be, which is ${{b}}$. The probability is ${{C}} - {{d}} \times {{b}} = {{M}}$.
+
+    **(c)** It is least when $x$ is as large as it can be. The probability $y$ can't be negative, so ${{r}}x \le {{C}}$, and the largest $x$ is ${{l}}$. Then $y = 0$: every prize is \${{L}}, and the probability of a prize is ${{l}}$.
+  verify: |
+    def answers(s, L, m, b, **rest):
+        x = symbols("x")
+        y = (Rational(m) - L*x)/s
+        w = expand(x + y)
+        top = solve(y, x)[0]
+        assert Rational(b) < top and diff(w, x) < 0
+        return {"a": w, "b": w.subs(x, Rational(b)), "c": w.subs(x, top)}
+
+# Rating: works from the total of the squared distances, with no list of values; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.discrete.expectation.one-more-sector-at-the-mean
+  title: "Adding One More Sector"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { n: 3, N: 4, m: 7, s: 4, v: 16, t: 48, w: 12, k: '2\sqrt{3}' }
+    - { n: 8, N: 9, m: 5, s: 3, v: 9, t: 72, w: 8, k: '2\sqrt{2}' }
+    - { n: 4, N: 5, m: 9, s: 5, v: 25, t: 100, w: 20, k: '2\sqrt{5}' }
+    - { n: 24, N: 25, m: 12, s: 5, v: 25, t: 600, w: 24, k: '2\sqrt{6}' }
+  stem: |
+    A spinner has {{n}} equal sectors with a number on each. The number that it shows has a mean of {{m}} and a standard deviation of {{s}}. The spinner is replaced by one with {{N}} equal sectors: the same {{n}} numbers, and one more sector with the number {{m}} on it.
+  parts:
+    - id: a
+      prompt: Find the mean of the number that the new spinner shows.
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: Find the exact standard deviation of the number that the new spinner shows.
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
+  solution: |
+    **(a)** The first {{n}} numbers have a mean of {{m}}, so they add to ${{n}} \times {{m}}$. With one more {{m}}, the {{N}} numbers add to ${{N}} \times {{m}}$. The mean is still {{m}}.
+
+    **(b)** The variance is the mean of the squared distances from {{m}}. For the old spinner it was ${{s}}^2 = {{v}}$, so the {{n}} squared distances add to ${{n}} \times {{v}} = {{t}}$.
+
+    The mean hasn't moved, so these distances are the same as before. The new sector has a distance of 0. So the total is still {{t}}, but now it is shared over {{N}} sectors:
+    $$\text{variance} = \frac{ {{t}} }{ {{N}} } = {{w}}, \qquad \text{standard deviation} = \sqrt{ {{w}} } = {{k}}.$$
+  verify: |
+    def answers(n, m, s, **rest):
+        # E(X) and E(X^2) of the new spinner, as a mixture of the old one and the value m
+        e2 = s**2 + m**2
+        p = Rational(n, n + 1)
+        M = p*m + (1 - p)*m
+        E2 = p*e2 + (1 - p)*m**2
+        return {"a": M, "b": sqrt(E2 - M**2)}
+
+# Rating: works with a general bet, so one short argument covers every choice; nearest anchor: Specialist proofs with a general case (1550).
+- id: meth.discrete.expectation.every-bet-is-just-as-bad
+  title: "Every Bet Is Just as Bad"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1560
+  responseSkills: { proof: 1550, reasoning: 1560 }
+  stem: |
+    A wheel has 37 equal sectors, numbered 0 to 36. A player pays \$1 and chooses a group of $k$ numbers, where $k$ can be any factor of 36. If the wheel stops on one of them, the player is paid $\dfrac{36}{k}$ dollars. Otherwise the player is paid nothing. The player's gain is the payment minus the \$1.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the expected gain is the same for every choice of $k$, and find it.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: payment, description: "Finds the expected payment for a general k (e.g. (k/37) × (36/k))", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that k cancels, and that the expected gain is −1/37 dollars", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that the standard deviation of the gain gets smaller as $k$ gets larger. Then say how a player who bets on 1 number does differently, in the long run and in a single game, from a player who bets on 18 numbers.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: square, description: "Finds the expected square of the payment, or an equivalent, for a general k (e.g. 36²/(37k))", points: 1, dimension: reasoning }
+          - { id: smaller, description: "Shows that the variance is a positive multiple of 1/k minus a constant, so it falls as k grows", points: 1, dimension: proof }
+          - { id: meaning, description: "Says that both lose the same amount per game on average, but a single result varies much more for the bet on 1 number", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The player is paid $\dfrac{36}{k}$ with probability $\dfrac{k}{37}$, and 0 otherwise. So the expected payment is
+    $$\frac{36}{k} \times \frac{k}{37} = \frac{36}{37}.$$
+    The $k$ cancels. The expected gain is $\dfrac{36}{37} - 1 = -\dfrac{1}{37}$ dollars, a loss of about 3 cents, for every choice of $k$.
+
+    **(b)** Taking away the \$1 doesn't change the spread, so find the variance of the payment. The expected square of the payment is
+    $$\left(\frac{36}{k}\right)^2 \times \frac{k}{37} = \frac{36^2}{37k}.$$
+    So the variance is
+    $$\frac{36^2}{37k} - \left(\frac{36}{37}\right)^2.$$
+    The second term doesn't depend on $k$. The first gets smaller as $k$ gets larger. So the variance gets smaller, and so does its square root, the standard deviation.
+
+    In the long run, both players lose about 3 cents per game on average. In a single game, the player with 1 number nearly always loses \$1 but sometimes gains \$35. The player with 18 numbers gains \$1 or loses \$1, with nearly equal probabilities.
+
+# Rating: works backward from the last cards, comparing "stop" with "go on" each time; nearest anchor: Specialist questions near 1650.
+- id: meth.discrete.expectation.stopping-while-you-are-ahead
+  title: "Four Cards and the Right to Stop"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1750
+  responseSkills: { calculation: 1690, reasoning: 1750, reading: 1710 }
+  stem: |
+    Two red cards and two black cards are mixed and placed face down. You turn them over one at a time. You gain \$1 for each red card and lose \$1 for each black card. You can stop whenever you like. If you turn over all four cards, you gain nothing.
+
+    At any moment, let $W$ be the expected amount, in dollars, that you will gain *from then on* if you play in the best way. If it is best to stop, $W = 0$.
+  parts:
+    - id: a
+      prompt: One red card and one black card are left. Find $W$.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '0.5' }
+    - id: b
+      prompt: Two red cards and one black card are left. Find the exact value of $W$.
+      marks: 2
+      rating: 1690
+      answer: { type: numeric, key: '\frac{4}{3}', form: [exact] }
+    - id: c
+      prompt: All four cards are left. Find the exact value of $W$.
+      marks: 3
+      rating: 1750
+      answer: { type: numeric, key: '\frac{2}{3}', form: [exact] }
+  solution: |
+    If only black cards are left, stop, so $W = 0$. If only red cards are left, turn them all over.
+
+    **(a)** Turn one card over.
+    - It is red with probability $\dfrac{1}{2}$. You gain 1 and then stop, because the last card is black.
+    - It is black with probability $\dfrac{1}{2}$. You lose 1, but then you turn over the red card and gain 1 back. The total is 0.
+
+    So $W = \dfrac{1}{2} \times 1 + \dfrac{1}{2} \times 0 = \dfrac{1}{2}$. This is more than 0, so going on is better than stopping.
+
+    **(b)** Turn one card over.
+    - It is red with probability $\dfrac{2}{3}$. You gain 1, and then you are in the position of part (a). The total is $1 + \dfrac{1}{2} = \dfrac{3}{2}$.
+    - It is black with probability $\dfrac{1}{3}$. You lose 1, and then gain 2 from the two red cards. The total is 1.
+
+    So $W = \dfrac{2}{3} \times \dfrac{3}{2} + \dfrac{1}{3} \times 1 = \dfrac{4}{3}$.
+
+    **(c)** We also need the position with one red card and two black cards. Going on gives
+    $$\frac{1}{3}(1 + 0) + \frac{2}{3}\left(-1 + \frac{1}{2}\right) = 0.$$
+    This is the same as stopping, so $W = 0$ there.
+
+    Now turn over the first of the four cards.
+    - If it is red, you gain 1 and are left with one red and two black. The total is $1 + 0 = 1$.
+    - If it is black, you lose 1 and are left with two red and one black. The total is $-1 + \dfrac{4}{3} = \dfrac{1}{3}$.
+
+    So $W = \dfrac{1}{2} \times 1 + \dfrac{1}{2} \times \dfrac{1}{3} = \dfrac{2}{3}$.
+
+    The colors are balanced, but the game isn't fair. Being allowed to stop is worth about 67 cents.
+  verify: |
+    def answers():
+        def W(r, b):
+            if r == 0:
+                return Integer(0)
+            go = Rational(r, r + b)*(1 + W(r - 1, b))
+            if b:
+                go += Rational(b, r + b)*(-1 + W(r, b - 1))
+            return max(Integer(0), go)
+        return {"a": W(1, 1), "b": W(2, 1), "c": W(2, 2)}
+
+# Rating: weights each class by the students in it; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.expectation.two-average-class-sizes
+  title: "Two Averages of the Same Classes"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1440
+  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1420 }
+  variants:
+    - { a: 10, b: 20, c: 30, d: 40, N: 100, m: '25', k: '30' }
+    - { a: 8, b: 12, c: 20, d: 40, N: 80, m: '20', k: '27.6' }
+    - { a: 5, b: 15, c: 30, d: 50, N: 100, m: '25', k: '36.5' }
+    - { a: 6, b: 10, c: 24, d: 40, N: 80, m: '20', k: '28.9' }
+  stem: |
+    A school of music has four classes, with {{a}}, {{b}}, {{c}} and {{d}} students. Each student is in exactly one class.
+  parts:
+    - id: a
+      prompt: One of the *classes* is chosen at random. Find the expected number of students in it.
+      rating: 1200
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: One of the *students* is chosen at random, and says how many students are in their class. Find the expected value of this number.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** Each class has probability $\dfrac{1}{4}$, so the expected value is
+    $$\frac{ {{a}} + {{b}} + {{c}} + {{d}} }{4} = {{m}}.$$
+
+    **(b)** There are {{N}} students. The student is from the class of {{a}} with probability $\dfrac{ {{a}} }{ {{N}} }$, from the class of {{b}} with probability $\dfrac{ {{b}} }{ {{N}} }$, and so on. So the expected value is
+    $${{a}} \times \frac{ {{a}} }{ {{N}} } + {{b}} \times \frac{ {{b}} }{ {{N}} } + {{c}} \times \frac{ {{c}} }{ {{N}} } + {{d}} \times \frac{ {{d}} }{ {{N}} } = {{k}}.$$
+
+    This is larger than in (a), because a large class has more students to choose from. So the school and its students can give different average class sizes, and both are right.
+  verify: |
+    def answers(a, b, c, d, **rest):
+        s = [a, b, c, d]
+        students = [x for x in s for _ in range(x)]
+        return {"a": Rational(sum(s), 4), "b": Rational(sum(students), len(students))}
+
+# Rating: sees that every term of the expected value is the same; nearest anchor: a projection used to find a distance (1500).
+- id: meth.discrete.expectation.a-prize-that-doubles
+  title: "A Prize That Doubles With Every Head"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1520
+  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1500 }
+  variants:
+    - { N: 10, T: 1024, k: '11.00', K: 11, l: '\$2, \$4 and \$8', s: '\frac{1}{2} + \frac{1}{4} + \frac{1}{8}', p: '\frac{7}{8}' }
+    - { N: 6, T: 64, k: '7.00', K: 7, l: '\$2 and \$4', s: '\frac{1}{2} + \frac{1}{4}', p: '\frac{3}{4}' }
+    - { N: 20, T: '1 048 576', k: '21.00', K: 21, l: '\$2, \$4, \$8 and \$16', s: '\frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \frac{1}{16}', p: '\frac{15}{16}' }
+  stem: |
+    In a game, a fair coin is tossed until it lands tails, but at most {{N}} times. The prize starts at \$2 and doubles with every head. So the player gets \$2 if the first toss is tails, \$4 if the first tail is on the second toss, \$8 if it is on the third, and so on. If all {{N}} tosses are heads, the player gets the same prize as for a first tail on toss {{N}}.
+  parts:
+    - id: a
+      prompt: How many dollars should it cost to play, for the game to be fair?
+      rating: 1520
+      answer: { type: numeric, key: '{{k}}', rounding: money }
+    - id: b
+      prompt: At this price, find the probability that a player gets back less than the cost of the game. Give an exact answer.
+      rating: 1480
+      answer: { type: numeric, key: '{{p}}' }
+  solution: |
+    **(a)** The first tail is on toss $n$ with probability $\dfrac{1}{2^n}$, and the prize is then $2^n$ dollars. So each of the {{N}} possible places for the first tail gives
+    $$2^n \times \frac{1}{2^n} = 1$$
+    to the expected value. Together they give {{N}}.
+
+    All {{N}} tosses are heads with probability $\dfrac{1}{2^{ {{N}} } }$, and the prize is again $2^{ {{N}} }$ dollars. This gives another 1.
+
+    So the expected prize is \${{K}}, and this is the fair price.
+
+    **(b)** The prizes below \${{K}} are {{l}}. Their total probability is
+    $${{s}} = {{p}}.$$
+
+    So most players lose money in a fair game. The rare, very large prizes, up to \${{T}}, bring the average up.
+  verify: |
+    def answers(N, **rest):
+        dist = [(2**n, Rational(1, 2**n)) for n in range(1, N + 1)] + [(2**N, Rational(1, 2**N))]
+        assert sum(p for _, p in dist) == 1
+        e = sum(x*p for x, p in dist)
+        return {"a": e, "b": sum(p for x, p in dist if x < e)}
+
+# Rating: compares two best plans to put a value on information; nearest anchor: Specialist questions near 1560.
+- id: meth.discrete.expectation.what-a-check-is-worth
+  title: "How Much Is a Mechanic's Check Worth?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1560
+  responseSkills: { calculation: 1490, reasoning: 1560, reading: 1530 }
+  variants:
+    - { p: '0.7', q: '0.3', G: 2000, L: 3000, P: 8000, Q: 3000, C: 6000, e: '500', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$500.', o: 500, t: 1400, k: '900' }
+    - { p: '0.8', q: '0.2', G: 1500, L: 2500, P: 6500, Q: 2500, C: 5000, e: '700', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$700.', o: 700, t: 1200, k: '500' }
+    - { p: '0.5', q: '0.5', G: 3000, L: 4000, P: 12000, Q: 5000, C: 9000, e: '-500', b: 'It is negative, so the best plan without a check is not to buy, with a gain of \$0.', o: 0, t: 1500, k: '1500' }
+    - { p: '0.6', q: '0.4', G: 2500, L: 3000, P: 9500, Q: 4000, C: 7000, e: '300', b: 'It is positive, so the best plan without a check is to buy, with an expected gain of \$300.', o: 300, t: 1500, k: '1200' }
+  words: { who: person }
+  stem: |
+    {{who}} can buy a used car for \${{C}}. The car is in good condition with probability {{p}}, and is then worth \${{P}}. Otherwise it has a hidden fault, and is worth only \${{Q}}.
+  parts:
+    - id: a
+      prompt: |
+        Find {{who}}'s expected gain in dollars from buying the car. Give a loss as a negative number.
+      rating: 1290
+      answer: { type: numeric, key: '{{e}}' }
+    - id: b
+      prompt: |
+        A mechanic can check the car first, and always finds a hidden fault. What is the most, in dollars, that this check is worth to {{who}}, going by expected gains?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
+  solution: |
+    **(a)** A good car gains ${{P}} - {{C}} = {{G}}$ dollars. A faulty one loses ${{C}} - {{Q}} = {{L}}$ dollars. The expected gain is
+    $${{G}} \times {{p}} - {{L}} \times {{q}} = {{e}}.$$
+
+    **(b)** Compare the best plan with the check to the best plan without it.
+
+    **Without the check:** use the answer to (a). {{b}}
+
+    **With the check:** buy only if the car is good. A faulty car is left alone, which gains nothing. Before paying the mechanic, the expected gain is
+    $${{G}} \times {{p}} + 0 \times {{q}} = {{t}} \text{ dollars}.$$
+
+    So the check raises the expected gain by ${{t}} - {{o}} = {{k}}$ dollars. This is the most that it is worth paying for.
+  verify: |
+    def answers(p, P, Q, C, **rest):
+        p = Rational(str(p))
+        buy = p*(P - C) + (1 - p)*(Q - C)
+        without = max(buy, 0)
+        checked = p*max(P - C, 0) + (1 - p)*max(Q - C, 0)
+        return {"a": buy, "b": checked - without}
+
+# Rating: makes the payment the same for every winner, then finds when this stops working; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.expectation.bets-that-cannot-lose
+  title: "Betting on Everyone at Once"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1600
+  responseSkills: { calculation: 1530, reasoning: 1600, reading: 1570 }
+  variants:
+    - { a: 2, b: 4, c: 5, S: 95, R: 100, x: 50, y: 25, z: 20, g: 5, m: 4, f: '\frac{19}{20}' }
+    - { a: 3, b: 3, c: 4, S: 110, R: 120, x: 40, y: 40, z: 30, g: 10, m: 3, f: '\frac{11}{12}' }
+    - { a: 2, b: 3, c: 10, S: 140, R: 150, x: 75, y: 50, z: 15, g: 10, m: 6, f: '\frac{14}{15}' }
+    - { a: 2, b: 4, c: 6, S: 110, R: 120, x: 60, y: 30, z: 20, g: 10, m: 4, f: '\frac{11}{12}' }
+  stem: |
+    Exactly one of three teams, $A$, $B$ and $C$, will win a contest. For every \$1 bet on the team that wins, a website pays back \${{a}} if it is $A$, \${{b}} if it is $B$ and \${{c}} if it is $C$. Money bet on the other teams is lost.
+
+    A player bets \${{S}} in total, some on each team, so that the website pays back the same amount whichever team wins.
+  parts:
+    - id: a
+      prompt: How many dollars does the player bet on $A$?
+      rating: 1540
+      answer: { type: numeric, key: '{{x}}' }
+    - id: b
+      prompt: How many dollars does the player gain, whichever team wins?
+      rating: 1540
+      answer: { type: numeric, key: '{{g}}' }
+    - id: c
+      prompt: The website changes only the payment for $C$. What is the largest payment per \$1, in dollars, for which nobody can be certain of a gain?
+      rating: 1600
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    **(a)** Let the website pay back $R$ dollars, whichever team wins. A bet of $\dfrac{R}{ {{a}} }$ on $A$ does this, and $\dfrac{R}{ {{b}} }$ on $B$ and $\dfrac{R}{ {{c}} }$ on $C$. The bets add to {{S}}:
+    $$R\left(\frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{ {{c}} }\right) = {{f}}R = {{S}}, \qquad R = {{R}}.$$
+
+    So the player bets ${{R}} \div {{a}} = {{x}}$ dollars on $A$, \${{y}} on $B$ and \${{z}} on $C$.
+
+    **(b)** The player pays \${{S}} and gets back \${{R}}, a certain gain of \${{g}}.
+
+    **(c)** If each payment were fair, a team's probability of winning would be 1 divided by its payment, and these would add to 1. Here they add to ${{f}}$, which is less than 1. That is what lets the player win for certain.
+
+    Suppose that the payment for $C$ is $m$, and that a player bets $T$ dollars and is certain of a gain. Then every team pays back more than $T$. So the bets are more than $\dfrac{T}{ {{a}} }$, $\dfrac{T}{ {{b}} }$ and $\dfrac{T}{m}$. They add to $T$, so
+    $$T > T\left(\frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{m}\right), \qquad \text{which needs} \qquad \frac{1}{ {{a}} } + \frac{1}{ {{b}} } + \frac{1}{m} < 1.$$
+
+    A certain gain is impossible when this sum is at least 1. That means
+    $$\frac{1}{m} \ge 1 - \frac{1}{ {{a}} } - \frac{1}{ {{b}} } = \frac{1}{ {{m}} },$$
+    so the largest payment is \${{m}}.
+  verify: |
+    def answers(a, b, c, S, **rest):
+        x, y, z, m = symbols("x y z m", positive=True)
+        s = solve([x + y + z - S, a*x - b*y, a*x - c*z], [x, y, z])
+        return {"a": s[x], "b": a*s[x] - S, "c": solve(Rational(1, a) + Rational(1, b) + 1/m - 1, m)[0]}
+
+# Rating: one idea, using the fact that the variance of the distance can't be negative; nearest anchor: Specialist proofs near 1650.
+- id: meth.discrete.expectation.spread-without-squaring
+  title: "Measuring Spread Without Squaring"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1700
+  responseSkills: { calculation: 1450, reasoning: 1690, proof: 1700 }
+  stem: |
+    $X$ is a random variable with mean $\mu$ and standard deviation $\sigma$. Let $D$ be the distance between $X$ and $\mu$ on the number line, so $D$ is never negative. Its expected value, $E(D)$, is another way to measure spread.
+
+    For example, this is the distribution of one such $X$.
+
+    | $x$ | 2 | 4 | 10 |
+    |---|---|---|---|
+    | $P(X = x)$ | 0.25 | 0.5 | 0.25 |
+  parts:
+    - id: a
+      prompt: Find $E(D)$ for this distribution.
+      rating: 1410
+      answer: { type: numeric, key: '2.5' }
+    - id: b
+      prompt: Find $\sigma$ for this distribution.
+      rating: 1340
+      answer: { type: numeric, key: '3' }
+    - id: c
+      prompt: Prove that $E(D) \le \sigma$ for *every* random variable $X$.
+      marks: 3
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: square, description: "Shows that the expected value of D² is σ²", points: 1, dimension: reasoning }
+          - { id: variance, description: "Uses the variance of D, or another valid idea, to link E(D²) and (E(D))²", points: 1, dimension: reasoning }
+          - { id: finish, description: "Concludes that (E(D))² ≤ σ², and takes square roots with a reason (neither side is negative)", points: 1, dimension: proof }
+  solution: |
+    **(a)** The mean is $2 \times 0.25 + 4 \times 0.5 + 10 \times 0.25 = 5$. So the distances from the mean are 3, 1 and 5, and
+    $$E(D) = 3 \times 0.25 + 1 \times 0.5 + 5 \times 0.25 = 2.5.$$
+
+    **(b)** The variance is the expected value of the squared distance:
+    $$\sigma^2 = 9 \times 0.25 + 1 \times 0.5 + 25 \times 0.25 = 9, \qquad \sigma = 3.$$
+
+    **(c)** Squaring removes any minus sign, so $D^2 = (X - \mu)^2$. So $E(D^2) = \sigma^2$.
+
+    Now $D$ is a random variable too, so it has a variance of its own:
+    $$\text{Var}(D) = E(D^2) - \left(E(D)\right)^2 = \sigma^2 - \left(E(D)\right)^2.$$
+
+    A variance is the expected value of a square, so it is never negative. So $\left(E(D)\right)^2 \le \sigma^2$. Neither $E(D)$ nor $\sigma$ is negative, so taking square roots gives $E(D) \le \sigma$.
+  verify: |
+    def answers():
+        t = {2: Rational(1, 4), 4: Rational(1, 2), 10: Rational(1, 4)}
+        m = sum(x*p for x, p in t.items())
+        return {"a": sum(Abs(x - m)*p for x, p in t.items()), "b": sqrt(sum((x - m)**2*p for x, p in t.items()))}
+
+# Another batch of extra questions, 25 December 2026
+
+# Rating: sees that only the ties are worth something, by symmetry; nearest anchor: a projection used for a distance (1500), and shorter.
+- id: meth.discrete.expectation.a-tie-goes-to-ann
+  title: "A Tie Goes to Ann"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1440 }
+  variants:
+    - { n: 6, W: 12, t: '\frac{1}{6}', l: '\frac{5}{12}', a: '\frac{7}{12}', F: 2, m: 36 }
+    - { n: 10, W: 5, t: '\frac{1}{10}', l: '\frac{9}{20}', a: '\frac{11}{20}', F: '0.5', m: 100 }
+    - { n: 8, W: 20, t: '\frac{1}{8}', l: '\frac{7}{16}', a: '\frac{9}{16}', F: '2.5', m: 64 }
+    - { n: 20, W: 10, t: '\frac{1}{20}', l: '\frac{19}{40}', a: '\frac{21}{40}', F: '0.5', m: 400 }
+  stem: |
+    Ann and Bob each roll a fair die with {{n}} sides, numbered 1 to {{n}}. The player with the higher number wins the game. If the numbers are equal, Ann wins. The loser pays the winner \${{W}}.
+  parts:
+    - id: a
+      prompt: Find the exact probability that Ann wins.
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
+    - id: b
+      prompt: How many dollars should Ann pay Bob before each game, to make the game fair?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{F}}' }
+  solution: |
+    **(a)** There are {{m}} equally likely results, and {{n}} of them are ties. So a tie has probability ${{t}}$. If there is no tie, each player is equally likely to have the higher number. So each of them has the higher number with probability
+    $$\frac{1}{2}\left(1 - {{t}}\right) = {{l}}.$$
+
+    Ann also wins the ties, so she wins with probability ${{l}} + {{t}} = {{a}}$.
+
+    **(b)** Before the payment, Ann's expected gain is
+    $${{W}} \times {{a}} - {{W}} \times {{l}} = {{W}} \times {{t}} = {{F}} \text{ dollars}.$$
+
+    The games without a tie cancel, so Ann's advantage comes only from the ties. She should pay Bob \${{F}} before each game. Then both of them have an expected gain of 0.
+  verify: |
+    def answers(n, W, **rest):
+        wins = sum(1 for a in range(1, n + 1) for b in range(1, n + 1) if a >= b)
+        p = Rational(wins, n**2)
+        return {"a": p, "b": W*p - W*(1 - p)}
+
+# Rating: turns three facts into three equations, one of them through E(X²); nearest anchor: a three-set Venn count (1420) and longer.
+- id: meth.discrete.expectation.three-facts-three-unknowns
+  title: "Three Facts for Three Probabilities"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1450
+  responseSkills: { calculation: 1430, reasoning: 1440 }
+  variants:
+    - { m: '1.4', v: '1.24', s: '3.2', a: '0.2', b: '0.5', c: '0.3', d: '1.8', M: '1.96' }
+    - { m: '0.9', v: '0.69', s: '1.5', a: '0.3', b: '0.6', c: '0.1', d: '0.6', M: '0.81' }
+    - { m: '1.9', v: '1.29', s: '4.9', a: '0.1', b: '0.4', c: '0.5', d: '3', M: '3.61' }
+    - { m: '1.4', v: '1.84', s: '3.8', a: '0.4', b: '0.2', c: '0.4', d: '2.4', M: '1.96' }
+  stem: |
+    A random variable $X$ takes only the values 0, 1 and 3, with probabilities $a$, $b$ and $c$. Its mean is {{m}} and its variance is {{v}}.
+  parts:
+    - id: a
+      prompt: $a =$
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}' }
+    - id: b
+      prompt: $b =$
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}' }
+    - id: c
+      prompt: $c =$
+      rating: 1440
+      answer: { type: numeric, key: '{{c}}' }
+  solution: |
+    The mean gives
+    $$b + 3c = {{m}}.$$
+
+    For a second equation, use $\text{Var}(X) = E(X^2) - \mu^2$. So $E(X^2) = {{v}} + {{m}}^2 = {{v}} + {{M}} = {{s}}$, which gives
+    $$b + 9c = {{s}}.$$
+
+    Subtract the first from the second: $6c = {{d}}$, so $c = {{c}}$. Then $b = {{m}} - 3 \times {{c}} = {{b}}$.
+
+    The probabilities add to 1, so $a = 1 - {{b}} - {{c}} = {{a}}$.
+  verify: |
+    def answers(m, v, **rest):
+        a, b, c = symbols("a b c")
+        m, v = Rational(str(m)), Rational(str(v))
+        var = sum((x - m)**2*p for x, p in ((0, a), (1, b), (3, c)))
+        s = solve([a + b + c - 1, b + 3*c - m, var - v], [a, b, c])
+        return {"a": s[a], "b": s[b], "c": s[c]}
+
+# Rating: sets up a variance with a letter and then finds its largest value from a limit on p; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.expectation.a-little-over-a-little-under
+  title: "A Little Over, a Little Under"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1430
+  responseSkills: { calculation: 1390, reasoning: 1420, reading: 1400 }
+  variants:
+    - { m: 500, d: 10, u: 510, l: 490, s: 4, D: 100, S: 16, E: 200, p: '0.08' }
+    - { m: 750, d: 5, u: 755, l: 745, s: 3, D: 25, S: 9, E: 50, p: '0.18' }
+    - { m: 600, d: 20, u: 620, l: 580, s: 10, D: 400, S: 100, E: 800, p: '0.125' }
+    - { m: 250, d: 5, u: 255, l: 245, s: 2, D: 25, S: 4, E: 50, p: '0.08' }
+  stem: |
+    A machine fills bottles with juice. A bottle gets {{l}} mL with probability $p$, {{u}} mL with probability $p$, and {{m}} mL otherwise. Let $X$ mL be the amount in a bottle.
+  parts:
+    - id: a
+      prompt: The standard deviation of $X$ is {{s}} mL. Find $p$.
+      rating: 1410
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: The machine is getting worse, so $p$ is growing. What is the greatest standard deviation that $X$ could ever have, in mL?
+      rating: 1430
+      answer: { type: numeric, key: '{{d}}' }
+  solution: |
+    The distribution is symmetrical, so the mean is {{m}}. The distances from the mean are {{d}}, {{d}} and 0, so
+    $$\text{Var}(X) = {{d}}^2 \times p + {{d}}^2 \times p + 0 = {{E}}p.$$
+
+    **(a)** The variance is ${{s}}^2 = {{S}}$. So ${{E}}p = {{S}}$ and $p = {{p}}$.
+
+    **(b)** The variance ${{E}}p$ grows with $p$. The probabilities $p$ and $p$ can't add to more than 1, so $p$ is at most $0.5$. Then the variance is {{D}}, and the standard deviation is {{d}} mL.
+
+    This is when no bottle gets {{m}} mL any more, so every bottle is exactly {{d}} mL from the mean.
+  verify: |
+    def answers(m, d, s, **rest):
+        p = symbols("p", positive=True)
+        table = {m - d: p, m + d: p, m: 1 - 2*p}
+        mu = simplify(sum(x*q for x, q in table.items()))
+        var = expand(sum((x - mu)**2*q for x, q in table.items()))
+        return {"a": solve(var - s**2, p)[0], "b": sqrt(var.subs(p, Rational(1, 2)))}
+
+# Rating: compares plans by mean cost over mean life, which the student has to set up; nearest anchor: groups with no labels (1590).
+- id: meth.discrete.expectation.replace-it-before-it-breaks
+  title: "Replace It Before It Breaks?"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1590
+  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1570 }
+  variants:
+    - { a: '0.2', b: '0.2', c: '0.6', F: 900, R: 150, E: '2.4', A: 375, s: '0.4', q: '0.8', C: 450, L: '1.8', B: 250, w: 'So it is cheaper to replace the filters early.' }
+    - { a: '0.1', b: '0.1', c: '0.8', F: 540, R: 150, E: '2.7', A: 200, s: '0.2', q: '0.9', C: 228, L: '1.9', B: 120, w: 'So it is cheaper to replace the filters early.' }
+    - { a: '0.4', b: '0.4', c: '0.2', F: 900, R: 600, E: '1.8', A: 500, s: '0.8', q: '0.6', C: 840, L: '1.6', B: 525, w: 'So replacing the filters early costs more here. A planned replacement is expensive, and few filters last until the third month.' }
+    - { a: '0.25', b: '0.25', c: '0.5', F: 900, R: 150, E: '2.25', A: 400, s: '0.5', q: '0.75', C: 525, L: '1.75', B: 300, w: 'So it is cheaper to replace the filters early.' }
+  stem: |
+    A factory always has one filter in use. A new filter breaks at the end of its first month with probability {{a}}, at the end of its second month with probability {{b}}, and otherwise at the end of its third month. When a filter breaks, a new one goes in at once, and this costs \${{F}} altogether.
+
+    - **Plan A:** use every filter until it breaks.
+    - **Plan B:** after 2 months, replace a filter that hasn't broken. This planned replacement costs only \${{R}}. (A filter that breaks at the end of its first or second month still costs \${{F}}.)
+
+    Find the average cost *per month* of each plan over a long time.
+  parts:
+    - id: a
+      prompt: Plan A, in dollars per month
+      marks: 2
+      rating: 1530
+      answer: { type: numeric, key: '{{A}}' }
+    - id: b
+      prompt: Plan B, in dollars per month
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: '{{B}}' }
+  solution: |
+    Think of a large number $N$ of filters, used one after another. Together they cost about $N$ times the mean cost of one filter, and they last about $N$ times the mean life of one filter. So
+    $$\text{average cost per month} = \frac{\text{mean cost of a filter} }{\text{mean life of a filter} }.$$
+
+    **Plan A.** Every filter costs \${{F}}. Its mean life is $1 \times {{a}} + 2 \times {{b}} + 3 \times {{c}} = {{E}}$ months. So the cost is
+    $$\frac{ {{F}} }{ {{E}} } = {{A}} \text{ dollars per month}.$$
+
+    **Plan B.** A filter breaks in the first two months with probability ${{a}} + {{b}} = {{s}}$, and otherwise has a planned replacement. So its mean cost is
+    $${{F}} \times {{s}} + {{R}} \times {{c}} = {{C}} \text{ dollars}.$$
+
+    It lasts 1 month with probability {{a}}, and 2 months otherwise. Its mean life is $1 \times {{a}} + 2 \times {{q}} = {{L}}$ months. So the cost is
+    $$\frac{ {{C}} }{ {{L}} } = {{B}} \text{ dollars per month}.$$
+
+    {{w}}
+  verify: |
+    def answers(a, b, c, F, R, **rest):
+        p = {1: Rational(a), 2: Rational(b), 3: Rational(c)}
+        assert sum(p.values()) == 1
+        A = Integer(F)/sum(m*q for m, q in p.items())
+        # Plan B, one life at a time: (months, cost)
+        plan = {m: (m, F) if m <= 2 else (2, R) for m in p}
+        B = sum(p[m]*plan[m][1] for m in p)/sum(p[m]*plan[m][0] for m in p)
+        return {"a": A, "b": B}
+
+# Rating: one idea, choosing a random place and using its expected value to prove that something exists; nearest: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.discrete.expectation.someone-reaches-the-average
+  title: "Three Neighbors With a Large Total"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1730
+  responseSkills: { reasoning: 1720, proof: 1730 }
+  stem: |
+    This question uses an expected value to prove that something must exist.
+  parts:
+    - id: a
+      prompt: |
+        A random variable $X$ takes a finite number of values, and its mean is $\mu$. Prove that at least one of the values of $X$ with a positive probability is greater than or equal to $\mu$.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that every value with a positive probability is less than μ (or argues directly from the largest value)", points: 1, dimension: proof }
+          - { id: contradiction, description: "Shows that the mean would then be less than μ, using that the probabilities add to 1", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        The numbers 1 to 10 are written around a circle, in any order. Prove that there are always three numbers next to each other with a total of at least 17.
+      marks: 4
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: variable, description: "Defines a random variable that suits the problem (e.g. the total of three neighbors starting from a random place), or considers the average of all ten totals", points: 1, dimension: reasoning }
+          - { id: count, description: "Shows that each number is in exactly three of the ten totals", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds the mean total, 16.5", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that some total is at least 16.5, and so at least 17 because it is a whole number", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose that every value $x$ with a positive probability is less than $\mu$. Then $x \times P(X = x) < \mu \times P(X = x)$ for each of them. Add these up:
+    $$E(X) = \sum x \times P(X = x) < \mu \sum P(X = x) = \mu \times 1 = \mu.$$
+
+    But $E(X) = \mu$, so this is impossible. So at least one of the values is greater than or equal to $\mu$.
+
+    **(b)** Choose one of the 10 places on the circle at random, each with probability $\dfrac{1}{10}$. Let $X$ be the total of the number there and the next two numbers clockwise. So
+    $$E(X) = \frac{1}{10} \times (\text{the sum of all ten totals of three neighbors}).$$
+
+    How large is this sum? Each number on the circle is in exactly three of the totals: once as the first number, once as the second and once as the third. So the sum of all ten totals is
+    $$3 \times (1 + 2 + \cdots + 10) = 3 \times 55 = 165,$$
+    whatever the order of the numbers is. So $E(X) = 16.5$.
+
+    By (a), at least one of the totals is 16.5 or more. The totals are whole numbers, so that one is at least 17.
+
+# Rating: writes the wrong mean in terms of the right probabilities to recover them; nearest anchor: three-set Venn count (1420).
+- id: meth.discrete.expectation.two-entries-swapped
+  title: "Two Entries in the Wrong Places"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Finding unknown probabilities"
+  rating: 1450
+  responseSkills: { calculation: 1420, reasoning: 1450 }
+  variants:
+    - { q: 0.3, s: 0.1, t: 0.6, c: 1, w: 2, a: 0.2, b: 0.4, m: 2.4, e: 6.6, v: 0.84, e1: '0.2 + 1.2 + 3.6 + 1.6', M: 5.76, d: 0.4 }
+    - { q: 0.2, s: 0.3, t: 0.5, c: 1.6, w: 2.3, a: 0.1, b: 0.4, m: 2.9, e: 9.3, v: 0.89, e1: '0.1 + 0.8 + 3.6 + 4.8', M: 8.41, d: 0.2 }
+    - { q: 0.25, s: 0.15, t: 0.6, c: 1.1, w: 2, a: 0.15, b: 0.45, m: 2.6, e: 7.6, v: 0.84, e1: '0.15 + 1 + 4.05 + 2.4', M: 6.76, d: 0.3 }
+  stem: |
+    This is the probability distribution of $X$.
+
+    | $x$ | 1 | 2 | 3 | 4 |
+    |---|---|---|---|---|
+    | $P(X = x)$ | $a$ | {{q}} | $b$ | {{s}} |
+
+    A student copied the table with $a$ and $b$ in each other's places. From this wrong table, the student found a mean of {{w}}.
+  parts:
+    - id: a
+      prompt: |
+        $a =$
+      marks: 3
+      rating: 1450
+      answer: { type: numeric, key: '{{a}}', rounding: probability }
+    - id: b
+      prompt: Find the true mean of $X$.
+      marks: 1
+      rating: 1390
+      answer: { type: numeric, key: '{{m}}' }
+    - id: c
+      prompt: Find the true variance of $X$.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **(a)** The probabilities add to 1, so $a + b = 1 - {{q}} - {{s}} = {{t}}$.
+
+    In the wrong table, 1 has probability $b$ and 3 has probability $a$. So the student's mean is
+    $$b + 2 \times {{q}} + 3a + 4 \times {{s}} = {{w}}, \qquad 3a + b + {{c}} = {{w}}.$$
+
+    Replace $a + b$ with {{t}}: $2a + {{t}} + {{c}} = {{w}}$. So $2a = {{d}}$ and $a = {{a}}$.
+
+    **(b)** Then $b = {{t}} - {{a}} = {{b}}$, and
+    $$E(X) = {{a}} + 2 \times {{q}} + 3 \times {{b}} + 4 \times {{s}} = {{m}}.$$
+
+    **(c)** $E(X^2) = {{e1}} = {{e}}$, so
+    $$\text{Var}(X) = {{e}} - {{m}}^2 = {{e}} - {{M}} = {{v}}.$$
+  verify: |
+    def answers(q, s, w, **rest):
+        a, b = symbols("a b")
+        q, s, w = (Rational(str(v)) for v in (q, s, w))
+        r = solve([a + b + q + s - 1, b + 2*q + 3*a + 4*s - w], [a, b])
+        P = {1: r[a], 2: q, 3: r[b], 4: s}
+        m = sum(k*p for k, p in P.items())
+        return {"a": r[a], "b": m, "c": sum((k - m)**2*p for k, p in P.items())}
+
+# Rating: finds one probability from the mean and the variance together, then two numbers from a sum and a product; nearest anchor: Tier 4 questions near 1570.
+- id: meth.discrete.expectation.two-bent-coins
+  title: "Two Bent Coins From One Mean and One Variance"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Variance"
+  rating: 1580
+  responseSkills: { calculation: 1530, reasoning: 1580 }
+  variants:
+    - { m: 1.3, v: 0.33, M: 1.69, e: 2.02, d: 0.72, r: 0.36, p: 0.9, q: 0.4 }
+    - { m: 1.1, v: 0.37, M: 1.21, e: 1.58, d: 0.48, r: 0.24, p: 0.8, q: 0.3 }
+    - { m: 0.9, v: 0.37, M: 0.81, e: 1.18, d: 0.28, r: 0.14, p: 0.7, q: 0.2 }
+    - { m: 1.3, v: 0.41, M: 1.69, e: 2.1, d: 0.8, r: 0.4, p: 0.8, q: 0.5 }
+  stem: |
+    Two bent coins land heads with different probabilities. Both are tossed once, and $X$ is the number of heads. So $X$ is 0, 1 or 2. The mean of $X$ is {{m}} and its variance is {{v}}.
+  parts:
+    - id: a
+      prompt: Find $P(X = 2)$.
+      marks: 3
+      rating: 1540
+      answer: { type: numeric, key: '{{r}}', rounding: probability }
+    - id: b
+      prompt: Find the probability of heads for each coin. Give the greater one first.
+      marks: 3
+      rating: 1580
+      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+  solution: |
+    **(a)** Let $p_1 = P(X = 1)$ and $p_2 = P(X = 2)$. The mean is $p_1 + 2p_2 = {{m}}$. Also, $E(X^2) = \text{Var}(X) + \left(E(X)\right)^2$, so
+    $$p_1 + 4p_2 = {{v}} + {{M}} = {{e}}.$$
+
+    Subtract the first equation from the second: $2p_2 = {{d}}$, so $P(X = 2) = {{r}}$.
+
+    **(b)** Let the coins land heads with probabilities $p$ and $q$. They are independent, so $P(X = 2) = pq = {{r}}$.
+
+    The mean is
+    $$1 \times \left(p(1 - q) + q(1 - p)\right) + 2pq = p + q = {{m}}.$$
+
+    So we need two numbers with a sum of {{m}} and a product of {{r}}. They are the solutions of $x^2 - {{m}}x + {{r}} = 0$, which are {{p}} and {{q}}.
+  verify: |
+    def answers(m, v, **rest):
+        p, q = symbols("p q")
+        m, v = Rational(str(m)), Rational(str(v))
+        P = {0: (1 - p)*(1 - q), 1: p*(1 - q) + q*(1 - p), 2: p*q}
+        mean = sum(k*w for k, w in P.items())
+        var = sum(k*k*w for k, w in P.items()) - mean**2
+        s = [t for t in solve([mean - m, var - v], [p, q]) if t[0] > t[1]]
+        assert len(s) == 1
+        a, b = s[0]
+        return {"a": a*b, "b": [a, b]}
+
+# Rating: writes the value of a game in terms of itself; nearest anchor: Tier 4 questions near 1560.
+- id: meth.discrete.expectation.a-free-spin
+  title: "A Wheel With Free Spins"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Fair games"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560, reading: 1500 }
+  variants:
+    - { W: 12, w: 0.25, f: 0.25, x: 3, r: 0.75, c: 4, z: '\frac{1}{3}' }
+    - { W: 10, w: 0.3, f: 0.4, x: 3, r: 0.6, c: 5, z: '\frac{1}{2}' }
+    - { W: 20, w: 0.2, f: 0.2, x: 4, r: 0.8, c: 5, z: '\frac{1}{4}' }
+    - { W: 18, w: 0.1, f: 0.4, x: 1.8, r: 0.6, c: 3, z: '\frac{1}{6}' }
+  stem: |
+    A player pays once and spins a wheel. With probability {{w}} the player wins \${{W}}, and the game is over. With probability {{f}} the player gets a free spin: the wheel is spun again, with exactly the same rules. Otherwise the player wins nothing, and the game is over. There is no limit to the number of free spins.
+  parts:
+    - id: a
+      prompt: How much should a game cost, in dollars, for it to be fair?
+      marks: 3
+      rating: 1560
+      answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find the exact probability that a player wins the prize in the end.
+      marks: 2
+      rating: 1520
+      answer: { type: numeric, key: '{{z}}', rounding: probability }
+  solution: |
+    **(a)** Let \$$E$ be the expected amount that a player wins. After a free spin, the player is in exactly the same position as at the start, so the expected amount from then on is \$$E$ again. So
+    $$E = {{w}} \times {{W}} + {{f}} \times E.$$
+
+    Solve for $E$: ${{r}}E = {{x}}$, so $E = {{c}}$. The game is fair if it costs \${{c}}.
+
+    **(b)** The only prize is \${{W}}. If the player wins it with probability $z$, then ${{W}}z = {{c}}$, so $z = \dfrac{ {{c}} }{ {{W}} } = {{z}}$.
+  verify: |
+    def answers(W, w, f, **rest):
+        w, f = Rational(str(w)), Rational(str(f))
+        k = symbols("k", integer=True, nonnegative=True)
+        # Win on spin k + 1, after k free spins
+        win = summation(f**k*w, (k, 0, oo))
+        return {"a": W*win, "b": win}
+
+# Rating: sees that two opposite risks can cancel, and finds the mix that makes them; nearest anchor: Tier 4 questions near 1560.
+- id: meth.discrete.expectation.risks-that-cancel
+  title: "Two Risks That Cancel"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Standard deviation"
+  rating: 1570
+  responseSkills: { calculation: 1520, reasoning: 1570, reading: 1520 }
+  variants:
+    - { a: 600, b: 300, E: 240, sd: 293.938769134, SD: '293.94', T: 900, w: '\frac{1}{3}', u: '\frac{2}{3}', g: 200 }
+    - { a: 300, b: 600, E: 120, sd: 146.969384567, SD: '146.97', T: 900, w: '\frac{2}{3}', u: '\frac{1}{3}', g: 200 }
+    - { a: 800, b: 200, E: 320, sd: 391.918358845, SD: '391.92', T: 1000, w: '\frac{1}{5}', u: '\frac{4}{5}', g: 160 }
+    - { a: 500, b: 750, E: 200, sd: 244.948974278, SD: '244.95', T: 1250, w: '\frac{3}{5}', u: '\frac{2}{5}', g: 300 }
+  stem: |
+    Two small shops stand next to each other. On a sunny day the ice cream shop makes a profit of \${{a}} and the umbrella shop makes nothing. On a rainy day the ice cream shop makes nothing and the umbrella shop makes a profit of \${{b}}. Each day is sunny with probability 0.4, and rainy otherwise.
+  parts:
+    - id: a
+      prompt: Find the standard deviation of the daily profit of the ice cream shop, in dollars, correct to 2 decimal places.
+      marks: 2
+      rating: 1400
+      answer: { type: numeric, key: '{{sd}}' }
+    - id: b
+      prompt: |
+        An investor buys a share $w$ of the ice cream shop and a share $1 - w$ of the umbrella shop, where $0 \le w \le 1$. The investor gets this share of each shop's profit. Find the exact value of $w$ for which the investor's daily income has a standard deviation of 0.
+      marks: 3
+      rating: 1570
+      answer: { type: numeric, key: '{{w}}' }
+    - id: c
+      prompt: What is the investor's daily income then, in dollars?
+      marks: 1
+      rating: 1450
+      answer: { type: numeric, key: '{{g}}' }
+  solution: |
+    **(a)** Let $X$ dollars be the daily profit. $E(X) = 0.4 \times {{a}} = {{E}}$ and $E(X^2) = 0.4 \times {{a}}^2$. So
+    $$\sigma = \sqrt{0.4 \times {{a}}^2 - {{E}}^2} \approx {{SD}}.$$
+
+    **(b)** A standard deviation of 0 means that the income is the same every day. On a sunny day it is ${{a}}w$ dollars, and on a rainy day it is ${{b}}(1 - w)$ dollars. So
+    $${{a}}w = {{b}}(1 - w), \qquad {{T}}w = {{b}}, \qquad w = {{w}}.$$
+
+    The probability of a sunny day doesn't matter here.
+
+    **(c)** The income is ${{a}} \times {{w}} = {{g}}$ dollars, on every day. Each shop alone is risky, but one does well exactly when the other does badly.
+  verify: |
+    def answers(a, b, **rest):
+        p = Rational(2, 5)
+        def sd(sun, rain):
+            m = p*sun + (1 - p)*rain
+            return sqrt(p*(sun - m)**2 + (1 - p)*(rain - m)**2)
+        w = symbols("w", real=True)
+        m = p*a*w + (1 - p)*b*(1 - w)
+        var = p*(a*w - m)**2 + (1 - p)*(b*(1 - w) - m)**2
+        s = [v for v in set(solve(expand(var), w)) if 0 <= v <= 1]
+        assert len(s) == 1
+        return {"a": N(sd(a, 0), 15), "b": s[0], "c": a*s[0]}
+
+# Rating: sees that the higher and the lower number are the same two numbers in another order, so their means share a total; nearest anchor: Specialist questions near 1640.
+- id: meth.discrete.expectation.the-higher-and-the-lower
+  title: "The Higher Number and the Lower Number"
+  skills: { primary: meth.discrete.expectation }
+  subsection: "Expected value"
+  rating: 1700
+  responseSkills: { calculation: 1600, reasoning: 1690, proof: 1700 }
+  stem: |
+    $X$ and $Y$ are two random variables, and each of them has mean $\mu$. Let $H$ be the higher of the two values and let $L$ be the lower one. (If the values are equal, $H$ and $L$ are both that number.)
+
+    You may use the fact that the mean of a sum of two random variables is the sum of their means.
+  parts:
+    - id: a
+      prompt: Prove that $E(H) + E(L) = 2\mu$.
+      marks: 2
+      rating: 1700
+      rubric:
+        criteria:
+          - { id: same-sum, description: "Explains that H + L is always equal to X + Y, because H and L are the same two values in some order", points: 1, dimension: reasoning }
+          - { id: means, description: "Takes the mean of both sides and uses the given fact to reach 2μ", points: 1, dimension: proof }
+    - id: b
+      prompt: Two fair dice, with sides numbered 1 to 6, are rolled. Find the mean of the *lower* number, as a fraction.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '\frac{91}{36}' }
+    - id: c
+      prompt: Use part (a) to find the mean of the *higher* number, as a fraction.
+      marks: 1
+      rating: 1560
+      answer: { type: numeric, key: '\frac{161}{36}' }
+    - id: d
+      prompt: |
+        Cards numbered 1 to 9 are in a box. Two cards are taken out at the same time. The mean of the lower number is $\dfrac{10}{3}$. Find the mean of the higher number, as a fraction.
+      marks: 2
+      rating: 1640
+      answer: { type: numeric, key: '\frac{20}{3}' }
+  solution: |
+    **(a)** $H$ and $L$ are the two values $X$ and $Y$, put in order. Adding two numbers in a different order doesn't change the total. So $H + L = X + Y$, whatever the values are. Take the mean of both sides:
+    $$E(H) + E(L) = E(H + L) = E(X + Y) = E(X) + E(Y) = 2\mu.$$
+
+    **(b)** There are 36 equally likely results. The lower number is $k$ if one die shows $k$ and the other shows $k$ or more. The other die has $6 - k$ numbers above $k$, and either die can be the lower one, so this is $2(6 - k) + 1 = 13 - 2k$ results.
+
+    | $k$ | 1 | 2 | 3 | 4 | 5 | 6 |
+    |---|---|---|---|---|---|---|
+    | $P(L = k)$ | $\frac{11}{36}$ | $\frac{9}{36}$ | $\frac{7}{36}$ | $\frac{5}{36}$ | $\frac{3}{36}$ | $\frac{1}{36}$ |
+
+    $$E(L) = \frac{11 + 18 + 21 + 20 + 15 + 6}{36} = \frac{91}{36}.$$
+
+    **(c)** Each die has a mean of $\dfrac{1 + 2 + 3 + 4 + 5 + 6}{6} = \dfrac{7}{2}$, so $E(H) + E(L) = 7$. Then
+    $$E(H) = 7 - \frac{91}{36} = \frac{161}{36}.$$
+
+    **(d)** Call the two cards the left one and the right one. Each of them is equally likely to be any of the 9 cards, so each has a mean of 5. The cards aren't independent, but part (a) never used independence. So
+    $$E(H) = 2 \times 5 - \frac{10}{3} = \frac{20}{3}.$$
+  verify: |
+    def answers():
+        rolls = [(i, j) for i in range(1, 7) for j in range(1, 7)]
+        cards = [(i, j) for i in range(1, 10) for j in range(i + 1, 10)]
+        avg = lambda pick, s: Rational(sum(pick(p) for p in s), len(s))
+        assert avg(min, cards) == Rational(10, 3)
+        return {"b": avg(min, rolls), "c": avg(max, rolls), "d": avg(max, cards)}

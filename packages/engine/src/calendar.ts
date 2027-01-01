@@ -88,6 +88,16 @@ export function parseTermWeek(text: string): number | null {
   return m ? (Number(m[1]) - 1) * 12 + Number(m[2]) : null;
 }
 
+/** School week n of a year (1 = Term 1 Week 1, holidays not counted) as a 12-slot order. */
+export function orderOfSchoolWeek(n: number, year: number, calendars: readonly SchoolYear[] = []): number {
+  let left = n;
+  for (const [i, t] of termsFor(year, calendars).entries()) {
+    if (left <= t.weeks) return i * 12 + left;
+    left -= t.weeks;
+  }
+  return 48;
+}
+
 /** A Perth calendar date (YYYY-MM-DD) as the UTC-midnight Date this module works in. */
 export const dateOfDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -159,21 +169,23 @@ export function unitsFinished(date: Date, calendars: readonly SchoolYear[] = [])
 
 /**
  * What a monthly problem covers (SPEC §8.6): the unit its year group finished most recently, judged on the
- * first day of the month. Year 11 covers Year 10 until Unit 1 is done, then Unit 1, then (from week 31,
- * Term 4) Unit 2; Year 12 covers Unit 2, then 3, then 4. Before Term 1, Year 11 still counts as Year 10.
+ * first day of the month. Year 12 covers Unit 2, then 3, then (from week 31, Term 4) 4. Year 11 covers Unit 1,
+ * then 2; until Unit 1 is done it has finished no unit (0), and covers only the opening topics of Unit 1.
  */
-export function monthlyScope(date: Date, yearGroup: 11 | 12, calendars: readonly SchoolYear[] = []): number | "year10" {
-  const done = unitsFinished(date, calendars);
-  if (yearGroup === 11) return done === 0 ? "year10" : done;
-  return 2 + done;
+export function monthlyScope(date: Date, yearGroup: 11 | 12, calendars: readonly SchoolYear[] = []): number {
+  return unitsFinished(date, calendars) + (yearGroup === 11 ? 0 : 2);
 }
 
 /** The first day of a month ("2026-12") as this module's UTC-midnight date. */
 export const monthStart = (month: string) => dateOfDay(`${month}-01`);
 
+/** The first month of the year with a Year 11 monthly problem: March, once the opening topics have been taught. */
+export const YEAR_11_FIRST_MONTH = 3;
+
 /**
- * Year groups with a monthly problem in a month (SPEC §8.6). A year group has none in a month that starts
- * after its last exam period of that year has ended: Year 12 has finished its WACE exams by December.
+ * Year groups with a monthly problem in a month (SPEC §8.6). Year 11 has none before March. A year group has
+ * none in a month that starts after its last exam period of that year has ended: Year 12 has finished its WACE
+ * exams by December.
  */
 export function monthlyYearGroups(month: string, calendars: readonly SchoolYear[] = []): (11 | 12)[] {
   const first = monthStart(month);
@@ -182,7 +194,8 @@ export function monthlyYearGroups(month: string, calendars: readonly SchoolYear[
     const ends = (cal?.exams ?? []).filter((e) => e.yearGroups?.includes(y)).map((e) => dateOfDay(e.end).getTime());
     return ends.length > 0 && first.getTime() > Math.max(...ends);
   };
-  return ([11, 12] as const).filter((y) => !finished(y));
+  const started = (y: number) => y !== 11 || first.getUTCMonth() + 1 >= YEAR_11_FIRST_MONTH;
+  return ([11, 12] as const).filter((y) => started(y) && !finished(y));
 }
 
 /** Exam periods running on a date. */

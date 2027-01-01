@@ -1,5 +1,7 @@
 import { mapDiagrams, renderDiagram } from "@intellectify/content/diagram";
+import { mapMolecules, renderMolecule } from "@intellectify/content/molecule";
 import katex from "katex";
+import "katex/contrib/mhchem"; // \ce{…} in Chemistry (SPEC §9.2)
 import { marked } from "marked";
 
 /**
@@ -37,7 +39,9 @@ export function linkGlossary(text: string, terms: { term: string; definition: st
   const sorted = [...byKey.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(`(?<![\\w@-])(${sorted.map(reEsc).join("|")})(s|es)?(?![\\w@-])`, "gi");
   const used = new Set<string>();
-  return text.replace(re, (whole: string, word: string) => {
+  return text.replace(re, (whole: string, word: string, _plural: string | undefined, at: number) => {
+    // Not in headings: the first mention in the text itself shows the definition.
+    if (/^#{1,6} /.test(text.slice(text.lastIndexOf("\n", at - 1) + 1, at))) return whole;
     const t = byKey.get(word.toLowerCase());
     if (!t || used.has(t.term)) return whole;
     used.add(t.term);
@@ -57,11 +61,10 @@ export function renderMarkdown(src: string, opts: { inline?: boolean; breaks?: b
   // Diagrams first (SPEC §9.4): their YAML must not be touched by the math or Markdown passes.
   const figures: string[] = [];
   const tex = (t: string) => katex.renderToString(t, { throwOnError: false, strict: "ignore" });
-  src = mapDiagrams(
-    src,
-    (d) => (figures.push(`<figure class="diagram-wrap">${renderDiagram(d, tex)}</figure>`), `\n\n@@FIG${figures.length - 1}@@\n\n`),
-    (err) => (figures.push(`<pre class="diagram-error">${err.message.replace(/</g, "&lt;")}</pre>`), `\n\n@@FIG${figures.length - 1}@@\n\n`),
-  );
+  const figure = (html: string) => (figures.push(html), `\n\n@@FIG${figures.length - 1}@@\n\n`);
+  const failed = (err: Error) => figure(`<pre class="diagram-error">${err.message.replace(/</g, "&lt;")}</pre>`);
+  src = mapDiagrams(src, (d) => figure(`<figure class="diagram-wrap">${renderDiagram(d, tex)}</figure>`), failed);
+  src = mapMolecules(src, (m) => figure(`<figure class="diagram-wrap">${renderMolecule(m)}</figure>`), failed);
   const math: string[] = [];
   const keep = (tex: string, displayMode: boolean) => {
     math.push(katex.renderToString(tex.trim(), { displayMode, throwOnError: false, strict: "ignore" }));

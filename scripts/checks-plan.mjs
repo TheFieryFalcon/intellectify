@@ -13,6 +13,8 @@ const UNITS = {
   engine: { tests: ["packages/engine/test"], typecheck: "pnpm --filter @intellectify/engine typecheck", importedBy: ["content", "web"] },
   checker: { tests: ["packages/checker/test"], typecheck: "pnpm --filter @intellectify/checker typecheck", importedBy: ["content", "web"] },
   content: { tests: ["packages/content/test"], typecheck: "pnpm --filter @intellectify/content typecheck", importedBy: ["web", "worker"] },
+  // Add worker here when it runs the game.
+  game: { tests: ["packages/game/test"], typecheck: "pnpm --filter @intellectify/game typecheck", importedBy: ["web"] },
   web: { tests: ["apps/web/src"], typecheck: "pnpm --filter @intellectify/web typecheck", importedBy: [] },
   worker: { tests: ["worker"], typecheck: "pnpm exec tsc --noEmit -p worker", importedBy: [] },
   scripts: { tests: ["scripts"], typecheck: null, importedBy: [] },
@@ -39,11 +41,15 @@ const RULES = [
   [/^content\/questions\//, { content: true, verify: true }],
   [/^content\/cards\//, { content: true, cards: true, contentTests: true }],
   [/^content\/(curriculum|economy\.yaml|achievements\.yaml)/, { content: true, contentTests: true, cards: true }],
+  // The game manual is part of the web app, not the content build.
+  [/^content\/change-of-state\/manual\//, { units: ["web"], build: true }],
   [/^content\//, { content: true }],
   // The code that checks questions: SymPy runs again over every question.
   [/^scripts\/verify_(questions|geometry)\.py$/, { verify: true }],
   [/^scripts\/verify_cards\.py$/, { cards: true }],
   [/^scripts\/spec_toc\.py$/, { toc: true }],
+  // The prototype the game package is checked against, and the games it writes for that.
+  [/^scripts\/frontline_(play|fixture)\.py$/, { units: ["game"] }],
   [/^scripts\/checks/, { units: ["scripts"] }],
   [/^scripts\//, {}],
   [/^packages\/checker\//, { units: ["checker"], content: true, verify: true }],
@@ -51,6 +57,7 @@ const RULES = [
   [/^packages\/content\/src\/(build|cli|diagram|diagram-check|text-check|expr|tutorials|reviews|achievements|economy|question-index|past-papers|past-paper-format|index)\.ts$/, { units: ["content"], content: true }],
   [/^packages\/content\//, { units: ["content"] }],
   [/^packages\/engine\//, { units: ["engine"], content: true }],
+  [/^packages\/game\//, { units: ["game"] }],
   // The worker imports two web files.
   [/^apps\/web\/src\/lib\/(backend\/deploy-context|seo)/, { units: ["web", "worker"], build: true }],
   [/^apps\/web\//, { units: ["web"], build: true }],

@@ -6,6 +6,7 @@
  */
 import { dateOfDay, schoolPositionIn, tierOf, type SchoolYear, type Tier } from "@intellectify/engine";
 import type { CourseSchedule } from "@intellectify/content";
+import type { CourseStreak, DailyRecord, DailyState } from "./backend/types";
 import type { QuestionT } from "./content";
 
 export type YearGroup = 11 | 12;
@@ -89,16 +90,101 @@ export const dailySolved = (score: number) => score >= 1 - 1e-9;
 /** A student's year group from their onboarding mark source (Year 10 students are about to start Year 11). */
 export const yearGroupOf = (source: string | undefined): YearGroup => (source?.startsWith("y12") ? 12 : 11);
 
-/** Streak after solving on `day` (SPEC §8.5): consecutive Perth days. */
-export function nextStreak(prev: { lastSolved: string | null; streak: number }, day: string): number {
-  if (prev.lastSolved === day) return prev.streak;
-  const yesterday = new Date(dateOfDay(day).getTime() - 86_400_000).toISOString().slice(0, 10);
-  return prev.lastSolved === yesterday ? prev.streak + 1 : 1;
+const shift = (day: string, n: number) => new Date(dateOfDay(day).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+const noStreak = (): CourseStreak => ({ lastSolved: null, streak: 0, best: 0 });
+/** How many recent problems the record keeps. */
+const KEEP = 40;
+
+/**
+ * One course's streak (SPEC §8.5). A record from when one streak covered every course is split by the course
+ * of each solve; a course solved on every day that the record still lists keeps the whole old streak.
+ */
+export function courseStreak(d: DailyRecord | null | undefined, course: string): CourseStreak {
+  if (!d) return noStreak();
+  if (d.courses) return d.courses[course] ?? noStreak();
+  const keys = Object.keys(d.done);
+  const solved = new Set(keys.filter((k) => d.done[k] === "solved" && k.split(":")[1] === course).map((k) => k.slice(0, 10)));
+  const last = [...solved].sort().at(-1);
+  if (!last) return noStreak();
+  let run = 1;
+  while (solved.has(shift(last, -run))) run++;
+  // The first day of a full list may have lost some of its problems.
+  const listed = shift(keys.map((k) => k.slice(0, 10)).sort()[0]!, keys.length >= KEEP ? 1 : 0);
+  const whole = last === d.lastSolved && d.streak > run && shift(last, 1 - run) <= listed;
+  const streak = whole ? d.streak : run;
+  return { lastSolved: last, streak, best: whole || streak === d.streak ? Math.max(d.best, streak) : streak };
+}
+
+/** The record with its streaks split by course. */
+export function withCourses(d: DailyRecord): DailyRecord {
+  if (d.courses) return d;
+  const ids = new Set(Object.keys(d.done).map((k) => k.split(":")[1]!));
+  return { ...d, courses: Object.fromEntries([...ids].map((id) => [id, courseStreak(d, id)])) };
+}
+
+/** A streak after a solve on `day`. `solved` is every day solved, for a written answer marked after a later day's solve. */
+export function extendStreak(c: CourseStreak, day: string, solved: ReadonlySet<string>): CourseStreak {
+  let { lastSolved, streak } = c;
+  if (!lastSolved || day > lastSolved) {
+    streak = lastSolved === shift(day, -1) ? streak + 1 : 1;
+    lastSolved = day;
+  } else if (day === shift(lastSolved, -streak)) {
+    // The late mark fills the day just before the streak, joining it to the days before.
+    streak++;
+    while (solved.has(shift(lastSolved, -streak))) streak++;
+  }
+  return { ...c, lastSolved, streak, best: Math.max(c.best, streak) };
+}
+
+/**
+ * The record after a try, a solve, or a look at the solution of the problem `key` ("<day>:<course>:<year group>").
+ * Only the student's own year group's problem counts toward the course's streak, and the first try at it fixes
+ * the year group for that day: neither the other year's problem nor a change of year in Settings can save a streak.
+ */
+export function recordDay(record: DailyRecord, key: string, state: DailyState, own: YearGroup): DailyRecord {
+  const d = withCourses(record);
+  const [day, course, y] = key.split(":") as [string, string, string];
+  const year: YearGroup = y === "12" ? 12 : 11;
+  let c = d.courses![course] ?? noStreak();
+  const years = { ...c.years };
+  if (year === own) years[day] ??= own;
+  c = { ...c, years: Object.fromEntries(Object.entries(years).sort(([a], [b]) => a.localeCompare(b)).slice(-KEEP)) };
+  const done = Object.fromEntries(Object.entries({ ...d.done, [key]: state }).slice(-KEEP)) as DailyRecord["done"];
+  if (state === "solved" && years[day] === year) {
+    const solved = new Set(Object.keys(done).filter((k) => done[k] === "solved" && k.split(":")[1] === course && String(years[k.slice(0, 10)]) === k.split(":")[2]).map((k) => k.slice(0, 10)));
+    c = extendStreak(c, day, solved);
+  }
+  const courses = { ...d.courses, [course]: c };
+  const lastSolved = state === "solved" && day > (d.lastSolved ?? "") ? day : d.lastSolved;
+  const streak = state === "solved" ? Math.max(...Object.values(courses).map((x) => currentStreak(x, lastSolved!))) : d.streak;
+  return { lastSolved, streak, best: Math.max(d.best, streak), done, courses };
+}
+
+/** Two copies of the record (tabs, devices, or the browser's and the server's): the later solve wins, course by course. */
+export function newerDaily(a: DailyRecord | null, b: DailyRecord | null): DailyRecord | null {
+  if (!a || !b) return a ?? b;
+  const later = (b.lastSolved ?? "") > (a.lastSolved ?? "") ? b : a;
+  // Per problem the stronger state wins: solved, then revealed (a solve no longer counts), then tried.
+  const rank = (s: DailyState | undefined) => (s === "solved" ? 3 : s === "revealed" ? 2 : s === "tried" ? 1 : 0);
+  const merged: DailyRecord["done"] = { ...b.done, ...a.done };
+  for (const [k, v] of Object.entries(b.done)) if (rank(v) > rank(merged[k])) merged[k] = v;
+  const done = Object.fromEntries(Object.entries(merged).slice(-KEEP)) as DailyRecord["done"];
+  const out: DailyRecord = { ...later, best: Math.max(a.best, b.best), done };
+  if (!a.courses && !b.courses) return out;
+  const [x, y] = [withCourses(a).courses!, withCourses(b).courses!];
+  const courses = Object.fromEntries(
+    [...new Set([...Object.keys(x), ...Object.keys(y)])].map((id) => {
+      const [p, q] = [x[id] ?? noStreak(), y[id] ?? noStreak()];
+      const [pl, ql] = [p.lastSolved ?? "", q.lastSolved ?? ""];
+      const win = ql > pl || (ql === pl && q.streak > p.streak) ? q : p;
+      return [id, { ...win, best: Math.max(p.best, q.best), years: { ...p.years, ...q.years } }];
+    }),
+  );
+  return { ...out, courses };
 }
 
 /** The streak as it stands today: broken once a day is missed. */
 export function currentStreak(d: { lastSolved: string | null; streak: number } | null | undefined, today: string): number {
   if (!d?.lastSolved) return 0;
-  const yesterday = new Date(dateOfDay(today).getTime() - 86_400_000).toISOString().slice(0, 10);
-  return d.lastSolved === today || d.lastSolved === yesterday ? d.streak : 0;
+  return d.lastSolved === today || d.lastSolved === shift(today, -1) ? d.streak : 0;
 }

@@ -1,0 +1,538 @@
+# Section quiz pool: Motion and forces (1.1). Never served in practice (SPEC §8.1a).
+
+# ─────────────── Tier 1 ───────────────
+- id: phys.motion.sq.percentage-back-to-absolute
+  title: "From a Percentage to an Absolute Uncertainty"
+  pool: section-quiz
+  skills: { primary: phys.motion.uncertainty }
+  subsection: "Absolute and percentage uncertainty"
+  rating: 1120
+  responseSkills: { calculation: 1100 }
+  variants:
+    - { q: 'mass of a brick', x: '2500', u: g, p: 2, key: '50' }
+    - { q: 'length of a rope', x: '40', u: m, p: 1.5, key: '0.6' }
+    - { q: 'time for a race', x: '80', u: s, p: 0.5, key: '0.4' }
+  stem: |
+    The {{q}} is {{x}} {{u}}, with a percentage uncertainty of {{p}}%. Calculate the absolute uncertainty.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', unit: '{{u}}', anyUnit: true, tolerance: 0.000001 }
+  solution: |
+    The absolute uncertainty is {{p}}% of the measured value:
+
+    $$\frac{ {{p}} }{100} \times {{x}} = {{key}}\ \text{ {{u}} }$$
+  verify: |
+    def answers(x, p, **k):
+        d = symbols("d")
+        return {"a": solve(100 * d / Rational(x) - Rational(str(p)), d)[0]}
+
+- id: phys.motion.sq.odd-number-of-laps
+  title: "Finishing at the Far End of the Pool"
+  pool: section-quiz
+  skills: { primary: phys.motion.displacement-velocity }
+  subsection: "Distance and displacement"
+  rating: 1110
+  responseSkills: { calculation: 1100, reading: 1100 }
+  variants:
+    - { n: 3, w: '3', L: '50.0', d: '150', key: '50.0' }
+    - { n: 5, w: '5', L: '25.0', d: '125', key: '25.0' }
+    - { n: 7, w: '7', L: '33.3', d: '233.1', key: '33.3' }
+  stem: |
+    A swimmer swims {{n}} lengths of a pool that is {{L}} m long.
+  parts:
+    - id: a
+      prompt: Calculate the distance that the swimmer swims.
+      rating: 1050
+      answer: { type: numeric, key: '{{d}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: State the magnitude of the swimmer's displacement.
+      rating: 1110
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    **(a)** The distance counts every length: ${{n}} \times {{L}} = {{d}}$ m, to 3 significant figures.
+
+    **(b)** Each pair of lengths brings the swimmer back to the start. After {{n}} lengths, the swimmer is at the far end, so the displacement has a magnitude of {{L}} m.
+  verify: |
+    def answers(n, L, **k):
+        x, d = Integer(0), Integer(0)
+        for i in range(n):
+            x += Rational(L) * (-1) ** i
+            d += Rational(L)
+        return {"a": d, "b": Abs(x)}
+
+- id: phys.motion.sq.greatest-static-friction
+  title: "The Most That Friction Can Do"
+  pool: section-quiz
+  skills: { primary: phys.motion.weight-friction }
+  subsection: "The coefficient of friction"
+  rating: 1130
+  responseSkills: { calculation: 1120 }
+  variants:
+    - { mu: '0.350', n: '240', key: '84.0' }
+    - { mu: '0.620', n: '85.0', key: '52.7' }
+    - { mu: '0.450', n: '320', key: '144' }
+  stem: |
+    The normal force on a box is {{n}} N. The coefficient of static friction between the box and the floor is {{mu}}. Calculate the maximum static friction.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true }
+  solution: |
+    $$f_\text{max} = \mu_s N = {{mu}} \times {{n}} = {{key}}\ \text{N}$$
+  verify: |
+    def answers(mu, n, **k):
+        return {"a": Rational(mu) * Rational(n)}
+
+- id: phys.motion.sq.ball-pushes-the-foot
+  title: "Does the Ball Push the Foot?"
+  pool: section-quiz
+  skills: { primary: phys.motion.newtons-laws }
+  subsection: "Third law pairs"
+  rating: 1090
+  responseSkills: { reasoning: 1080 }
+  stem: |
+    While a player kicks a ball, the foot exerts a force of 600 N on the ball. Which describes the force of the ball on the foot at that moment?
+  parts:
+    - id: a
+      options:
+        - { id: a, text: 'Zero, because the ball is the object being kicked' }
+        - { id: b, text: 'Less than 600 N, because the ball has a smaller mass than the player' }
+        - { id: c, text: '600 N, in the same direction as the kick' }
+        - { id: d, text: '600 N, in the opposite direction to the kick' }
+      answer: { type: mcq, key: d }
+  solution: |
+    By Newton's third law, the ball exerts a force of the same size on the foot, in the opposite direction. This is **600 N, opposite to the kick**. The masses make no difference to the forces. They only affect the accelerations.
+
+# ─────────────── Tier 2 ───────────────
+- id: phys.motion.sq.drone-with-three-legs
+  title: "A Drone Flies in Three Stages"
+  pool: section-quiz
+  skills: { primary: phys.motion.vectors }
+  subsection: "Adding vectors"
+  rating: 1320
+  responseSkills: { calculation: 1300, reading: 1290 }
+  requiresCalculator: true
+  variants:
+    - { e: '150', n: '90.0', w: '40.0', x: '110', key: '142.127' }
+    - { e: '200', n: '70.0', w: '85.0', x: '115', key: '134.629' }
+    - { e: '180', n: '120', w: '45.0', x: '135', key: '180.624' }
+  stem: |
+    A drone flies {{e}} m east, then {{n}} m north, then {{w}} m west, always at the same height. Calculate the magnitude of its displacement.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    Add the vectors along each line first. East and west are opposite, so the displacement has an east component of ${{e}} - {{w}} = {{x}}$ m and a north component of {{n}} m.
+
+    These are at right angles:
+
+    $$s = \sqrt{ {{x}}^2 + {{n}}^2} = {{key}}\ \text{m}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(e, n, w, **k):
+        s = Matrix([Rational(e), 0]) + Matrix([0, Rational(n)]) + Matrix([-Rational(w), 0])
+        return {"a": s.norm()}
+
+- id: phys.motion.sq.high-enough-to-touch
+  title: "Speed Needed to Reach a Height"
+  pool: section-quiz
+  skills: { primary: phys.motion.vertical-motion }
+  subsection: "Objects thrown upward"
+  rating: 1290
+  responseSkills: { calculation: 1280, reading: 1260 }
+  requiresCalculator: true
+  variants:
+    - { h: '3.20', q: '62.72', key: '7.9196' }
+    - { h: '7.50', q: '147', key: '12.1244' }
+    - { h: '12.0', q: '235.2', key: '15.3362' }
+  stem: |
+    A ball is thrown straight up and rises {{h}} m before it starts to fall. Ignore air resistance. Calculate the speed at which it is thrown.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    Take up as positive. At the greatest height, $v = 0$.
+
+    $$v^2 = u^2 + 2as$$
+
+    $$0 = u^2 - 2 \times 9.80 \times {{h}}$$
+
+    $$u = \sqrt{ {{q}} } = {{key}}\ \text{m s}^{-1}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(h, **k):
+        t = symbols("t", positive=True)
+        # Falling back from the top takes as long as rising and gives the same speed.
+        T = solve(Rational("4.9") * t**2 - Rational(h), t)[0]
+        return {"a": Rational("9.8") * T}
+
+- id: phys.motion.sq.push-on-a-moving-object
+  title: "A Push That Adds to the Speed"
+  pool: section-quiz
+  skills: { primary: phys.motion.impulse }
+  subsection: "Change in momentum"
+  rating: 1310
+  responseSkills: { calculation: 1300 }
+  requiresCalculator: true
+  variants:
+    - { x: 'soccer ball', m: '0.450', u: '3.00', F: '120', t: '25.0', T: '0.0250', I: '3.00', key: '9.66667' }
+    - { x: 'hockey puck', m: '0.160', u: '5.00', F: '32.0', t: '50.0', T: '0.0500', I: '1.60', key: '15.0' }
+    - { x: 'curling stone', m: '19.0', u: '0.800', F: '45.0', t: '600', T: '0.600', I: '27.0', key: '2.22105' }
+  stem: |
+    A {{x}} of mass {{m}} kg is moving at ${{u}}\ \text{m s}^{-1}$. A force of {{F}} N acts on it for {{t}} ms in its direction of motion. Calculate its final speed.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-1, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    The impulse equals the change in momentum:
+
+    $$m(v - u) = F\Delta t = {{F}} \times {{T}} = {{I}}\ \text{N s}$$
+
+    $$v = {{u}} + \frac{ {{I}} }{ {{m}} } = {{key}}\ \text{m s}^{-1}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(m, u, F, t, **k):
+        a = Rational(F) / Rational(m)
+        return {"a": Rational(u) + a * Rational(t) / 1000}
+
+- id: phys.motion.sq.pulling-down-on-a-rope
+  title: "Lighter on the Floor"
+  pool: section-quiz
+  skills: { primary: phys.motion.free-body-diagrams }
+  subsection: "Net force from a diagram"
+  rating: 1330
+  responseSkills: { calculation: 1290, reasoning: 1330 }
+  variants:
+    - { W: '650', T: '180', key: '470' }
+    - { W: '720', T: '245', key: '475' }
+    - { W: '585', T: '130', key: '455' }
+  stem: |
+    A rope hangs vertically from the ceiling of a gym. A person of weight {{W}} N stands at rest on the floor and pulls down on the rope with a force of {{T}} N. Calculate the normal force of the floor on the person.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true }
+  solution: |
+    The person pulls the rope down, so the rope pulls the person up with {{T}} N. The forces on the person are:
+
+    - the weight, {{W}} N down
+    - the pull of the rope, {{T}} N up
+    - the normal force $N$, up.
+
+    The person is at rest, so the net force is zero:
+
+    $$N + {{T}} - {{W}} = 0$$
+
+    $$N = {{key}}\ \text{N}$$
+  verify: |
+    def answers(W, T, **k):
+        N = symbols("N")
+        return {"a": solve(N + Rational(T) - Rational(W), N)[0]}
+
+# ─────────────── Tier 3 ───────────────
+- id: phys.motion.sq.takeoff-called-off
+  title: "Calling Off a Takeoff"
+  pool: section-quiz
+  skills: { primary: phys.motion.uniform-acceleration }
+  subsection: "Motion in stages"
+  rating: 1450
+  responseSkills: { calculation: 1440, reading: 1420 }
+  requiresCalculator: true
+  variants:
+    - { a: '2.50', d: '1200', b: '4.00', q: '6000', s: '750', key: '1950' }
+    - { a: '3.00', d: '900', b: '4.50', q: '5400', s: '600', key: '1500' }
+    - { a: '2.00', d: '1400', b: '5.00', q: '5600', s: '560', key: '1960' }
+  stem: |
+    A plane accelerates uniformly from rest along a runway at ${{a}}\ \text{m s}^{-2}$. After {{d}} m, a warning light comes on, and the pilot brakes at once with a uniform acceleration of magnitude ${{b}}\ \text{m s}^{-2}$. Calculate the shortest runway on which the plane can stop safely.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true, tolerance: 0.004 }
+  solution: |
+    The final velocity of the first stage is the initial velocity of the second.
+
+    **Speeding up:**
+
+    $$v^2 = u^2 + 2as = 0 + 2 \times {{a}} \times {{d}} = {{q}}\ \text{m}^2\ \text{s}^{-2}$$
+
+    **Braking**, from $u^2 = {{q}}$ to rest:
+
+    $$0 = {{q}} - 2 \times {{b}} \times s$$
+
+    $$s = {{s}}\ \text{m}$$
+
+    The runway must be at least ${{d}} + {{s}} = {{key}}$ m long.
+  verify: |
+    def answers(a, d, b, **k):
+        t = sqrt(2 * Rational(d) / Rational(a))
+        v = Rational(a) * t
+        return {"a": simplify(Rational(d) + v / 2 * (v / Rational(b)))}
+
+- id: phys.motion.sq.one-bounce-on-the-moon
+  title: "One Bounce on the Moon"
+  pool: section-quiz
+  skills: { primary: phys.motion.motion-graphs }
+  subsection: "Velocity-time graphs"
+  rating: 1430
+  responseSkills: { calculation: 1410, reading: 1430 }
+  variants:
+    - { p: 5, d: 8, dd: '8.0', h: 3, u: 4.8, e: 8, key: '20.0', keyb: '7.20' }
+    - { p: 4, d: 6.4, dd: '6.4', h: 2, u: 3.2, e: 6, key: '12.8', keyb: '3.20' }
+    - { p: 3, d: 4.8, dd: '4.8', h: 2, u: 3.2, e: 5, key: '7.20', keyb: '3.20' }
+  stem: |
+    An astronaut on the Moon drops a ball from a cliff. The graph shows its velocity until it reaches its greatest height after one bounce. Up is positive.
+
+    ```diagram
+    view: [-1.2, 9.4, -9.2, 6]
+    width: 340
+    grid: true
+    axes: { x: 't\ (\text{s})', y: 'v\ (\text{m s}^{-1})', ticks: 1 }
+    alt: A straight line from 0 at 0 seconds to minus {{d}} meters per second at {{p}} seconds. The velocity then jumps to {{u}} meters per second and falls in a straight line to 0 at {{e}} seconds.
+    points:
+      P: [{{p}}, -{{d}}]
+      Q: [{{p}}, {{u}}]
+    draw:
+      - { type: segment, from: [0, 0], to: P, color: accent }
+      - { type: segment, from: P, to: Q, color: muted, dashed: true }
+      - { type: segment, from: Q, to: [{{e}}, 0], color: accent }
+      - { type: point, at: P, label: '-{{dd}}', pos: e }
+      - { type: point, at: Q, label: '{{u}}', pos: ne }
+    ```
+  parts:
+    - id: a
+      prompt: Calculate the height from which the ball is dropped.
+      rating: 1410
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m, anyUnit: true }
+    - id: b
+      prompt: Calculate the height that the ball reaches after the bounce.
+      rating: 1430
+      answer: { type: numeric, key: '{{keyb}}', sigFigs: 3, unit: m, anyUnit: true }
+  solution: |
+    The displacement is the area between the graph and the time axis.
+
+    **(a)** The fall is the triangle below the axis, {{p}} s wide and ${{dd}}\ \text{m s}^{-1}$ tall:
+
+    $$\frac{1}{2} \times {{p}} \times {{dd}} = {{key}}\ \text{m}$$
+
+    It is below the axis, so the ball moves down by {{key}} m.
+
+    **(b)** The rise is the triangle above the axis, from {{p}} s to {{e}} s:
+
+    $$\frac{1}{2} \times {{h}} \times {{u}} = {{keyb}}\ \text{m}$$
+  verify: |
+    def answers(p, d, u, e, **k):
+        t = symbols("t")
+        D, U = Rational(str(d)), Rational(str(u))
+        fall = integrate(D * t / p, (t, 0, p))
+        rise = integrate(U * (e - t) / (e - p), (t, p, e))
+        return {"a": fall, "b": rise}
+
+- id: phys.motion.sq.two-crates-under-a-helicopter
+  title: "Two Crates Under a Helicopter"
+  pool: section-quiz
+  skills: { primary: phys.motion.newtons-laws }
+  subsection: "Connected objects"
+  rating: 1470
+  responseSkills: { calculation: 1450, reasoning: 1460 }
+  requiresCalculator: true
+  variants:
+    - { p: '150', q: '90.0', a: '1.20', s: '11.00', m: '240', key: '990', keyb: '2640' }
+    - { p: '220', q: '80.0', a: '0.700', s: '10.50', m: '300', key: '840', keyb: '3150' }
+    - { p: '65.0', q: '110', a: '2.20', s: '12.00', m: '175', key: '1320', keyb: '2100' }
+  stem: |
+    A helicopter lifts crate P, of mass {{p}} kg, on a light cable. Crate Q, of mass {{q}} kg, hangs below P on a second light cable. The crates accelerate straight up at ${{a}}\ \text{m s}^{-2}$. Ignore air resistance.
+  parts:
+    - id: a
+      prompt: Calculate the tension in the cable between the crates.
+      rating: 1420
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+    - id: b
+      prompt: Calculate the tension in the cable between the helicopter and P.
+      rating: 1470
+      answer: { type: numeric, key: '{{keyb}}', sigFigs: 3, unit: N, anyUnit: true, tolerance: 0.002 }
+  solution: |
+    Take up as positive.
+
+    **(a)** Only two forces act on Q: the tension $T_1$ up and the weight down.
+
+    $$T_1 - m_Q g = m_Q a$$
+
+    $$T_1 = m_Q(g + a) = {{q}} \times {{s}} = {{key}}\ \text{N}$$
+
+    **(b)** Take both crates together, with a mass of {{m}} kg. The tension between them is an internal force, so it doesn't count.
+
+    $$T_2 = (m_P + m_Q)(g + a) = {{m}} \times {{s}} = {{keyb}}\ \text{N}$$
+  verify: |
+    def answers(p, q, a, **k):
+        P, Q, A, g = Rational(p), Rational(q), Rational(a), Rational("9.8")
+        x, y = symbols("x y")
+        r = solve([x - Q * g - Q * A, y - x - P * g - P * A], [x, y])
+        return {"a": r[x], "b": r[y]}
+
+- id: phys.motion.sq.friction-from-a-timed-slide
+  title: "Friction From a Stopwatch"
+  pool: section-quiz
+  skills: { primary: phys.motion.inclined-planes }
+  subsection: "Slopes with friction"
+  rating: 1500
+  responseSkills: { calculation: 1490, reasoning: 1490 }
+  requiresCalculator: true
+  variants:
+    - { s: '20.0', t: '4.00', th: '25.0', a: '2.50', p: '4.142', n: '8.882', key: '0.184834' }
+    - { s: '18.0', t: '5.00', th: '20.0', a: '1.44', p: '3.352', n: '9.209', key: '0.207601' }
+    - { s: '24.0', t: '4.00', th: '30.0', a: '3.00', p: '4.900', n: '8.487', key: '0.223871' }
+  stem: |
+    A sled starts from rest and slides {{s}} m down a straight slope in {{t}} s. The slope is at {{th}}° to the horizontal. Ignore air resistance. Calculate the coefficient of kinetic friction between the sled and the slope.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, tolerance: 0.008 }
+  solution: |
+    First find the acceleration from the motion, with $u = 0$:
+
+    $$a = \frac{2s}{t^2} = \frac{2 \times {{s}} }{ {{t}}^2} = {{a}}\ \text{m s}^{-2}$$
+
+    Along the slope, the component of the weight acts down and friction acts up:
+
+    $$mg\sin\theta - \mu_k mg\cos\theta = ma$$
+
+    The mass cancels:
+
+    $$\mu_k = \frac{g\sin\theta - a}{g\cos\theta} = \frac{ {{p}} - {{a}} }{ {{n}} } = {{key}}$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(s, t, th, **k):
+        mu, g = symbols("mu"), Rational("9.8")
+        A = Rational(th) * pi / 180
+        a = g * sin(A) - mu * g * cos(A)
+        return {"a": solve(a * Rational(t)**2 / 2 - Rational(s), mu)[0]}
+
+- id: phys.motion.sq.stepping-off-a-boat
+  title: "Falling Short of the Jetty"
+  pool: section-quiz
+  skills: { primary: phys.motion.momentum }
+  subsection: "Explosions and recoil"
+  rating: 1440
+  responseSkills: { reasoning: 1440, precision: 1420 }
+  stem: |
+    A person can jump a gap of 1.5 m easily on land. The person stands at rest in a small boat, 1.5 m from a jetty. The boat isn't tied up. The person jumps toward the jetty in the same way and falls into the water.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Use momentum to explain what happens to the boat, and why the person falls short.
+      rubric:
+        criteria:
+          - { id: zero, description: "States that the total momentum of the person and the boat is zero before the jump and is conserved during it (the horizontal forces from outside are negligible)", points: 1, dimension: precision }
+          - { id: boat, description: "Concludes that the boat moves away from the jetty, with momentum equal in magnitude and opposite in direction to the person's", points: 1, dimension: reasoning }
+          - { id: land, description: "Contrasts this with land, where the person pushes on the Earth, whose mass is so large that it doesn't move noticeably", points: 1, dimension: reasoning }
+          - { id: slower, description: "Links this to a smaller speed relative to the jetty: some of the effort of the legs goes into moving the boat, or the speed at which the person and the boat separate is shared between them", points: 1, dimension: reasoning }
+  solution: |
+    The person and the boat are at rest, so their total momentum is zero. The forces of the water along the boat are negligible during the jump, so the total momentum is conserved and stays zero.
+
+    The person gains momentum toward the jetty. The boat must gain momentum of the same magnitude in the opposite direction, so it **moves away from the jetty**.
+
+    On land, the person pushes back on the Earth. The Earth's mass is so large that it doesn't move noticeably, and the person leaves the ground at the full speed that the jump can give.
+
+    The boat's mass is small, so the boat moves away with a noticeable speed. The push of the legs separates the person and the boat, but part of this speed belongs to the boat. The person moves toward the jetty more slowly than in a jump on land, and so doesn't get as far.
+
+- id: phys.motion.sq.wheels-that-lock
+  title: "Why Locked Wheels Take Longer to Stop"
+  pool: section-quiz
+  skills: { primary: phys.motion.weight-friction }
+  subsection: "Static and kinetic friction"
+  rating: 1460
+  responseSkills: { reasoning: 1460, precision: 1440 }
+  stem: |
+    When a car brakes, its wheels can keep turning, so that the part of each tire on the road doesn't slide over it. If the driver brakes too hard, the wheels lock and the tires slide along the road.
+  parts:
+    - id: a
+      marks: 4
+      prompt: Explain why the car can stop in a shorter distance on a level road when the wheels don't lock.
+      rubric:
+        criteria:
+          - { id: turning, description: "States that static friction acts while the wheels turn, because the tire doesn't slide over the road", points: 1, dimension: precision }
+          - { id: locked, description: "States that kinetic friction acts when the wheels are locked", points: 1, dimension: precision }
+          - { id: larger, description: "Says that the maximum static friction is larger than the kinetic friction, for the same normal force (μs > μk)", points: 1, dimension: reasoning }
+          - { id: distance, description: "Links the larger friction to a larger deceleration, and so a shorter stopping distance from the same speed", points: 1, dimension: reasoning }
+  solution: |
+    Friction from the road is the force that stops the car.
+
+    While the wheels turn, the part of the tire on the road doesn't slide, so the friction is **static**. It can be as large as $\mu_s N$. When the wheels lock, the tires slide, so the friction is **kinetic**, $\mu_k N$.
+
+    The normal force is the same in both cases, and $\mu_s > \mu_k$. So the largest friction is greater while the wheels turn. A larger net force gives the car a larger deceleration, and $s = \dfrac{u^2}{2a}$ shows that the car then stops from the same speed in a shorter distance.
+
+# ─────────────── Tier 4 ───────────────
+- id: phys.motion.sq.held-up-by-acceleration
+  title: "Held Up by Nothing but Acceleration"
+  pool: section-quiz
+  skills: { primary: phys.motion.weight-friction, secondary: [phys.motion.newtons-laws] }
+  subsection: "Normal force"
+  rating: 1580
+  responseSkills: { calculation: 1540, reasoning: 1580, synthesis: 1570 }
+  variants:
+    - { mu: '0.750', key: '13.0667' }
+    - { mu: '0.700', key: '14.0' }
+    - { mu: '0.640', key: '15.3125' }
+  stem: |
+    A cart with a flat, vertical front face is driven along a level track by a motor. A small block is put against the front face, with nothing under it. The coefficient of static friction between the block and the face is {{mu}}. Calculate the smallest acceleration of the cart for which the block doesn't slide down.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{key}}', sigFigs: 3, unit: m s^-2, anyUnit: true }
+  solution: |
+    The forces on the block are its weight $mg$ down, friction $f$ up and the normal force $N$ of the face, which is horizontal.
+
+    **Horizontally**, the normal force is the only force, so it gives the block its acceleration: $N = ma$.
+
+    **Vertically**, the block doesn't move, so $f = mg$.
+
+    Friction can be at most $\mu_s N$, so the block stays in place only if
+
+    $$mg \leq \mu_s ma.$$
+
+    The mass cancels. The smallest acceleration is
+
+    $$a = \frac{g}{\mu_s} = \frac{9.80}{ {{mu}} } = {{key}}\ \text{m s}^{-2}.$$
+
+    Give this to 3 significant figures.
+  verify: |
+    def answers(mu, **k):
+        a, N, m = symbols("a N m", positive=True)
+        r = solve([N - m * a, Rational(mu) * N - m * Rational("9.8")], [a, N], dict=True)[0]
+        return {"a": r[a]}
+
+- id: phys.motion.sq.blocks-pushed-apart
+  title: "Which Block Slides Further?"
+  pool: section-quiz
+  skills: { primary: phys.motion.momentum, secondary: [phys.motion.weight-friction, phys.motion.uniform-acceleration] }
+  subsection: "Explosions and recoil"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1620, synthesis: 1620 }
+  stem: |
+    Two blocks, of masses $m_1$ and $m_2$, are at rest on a level floor with a small explosive cap between them. The cap goes off, and the blocks slide apart and stop after distances $d_1$ and $d_2$. The coefficient of kinetic friction is the same for both blocks. Friction is negligible during the explosion, because it is so short.
+  parts:
+    - id: a
+      marks: 5
+      prompt: Prove that $\dfrac{d_1}{d_2} = \left(\dfrac{m_2}{m_1}\right)^2$.
+      rubric:
+        criteria:
+          - { id: momentum, description: "Uses conservation of momentum to get m₁v₁ = m₂v₂ for the speeds just after the explosion", points: 1, dimension: reasoning }
+          - { id: friction, description: "Finds the friction on each block, μm₁g and μm₂g", points: 1, dimension: reasoning }
+          - { id: deceleration, description: "Deduces that both blocks slow down at the same rate, μg, whatever their masses", points: 1, dimension: reasoning }
+          - { id: distance, description: "Links each distance to the speed squared, such as d = v²/(2μg)", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Combines these to complete the proof: d₁/d₂ = (v₁/v₂)² = (m₂/m₁)²", points: 1, dimension: proof }
+  solution: |
+    **Explosion.** The total momentum is zero before and after, so the speeds $v_1$ and $v_2$ just after it satisfy
+
+    $$m_1v_1 = m_2v_2, \qquad \text{so} \qquad \frac{v_1}{v_2} = \frac{m_2}{m_1}.$$
+
+    **Sliding.** The normal force on a block of mass $m$ on a level floor is $mg$, so the friction on it is $\mu_k mg$. The magnitude of its acceleration is
+
+    $$a = \frac{\mu_k mg}{m} = \mu_k g,$$
+
+    the same for both blocks. From $v^2 = u^2 + 2as$, a block with initial speed $v$ stops after
+
+    $$d = \frac{v^2}{2\mu_k g}.$$
+
+    **Together.** The factor $2\mu_k g$ is the same for both, so it cancels:
+
+    $$\frac{d_1}{d_2} = \frac{v_1^2}{v_2^2} = \left(\frac{m_2}{m_1}\right)^2. \qquad \blacksquare$$

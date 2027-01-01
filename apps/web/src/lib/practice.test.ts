@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "./backend/types";
-import { answerHint, computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored } from "./practice";
+import { answerHint, computeRollups, reachedRank, reviseMarked, scoreMarked, scoreQuestion, serveQuestion, stateOrNew, toStored, usesUnstarted } from "./practice";
 import { newSkillState, XP } from "@intellectify/engine";
 import type { CourseBundle, QuestionT } from "./content";
 
@@ -27,6 +27,8 @@ const course: CourseBundle = {
   schedules: [],
   id: "c",
   name: "C",
+  shortName: "C",
+  order: 1,
   versions: [],
   responseSkills: [],
   units: [
@@ -168,7 +170,7 @@ describe("rank-up XP is paid once per rank (SPEC §12.4)", () => {
     expect(reachedRank(undefined)).toBe(0);
   });
   it("pays a third for response skills", () => {
-    expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([9, 18, 36, 62, 111]);
+    expect([1, 2, 3, 4, 5].map(XP.responseRankUp)).toEqual([4, 9, 27, 80, 133]);
   });
 });
 
@@ -178,5 +180,15 @@ describe("answerHint", () => {
     expect(answerHint({ type: "list" })).toBe("Every answer in order, separated by commas");
     expect(answerHint({ type: "numeric" })).toBeNull();
     expect(answerHint(undefined)).toBeNull();
+  });
+});
+
+describe("later-unit questions (SPEC §8.4)", () => {
+  it("wait until the student has answered something in the later section", () => {
+    const section = course.units[0]!.sections[0]!;
+    const pool = [q(), q({ id: "q2", requires: [section.id] })];
+    expect(usesUnstarted(pool, course, emptyProgress())).toEqual(["q2"]);
+    const answered = { ...emptyProgress(), skills: { [section.skills[0]!.id]: { ...toStored(newSkillState(3)), resolved: 1 } } } as Parameters<typeof usesUnstarted>[2];
+    expect(usesUnstarted(pool, course, answered)).toEqual([]);
   });
 });

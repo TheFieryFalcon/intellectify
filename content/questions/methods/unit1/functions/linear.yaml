@@ -1,0 +1,961 @@
+# Straight lines: gradient, intercepts, equations, parallel and perpendicular lines (1.2.1, 1.2.2).
+
+# ─────────────── Tier 1 ───────────────
+- id: meth.functions.linear.gradient-from-two-points
+  title: "Gradient from Two Points"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1060
+  responseSkills: { calculation: 1060 }
+  variants:
+    - { a: 1, b: 9, c: 4, d: 3, t: '3 - 9', u: '4 - 1', r: -6, s: 3, m: '-2' }
+    - { a: -2, b: 1, c: 6, d: 7, t: '7 - 1', u: '6 - (-2)', r: 6, s: 8, m: '\frac{3}{4}' }
+    - { a: -3, b: -4, c: 2, d: 6, t: '6 - (-4)', u: '2 - (-3)', r: 10, s: 5, m: '2' }
+    - { a: -1, b: 5, c: 5, d: 1, t: '1 - 5', u: '5 - (-1)', r: -4, s: 6, m: '-\frac{2}{3}' }
+  stem: |
+    Find the gradient of the line through $({{a}}, {{b}})$ and $({{c}}, {{d}})$.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{m}}' }
+  solution: |
+    Divide the rise by the run, subtracting in the same order both times:
+    $$m = \frac{ {{t}} }{ {{u}} } = \frac{ {{r}} }{ {{s}} } = {{m}}.$$
+  verify: |
+    def answers(a, b, c, d, **k):
+        g, h = symbols("g h")
+        return {"a": solve([g * a + h - b, g * c + h - d], [g, h])[g]}
+
+- id: meth.functions.linear.read-from-general-form
+  title: "Gradient and Intercept from ax + by = c"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1160
+  responseSkills: { calculation: 1160 }
+  variants:
+    - { a: 3, b: 2, c: 12, m: '-\frac{3}{2}', c2: '+ 12', k: '+ 6', h: '4' }
+    - { a: 5, b: 4, c: 20, m: '-\frac{5}{4}', c2: '+ 20', k: '+ 5', h: '4' }
+    - { a: 2, b: 7, c: 14, m: '-\frac{2}{7}', c2: '+ 14', k: '+ 2', h: '7' }
+    - { a: 4, b: 3, c: -24, m: '-\frac{4}{3}', c2: '- 24', k: '- 8', h: '-6' }
+  stem: |
+    A line has equation ${{a}}x + {{b}}y = {{c}}$.
+  parts:
+    - id: a
+      prompt: |
+        Find its gradient.
+      rating: 1160
+      answer: { type: numeric, key: '{{m}}' }
+    - id: b
+      prompt: |
+        Where does it cross the $x$-axis? Give the $x$-value.
+      rating: 1130
+      answer: { type: numeric, key: '{{h}}' }
+  solution: |
+    **(a)** Rearrange to $y = mx + c$. First ${{b}}y = -{{a}}x {{c2}}$, then $y = {{m}}x {{k}}$. The gradient is ${{m}}$.
+
+    **(b)** On the $x$-axis, $y = 0$. So ${{a}}x = {{c}}$ and $x = {{h}}$.
+  verify: |
+    def answers(a, b, c, **k):
+        x, y = symbols("x y")
+        at = lambda t: solve(a * t + b * y - c, y)[0]
+        return {"a": at(1) - at(0), "b": solve(a * x - c, x)[0]}
+
+# ─────────────── Tier 2 ───────────────
+- id: meth.functions.linear.line-through-two-points
+  title: "The Line Through Two Points"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1260
+  responseSkills: { calculation: 1260 }
+  variants:
+    - { a: -2, b: 5, c: 4, d: 2, r: -3, s: 6, db: '2 - 5', ca: '4 - (-2)', m: '-\frac{1}{2}', k: 'y = -\frac{1}{2}x + 4', b2: '- 5', a2: '+ 2' }
+    - { a: 1, b: -3, c: 5, d: 3, r: 6, s: 4, db: '3 - (-3)', ca: '5 - 1', m: '\frac{3}{2}', k: 'y = \frac{3}{2}x - \frac{9}{2}', b2: '+ 3', a2: '- 1' }
+    - { a: -3, b: -1, c: 6, d: 5, r: 6, s: 9, db: '5 - (-1)', ca: '6 - (-3)', m: '\frac{2}{3}', k: 'y = \frac{2}{3}x + 1', b2: '+ 1', a2: '+ 3' }
+    - { a: -4, b: 6, c: 4, d: -4, r: -10, s: 8, db: '-4 - 6', ca: '4 - (-4)', m: '-\frac{5}{4}', k: 'y = -\frac{5}{4}x + 1', b2: '- 6', a2: '+ 4' }
+  stem: |
+    Find the equation of the line through $({{a}}, {{b}})$ and $({{c}}, {{d}})$.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{k}}', vars: { x: {  }, y: {  } } }
+  solution: |
+    The gradient is $\dfrac{ {{db}} }{ {{ca}} } = \dfrac{ {{r}} }{ {{s}} } = {{m}}$.
+
+    Using the point $({{a}}, {{b}})$,
+    $$y {{b2}} = {{m}}(x {{a2}}), \qquad \text{so} \qquad {{k}}.$$
+  verify: |
+    def answers(a, b, c, d, **k):
+        x, y = symbols("x y")
+        line = Matrix([[x, y, 1], [a, b, 1], [c, d, 1]]).det()
+        return {"a": Eq(expand(line), 0)}
+
+- id: meth.functions.linear.same-distance-from-two-towns
+  title: "The Same Distance from Two Points"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1390
+  responseSkills: { calculation: 1370, reasoning: 1380 }
+  variants:
+    - { a: 1, b: 2, c: 7, d: 6, h: '4', k: '4', m: '\frac{2}{3}', n: '-\frac{3}{2}', e: 'y = -\frac{3}{2}x + 10', h2: '- 4', k2: '- 4' }
+    - { a: 2, b: 9, c: 6, d: 1, h: '4', k: '5', m: '-2', n: '\frac{1}{2}', e: 'y = \frac{1}{2}x + 3', h2: '- 4', k2: '- 5' }
+    - { a: 1, b: 1, c: 9, d: 5, h: '5', k: '3', m: '\frac{1}{2}', n: '-2', e: 'y = -2x + 13', h2: '- 5', k2: '- 3' }
+    - { a: 3, b: 8, c: 9, d: 4, h: '6', k: '6', m: '-\frac{2}{3}', n: '\frac{3}{2}', e: 'y = \frac{3}{2}x - 3', h2: '- 6', k2: '- 6' }
+  stem: |
+    Every point on a line is the same distance from $A({{a}}, {{b}})$ as from $B({{c}}, {{d}})$. The line passes through the midpoint of $AB$ and is perpendicular to $AB$. Find its equation.
+  parts:
+    - id: a
+      answer: { type: equation, key: '{{e}}', vars: { x: {  }, y: {  } } }
+  solution: |
+    The midpoint of $AB$ is $\left(\dfrac{ {{a}} + {{c}} }{2}, \dfrac{ {{b}} + {{d}} }{2}\right) = ({{h}}, {{k}})$.
+
+    The gradient of $AB$ is ${{m}}$. The line is perpendicular to $AB$, so its gradient is ${{n}}$, because ${{m}} \times \left({{n}}\right) = -1$.
+
+    So $y {{k2}} = {{n}}(x {{h2}})$, which gives ${{e}}$.
+  verify: |
+    def answers(a, b, c, d, **k):
+        x, y = symbols("x y")
+        # equal squared distances from A and B
+        return {"a": Eq(expand((x - a)**2 + (y - b)**2 - (x - c)**2 - (y - d)**2), 0)}
+
+# ─────────────── Tier 3 ───────────────
+- id: meth.functions.linear.parallel-or-perpendicular-k
+  title: "One Constant, Two Conditions"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1410
+  responseSkills: { calculation: 1400, reasoning: 1390 }
+  variants:
+    - { a: 6, b: 3, c: 2, p: '-9', q: '4' }
+    - { a: 4, b: 2, c: 5, p: '-\frac{8}{5}', q: '10' }
+    - { a: 9, b: 6, c: 3, p: '-18', q: '\frac{9}{2}' }
+    - { a: 8, b: 4, c: 3, p: '-\frac{32}{3}', q: '6' }
+  stem: |
+    Two lines have equations $kx + {{a}}y = 7$ and ${{b}}x - {{c}}y = 5$, where $k$ is a constant.
+  parts:
+    - id: a
+      prompt: |
+        Find $k$ if the lines are parallel.
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{p}}' }
+    - id: b
+      prompt: |
+        Find $k$ if the lines are perpendicular.
+      marks: 2
+      rating: 1410
+      answer: { type: numeric, key: '{{q}}' }
+  solution: |
+    Rearrange each equation to find its gradient. The first gives $y = -\dfrac{k}{ {{a}} }x + \dfrac{7}{ {{a}} }$, with gradient $-\dfrac{k}{ {{a}} }$. The second gives $y = \dfrac{ {{b}} }{ {{c}} }x - \dfrac{5}{ {{c}} }$, with gradient $\dfrac{ {{b}} }{ {{c}} }$.
+
+    **(a)** Parallel lines have equal gradients: $-\dfrac{k}{ {{a}} } = \dfrac{ {{b}} }{ {{c}} }$, so $k = {{p}}$.
+
+    **(b)** Perpendicular lines have gradients that multiply to $-1$:
+    $$-\frac{k}{ {{a}} } \times \frac{ {{b}} }{ {{c}} } = -1, \qquad \text{so} \qquad k = \frac{ {{a}} \times {{c}} }{ {{b}} } = {{q}}.$$
+  verify: |
+    def answers(a, b, c, **z):
+        k = symbols("k")
+        # directions along the lines: (a, -k) and (c, b)
+        return {"a": solve(a * b + k * c, k)[0], "b": solve(a * c - k * b, k)[0]}
+
+- id: meth.functions.linear.triangle-under-two-lines
+  title: "A Triangle Between Two Lines and the x-Axis"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1420
+  responseSkills: { calculation: 1410, reasoning: 1390, reading: 1390 }
+  variants:
+    - { p: 'y = 2x + 4', q: 'y = -x + 10', pp: '2x + 4', qq: '-x + 10', x: '2', y: '8', r: '-2', s: '10', w: '12', v: '48' }
+    - { p: 'y = 3x + 6', q: 'y = -2x + 16', pp: '3x + 6', qq: '-2x + 16', x: '2', y: '12', r: '-2', s: '8', w: '10', v: '60' }
+    - { p: 'y = x + 3', q: 'y = -2x + 12', pp: 'x + 3', qq: '-2x + 12', x: '3', y: '6', r: '-3', s: '6', w: '9', v: '27' }
+    - { p: 'y = 4x + 8', q: 'y = -x + 13', pp: '4x + 8', qq: '-x + 13', x: '1', y: '12', r: '-2', s: '13', w: '15', v: '90' }
+  stem: |
+    Find the area of the triangle enclosed by the lines ${{p}}$ and ${{q}}$ and the $x$-axis.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **Where the lines meet.** ${{pp}} = {{qq}}$ gives $x = {{x}}$, and then $y = {{y}}$. The top corner is $({{x}}, {{y}})$.
+
+    **The corners on the $x$-axis.** Put $y = 0$ in each equation: $x = {{r}}$ and $x = {{s}}$.
+
+    The base along the $x$-axis is {{w}} units long and the height is ${{y}}$, so the area is
+    $$\tfrac{1}{2} \times {{w}} \times {{y}} = {{v}}.$$
+  verify: |
+    from sympy import Polygon, Point
+    def answers(pp, qq, **k):
+        x = symbols("x")
+        rd = lambda s: sympify(s.replace("x", "*x").replace(" ", "").replace("-*", "-1*").lstrip("*"), locals={"x": x})
+        f, g = rd(pp), rd(qq)
+        X = solve(f - g, x)[0]
+        t = Polygon(Point(X, f.subs(x, X)), Point(solve(f, x)[0], 0), Point(solve(g, x)[0], 0))
+        return {"a": abs(t.area)}
+
+- id: meth.functions.linear.closest-point-on-a-line
+  title: "The Shortest Way to a Straight Road"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1490
+  responseSkills: { calculation: 1480, reading: 1460, reasoning: 1490 }
+  variants:
+    - { l: 'y = 2x + 1', ll: '2x + 1', a: 7, b: 5, n: '-\frac{1}{2}', q: '-\frac{1}{2}x + \frac{17}{2}', x: '3', y: '7', dx: '-4', dy: '2', d: '20', v: '2 \sqrt{5}' }
+    - { l: 'y = 3x - 2', ll: '3x - 2', a: 6, b: -4, n: '-\frac{1}{3}', q: '-\frac{1}{3}x - 2', x: '0', y: '-2', dx: '-6', dy: '2', d: '40', v: '2 \sqrt{10}' }
+    - { l: 'y = -2x + 3', ll: '-2x + 3', a: 4, b: 5, n: '\frac{1}{2}', q: '\frac{1}{2}x + 3', x: '0', y: '3', dx: '-4', dy: '-2', d: '20', v: '2 \sqrt{5}' }
+  stem: |
+    On a map with a scale of 1 unit to 1 km, a straight road follows the line ${{l}}$. A camp is at $({{a}}, {{b}})$. Find the exact shortest distance from the camp to the road, in kilometers.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
+  solution: |
+    The shortest path meets the road at a right angle. So find the line through the camp that is perpendicular to the road.
+
+    Its gradient is ${{n}}$, and passing through $({{a}}, {{b}})$ makes its equation $y = {{q}}$.
+
+    It meets the road where ${{ll}} = {{q}}$, which gives $x = {{x}}$ and $y = {{y}}$. The closest point on the road is $({{x}}, {{y}})$.
+
+    From the camp to this point is ${{dx}}$ across and ${{dy}}$ up. By Pythagoras, the distance is
+    $$\sqrt{({{dx}})^2 + ({{dy}})^2} = \sqrt{ {{d}} } = {{v}} \text{ km}.$$
+  verify: |
+    from sympy import Line, Point
+    def answers(ll, a, b, **k):
+        x = symbols("x")
+        f = sympify(ll.replace("x", "*x").replace(" ", "").replace("-*", "-1*").lstrip("*"), locals={"x": x})
+        return {"a": Line(Point(0, f.subs(x, 0)), Point(1, f.subs(x, 1))).distance(Point(a, b))}
+
+# ─────────────── Tier 4 ───────────────
+- id: meth.functions.linear.equal-intercepts
+  title: "Intercepts at Equal Distances"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { a: 5, b: 2, s: 7, d: '- 3', k1: 'y = -x + 7', k2: 'y = x - 3', k3: 'y = \frac{2}{5}x', m: '\frac{2}{5}' }
+    - { a: 4, b: 7, s: 11, d: '+ 3', k1: 'y = -x + 11', k2: 'y = x + 3', k3: 'y = \frac{7}{4}x', m: '\frac{7}{4}' }
+    - { a: 6, b: 1, s: 7, d: '- 5', k1: 'y = -x + 7', k2: 'y = x - 5', k3: 'y = \frac{1}{6}x', m: '\frac{1}{6}' }
+  stem: |
+    A line passes through $({{a}}, {{b}})$. It crosses the $x$-axis and the $y$-axis at points that are the same distance from the origin. Find the equation of every such line.
+  parts:
+    - id: a
+      answer: { type: set, key: ['{{k1}}', '{{k2}}', '{{k3}}'], element: equation, vars: { x: {  }, y: {  } } }
+  solution: |
+    Let the line cross the $y$-axis at $(0, c)$. The same distance on the $x$-axis is at $(c, 0)$ or $(-c, 0)$.
+
+    **Crossing at $(c, 0)$, with $c \ne 0$.** The gradient is $\dfrac{0 - c}{c - 0} = -1$. Through $({{a}}, {{b}})$ this is ${{k1}}$.
+
+    **Crossing at $(-c, 0)$, with $c \ne 0$.** The gradient is $\dfrac{c - 0}{0 - (-c)} = 1$. Through $({{a}}, {{b}})$ this is ${{k2}}$.
+
+    **When $c = 0$.** The line crosses both axes at the origin, and both distances are 0. The gradient is ${{m}}$, so the line is ${{k3}}$. This case is easy to miss, because the gradients above were found by dividing by $c$.
+
+    There are three lines.
+  verify: |
+    def answers(a, b, **k):
+        x, y, m = symbols("x y m")
+        c = b - m * a                      # y-intercept; the x-intercept is -c/m
+        ms = solve(Eq(c**2 * m**2, c**2), m)
+        return {"a": [Eq(y, r * x + b - r * a) for r in sorted(set(ms))]}
+
+- id: meth.functions.linear.always-through-one-point
+  title: "A Point on Every Line"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1590
+  responseSkills: { calculation: 1560, reasoning: 1590 }
+  variants:
+    - { l: '(k + 1)x + (k - 2)y = 5k - 1', g: 'x + y - 5', u: 'x - 2y + 1', e1: 'x + y = 5', e2: 'x - 2y = -1', x: 3, y: 2, a1: 1, b1: 1, a2: 1, b2: -2, r: 5, s: -1 }
+    - { l: '(2k + 1)x + (k - 3)y = 9k + 1', g: '2x + y - 9', u: 'x - 3y - 1', e1: '2x + y = 9', e2: 'x - 3y = 1', x: 4, y: 1, a1: 2, b1: 1, a2: 1, b2: -3, r: 9, s: 1 }
+    - { l: '(k + 2)x + (2k - 1)y = 11k + 7', g: 'x + 2y - 11', u: '2x - y - 7', e1: 'x + 2y = 11', e2: '2x - y = 7', x: 5, y: 3, a1: 1, b1: 2, a2: 2, b2: -1, r: 11, s: 7 }
+  stem: |
+    For every value of the constant $k$, the line
+    $${{l}}$$
+    passes through the same point. Find that point.
+  parts:
+    - id: a
+      answer: { type: features, features: [{ id: p, label: Point, element: point, key: ['({{x}}, {{y}})'] }] }
+  solution: |
+    Collect the terms with $k$ and the terms without:
+    $$k({{g}}) + ({{u}}) = 0.$$
+
+    At a point that is on every line, this holds for all values of $k$. Changing $k$ must not change the left side, so the bracket multiplied by $k$ has to be 0. Then the other bracket must be 0 as well:
+    $${{e1}} \qquad \text{and} \qquad {{e2}}.$$
+
+    Solving these together gives $x = {{x}}$ and $y = {{y}}$, so the point is $({{x}}, {{y}})$.
+
+    You can also find it from any two of the lines, such as those with $k = 0$ and $k = 1$, but then you should check that it lies on all the others.
+  verify: |
+    def answers(a1, b1, a2, b2, r, s, **z):
+        x, y, k = symbols("x y k")
+        line = lambda k: (a1 * k + b1) * x + (a2 * k + b2) * y - (r * k + s)
+        p = solve([line(0), line(1)], [x, y])
+        assert expand(line(k).subs(p)) == 0
+        return {"a": [Tuple(p[x], p[y])]}
+
+- id: meth.functions.linear.touch-the-river
+  title: "To the River and Then Home"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1620
+  responseSkills: { calculation: 1570, reading: 1590, reasoning: 1620, synthesis: 1590 }
+  variants:
+    - { a: 1, b: 4, c: 8, d: 3, m: '1', s: 7, w: 7, v: '5', k: '4' }
+    - { a: 2, b: 2, c: 12, d: 3, m: '\frac{1}{2}', s: 5, w: 10, v: '6', k: '4' }
+    - { a: 1, b: 6, c: 10, d: 3, m: '1', s: 9, w: 9, v: '7', k: '6' }
+  stem: |
+    A river runs along the $x$-axis. A horse rider at $A({{a}}, {{b}})$ must take the horse to drink at a point $P$ on the river and then ride to a stable at $B({{c}}, {{d}})$. Find the $x$-coordinate of the point $P$ that makes the total distance $AP + PB$ as short as possible.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    Reflect $A$ in the river to $A'({{a}}, -{{b}})$. For any point $P$ on the $x$-axis, $AP = A'P$, because $P$ is on the mirror line. So the total distance is $A'P + PB$.
+
+    The shortest way from $A'$ to $B$ is a straight line, and it crosses the river because the two points are on opposite sides. So $P$ is where the line $A'B$ meets the $x$-axis.
+
+    The gradient of $A'B$ is $\dfrac{ {{d}} - (-{{b}}) }{ {{c}} - {{a}} } = {{m}}$. The line rises {{b}} units from $A'$ to reach the $x$-axis, so it goes across
+    $${{b}} \div {{m}} = {{k}}.$$
+
+    The $x$-coordinate of $P$ is ${{a}} + {{k}} = {{v}}$.
+  verify: |
+    def answers(a, b, c, d, **k):
+        x = symbols("x")
+        # at the best point the paths make equal angles with the river: b/(x - a) = d/(c - x)
+        r = solve(Eq(b * (c - x), d * (x - a)), x)[0]
+        L = lambda t: sqrt((t - a)**2 + b**2) + sqrt((t - c)**2 + d**2)
+        assert all(N(L(r)) < N(L(r + e)) for e in (Rational(-1, 10), Rational(1, 10)))
+        return {"a": r}
+
+- id: meth.functions.linear.folding-corner-to-corner
+  title: "Folding a Rectangle Corner to Corner"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1660
+  responseSkills: { calculation: 1610, reading: 1630, reasoning: 1660, synthesis: 1640 }
+  variants:
+    - { l: 8, w: 4, h: '4', k: '2', m: '\frac{1}{2}', n: '-2', p: '5', q: '3', d: '2', v: '2 \sqrt{5}', z: 16, e: '4', s: '20' }
+    - { l: 12, w: 9, h: '6', k: '\frac{9}{2}', m: '\frac{3}{4}', n: '-\frac{4}{3}', p: '\frac{75}{8}', q: '\frac{21}{8}', d: '\frac{27}{4}', v: '\frac{45}{4}', z: 81, e: '\frac{729}{16}', s: '\frac{2025}{16}' }
+    - { l: 8, w: 6, h: '4', k: '3', m: '\frac{3}{4}', n: '-\frac{4}{3}', p: '\frac{25}{4}', q: '\frac{7}{4}', d: '\frac{9}{2}', v: '\frac{15}{2}', z: 36, e: '\frac{81}{4}', s: '\frac{225}{4}' }
+  stem: |
+    A rectangular sheet of paper is {{l}} cm long and {{w}} cm wide. It is folded once so that one corner lands exactly on the opposite corner. Find the exact length of the crease.
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}', unit: cm, form: [exact] }
+  solution: |
+    Put the corners at $(0, 0)$, $({{l}}, 0)$, $({{l}}, {{w}})$ and $(0, {{w}})$, and fold $(0, 0)$ onto $({{l}}, {{w}})$.
+
+    Every point on the crease stays the same distance from the two corners, because the fold lays one distance on top of the other. So the crease lies on the line through the middle of the diagonal, perpendicular to the diagonal.
+
+    The middle is $\left({{h}}, {{k}}\right)$. The diagonal has gradient ${{m}}$, so the crease has gradient ${{n}}$:
+    $$y - {{k}} = {{n}}\left(x - {{h}}\right).$$
+
+    Find where the crease meets the long sides.
+
+    - Bottom, $y = 0$: $x = {{p}}$
+    - Top, $y = {{w}}$: $x = {{q}}$
+
+    Both are between 0 and {{l}}, so the crease really does end on the long sides. Its ends are ${{p}} - {{q}} = {{d}}$ apart across the page and {{w}} apart up the page, so its length is
+    $$\sqrt{ {{w}}^2 + \left({{d}}\right)^2 } = \sqrt{ {{s}} } = {{v}} \text{ cm}.$$
+  verify: |
+    from sympy import Point, Segment, Polygon
+    def answers(l, w, **k):
+        s = Segment(Point(0, 0), Point(l, w)).perpendicular_bisector()
+        ends = Polygon((0, 0), (l, 0), (l, w), (0, w)).intersection(s)
+        return {"a": ends[0].distance(ends[1])}
+
+# ─────────────── Tier 5 ───────────────
+- id: meth.functions.linear.altitudes-meet
+  title: "Three Heights Through One Point"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    In a triangle, draw a line from each corner perpendicular to the opposite side (or to that side extended). Use coordinates to prove that these three lines always meet at one point.
+  parts:
+    - id: a
+      marks: 5
+      rubric:
+        criteria:
+          - { id: place, description: "Places a general triangle conveniently without losing generality (e.g. A(0, a) on the y-axis and B(b, 0), C(c, 0) on the x-axis)", points: 1, dimension: proof }
+          - { id: gradients, description: "Finds the gradients of the two sloping sides and of the lines perpendicular to them", points: 1, dimension: reasoning }
+          - { id: meet, description: "Finds where one of the sloping perpendiculars meets the line from A (e.g. (0, −bc/a))", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that the other sloping perpendicular passes through the same point", points: 1, dimension: proof }
+          - { id: special, description: "Writes the argument clearly and deals with a corner on the y-axis, where a side is vertical (b = 0 or c = 0)", points: 1, dimension: clarity }
+  solution: |
+    Put the side $BC$ along the $x$-axis and $A$ on the $y$-axis. Every triangle can be placed like this. Let the corners be $A(0, a)$, $B(b, 0)$ and $C(c, 0)$, where $a \ne 0$ and $b \ne c$.
+
+    **The line from $A$.** $BC$ is horizontal, so the perpendicular from $A$ is the $y$-axis, $x = 0$.
+
+    **The line from $B$.** Suppose $c \ne 0$. The side $AC$ has gradient $\dfrac{0 - a}{c - 0} = -\dfrac{a}{c}$, so a line perpendicular to it has gradient $\dfrac{c}{a}$. Through $B(b, 0)$ this is
+    $$y = \frac{c}{a}(x - b).$$
+
+    It meets $x = 0$ where $y = -\dfrac{bc}{a}$.
+
+    **The line from $C$.** In the same way, with $b$ and $c$ swapped, this line is $y = \dfrac{b}{a}(x - c)$ when $b \ne 0$. It meets $x = 0$ where $y = -\dfrac{bc}{a}$.
+
+    This is the same point. So all three lines pass through $\left(0, -\dfrac{bc}{a}\right)$.
+
+    **Special cases.** If $c = 0$, then $AC$ is vertical and the line from $B$ is horizontal, $y = 0$. This still passes through $(0, 0)$, which is $\left(0, -\dfrac{bc}{a}\right)$ when $c = 0$. The same is true if $b = 0$.
+
+    So the three lines always meet at one point.
+
+- id: meth.functions.linear.whole-number-points
+  title: "Whole-Number Points on a Line"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1710
+  responseSkills: { proof: 1710, reasoning: 1700, clarity: 1660 }
+  stem: |
+    Call a point a *grid point* if both of its coordinates are integers.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the line $y = \sqrt{2}x + c$ passes through at most one grid point, whatever the constant $c$ is. You may use the fact that $\sqrt{2}$ is irrational.
+      marks: 3
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: suppose, description: "Supposes that there are two different grid points on the line", points: 1, dimension: proof }
+          - { id: gradient, description: "Shows that the gradient is then a fraction of integers, with a nonzero denominator because the line isn't vertical", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Completes the contradiction with √2 being irrational", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Prove that a line which passes through two grid points passes through infinitely many.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: step, description: "Uses the step from one grid point to the other (e.g. p across and q up, both integers)", points: 1, dimension: reasoning }
+          - { id: repeat, description: "Repeats the step to give more points that are on the line and are grid points", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why there are infinitely many different ones", points: 1, dimension: clarity }
+    - id: c
+      prompt: |
+        Prove that the line $6x + 15y = 100$ has a rational gradient but passes through no grid points.
+      marks: 3
+      rating: 1710
+      rubric:
+        criteria:
+          - { id: gradient, description: "Finds the gradient −2/5", points: 1, dimension: reasoning }
+          - { id: factor, description: "Notices that 6x + 15y is a multiple of 3 for all integers x and y", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that it can't equal 100, which isn't a multiple of 3", points: 1, dimension: proof }
+  solution: |
+    **(a)** Suppose the line passes through two different grid points, $(x_1, y_1)$ and $(x_2, y_2)$. The line isn't vertical, so $x_1 \ne x_2$. Its gradient is
+    $$\sqrt{2} = \frac{y_2 - y_1}{x_2 - x_1},$$
+    which is an integer divided by a nonzero integer. That would make $\sqrt{2}$ rational, which is false. So the line passes through at most one grid point.
+
+    **(b)** Let the grid points be $(x_1, y_1)$ and $(x_1 + p, y_1 + q)$. Then $p$ and $q$ are integers and they aren't both 0. The step "$p$ across and $q$ up" goes along the line. Repeating it $n$ times from the first point gives
+    $$(x_1 + np,\ y_1 + nq),$$
+    which is still on the line, and its coordinates are integers. Since $p$ and $q$ aren't both 0, different values of $n$ give different points. There is one for every whole number $n$, so there are infinitely many.
+
+    **(c)** Rearranging gives $y = -\dfrac{6}{15}x + \dfrac{100}{15}$, so the gradient is $-\dfrac{2}{5}$, which is rational.
+
+    Suppose $(x, y)$ is a grid point on the line. Then
+    $$100 = 6x + 15y = 3(2x + 5y),$$
+    and $2x + 5y$ is an integer, so 100 would be a multiple of 3. It isn't, because $100 = 3 \times 33 + 1$. So the line passes through no grid points.
+
+- id: meth.functions.linear.regions-from-lines
+  title: "How Many Regions?"
+  skills: { primary: meth.functions.linear, secondary: [meth.probability.combinations] }
+  subsection: "Intersections of lines"
+  rating: 1720
+  responseSkills: { calculation: 1660, reading: 1680, reasoning: 1720, synthesis: 1700 }
+  variants:
+    - { n: 10, p: 4, a: 45, b: 6, m: 39, v: 50, r: 6 }
+    - { n: 12, p: 5, a: 66, b: 10, m: 56, v: 69, r: 7 }
+    - { n: 9, p: 3, a: 36, b: 3, m: 33, v: 43, r: 6 }
+  stem: |
+    {{n}} straight lines are drawn on a plane. Exactly {{p}} of them are parallel to each other. No other two of the lines are parallel, and no three lines meet at one point. Into how many regions do the lines divide the plane?
+  parts:
+    - id: a
+      answer: { type: numeric, key: '{{v}}' }
+  solution: |
+    **What does one new line do?** Suppose some lines are already drawn, and a new line crosses $k$ of them at $k$ different points. These points cut the new line into $k + 1$ pieces. Each piece splits one region into two. So a new line adds $k + 1$ regions: 1 for itself and 1 for each crossing point on it.
+
+    **Add up all the lines.** With no lines there is 1 region. Each line adds 1, and each crossing point adds 1 (counted when the later of its two lines is drawn). So
+    $$\text{regions} = 1 + (\text{lines}) + (\text{crossing points}).$$
+
+    **Count the crossing points.** No three lines meet at one point, so every pair of lines that isn't parallel gives its own crossing point. There are $\binom{ {{n}} }{2} = {{a}}$ pairs, and $\binom{ {{p}} }{2} = {{b}}$ of them are parallel. That leaves ${{a}} - {{b}} = {{m}}$ crossing points.
+
+    The number of regions is $1 + {{n}} + {{m}} = {{v}}$.
+  verify: |
+    def answers(n, p, **k):
+        # draw the parallel lines first, then the others one at a time
+        regions, drawn = 1, 0
+        for i in range(p): regions += 1; drawn += 1
+        for i in range(n - p): regions += drawn + 1; drawn += 1
+        return {"a": regions}
+
+# Rating: compares three lines in pairs, then slides the middle one until it no longer goes below the other two; nearest anchor: Specialist questions near 1460.
+- id: meth.functions.linear.when-is-the-middle-plan-best
+  title: "When Is the Middle Phone Plan Best?"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480, reading: 1440 }
+  variants:
+    - { a: 5, f: 15, b: 2, c: 50, lo: 5, hi: '17.5', key: '(5, 17.5)', d: 3, g: 35, x: 10, F: 30, t: 20 }
+    - { a: 7, f: 15, b: 2, c: 49, lo: 3, hi: 17, key: '(3, 17)', d: 5, g: 34, x: 7, F: 35, t: 14 }
+    - { a: 6, f: 20, b: 2, c: 60, lo: 5, hi: 20, key: '(5, 20)', d: 4, g: 40, x: 10, F: 40, t: 20 }
+    - { a: 8, f: 18, b: 2, c: 40, lo: 3, hi: 11, key: '(3, 11)', d: 6, g: 22, x: 5, F: 30, t: 10 }
+  stem: |
+    A phone company has three plans for a month in which you use $x$ GB of data, where $x$ can be any positive number.
+
+    - **Light:** no fixed fee, and \${{a}} per GB
+    - **Middle:** a fixed fee of \${{f}}, and \${{b}} per GB
+    - **Unlimited:** \${{c}}, however much you use
+  parts:
+    - id: a
+      prompt: |
+        For which values of $x$ is the Middle plan cheaper than both of the others?
+      marks: 3
+      rating: 1420
+      answer: { type: interval, variable: x, key: '{{key}}' }
+    - id: b
+      prompt: |
+        The company raises the fixed fee of the Middle plan, but not its price per GB. What is the lowest fixed fee, in dollars, for which the Middle plan is *never* cheaper than both of the others?
+      marks: 2
+      rating: 1480
+      answer: { type: numeric, key: '{{F}}' }
+  solution: |
+    The costs are the lines $y = {{a}}x$, $y = {{f}} + {{b}}x$ and $y = {{c}}$.
+
+    **(a)** Middle is cheaper than Light when ${{f}} + {{b}}x < {{a}}x$. So ${{d}}x > {{f}}$, and $x > {{lo}}$.
+
+    Middle is cheaper than Unlimited when ${{f}} + {{b}}x < {{c}}$. So ${{b}}x < {{g}}$, and $x < {{hi}}$.
+
+    Both are true for ${{lo}} < x < {{hi}}$.
+
+    **(b)** A higher fee moves the Middle line straight up. The lower of the other two lines rises along Light, and then stays flat along Unlimited. Its highest point is where they meet: ${{a}}x = {{c}}$, so $x = {{x}}$.
+
+    The Middle line is less steep than Light, so it stops going below the other two exactly when it passes through this point, $({{x}}, {{c}})$. With a fee of $F$,
+    $$F + {{b}} \times {{x}} = {{c}}, \qquad F = {{c}} - {{t}} = {{F}}.$$
+  verify: |
+    def answers(a, f, b, c, **rest):
+        x = symbols("x", real=True)
+        best = Interval.open(solve(a*x - f - b*x, x)[0], solve(f + b*x - c, x)[0])
+        # The fee at which Middle just touches the cheaper of the others: the greatest gap min(ax, c) - bx.
+        fee = max(min(a*Rational(k, 100), c) - b*Rational(k, 100) for k in range(1, 10001))
+        return {"a": best, "b": fee}
+
+# Rating: finds three separate ways for the triangle to fail, one of them easy to miss; nearest anchor: Specialist questions near 1550.
+- id: meth.functions.linear.three-lines-without-a-triangle
+  title: "Three Lines That Make No Triangle"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1560
+  responseSkills: { calculation: 1500, reasoning: 1560 }
+  variants:
+    - { l: 'y = x + 1', m: 'y = -2x + 7', n: 'y = kx - 3', p: 1, P: 1, q: -2, Q: 7, d: -3, X: 2, Y: 3, e: '2k - 3 = 3', k: 3 }
+    - { l: 'y = 2x - 1', m: 'y = -x + 8', n: 'y = kx - 4', p: 2, P: -1, q: -1, Q: 8, d: -4, X: 3, Y: 5, e: '3k - 4 = 5', k: 3 }
+    - { l: 'y = -x + 6', m: 'y = 3x - 2', n: 'y = kx + 10', p: -1, P: 6, q: 3, Q: -2, d: 10, X: 2, Y: 4, e: '2k + 10 = 4', k: -3 }
+    - { l: 'y = 4x - 3', m: 'y = x + 3', n: 'y = kx + 1', p: 4, P: -3, q: 1, Q: 3, d: 1, X: 2, Y: 5, e: '2k + 1 = 5', k: 2 }
+  stem: |
+    Three lines have equations
+    $${{l}}, \qquad {{m}}, \qquad {{n}}.$$
+    For most values of the constant $k$, the three lines enclose a triangle. Find every value of $k$ for which they don't.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: set, key: ['{{p}}', '{{q}}', '{{k}}'] }
+  solution: |
+    Three lines enclose a triangle when every two of them meet, at three different points. There are two ways for this to fail.
+
+    **Two of the lines are parallel.** The first two lines have gradients {{p}} and {{q}}, so they aren't parallel to each other. The third is parallel to one of them when $k = {{p}}$ or $k = {{q}}$.
+
+    **All three lines pass through one point.** The first two meet at $({{X}}, {{Y}})$. The third line passes through this point when
+    $${{e}}, \qquad \text{so} \qquad k = {{k}}.$$
+
+    So there is no triangle when $k$ is {{p}}, {{q}} or {{k}}.
+  verify: |
+    def answers(p, P, q, Q, d, **rest):
+        x, y, k = symbols("x y k")
+        # The area of the triangle is 0 or undefined exactly when this product is.
+        c = lambda m1, c1, m2, c2: (c2 - c1)/(m1 - m2)
+        ab = solve([y - p*x - P, y - q*x - Q], [x, y])
+        through = solve(ab[y] - k*ab[x] - d, k)
+        return {"a": [p, q] + through}
+
+# Rating: follows a reflected ray with gradients that change sign, then finds the distance between parallel lines; nearest anchor: Specialist questions near 1580.
+- id: meth.functions.linear.corner-of-two-mirrors
+  title: "A Ray of Light in a Corner"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580, proof: 1580 }
+  stem: |
+    Two flat mirrors meet at a right angle. In the diagram they lie along the positive $x$-axis and the positive $y$-axis. A ray of light comes down along a line with gradient $m > 0$ and hits the first mirror at $A(a, 0)$. It bounces to $B$ on the second mirror, and bounces again.
+
+    When light bounces off a mirror that lies along one of the axes, the gradient of its path changes sign but keeps its size.
+
+    ```diagram
+    view: [-1, 9, -1, 8.4]
+    width: 320
+    axes: { x: x, y: y }
+    alt: "A ray of light comes down to a point A on the x-axis, bounces up to the left to a point B on the y-axis, and then goes up to the right"
+    points: { A: [4, 0], B: [0, 4], P: [8, 4], Q: [4, 8] }
+    draw:
+      - { type: vector, from: P, to: A, color: accent }
+      - { type: vector, from: A, to: B, color: accent }
+      - { type: vector, from: B, to: Q, color: accent }
+      - { type: point, at: A, label: A, pos: s }
+      - { type: point, at: B, label: B, pos: w }
+    ```
+  parts:
+    - id: a
+      prompt: |
+        Prove that the ray leaves along a line that is parallel to the one it came in on, whatever $m$ and $a$ are. Find the equations of both lines.
+      marks: 4
+      rating: 1550
+      rubric:
+        criteria:
+          - { id: in, description: "Finds the equation of the incoming ray (e.g. y = m(x − a))", points: 1, dimension: reasoning }
+          - { id: between, description: "Finds the path from A to B, with gradient −m, and that B is (0, ma)", points: 1, dimension: reasoning }
+          - { id: out, description: "Finds the equation of the outgoing ray (e.g. y = mx + ma)", points: 1, dimension: reasoning }
+          - { id: parallel, description: "Concludes that both lines have gradient m but different intercepts, so they are parallel", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Find the shortest distance between these two lines when $m = \dfrac{3}{4}$ and $a = 5$.
+      marks: 3
+      rating: 1590
+      answer: { type: numeric, key: 6 }
+  solution: |
+    **(a)** The ray comes in through $A(a, 0)$ with gradient $m$, so its line is $y = m(x - a) = mx - ma$.
+
+    After the first bounce the gradient is $-m$. The path from $A$ is $y = -m(x - a)$. It meets the $y$-axis where $x = 0$, so $B$ is $(0, ma)$.
+
+    After the second bounce the gradient changes sign again, back to $m$. Through $B$, the line is $y = mx + ma$.
+
+    The two lines have the same gradient, $m$. Their $y$-intercepts, $-ma$ and $ma$, are different, because $m$ and $a$ aren't 0. So the lines are parallel. This doesn't depend on $m$ or $a$.
+
+    **(b)** The lines are $y = \dfrac{3}{4}x - \dfrac{15}{4}$ and $y = \dfrac{3}{4}x + \dfrac{15}{4}$. The shortest distance is along a perpendicular line, with gradient $-\dfrac{4}{3}$. Through $A(5, 0)$, this is $y = -\dfrac{4}{3}(x - 5)$. It meets the second line where
+    $$-\frac{4}{3}x + \frac{20}{3} = \frac{3}{4}x + \frac{15}{4}.$$
+
+    Multiply by 12: $-16x + 80 = 9x + 45$, so $x = \dfrac{35}{25} = 1.4$ and $y = -\dfrac{4}{3} \times (-3.6) = 4.8$. The distance from $A(5, 0)$ to $(1.4, 4.8)$ is
+    $$\sqrt{3.6^2 + 4.8^2} = \sqrt{36} = 6.$$
+
+    Three mirrors that meet at right angles send light straight back in the same way. This is how the reflectors on a bicycle work.
+  verify: |
+    def answers():
+        m, a = Rational(3, 4), 5
+        P = Point(a, 0)
+        return {"b": Line(Point(0, m*a), slope=m).distance(P)}
+
+# Rating: writes the condition as a product of two whole numbers and counts factor pairs; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.linear.lines-with-whole-intercepts
+  title: "Lines With Whole Number Intercepts"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1620
+  responseSkills: { calculation: 1550, reasoning: 1620 }
+  variants:
+    - { h: 3, k: 2, x: 4, y: 8, n: 6, F: '1 \times 6, \ 2 \times 3, \ 3 \times 2, \ 6 \times 1', N: 4 }
+    - { h: 4, k: 3, x: 5, y: 15, n: 12, F: '1 \times 12, \ 2 \times 6, \ 3 \times 4, \ 4 \times 3, \ 6 \times 2, \ 12 \times 1', N: 6 }
+    - { h: 5, k: 2, x: 6, y: 12, n: 10, F: '1 \times 10, \ 2 \times 5, \ 5 \times 2, \ 10 \times 1', N: 4 }
+    - { h: 3, k: 6, x: 4, y: 24, n: 18, F: '1 \times 18, \ 2 \times 9, \ 3 \times 6, \ 6 \times 3, \ 9 \times 2, \ 18 \times 1', N: 6 }
+  stem: |
+    A line passes through $({{h}}, {{k}})$. It crosses the $x$-axis at $(a, 0)$ and the $y$-axis at $(0, b)$, where $a$ and $b$ are positive whole numbers.
+  parts:
+    - id: a
+      prompt: |
+        One of these lines has $a = {{x}}$. Find its value of $b$.
+      rating: 1390
+      answer: { type: numeric, key: '{{y}}' }
+    - id: b
+      prompt: |
+        How many lines like this are there altogether?
+      marks: 4
+      rating: 1620
+      answer: { type: numeric, key: '{{N}}' }
+  solution: |
+    **(a)** The gradient from $({{h}}, {{k}})$ to $({{x}}, 0)$ is $-{{k}}$. Going back from $x = {{h}}$ to $x = 0$ raises the line by ${{h}} \times {{k}} = {{n}}$. So $b = {{k}} + {{n}} = {{y}}$.
+
+    **(b)** The line falls from $(0, b)$ through $({{h}}, {{k}})$ to $(a, 0)$, so $a > {{h}}$ and $b > {{k}}$. The gradient is the same on both pieces:
+    $$\frac{ {{k}} - b}{ {{h}} } = \frac{0 - {{k}} }{a - {{h}} }, \qquad \text{so} \qquad (a - {{h}})(b - {{k}}) = {{n}}.$$
+
+    Both brackets are positive whole numbers, so they are a pair of factors of {{n}}:
+    $${{F}}.$$
+
+    Each pair gives one line. So there are {{N}} lines.
+  verify: |
+    def answers(h, k, x, **rest):
+        pairs = [(a, b) for a in range(1, 400) for b in range(1, 400) if h*b + k*a == a*b]
+        return {"a": [b for a, b in pairs if a == x][0], "b": len(pairs)}
+
+# Rating: finds one center with letters, then compares gradients or shares, with the other two centers given; nearest anchor: Specialist questions near 1660.
+- id: meth.functions.linear.three-centers-on-one-line
+  title: "Three Centers of a Triangle on One Line"
+  skills: { primary: meth.functions.linear }
+  subsection: "Parallel and perpendicular lines"
+  rating: 1730
+  responseSkills: { reasoning: 1700, proof: 1730 }
+  stem: |
+    A triangle has corners $A(0, a)$, $B(b, 0)$ and $C(c, 0)$, where $a \ne 0$ and $b \ne c$. Here are three points that could be called its "center".
+
+    - $H$ is where the lines from each corner, perpendicular to the opposite side, meet. You may use the fact that $H$ is $\left(0, -\dfrac{bc}{a}\right)$.
+    - $G$ is the average of the three corners: $\left(\dfrac{b + c}{3}, \dfrac{a}{3}\right)$.
+    - $K$ is the point that is the same distance from all three corners.
+  parts:
+    - id: a
+      prompt: |
+        Find the coordinates of $K$ in terms of $a$, $b$ and $c$.
+      marks: 4
+      rating: 1640
+      rubric:
+        criteria:
+          - { id: idea, description: "Uses the fact that K is the same distance from two corners, for two different pairs (e.g. it is on the perpendicular bisectors of BC and AB)", points: 1, dimension: reasoning }
+          - { id: across, description: "Finds the x-coordinate (b + c)/2", points: 1, dimension: reasoning }
+          - { id: equation, description: "Writes a correct equation for the y-coordinate", points: 1, dimension: reasoning }
+          - { id: up, description: "Finds the y-coordinate (a² + bc)/(2a)", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Prove that $H$, $G$ and $K$ always lie on one straight line (unless they are all the same point).
+      marks: 3
+      rating: 1730
+      rubric:
+        criteria:
+          - { id: compare, description: "Finds the steps across and up from H to G and from H to K (or the two gradients, or the equation of the line through two of the points)", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that one step is always the same multiple of the other (e.g. HG is two thirds of HK), or that the gradients are equal, or that the third point is on the line", points: 1, dimension: proof }
+          - { id: all, description: "Concludes for every triangle, including when b + c = 0 and the line is vertical", points: 1, dimension: proof }
+  solution: |
+    **(a)** $K$ is the same distance from $B$ and $C$, which are both on the $x$-axis. So it is on the vertical line halfway between them, $x = \dfrac{b + c}{2}$.
+
+    $K$ is also the same distance from $A$ and $B$. Let $K$ be $(x, y)$. Then
+    $$x^2 + (y - a)^2 = (x - b)^2 + y^2.$$
+
+    Expand and cancel $x^2$ and $y^2$: $-2ay + a^2 = -2bx + b^2$. So
+    $$y = \frac{a^2 - b^2 + 2bx}{2a} = \frac{a^2 - b^2 + b(b + c)}{2a} = \frac{a^2 + bc}{2a}.$$
+
+    So $K$ is $\left(\dfrac{b + c}{2}, \dfrac{a^2 + bc}{2a}\right)$.
+
+    **(b)** Compare the steps from $H$ to the other two points.
+
+    From $H$ to $G$: across $\dfrac{b + c}{3}$, and up
+    $$\frac{a}{3} + \frac{bc}{a} = \frac{a^2 + 3bc}{3a}.$$
+
+    From $H$ to $K$: across $\dfrac{b + c}{2}$, and up
+    $$\frac{a^2 + bc}{2a} + \frac{bc}{a} = \frac{a^2 + 3bc}{2a}.$$
+
+    Both parts of the first step are exactly $\dfrac{2}{3}$ of the second. So to get from $H$ to $G$, you go in the direction of $K$, two thirds of the way. $G$ is on the line segment from $H$ to $K$, and the three points lie on one line.
+
+    We never divided by $b + c$, so this also works when $b + c = 0$ and the line is vertical. If both steps are 0, then the three points are the same.
+
+# Rating: builds a linear rule from two readings, reverses it, then sets reading equal to input; nearest anchor: three-set Venn count (1420).
+- id: meth.functions.linear.thermometer-that-reads-wrong
+  title: "A Thermometer That Reads Wrong"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1430
+  responseSkills: { calculation: 1380, reasoning: 1430, reading: 1390 }
+  variants:
+    - { r: 3, R: 93, m: 0.9, sgn: '+ 3', read: 48, t: 50, same: 30 }
+    - { r: 4, R: 84, m: 0.8, sgn: '+ 4', read: 60, t: 70, same: 20 }
+    - { r: -2, R: 103, m: 1.05, sgn: '- 2', read: 19, t: 20, same: 40 }
+    - { r: 6, R: 91, m: 0.85, sgn: '+ 6', read: 57, t: 60, same: 40 }
+  stem: |
+    A thermometer was made badly. It reads ${{r}}$°C in melting ice, where the real temperature is 0°C. It reads ${{R}}$°C in boiling water, where the real temperature is 100°C. The graph of its reading against the real temperature is a straight line.
+  parts:
+    - id: a
+      prompt: |
+        The thermometer reads {{read}}°C. What is the real temperature, in °C?
+      marks: 2
+      rating: 1390
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        At one temperature, the thermometer is exactly right. What is this temperature, in °C?
+      marks: 2
+      rating: 1430
+      answer: { type: numeric, key: '{{same}}' }
+  solution: |
+    Let $x$ be the real temperature and $y$ the reading. The line passes through $(0, {{r}})$ and $(100, {{R}})$. Its gradient is
+    $$\frac{ {{R}} - ({{r}}) }{100} = {{m}},$$
+    and its $y$-intercept is ${{r}}$. So $y = {{m}}x {{sgn}}$.
+
+    **(a)** Put $y = {{read}}$: ${{m}}x {{sgn}} = {{read}}$, so $x = {{t}}$.
+
+    **(b)** The thermometer is right when the reading equals the real temperature, $y = x$. So
+    $${{m}}x {{sgn}} = x, \qquad \text{which gives} \qquad x = {{same}}.$$
+  verify: |
+    def answers(r, R, read, **rest):
+        x = symbols("x")
+        y = r + Rational(R - r, 100)*x
+        return {"a": solve(y - read, x)[0], "b": solve(y - x, x)[0]}
+
+# Rating: names the intercept, writes all three sides with it, then remembers the negative case; nearest anchor: the angle between two vectors from |a − b| (1450).
+- id: meth.functions.linear.triangle-with-a-known-perimeter
+  title: "A Triangle on the Axes With a Known Perimeter"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1480 }
+  variants:
+    - { g: '-\dfrac{3}{4}', p: 3, q: 4, r: 5, s: -1, P: 36, T: 4, c: 9 }
+    - { g: '\dfrac{4}{3}', p: 4, q: 3, r: 5, s: 1, P: 36, T: 3, c: 12 }
+    - { g: '-\dfrac{5}{12}', p: 5, q: 12, r: 13, s: -1, P: 60, T: 6, c: 10 }
+    - { g: '\dfrac{8}{15}', p: 8, q: 15, r: 17, s: 1, P: 40, T: 5, c: 8 }
+  stem: |
+    A line has gradient ${{g}}$. Together with the $x$-axis and the $y$-axis, it encloses a triangle with a perimeter of {{P}} units. Find the equation of every line like this.
+  parts:
+    - id: a
+      marks: 4
+      answer:
+        type: set
+        element: equation
+        vars: { x: {}, y: {} }
+        key: ['y = {{g}}x + {{c}}', 'y = {{g}}x - {{c}}']
+  solution: |
+    Let the line cross the $y$-axis at a distance of $c$ from the origin, where $c > 0$.
+
+    The size of the gradient is $\dfrac{ {{p}} }{ {{q}} }$. So the line changes height by $c$ over a horizontal distance of $\dfrac{ {{q}} }{ {{p}} }c$, and this is how far from the origin it crosses the $x$-axis.
+
+    The triangle has a right angle at the origin. By Pythagoras, its third side is
+    $$\sqrt{c^2 + \left(\frac{ {{q}} }{ {{p}} }c\right)^2} = \frac{ {{r}} }{ {{p}} }c.$$
+
+    The perimeter is
+    $$c + \frac{ {{q}} }{ {{p}} }c + \frac{ {{r}} }{ {{p}} }c = {{T}}c = {{P}}, \qquad \text{so} \qquad c = {{c}}.$$
+
+    The line can cross the $y$-axis above *or* below the origin. The lines are $y = {{g}}x + {{c}}$ and $y = {{g}}x - {{c}}$.
+  verify: |
+    def answers(p, q, s, P, **rest):
+        x, y = symbols("x y")
+        k = symbols("k", positive=True)
+        m = s*Rational(p, q)
+        per = lambda c: Abs(c) + Abs(c/m) + sqrt(c**2 + (c/m)**2)
+        c = solve(simplify(per(k)) - P, k)[0]
+        return {"a": [Eq(y, m*x + c), Eq(y, m*x - c)]}
+
+# Rating: turns "half the area" into the height of an unknown corner, then finds that corner on a side; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.functions.linear.sharing-a-triangular-field
+  title: "Sharing a Triangular Field"
+  skills: { primary: meth.functions.linear }
+  subsection: "Equation from two points"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1560 }
+  variants:
+    - { b: 10, p: 2, X: 2, H: 8, area: 40, w: 8, h: 5, l: '-x + 10', qx: 5, m: '\frac{5}{3}', key: 'y = \frac{5}{3}(x - 2)' }
+    - { b: 12, p: 4, X: 4, H: 8, area: 48, w: 8, h: 6, l: '-x + 12', qx: 6, m: '3', key: 'y = 3(x - 4)' }
+    - { b: 12, p: 3, X: 3, H: 6, area: 36, w: 9, h: 4, l: '-\frac{2}{3}x + 8', qx: 6, m: '\frac{4}{3}', key: 'y = \frac{4}{3}(x - 3)' }
+    - { b: 8, p: 2, X: 2, H: 9, area: 36, w: 6, h: 6, l: '-\frac{3}{2}x + 12', qx: 4, m: '3', key: 'y = 3(x - 2)' }
+  stem: |
+    A field is a triangle with corners $O(0, 0)$, $B({{b}}, 0)$ and $C({{X}}, {{H}})$. There is a gate at $P({{p}}, 0)$, on the side $OB$.
+
+    A straight fence from the gate to the side $BC$ divides the field into two parts with equal areas. Find the equation of the line along the fence.
+  parts:
+    - id: a
+      marks: 4
+      answer: { type: equation, key: '{{key}}', vars: { x: {}, y: {} } }
+  solution: |
+    The area of the field is $\dfrac{1}{2} \times {{b}} \times {{H}} = {{area}}$ square units.
+
+    Let the fence meet $BC$ at $Q$. Triangle $PBQ$ must have half of this area. Its base is $PB = {{w}}$. If $Q$ is at a height of $h$, then
+    $$\frac{1}{2} \times {{w}} \times h = \frac{ {{area}} }{2}, \qquad \text{so} \qquad h = {{h}}.$$
+
+    Now find where $BC$ has this height. The line through $B$ and $C$ is $y = {{l}}$, and $y = {{h}}$ when $x = {{qx}}$. So $Q$ is $({{qx}}, {{h}})$.
+
+    The fence goes from $P({{p}}, 0)$ to $Q({{qx}}, {{h}})$. Its gradient is $\dfrac{ {{h}} - 0}{ {{qx}} - {{p}} } = {{m}}$, so its equation is
+    $${{key}}.$$
+  verify: |
+    def answers(b, p, X, H, **rest):
+        x, y, t = symbols("x y t")
+        q = (b + t*(X - b), t*H)
+        piece = lambda t0: Polygon(Point(p, 0), Point(b, 0), Point(q[0].subs(t, t0), q[1].subs(t, t0))).area
+        # The area of the piece grows in proportion to t.
+        t0 = Rational(b*H, 4)/piece(1)
+        Q = (q[0].subs(t, t0), q[1].subs(t, t0))
+        return {"a": Eq((y - 0)*(Q[0] - p), Q[1]*(x - p))}
+
+# Rating: writes an overall gradient as a weighted average, then finds an example against a natural guess; nearest anchor: Specialist questions near 1600.
+- id: meth.functions.linear.steeper-on-both-halves
+  title: "Steeper on Both Parts of the Climb"
+  skills: { primary: meth.functions.linear }
+  subsection: "Gradient and intercepts"
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1610 }
+  stem: |
+    A straight road goes up from $A$ to $B$ with gradient $m$. Then another straight road goes up from $B$ to $C$ with gradient $n$, where $m < n$. The horizontal distances from $A$ to $B$ and from $B$ to $C$ are $p$ and $q$, and both are positive.
+
+    The *overall gradient* of the route is the gradient of the straight line from $A$ to $C$.
+  parts:
+    - id: a
+      prompt: |
+        Prove that the overall gradient is greater than $m$ and less than $n$.
+      marks: 3
+      rating: 1560
+      rubric:
+        criteria:
+          - { id: overall, description: "Writes the overall gradient in terms of m, n, p and q, as (mp + nq)/(p + q)", points: 1, dimension: reasoning }
+          - { id: lower, description: "Proves that it is greater than m (e.g. mp + nq > mp + mq because n > m and q > 0)", points: 1, dimension: proof }
+          - { id: upper, description: "Proves that it is less than n in a similar way", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        Route 1 and Route 2 each have two parts like this. The first part of Route 1 is steeper than the first part of Route 2. The second part of Route 1 is also steeper than the second part of Route 2. Must the overall gradient of Route 1 be greater than the overall gradient of Route 2? Prove it, or give an example to show that it isn't always true.
+      marks: 3
+      rating: 1620
+      rubric:
+        criteria:
+          - { id: answer, description: "Says that it isn't always true", points: 1, dimension: reasoning }
+          - { id: example, description: "Gives gradients and horizontal distances for both routes that satisfy every condition in the question (each part of Route 1 steeper, and the second part of each route steeper than its first)", points: 1, dimension: reasoning }
+          - { id: check, description: "Calculates both overall gradients correctly and shows that Route 1's isn't greater", points: 1, dimension: reasoning }
+  solution: |
+    **(a)** The height gained is $mp$ from $A$ to $B$ and $nq$ from $B$ to $C$. So the overall gradient is
+    $$\frac{mp + nq}{p + q}.$$
+
+    Because $n > m$ and $q > 0$, we have $nq > mq$. So
+    $$\frac{mp + nq}{p + q} > \frac{mp + mq}{p + q} = m.$$
+
+    In the same way, $mp < np$ because $p > 0$. So
+    $$\frac{mp + nq}{p + q} < \frac{np + nq}{p + q} = n.$$
+
+    **(b)** No. The overall gradient is closer to the gradient of the longer part. So make Route 1 mostly gentle, and Route 2 mostly steep. For example:
+
+    | | First part | Second part | Overall gradient |
+    |---|---|---|---|
+    | Route 1 | gradient 0.02 for 9 km | gradient 0.10 for 1 km | $\dfrac{0.18 + 0.10}{10} = 0.028$ |
+    | Route 2 | gradient 0.01 for 1 km | gradient 0.09 for 9 km | $\dfrac{0.01 + 0.81}{10} = 0.082$ |
+
+    Each part of Route 1 is steeper than the matching part of Route 2. But overall, Route 2 is much steeper.
+
+# Rating: uses the two pieces of each straight line to get two equations for one unknown time; nearest anchor: Specialist questions near 1640.
+- id: meth.functions.linear.two-walkers-who-pass
+  title: "Two Walkers Who Pass on the Road"
+  skills: { primary: meth.functions.linear }
+  subsection: "Intersections of lines"
+  rating: 1640
+  responseSkills: { calculation: 1570, reasoning: 1640 }
+  words: { x: person, y: person }
+  variants:
+    - { p: 4, q: 9, t: 6, s: 36, r: 1.5 }
+    - { p: 2, q: 8, t: 4, s: 16, r: 2 }
+    - { p: 1, q: 9, t: 3, s: 9, r: 3 }
+    - { p: 3, q: 12, t: 6, s: 36, r: 2 }
+  stem: |
+    A straight road joins two towns, $A$ and $B$. At the same moment, {{x}} sets out from $A$ to $B$ and {{y}} sets out from $B$ to $A$. Each of them walks at a steady speed without stopping, so the graph of each one's distance from $A$ against time is a straight line.
+
+    They pass each other on the way. After that, {{x}} takes another {{p}} h to reach $B$, and {{y}} takes another {{q}} h to reach $A$.
+  parts:
+    - id: a
+      prompt: |
+        How many hours after they set out do they pass each other?
+      marks: 3
+      rating: 1640
+      answer: { type: numeric, key: '{{t}}' }
+    - id: b
+      prompt: |
+        How many times as fast as {{y}} does {{x}} walk?
+      marks: 1
+      rating: 1500
+      answer: { type: numeric, key: '{{r}}' }
+  solution: |
+    Let them pass after $t$ hours. Let {{x}}'s speed be $u$ km/h and {{y}}'s speed be $v$ km/h.
+
+    **(a)** Look at the two pieces of the road, on either side of the place where they pass.
+
+    - {{x}} walks the piece near $A$ in $t$ hours, and {{y}} walks the same piece in {{q}} h. So $ut = {{q}}v$.
+    - {{y}} walks the piece near $B$ in $t$ hours, and {{x}} walks the same piece in {{p}} h. So $vt = {{p}}u$.
+
+    From the first equation, $\dfrac{u}{v} = \dfrac{ {{q}} }{t}$. From the second, $\dfrac{u}{v} = \dfrac{t}{ {{p}} }$. So
+    $$\frac{ {{q}} }{t} = \frac{t}{ {{p}} }, \qquad t^2 = {{s}}, \qquad t = {{t}},$$
+    because $t$ is positive.
+
+    **(b)** $\dfrac{u}{v} = \dfrac{t}{ {{p}} } = \dfrac{ {{t}} }{ {{p}} } = {{r}}$.
+  verify: |
+    def answers(p, q, **rest):
+        T = symbols("T", positive=True)
+        # Put the towns 1 apart. The walkers need T + p and T + q hours for the whole road.
+        t = solve(T/(T + p) + T/(T + q) - 1, T)[0]
+        return {"a": t, "b": (t + q)/(t + p)}

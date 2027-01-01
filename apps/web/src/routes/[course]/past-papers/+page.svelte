@@ -66,7 +66,7 @@
       {:else if !res}
         <p class="muted">Loading…</p>
       {:else if !res.marked}
-        <p class="muted">Mark a paper to see how you did on every unit, section and skill.</p>
+        <p class="muted">Mark a paper to see how you did on every unit, section, and skill.</p>
       {:else}
         <dl class="summary">
           <div><dt>Exam average</dt><dd>{percent(res.average)}</dd></div>
