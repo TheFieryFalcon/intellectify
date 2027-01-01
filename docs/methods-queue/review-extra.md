@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 03:25
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -30,8 +30,11 @@ Claim: 2027-01-01 03:25
 | `meth.further-differentiation.chain-rule`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 0 |
 | `meth.further-differentiation.combined-rules`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 1: `tan-plus-sine` was the same proof as part (b) of the Section Challenge question `average-of-sine-and-tangent` (it wasn't wrong), so `tilted-camera-sees-more-road` (1650) replaces it (written in this review, so nobody else has solved it) |
 | `meth.logarithms.log-equations`, 2026-12-24 07:44 | 2027-01-01 02:28 | 5 | 1: two variants of `unknown-base` were part (a) of `inequality-with-an-unknown-base`, with the same numbers (the answers weren't wrong), so in every variant the solution to reject is now 1, not a negative number |
+| Combined rules and log equations (second solver) | 2027-01-01 03:28 | 2, all variants: `tilted-camera-sees-more-road` and `unknown-base` | 0 |
+| `meth.probability.conditional`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 1: part (b) of `two-clues-that-cancel` said "at least one of A and B is certain to happen", which could mean that one of them has probability 1, so it now says P(A ∪ B) = 1 |
+| `meth.probability.independence`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 0 |
+| `meth.trigonometry.graphs`, 2026-12-24 07:44 | 2027-01-01 03:28 | 5 | 1: `line-through-every-branch` was part (b) of `tan-meets-the-diagonal` in `meth.trigonometry.equations` again, counting the solutions of tan x = x (its answers weren't wrong), so `triangle-between-two-branches` (1570) replaces it (written in this review, so nobody else has solved it) |
 
 ## Needs the Owner
 
-- `meth.further-differentiation.combined-rules.tilted-camera-sees-more-road`: written in a review, so it needs a second solver.
-- `meth.logarithms.log-equations.unknown-base`: its 4 variants were changed in a review, so they need a second solver.
+- `meth.trigonometry.graphs.triangle-between-two-branches`: written in a review, so it needs a second solver.
