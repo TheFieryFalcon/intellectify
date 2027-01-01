@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 09:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -69,6 +69,14 @@ Claim: 2027-01-01 09:27
 | `meth.sequences.geometric-series`, 2026-12-24 09:14 | 2027-01-01 08:31 | 5 | 0. For the review of the 2026-12-24 21:43 batch: part (c) of `brackets-that-double-their-powers` is a case of `product-that-becomes-a-sum` |
 | `meth.sequences.growth`, 2026-12-24 09:14 | 2027-01-01 08:31 | 5 | 0 |
 | `meth.differentiation.curve-sketching`, 2026-12-24 11:13 | 2027-01-01 08:31 | 5 | 1: one variant of `exactly-two-intercepts` was the Unit 1 quiz question `cubic-that-touches`, with the same cubic and the same answers (they weren't wrong), so it has a new cubic |
+| `meth.logarithms.log-models`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
+| `meth.further-differentiation.second-derivative`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
+| `meth.integrals.total-change`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 2: part (a) of `less-than-its-share` was nearly the same proof as part (a) of `always-getting-faster` (it wasn't wrong), so only the general proof is left, now 1730 (was 1720) because the easier case no longer points to it; `enough-to-start-with` said that the tank "must never run out", but at the answer it is empty for an instant, so it now asks for enough to pump out the whole time. No answers were wrong |
+| `meth.differentiation.tangents`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
+| `meth.probability.conditional`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0. For the review of the 2026-12-24 18:09 batch: part (b) of `looking-back-at-the-first-card` uses the same idea as part (a) of `a-card-is-missing` and the quiz question `second-chocolate-known` |
+| `meth.functions.quadratic-equations`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 1: part (b) of `signs-of-both-solutions` was nearly the quiz question `two-positive-solutions` (it wasn't wrong), so it now asks for solutions that are all negative (written in this review, so nobody else has solved it) |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
+| `meth.trigonometry.equations`, 2026-12-24 11:13 | 2027-01-01 09:30 | 5 | 0 |
 
 ## Needs the Owner
 
