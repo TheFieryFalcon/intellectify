@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 06:30
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -43,8 +43,20 @@ Claim: 2027-01-01 06:30
 | `meth.functions.polynomials`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
 | `meth.functions.quadratic-graphs`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
 | `meth.further-differentiation.exponential-derivatives`, 2026-12-24 08:07 | 2027-01-01 05:32 | 5 | 0 |
+| Rates of change and functions (second solver) | 2027-01-01 06:33 | 2, all variants: `one-long-piece-or-two` and `two-rules-that-overlap` | 0 |
+| `meth.further-differentiation.trig-derivatives`, 2026-12-24 08:07 | 2027-01-01 06:33 | 5 | 1: `sine-above-its-chord` proved the same inequality as the question with the same name in `meth.further-differentiation.combined-rules`, by another method (it wasn't wrong), so `perpendicular-down-to-the-axis` (1600) replaces it (written in this review, so nobody else has solved it) |
+| `meth.integrals.area-sums`, 2026-12-24 08:07 | 2027-01-01 06:33 | 5 | 1: part (a) of `squares-that-never-reach-two` was the practice question `sum-of-reciprocal-squares` in `meth.integrals.fundamental-theorem` (it wasn't wrong), so the question now gives that result and asks only for the closer limit of 1.75 (1670 to 1660). For the review of the 2026-12-24 22:12 batch: part (a) of `two-estimates-that-agree` is the same proof as part (b) of `cutting-every-strip-in-half` |
+| `meth.trigonometry.equations`, 2026-12-24 08:07 | 2027-01-01 06:33 | 5 | 1: `never-equal-inside-out` followed from `cos-of-sin-against-sin-of-cos` in `meth.trigonometry.unit-circle`, which proves that one side is always greater (it wasn't wrong), so `two-angles-with-a-fixed-sum` (1520) replaces it (written in this review, so nobody else has solved it) |
+| `meth.continuous.normal-probabilities`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 0 |
+| `meth.continuous.pdfs`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 1: part (c) of `middle-of-three` was part (b) of the question with the same name in `meth.proportions.sampling`, with the same answer of 11/16 (it wasn't wrong), so it now compares two densities (written in this review, so nobody else has solved it) |
+| `meth.differentiation.polynomial-derivatives`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 0 |
+| `meth.discrete.binomial`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 1: part (a) of `value-of-p-that-explains-it-best` was the practice question `p-that-fits-best` in `meth.discrete.binomial-problems` with letters for numbers (it wasn't wrong), so the question now gives that result and asks about two and three results together (1620 to 1540, its new part (b) was written in this review, so nobody else has solved it) |
+| `meth.functions.transformations`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 0 |
 
 ## Needs the Owner
 
-- `meth.differentiation.rates-of-change.one-long-piece-or-two`: written in a review, so it needs a second solver.
-- `meth.functions.functions.two-rules-that-overlap`: written in a review, so it needs a second solver.
+- `meth.further-differentiation.trig-derivatives.perpendicular-down-to-the-axis`: written in a review, so it needs a second solver.
+- `meth.integrals.area-sums.squares-that-never-reach-two`: rewritten in a review, so it needs a second solver.
+- `meth.trigonometry.equations.two-angles-with-a-fixed-sum`: written in a review, so it needs a second solver.
+- `meth.continuous.pdfs.middle-of-three`: part (c) was written in a review, so it needs a second solver.
+- `meth.discrete.binomial.value-of-p-that-explains-it-best`: rewritten in a review, so it needs a second solver.
