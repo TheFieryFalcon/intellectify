@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 01:23
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -22,6 +22,10 @@ Claim: 2027-01-01 01:23
 | `meth.integrals.kinematics`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 1: `two-stones-one-splash` asked for a velocity without saying which direction is positive, so it now asks for the downward velocity (its answers weren't wrong) |
 | `meth.logarithms.ln-calculus`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 0 |
 | `meth.proportions.confidence-intervals`, 2026-12-24 07:10 | 2027-01-01 00:27 | 5 | 0 |
+| `meth.proportions.sample-proportions`, 2026-12-24 07:10 | 2027-01-01 01:24 | 3 of 5 | 0. `when-the-rule-allows-it` and `exactly-right-or-close` aren't counted: their solutions were printed with their stems before they were solved, though no error was found in them |
+| `meth.differentiation.curve-sketching`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
+| `meth.differentiation.optimization`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
+| `meth.functions.quadratic-equations`, 2026-12-24 07:44 | 2027-01-01 01:24 | 5 | 0 |
 
 ## Needs the Owner
 
