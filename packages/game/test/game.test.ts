@@ -338,9 +338,9 @@ describe("maps", () => {
     expect(() => hexBorders({ a: [0, 0], b: [0, 0] })).toThrow("share a tile");
     expect(() => hexBorders({ a: [1, 0] })).toThrow("isn't on the grid");
     // Neighbors share exactly two corners.
-    const key = (p: number[]) => p.map((n) => n.toFixed(3)).join();
-    const [a, c] = [hexCorners([0, 0], 10), hexCorners([1, 1], 10)].map((l) => new Set(l.map(key)));
-    expect([...a!].filter((k) => c!.has(k)).length).toBe(2);
+    const a = hexCorners([0, 0], 10);
+    const c = hexCorners([1, 1], 10);
+    expect(a.filter((p) => c.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9)).length).toBe(2);
   });
   it("accepts a sound one", () => expect(mapProblems(MAP)).toEqual([]));
   it("finds one-way borders, cut-off regions, and names too alike", () => {
