@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 12:31
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -97,6 +97,15 @@ Claim: 2027-01-01 12:31
 | `meth.discrete.binomial-problems`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 1: part (a) of `when-the-third-one-comes` was the practice question `third-success-on-a-given-trial` in `meth.discrete.binomial` with other numbers (it wasn't wrong), so it now asks for the probability that more shots are needed (1550 to 1490, written in this review, so nobody else has solved it) |
 | `meth.discrete.expectation`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
 | `meth.further-differentiation.product-quotient`, 2026-12-24 12:15 | 2027-01-01 11:28 | 5 | 0 |
+| Bernoulli and binomial problems (second solver) | 2027-01-01 12:35 | 3, all variants: `still-zero-or-one`, `better-but-no-steadier` and `when-the-third-one-comes` | 0 |
+| `meth.integrals.antidifferentiation`, 2026-12-24 12:15 | 2027-01-01 12:35 | 5 | 1: parts (a) and (b) of `a-constant-for-each-side` were the practice question `two-branches-two-constants` in `meth.integrals.initial-conditions`, with the same function in one variant (they weren't wrong), so `new-input-same-antiderivative` (1560) replaces it (written in this review, so nobody else has solved it) |
+| `meth.integrals.exp-trig-integrals`, 2026-12-24 12:15 | 2027-01-01 12:35 | 5 | 0 |
+| `meth.probability.independence`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 0 |
+| `meth.trigonometry.graphs`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 0 |
+| `meth.trigonometry.unit-circle`, 2026-12-24 12:50 | 2027-01-01 12:35 | 4 of 4 left | 2: the rubrics of `when-the-sum-passes-one` and `same-total-parallel-chords` (b) each accepted only one of two correct proofs. No answers were wrong. The fifth, `two-mirrors-through-the-center`, was already taken out |
+| `meth.differentiation.optimization`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 1: `flattest-cubic` was the question with the same name in `meth.differentiation.curve-sketching`, with the sign of one letter changed (it wasn't wrong), so `three-cubes-against-three-boxes` (1710) replaces it (written in this review, so nobody else has solved it) |
+| `meth.discrete.binomial`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 2: `a-second-chance-sample` was the section quiz question `second-box-of-peaches` with other numbers (it wasn't wrong), so `nine-votes-in-three-groups` (1560) replaces it (written in this review, so nobody else has solved it); two variants of `how-many-spins-for-exactly-one` had the same pair of answers as `two-most-likely-values` in `meth.discrete.random-variables`, so they have new numbers |
+| `meth.further-differentiation.chain-rule`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 0 |
 
 ## Needs the Owner
 
