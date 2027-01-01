@@ -2256,7 +2256,7 @@
       rating: 1450
       rubric:
         criteria:
-          - { id: write, description: "Writes both conditional probabilities with P(A ∩ B) on top", points: 1, dimension: reasoning }
+          - { id: write, description: "Links both conditional probabilities to P(A ∩ B), as fractions or with the multiplication rule", points: 1, dimension: reasoning }
           - { id: first, description: "Shows that equal conditional probabilities give P(A) = P(B), using P(A ∩ B) ≠ 0", points: 1, dimension: proof }
           - { id: second, description: "Shows that P(A) = P(B) gives equal conditional probabilities", points: 1, dimension: proof }
   solution: |
@@ -2386,56 +2386,54 @@
         won = sum(tree.values())
         return {"a": won, "b": tree[("in", "won")]/won}
 
-# Rating: an argument about equal products for every p, then a repeated round; nearest anchor: the four solutions of z⁴ = −4 (1580).
-- id: meth.probability.conditional.fair-choice-from-an-unfair-coin
-  title: "A Fair Choice From an Unfair Coin"
+# Rating: sees that finishing first among m + 1 equally likely runners has probability 1/(m + 1), then conditions on it; nearest anchor: the four solutions of z⁴ = −4 (1580).
+- id: meth.probability.conditional.every-win-makes-the-next-likelier
+  title: "Every Rival Beaten Makes the Next Win Likelier"
   skills: { primary: meth.probability.conditional }
   subsection: "The language of conditionality"
   rating: 1580
   responseSkills: { calculation: 1530, reasoning: 1570, proof: 1570 }
   variants:
-    - { p: '0.7', q: '0.3', s: '0.58', t: '0.195112', r: '1951' }
-    - { p: '0.6', q: '0.4', s: '0.52', t: '0.140608', r: '1406' }
-    - { p: '0.8', q: '0.2', s: '0.68', t: '0.314432', r: '3144' }
-    - { p: '0.9', q: '0.1', s: '0.82', t: '0.551368', r: '5514' }
+    - { n: 8, k: 3, u: 4, w: 5, v: '\frac{4}{5}' }
+    - { n: 10, k: 4, u: 5, w: 6, v: '\frac{5}{6}' }
+    - { n: 9, k: 2, u: 3, w: 4, v: '\frac{3}{4}' }
+    - { n: 12, k: 5, u: 6, w: 7, v: '\frac{6}{7}' }
   stem: |
-    Two friends want to choose fairly who washes up, but they have only a bent coin. It lands heads with probability $p$, where $0 < p < 1$, whatever happened on earlier tosses. They use this rule.
-
-    - Toss the coin twice. If the results are different, the *first* toss decides: heads means one friend washes up, and tails means the other.
-    - If the results are the same, ignore them and start again with two new tosses.
+    {{who}} ran a race against {{n}} other people. No two finished together, and every order of finishing was equally likely. You don't know the result. You meet the other {{n}} runners one at a time, in a random order that has nothing to do with the race, and ask each of them whether {{who}} finished ahead of them.
+  words: { who: person }
   parts:
     - id: a
       prompt: |
-        Prove that the choice is fair, whatever $p$ is. That is, given that two tosses are different, the first is equally likely to be heads or tails.
-      marks: 3
-      rating: 1570
-      rubric:
-        criteria:
-          - { id: orders, description: "Finds the probabilities of heads then tails, and tails then heads", points: 1, dimension: reasoning }
-          - { id: condition, description: "Uses the condition that the results are different, with the total 2p(1 − p) or by comparing the two orders", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes that each conditional probability is 1/2 for every p", points: 1, dimension: proof }
+        The first {{k}} runners that you meet all say yes. Given this, find the exact probability that the next one will say yes too.
+      rating: 1560
+      answer: { type: numeric, key: '{{v}}', form: [exact] }
     - id: b
       prompt: |
-        Suppose that $p = {{p}}$. Find the probability that the friends still have no decision after three pairs of tosses.
+        Suppose that every runner you have met so far has said yes. Prove that the more of them there are, the more likely it is that the next one will say yes too.
+      marks: 4
       rating: 1580
-      answer: { type: numeric, key: '{{t}}', rounding: probability }
+      rubric:
+        criteria:
+          - { id: first, description: "Finds that the first m runners all say yes with probability 1/(m + 1), because each of the m + 1 people is equally likely to be the fastest of them", points: 1, dimension: reasoning }
+          - { id: both, description: "Finds that the first m + 1 runners all say yes with probability 1/(m + 2)", points: 1, dimension: reasoning }
+          - { id: condition, description: "Divides to get the conditional probability (m + 1)/(m + 2), or reaches it in another correct way", points: 1, dimension: reasoning }
+          - { id: larger, description: "Proves that this gets larger as m increases (e.g. it is 1 − 1/(m + 2))", points: 1, dimension: proof }
   solution: |
-    **(a)** Multiply along the branches of a tree:
+    **(a)** Look only at {{who}} and the first {{k}} runners you meet. These are {{u}} people, and each of them is equally likely to be the fastest of the {{u}}. The {{k}} runners all say yes exactly when {{who}} is the fastest, so
+    $$P(\text{first } {{k}} \text{ say yes}) = \frac{1}{ {{u}} }.$$
+    In the same way, $P(\text{first } {{u}} \text{ say yes}) = \dfrac{1}{ {{w}} }$. If the first {{u}} say yes, then the first {{k}} do too. So
+    $$P(\text{next says yes} \mid \text{first } {{k}} \text{ say yes}) = \frac{1}{ {{w}} } \div \frac{1}{ {{u}} } = {{v}}.$$
+    The total number of runners makes no difference.
 
-    - heads then tails has probability $p(1 - p)$;
-    - tails then heads has probability $(1 - p)p$, which is the same number.
-
-    So $P(\text{different}) = 2p(1 - p)$, which isn't 0. Then
-    $$P(\text{first is heads} \mid \text{different}) = \frac{p(1 - p)}{2p(1 - p)} = \frac{1}{2}.$$
-    So the first toss is equally likely to be heads or tails, whatever $p$ is. The pairs that are ignored change nothing, because the same is true of every new pair.
-
-    **(b)** A pair gives no decision when both tosses are heads or both are tails. The probability is ${{p}}^2 + {{q}}^2 = {{s}}$. This must happen three times in a row:
-    $${{s}}^3 = {{t}} \approx 0.{{r}}.$$
+    **(b)** Suppose that you have met $m$ runners, and that they all said yes. In the same way as in part (a), the first $m$ all say yes with probability $\dfrac{1}{m + 1}$, and the first $m + 1$ all say yes with probability $\dfrac{1}{m + 2}$. So the probability that the next one says yes is
+    $$\frac{1}{m + 2} \div \frac{1}{m + 1} = \frac{m + 1}{m + 2} = 1 - \frac{1}{m + 2}.$$
+    As $m$ increases, $\dfrac{1}{m + 2}$ gets smaller, so this probability gets larger. Every yes is a sign that {{who}} ran a fast race.
   verify: |
-    def answers(p, **rest):
-        p = Rational(str(p))
-        different = p*(1 - p) + (1 - p)*p
-        return {"b": (1 - different)**3}
+    def answers(k, **rest):
+        from itertools import permutations
+        # Places of the runner (first entry) and of the first k + 1 people met; a lower place is faster
+        orders = [o for o in permutations(range(k + 2)) if all(o[0] < o[i] for i in range(1, k + 1))]
+        return {"a": Rational(sum(1 for o in orders if o[0] < o[k + 1]), len(orders))}
 
 # Rating: one idea, that only one empty box has a prize next to it on that side; nearest anchor: Specialist questions near 1640.
 - id: meth.probability.conditional.next-box-or-spin-again

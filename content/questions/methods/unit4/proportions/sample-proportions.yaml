@@ -1275,47 +1275,50 @@
 
 # Third batch of extra questions, 25 December 2026
 
-# Rating: turns a rounded percentage into limits on n for each possible count; nearest anchor: a vector projection used to find a distance (1500).
-- id: meth.proportions.sample-proportions.smallest-sample-behind-a-percentage
-  title: "The Smallest Sample Behind a Percentage"
+# Rating: finds which values two samples share, then adds products of binomial probabilities; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.proportions.sample-proportions.two-samples-exactly-equal
+  title: "Can Two Samples Give Exactly the Same Proportion?"
   skills: { primary: meth.proportions.sample-proportions }
   subsection: "The sample proportion as a random variable"
   rating: 1520
-  responseSkills: { calculation: 1470, reasoning: 1510, reading: 1480 }
+  responseSkills: { calculation: 1480, reasoning: 1510, reading: 1480 }
   requiresCalculator: true
   variants:
-    - { e: 35, f: '\frac{7}{20}', m: 20, r: 43, lo: '0.425', hi: '0.435', x: 3, n: 7, a: '6.90', b: '7.06' }
-    - { e: 36, f: '\frac{9}{25}', m: 25, r: 31, lo: '0.305', hi: '0.315', x: 4, n: 13, a: '12.70', b: '13.11' }
-    - { e: 45, f: '\frac{9}{20}', m: 20, r: 36, lo: '0.355', hi: '0.365', x: 4, n: 11, a: '10.96', b: '11.27' }
-    - { e: 44, f: '\frac{11}{25}', m: 25, r: 29, lo: '0.285', hi: '0.295', x: 2, n: 7, a: '6.78', b: '7.02' }
+    - { P: 50, p: '0.5', q: '0.5', m: 4, n: 6, h: 2, k: 3, s: 10, t: 5, C: 6, D: 20, v: '0.119140625', V: '0.1191' }
+    - { P: 60, p: '0.6', q: '0.4', m: 4, n: 10, h: 2, k: 5, s: 14, t: 7, C: 6, D: 252, v: '0.07013377392640', V: '0.0701' }
+    - { P: 40, p: '0.4', q: '0.6', m: 6, n: 8, h: 3, k: 4, s: 14, t: 7, C: 20, D: 70, v: '0.06499692593152', V: '0.0650' }
+    - { P: 30, p: '0.3', q: '0.7', m: 4, n: 6, h: 2, k: 3, s: 10, t: 5, C: 6, D: 20, v: '0.0772626418', V: '0.0773' }
   stem: |
-    Two newspapers each took a random sample of people, but don't say how many people they asked.
+    {{P}}% of the people in a very large city own a bicycle. Two students each ask their own random sample of people, and the two samples are independent. One student asks {{m}} people, and the other asks {{n}}. Each finds the sample proportion who own a bicycle.
   parts:
     - id: a
       prompt: |
-        The first newspaper reports that *exactly* {{e}}% of its sample own a bicycle. What is the smallest number of people it could have asked?
-      rating: 1400
-      answer: { type: numeric, key: '{{m}}' }
+        Find all the values that *both* of the sample proportions can take.
+      rating: 1420
+      answer: { type: set, key: ['0', '\frac{1}{2}', '1'] }
     - id: b
       prompt: |
-        The second newspaper reports that {{r}}% of its sample own a bicycle, rounded to the nearest whole percent. What is the smallest number of people it could have asked?
+        Find the probability that the two sample proportions are exactly equal.
       rating: 1520
-      answer: { type: numeric, key: '{{n}}' }
+      answer: { type: numeric, key: '{{v}}', rounding: probability }
   solution: |
-    The sample proportion is $\hat{p} = \dfrac{x}{n}$, where $x$ and $n$ are whole numbers.
+    **(a)** The first proportion is $\dfrac{x}{ {{m}} }$ and the second is $\dfrac{y}{ {{n}} }$, where $x$ and $y$ are whole numbers. For them to be equal, ${{n}}x = {{m}}y$. Divide by 2: ${{k}}x = {{h}}y$.
 
-    **(a)** In lowest terms, {{e}}% is ${{f}}$. For $\dfrac{x}{n} = {{f}}$ with whole numbers, $n$ must be a multiple of {{m}}. So the smallest sample is {{m}} people.
+    The numbers {{h}} and {{k}} have no common factor except 1, so $x$ must be a multiple of {{h}}. So $x$ is 0, {{h}} or {{m}}, and the proportion is $0$, $\dfrac{1}{2}$ or $1$. The second sample can have all of these too, with $y$ equal to 0, {{k}} or {{n}}.
 
-    **(b)** A proportion that rounds to {{r}}% satisfies ${{lo}} \le \dfrac{x}{n} < {{hi}}$, so
-    $$\frac{x}{ {{hi}} } < n \le \frac{x}{ {{lo}} }.$$
-    Try $x = 1, 2, 3, \ldots$ until there is a whole number between the two limits. The first time this happens is when $x = {{x}}$, where the limits are about {{a}} and {{b}}. So $n = {{n}}$.
+    **(b)** The number of bicycle owners in each sample is binomial with $p = {{p}}$. The samples are independent, so multiply the probabilities for each shared value.
 
-    A larger $x$ makes both limits larger, so it can't give a smaller sample. The smallest sample is {{n}} people, and {{x}} of them own a bicycle.
+    - Both proportions are 0: ${{q}}^{ {{m}} } \times {{q}}^{ {{n}} } = {{q}}^{ {{s}} }$.
+    - Both are $\dfrac{1}{2}$: $\binom{ {{m}} }{ {{h}} }{{p}}^{ {{h}} } \times {{q}}^{ {{h}} } \times \binom{ {{n}} }{ {{k}} }{{p}}^{ {{k}} } \times {{q}}^{ {{k}} } = {{C}} \times {{D}} \times {{p}}^{ {{t}} } \times {{q}}^{ {{t}} }$.
+    - Both are 1: ${{p}}^{ {{m}} } \times {{p}}^{ {{n}} } = {{p}}^{ {{s}} }$.
+
+    Add the three: the probability is about ${{V}}$.
   verify: |
-    def answers(e, r, **rest):
-        a = next(n for n in range(1, 500) if any(100*x == e*n for x in range(n + 1)))
-        b = next(n for n in range(1, 500) if any((2*r - 1)*n <= 200*x < (2*r + 1)*n for x in range(n + 1)))
-        return {"a": a, "b": b}
+    def answers(p, m, n, **rest):
+        p = Rational(str(p))
+        prob = lambda size, x: binomial(size, x)*p**x*(1 - p)**(size - x)
+        pairs = [(x, y) for x in range(m + 1) for y in range(n + 1) if x*n == y*m]
+        return {"a": [Rational(x, m) for x, y in pairs], "b": sum(prob(m, x)*prob(n, y) for x, y in pairs)}
 
 # Rating: matches the successes in one population with the failures in another; nearest anchor: the angle between two vectors from |a − b| (1450).
 - id: meth.proportions.sample-proportions.successes-become-failures
