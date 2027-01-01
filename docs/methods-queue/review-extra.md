@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 19:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -159,6 +159,14 @@ Claim: 2027-01-01 19:27
 | `meth.differentiation.first-principles`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 1: the rubric of `power-rule-by-factors` (a) left out the proof by a geometric series. No answers were wrong |
 | `meth.discrete.binomial-problems`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 2: the rubric of `when-a-bent-coin-is-better` (a) accepted only a proof that the chance increases, not one by completing the square; the solution of `sharing-the-spare-beds` gave 0.278 in one variant, not 0.2780. No answers were wrong |
 | `meth.discrete.expectation`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 0 |
+| `meth.further-differentiation.exponential-derivatives`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 2: the rubric of `height-and-gradient-of-a-cable` (a) accepted only expanded squares, not a difference of two squares; the rubric of `chord-against-the-middle-tangent` (b) accepted only a proof with a derivative. No answers were wrong |
+| `meth.further-differentiation.trig-derivatives`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 1: the rubric of `when-two-tangents-are-perpendicular` (b) left out finding the height from the triangle that the tangents make with the x-axis. No answers were wrong |
+| `meth.integrals.area-sums`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 0 |
+| `meth.further-differentiation.product-quotient`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 2: the rubric of `when-a-share-grows` (b) left out taking uw out as a factor; the rubric of `best-corner-is-a-midpoint` (b) left out the proof with isosceles triangles. No answers were wrong |
+| `meth.integrals.antidifferentiation`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 1: the rubric of `only-one-term-allowed` (b) left out the proof that compares only the highest and lowest powers. No answers were wrong |
+| `meth.integrals.exp-trig-integrals`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 0 |
+| `meth.trigonometry.unit-circle`, 2026-12-24 16:10 | 2027-01-01 19:30 | 5 | 1: the rubric of `three-points-that-balance` left out other ways to combine the equations in (a), and the proof with angles at the center in (b). No answers were wrong |
+| `meth.integrals.kinematics`, 2026-12-24 16:10 | 2027-01-01 19:30 | 5 | 0 |
 
 ## Needs the Owner
 
