@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 23:33 UTC
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -193,7 +193,16 @@ Claim: 2027-01-01 23:33 UTC
 | `meth.logarithms.log-models`, 2026-12-24 17:03 | 2027-01-01 22:31 | 5 | 2, both in `doubling-against-tripling`: part (a) was the practice question `effect-of-tripling` in the same skill, with the same numbers (it wasn't wrong), so it now asks for a proof that tripling adds between 6 and 12 (written in this review, so nobody else has solved it); the rubric of (b) left out pairs with equal rises, such as 32 and 27 |
 | `meth.functions.functions`, 2026-12-24 17:11 | 2027-01-01 22:31 | 5 | 1: the rubric of `half-of-a-swap` (a) accepted only cases for f(1), not starting from f(3). No answers were wrong |
 | `meth.functions.polynomials`, 2026-12-24 17:11 | 2027-01-01 22:31 | 5 | 1: the rubric of `square-the-output-or-the-input` left out the proof that compares only the highest powers. No answers were wrong |
+| Doubling and tripling (second solver) | 2027-01-01 23:34 | 1: `doubling-against-tripling` | 0 |
+| `meth.functions.quadratic-graphs`, 2026-12-24 17:11 | 2027-01-01 23:34 | 5 | 2: the rubric of `axis-of-a-sum` (b) left out the proof from where each function rises and falls; the rubric of `how-far-a-hose-can-reach` (b) left out the proof with the discriminant. No answers were wrong |
+| `meth.functions.transformations`, 2026-12-24 17:11 | 2027-01-01 23:34 | 5 | 1: the rubric of `do-right-angles-survive` (b) accepted only gradients written as m and −1/m. No answers were wrong |
+| `meth.differentiation.polynomial-derivatives`, 2026-12-24 17:11 | 2027-01-01 23:34 | 5 | 1: the solution of `cost-of-the-next-item` gave C(21) and C(20) as 1003.1 and 1000 in one variant, but they are 853.1 and 800. The difference, which is the answer, was right |
+| `meth.further-differentiation.concavity`, 2026-12-24 17:11 | 2027-01-01 23:34 | 5 | 1: the rubric of `a-tangent-that-crosses-the-curve` left out the proof that compares the gradients of the curve and the tangent. No answers were wrong |
+| `meth.continuous.pdfs`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 0 |
+| `meth.trigonometry.triangles`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 0 |
+| `meth.logarithms.log-laws`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 1: the rubric of `three-logarithms-in-a-loop` (b) left out the proof that multiplies the three logarithms. No answers were wrong |
+| `meth.proportions.margin-of-error`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 3, all repeats of questions in `meth.proportions.confidence-intervals` (none was wrong): `nobody-said-yes` was `no-faults-found`, so `lead-and-margin-on-a-circle` (1570) replaces it; `how-many-turtles` was `fish-in-a-lake`, so `some-answers-already-known` (1580) replaces it (both written in this review, so nobody else has solved them); part (a) of `how-many-minds-must-change` was `heads-needed`, so only part (b) is left |
 
 ## Needs the Owner
 
-None.
+- For the next review run, not an owner decision: `meth.differentiation.optimization.water-on-a-wall` (batch of 2026-12-24 21:16) has the same curve and the same idea as `meth.functions.quadratic-graphs.how-far-a-hose-can-reach`, and one variant has the same numbers. Replace `water-on-a-wall`, the later one.
