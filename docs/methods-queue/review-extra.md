@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 22:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -184,6 +184,15 @@ Claim: 2027-01-01 22:27
 | `meth.exponentials.exponential-equations`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: part (b) of `solution-that-is-not-a-fraction` was `log-two-is-irrational` in `meth.logarithms.log-laws`, with the same number and the same proof (it wasn't wrong), so `pieces-have-more-surface` (1700) replaces the question (written in this review, so nobody else has solved it) |
 | `meth.sequences.geometric`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: the rubric of `one-climbs-as-the-other-falls` (b) left out the proof that each step leaves the product the same. No answers were wrong |
 | `meth.sequences.geometric-series`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: the rubric of `trail-that-may-never-end` (a) left out the proof from the number that the total approaches. No answers were wrong |
+| Breaking a lump (second solver) | 2027-01-01 22:31 | 1, all variants: `pieces-have-more-surface` | 0 |
+| `meth.sequences.growth`, 2026-12-24 16:39 | 2027-01-01 22:31 | 5 | 1: the rubric of `two-rates-or-their-average` (b) accepted only using part (a) twice, not expanding both powers directly. No answers were wrong |
+| `meth.differentiation.derivative-meaning`, 2026-12-24 16:39 | 2027-01-01 22:31 | 5 | 1: the rubric of `two-seconds-behind` (c) left out the proof that compares what the first car travels in two periods of 2 seconds. No answers were wrong |
+| `meth.differentiation.tangents`, 2026-12-24 17:03 | 2027-01-01 22:31 | 5 | 1: the rubric of `sliding-a-set-square` left out the proof that the line meets the parabola only once. No answers were wrong |
+| `meth.further-differentiation.second-derivative`, 2026-12-24 17:03 | 2027-01-01 22:31 | 4 of 4 left | 0. The fifth, `a-square-between-two-derivatives`, was already taken out |
+| `meth.integrals.total-change`, 2026-12-24 17:03 | 2027-01-01 22:31 | 5 | 0 |
+| `meth.logarithms.log-models`, 2026-12-24 17:03 | 2027-01-01 22:31 | 5 | 2, both in `doubling-against-tripling`: part (a) was the practice question `effect-of-tripling` in the same skill, with the same numbers (it wasn't wrong), so it now asks for a proof that tripling adds between 6 and 12 (written in this review, so nobody else has solved it); the rubric of (b) left out pairs with equal rises, such as 32 and 27 |
+| `meth.functions.functions`, 2026-12-24 17:11 | 2027-01-01 22:31 | 5 | 1: the rubric of `half-of-a-swap` (a) accepted only cases for f(1), not starting from f(3). No answers were wrong |
+| `meth.functions.polynomials`, 2026-12-24 17:11 | 2027-01-01 22:31 | 5 | 1: the rubric of `square-the-output-or-the-input` left out the proof that compares only the highest powers. No answers were wrong |
 
 ## Needs the Owner
 
