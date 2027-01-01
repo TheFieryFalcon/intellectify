@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 21:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -175,6 +175,15 @@ Claim: 2027-01-01 21:29
 | `meth.trigonometry.equations`, 2026-12-24 16:14 | 2027-01-01 20:32 | 4 of 4 left | 0. The fifth, `shift-that-leaves-no-solution`, was already taken out |
 | `meth.probability.independence`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 3: the rubrics of `what-did-not-happen` (a), `adding-to-one-is-not-certain` (a) and `cross-multiplying-a-table` (a) each accepted only one of several correct arguments. No answers were wrong |
 | `meth.trigonometry.graphs`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 0 |
+| Two samples and beaten rivals (second solver) | 2027-01-01 21:33 | 2, all variants: `two-samples-exactly-equal` and `every-win-makes-the-next-likelier` | 1: the rubric of `every-win-makes-the-next-likelier` (b) left out the proof from the place that the next runner takes among the people met so far. No answers were wrong |
+| `meth.differentiation.optimization`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 0 |
+| `meth.further-differentiation.chain-rule`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 0 |
+| `meth.logarithms.log-equations`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 0 |
+| `meth.functions.hyperbolas-powers`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: the rubric of `triangle-and-trapezium` gave two points only for the two equal triangles, not for finding both areas directly. No answers were wrong |
+| `meth.probability.probability-rules`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 2: the rubric of `many-small-risks` (a) left out the proof that counts regions; the rubric of `nearly-the-same-event` (a) left out the proof that bounds P(A) directly. No answers were wrong |
+| `meth.exponentials.exponential-equations`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: part (b) of `solution-that-is-not-a-fraction` was `log-two-is-irrational` in `meth.logarithms.log-laws`, with the same number and the same proof (it wasn't wrong), so `pieces-have-more-surface` (1700) replaces the question (written in this review, so nobody else has solved it) |
+| `meth.sequences.geometric`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: the rubric of `one-climbs-as-the-other-falls` (b) left out the proof that each step leaves the product the same. No answers were wrong |
+| `meth.sequences.geometric-series`, 2026-12-24 16:39 | 2027-01-01 21:33 | 5 | 1: the rubric of `trail-that-may-never-end` (a) left out the proof from the number that the total approaches. No answers were wrong |
 
 ## Needs the Owner
 
