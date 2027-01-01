@@ -1390,17 +1390,11 @@
   parts:
     - id: a
       prompt: |
-        Out of {{n}} voters, what is the smallest number who must say yes for the whole interval to be above $0.5$?
-      marks: 3
-      rating: 1540
-      answer: { type: numeric, key: '{{x}}' }
-    - id: b
-      prompt: |
         Some of the {{x0}} people weren't sure. What is the smallest number of them who would have to change from yes to no, so that the whole interval is no longer above $0.5$?
-      rating: 1550
+      marks: 4
       answer: { type: numeric, key: '{{c}}' }
   solution: |
-    **(a)** If $x$ people say yes, $\hat{p} = \dfrac{x}{ {{n}} }$. We need
+    First find how many people must say yes for the newspaper to be right. If $x$ people say yes, $\hat{p} = \dfrac{x}{ {{n}} }$. We need
     $$\hat{p} - 1.96\sqrt{\frac{\hat{p}(1 - \hat{p})}{ {{n}} }} > 0.5.$$
 
     The left side goes up as $x$ goes up from {{h}}, so try values of $x$ in a table on the calculator:
@@ -1409,9 +1403,9 @@
     |---|---|---|
     | Lower end of the interval | ${{lm}}$ | ${{lx}}$ |
 
-    The smallest number is {{x}}.
+    So at least {{x}} people must say yes.
 
-    **(b)** The number who say yes must go down to {{xm}} or less. That takes ${{x0}} - {{xm}} = {{c}}$ people. The headline depends on only {{c}} of the {{n}} answers.
+    For the interval to be no longer above $0.5$, the number who say yes must go down to {{xm}} or less. That takes ${{x0}} - {{xm}} = {{c}}$ people. The headline depends on only {{c}} of the {{n}} answers.
   verify: |
     def answers(n, x0, **rest):
         z = sqrt(2)*erfinv(Rational(95, 100))
@@ -1423,66 +1417,73 @@
         change = 0
         while x0 - change >= least:
             change += 1
-        return {"a": least, "b": change}
+        return {"a": change}
 
-# Rating: sees why the formula fails at 0 and replaces it with a direct probability; nearest anchor: Specialist questions near 1560.
-- id: meth.proportions.margin-of-error.nobody-said-yes
-  title: "Nobody Said Yes"
-  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.discrete.binomial] }
+# Rating: a proof that links two formulas by seeing what both depend on, then uses it both ways; nearest anchor: z⁴ + 4 as two quadratics (1620), but with the target given.
+- id: meth.proportions.margin-of-error.lead-and-margin-on-a-circle
+  title: "The Lead and the Margin"
+  skills: { primary: meth.proportions.margin-of-error }
   subsection: "Margin of error"
-  rating: 1560
-  requiresCalculator: true
-  responseSkills: { calculation: 1510, reasoning: 1550, synthesis: 1550 }
+  rating: 1570
+  responseSkills: { calculation: 1500, reasoning: 1560, proof: 1560 }
   variants:
-    - { n: 50, p: '0.04', q: '0.96', b: '0.129885793522', br: '0.1299', c: '0.058155079117', cr: '0.0582', r: '0.9418' }
-    - { n: 80, p: '0.03', q: '0.97', b: '0.0874457569188', br: '0.0874', c: '0.03675419778', cr: '0.0368', r: '0.9632' }
-    - { n: 120, p: '0.02', q: '0.98', b: '0.088537872726', br: '0.0885', c: '0.0246554010557', cr: '0.0247', r: '0.9753' }
-    - { n: 200, p: '0.01', q: '0.99', b: '0.133979674858', br: '0.1340', c: '0.0148670392313', cr: '0.0149', r: '0.9851' }
+    - { L: '0.28', s: '0.0784', d: '0.9216', r: '0.96', f: '\frac{1}{2}', g: '\frac{1}{4}', h: '\frac{3}{4}', k: '\frac{\sqrt{3} }{2}' }
+    - { L: '0.6', s: '0.36', d: '0.64', r: '0.8', f: '\frac{1}{3}', g: '\frac{1}{9}', h: '\frac{8}{9}', k: '\frac{2\sqrt{2} }{3}' }
+    - { L: '0.8', s: '0.64', d: '0.36', r: '0.6', f: '\frac{2}{3}', g: '\frac{4}{9}', h: '\frac{5}{9}', k: '\frac{\sqrt{5} }{3}' }
+    - { L: '0.96', s: '0.9216', d: '0.0784', r: '0.28', f: '\frac{3}{4}', g: '\frac{9}{16}', h: '\frac{7}{16}', k: '\frac{\sqrt{7} }{4}' }
   stem: |
-    A new medicine is given to a random sample of {{n}} patients. *None* of them has a bad reaction. Let $p$ be the proportion of all patients who would have a bad reaction.
+    There are only two candidates in an election, $A$ and $B$. In a random sample of $n$ voters, the proportion who support $A$ is $\hat{p}$, and all the others support $B$. Let
+
+    - $L$ be the *lead* of $A$ in the sample: the proportion who support $A$ minus the proportion who support $B$
+    - $E$ be the margin of error for the proportion who support $A$
+    - $M$ be the greatest margin of error that is possible with the same $n$ and the same confidence level, whatever the sample proportion is.
   parts:
     - id: a
       prompt: |
-        Use the formula to find the margin of error. Then explain why it would be wrong to say, "We are certain that nobody will have a bad reaction."
-      marks: 2
-      rating: 1440
+        Prove that $L^2 + \left(\dfrac{E}{M}\right)^2 = 1$.
+      marks: 3
+      rating: 1570
       rubric:
         criteria:
-          - { id: zero, description: "Finds that the margin of error is 0, because the sample proportion is 0", points: 1, dimension: reasoning }
-          - { id: explain, description: "Explains that a sample with no bad reactions is still quite possible when p is small but not 0 (e.g. rare reactions can easily be missed by a sample)", points: 1, dimension: reasoning }
+          - { id: lead, description: "Writes the lead in terms of the sample proportion, L = 2p̂ − 1", points: 1, dimension: reasoning }
+          - { id: ratio, description: "Finds E/M, or its square, in terms of p̂, using that the greatest margin is at p̂ = 0.5 (e.g. (E/M)² = 4p̂(1 − p̂))", points: 1, dimension: reasoning }
+          - { id: add, description: "Expands and adds to show that the total is 1 for every p̂", points: 1, dimension: proof }
     - id: b
       prompt: |
-        Suppose that $p = {{p}}$. Find the probability that none of the {{n}} patients has a bad reaction.
-      rating: 1420
-      answer: { type: numeric, key: '{{b}}', rounding: probability }
+        In one sample, $L = {{L}}$. Find $\dfrac{E}{M}$.
+      rating: 1450
+      answer: { type: numeric, key: '{{r}}' }
     - id: c
       prompt: |
-        Find the greatest value of $p$ for which this result, no bad reactions in {{n}} patients, has a probability of at least $0.05$.
-      marks: 2
-      rating: 1560
-      answer: { type: numeric, key: '{{c}}', rounding: probability }
+        In another sample, $A$ is ahead, and $E$ is exactly ${{f}}$ of $M$. Find the exact value of $L$.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
   solution: |
-    **(a)** Here $\hat{p} = 0$, so the margin of error is $z\sqrt{\dfrac{0 \times 1}{ {{n}} }} = 0$, at every confidence level. The formula seems to say that $p$ is exactly 0.
+    **(a)** The proportion who support $B$ is $1 - \hat{p}$, so
+    $$L = \hat{p} - (1 - \hat{p}) = 2\hat{p} - 1, \qquad L^2 = 4\hat{p}^2 - 4\hat{p} + 1.$$
 
-    But a sample can easily miss something rare. If a small proportion of all patients have a bad reaction, it is quite possible that none of these {{n}} patients do. The formula isn't a good approximation when $\hat{p}$ is so close to 0.
+    The margin of error is $E = z\sqrt{\dfrac{\hat{p}(1 - \hat{p})}{n}}$. It is greatest when $\hat{p} = 0.5$, so $M = z\sqrt{\dfrac{0.25}{n}}$. Divide, and $z$ and $n$ cancel:
+    $$\left(\frac{E}{M}\right)^2 = \frac{\hat{p}(1 - \hat{p})}{0.25} = 4\hat{p}(1 - \hat{p}) = 4\hat{p} - 4\hat{p}^2.$$
 
-    **(b)** Each patient has no bad reaction with probability $1 - {{p}} = {{q}}$, so the probability is ${{q}}^{ {{n}} } \approx {{br}}$.
+    Add the two:
+    $$L^2 + \left(\frac{E}{M}\right)^2 = 4\hat{p}^2 - 4\hat{p} + 1 + 4\hat{p} - 4\hat{p}^2 = 1.$$
 
-    **(c)** We need $(1 - p)^{ {{n}} } \ge 0.05$. The left side goes down as $p$ goes up, so the greatest $p$ is where the two sides are equal:
-    $$1 - p = 0.05^{\frac{1}{ {{n}} }} \approx {{r}}, \qquad p \approx {{cr}}.$$
+    So the point $\left(L, \dfrac{E}{M}\right)$ is always on a circle with radius 1. This is why a small lead hardly changes the margin of error: near the top of the circle, the height is almost 1.
 
-    So the result doesn't show that the medicine is perfectly safe. It fits quite well with any proportion of bad reactions up to about ${{cr}}$.
+    **(b)** $\left(\dfrac{E}{M}\right)^2 = 1 - {{L}}^2 = 1 - {{s}} = {{d}}$. Neither $E$ nor $M$ is negative, so $\dfrac{E}{M} = {{r}}$.
+
+    **(c)** Here $\dfrac{E}{M} = {{f}}$, so $L^2 = 1 - {{g}} = {{h}}$. $A$ is ahead, so $L$ is positive:
+    $$L = {{k}}.$$
   verify: |
-    def answers(n, p, **rest):
-        # Halve the interval that contains the greatest p again and again
-        lo, hi = Float(0, 40), Float(1, 40)
-        for _ in range(100):
-            mid = (lo + hi)/2
-            if (1 - mid)**n >= Rational(1, 20):
-                lo = mid
-            else:
-                hi = mid
-        return {"b": N((1 - Rational(str(p)))**n, 20), "c": lo}
+    def answers(L, f, **rest):
+        p, n, z = symbols("p n z", positive=True)
+        E = z*sqrt(p*(1 - p)/n)
+        ratio2 = simplify(E**2/E.subs(p, Rational(1, 2))**2)
+        assert expand((p - (1 - p))**2 + ratio2) == 1
+        q = (1 + Rational(str(L)))/2
+        t = {"\\frac{1}{2}": Rational(1, 2), "\\frac{1}{3}": Rational(1, 3), "\\frac{2}{3}": Rational(2, 3), "\\frac{3}{4}": Rational(3, 4)}[f]
+        ahead = max(solve(ratio2 - t**2, p))
+        return {"b": sqrt(ratio2.subs(p, q)), "c": simplify(2*ahead - 1)}
 
 # Rating: bounds the formula at both ends of a range of proportions; nearest anchor: Specialist questions near 1560.
 - id: meth.proportions.margin-of-error.one-over-the-square-root
@@ -1534,57 +1535,63 @@
         assert 1.96*sqrt(0.24) > 0.96 and 1.96*0.5 < 1
         return {"a": solve(1/sqrt(n) - Rational(2, 100), n)[0]}
 
-# Rating: carries an interval for a proportion through a reciprocal, which swaps the ends; nearest anchor: Specialist questions near 1570.
-- id: meth.proportions.margin-of-error.how-many-turtles
-  title: "How Many Turtles?"
+# Rating: sees that only part of the estimate is uncertain and scales its margin, then sets up the comparison; nearest anchor: Specialist questions near 1580.
+- id: meth.proportions.margin-of-error.some-answers-already-known
+  title: "Some of the Answers Are Already Known"
   skills: { primary: meth.proportions.margin-of-error }
   subsection: "Margin of error"
   rating: 1580
   requiresCalculator: true
-  responseSkills: { calculation: 1540, reasoning: 1580 }
+  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
   variants:
-    - { M: 500, n: 400, x: 80, p: '0.2', q: '0.8', N: 2500, E: '0.0392', a: '0.1608', b: '0.2392', l: '2090.30729794', h: '3109.43880748', lr: 2090, hr: 3109, d: 410, e: 609 }
-    - { M: 300, n: 250, x: 50, p: '0.2', q: '0.8', N: 1500, E: '0.0496', a: '0.1504', b: '0.2496', l: '1202.00204218', h: '1994.46340395', lr: 1202, hr: 1994, d: 298, e: 494 }
-    - { M: 600, n: 500, x: 75, p: '0.15', q: '0.85', N: 4000, E: '0.0313', a: '0.1187', b: '0.1813', l: '3309.46629077', h: '5054.67962649', lr: 3309, hr: 5055, d: 691, e: 1055 }
-    - { M: 400, n: 300, x: 75, p: '0.25', q: '0.75', N: 1600, E: '0.0490', a: '0.2010', b: '0.2990', l: '1337.79667068', h: '1990.04083679', lr: 1338, hr: 1990, d: 262, e: 390 }
+    - { N: '100 000', N0: 100000, K: '40 000', y: '26 000', y0: 26000, U: '60 000', U0: 60000, m: 400, x: 100, q: '0.25', q1: '0.75', T: '15 000', S: '41 000', p: '0.41', p1: '0.59', w: '0.6', e: '0.0424', E: '0.0254606790167', Er: '0.0255', raw: '1433.5', s: 1434 }
+    - { N: '200 000', N0: 200000, K: '100 000', y: '70 000', y0: 70000, U: '100 000', U0: 100000, m: 600, x: 210, q: '0.35', q1: '0.65', T: '35 000', S: '105 000', p: '0.525', p1: '0.475', w: '0.5', e: '0.0382', E: '0.0190824077109', Er: '0.0191', raw: '2630.8', s: 2631 }
+    - { N: '500 000', N0: 500000, K: '350 000', y: '280 000', y0: 280000, U: '150 000', U0: 150000, m: 300, x: 60, q: '0.2', q1: '0.8', T: '30 000', S: '310 000', p: '0.62', p1: '0.38', w: '0.3', e: '0.0453', E: '0.0135790288089', Er: '0.0136', raw: '4908.3', s: 4909 }
+    - { N: '100 000', N0: 100000, K: '20 000', y: '15 000', y0: 15000, U: '80 000', U0: 80000, m: 500, x: 175, q: '0.35', q1: '0.65', T: '28 000', S: '43 000', p: '0.43', p1: '0.57', w: '0.8', e: '0.0418', E: '0.0334459684953', Er: '0.0334', raw: '841.7', s: 842 }
   stem: |
-    To estimate the number of turtles in a large bay, scientists catch {{M}} of them, mark their shells and let them go. A month later the marked turtles have mixed with the others. The scientists then catch a random sample of {{n}} turtles, and {{x}} of these have marks. Let $p$ be the proportion of all the turtles in the bay that have marks.
+    A country has {{N}} farms, and the government wants to know what proportion of them have solar panels. It has exact records for {{K}} of the farms, and {{y}} of these have solar panels. It has no records for the other {{U}}, so it checks a random sample of {{m}} of *these*. In the sample, {{x}} farms have solar panels. Use the 95% confidence level.
   parts:
     - id: a
       prompt: |
-        Use the sample proportion to estimate the number of turtles in the bay.
-      rating: 1400
-      answer: { type: numeric, key: '{{N}}' }
+        Estimate the proportion of all {{N}} farms that have solar panels.
+      rating: 1420
+      answer: { type: numeric, key: '{{p}}' }
     - id: b
       prompt: |
-        Use the 95% confidence interval for $p$ to find the least number of turtles that there could be, to the nearest whole number.
+        Find the margin of error of the estimate in (a), correct to 4 decimal places.
       marks: 2
-      rating: 1580
-      answer: { type: numeric, key: '{{l}}', places: 0 }
+      rating: 1550
+      answer: { type: numeric, key: '{{E}}', places: 4 }
     - id: c
       prompt: |
-        In the same way, find the greatest number of turtles that there could be, to the nearest whole number.
-      rating: 1570
-      answer: { type: numeric, key: '{{h}}', places: 0 }
+        Suppose that there were no records at all. How many farms would have to be in a random sample from the whole country, at least, for a margin of error no larger than in (b)? Use your answer to (a) as the sample proportion, and don't round your answer to (b) first.
+      marks: 2
+      rating: 1580
+      answer: { type: numeric, key: '{{s}}' }
   solution: |
-    **(a)** If there are $T$ turtles in the bay, then $p = \dfrac{ {{M}} }{T}$, so $T = \dfrac{ {{M}} }{p}$. The sample proportion is $\hat{p} = \dfrac{ {{x}} }{ {{n}} } = {{p}}$, which gives ${{M}} \div {{p}} = {{N}}$ turtles.
+    **(a)** In the sample, the proportion is $\dfrac{ {{x}} }{ {{m}} } = {{q}}$. So about ${{q}} \times {{U}} = {{T}}$ of the farms without records have solar panels. With the {{y}} on record, that makes {{S}} farms, and the proportion is $\dfrac{ {{S}} }{ {{N}} } = {{p}}$.
 
-    **(b)** The margin of error for $p$ is
-    $$1.96\sqrt{\frac{ {{p}} \times {{q}} }{ {{n}} }} \approx {{E}}.$$
-    So the interval for $p$ is ${{a}} \le p \le {{b}}$.
+    **(b)** The records are exact, so only the farms without records are uncertain. The margin of error for the proportion of *these* farms is
+    $$1.96\sqrt{\frac{ {{q}} \times {{q1}} }{ {{m}} }} \approx {{e}}.$$
 
-    $T = \dfrac{ {{M}} }{p}$ is *smaller* when $p$ is larger. So the least number of turtles comes from the upper end. With full calculator values, ${{M}} \div {{b}} \approx {{lr}}$.
+    These farms are only $\dfrac{ {{U}} }{ {{N}} } = {{w}}$ of all the farms. If the proportion among them changes by some amount, the proportion for the whole country changes by only ${{w}}$ times as much. So the margin of error of the estimate in (a) is
+    $${{w}} \times 1.96\sqrt{\frac{ {{q}} \times {{q1}} }{ {{m}} }} \approx {{Er}}.$$
 
-    **(c)** The greatest number comes from the lower end: ${{M}} \div {{a}} \approx {{hr}}$.
+    **(c)** Use the formula for the sample size, with $\hat{p} = {{p}}$ and the full calculator value of $E$ from (b):
+    $$n = \left(\frac{1.96}{E}\right)^2 \times {{p}} \times {{p1}} \approx {{raw}}.$$
+    Round up to {{s}} farms.
 
-    The estimate in (a) isn't in the middle: the interval goes {{d}} turtles below it and {{e}} above it. So there is no single margin of error for the *number* of turtles.
+    The records save a lot of work: with them, a sample of {{m}} is enough.
   verify: |
-    def answers(M, n, x, **rest):
+    def answers(N0, y0, U0, m, x, **rest):
         z = N(sqrt(2)*erfinv(Rational(95, 100)), 30)
-        p = Rational(x, n)
-        ends = [p + s*z*sqrt(p*(1 - p)/n) for s in (-1, 1)]
-        T = sorted(N(M/e, 20) for e in ends)
-        return {"a": M/p, "b": T[0], "c": T[1]}
+        q = Rational(x, m)
+        # The whole-country proportion at each end of the interval for the farms without records
+        low, high = [(y0 + U0*(q + s*z*sqrt(q*(1 - q)/m)))/N0 for s in (-1, 1)]
+        p = (y0 + U0*q)/Integer(N0)
+        E = N((high - low)/2, 25)
+        least = ceiling(N(z**2*p*(1 - p)/E**2, 20))
+        return {"a": p, "b": E, "c": least}
 
 # Rating: finds the greatest possible margin for each sample size, then compares; nearest anchor: a three-set Venn count (1420).
 - id: meth.proportions.margin-of-error.margin-too-large-to-be-true
