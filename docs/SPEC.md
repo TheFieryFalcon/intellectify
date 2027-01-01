@@ -88,11 +88,11 @@
   - [14.2 Moderation](#142-moderation)
 - [15. Competitive play (Phase 3)](#15-competitive-play-phase-3)
   - [15.1 Principles](#151-principles)
-  - [15.2 Reason of State: the map](#152-reason-of-state-the-map)
-  - [15.3 Reason of State: turns](#153-reason-of-state-turns)
-  - [15.4 Reason of State: diplomacy and scoring](#154-reason-of-state-diplomacy-and-scoring)
-  - [15.4a Reason of State Campaign (correspondence)](#154a-reason-of-state-campaign-correspondence)
-  - [15.4b Reason of State: fair play](#154b-reason-of-state-fair-play)
+  - [15.2 Change of State: the map](#152-change-of-state-the-map)
+  - [15.3 Change of State: turns](#153-change-of-state-turns)
+  - [15.4 Change of State: diplomacy and scoring](#154-change-of-state-diplomacy-and-scoring)
+  - [15.4a Change of State Campaign (correspondence)](#154a-change-of-state-campaign-correspondence)
+  - [15.4b Change of State: fair play](#154b-change-of-state-fair-play)
   - [15.5 1v1 minigames](#155-1v1-minigames)
   - [15.6 Architecture for competitive play](#156-architecture-for-competitive-play)
   - [15.7 Elo ratings](#157-elo-ratings)
@@ -1197,7 +1197,7 @@ Group-wide boards:
 - monthly Tier 6 scores, per course and year group;
 - problems done: total, this week, today;
 - **XP and global level** (§12.4): all time, this month and this week;
-- **Elo per game mode** (§15.7): Reason of State, Divide, Dare and Race;
+- **Elo per game mode** (§15.7): Change of State, Divide, Dare and Race;
 - Race personal bests (§15.5);
 - cards collected (§13.7);
 - **lifetime Lemmas** (`lemmasEarned`, not the spendable balance) and **Axioms proven**, shown by the highest Axiom's name (§13.6).
@@ -1217,7 +1217,7 @@ The owner can ban a student who cheats or abuses the site from **monthly problem
 
 ### 12.3 Profile page
 A public profile shows:
-- profile picture (with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`reason-of-state.md`](reason-of-state.md) §11.1), display name, global level and tier badge (§12.4);
+- profile picture (with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
 - course ranks, plus the tech tree as a read-only view;
 - response-skill ranks;
 - achievements, earned and secret;
@@ -1264,7 +1264,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 | Score a monthly Tier 6 milestone (accepted in full) | 67 per milestone |
 | Reach a rank in a skill for the first time | Bronze 13, Silver 27, Gold 80, Platinum 240, Diamond 400. A response skill pays a third (4, 9, 27, 80, 133): every question feeds all four. A rank lost and regained doesn't pay again. The result row lists the rank-ups in an answer's XP |
 | Earn an achievement | ⅔ × 4 × its points, rounded |
-| Play a Reason of State game, Campaign or Live | 67, plus 33 for first place |
+| Play a Change of State game, Campaign or Live | 67, plus 33 for first place |
 | Play a Divide or Dare game | Easy 27, plus 13 for a win. Hard 67, plus 33 for a win |
 | Play a Race game | 13, plus 7 for a win |
 | Post a solution in a discussion | 13 (max 3 a day) |
@@ -1544,13 +1544,13 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 - **Answer celebrations** for correct answers and rank-ups.
 - **Profile banners.**
 - **Tech-tree node themes.**
-- **For Reason of State** (with Phase 3): line-up banners, entrances, city styles, victory effects, and betrayal effects ([`reason-of-state.md`](reason-of-state.md) §11.2).
+- **For Change of State** (with Phase 3): line-up banners, entrances, city styles, victory effects, and betrayal effects ([`change-of-state.md`](change-of-state.md) §11.2).
 
 **Shop designs are simple, elegant geometry** (hexagons, chevrons, rings, outline keys, ripples, bold or dotted paths …) drawn in the student's **color**, so every design suits every color.
 
 **Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. Each mode of a color is Light or Dark (Eclipse and Midnight Blue are Dark in both), and difficulty and tier colors (§16.1) use the matching set. **Light mode and dark mode each have their own pick** (Default or any owned color), made in **Shop › Colors** or **Settings › General**; each applies only in its mode, so picking Eclipse for light mode keeps the site dark. Equipping an Axiom's color from its celebration sets it for both. Accounts saved before the split use their one color for both until either pick changes. The hub keeps its archive look whatever the color.
 
-Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Reason of State items come only from playing it.
+Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
 
 ### 13.9 Titles
 - **Every Tanzanite, Vibranium, Solarium and Antimatter achievement unlocks one unique title, and so do six Axioms** (Infinity, Choice, Inaccessible, Measurable, Huge, Rank-into-Rank). Titles can't be bought or dropped, so a title always means its feat.
@@ -1812,7 +1812,7 @@ Three sub-tabs.
 
 ### 14.2 Moderation
 - A **banned-words list** of identity-based slurs (race, ethnicity, sexuality, gender identity, disability) and purely sexual terms applies to posts, comments and display names, checked client-side and again in Firestore rules. Profanity and general insults are not banned.
-- **Blocking** (with Phase 3): hides a player's messages and posts from the blocker, everywhere. The blocked player can still write, and is told once by a message in the table chat of a game they share ([`reason-of-state.md`](reason-of-state.md) §8.2).
+- **Blocking** (with Phase 3): hides a player's messages and posts from the blocker, everywhere. The blocked player can still write, and is told once by a message in the table chat of a game they share ([`change-of-state.md`](change-of-state.md) §8.2).
 - No other moderation for now, given the small group.
 - **Phase 1 implementation.** The list is `content/banned-words.txt` (one per line; owner-edited). The content build copies it to `/content/banned-words.json` for the app, and `pnpm moderation` writes it into `firestore.rules` as a `clean()` function (whole words, case-insensitive, plus -s/-es/-ed/-ing); deploy the rules after changing it. Matching catches **swapped numbers and symbols** (`5lut`, `f4g`, `s1ut`, `$lut`: a→4 @, b→8, e→3, g→6 9, h→#, i→1 ! | l, l→1 | i, o→0, s→5 $, t→7 +, z→2), repeated letters (`sluuut`) and, in the app, spaced-out letters (`s.l.u.t`). The same pattern (`packages/content/src/moderation.ts`) runs in the app and in the Firestore rules. A word can't start with a swapped-in digit unless a real letter follows, so plain numbers never match (checked against every number below 100,000 and all course text). Posts and comments with a banned word are refused; a display name with one shows as "Student" on the public mirror and is refused at sign-up.
 
@@ -1820,13 +1820,13 @@ Three sub-tabs.
 
 ## 15. Competitive play (Phase 3)
 
-What players see and do in Campaign (screens, orders, chat, replay, manual, and vanities) is in [`reason-of-state.md`](reason-of-state.md). The game was called Frontline until January 2027, and its scripts keep that name.
+What players see and do in Campaign (screens, orders, chat, replay, manual, and vanities) is in [`change-of-state.md`](change-of-state.md). The game was called Frontline until January 2027, and its scripts keep that name.
 
-Competitive play has one main mode, **Reason of State Campaign** (3–7 players, alliances, territory and a tech tree, played over days), a shorter **Live Reason of State** for one sitting, and three 1v1 minigames: **Divide**, **Dare** and **Race**.
+Competitive play has one main mode, **Change of State Campaign** (3–7 players, alliances, territory and a tech tree, played over days), a shorter **Live Change of State** for one sitting, and three 1v1 minigames: **Divide**, **Dare** and **Race**.
 
 ### 15.1 Principles
 - **Every answer pays out.** A correct answer turns into troops or points in the game straight away.
-- **Short and simple.** Live Reason of State takes about 25 minutes, Race 3, and the other minigames about 10 (25 on Hard). Every mode's rules fit on one screen.
+- **Short and simple.** Live Change of State takes about 25 minutes, Race 3, and the other minigames about 10 (25 on Hard). Every mode's rules fit on one screen.
 - **Time is a budget, as in an exam.** Every live mode except Race has:
   - fixed phase timers or a time bank per player, so no game waits on its slowest player;
   - no reward for answering before an opponent;
@@ -1839,20 +1839,20 @@ Competitive play has one main mode, **Reason of State Campaign** (3–7 players,
   - Every competitive answer updates the skill's θ, gates and response skills like normal practice.
   - Competitive questions allow **one attempt**: correct counts as a first-try solve, wrong as outcome 0.
   - In live games the worked solution is shown when the game ends, not mid-game. In Campaign it's shown right after the answer, so one game never serves the same question with the same numbers twice.
-- **Every player has an Elo rating for every game mode** (§15.7): Reason of State, Divide, Dare and Race. These ratings are separate from skill θ and never touch mastery ranks.
+- **Every player has an Elo rating for every game mode** (§15.7): Change of State, Divide, Dare and Race. These ratings are separate from skill θ and never touch mastery ranks.
 - **Question pool.**
   - Competitive modes draw from **the same question pool as normal practice**. There is no separate competitive bank, so every question written serves both.
   - Auto-marked questions only. Free-response is too slow to mark live.
-  - The lobby sets the syllabus scope (section, unit or course), Campaign or Live (Campaign unless changed) and battle forecasts on or off for Reason of State, and Easy or Hard for Divide and Dare.
+  - The lobby sets the syllabus scope (section, unit or course), Campaign or Live (Campaign unless changed) and battle forecasts on or off for Change of State, and Easy or Hard for Divide and Dare.
   - Questions are drawn from that scope at the tier each turn needs, preferring ones no player in the game has seen.
   - Questions answered in a game count as seen for practice selection too (§5.7).
   - Competitive play needs deep pools, which is why it comes after Specialist Units 1–4 have full content.
 - **Campaign and live play.**
-  - Reason of State is played mainly as **Campaign**, asynchronous and played over days (§15.4a).
-  - Live Reason of State and the 1v1 minigames are played in one sitting.
+  - Change of State is played mainly as **Campaign**, asynchronous and played over days (§15.4a).
+  - Live Change of State and the 1v1 minigames are played in one sitting.
 - **Lobbies:** private games joined by invite link or code. No public matchmaking for now.
 
-### 15.2 Reason of State: the map
+### 15.2 Change of State: the map
 A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. Answer questions to raise troops, make deals in private chat, then move in secret orders that are revealed all at once. No deal is binding: the orders are the only promise that counts.
 
 **Two ways to play.**
@@ -1873,10 +1873,10 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - Mountains and lakes are impassable and shape the borders.
-- Maps are data files in `content/reason-of-state/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`reason-of-state.md`](reason-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
+- Maps are data files in `content/change-of-state/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
-### 15.3 Reason of State: turns
+### 15.3 Change of State: turns
 **6 years.** Each year is a Supply phase, then Spring orders, then Fall orders: 12 turns of orders in all. Phases have fixed timers, so a game takes about 25 minutes.
 
 **Supply** (2 minutes, everyone at once)
@@ -1908,7 +1908,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - Two armies moving into each other's regions meet on the border first: the stronger carries on, losing as many troops as the weaker had.
 - **Out:** a player with no regions is out of the game, placed behind everyone still in (the earlier out, the lower).
 
-### 15.4 Reason of State: diplomacy and scoring
+### 15.4 Change of State: diplomacy and scoring
 **Talking.**
 - Private chat with any player or group of players, plus a table chat for everyone, open the whole game. The banned-words list applies (§14.2), and players can block each other (§14.2).
 - Every reveal shows who attacked and who supported whom, so a betrayal is public the moment it happens.
@@ -1921,10 +1921,10 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - Ties are broken by cities, then by correct answers.
 - **Leaving:** a player who leaves holds every turn from then on (in Campaign, a bot takes their seat, §15.4a) and is placed last.
 - **Out** players keep their chats and can still talk to anyone.
-- Final placement updates every player's Reason of State Elo (§15.7).
+- Final placement updates every player's Change of State Elo (§15.7).
 
-### 15.4a Reason of State Campaign (correspondence)
-Reason of State's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Reason of State rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
+### 15.4a Change of State Campaign (correspondence)
+Change of State's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Change of State rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
 
 **Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
 
@@ -1990,9 +1990,9 @@ Reason of State's main mode, played at its own pace like an online game of Civil
 - **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Reason of State. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Reason of State Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Change of State. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Change of State Elo (§15.7).
 
-### 15.4b Reason of State: fair play
+### 15.4b Change of State: fair play
 **Strategies that would ruin a game, and the rule that stops each:**
 
 | Strategy | What stops it |
@@ -2070,11 +2070,11 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Firestore:**
   - `games/{gameId}`: mode, map version, scope, players, round and state;
   - `games/{gameId}/orders/{uid_round}`: each player's orders, written by that player and validated by the resolver;
-  - `games/{gameId}/messages/{messageId}`: Reason of State chat, readable only by its recipients (or everyone, for table chat);
+  - `games/{gameId}/messages/{messageId}`: Change of State chat, readable only by its recipients (or everyone, for table chat);
   - only functions write game state. Players write only their own orders and messages.
 - **Live updates:** each game has a Cloudflare Durable Object that open pages connect to. It carries typing, the lobby, and start picks, tells pages when something changed, and takes submissions one at a time. Nothing it relays is stored.
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
-- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Reason of State and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, one strong or weak player among average ones, and Campaign map size against how often science can win (§15.2–§15.4b).
+- **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Change of State and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, one strong or weak player among average ones, and Campaign map size against how often science can win (§15.2–§15.4b).
   - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
   - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
   - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
@@ -2082,19 +2082,19 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
 
 ### 15.7 Elo ratings
-Every player has an Elo rating **for each game mode**: Reason of State, Divide, Dare and Race. Every completed game is rated.
+Every player has an Elo rating **for each game mode**: Change of State, Divide, Dare and Race. Every completed game is rated.
 
 **Parameters** (tunable):
 - Everyone starts at **1200**.
 - The step size **K is 40 for a player's first 15 games** in that mode, when the rating is **provisional** and shown with a "?". After that, K is **24**.
 - Ratings never go below 100.
-- **Rated games need signed-in accounts.** After 3 rated games in a day against the same opponent (1v1) or the same group (Reason of State), more games that day are unrated, so a second account can't farm a rating.
+- **Rated games need signed-in accounts.** After 3 rated games in a day against the same opponent (1v1) or the same group (Change of State), more games that day are unrated, so a second account can't farm a rating.
 
 **1v1 modes** (Divide, Dare, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
 
-**Reason of State** (3–7 players) uses **pairwise Elo by placement**.
+**Change of State** (3–7 players) uses **pairwise Elo by placement**.
 - Every pair of players is treated as a virtual match: the higher-placed player wins, and equal placement is a draw.
 - Each player's change is (K ÷ (N − 1)) × Σ over opponents of (S − E), where N is the number of players. This keeps a 6-player game's swing comparable to a 1v1.
 
@@ -2337,7 +2337,7 @@ netlify/               redirect page for the old Netlify address
 | 0: Framework | Repo scaffold, engine + checker packages with tests, content schema + build, auth, tech tree + table view, problem screen, Firestore sync |
 | 1: Specialist Unit 1 (full depth) | Curriculum for all of Specialist; Unit 1 tutorials (one per skill) and questions at full depth (per skill size, §3.2); glossary; LLM marking; quizzes; Section Challenges; daily problem; achievements; global level and XP; leaderboards; discussions; word variety in word problems (§9.6); no repeats near the student's level (§5.7); Questions tab and page (§16.3–16.3a); local answer history and Back (§16.4b); Exam and Custom Revision (§8.5a); leaderboards and profiles (§12.2–12.3); daily-problem discussions with spoilers and a banned-words list (§14); share a problem by link (§16.4c). **Owner tests before continuing.** |
 | 2: Specialist Units 2–4 | Error reports (§11.4), school calendar files, all answer formats, handwriting, paste detector (done); tutorials and questions for the remaining units; first monthly Tier 6 problems (Year 11 and Year 12) |
-| 3: Competitive play | Reason of State on three hand-made maps with chat and server-resolved orders: Campaign, the main mode (growing cities, a tech tree, alliances), and Live, the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
+| 3: Competitive play | Change of State on three hand-made maps with chat and server-resolved orders: Campaign, the main mode (growing cities, a tech tree, alliances), and Live, the 1v1 minigames Divide, Dare and Race, Elo ratings for every mode, server-side answer checking for competitive questions (§15) |
 | 4: Methods | New curriculum + content; cross-course prerequisites become live links |
 | 5: Chemistry, Physics | Answer types and skill trees (done); tutorials and questions (`docs/science-questions.md`) |
 | 6: Native apps | Capacitor iOS/Android builds |
@@ -2361,8 +2361,8 @@ netlify/               redirect page for the old Netlify address
 4. **Client-side trust:** practice ratings and leaderboards can be spoofed by a determined user. This is accepted for a small group; revisit if the platform opens up. Competitive games are checked and resolved on the server, but their questions share the public practice pool, so answer keys can still be looked up (§15.6).
 
 **To tune in Phase 3 playtesting**
-- Reason of State: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
-- Reason of State map balance: start strength, checked by bot simulation, then live win rates (§15.2).
+- Change of State: phase timers, number of years, troops per tier, the wrong-answer lockout, the Tier 1 cap, the gift cap, city income, neutral garrisons, and the outright-win line (§15.2–§15.4b).
+- Change of State map balance: start strength, checked by bot simulation, then live win rates (§15.2).
 - Campaign: map size, the science alert points, the Falls a fallen science city must be held, city-state troops, growth, arming up and strike-back, turn count, questions per turn, troops and Insight per tier, city growth, tech costs and effects, fort and colony costs, Bombard strength, the alliance length and Infamy ranges, Infamy strength and end-of-game penalty, the sacking share, the outright-win line, and how often science victories happen, by start and by ability (§15.4a).
 - Minigame round counts and time banks (Easy and Hard), Divide's tiers and steals, Dare's throw limit and stakes, Race lockout and bonus values (§15.5).
 - Elo K-factors and provisional period (§15.7); whether Elo should be split per course.

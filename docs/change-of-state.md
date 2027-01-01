@@ -1,14 +1,13 @@
-# Reason of State: Screens and Player Experience
+# Change of State: Screens and Player Experience
 
 Status: **specified, not built**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
-**Reason of State**, formerly Frontline. *Ragion di stato* is Giovanni Botero's 1589 phrase for what a ruler will do to keep power, including breaking their word. It fits the game's age (1450–1650), its broken alliances, and a site about reasoning.
+**Change of State**, formerly Frontline. In science it's melting, freezing, and boiling. Here it's states changing hands, and allies changing sides.
 
-- In text: "Reason of State". In tight spaces (phone header, Elo lists): the same name on two lines, never an acronym.
+- In text: "Change of State". In tight spaces (phone header, Elo lists): the same name on two lines, never an acronym.
 - Modes: **Campaign** and **Live**.
-- Known clash: a modern-day grand strategy game on Steam has the same name. Accepted by the owner.
 
 ## 2. Principles
 
@@ -306,7 +305,7 @@ Three skipped turns in a row hand the seat to a bot for good, and the player is 
 | Missed | The player sees | Others see |
 |---|---|---|
 | 1 | A banner in the game and a red header badge: **Missed 1 turn, a bot takes over at 3** | **Missed 1 of 3** |
-| 2 | A full-screen notice on any page of the site, which has to be dismissed: **Miss one more turn in Reason of State and a bot takes your seat for good** | **Missed 2 of 3** |
+| 2 | A full-screen notice on any page of the site, which has to be dismissed: **Miss one more turn in Change of State and a bot takes your seat for good** | **Missed 2 of 3** |
 | 3 | **A bot has your seat**, with the game still open to watch | **Bot** |
 
 Leaving the game (⋯, **Leave game**, which names the cost) also gives the seat to a bot, and places the player last.
@@ -454,7 +453,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/reason-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
+- **Map files:** `content/change-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `rules.json`, which the manual also reads. Its tests replay turns from the Python prototype and compare.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
