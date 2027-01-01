@@ -1087,7 +1087,7 @@
       rubric:
         criteria:
           - { id: interval, description: "Shows that the confidence interval for adults under 25 goes below 0.5 (e.g. subtracts the margin of error in part (b) from the sample proportion for this group)", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes that the true proportion could be a half or less, and that the large sample doesn't help because only the adults under 25 in it count for this claim", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the true proportion could be a half or less, so the survey doesn't show that most of them agree", points: 1, dimension: reasoning }
   solution: |
     **(a)** The margin of error is
     $$1.96\sqrt{\frac{ {{p}} \times {{pc}} }{ {{n}} }} \approx {{er}}.$$
@@ -1209,67 +1209,58 @@
         fits = [n for n in range(200, 5000) if lo <= z/(2*sqrt(Float(n, 30))) < hi]
         return {"a": fits[0], "b": fits[-1]}
 
-# Rating: carries the margin through the change from "yes" answers to true cases, then finds an equal direct survey; nearest anchor: Specialist questions near 1580.
-- id: meth.proportions.margin-of-error.price-of-privacy
-  title: "How Much Does Privacy Cost a Survey?"
-  skills: { primary: meth.proportions.margin-of-error }
+# Rating: writes the margin as a function of time, then sets its derivative equal to a given rate; nearest anchor: a vector projection used to find a distance (1500).
+- id: meth.proportions.margin-of-error.a-poll-that-keeps-calling
+  title: "When Should a Poll Stop Calling?"
+  skills: { primary: meth.proportions.margin-of-error, secondary: [meth.differentiation.rates-of-change] }
   subsection: "Margin of error"
-  rating: 1580
+  rating: 1490
   requiresCalculator: true
-  responseSkills: { calculation: 1530, reasoning: 1570, reading: 1540 }
+  responseSkills: { calculation: 1450, reasoning: 1480, synthesis: 1490 }
   variants:
-    - { n: 600, Y: 360, r: '0.6', s: '0.4', p: '0.2', q: '0.8', g: '0.0392', e: '0.0783985593816', er: '0.0784', k: 100 }
-    - { n: 700, Y: 490, r: '0.7', s: '0.3', p: '0.4', q: '0.6', g: '0.0339', e: '0.06789514404457', er: '0.0679', k: 200 }
-    - { n: 1300, Y: 845, r: '0.65', s: '0.35', p: '0.3', q: '0.7', g: '0.0259', e: '0.05185577281736', er: '0.0519', k: 300 }
-    - { n: 1100, Y: 605, r: '0.55', s: '0.45', p: '0.1', q: '0.9', g: '0.0294', e: '0.0587989195362', er: '0.0588', k: 100 }
+    - { r: 100, c: '9.8', h: '4.9', L: '0.1', b: '0.6125', br: '0.61', q: '49', d: '13.3905', dr: '13.39' }
+    - { r: 49, c: '14', h: '7', L: '0.2', b: '0.875', br: '0.88', q: '35', d: '10.6999', dr: '10.70' }
+    - { r: 400, c: '4.9', h: '2.45', L: '0.1', b: '0.30625', br: '0.31', q: '24.5', d: '8.4355', dr: '8.44' }
+    - { r: 196, c: '7', h: '3.5', L: '0.05', b: '0.4375', br: '0.44', q: '70', d: '16.9850', dr: '16.98' }
   stem: |
-    A survey asks people whether they have ever shoplifted. To keep the answers private, each person first tosses a fair coin and doesn't show the result. After heads, the person tells the truth. After tails, the person says "yes", whatever the truth is. So if a proportion $p$ of all people have shoplifted, the proportion who say "yes" is
-    $$r = \frac{1}{2} + \frac{p}{2}.$$
-    Of a random sample of {{n}} people, {{Y}} say "yes".
+    A company phones people chosen at random and asks them one question. Every hour, {{r}} more people answer. After $t$ hours, the margin of error at the 95% confidence level is $E$ percentage points. (For example, a margin of error of $0.03$ is 3 percentage points.) Use $z = 1.96$ and $\hat{p} = 0.5$.
   parts:
     - id: a
       prompt: |
-        Estimate $p$.
-      rating: 1430
-      answer: { type: numeric, key: '{{p}}' }
+        Write $E$ in terms of $t$, in its simplest form. $E =$
+      rating: 1400
+      answer: { type: expression, key: '\frac{ {{c}} }{\sqrt{t} }', vars: { t: { domain: [1, 30] } } }
     - id: b
       prompt: |
-        Find the margin of error for this estimate of $p$ at the 95% confidence level.
-      marks: 2
-      rating: 1570
-      answer: { type: numeric, key: '{{e}}', rounding: probability }
+        How fast is $E$ falling after 4 hours, in percentage points per hour? Give a positive answer, correct to 2 decimal places.
+      rating: 1440
+      answer: { type: numeric, key: '{{b}}' }
     - id: c
       prompt: |
-        Suppose that everybody could be asked directly, and that they all told the truth. How many people would give the same margin of error? Use your estimate of $p$.
+        The company stops when $E$ is falling at only ${{L}}$ percentage points per hour. After how many hours does it stop? Give your answer correct to 2 decimal places.
       marks: 2
-      rating: 1580
-      answer: { type: numeric, key: '{{k}}' }
+      rating: 1490
+      answer: { type: numeric, key: '{{d}}' }
   solution: |
-    **(a)** The sample proportion of "yes" answers is $\hat{r} = \dfrac{ {{Y}} }{ {{n}} } = {{r}}$. Make $p$ the subject: $p = 2r - 1$. So the estimate is $2 \times {{r}} - 1 = {{p}}$.
+    **(a)** After $t$ hours, $n = {{r}}t$ people have answered. Multiply the margin of error by 100 to change it to percentage points:
+    $$E = 100 \times 1.96\sqrt{\frac{0.5 \times 0.5}{ {{r}}t} } = \frac{98}{\sqrt{ {{r}}t} } = \frac{ {{c}} }{\sqrt{t} }.$$
 
-    **(b)** The margin of error for $r$ is
-    $$1.96\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }} \approx {{g}}.$$
+    **(b)** Write $E = {{c}}t^{-\frac{1}{2} }$ and differentiate:
+    $$\frac{dE}{dt} = -{{h}}t^{-\frac{3}{2} }.$$
 
-    Since $p = 2r - 1$, an error in $r$ becomes an error twice as large in $p$. So the margin for $p$ is about $2 \times {{g}} \approx {{er}}$, keeping all the decimal places.
+    When $t = 4$, $t^{\frac{3}{2} } = 8$. So $\dfrac{dE}{dt} = -\dfrac{ {{h}} }{8} \approx -{{br}}$, and $E$ is falling at about ${{br}}$ percentage points per hour.
 
-    **(c)** If $m$ people answer directly, the margin is $1.96\sqrt{\dfrac{ {{p}} \times {{q}} }{m} }$. Set the two margins equal and divide by $1.96$:
-    $$\sqrt{\frac{ {{p}} \times {{q}} }{m} } = 2\sqrt{\frac{ {{r}} \times {{s}} }{ {{n}} }}.$$
+    **(c)** We need $\dfrac{dE}{dt} = -{{L}}$:
+    $${{h}}t^{-\frac{3}{2} } = {{L}}, \qquad t^{\frac{3}{2} } = \frac{ {{h}} }{ {{L}} } = {{q}}, \qquad t = {{q}}^{\frac{2}{3} } \approx {{dr}}.$$
 
-    Square both sides:
-    $$m = \frac{ {{n}} \times {{p}} \times {{q}} }{4 \times {{r}} \times {{s}} } = {{k}}.$$
-
-    So {{n}} private answers tell us only as much as {{k}} direct ones. But people are more likely to tell the truth.
+    So the company stops after about ${{dr}}$ hours. People answer at the same rate all the time, but each hour of calls improves the survey less than the hour before.
   verify: |
-    def answers(n, Y, **rest):
-        r = Rational(Y, n)
-        p = solve(Rational(1, 2) + Symbol("p")/2 - r, Symbol("p"))[0]
-        z = sqrt(2)*erfinv(Rational(95, 100))
-        # The ends of the interval for r become the ends of an interval for p.
-        half = z*sqrt(r*(1 - r)/n)
-        ends = [2*(r + half) - 1, 2*(r - half) - 1]
-        E = N((ends[0] - ends[1])/2, 25)
-        m = nsimplify(N(z**2*p*(1 - p), 25)/E**2, rational=True, tolerance=Float(10)**-15)
-        return {"a": p, "b": E, "c": m}
+    def answers(r, L, **rest):
+        t = Symbol("t", positive=True)
+        E = 100*Rational(196, 100)*sqrt(Rational(1, 4)/(r*t))
+        rate = -diff(E, t)
+        stop = solve(Eq(rate, Rational(str(L))), t)
+        return {"a": E, "b": rate.subs(t, 4), "c": N(stop[0], 20)}
 
 # Rating: minimizes a sum of two fractions that share a fixed total; the formula is given, so it is an applied optimization; nearest anchor: Specialist questions near 1640.
 - id: meth.proportions.margin-of-error.where-to-ask
