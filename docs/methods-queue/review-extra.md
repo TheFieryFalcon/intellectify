@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 17:32
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -141,6 +141,15 @@ Claim: 2027-01-01 17:32
 | `meth.continuous.normal`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 1: `how-unusual-can-one-be` was the result of `how-far-out-can-one-card-be` in `meth.discrete.linear-changes`, for n scores in place of 3 (it wasn't wrong), so `same-score-in-a-larger-group` (1620) replaces it (written in this review, so nobody else has solved it) |
 | `meth.discrete.binomial`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 2: `mean-limits-the-chance` needs a calculator in part (c), but wasn't marked as needing one; the solution of `average-without-the-zeros` wrote "1N". No answers were wrong |
 | `meth.continuous.normal-probabilities`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 0 |
+| Poll that stops calling and same score in a larger group (second solver) | 2027-01-01 17:34 | 2, all variants: `a-poll-that-keeps-calling` and `same-score-in-a-larger-group` | 0 |
+| `meth.further-differentiation.optimization`, 2026-12-24 14:21 | 2027-01-01 17:34 | 5 | 0 |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 14:21 | 2027-01-01 17:34 | 5 | 2: `when-half-is-gone` was `tank-that-empties-gently` in `meth.differentiation.antiderivatives`, with the same tank and the same two questions (its answers weren't wrong), so `before-or-after-full-speed` (1410) replaces it (written in this review, so nobody else has solved it); `integral-that-forces-a-meeting` now says to use the given fact, because without it the question is `equal-areas-must-meet` in `meth.integrals.areas`, whose proof the rubric didn't accept |
+| `meth.functions.linear`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 1: the rubric of `three-centers-on-one-line` (b) left out the proof from the equation of the line. No answers were wrong |
+| `meth.probability.events-sets`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 1: the rubric of `when-or-means-and` (a) left out proofs by contradiction and from the regions of a Venn diagram. No answers were wrong |
+| `meth.differentiation.antiderivatives`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 2: `tied-to-the-square-of-its-derivative` was `square-of-the-derivative` in `meth.differentiation.polynomial-derivatives`, with the same equation (its answers weren't wrong), so `derivative-first-or-last` (1640) replaces it (written in this review, so nobody else has solved it), and the skill still has 3 at Tier 5; two variants of `which-heights-give-three-crossings` had the cubics and the end values of `exactly-two-intercepts` in `meth.differentiation.curve-sketching`, so they have new ones |
+| `meth.differentiation.rates-of-change`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 0 |
+| `meth.discrete.linear-changes`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 1: the rubric of `time-from-a-random-speed` (b) gave a point for what goes wrong with the mean time, which the prompt doesn't ask for |
+| `meth.discrete.random-variables`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 2: part (a) of `last-digit-of-a-square` was part (a) of `squaring-the-last-digit` in `meth.functions.functions` (it wasn't wrong), so `product-of-next-door-numbers` (1440) replaces the question (written in this review, so nobody else has solved it); the rubric of `first-of-two-winning-tickets` (b) accepted only a count for its last point, not a product |
 
 ## Needs the Owner
 
