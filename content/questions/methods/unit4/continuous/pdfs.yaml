@@ -1137,27 +1137,29 @@
       answer: { type: expression, key: '6m - 6m^2', vars: { m: { domain: [0, 1] } } }
     - id: c
       prompt: |
-        The probability that a single number is between $\dfrac{1}{4}$ and $\dfrac{3}{4}$ is $\dfrac{1}{2}$. Find the exact probability that $M$ is between $\dfrac{1}{4}$ and $\dfrac{3}{4}$.
+        Let $d$ be a very small distance. About how many times as likely is $M$ to be within $d$ of $\dfrac{1}{2}$ as within $d$ of $\dfrac{1}{10}$? Use the density function, and give your answer as a fraction.
       marks: 2
       rating: 1550
-      answer: { type: numeric, key: '\frac{11}{16}' }
+      answer: { type: numeric, key: '\frac{25}{9}' }
   solution: |
     **(a)** The middle number is at most $m$ exactly when *at least two* of the three numbers are at most $m$. Each number is at most $m$ with probability $m$, independently. So the count of numbers that are at most $m$ is binomial, with 3 trials and probability $m$:
     $$P(M \le m) = \binom{3}{2}m^2(1 - m) + m^3 = 3m^2 - 3m^3 + m^3 = 3m^2 - 2m^3.$$
 
     **(b)** Differentiate the cumulative distribution function: $6m - 6m^2$.
 
-    **(c)** Let $F(m) = 3m^2 - 2m^3$. Then
-    $$F\left(\frac{3}{4}\right) = \frac{27}{16} - \frac{27}{32} = \frac{27}{32}, \qquad F\left(\frac{1}{4}\right) = \frac{3}{16} - \frac{1}{32} = \frac{5}{32}.$$
+    **(c)** Let $f(m) = 6m - 6m^2$. Each probability is the area of a strip $2d$ wide. The strips are so thin that they are almost rectangles, with areas of about $2d \times f\left(\dfrac{1}{2}\right)$ and $2d \times f\left(\dfrac{1}{10}\right)$. The widths are the same, so compare the heights:
+    $$f\left(\frac{1}{2}\right) = 3 - \frac{3}{2} = \frac{3}{2}, \qquad f\left(\frac{1}{10}\right) = \frac{3}{5} - \frac{3}{50} = \frac{27}{50}.$$
 
-    The probability is $\dfrac{27}{32} - \dfrac{5}{32} = \dfrac{22}{32} = \dfrac{11}{16}$. The middle number is more likely than a single number to be near the center.
+    The middle number is about $\dfrac{3}{2} \div \dfrac{27}{50} = \dfrac{25}{9}$ times as likely to be that close to $\dfrac{1}{2}$. For a single number, the two would be equally likely.
   verify: |
     def answers():
         x, m = symbols("x m", positive=True)
         # Density of the middle value: 6 orders, one value below x, one above, integrated up to m.
         f = 6*x*(1 - x)
         F = expand(integrate(f, (x, 0, m)))
-        return {"a": F, "b": diff(F, m), "c": F.subs(m, Rational(3, 4)) - F.subs(m, Rational(1, 4))}
+        d = symbols("d", positive=True)
+        near = lambda c: expand(F.subs(m, c + d) - F.subs(m, c - d))
+        return {"a": F, "b": diff(F, m), "c": limit(near(Rational(1, 2))/near(Rational(1, 10)), d, 0)}
 
 # Rating: uses the total area of a histogram to find a missing width; nearest anchor: a typical exam question (1420).
 - id: meth.continuous.pdfs.where-the-last-column-ends
