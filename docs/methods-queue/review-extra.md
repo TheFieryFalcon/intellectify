@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 15:28
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -124,6 +124,14 @@ Claim: 2027-01-01 15:28
 | `meth.probability.conditional`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
 | `meth.differentiation.curve-sketching`, 2026-12-24 13:40 | 2027-01-01 14:33 | 5 | 0 |
 | `meth.functions.quadratic-equations`, 2026-12-24 13:40 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.continuous.pdfs`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: the solution of `hours-to-minutes` said that a density doesn't give probabilities, but it is only its heights that don't. No answers were wrong |
+| `meth.differentiation.polynomial-derivatives`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 2: part (a) of `only-one-coefficient-matters` was the same as part (a) of `product-of-seven-factors` in `meth.further-differentiation.product-quotient` (it wasn't wrong), so it has a new curve (1590 to 1580; part (a) was written in this review, so nobody else has solved it); the rubric of `gradients-at-three-zeros` (a) accepted only an expansion. No answers were wrong |
+| `meth.functions.functions`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 0 |
+| `meth.functions.polynomials`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 2: in `number-that-hides-a-cubic`, 2772 is also 11 × 14 × 18, which would have been marked wrong, so that variant is now 1694; the rubric of `primes-between-two-cubes` (c) accepted a formula in y but not in x |
+| `meth.functions.quadratic-graphs`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: the rubric of `parabola-that-multiplies` (a) left out the proof by equal gradients. No answers were wrong |
+| `meth.functions.transformations`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 0 |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: the rubric of `each-peak-is-on-the-curve-before` (b) accepted only one way to show that the two heights are equal. No answers were wrong |
+| `meth.further-differentiation.concavity`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: `greatest-sum-of-three-sines` was the Section Challenge question `greatest-triangle-in-a-circle` (its answers weren't wrong), so `line-from-the-origin-to-a-cup` (1720) replaces it (written in this review, so nobody else has solved it) |
 
 ## Needs the Owner
 
