@@ -1970,53 +1970,59 @@
         a = at_least(5, p, 2)
         return {"a": a, "b": N(at_least(w, a, 3), 25)}
 
-# Rating: follows a rule with two stages, then a mean number of tests; nearest anchor: a vector projection used to find a distance (1500).
-- id: meth.discrete.binomial.a-second-chance-sample
-  title: "A Second Sample When the First Is Unclear"
+# Rating: sees that the arrangements are equally likely, and that 4 votes must split 2 and 2; nearest anchor: a regular pentagon diagonal angle (1550).
+- id: meth.discrete.binomial.nine-votes-in-three-groups
+  title: "Nine Votes Counted in Three Groups"
   skills: { primary: meth.discrete.binomial }
   subsection: "Binomial probabilities"
-  rating: 1510
+  rating: 1560
   requiresCalculator: true
-  responseSkills: { calculation: 1460, reasoning: 1500, reading: 1480 }
+  responseSkills: { calculation: 1510, reasoning: 1550, reading: 1520 }
   variants:
-    - { P: 5, p: '0.05', q: '0.95', z: '0.5987', o: '0.3151', a: '0.787413740506', ar: '0.7874', b: '13.1512470486', br: '13.15' }
-    - { P: 2, p: '0.02', q: '0.98', z: '0.8171', o: '0.1667', a: '0.953319331736', ar: '0.9533', b: '11.6674955243', br: '11.67' }
-    - { P: 10, p: '0.1', q: '0.9', z: '0.3487', o: '0.3874', a: '0.483763611867', ar: '0.4838', b: '13.87420489', br: '13.87' }
-    - { P: 4, p: '0.04', q: '0.96', z: '0.6648', o: '0.2770', a: '0.849000316775', ar: '0.8490', b: '12.7701359833', br: '12.77' }
+    - { p: '0.6', q: '0.4', g: '0.648', u: '0.352', k: '0.715516416', kr: '0.7155' }
+    - { p: '0.4', q: '0.6', g: '0.352', u: '0.648', k: '0.284483584', kr: '0.2845' }
+    - { p: '0.55', q: '0.45', g: '0.57475', u: '0.42525', k: '0.611289659406', kr: '0.6113' }
+    - { p: '0.45', q: '0.55', g: '0.42525', u: '0.57475', k: '0.388710340594', kr: '0.3887' }
   stem: |
-    A buyer checks a very large delivery of light switches by testing 10 of them, chosen at random.
+    A council has 9 members, in three groups of 3. Every member votes yes or no to a plan. A group agrees to the plan if at least 2 of its members vote yes, and the plan passes if at least 2 of the groups agree.
 
-    - If none are faulty, the delivery is accepted.
-    - If 2 or more are faulty, it is rejected.
-    - If exactly 1 is faulty, the buyer tests another 10. The delivery is accepted only if none of these are faulty.
-
-    In fact, {{P}}% of the switches are faulty.
+    Each member votes yes with probability ${{p}}$, independently of the others.
   parts:
     - id: a
       prompt: |
-        Find the probability that the delivery is accepted.
-      rating: 1510
-      answer: { type: numeric, key: '{{a}}', rounding: probability }
+        Find the probability that the plan passes.
+      rating: 1480
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
     - id: b
       prompt: |
-        Find the expected number of switches that the buyer tests.
-      rating: 1480
-      answer: { type: numeric, key: '{{b}}' }
+        Exactly 4 of the 9 members voted yes. Find the exact probability that the plan passes.
+      rating: 1560
+      answer: { type: numeric, key: '\frac{3}{14}', form: [exact] }
   solution: |
-    Let $X$ be the number of faulty switches among 10. The delivery is very large, so $X \sim \text{Bin}(10, {{p}})$. The two probabilities we need are
-    $$P(X = 0) = {{q}}^{10} \approx {{z}}, \qquad P(X = 1) = 10 \times {{p}} \times {{q}}^9 \approx {{o}}.$$
+    **(a)** In one group, the number of yes votes is $\text{Bin}(3, {{p}})$. So a group agrees with probability
+    $$3 \times {{p}}^2 \times {{q}} + {{p}}^3 = {{g}}.$$
 
-    **(a)** There are two ways to be accepted: none faulty at first, or exactly 1 faulty and then none in the second 10. The second sample is independent of the first, so
-    $${{z}} + {{o}} \times {{z}} \approx {{ar}}.$$
+    The groups are independent, so the number of groups that agree is $\text{Bin}(3, {{g}})$. The plan passes with probability
+    $$3 \times {{g}}^2 \times {{u}} + {{g}}^3 \approx {{kr}}.$$
 
-    **(b)** The buyer always tests 10, and tests 10 more only when $X = 1$. So the expected number is
-    $$10 + 10 \times {{o}} \approx {{br}}.$$
+    **(b)** There are $\dbinom{9}{4} = 126$ ways to choose which 4 members voted yes. Each way has the same probability, ${{p}}^4 \times {{q}}^5$, so they are all equally likely.
+
+    Two groups must agree, and each needs at least 2 yes votes. With only 4 yes votes, there must be exactly 2 in each of two groups and none in the third. Choose the two groups in $\dbinom{3}{2} = 3$ ways, and the 2 members in each of them in $\dbinom{3}{2} = 3$ ways. This gives $3 \times 3 \times 3 = 27$ ways. So the probability is
+    $$\frac{27}{126} = \frac{3}{14}.$$
+
+    So a plan can pass although most of the members voted no.
   verify: |
     def answers(p, **rest):
+        from itertools import product as every
         p = Rational(p)
-        f = [binomial(10, k)*p**k*(1 - p)**(10 - k) for k in range(11)]
-        tests = {0: 10, 1: 20}
-        return {"a": N(f[0]*1 + f[1]*f[0], 25), "b": N(sum(f[k]*tests.get(k, 10) for k in range(11)), 25)}
+        def passes(v):
+            return sum(sum(v[i:i + 3]) >= 2 for i in (0, 3, 6)) >= 2
+        votes = list(every([0, 1], repeat=9))
+        four = [v for v in votes if sum(v) == 4]
+        return {
+            "a": sum(p**sum(v)*(1 - p)**(9 - sum(v)) for v in votes if passes(v)),
+            "b": Rational(sum(1 for v in four if passes(v)), len(four)),
+        }
 
 # Rating: finds the best number of trials from the ratio of neighboring values; nearest anchor: derangements of 5 (1600).
 - id: meth.discrete.binomial.how-many-spins-for-exactly-one
@@ -2027,9 +2033,9 @@
   responseSkills: { calculation: 1550, reasoning: 1600 }
   variants:
     - { s: 6, m: 5 }
-    - { s: 5, m: 4 }
+    - { s: 4, m: 3 }
     - { s: 8, m: 7 }
-    - { s: 10, m: 9 }
+    - { s: 9, m: 8 }
   stem: |
     A spinner has {{s}} equal sectors, and one of them is red. In a game, you first choose a number $n$, and then spin the spinner $n$ times. You win if it lands on red **exactly** once. Let $W(n)$ be the probability that you win.
   parts:
