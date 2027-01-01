@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 14:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -115,6 +115,15 @@ Claim: 2027-01-01 14:29
 | `meth.integrals.fundamental-theorem`, 2026-12-24 13:14 | 2027-01-01 13:33 | 4 of 4 left | 0. The fifth, `one-over-a-function`, was already taken out |
 | `meth.integrals.areas`, 2026-12-24 13:14 | 2027-01-01 13:33 | 5 | 2: part (a) of `sixteen-times-the-area` was the same proof as part (a) of `tangent-after-tangent` in `meth.differentiation.tangents` (it wasn't wrong), so the stem now gives that result and only the proof about the areas is left (its rating stays 1710); `wave-moved-down` said "1 units down" in one variant |
 | `meth.logarithms.ln-calculus`, 2026-12-24 13:14 | 2027-01-01 13:33 | 5 | 0 |
+| Flood wall and exam tablet (second solver) | 2027-01-01 14:33 | 2, all variants: `wall-against-a-river` and `tablet-before-an-exam` | 0 |
+| `meth.proportions.confidence-intervals`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 1: part (b) of `majority-that-goes-unnoticed` didn't say which distribution to use, so an answer from the normal approximation was marked wrong; it now says binomial (1660 to 1640). Its variant with 400 people also had the same calculation and answer as `heads-needed`, so it has new numbers |
+| `meth.trigonometry.modeling`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.sequences.arithmetic`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.sequences.arithmetic-series`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.logarithms.ln-problems`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.probability.conditional`, 2026-12-24 13:14 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.differentiation.curve-sketching`, 2026-12-24 13:40 | 2027-01-01 14:33 | 5 | 0 |
+| `meth.functions.quadratic-equations`, 2026-12-24 13:40 | 2027-01-01 14:33 | 5 | 0 |
 
 ## Needs the Owner
 
