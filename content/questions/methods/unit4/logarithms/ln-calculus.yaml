@@ -1403,10 +1403,10 @@
   rating: 1470
   responseSkills: { calculation: 1430, reasoning: 1470 }
   variants:
-    - { a: 1, b: 64, R: 64, h: 8, s: 4, p: 4, q: 16 }
-    - { a: 2, b: 128, R: 64, h: 16, s: 4, p: 8, q: 32 }
-    - { a: 5, b: 320, R: 64, h: 40, s: 4, p: 20, q: 80 }
-    - { a: 1, b: 729, R: 729, h: 27, s: 9, p: 9, q: 81 }
+    - { a: 1, b: 64, h: 8, s: 8, c: 512 }
+    - { a: 2, b: 128, h: 16, s: 8, c: 1024 }
+    - { a: 5, b: 320, h: 40, s: 8, c: 2560 }
+    - { a: 3, b: 300, h: 30, s: 10, c: 3000 }
   stem: |
     A region is bounded by the curve $y = \dfrac{1}{x}$, the $x$-axis and the lines $x = {{a}}$ and $x = {{b}}$.
   parts:
@@ -1416,27 +1416,27 @@
       rating: 1430
       answer: { type: numeric, key: '{{h}}' }
     - id: b
-      prompt: The lines $x = p$ and $x = q$, where $p < q$, cut the region into three parts with equal areas. Find $p$ and $q$, in that order.
+      prompt: The right side of the region is moved from $x = {{b}}$ to $x = c$, and this makes the area 50% larger. Find $c$.
       marks: 3
       rating: 1470
-      answer: { type: list, key: ['{{p}}', '{{q}}'] }
+      answer: { type: numeric, key: '{{c}}' }
   solution: |
     The area from $x = u$ to $x = v$ is $\ln v - \ln u = \ln\dfrac{v}{u}$. So two parts have equal areas exactly when their ends have the same *ratio*.
 
     **(a)** The two ratios must be equal: $\dfrac{k}{ {{a}} } = \dfrac{ {{b}} }{k}$. So $k^2 = {{a}} \times {{b}}$, and $k = {{h}}$, since $k > 0$.
 
-    **(b)** Now each part must multiply its left end by the same number $r$ to reach its right end. Three parts take us from {{a}} to {{b}}, so ${{a}}r^3 = {{b}}$. This gives $r^3 = {{R}}$ and $r = {{s}}$.
+    **(b)** The extra area is half of the old area, so it is equal to each of the two parts in (a). In (a), each part multiplies its left end by ${{h}} \div {{a}} = {{s}}$ to reach its right end. The extra part starts at $x = {{b}}$ and must do the same:
+    $$c = {{b}} \times {{s}} = {{c}}.$$
 
-    So $p = {{a}} \times {{s}} = {{p}}$ and $q = {{p}} \times {{s}} = {{q}}$. The four boundaries ${{a}}, {{p}}, {{q}}, {{b}}$ form a geometric sequence, not an arithmetic one, because the curve keeps getting lower.
+    So the boundaries ${{a}}, {{h}}, {{b}}, {{c}}$ form a geometric sequence, not an arithmetic one, because the curve keeps getting lower.
   verify: |
     def answers(a, b, **rest):
-        x, k = symbols("x k", positive=True)
+        x, v = symbols("x v", positive=True)
         area = integrate(1/x, (x, a, b))
-        cut = lambda f: [simplify(r) for r in solve(integrate(1/x, (x, a, k)) - f*area, k)][0]
-        near = lambda v: Integer(round(N(v, 25)))
-        out = [near(cut(f)) for f in (Rational(1, 2), Rational(1, 3), Rational(2, 3))]
-        assert all(abs(N(log(Rational(v, a)) - f*area)) < 1e-12 for v, f in zip(out, (Rational(1, 2), Rational(1, 3), Rational(2, 3))))
-        return {"a": out[0], "b": [out[1], out[2]]}
+        cut = lambda f: Integer(round(N(solve(integrate(1/x, (x, a, v)) - f*area, v)[0], 25)))
+        out = [cut(Rational(1, 2)), cut(Rational(3, 2))]
+        assert all(abs(N(log(Rational(w, a)) - f*area)) < 1e-12 for w, f in zip(out, (Rational(1, 2), Rational(3, 2))))
+        return {"a": out[0], "b": out[1]}
 
 # Rating: combines logarithms, then finds a limit that isn't clear from the integrand; nearest anchor: a circle through two corners of a square (1550).
 # Rating: splits a logarithm before differentiating, then simplifies with an identity; nearest anchor: ∫ 1/(1 + cos x) dx (1560).
