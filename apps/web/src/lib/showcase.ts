@@ -77,6 +77,8 @@ export const SHOWCASE: Record<string, string[]> = {
     "phys.nuclear.half-life.gone-in-two-half-lives",
     "phys.quantum.duality.looking-at-the-slits",
     "phys.relativity.postulates.riding-beside-a-light-wave",
+    "phys.gravity.gravitation.sun-pulls-harder",
+    "phys.motion.newtons-laws.fan-on-a-sailing-cart",
     "phys.nuclear.nucleus.particles-that-bounce-back",
     "phys.gravity.gravitational-field.close-to-a-neutron-star",
     "phys.nuclear.quarks.quarks-changing-in-the-sun",
