@@ -1254,7 +1254,7 @@
                 both += w if j == i + 1 else 0
         return {"a": both/total}
 
-# Rating: fixes the last trial and uses a binomial count for the rest, then a conditional count; nearest anchor: Tier 4 setups near 1580.
+# Rating: turns a waiting time into a binomial count, then a conditional count with the last trial fixed; nearest anchor: Tier 4 setups near 1580.
 - id: meth.discrete.binomial-problems.when-the-third-one-comes
   title: "The Third Goal Comes at Last"
   skills: { primary: meth.discrete.binomial-problems }
@@ -1263,38 +1263,36 @@
   requiresCalculator: true
   responseSkills: { calculation: 1540, reasoning: 1580 }
   variants:
-    - { n: 8, p: '0.4', q: '0.6', m: 7, e: 5, e2: 6, c: 21, k: '0.10450944', d: '0.1045', l: '\frac{2}{7}' }
-    - { n: 9, p: '0.3', q: '0.7', m: 8, e: 6, e2: 7, c: 28, k: '0.088942644', d: '0.0889', l: '\frac{1}{4}' }
-    - { n: 7, p: '0.5', q: '0.5', m: 6, e: 4, e2: 5, c: 15, k: '0.1171875', d: '0.1172', l: '\frac{1}{3}' }
-    - { n: 11, p: '0.25', q: '0.75', m: 10, e: 8, e2: 9, c: 45, k: '0.070391893387', d: '0.0704', l: '\frac{1}{5}' }
+    - { n: 8, p: '0.4', q: '0.6', m: 7, e: 5, e2: 6, c: 21, k: '0.31539456', d: '0.3154', l: '\frac{2}{7}' }
+    - { n: 9, p: '0.3', q: '0.7', m: 8, e: 6, e2: 7, c: 28, k: '0.462831166', d: '0.4628', l: '\frac{1}{4}' }
+    - { n: 7, p: '0.5', q: '0.5', m: 6, e: 4, e2: 5, c: 15, k: '0.2265625', d: '0.2266', l: '\frac{1}{3}' }
+    - { n: 11, p: '0.25', q: '0.75', m: 10, e: 8, e2: 9, c: 45, k: '0.455200910568', d: '0.4552', l: '\frac{1}{5}' }
   stem: |
     A hockey player practices until scoring 3 goals, and then stops. Each shot is a goal with probability {{p}}, independently of the others.
   parts:
     - id: a
-      prompt: Find the probability that the player stops after exactly {{n}} shots.
-      rating: 1550
+      prompt: Find the probability that the player needs more than {{n}} shots.
+      rating: 1490
       answer: { type: numeric, key: '{{k}}', rounding: probability }
     - id: b
-      prompt: The player stopped after exactly {{n}} shots. Find the exact probability that the first shot was a goal.
+      prompt: On another day, the player stopped after exactly {{n}} shots. Find the exact probability that the first shot was a goal.
       rating: 1590
       answer: { type: numeric, key: '{{l}}', form: [exact] }
   solution: |
-    **(a)** The player stops after shot {{n}} if two things happen: there are exactly 2 goals in the first {{m}} shots, and shot {{n}} is a goal. These are independent.
+    **(a)** The player needs more than {{n}} shots exactly when the first {{n}} shots give fewer than 3 goals. Let $X$ be the number of goals in {{n}} shots, so $X \sim \text{Bin}({{n}}, {{p}})$. The probability is
+    $$P(X \le 2) \approx {{d}}.$$
 
-    Let $X$ be the number of goals in the first {{m}} shots, so $X \sim \text{Bin}({{m}}, {{p}})$. The probability is
-    $$P(X = 2) \times {{p}} = \binom{ {{m}} }{2} \times {{p}}^2 \times {{q}}^{ {{e}} } \times {{p}} \approx {{d}}.$$
+    **(b)** Shot {{n}} was the third goal, so the other 2 goals were on 2 of the first {{m}} shots. There are $\binom{ {{m}} }{2} = {{c}}$ ways to choose them. Each way has the same probability, ${{p}}^3 \times {{q}}^{ {{e}} }$, so all {{c}} are equally likely.
 
-    (Using $\text{Bin}({{n}}, {{p}})$ with 3 goals is wrong, because it includes results where the third goal comes earlier.)
-
-    **(b)** The last shot was a goal, and the other 2 goals can be on any 2 of the first {{m}} shots. All {{c}} choices are equally likely, because each has the same probability. If the first shot was a goal, the other goal is on one of the remaining {{e2}} shots, which gives {{e2}} choices. So the probability is
+    If the first shot was a goal, the other goal was on one of the remaining {{e2}} shots, which gives {{e2}} ways. So the probability is
     $$\frac{ {{e2}} }{ {{c}} } = {{l}}.$$
   verify: |
     from itertools import combinations
     def answers(n, p, **rest):
         p = Rational(str(p))
-        w = p**3*(1 - p)**(n - 3)
+        fewer = sum(len(list(combinations(range(n), g)))*p**g*(1 - p)**(n - g) for g in range(3))
         ways = [g for g in combinations(range(1, n + 1), 3) if g[-1] == n]
-        return {"a": len(ways)*w, "b": Rational(sum(1 for g in ways if g[0] == 1), len(ways))}
+        return {"a": fewer, "b": Rational(sum(1 for g in ways if g[0] == 1), len(ways))}
 
 # Rating: mixes two binomial variables through E(X²), then compares with a third; nearest anchor: Specialist questions near 1670.
 - id: meth.discrete.binomial-problems.same-average-more-spread
