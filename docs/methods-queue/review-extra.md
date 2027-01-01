@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 07:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -52,11 +52,16 @@ Claim: 2027-01-01 07:29
 | `meth.differentiation.polynomial-derivatives`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 0 |
 | `meth.discrete.binomial`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 1: part (a) of `value-of-p-that-explains-it-best` was the practice question `p-that-fits-best` in `meth.discrete.binomial-problems` with letters for numbers (it wasn't wrong), so the question now gives that result and asks about two and three results together (1620 to 1540, its new part (b) was written in this review, so nobody else has solved it) |
 | `meth.functions.transformations`, 2026-12-24 08:40 | 2027-01-01 06:33 | 5 | 0 |
+| Trig derivatives, area sums, equations, pdfs and binomial (second solver) | 2027-01-01 07:30 | 5, all variants: `perpendicular-down-to-the-axis`, `squares-that-never-reach-two`, `two-angles-with-a-fixed-sum`, `middle-of-three` and `value-of-p-that-explains-it-best` | 0 |
+| `meth.further-differentiation.concavity`, 2026-12-24 08:40 | 2027-01-01 07:30 | 5 | 0 |
+| `meth.further-differentiation.optimization`, 2026-12-24 08:40 | 2027-01-01 07:30 | 5 | 0. For the review of the 2026-12-25 08:34 batch: `how-many-checks` asks the same two things as parts (a) and (b) of `rounding-the-wrong-way`, with another function |
+| `meth.logarithms.log-laws`, 2026-12-24 08:40 | 2027-01-01 07:30 | 5 | 1: the rubric of `two-enormous-numbers` accepted only powers of 2, but comparing 2¹⁰⁰ with 10³⁰ is correct too |
+| `meth.proportions.margin-of-error`, 2026-12-24 08:40 | 2027-01-01 07:30 | 5 | 1: part (a) of `four-is-enough` was the practice question `negative-lower-end` in `meth.proportions.confidence-intervals` with other numbers (it wasn't wrong), so the stem now gives that result and only the proof is left (its rating stays 1660). For the review of the 2026-12-24 22:47 batch: `count-the-cases` is the general form of `small-margin-large-doubt` |
+| `meth.trigonometry.triangles`, 2026-12-24 08:40 | 2027-01-01 07:30 | 5 | 0 |
+| `meth.differentiation.derivative-meaning`, 2026-12-24 09:14 | 2027-01-01 07:30 | 5 | 1: the rubric of `which-is-the-gradient` (b) accepted only a conflict of signs, but a zero of P where Q isn't stationary is correct too. For the review of the 2026-12-24 11:13 batch: part (a) of `less-than-its-share` is nearly the same proof as part (a) of `always-getting-faster` |
+| `meth.exponentials.exponential-equations`, 2026-12-24 09:14 | 2027-01-01 07:30 | 5 | 0 |
+| `meth.integrals.areas`, 2026-12-24 09:14 | 2027-01-01 07:30 | 5 | 0 |
 
 ## Needs the Owner
 
-- `meth.further-differentiation.trig-derivatives.perpendicular-down-to-the-axis`: written in a review, so it needs a second solver.
-- `meth.integrals.area-sums.squares-that-never-reach-two`: rewritten in a review, so it needs a second solver.
-- `meth.trigonometry.equations.two-angles-with-a-fixed-sum`: written in a review, so it needs a second solver.
-- `meth.continuous.pdfs.middle-of-three`: part (c) was written in a review, so it needs a second solver.
-- `meth.discrete.binomial.value-of-p-that-explains-it-best`: rewritten in a review, so it needs a second solver.
+None.
