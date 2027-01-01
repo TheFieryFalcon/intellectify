@@ -28,7 +28,7 @@ The two extra lanes never run out of work, so between them the order of the tabl
 - Working each answer out from the stem before opening the solution, with key points for written parts, is enough for a review.
 - Frontline: the tie rules, the exact winning turn and the warning about orders that can't work are in SPEC §15.4a. Changes to alerts and empty cities need test games first.
 - Values from the SCSA data booklets are in `docs/science-questions.md`. All of them have been checked: Chemistry, and Physics for Years 11 and 12.
-- Items left under "Needs the Owner" in a review lane wait for a second solver. A review run does the ones in its lane first, as part of its 4 reviews: solve the question from its stem, fix what is wrong, and take the line out. A review lane with such items has something waiting, even when every skill and quiz in it is logged.
+- Items left under "Needs the Owner" in a review lane wait for a second solver. A review run does the ones in its lane first, as part of its reviews: solve the question from its stem, fix what is wrong, and take the line out. A review lane with such items has something waiting, even when every skill and quiz in it is logged.
 
 ## Every run
 
@@ -37,7 +37,7 @@ The two extra lanes never run out of work, so between them the order of the tabl
 3. Read `CLAUDE.md`, this file and the lane files of your kind (writing or review).
 4. **Claim a lane.** The `Claim:` line in a lane file is `free` or a UTC time. A time under 45 minutes old means another run is working there: try the next lane. Otherwise set it to the current UTC time, commit and push. If that push is rejected, fetch and look again: if another run took the lane, drop your claim commit and try the next lane. If no lane is available, end without changing anything. If a push is refused for lack of access, don't write anything: end and report the exact error.
 5. Refresh the claim time with every push.
-6. Do up to 10 writing items (skills, quizzes, Challenges, `tier5` files or extra batches), 4 reviews or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
+6. Do up to 10 writing items (skills, quizzes, Challenges, `tier5` files or extra batches), 4 reviews (8 when they are batches of extra questions) or 4 test games, one at a time, finishing each before the next. Pick up a half-done skill first: its status and its files show how far it got.
 7. If your lane runs out of work before that, free it and claim another. Otherwise set the claim back to `free` and push, then end.
 
 Push as few times as you can: every push starts a hosting build with a monthly limit. Send a finished skill's tutorial, questions and claim time together, not one by one. The only push without content is the first claim, plus a run's last one:
