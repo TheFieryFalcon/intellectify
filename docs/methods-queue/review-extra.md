@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 18:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -150,6 +150,15 @@ Claim: 2027-01-01 18:27
 | `meth.differentiation.rates-of-change`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 0 |
 | `meth.discrete.linear-changes`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 1: the rubric of `time-from-a-random-speed` (b) gave a point for what goes wrong with the mean time, which the prompt doesn't ask for |
 | `meth.discrete.random-variables`, 2026-12-24 14:42 | 2027-01-01 17:34 | 5 | 2: part (a) of `last-digit-of-a-square` was part (a) of `squaring-the-last-digit` in `meth.functions.functions` (it wasn't wrong), so `product-of-next-door-numbers` (1440) replaces the question (written in this review, so nobody else has solved it); the rubric of `first-of-two-winning-tickets` (b) accepted only a count for its last point, not a product |
+| Before or after full speed, derivative first or last, and next-door numbers (second solver) | 2027-01-01 18:30 | 3: `before-or-after-full-speed`, `derivative-first-or-last` and `product-of-next-door-numbers` | 0 |
+| `meth.integrals.areas`, 2026-12-24 14:42 | 2027-01-01 18:30 | 4, all that are left of the batch | 0. `always-one-third-of-the-rectangle` is no longer in the file |
+| `meth.logarithms.ln-calculus`, 2026-12-24 14:42 | 2027-01-01 18:30 | 5 | 2: the rubric of `more-often-is-always-better` (a) left out differentiating ln((x + 1)/x) with the chain rule; the rubric of `only-the-ends-matter` (c) left out the proof that 12 years at 5% multiply the population by at most e^0.6. No answers were wrong |
+| `meth.logarithms.natural-log`, 2026-12-24 14:42 | 2027-01-01 18:30 | 5 | 1: the rubrics of `rounding-off-a-corner` left out the proofs that take eˣ out as a factor or compare 1 + eˣ with 2eˣ. No answers were wrong |
+| `meth.proportions.confidence-intervals`, 2026-12-24 14:42 | 2027-01-01 18:30 | 5 | 0 |
+| `meth.continuous.expectation`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 0 |
+| `meth.differentiation.first-principles`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 1: the rubric of `power-rule-by-factors` (a) left out the proof by a geometric series. No answers were wrong |
+| `meth.discrete.binomial-problems`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 2: the rubric of `when-a-bent-coin-is-better` (a) accepted only a proof that the chance increases, not one by completing the square; the solution of `sharing-the-spare-beds` gave 0.278 in one variant, not 0.2780. No answers were wrong |
+| `meth.discrete.expectation`, 2026-12-24 15:17 | 2027-01-01 18:30 | 5 | 0 |
 
 ## Needs the Owner
 
