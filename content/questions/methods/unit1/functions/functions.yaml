@@ -1040,55 +1040,57 @@
         return {"a": out[0][0], "b": out[0][1]}
 
 # ─────────────── Extra questions, December 2026 ───────────────
-# Rating: turns the definition of a function around, for pairs and for a parabola; nearest anchor: a three-set count (1420).
-- id: meth.functions.functions.reversed-pairs
-  title: "Turning Every Pair Around"
+# Rating: finds which inputs have both rules, with care at the end; nearest anchor: a three-set Venn count (1420).
+- id: meth.functions.functions.two-rules-that-overlap
+  title: "When Two Rules Both Apply"
   skills: { primary: meth.functions.functions }
   subsection: "Functions and relations"
   rating: 1430
-  responseSkills: { calculation: 1380, reasoning: 1430 }
+  responseSkills: { calculation: 1370, reasoning: 1430, reading: 1390 }
   variants:
-    - { P: '(1, 7), (2, 3), (5, k), (6, 4)', R: '(7, 1), (3, 2), (k, 5), (4, 6)', u: 3, v: 4, w: 7, e: 'x^2 - 6x + 2', b: -6, c: 2, m: 3, T: '(x - 3)^2 - 7' }
-    - { P: '(0, 5), (3, 9), (4, k), (8, 2)', R: '(5, 0), (9, 3), (k, 4), (2, 8)', u: 2, v: 5, w: 9, e: 'x^2 - 10x + 1', b: -10, c: 1, m: 5, T: '(x - 5)^2 - 24' }
-    - { P: '(-1, 6), (2, 1), (3, k), (7, 8)', R: '(6, -1), (1, 2), (k, 3), (8, 7)', u: 1, v: 6, w: 8, e: 'x^2 + 4x + 3', b: 4, c: 3, m: -2, T: '(x + 2)^2 - 1' }
+    - { m: 1, n: 6, l: 'x + 6', u: 1, c: 3, yu: 1, zu: 7, yc: 9, w: 4, yw: 16, zw: 10, K: '(-\infty, 1)', J: '(-\infty, 3]' }
+    - { m: 2, n: 3, l: '2x + 3', u: 2, c: 3, yu: 4, zu: 7, yc: 9, w: 4, yw: 16, zw: 11, K: '(-\infty, 2)', J: '(-\infty, 3]' }
+    - { m: 3, n: 4, l: '3x + 4', u: 2, c: 4, yu: 4, zu: 10, yc: 16, w: 5, yw: 25, zw: 19, K: '(-\infty, 2)', J: '(-\infty, 4]' }
   stem: |
-    A function is a set of ordered pairs $(x, y)$. Swapping the two numbers in every pair gives a new relation, the set of pairs $(y, x)$. It may or may not be a function.
+    A relation is made of two sets of points, where $k$ and $c$ are constants:
+
+    - the points on $y = x^2$ with $x \le k$
+    - the points on $y = {{l}}$ with $x \ge c$.
   parts:
     - id: a
       prompt: |
-        The function is $\{ {{P}} \}$. For which values of $k$ is the new relation **not** a function?
+        Let $c = {{u}}$. For which values of $k$ is the relation a function?
+      marks: 2
       rating: 1390
-      answer: { type: set, key: ['{{u}}', '{{v}}', '{{w}}'] }
+      answer: { type: interval, variable: k, key: '{{K}}' }
     - id: b
       prompt: |
-        The function is $f(x) = {{e}}$ with domain $x \ge m$. Find the least value of $m$ for which the new relation is a function.
+        Let $c = {{c}}$ instead. For which values of $k$ is the relation a function?
       marks: 2
       rating: 1430
-      answer: { type: numeric, key: '{{m}}' }
+      answer: { type: interval, variable: k, key: '{{J}}' }
   solution: |
-    **(a)** The new relation is $\{ {{R}} \}$. It isn't a function if one input has two different outputs. All the second numbers are different, so this happens when $k$ is the same as one of the other first numbers: $k = {{u}}$, ${{v}}$ or ${{w}}$.
+    The relation is a function if no $x$ is paired with two different values of $y$. Each rule gives only one value of $y$, so a problem can come only from an $x$ that is in both sets, with $c \le x \le k$.
 
-    **(b)** The new relation is a function when no two different values of $x$ give the same $y$. In turning point form, $f(x) = {{T}}$, so the axis of symmetry is $x = {{m}}$.
+    **(a)** If $k < {{u}}$, no $x$ is in both sets, so the relation is a function.
 
-    If the domain starts to the left of $x = {{m}}$, some heights are reached twice, once on each side of the axis. If it starts at $x = {{m}}$ or later, the graph only rises, so each height is reached once. The least value is $m = {{m}}$.
+    If $k \ge {{u}}$, then $x = {{u}}$ is in both sets. The first rule gives $y = {{yu}}$ and the second gives $y = {{zu}}$, so the relation isn't a function. The answer is $k < {{u}}$.
+
+    **(b)** If $k < {{c}}$, no $x$ is in both sets, so the relation is a function.
+
+    If $k = {{c}}$, only $x = {{c}}$ is in both sets. Both rules give $y = {{yc}}$ there. That is one value of $y$, not two, so the relation is still a function.
+
+    If $k > {{c}}$, the sets also share values of $x$ a little greater than ${{c}}$. The line and the parabola meet when $x^2 = {{l}}$, and ${{c}}$ is the greater of the two solutions. So after $x = {{c}}$ the parabola is above the line, and the two rules give different values of $y$. For example, at $x = {{w}}$ they give ${{yw}}$ and ${{zw}}$. The relation isn't a function.
+
+    The answer is $k \le {{c}}$.
   verify: |
-    def answers(P, b, c, **rest):
-        import re
-        pairs = [(int(p), q.strip()) for p, q in re.findall(r"\(([^,]+),([^)]+)\)", P)]
-        bad = []
-        for k in range(-50, 51):
-            rev = {}
-            for p, q in pairs:
-                rev.setdefault(k if q == "k" else int(q), set()).add(p)
-            if any(len(s) > 1 for s in rev.values()):
-                bad.append(k)
-        f = lambda v: v**2 + b*v + c
-        once = []
-        for j in range(-40, 41):
-            pts = [Rational(j + i, 4) for i in range(200)]
-            if len({f(v) for v in pts}) == len(pts):
-                once.append(Rational(j, 4))
-        return {"a": bad, "b": min(once)}
+    def answers(m, n, u, c, **rest):
+        x, k = symbols("x k", real=True)
+        def allowed(start):
+            # Where the rules disagree at or after the start; k must stop before the first such x.
+            bad = solveset(Ne(x**2, m*x + n), x, Reals).intersect(Interval(start, oo))
+            return Interval(-oo, bad.inf, True, bad.contains(bad.inf) == True)
+        return {"a": allowed(u), "b": allowed(c)}
 
 # Rating: reads a graph with steps, minding which ends are included; nearest anchor: a three-set count (1420).
 - id: meth.functions.functions.parking-by-the-hour
