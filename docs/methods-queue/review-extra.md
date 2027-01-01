@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 13:30
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -106,6 +106,15 @@ Claim: 2027-01-01 13:30
 | `meth.differentiation.optimization`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 1: `flattest-cubic` was the question with the same name in `meth.differentiation.curve-sketching`, with the sign of one letter changed (it wasn't wrong), so `three-cubes-against-three-boxes` (1710) replaces it (written in this review, so nobody else has solved it) |
 | `meth.discrete.binomial`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 2: `a-second-chance-sample` was the section quiz question `second-box-of-peaches` with other numbers (it wasn't wrong), so `nine-votes-in-three-groups` (1560) replaces it (written in this review, so nobody else has solved it); two variants of `how-many-spins-for-exactly-one` had the same pair of answers as `two-most-likely-values` in `meth.discrete.random-variables`, so they have new numbers |
 | `meth.further-differentiation.chain-rule`, 2026-12-24 12:50 | 2027-01-01 12:35 | 5 | 0 |
+| Antidifferentiation, optimization and binomial (second solver) | 2027-01-01 13:33 | 3, all variants: `new-input-same-antiderivative`, `three-cubes-against-three-boxes` and `nine-votes-in-three-groups` | 0 |
+| `meth.integrals.kinematics`, 2026-12-24 12:50 | 2027-01-01 13:33 | 5 | 1: the rubric of `stronger-start-stays-ahead` (b) accepted only an integral for the difference in velocities, but a function with derivative g is correct too. No answers were wrong |
+| `meth.continuous.normal-probabilities`, 2026-12-24 12:50 | 2027-01-01 13:33 | 5 | 1: `small-shift-far-out` had the same story and the same conclusion as the Section Challenge question `small-shift-large-effect` (its answers weren't wrong), so `wall-against-a-river` (1540) replaces it (written in this review, so nobody else has solved it) |
+| `meth.logarithms.log-equations`, 2026-12-24 12:50 | 2027-01-01 13:33 | 5 | 0 |
+| `meth.proportions.sample-proportions`, 2026-12-24 12:50 | 2027-01-01 13:33 | 5 | 0 |
+| `meth.further-differentiation.optimization`, 2026-12-24 13:14 | 2027-01-01 13:33 | 5 | 2: `one-number-for-a-function` was the question `level-line-that-stays-closest` in `meth.differentiation.curve-sketching` with another function (its answers weren't wrong), so `tablet-before-an-exam` (1580) replaces it (written in this review, so nobody else has solved it); the rubric of `rinsing-a-shirt` (b) asked for a stationary point, but completing the square is a proof too |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 13:14 | 2027-01-01 13:33 | 4 of 4 left | 0. The fifth, `one-over-a-function`, was already taken out |
+| `meth.integrals.areas`, 2026-12-24 13:14 | 2027-01-01 13:33 | 5 | 2: part (a) of `sixteen-times-the-area` was the same proof as part (a) of `tangent-after-tangent` in `meth.differentiation.tangents` (it wasn't wrong), so the stem now gives that result and only the proof about the areas is left (its rating stays 1710); `wave-moved-down` said "1 units down" in one variant |
+| `meth.logarithms.ln-calculus`, 2026-12-24 13:14 | 2027-01-01 13:33 | 5 | 0 |
 
 ## Needs the Owner
 
