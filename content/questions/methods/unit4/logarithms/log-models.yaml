@@ -916,8 +916,7 @@
   skills: { primary: meth.logarithms.log-models }
   subsection: "Logarithmic models"
   rating: 1740
-  requiresCalculator: true
-  responseSkills: { calculation: 1450, reasoning: 1730, proof: 1730 }
+  responseSkills: { reasoning: 1730, proof: 1730 }
   stem: |
     A researcher measures a quantity $f(x)$ for many values of $x > 0$ and reports three things:
 
@@ -926,9 +925,13 @@
     - $f$ is an increasing function.
   parts:
     - id: a
-      prompt: Suppose that $f(x) = a + b\log_{10} x$, and that the first statement is true. By how much does $f(x)$ really go up when $x$ is tripled? Give your answer correct to 2 decimal places.
-      rating: 1420
-      answer: { type: numeric, key: '\frac{6\log_{10} 3}{\log_{10} 2}' }
+      prompt: Use only the first and last statements to prove that $f(x)$ goes up by more than 6 and less than 12 when $x$ is tripled.
+      marks: 2
+      rating: 1500
+      rubric:
+        criteria:
+          - { id: between, description: "Compares 3x with 2x and with 4x, or an equal argument (e.g. 2x < 3x < 4x, because x is positive)", points: 1, dimension: reasoning }
+          - { id: rises, description: "Uses the increasing function and the rises of 6 and 12 to conclude", points: 1, dimension: proof }
     - id: b
       prompt: Prove that the three statements can't all be true, whatever kind of function $f$ is. You may find it useful to double $x$ several times, and to triple it several times.
       marks: 4
@@ -936,13 +939,13 @@
       rubric:
         criteria:
           - { id: repeat, description: "Finds the change after doubling m times and after tripling n times (6m and 10n)", points: 1, dimension: reasoning }
-          - { id: choose, description: "Chooses powers for which the larger multiplier gives the smaller rise (e.g. 2⁸ = 256 > 3⁵ = 243, but 48 < 50)", points: 2, dimension: reasoning }
+          - { id: choose, description: "Chooses powers for which the larger multiplier gives a smaller or equal rise (e.g. 2⁵ = 32 > 3³ = 27, but both rises are 30, or 2⁸ = 256 > 3⁵ = 243, but 48 < 50)", points: 2, dimension: reasoning }
           - { id: conclude, description: "Shows that this contradicts the fact that f is increasing", points: 1, dimension: proof }
   solution: |
-    **(a)** Doubling $x$ adds $b\log_{10} 2$ to $f(x)$, because $\log_{10} 2x = \log_{10} x + \log_{10} 2$. So $b\log_{10} 2 = 6$ and $b = \dfrac{6}{\log_{10} 2}$. Tripling $x$ adds
-    $$b\log_{10} 3 = \frac{6\log_{10} 3}{\log_{10} 2} \approx 9.51.$$
+    **(a)** Doubling $x$ twice multiplies it by 4, so $f(4x) = f(x) + 6 + 6 = f(x) + 12$. Since $x$ is positive, $2x < 3x < 4x$. The function is increasing, so
+    $$f(2x) < f(3x) < f(4x), \qquad f(x) + 6 < f(3x) < f(x) + 12.$$
 
-    So in a logarithmic model the rise would be 9.51, not 10.
+    So tripling $x$ makes $f(x)$ go up by more than 6 and less than 12. The reported 10 is in this range, so one doubling or two can't show that anything is wrong.
 
     **(b)** Suppose that all three statements are true. Start at $x = 1$.
 
@@ -956,13 +959,7 @@
 
     So $f(256) < f(243)$, although $256 > 243$. But $f$ is an increasing function, so $f(256)$ must be greater than $f(243)$. This is a contradiction. So the three statements can't all be true.
 
-    How do we find the pair? From (a), a tripling is worth about 1.58 doublings, but the report says $\dfrac{10}{6} \approx 1.67$. The pair needs $\dfrac{m}{n}$ between these two numbers, and $\dfrac{8}{5} = 1.6$ is.
-  verify: |
-    def answers():
-        assert 2**8 > 3**5 and 6*8 < 10*5
-        b = 6/log(2, 10)
-        f = lambda v: b*log(v, 10)
-        return {"a": N(f(21) - f(7), 30)}
+    How do we find the pair? Since $\log_2 3 \approx 1.58$, a tripling is worth about 1.58 doublings, but the report says $\dfrac{10}{6} \approx 1.67$. The pair needs $\dfrac{m}{n}$ between these two numbers, and $\dfrac{8}{5} = 1.6$ is.
 
 # Another batch of extra questions, 25 December 2026
 
