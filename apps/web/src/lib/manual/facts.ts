@@ -14,7 +14,6 @@ export const FACTS: Record<string, string> = Object.fromEntries(
     lastTurn: season(RULES.turns - 1),
     startTroops: RULES.startTroops,
     questions: RULES.questionsPerTurn,
-    allQuestions: RULES.questionsPerTurn * RULES.turns,
     ...Object.fromEntries(tiers.map((t) => [`pay.${t}`, RULES.pay[t]])),
     "gift.cap": RULES.giftCap,
     "city.first": RULES.cityIncome.first,
