@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 20:31
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -167,6 +167,14 @@ Claim: 2027-01-01 20:31
 | `meth.integrals.exp-trig-integrals`, 2026-12-24 15:17 | 2027-01-01 19:30 | 5 | 0 |
 | `meth.trigonometry.unit-circle`, 2026-12-24 16:10 | 2027-01-01 19:30 | 5 | 1: the rubric of `three-points-that-balance` left out other ways to combine the equations in (a), and the proof with angles at the center in (b). No answers were wrong |
 | `meth.integrals.kinematics`, 2026-12-24 16:10 | 2027-01-01 19:30 | 5 | 0 |
+| `meth.proportions.sample-proportions`, 2026-12-24 16:10 | 2027-01-01 20:32 | 5 | 1: part (b) of `smallest-sample-behind-a-percentage` was `fewest-trials-behind-a-decimal` in `meth.probability.probability-rules`, with the same numbers in two variants, and a part of the Section Challenge question `percentages-that-cannot-be-true` (its answers weren't wrong), so `two-samples-exactly-equal` (1520) replaces the question (written in this review, so nobody else has solved it) |
+| `meth.functions.quadratic-equations`, 2026-12-24 16:10 | 2027-01-01 20:32 | 5 | 1: the rubric of `fading-squared-term` (a) left out solving for 1/x. No answers were wrong |
+| `meth.probability.conditional`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 2: `fair-choice-from-an-unfair-coin` was the Section Challenge question `fair-tosses-from-a-bent-coin`, with the same rule and the same two results (its answers weren't wrong), so `every-win-makes-the-next-likelier` (1580) replaces it (written in this review, so nobody else has solved it); the rubric of `same-both-ways-round` (b) left out the proof with the multiplication rule |
+| `meth.differentiation.curve-sketching`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 1: the rubric of `which-side-of-the-middle` left out the proof that compares heights on either side of the midpoint. No answers were wrong |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 1: the rubric of `two-kinds-of-drag` (c) left out the proof by completing the square. No answers were wrong |
+| `meth.trigonometry.equations`, 2026-12-24 16:14 | 2027-01-01 20:32 | 4 of 4 left | 0. The fifth, `shift-that-leaves-no-solution`, was already taken out |
+| `meth.probability.independence`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 3: the rubrics of `what-did-not-happen` (a), `adding-to-one-is-not-certain` (a) and `cross-multiplying-a-table` (a) each accepted only one of several correct arguments. No answers were wrong |
+| `meth.trigonometry.graphs`, 2026-12-24 16:14 | 2027-01-01 20:32 | 5 | 0 |
 
 ## Needs the Owner
 
