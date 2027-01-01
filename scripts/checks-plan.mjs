@@ -13,8 +13,8 @@ const UNITS = {
   engine: { tests: ["packages/engine/test"], typecheck: "pnpm --filter @intellectify/engine typecheck", importedBy: ["content", "web"] },
   checker: { tests: ["packages/checker/test"], typecheck: "pnpm --filter @intellectify/checker typecheck", importedBy: ["content", "web"] },
   content: { tests: ["packages/content/test"], typecheck: "pnpm --filter @intellectify/content typecheck", importedBy: ["web", "worker"] },
-  // Imported by nothing yet: add web and worker here when they use it.
-  game: { tests: ["packages/game/test"], typecheck: "pnpm --filter @intellectify/game typecheck", importedBy: [] },
+  // Add worker here when it runs the game.
+  game: { tests: ["packages/game/test"], typecheck: "pnpm --filter @intellectify/game typecheck", importedBy: ["web"] },
   web: { tests: ["apps/web/src"], typecheck: "pnpm --filter @intellectify/web typecheck", importedBy: [] },
   worker: { tests: ["worker"], typecheck: "pnpm exec tsc --noEmit -p worker", importedBy: [] },
   scripts: { tests: ["scripts"], typecheck: null, importedBy: [] },
@@ -41,6 +41,8 @@ const RULES = [
   [/^content\/questions\//, { content: true, verify: true }],
   [/^content\/cards\//, { content: true, cards: true, contentTests: true }],
   [/^content\/(curriculum|economy\.yaml|achievements\.yaml)/, { content: true, contentTests: true, cards: true }],
+  // The game manual is part of the web app, not the content build.
+  [/^content\/change-of-state\/manual\//, { units: ["web"], build: true }],
   [/^content\//, { content: true }],
   // The code that checks questions: SymPy runs again over every question.
   [/^scripts\/verify_(questions|geometry)\.py$/, { verify: true }],

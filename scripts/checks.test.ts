@@ -39,8 +39,13 @@ describe("planChecks", () => {
   });
 
   it("checks the game package when it or its prototype changes", () => {
-    expect(ids(["packages/game/src/resolve.ts"])).toEqual(["typecheck:game", "tests"]);
-    expect(ids(["scripts/frontline_play.py"])).toEqual(["typecheck:game", "tests"]);
+    const plan = ["sync", "typecheck:game", "typecheck:web", "tests", "content", "build"];
+    expect(ids(["packages/game/src/resolve.ts"])).toEqual(plan);
+    expect(ids(["scripts/frontline_play.py"])).toEqual(plan);
+  });
+
+  it("checks the web app when the game manual changes", () => {
+    expect(ids(["content/change-of-state/manual/battles.md"])).toEqual(["sync", "typecheck:web", "tests", "content", "build"]);
   });
 
   it("re-runs SymPy when the code that checks answers changes", () => {

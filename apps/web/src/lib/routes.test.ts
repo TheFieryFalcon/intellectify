@@ -13,6 +13,10 @@ describe("public pages", () => {
     // The login page needs Firebase for its buttons, so it waits.
     for (const p of ["/login", "/auth/action", "/specialist", "/privacy/x", "/specialist/practice/spec.geometry.logic"]) expect(isPrerenderedPath(p)).toBe(false);
   });
+  it("open and prerender the Change of State manual", () => {
+    for (const p of ["/manual", "/manual/", "/manual/battles"]) expect([isPublicPath(p), isPrerenderedPath(p)]).toEqual([true, true]);
+    for (const p of ["/manuals", "/manual/a/b"]) expect(isPrerenderedPath(p)).toBe(false);
+  });
   it("let a signed-out visitor open a shared problem read-only, but nothing else in the app (search engines index shared links)", () => {
     for (const p of ["/specialist/problem/spec.geometry.proof-methods.fermat-numbers", "/specialist/problem/a/"]) {
       expect(isPreviewPath(p)).toBe(true);

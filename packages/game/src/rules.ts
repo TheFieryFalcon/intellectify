@@ -59,6 +59,8 @@ export const RULES = {
   fallenCityFalls: 2,
   /** Skipped turns in a row before a bot takes the seat. */
   missedForBot: 3,
+  /** Hours on a turn before the others can vote to skip a player. */
+  skipAfterHours: 24,
 } as const;
 
 /** The Scientific Revolution's cost: 260 Insight for 3 or 4 players, 360 for more. */

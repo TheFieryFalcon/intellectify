@@ -1,6 +1,6 @@
 # Change of State: Screens and Player Experience
 
-Status: **rules built** (`packages/game`), **no screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+Status: **rules** (`packages/game`) **and manual built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
@@ -414,8 +414,10 @@ No tutorial. A manual, and tips in place.
 A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style.
 
 - **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
-- **On the site:** the same articles at `/manual`, open to anyone, prerendered and in the sitemap.
-- **Numbers come from the rules data** (`packages/game/src/rules.ts`, §14), so the manual can't disagree with the game.
+- **On the site (built):** the same articles at `/manual`, open to anyone, prerendered, with search and the contents beside each article (their own page on phones). Until the game can be played, nothing links there, it's left out of the sitemap, and search engines are told not to index it.
+- **Numbers come from the rules data** (`packages/game/src/rules.ts`, §14), so the manual can't disagree with the game. An article writes `{{fort.cost}}`, not 10, and a test fails on a number typed by hand.
+- **Diagrams are real turns.** Each is a position and some orders on one small map (`apps/web/src/lib/manual/scenes.ts`), and the picture of the result comes from the game's own resolver.
+- **Articles** are Markdown files in `content/change-of-state/manual/`. Tests check every link, number, and diagram, and the writing rules.
 
 | Group | Articles |
 |---|---|
@@ -474,7 +476,7 @@ Opened from the top bar, over the map.
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
 3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
 4. Replay, win warnings, and result screens.
-5. Phone layout, manual, and tips.
+5. Phone layout, the manual's in-game panel (the manual itself is **built**), and tips. Link the manual, add it to the sitemap, and let search engines index it once the game is open.
 6. Profile pictures, line-up, and vanities.
 7. Crossroads and Continent.
 
