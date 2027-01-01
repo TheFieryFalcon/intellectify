@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-01 16:38
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -132,6 +132,15 @@ Claim: 2027-01-01 16:38
 | `meth.functions.transformations`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 0 |
 | `meth.further-differentiation.combined-rules`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: the rubric of `each-peak-is-on-the-curve-before` (b) accepted only one way to show that the two heights are equal. No answers were wrong |
 | `meth.further-differentiation.concavity`, 2026-12-24 13:40 | 2027-01-01 15:31 | 5 | 1: `greatest-sum-of-three-sines` was the Section Challenge question `greatest-triangle-in-a-circle` (its answers weren't wrong), so `line-from-the-origin-to-a-cup` (1720) replaces it (written in this review, so nobody else has solved it) |
+| Line to a cup and seven brackets (second solver) | 2027-01-01 16:42 | 2: `line-from-the-origin-to-a-cup`, and `only-one-coefficient-matters` with its new part (a) | 0 |
+| `meth.logarithms.log-laws`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 0 |
+| `meth.proportions.margin-of-error`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 2: `price-of-privacy` was `a-coin-that-keeps-secrets` in `meth.proportions.sample-proportions`, with the same coin, the same estimate and the same comparison with direct answers (its answers weren't wrong), so `a-poll-that-keeps-calling` (1490) replaces it (written in this review, so nobody else has solved it); the rubric of `small-group-in-a-large-survey` (c) asked for a remark about the large sample that the prompt doesn't ask for |
+| `meth.trigonometry.triangles`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 2: the rubrics of `when-the-known-angle-is-obtuse` accepted only the sine rule, but the cosine rule works too; the rubric of `triangle-inside-a-triangle` (a) left out the proof from bases and heights. No answers were wrong |
+| `meth.further-differentiation.increments`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 1: the rubric of `many-small-steps-to-e` (c) accepted only one way to compare the two estimates. No answers were wrong |
+| `meth.trigonometry.equations`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 0 |
+| `meth.continuous.normal`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 1: `how-unusual-can-one-be` was the result of `how-far-out-can-one-card-be` in `meth.discrete.linear-changes`, for n scores in place of 3 (it wasn't wrong), so `same-score-in-a-larger-group` (1620) replaces it (written in this review, so nobody else has solved it) |
+| `meth.discrete.binomial`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 2: `mean-limits-the-chance` needs a calculator in part (c), but wasn't marked as needing one; the solution of `average-without-the-zeros` wrote "1N". No answers were wrong |
+| `meth.continuous.normal-probabilities`, 2026-12-24 14:21 | 2027-01-01 16:42 | 5 | 0 |
 
 ## Needs the Owner
 
