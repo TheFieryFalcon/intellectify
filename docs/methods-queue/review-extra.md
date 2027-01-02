@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 03:33
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -230,8 +230,17 @@ Claim: 2027-01-02 03:33
 | `meth.integrals.initial-conditions`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 2: part (a) of `one-line-two-curves` was the practice question `resting-on-the-axis` in `meth.differentiation.antiderivatives` with a sloping line in place of the x-axis, so `gradient-from-the-gap` (1590) replaces it (written in this review, so nobody else has solved it); the rubric of `when-the-gradient-has-a-mirror` (a) left out proofs with integrals. No answers were wrong |
 | `meth.logarithms.log-graphs`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 0 |
 | `meth.proportions.sampling`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 0 |
+| Motion and initial conditions replacements (second solver) | 2027-01-02 03:36 | 2, all variants: `opposite-ways` and `gradient-from-the-gap` | 0 |
+| `meth.trigonometry.equations`, 2026-12-24 18:49 | 2027-01-02 03:36 | 5 | 0 |
+| `meth.logarithms.ln-problems`, 2026-12-24 18:49 | 2027-01-02 03:36 | 5 | 1: the rubric of `a-score-that-rewards-honesty` (a) left out the proof from ln u ≤ u − 1 |
+| `meth.sequences.arithmetic`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 2: `one-start-that-works` used tₙ₊₁ = 2tₙ − 3n + 1, a rule that multiplies and adds, which is out of scope, so `products-that-fix-the-start` (1600) keeps its idea with another rule (written in this review, so nobody else has solved it); `two-candles-one-length` could be read as both candles getting shorter at the same rate, and now says that each has its own. No answers were wrong |
+| `meth.sequences.arithmetic-series`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 3: `testing-a-total` was the practice question `a-test-for-triangular-totals` in `meth.functions.quadratic-equations` (the same test with 8T + 1, then finding n), so `making-up-the-losses` (1440) replaces it (written in this review, so nobody else has solved it); the rubric of `squares-added-and-subtracted` (b) left out adding the pairs as an arithmetic series, and that of `one-number-from-every-row` (b) left out swapping rows. No answers were wrong |
+| `meth.trigonometry.modeling`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 0 |
+| `meth.continuous.expectation`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 1: the rubric of `how-many-can-wait-so-long` (c) left out the proof that the inequality in (a) is strict |
+| `meth.differentiation.first-principles`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 1: the rubric of `trapped-between-two-graphs` (b) left out the proof that covers both signs of h at once |
+| `meth.discrete.binomial-problems`, 2026-12-24 19:11 | 2027-01-02 03:36 | 5 | 2: part (a) of `level-after-the-shootout` was `level-after-three-shots` in `meth.discrete.binomial`, with two variants the same (its answers weren't wrong), so `decided-by-the-last-game` (1510) replaces it (written in this review, so nobody else has solved it); the rubric of `a-walk-that-ends-where-it-began` left out comparing m heads directly in (b), and using part (b) in (c) |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 18:40 and 18:49 batches, which nobody else has solved: `opposite-ways` and `gradient-from-the-gap`.
+- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 19:09 and 19:11 batches, which nobody else has solved: `products-that-fix-the-start`, `making-up-the-losses` and `decided-by-the-last-game`.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
