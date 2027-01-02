@@ -7,6 +7,7 @@
   import type { Person, TurnLog } from "$lib/game/view";
   import Avatar from "./Avatar.svelte";
   import { lookColor } from "./mapParts";
+  import Rating from "./Rating.svelte";
   import Replay from "./Replay.svelte";
   import GameMap from "./GameMap.svelte";
   import Territory from "./Territory.svelte";
@@ -56,7 +57,7 @@
             <td>{ordinal(result.places[q]!)}</td>
             <td class="who"><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={28} on />{p.name}{#if q === you}<i>you</i>{/if}</td>
             <td class="n who">{result.scores[q]}</td>
-            <td class="n">{p.rating + ratings[q]!}{p.provisional ? "?" : ""} <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
+            <td class="n"><Rating rating={p.rating + ratings[q]!} provisional={p.provisional} /> <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
             <td>{#each mine as a}{a.name} <span class="for">({a.detail})</span>{/each}</td>
           </tr>
         {/each}

@@ -1567,7 +1567,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
 - **Effects, in practice:**
   - They run in CSS and SVG only, the title stays real, selectable text, and contrast passes WCAG AA.
   - On leaderboard rows the effect plays only on hover or focus, so long lists stay calm and cheap. It plays in full on profiles, in lobbies and in the achievement's full-screen celebration.
-  - On a Change of State line-up card, a title is lettered in its tier's material instead (docs/change-of-state.md §4.2).
+  - On a Change of State line-up card, a title is in italics beside its gem instead (docs/change-of-state.md §4.2).
   - Reduced motion shows a still frame.
   - A preview of every title is at `/dev/titles`.
 
@@ -2093,6 +2093,17 @@ Every player has an Elo rating **for each game mode**: Change of State, Divide, 
 - Ratings never go below 100.
 - **Rated games need signed-in accounts.** After 3 rated games in a day against the same opponent (1v1) or the same group (Change of State), more games that day are unrated, so a second account can't farm a rating.
 
+**Tiers:** 200 points each, in the materials of the six highest level tiers (§12.4).
+
+| Tier | Rating | Material |
+|---|---|---|
+| Novice | Below 1200 | Diamond |
+| Beginner | 1200–1399 | Ruby |
+| Journeyman | 1400–1599 | Tanzanite |
+| Expert | 1600–1799 | Vibranium |
+| Master | 1800–1999 | Solarium |
+| Grandmaster | 2000 and up | Antimatter |
+
 **1v1 modes** (Divide, Dare, Race) use standard Elo:
 - expected score E = 1 / (1 + 10^((R_opponent − R_self) / 400));
 - the new rating is R + K × (S − E), where S is 1 for a win, 0.5 for a draw and 0 for a loss.
@@ -2102,7 +2113,7 @@ Every player has an Elo rating **for each game mode**: Change of State, Divide, 
 - Each player's change is (K ÷ (N − 1)) × Σ over opponents of (S − E), where N is the number of players. This keeps a 6-player game's swing comparable to a 1v1.
 
 **Display and storage:**
-- Elo shows next to names in lobbies, on profiles (current and peak, per mode) and on per-mode leaderboards (§12.2).
+- Elo shows with its tier ("Expert 1688") next to names in lobbies, on profiles (current and peak, per mode) and on per-mode leaderboards (§12.2).
 - Ratings live in `users/{uid}/ratings/{mode}` (rating, games played, peak, provisional) and are written only by the Worker, never by clients (§15.6).
 - Elo is shared across all courses for now. If course scope turns out to matter, ratings could be split per course later (§19).
 

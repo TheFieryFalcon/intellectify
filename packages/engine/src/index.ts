@@ -8,3 +8,4 @@ export * from "./selection.js";
 export * from "./level.js";
 export * from "./calendar.js";
 export * from "./economy.js";
+export * from "./elo.js";

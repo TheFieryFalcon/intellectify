@@ -69,22 +69,24 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 Plays for everyone at once when the last player is ready, about 10 seconds.
 
 - **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
-- **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture sits above the name.
-- **Level shows in the name's lettering, and rarity in the title's.** Each is made of its tier's material, with a 1px dark edge so it reads on any player's color. The banner, the picture, and the rest of the card are never covered or changed.
+- **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** with its tier (SPEC §15.7, with "?" while provisional). Their profile picture sits above the name.
+- **Level, rating, and title each show their tier in their own way.** All three use the site's tier materials (SPEC §12.4), with a 1px dark edge so they read on any player's color. The banner, the picture, and the rest of the card are never covered or changed.
+  - **Level** fills the letters of the name. From Diamond, names are also larger where the card is wide enough.
+  - **Rating** is its tier's name and the number in plain text, on a thin line of the material ("Expert 1688"). The result table (§10.3) shows it the same way.
+  - **Title** is in italics, in its rarity's color, beside its gem. Solarium titles have light passing over them, and Antimatter titles run through the spectrum. Axiom titles are ink small caps with ∈, as on profiles.
 
-| Tier | Lettering |
+| Level tier | The name's letters |
 |---|---|
 | Basic | Plain |
 | Bronze, Silver, Gold, Platinum | Two-tone metal, still |
-| Diamond, Ruby, Tanzanite | Cut facets, with a band of light passing every few seconds. From Diamond, names are also larger where the card is wide enough |
+| Diamond, Ruby, Tanzanite | Cut facets, with a band of light passing every few seconds |
 | Vibranium | Metal with light rippling through it |
 | Solarium | Heat rising through the letters |
 | Antimatter | Black, with a moving iridescent rim |
-| Axiom titles | Ink small caps with ∈, as on profiles |
 
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
-- **Afterward** it can be opened again from Players. Reduced motion shows every card at once, with the lettering still.
+- **Afterward** it can be opened again from Players. Reduced motion shows every card at once, with nothing moving.
 
 ### 4.3 Starts
 

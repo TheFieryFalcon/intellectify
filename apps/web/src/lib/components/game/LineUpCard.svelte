@@ -1,16 +1,13 @@
 <script lang="ts">
   /** One player's card in the line-up (docs/change-of-state.md §4.2). */
   import type { Person } from "$lib/game/view";
-  import { loadTitles, titles } from "$lib/titles.svelte";
-  import Title from "$lib/components/economy/Title.svelte";
   import Avatar from "./Avatar.svelte";
   import Lettering from "./Lettering.svelte";
   import LineUpBanner from "./LineUpBanner.svelte";
+  import Rating from "./Rating.svelte";
+  import TitleLine from "./TitleLine.svelte";
   import { lookColor } from "./mapParts";
   let { person, delay = null }: { person: Person; delay?: number | null } = $props();
-  loadTitles();
-  /** The title's rarity: its achievement's tier, or "axiom". */
-  const rarity = $derived(person.title ? titles.map[person.title]?.kind : undefined);
   const tier = $derived(person.level.tier.key);
   /** Gems and up are set large, where the card is wide enough for the longest word. */
   const big = $derived(!["basic", "bronze", "silver", "gold", "platinum"].includes(tier) && person.name.split(" ").every((w) => w.length <= 11));
@@ -20,8 +17,9 @@
   <LineUpBanner id={person.banner} />
   <Avatar name={person.name} {tier} look={person.look} size={104} on />
   <h3 class:big><Lettering text={person.name} {tier} /></h3>
-  <p>Level {person.level.level}<br />Rating {person.rating}{person.provisional ? "?" : ""}</p>
-  <p class="title">{#if rarity === "axiom"}<Title title={person.title!} />{:else if person.title}<Lettering text={person.title} tier={rarity ?? "basic"} />{/if}</p>
+  <p>Level {person.level.level}</p>
+  <p class="rated"><Rating rating={person.rating} provisional={person.provisional} /></p>
+  <p class="title">{#if person.title}<TitleLine title={person.title} />{/if}</p>
 </article>
 
 <style>
@@ -29,8 +27,8 @@
   p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; }
   h3 { margin: 18px 0 0; font-size: 24px; overflow-wrap: anywhere; }
   @container (min-width: 190px) { .big { font-size: 40px; } }
-  .title { min-height: 1.6em; font-size: 18px; font-weight: 600; --ink: currentColor; }
-  .title :global(.in) { color: inherit; }
+  .rated { font-weight: 600; margin-bottom: 6px; }
+  .title { margin-top: 8px; min-height: 1.6em; font-size: 18px; }
   .enter { animation: slide 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) var(--delay) both; }
   .enter.fold { animation-name: fold; }
   .enter.draw { animation-name: draw; animation-duration: 1s; }
