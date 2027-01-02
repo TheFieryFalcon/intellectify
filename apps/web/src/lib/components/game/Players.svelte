@@ -74,7 +74,7 @@
   </div>
 {:else}
   {#each offers as o}
-    <div class="offer">
+    <div class="offer block" style:--c={lookColor(board.look(o.from))}>
       <span>{view.people[o.from]!.name} offers {o.kind === "ally" ? "an alliance" : "to end your alliance"}</span>
       <button class="btn" onclick={() => (board.panel = { kind: "ally", seat: o.from })}>View</button>
     </div>
@@ -119,7 +119,7 @@
   .list .tags { padding-left: 44px; }
   .tags .btn { padding: 0; }
   .tags > span { margin-right: 8px; font-weight: 600; }
-  .offer { flex: none; padding: 9px 16px; background: var(--region); }
+  .offer { flex: none; margin-bottom: 5px; padding: 9px 16px; }
   .one { flex: 1 0 auto; padding: 8px 20px 20px; }
   h3 { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; font-size: 24px; overflow-wrap: anywhere; }
   h3 + p { margin: 0 0 4px; }

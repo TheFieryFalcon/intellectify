@@ -56,7 +56,7 @@
   nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
   nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .more { position: relative; }
-  .menu { position: absolute; right: -20px; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; }
+  .menu { position: absolute; right: 0; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; }
   .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; }
   .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
   kbd { font: inherit; opacity: 0.7; }

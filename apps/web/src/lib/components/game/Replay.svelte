@@ -87,7 +87,7 @@
       <button class="btn" aria-label="Next" disabled={over} onclick={() => { playing = false; next(); }}>›</button>
     </div>
     {#if at < turns.length - 1}<button class="btn" onclick={() => { at++; step = 0; }}>Next turn</button>{/if}
-    <button class="btn primary" onclick={onclose}>{finished || over ? done : turns.length > 1 ? "Skip all" : "Skip"}</button>
+    <button class="btn done" onclick={onclose}>{finished || over ? done : turns.length > 1 ? "Skip all" : "Skip"}</button>
   </header>
   <div class="cols">
     <main>
@@ -117,14 +117,14 @@
   h1 { margin: 0; font-size: 24px; }
   .controls { display: flex; align-items: baseline; gap: 16px; margin-left: auto; }
   .controls .btn { text-decoration: none; font-size: 15px; }
-  header > .btn.primary { background: var(--region); color: var(--ink); display: grid; place-content: center; align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 15px; }
+  .done { margin-right: 20px; font-size: 15px; }
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   main { position: relative; overflow: hidden; }
   aside { overflow-y: auto; }
   ol { list-style: none; margin: 0; padding: 0 0 12px; }
-  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.4; }
-  li button:hover { background: var(--region); }
-  li.now button { background: var(--region); }
+  li button { width: 100%; display: grid; justify-items: start; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.4; }
+  li:not(.now) button:hover b { text-decoration: underline; text-underline-offset: 4px; }
+  li.now b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
     .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 20px 14px; background: var(--bg); font-size: 15px; line-height: 1.4; animation: in 0.2s ease-out; }
   .caption b { margin-right: 14px; font-size: 18px; }
   @keyframes in { from { opacity: 0; } }

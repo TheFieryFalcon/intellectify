@@ -227,7 +227,7 @@
   .asking[hidden] { display: none; }
   .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
-  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--region); }
+  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--bg); }
   .suggesting b { font-size: 15px; }
   .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; }
   select { font: inherit; }

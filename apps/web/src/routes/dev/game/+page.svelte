@@ -21,7 +21,7 @@
 
   const SCREENS = [
     ["games", "Games List"], ["lobby", "Lobby"], ["line-up", "Line-up, 4 Players"], ["line-up-7", "Line-up, 7 Players"], ["line-up-top", "Line-up, High Levels"], ["starts", "Starts"], ["tie", "Starts with a Tie"],
-    ["turn", "Your Turn"], ["orders", "Orders Given"], ["fall", "A Fall, Late On"], ["replay", "Replay"], ["broken", "Replay, Alliance Broken"], ["victory", "Victory"], ["result", "Result"], ["missed", "Missed 2 Turns"],
+    ["turn", "Your Turn"], ["orders", "Giving Orders"], ["fall", "A Fall, Late On"], ["replay", "Replay"], ["broken", "Replay, Alliance Broken"], ["victory", "Victory"], ["result", "Result"], ["missed", "Missed 2 Turns"],
   ] as const;
   type Screen = (typeof SCREENS)[number][0];
   const screen = $derived((SCREENS.find(([id]) => id === page.url.searchParams.get("screen"))?.[0] ?? "games") as Screen);

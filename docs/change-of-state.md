@@ -168,10 +168,14 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 **Look:** flat blocks of the players' colors on white (on near-black in dark mode), in the site's fonts.
 
 - **Color runs to the edges.** Players, the selected region, the line-up, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
+- **Each fill means one thing:**
+  - **A player's color** is that player's: their land, row, card, or offer. Yours is also what's yours to press.
+  - **Gray** is nobody's: an open region, seat, or slot. A stronger gray is one you can pick now.
+  - **No other fills.** What's selected or current has a 2 px underline. Notices, popups, and other buttons have no fill, and what opens over the map is the page's own surface in a 1 px edge.
 - **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size. A selected tab is underlined, at the same size and weight as the rest.
 - **Profile pictures** go wherever a player is listed, and with each chat message.
 - **Size follows importance:** the question, a player's score, your resources, and the troops you're setting are 18. Their labels are 13.
-- **One line weight:** every underline is 2 px, and every gap on the map is the same. Radios, sliders, and checkboxes are drawn in the text's color, and what opens over the map has the neutral gray of its tiles.
+- **One line weight:** every underline is 2 px, and every gap on the map is the same. Radios, sliders, and checkboxes are drawn in the text's color.
 - **No** cards, shadows, pills, tints, dividers, or icons where a word will do.
 
 `lib/components/game/game.css` holds the shared styles.
@@ -236,7 +240,7 @@ Three steps, in order: **Replay → Supply → Orders**. Only orders are locked 
 
 ### 7.1 Supply
 
-- **One question a turn.** Choose a tier (1 to 4, with its pay: 3, 9, 18, 30) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
+- **One question a turn.** Choose a tier (1 to 4, with its pay: 3, 9, 18, 30) and what it pays, **Troops** or **Insight**. **Open question** opens it at once, with nothing to confirm, and uses it up.
 - **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Iterate Mode. **Give up** counts as a wrong answer. A half-typed answer is kept.
 - **The answer** shows at once: **+18 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Go to orders**.
 - **Skipping it:** **Go to orders** is always there. Before the question is opened it asks **Skip this turn's question?** There's no coming back to Supply that turn. An opened question must be answered or given up first.

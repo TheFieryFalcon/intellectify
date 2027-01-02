@@ -10,7 +10,6 @@
   const supply = $derived(board.view.supply);
   let tier = $state<Tier>(2);
   let pays = $state<Pays>("troops");
-  let warned = $state(false);
   let skipping = $state(false);
   let refused = $state<string | null>(null);
   const tiers: Tier[] = [1, 2, 3, 4];
@@ -19,7 +18,6 @@
   const mine = $derived(board.suggesting ? [] : board.problems);
   const stuck = $derived(mine.some((w) => w !== null));
   function open() {
-    if (!warned) return void (warned = true);
     refused = board.do.open(tier, pays);
   }
 </script>
@@ -39,14 +37,14 @@
     <div class="pad">
       <div class="tiers" data-tip="supply" role="radiogroup" aria-label="Tier">
         {#each tiers as t}
-          <button role="radio" aria-checked={tier === t} disabled={!board.view.questions[t]} onclick={() => { tier = t; warned = false; }}><span>Tier {t}</span><span>{board.view.questions[t] ? `+${RULES.pay[t]}` : "None left"}</span></button>
+          <button role="radio" aria-checked={tier === t} disabled={!board.view.questions[t]} onclick={() => (tier = t)}><span>Tier {t}</span><span>{board.view.questions[t] ? `+${RULES.pay[t]}` : "None left"}</span></button>
         {/each}
       </div>
       <div class="choice" role="radiogroup" aria-label="Paid in">
         <button role="radio" aria-checked={pays === "troops"} onclick={() => (pays = "troops")}>Troops</button>
         <button role="radio" aria-checked={pays === "insight"} onclick={() => (pays = "insight")}>Insight</button>
       </div>
-      <button class="btn primary big" disabled={!board.view.questions[tier]} onclick={open}>{warned ? `Open it, your one question this turn` : "Open question"}</button>
+      <button class="btn primary big" disabled={!board.view.questions[tier]} onclick={open}>Open question</button>
       {#if refused}<p class="bad" role="alert">{refused}</p>{/if}
       {#if skipping}
         <div class="sure"><span>Skip this turn's question?</span><button class="btn" onclick={() => board.do.toOrders()}>Skip</button><button class="btn quiet" onclick={() => (skipping = false)}>Keep</button></div>
@@ -110,8 +108,9 @@
   .tiers button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 7px 20px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .tiers button span:last-child { font-weight: 600; }
   .tiers button:disabled { opacity: 0.4; cursor: default; }
-  .tiers button:hover:not(:disabled, [aria-checked="true"]) { background: color-mix(in srgb, var(--region) 50%, var(--bg)); }
-  .tiers button[aria-checked="true"] { background: var(--region); font-weight: 600; }
+  .tiers button span:first-child { border-bottom: 2px solid transparent; }
+  .tiers button:hover:not(:disabled) span:first-child { border-color: var(--line); }
+  .tiers button[aria-checked="true"] span:first-child { border-color: currentColor; }
   .pad .btn.big, footer .btn.big { margin: 0 -20px; width: calc(100% + 40px); min-height: 52px; padding: 8px 20px; align-items: center; justify-content: flex-start; font-size: 18px; line-height: 1.4; font-weight: 600; }
   .pad > .btn:not(.primary) { justify-self: start; }
   .sure { display: flex; flex-wrap: wrap; gap: 0 18px; }

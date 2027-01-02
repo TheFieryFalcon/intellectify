@@ -86,9 +86,9 @@
   .acts { display: flex; align-items: center; gap: 18px; }
   .acts .primary { padding: 5px 14px; }
   /* Points at its subject, with the panel's own edge around it. */
-  i { position: absolute; width: 14px; height: 14px; background: var(--region); border: solid var(--bg); border-width: 5px 5px 0 0; box-sizing: content-box; }
-  .right i { left: -11px; top: var(--nub); transform: translateY(-50%) rotate(-135deg); }
-  .left i { right: -11px; top: var(--nub); transform: translateY(-50%) rotate(45deg); }
-  .below i { top: -11px; left: var(--nub); transform: translateX(-50%) rotate(-45deg); }
-  .above i { bottom: -11px; left: var(--nub); transform: translateX(-50%) rotate(135deg); }
+  i { position: absolute; width: 14px; height: 14px; background: var(--bg); border: solid var(--edge); border-width: 1px 1px 0 0; box-sizing: content-box; }
+  .right i { left: -8px; top: var(--nub); transform: translateY(-50%) rotate(-135deg); }
+  .left i { right: -8px; top: var(--nub); transform: translateY(-50%) rotate(45deg); }
+  .below i { top: -8px; left: var(--nub); transform: translateX(-50%) rotate(-45deg); }
+  .above i { bottom: -8px; left: var(--nub); transform: translateX(-50%) rotate(135deg); }
 </style>
