@@ -128,11 +128,11 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
-| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.93 | 1.07 |
-| Florence | West coast | 2, 3 | Paris, 4 | 0.90 | 0.78 |
-| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.06 | 0.90 |
-| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.96 | 1.06 |
-| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.15 | 1.19 |
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.92 | 1.06 |
+| Florence | West coast | 2, 3 | Paris, 4 | 0.83 | 0.74 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.09 | 0.99 |
+| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 1.03 | 1.04 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.14 | 1.16 |
 
 Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random. Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Two games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, and one with four ended in an outright win. People haven't played it yet.
 

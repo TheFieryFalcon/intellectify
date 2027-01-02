@@ -11,6 +11,7 @@ import frontline_play as f
 builtins.input = lambda *_: "y"
 TURNS = 35
 ACC = {1: 0.95, 2: 0.85, 3: 0.70, 4: 0.50}  # an average student, per tier
+ROLLS = 2  # an answer's luck is rolled twice, right if either roll is, so nobody has an extreme run of misses
 NAMES = ["Ada", "Bo", "Cal", "Dev", "Eve", "Fin", "Gus"]
 ROLES = ["scientist", "warmonger", "schemer"]  # agendas/<role>.md, dealt round the seats: A, D, G scientists...
 EXPERT = {"scientist": True, "warmonger": False, "schemer": True}
@@ -99,7 +100,7 @@ def resolve():
                 assert t in ACC and k in "ti"
             except Exception:
                 fb.append(f"supply '{s}' not understood; skipped"); continue
-            if rng.random() < ACC[t]:
+            if any(rng.random() < ACC[t] for _ in range(ROLLS)):
                 p["correct"] += 1
                 if k == "i": p["insight"] += f.PAY[t]
                 else:
@@ -193,7 +194,8 @@ def setup_files(game, g):
            "SR_EXTRA": " and one other city" if two else "",
            "SR_NOTE": "; on this map a science win also needs one other city at that Fall" if two else "",
            "SEAT_EXTRA": " (on this map, also holding one other city)" if two else "",
-           "ARENA": ARENA, "GAME": D, **map_text(g)}
+           "ARENA": ARENA, "GAME": D, **map_text(g),
+           **{f"ACC{t}": f"{min(99, round(100 * (1 - (1 - a) ** ROLLS)))}%" for t, a in ACC.items()}}
     open(f"{PL}/RULES.md", "w").write(fill(open(f"{ARENA}/rules_template.md").read(), var))
     os.makedirs(f"{D}/briefs", exist_ok=True)
     tmpl = open(f"{ARENA}/brief_template.md").read()

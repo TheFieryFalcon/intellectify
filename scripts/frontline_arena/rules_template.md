@@ -9,7 +9,7 @@ All players submit orders at the same time; then everything resolves at once.
 - Every neutral city is a **city-state**: starts with 12 troops, gains 2 each Fall (max 30). Whenever one falls, every other city-state gains 3 (max 30). If you attack it and it holds, next turn it strikes back: half its troops hit your weakest region next to it; if they win, that region turns neutral.
 
 ## Each turn
-1. **Supply**: one question. Pick a tier 1-4 and whether it pays troops (t) or Insight (i). Pay if right: Tier 1 = 3, Tier 2 = 9, Tier 3 = 18, Tier 4 = 30. You are an average student: you get Tier 1 right 95% of the time, Tier 2 85%, Tier 3 70%, Tier 4 50%. Troops go to your reserve. (Questions are answered before your orders take effect, so `*` amounts below use what you earned.)
+1. **Supply**: one question. Pick a tier 1-4 and whether it pays troops (t) or Insight (i). Pay if right: Tier 1 = 3, Tier 2 = 9, Tier 3 = 18, Tier 4 = 30. You are an average student: you get Tier 1 right {ACC1} of the time, Tier 2 {ACC2}, Tier 3 {ACC3}, Tier 4 {ACC4}. Choose as a real student would: a lower tier when a miss would hurt (a city under threat, or one answer short of a tech) and after a wrong answer. Troops go to your reserve. (Questions are answered before your orders take effect, so `*` amounts below use what you earned.)
 2. **Orders** (all optional):
    - `place {R1} 5` put 5 reserve troops on your region {R1} (`place {R1} *` = all free reserve). Placed troops hold there this turn: they can move, support or bombard from the next turn.
    - `move {R1} {R2} 4` move 4 troops from {R1} into a neighboring region; an attack if it isn't yours (`*` = all free troops there). Leaving a region empty keeps it yours unless someone moves in.

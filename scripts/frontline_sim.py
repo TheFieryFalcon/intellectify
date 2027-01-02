@@ -64,6 +64,11 @@ SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home c
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 3, 2: 9, 3: 18, 4: 30}
 CAMPAIGN_QUESTIONS = 1  # a turn (§15.4a)
+# Real students don't miss at random: Campaign bots drop to a tier they're sure of when a miss would hurt (careful_tier),
+# and an answer's luck is rolled twice, right if either roll is, so nobody has an extreme run of misses.
+LUCK_ROLLS = 2
+CAREFUL = True
+SURE = 0.85           # how likely a careful answer has to be right
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
 
@@ -287,6 +292,7 @@ class Player:
     sr_turn: int | None = None
     correct: int = 0
     sr_failed: bool = False
+    missed: bool = False  # the last answer was wrong
 
 
 class Game:
@@ -353,7 +359,7 @@ class Game:
                 p.reserve += got
             return
         pay = CAMPAIGN_PAY
-        tier = max(pay, key=lambda t: pay[t] * acc[t])
+        chance = {t: 1 - (1 - acc[t]) ** LUCK_ROLLS for t in pay}
         want_insight = any(t not in p.techs for t in p.strat.techs)
         share = p.strat.insight
         if p.strat.press_rush:
@@ -362,7 +368,9 @@ class Game:
             share = 0.0
         for _ in range(CAMPAIGN_QUESTIONS):
             as_insight = want_insight and self.rng.random() < share
-            if self.rng.random() < acc[tier]:
+            tier = self.careful_tier(p, chance, as_insight) or max(pay, key=lambda t: pay[t] * chance[t])
+            p.missed = self.rng.random() >= chance[tier]
+            if not p.missed:
                 p.correct += 1
                 if as_insight:
                     p.insight += pay[tier]
@@ -370,20 +378,46 @@ class Game:
                     p.reserve += pay[tier]
                     if "Printing Press" in p.techs:
                         p.insight += pay[tier] // 2
+        name, cost = self.next_tech(p)
+        if name and p.insight >= cost:
+            p.insight -= cost
+            p.techs.add(name)
+            if name == "Scientific Revolution":
+                p.sr_turn = turn
+
+    def next_tech(self, p: Player) -> tuple[str | None, int]:
+        """The first tech on the player's list they don't have and may research, and its cost."""
         for t in p.strat.techs:
-            if t in p.techs:
-                continue
             cost, need = TECHS[t]
-            if t == "Scientific Revolution":
-                cost = SR_COST[len(self.players)]  # a solo race, so it costs more where a fair share is smaller
-            if need and need not in p.techs:
+            if t not in p.techs and (not need or need in p.techs):
+                # the Scientific Revolution is a solo race, so it costs more where a fair share is smaller
+                return t, SR_COST[len(self.players)] if t == "Scientific Revolution" else cost
+        return None, 0
+
+    def careful_tier(self, p: Player, chance: dict[int, float], as_insight: bool) -> int | None:
+        """The tier a careful student takes when avoiding a miss matters more than the pay, or None when it doesn't."""
+        if not CAREFUL:
+            return None
+        sure = [t for t in CAMPAIGN_PAY if chance[t] >= SURE] or [1]
+        if as_insight:  # one sure answer buys the next tech
+            name, cost = self.next_tech(p)
+            enough = [t for t in sure if name and p.insight + CAMPAIGN_PAY[t] >= cost]
+            if enough:
+                return min(enough)
+        return max(sure) if p.missed or self.in_danger(p) else None
+
+    def in_danger(self, p: Player) -> bool:
+        """An army next door could take one of the player's cities."""
+        for c in self.city:
+            if self.owner[c] != p.pid:
                 continue
-            if p.insight >= cost:
-                p.insight -= cost
-                p.techs.add(t)
-                if t == "Scientific Revolution":
-                    p.sr_turn = turn
-            break  # buy in priority order
+            near = Counter()
+            for r, water in self.map.adj[c]:
+                if self.enemy(p, r) and (not water or "Navigation" in self.players[self.owner[r]].techs):
+                    near[self.owner[r]] += self.troops[r]
+            if near and max(near.values()) >= self.troops[c] * (1.5 if self.fort[c] else 1):
+                return True
+        return False
 
     def defended(self, p: Player) -> bool:
         """Home strength against the biggest force any one enemy has within 3 regions, reserve included."""
