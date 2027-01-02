@@ -69,7 +69,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 Plays for everyone at once when the last player is ready, about 10 seconds.
 
 - **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
-- **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture fills the bottom, or a giant first letter that runs off the corner.
+- **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture sits above the name.
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
 - **Afterward** it can be opened again from Players. Reduced motion shows every card at once.
@@ -106,7 +106,7 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 | Element | How |
 |---|---|
 | Owner | The whole tile in their color, with a white gap around each player's territory. Neutral regions are gray, and the sea is the background |
-| Troops | A white number, as big as the army. City-states have a black one, and an empty region shows nothing |
+| Troops | A white number. City-states have a black one, and an empty region shows nothing |
 | City | A small white shape under the troops. Each color has its own fixed **shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles). City-states have a black ring. A **city style** (§11) replaces the shape |
 | Home city | The city inside a ring |
 | Fort | A wall under the city |
@@ -151,13 +151,12 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 ## 6. Screens
 
-**Look:** flat blocks of the players' colors on white (on near-black in dark mode), and one typeface, the site's serif. It breaks the usual rules of a tidy interface where it matters:
+**Look:** flat blocks of the players' colors on white (on near-black in dark mode), in the site's fonts.
 
-- **Size means something.** An army's number is as big as the army, a score as the score, a roll as the roll, a tier's pay as the pay, and a tech's price as the price.
-- **Your move is the biggest thing.** **Submit**, **Open question**, and **Ready** are slabs in your color that run into the corner of the screen. The lobby's code fills its width, and a game waiting on you towers over the rest of the games list.
-- **Color runs to the edges.** Players, regions, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame, gap, or margin around them.
-- **Nothing is gray.** What matters less is smaller. A finished step is crossed out.
-- **No** cards, rounded corners, shadows, pills, tints, dividers, or icons where a word will do.
+- **Color runs to the edges.** Players, the selected region, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
+- **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size.
+- **Profile pictures** go wherever a player is listed, and with each chat message.
+- **No** cards, shadows, pills, tints, dividers, or icons where a word will do.
 
 `lib/components/game/game.css` holds the shared styles.
 
@@ -191,7 +190,7 @@ The site header gives way to the game's own bar, to leave the map the height.
 
 ### 6.2 Players
 
-One row each, by score: a block of their color, taller the higher the score, with their shape, name, score, cities, reserve, techs count, and **Submitted** once they have. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
+One row each, by score: a block of their color, with their picture, shape, name, score, cities, reserve, techs count, and **Submitted** once they have. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
 
 ### 6.3 Phone
 
@@ -379,7 +378,7 @@ Opens by itself the first time you come back after a turn resolves. About 20 sec
 5. **Fall:** city income counts up (Falls only).
 6. **News:** techs, science alerts, win warnings, players out.
 
-**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: the two players' colors tear apart down the middle, with **Dev broke your alliance** on one side and the stake and the breaker's Infamy on the other. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
+**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: the two players' colors, with their pictures, tear apart down the middle, with **Dev broke your alliance** on one side and the stake and the breaker's Infamy on the other. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
 
 **Reduced motion** shows each step as a still frame. Everything in the replay is also a text list beside it, which screen readers use.
 
@@ -398,7 +397,7 @@ The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested
 
 ### 10.3 The end
 
-1. **Victory:** full screen, in the winner's color, with **Bo wins** as wide as the screen, their **victory effect**, and how they won.
+1. **Victory:** full screen, in the winner's color, with their picture, **Bo wins**, their **victory effect**, and how they won.
 2. **Result:** places, scores, and rating changes, then:
    - **Awards:** up to one a player, from the game's record: Most Cities Taken, Longest Siege Held, Never Lost a City, Most Alliances Kept, Most Alliances Broken, Best Accuracy, Hardest Questions, Kingmaker (most troops spent backing others). A tie gives none.
    - **Territory:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke.
@@ -416,7 +415,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 - **Upload:** pick an image and crop it to a square. The browser shrinks it to 256 × 256 WebP, which drops the file's location and camera data, before it's sent.
 - **Check:** the Worker sends it to **Sightengine** (nudity, violence and weapons, offensive symbols). A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
 - **Limits:** signed-in accounts only, 5 uploads a day each. Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 3 a picture, so about 660 pictures a month; confirm against `request.operations` in its replies.
-- **Default:** the first letter of the name on the level tier's color, or in a game the letter alone in white on their game color. Google's photo is never used.
+- **Default:** the first letter of the name on the level tier's color, or in a game on their game color. On a block of that color, it's a white circle with the letter in the color. Google's photo is never used.
 - **Owner:** **Remove picture** on `/admin/bans`.
 - **Privacy Policy:** name Sightengine, what it's sent, and what's stored, in the same change.
 

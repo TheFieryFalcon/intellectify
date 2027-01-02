@@ -215,9 +215,9 @@
 
 <style>
   .game { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 270px; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 276px minmax(0, 1fr) 270px; }
   aside { min-height: 0; display: flex; flex-direction: column; }
-  .players { flex: 7 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+  .players { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
   .talk { flex: 3 1 0; min-height: 0; }
   .region { flex: 0 1 auto; max-height: 52%; overflow-y: auto; }
   .region:not(.block) { background: var(--region); }
@@ -227,13 +227,13 @@
   .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
   .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--ink); color: var(--bg); }
-  .suggesting b { font-size: 24px; }
+  .suggesting b { font-size: 15px; }
   .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; background: var(--bg); color: var(--ink); }
   select { font: inherit; }
   option { color: #111; }
-  .find input { width: 260px; font-size: 24px; }
+  .find input { width: 260px; }
   .floating { position: absolute; left: 20px; bottom: 16px; z-index: 3; max-width: 320px; background: var(--bg); }
-  .cost { margin: 0 0 18px; font-size: 20px; }
+  .cost { margin: 0 0 18px; font-size: 18px; }
   .acts { display: flex; gap: 20px; }
-  @media (max-width: 1199px) { .cols { grid-template-columns: 220px minmax(0, 1fr) 236px; } }
+  @media (max-width: 1199px) { .cols { grid-template-columns: 244px minmax(0, 1fr) 236px; } }
 </style>

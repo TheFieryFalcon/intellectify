@@ -1,6 +1,7 @@
 <script lang="ts">
   /** One player's card in the line-up (docs/change-of-state.md §4.2). */
   import type { Person } from "$lib/game/view";
+  import Avatar from "./Avatar.svelte";
   import LineUpBanner from "./LineUpBanner.svelte";
   import { lookColor } from "./mapParts";
   let { person, delay = null }: { person: Person; delay?: number | null } = $props();
@@ -8,18 +9,17 @@
 
 <article class:enter={delay !== null} class={person.entrance} style="--c: {lookColor(person.look)}; --delay: {delay ?? 0}ms">
   <LineUpBanner id={person.banner} />
+  <Avatar name={person.name} tier={person.level.tier.key} look={person.look} size={104} on />
   <h3>{person.name}</h3>
-  {#if person.title}<p>{person.title}</p>{/if}
   <p>Level {person.level.level}<br />Rating {person.rating}{person.provisional ? "?" : ""}</p>
-  <span class="letter" aria-hidden="true">{person.name.slice(0, 1).toUpperCase()}</span>
+  <p class="title">{person.title ?? ""}</p>
 </article>
 
 <style>
-  /* The letter is as wide as the block and runs off its corner. */
-  article { position: relative; z-index: 0; container-type: inline-size; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 16px 20px; }
-  h3 { margin: 0; font-size: clamp(30px, 17cqw, 60px); letter-spacing: -0.04em; overflow-wrap: anywhere; }
-  p { margin: 4px 0 0; font-size: 18px; line-height: 1.25; }
-  .letter { position: absolute; z-index: -1; right: -0.06em; bottom: -0.25em; font-size: 135cqw; line-height: 1; font-weight: 600; letter-spacing: -0.05em; }
+  article { position: relative; z-index: 0; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
+  h3 { margin: 18px 0 0; font-size: 24px; overflow-wrap: anywhere; }
+  .title { min-height: 1.4em; }
+  p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; }
   .enter { animation: slide 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) var(--delay) both; }
   .enter.fold { animation-name: fold; }
   .enter.draw { animation-name: draw; animation-duration: 1s; }

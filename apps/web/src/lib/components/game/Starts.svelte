@@ -6,6 +6,7 @@
   import type { DrawnMap } from "$lib/game/maps";
   import { listed, ordinal, type Person } from "$lib/game/view";
   import GameMap from "./GameMap.svelte";
+  import Avatar from "./Avatar.svelte";
   import { lookColor } from "./mapParts";
   import { reduceMotion } from "./motion";
   import RollNumber from "./RollNumber.svelte";
@@ -77,7 +78,7 @@
       {#each draft.slots as q, i}
         {@const open = turn?.picks === "slot" && mine && q === null && settled}
         <li class:now={turn?.picks === "start" && turn.seat === q} class:block={q !== null} style:--c={q === null ? null : lookColor(people[q]!.look)}>
-          <button disabled={!open} class:open onclick={() => onpick(i)}><span>{i === draft.slots.length - 1 ? "Last" : ordinal(i + 1)}</span><b>{#if q !== null}{people[q]!.name}{:else if open}Pick{/if}</b></button>
+          <button disabled={!open} class:open onclick={() => onpick(i)}><span>{i === draft.slots.length - 1 ? "Last" : ordinal(i + 1)}</span><b>{#if q !== null}<Avatar name={people[q]!.name} tier={people[q]!.level.tier.key} look={people[q]!.look} size={20} on />{people[q]!.name}{:else if open}Pick{/if}</b></button>
         </li>
       {/each}
     </ol>
@@ -99,6 +100,7 @@
       {#each order as q (q)}
         {@const p = people[q]!}
         <li animate:flip={{ duration: reduceMotion() ? 0 : 600 }} class="block" style:--c={lookColor(p.look)}>
+          <Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={34} on />
           <span class="name">{p.name}{#if tied(q) !== null}<em>Tied at {tied(q)}</em>{/if}</span>
           {#if !(q === you && tied(q) !== null)}<span class="numbers">{#each draft.rolls[q]! as n, i (i)}<RollNumber value={n} />{/each}</span>{/if}
           {#if q === you && mine && turn?.picks === "roll"}<button class="btn primary" onclick={onroll}>{draft.rolls[q]!.length ? "Roll again" : "Roll"}</button>{/if}
@@ -124,33 +126,32 @@
 <style>
   .starts { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
   header { flex: none; height: 64px; display: flex; align-items: stretch; gap: 32px; padding-left: 20px; }
-  h1 { margin: 0; align-self: center; width: 216px; font-size: 28px; }
+  h1 { margin: 0; align-self: center; width: 216px; font-size: 24px; }
   .slots { list-style: none; display: flex; margin: 0; padding: 0; }
   .slots li { display: grid; width: 112px; }
-  .slots button { display: grid; align-content: center; text-align: left; padding: 0 14px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.15; }
+  .slots button { display: grid; align-content: center; text-align: left; padding: 0 14px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.4; }
   .slots li:not(.block) + li:not(.block) button { box-shadow: inset 2px 0 var(--bg); }
   .slots .block button { background: none; }
-  .slots b { min-height: 22px; font-size: 20px; letter-spacing: -0.02em; font-weight: 600; }
+  .slots b { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 15px; font-weight: 600; }
   .slots .open { cursor: pointer; background: var(--ink); color: var(--bg); }
-  .slots .now { width: 160px; }
-  .slots .now b { font-size: 32px; line-height: 0.95; }
-  .now-what { margin-left: auto; padding-right: 20px; align-self: center; display: flex; align-items: center; gap: 16px; font-size: 20px; }
-  .now-what span { min-width: 48px; text-align: right; font-size: 52px; line-height: 1; letter-spacing: -0.05em; font-weight: 600; }
+  .slots .now b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .now-what { margin-left: auto; padding-right: 20px; align-self: center; display: flex; align-items: center; gap: 16px; font-size: 15px; }
+  .now-what span { min-width: 48px; text-align: right; font-size: 18px; line-height: 1.4; font-weight: 600; }
   .now-what .low { color: var(--bad); }
   main { position: relative; flex: 1; overflow: hidden; }
   .side { position: absolute; inset: 0 auto 0 0; width: 268px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: var(--bg); overflow-y: auto; }
   .rolls { list-style: none; margin: 0; padding: 0; }
-  .rolls li { display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 4px 20px 6px; }
-  .name { flex: 1; display: grid; font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
-  em { white-space: nowrap; font-style: normal; font-weight: 400; font-size: 16px; letter-spacing: 0; }
-  .numbers { display: flex; align-items: baseline; gap: 10px; }
-  .numbers > :global(span:not(:last-child)) { font-size: 18px !important; font-weight: 400; text-decoration: line-through; letter-spacing: 0; }
-  .rolls .btn { font-size: 24px; }
+  .rolls li { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 4px 20px 6px; }
+  .name { flex: 1; display: grid; font-size: 15px; line-height: 1.4; font-weight: 600; }
+  em { white-space: nowrap; font-style: normal; font-weight: 400; font-size: 13px; }
+  .numbers { font-size: 18px; display: flex; align-items: baseline; gap: 10px; }
+  .numbers > :global(span:not(:last-child)) { font-size: 13px; font-weight: 400; text-decoration: line-through; }
+  .rolls .btn { font-size: 15px; }
   .card { padding: 0 0 0 20px; }
-  h2 { margin: 0 0 6px; font-size: 38px; letter-spacing: -0.04em; }
+  h2 { margin: 0 0 6px; font-size: 24px; }
   .who { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
-  dl { margin: 0 0 14px; line-height: 1.25; }
-  dt { font-style: italic; margin-top: 6px; }
+  dl { margin: 0 0 14px; line-height: 1.4; }
+  dt { color: var(--muted); margin-top: 6px; }
   dd { margin: 0; }
-  .card .btn { margin-left: -20px; width: calc(100% + 20px); min-height: 76px; align-items: flex-end; justify-content: flex-start; padding: 12px 20px 14px; font-size: 26px; letter-spacing: -0.02em; font-weight: 600; background: var(--me); color: var(--bg); }
+  .card .btn { margin-left: -20px; width: calc(100% + 20px); min-height: 52px; align-items: center; justify-content: flex-start; padding: 0 20px; font-size: 18px; font-weight: 600; background: var(--me); color: var(--bg); }
 </style>

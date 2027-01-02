@@ -18,7 +18,7 @@
 <style>
   .notes { display: grid; gap: 14px; }
   label { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; }
-  label span { display: flex; align-items: center; gap: 7px; font-size: 24px; letter-spacing: -0.02em; }
+  label span { display: flex; align-items: center; gap: 7px; font-size: 15px; }
   textarea { font: inherit; color: var(--ink); resize: vertical; }
   p { margin: 0; }
 </style>
