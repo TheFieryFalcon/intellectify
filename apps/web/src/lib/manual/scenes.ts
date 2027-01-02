@@ -28,7 +28,7 @@ const shift = ([x, y]: Point): Point => [x + MARGIN[0], y + MARGIN[1]];
 const REGIONS: Record<Region, { outline: Point[]; at: Point; nameX: number }> = Object.fromEntries(
   Object.entries(TILES).map(([r, tile]) => {
     const [x, y] = shift(hexCenter(tile, TILE));
-    return [r, { outline: hexCorners(tile, TILE).map(shift), at: [x - 8, y + 2] as Point, nameX: r === "ur" ? x - 34 : x - 8 }];
+    return [r, { outline: hexCorners(tile, TILE).map(shift), at: [x, y + 2] as Point, nameX: r === "ur" ? x - 26 : x }];
   }),
 );
 const NEAR = hexBorders(TILES);

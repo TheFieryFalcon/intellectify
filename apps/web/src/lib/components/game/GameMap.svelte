@@ -24,7 +24,6 @@
     highlight = null,
     sea = false,
     homes = [],
-    numbers = {},
     draggable = null,
     onselect,
     ondrag,
@@ -54,8 +53,6 @@
     highlight?: Seat | null;
     sea?: boolean;
     homes?: Region[];
-    /** Big labels in place of troops, for the starts. */
-    numbers?: Record<Region, string>;
     draggable?: ((r: Region) => boolean) | null;
     onselect?: (r: Region | null) => void;
     ondrag?: (from: Region, to: Region) => void;
@@ -287,8 +284,7 @@
       {/each}
       <g class="still">
         {#each drawn.mountains as m}
-          <polygon class="mountain" points={points(m)} />
-          <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-40 22L-14 -22L4 8L14 -8L36 22Z" />
+          <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-26 14L-9 -14L3 6L9 -4L24 14" />
         {/each}
         {#each crossings as [a, b]}<line class="crossing" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />{/each}
         {#each borders as [seat, d] (seat)}<path class="border" class:dim={highlight !== null && seat !== highlight} {d} style:--c={color(seat)} />{/each}
@@ -301,25 +297,22 @@
           {@const n = troops[r] ?? s.troops[r] ?? 0}
           {@const city = s.cities.includes(r)}
           <g class="mark" class:dim={(lit && !lit.has(r) && r !== selected) || (highlight !== null && seat !== highlight)} transform="translate({spots[r]![0]} {spots[r]![1]})" style:--c={color(seat)}>
-            {#if marks.includes(r)}<circle class="recent" cx="-36" cy="-26" r="5" />{/if}
+            {#if marks.includes(r)}<circle class="recent" cx="0" cy="-64" r="3.5" />{/if}
             {#if city || building.get(r) === "colony"}
-              <g class="city" class:planned={!city} transform="translate(43 25) scale(1.25)">
-                {#if s.players.some((p) => p.home === r) || homes.includes(r)}<circle class="ring" r="18" cy="-1" />{/if}
+              <g class="city" class:planned={!city} transform="translate(0 41)">
+                {#if s.players.some((p) => p.home === r) || homes.includes(r)}<path d="M-16 12H15V16H-16Z" />{/if}
                 <path d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9Z" />
                 {#if s.forts.includes(r) || building.get(r) === "fort"}<path class="wall" class:planned={!s.forts.includes(r)} d="M-16 15V3H-11V7H-6V3H-1V7H4V3H9V7H13V3H17V15Z" />{/if}
               </g>
             {/if}
-            {#if numbers[r]}
-              <path class="marker neutral" d={markerPath(null)} /><text class="troops neutral" y="8">{numbers[r]}</text>
-            {:else if seat !== null || n > 0}
-              <path class="marker" class:neutral={seat === null} class:none={seat !== null && n === 0} d={markerPath(look(seat))} />
-              <text class="troops" class:neutral={seat === null} class:none={seat !== null && n === 0} y="8">{n}</text>
+            <!-- An empty region has no marker. -->
+            {#if n > 0}
+              {#if seat !== null}<path class="marker" d={markerPath(look(seat))} />{/if}
+              <text class="troops" class:neutral={seat === null} y="8">{n}</text>
             {/if}
-            {#if placed[r]}<g transform="translate(0 46)"><rect class="plus" x="-22" y="-13" width="44" height="25" rx="7" /><text class="placed" y="6">+{placed[r]}</text></g>{/if}
-            {#if threats[r] && !placed[r]}
-              <g class="threat" class:beats={threats[r]! > n} transform="translate(0 46)"><path d="M0 -15L17 14H-17Z" /><text y="10">{threats[r]}</text></g>
-            {/if}
-            {#if holding.has(r)}<g class="scope" transform="translate(42 -14)"><path d="M-12 2L8 -8L11 -2L-9 8ZM-3 4L-7 15M-1 3L4 15" /><text y="28">{holding.get(r)} of 2</text></g>{/if}
+            {#if placed[r]}<text class="placed" x={n > 0 ? 46 : 0} y="7">+{placed[r]}</text>{/if}
+            {#if threats[r]! > n + (placed[r] ?? 0)}<text class="threat" x={n > 0 || placed[r] ? -46 : 0} y="7">{threats[r]}</text>{/if}
+            {#if holding.has(r)}<g class="scope" transform="translate(42 40)"><path d="M-12 2L8 -8L11 -2L-9 8ZM-3 4L-7 15M-1 3L4 15" /><text y="28">{holding.get(r)} of 2</text></g>{/if}
           </g>
         {/each}
 
@@ -332,7 +325,6 @@
           {/each}
           {#each list as typeof drawnOrders as a}
             <g class="arrow {kind}" transform="translate({a.label[0]} {a.label[1]})" style:--c={color(a.seat)}>
-              <rect class="tag" x={a.troops > 99 ? -20 : a.troops > 9 ? -15 : -11} y="-12" width={a.troops > 99 ? 40 : a.troops > 9 ? 30 : 22} height="24" rx="6" />
               <text class="count" y="7">{a.troops}</text>
             </g>
           {/each}
@@ -353,65 +345,54 @@
 </div>
 
 <style>
-  .map { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--track); cursor: grab; }
+  .map { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--bg); cursor: grab; }
   .map.dragging { cursor: crosshair; }
   .map > svg { display: block; font-family: var(--font-body); }
   text { text-anchor: middle; font-variant-numeric: tabular-nums; pointer-events: none; }
   .still { pointer-events: none; }
   .tile { cursor: pointer; outline: none; }
-  .tile polygon { fill: var(--region); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.25s; }
-  .tile.owned polygon { fill: color-mix(in srgb, var(--c) 20%, var(--surface)); }
-  .tile:hover polygon { filter: brightness(1.03); }
-  .tile:focus-visible polygon { stroke: var(--accent); stroke-width: 5; }
-  .tile.dim polygon { fill: color-mix(in srgb, var(--region) 70%, var(--track)); }
-  .tile.owned.dim polygon { fill: color-mix(in srgb, var(--c) 8%, color-mix(in srgb, var(--region) 70%, var(--track))); }
-  .dim.mark, .border.dim { opacity: 0.38; }
-  .name.dim { opacity: 0.6; }
-  .border { fill: none; stroke: var(--c); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-  .reach { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 6; stroke-linejoin: round; }
-  .selected { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
+  .tile polygon { fill: var(--region); stroke: var(--bg); stroke-width: 2.5; stroke-linejoin: round; transition: fill 0.2s; }
+  .tile.owned polygon { fill: color-mix(in srgb, var(--c) 16%, var(--bg)); }
+  .tile:hover polygon { fill: color-mix(in srgb, var(--ink) 9%, var(--region)); }
+  .tile.owned:hover polygon { fill: color-mix(in srgb, var(--c) 26%, var(--bg)); }
+  .tile:focus-visible polygon { stroke: var(--ink); stroke-width: 5; }
+  .tile.dim polygon { fill: color-mix(in srgb, var(--region) 60%, var(--bg)); }
+  .tile.owned.dim polygon { fill: color-mix(in srgb, var(--c) 6%, var(--bg)); }
+  .dim.mark, .border.dim { opacity: 0.3; }
+  .name.dim { opacity: 0.45; }
+  .border { fill: none; stroke: var(--c); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .reach { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linejoin: round; stroke-linecap: round; }
+  .selected { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
   .focus { animation: beat 1s ease-in-out infinite; }
-  @keyframes beat { 50% { stroke-opacity: 0.35; } }
-  .mountain { fill: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; }
-  .peaks { fill: var(--muted); }
-  .crossing { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; }
-  .name { font-size: 19px; fill: var(--ink); stroke: var(--surface); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+  @keyframes beat { 50% { stroke-opacity: 0.3; } }
+  .peaks { fill: none; stroke: var(--edge); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .crossing { stroke: var(--edge); stroke-width: 2.5; stroke-dasharray: 0.1 8; stroke-linecap: round; }
+  .name { font-size: 17px; fill: var(--ink); stroke: var(--bg); stroke-opacity: 0.75; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
   .far .name { font-size: 24px; }
   .marker { fill: var(--c); }
-  .marker.neutral { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
-  .marker.none { fill: var(--surface); stroke: var(--c); stroke-width: 2.5; }
-  .troops { font-size: 23px; font-weight: 600; fill: var(--surface); }
-  .troops.neutral { fill: var(--ink); }
-  .troops.none { fill: var(--c); }
-  .plus { fill: var(--surface); stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .placed { font-size: 18px; font-weight: 600; fill: var(--c); }
-  .city path { fill: var(--c); stroke: var(--surface); stroke-width: 1; }
-  .city .wall { fill: var(--ink); }
-  .city .ring { fill: var(--surface); stroke: var(--c); stroke-width: 2.5; }
-  .city.planned path, .city .wall.planned { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 3 3; }
-  .recent { fill: var(--accent); }
-  .threat path { fill: var(--surface); stroke: var(--bad); stroke-width: 2; stroke-linejoin: round; }
-  .threat text { font-size: 15px; font-weight: 600; fill: var(--bad); }
-  .threat.beats path { fill: var(--bad); }
-  .threat.beats text { fill: var(--surface); }
-  .scope path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .scope text { font-size: 13px; font-weight: 600; fill: var(--ink); stroke: var(--surface); stroke-width: 3; paint-order: stroke; }
+  .troops { font-size: 23px; font-weight: 600; fill: var(--bg); }
+  .troops.neutral { fill: var(--muted); font-weight: 500; }
+  .placed { font-size: 20px; font-weight: 600; fill: var(--c); }
+  .threat { font-size: 19px; font-weight: 600; fill: var(--bad); }
+  .city path { fill: var(--c); }
+  .city .wall { fill: var(--ink); stroke: var(--bg); }
+  .city.planned path, .city .wall.planned { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .recent { fill: var(--ink); }
+  .scope path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .scope text { font-size: 13px; font-weight: 600; fill: var(--ink); }
   .arrow path { fill: none; stroke-linecap: round; }
-  .halo { stroke: var(--surface); stroke-width: 8; }
-  .line { stroke: var(--c); stroke-width: 4; }
+  .halo { stroke: var(--bg); stroke-width: 7; }
+  .line { stroke: var(--c); stroke-width: 3; }
   .support .line { stroke-dasharray: 9 7; }
   .bombard .line { stroke-dasharray: 0.1 8; }
-  .faint { opacity: 0.45; }
-  .ghost .line { stroke-width: 3; stroke-opacity: 0.75; }
-  .ghost .tag { stroke-dasharray: 3 3; }
-  .tag { fill: var(--surface); stroke: var(--c); stroke-width: 1.5; }
-  .count { font-size: 18px; font-weight: 600; fill: var(--ink); }
-  .pull { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
-  .zoom { position: absolute; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
-  .zoom button { width: 34px; height: 34px; border: 0; background: none; color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
-  .zoom button + button { border-top: 1px solid var(--line); }
-  .zoom button:hover { background: var(--region); }
-  .zoom svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  @media (pointer: coarse) { .zoom button { width: 44px; height: 44px; } .zoom button:not(:last-child) { display: none; } .zoom button + button { border-top: 0; } }
+  .faint { opacity: 0.4; }
+  .ghost .line { stroke-width: 2; }
+  .count { font-size: 19px; font-weight: 700; fill: var(--c); stroke: var(--bg); stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+  .pull { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+  .zoom { position: absolute; display: flex; flex-direction: column; }
+  .zoom button { width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+  .zoom button:hover { color: var(--ink); }
+  .zoom svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  @media (pointer: coarse) { .zoom button { width: 44px; height: 44px; } .zoom button:not(:last-child) { display: none; } }
   @media (prefers-reduced-motion: reduce) { .tile polygon { transition: none; } .focus { animation: none; } }
 </style>

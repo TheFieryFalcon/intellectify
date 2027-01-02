@@ -56,12 +56,12 @@
   svg { display: block; touch-action: pan-y; }
   .grid { stroke: var(--line); }
   .tick { font-size: 11.5px; fill: var(--muted); }
-  .line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
   .end { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
   .mark { fill: var(--ink); }
   .drop { stroke: var(--edge); stroke-dasharray: 2 4; }
   .cross { stroke: var(--ink); stroke-opacity: 0.5; }
-  .tip { position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.16); font-size: 12.5px; pointer-events: none; }
+  .tip { position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; background: var(--surface); border: 1px solid var(--ink); font-size: 12.5px; pointer-events: none; }
   .tip span { display: flex; align-items: center; gap: 5px; }
   .tip i { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
   .tip em { font-style: normal; color: var(--muted); }

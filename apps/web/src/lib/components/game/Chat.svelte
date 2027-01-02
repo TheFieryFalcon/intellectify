@@ -136,40 +136,36 @@
 <style>
   form:not(:focus-within) .match { display: none; }
   .chat { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-  .tabs { flex: none; display: flex; border-bottom: 1px solid var(--line); }
-  .scroll { flex: 1; display: flex; overflow-x: auto; scrollbar-width: none; }
-  .tab { display: inline-flex; align-items: center; border-bottom: 2px solid transparent; flex: none; }
-  .tab.on { border-color: var(--accent); }
-  .tabs button { border: 0; background: none; color: var(--muted); padding: 8px 9px; cursor: pointer; font-weight: 500; font-size: 13px; }
-  .tab.on button:first-child { color: var(--ink); }
+  .tabs { flex: none; display: flex; align-items: baseline; padding: 10px 20px 8px; }
+  .scroll { flex: 1; display: flex; align-items: baseline; gap: 14px; overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; }
+  .tabs button { border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
-  .tabs .x { padding: 4px 8px 4px 0; }
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: 2px; }
-  .grow svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  .messages { flex: 1; overflow-y: auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.42; }
+  .tab.on button:first-child { color: var(--ink); font-weight: 600; }
+  .tabs .x { padding-left: 5px; font-size: 15px; }
+  .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-left: 4px; vertical-align: 3px; }
+  .grow svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
   .messages > :first-child { margin-top: auto; }
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .from { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; margin-top: 3px; }
-  .note, .typing { margin: 0; font-size: 12.5px; }
-  .note { text-align: center; }
-  .link { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; }
-  .link:hover { text-decoration: underline; }
-  .suggested { border: 1px solid var(--line); border-radius: 8px; background: var(--region); padding: 7px 9px; margin-top: 4px; }
-  .suggested > p { margin: 5px 0 0; font-size: 12.5px; }
+  .from { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .note, .typing { margin: 0; }
+  .link { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+  .suggested { margin-top: 4px; font-size: 13px; }
+  .suggested > p { margin: 4px 0 0; }
   .bad { color: var(--bad); }
-  .orders { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
-  .orders li { display: grid; grid-template-columns: 38px auto 1fr; gap: 8px; padding: 1px 0; }
-  .orders li span:last-child { text-align: right; }
-  .do { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .do .btn:not(.link) { padding: 3px 9px; font-size: 12.5px; }
-  .do .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-  form { flex: none; position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
+  .orders { list-style: none; margin: 0; padding: 0; }
+  .orders li { display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; padding: 1px 0; }
+  .orders li span:last-child { grid-column: 2; }
+  .do { display: flex; gap: 16px; flex-wrap: wrap; }
+  .do .btn { padding: 2px 0; font-size: 13px; }
+  form { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 4px 20px 16px; }
   form .suggested { width: 100%; margin: 0; }
-  textarea { flex: 1; min-width: 100px; font: inherit; font-size: 13.5px; resize: none; field-sizing: content; max-height: 90px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-  form .btn:not(.link) { padding: 5px 9px; font-size: 13px; align-self: end; }
-  .match { position: absolute; left: 10px; bottom: calc(100% - 2px); border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); padding: 4px 9px; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgb(0 0 0 / 0.12); }
-  kbd { font: inherit; font-size: 11px; color: var(--muted); margin-left: 6px; }
-  .pick { padding: 10px 12px; display: grid; gap: 8px; overflow-y: auto; }
+  textarea { flex: 1; min-width: 90px; font: inherit; color: var(--ink); resize: none; field-sizing: content; max-height: 90px; }
+  form .btn.primary { background: none; color: var(--ink); padding: 4px 0; }
+  .match { position: absolute; left: 20px; bottom: 100%; border: 0; background: var(--bg); color: var(--ink); padding: 3px 8px 3px 0; cursor: pointer; }
+  kbd { font: inherit; color: var(--muted); margin-left: 6px; }
+  .pick { padding: 8px 20px; display: grid; gap: 8px; overflow-y: auto; }
   .pick label { display: flex; align-items: center; gap: 7px; }
-  .pick .btn { justify-self: start; padding: 5px 12px; font-size: 13px; }
+  .pick .btn { justify-self: start; padding: 6px 12px; }
 </style>

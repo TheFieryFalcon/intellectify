@@ -67,12 +67,12 @@
 </script>
 
 <form class="sheet" aria-label="Order" onsubmit={(e) => { e.preventDefault(); board.accept(); }}>
-  <header><h3>{title}</h3><button type="button" class="close" aria-label="Cancel" onclick={() => (board.sheet = null)}>×</button></header>
+  <header><h3>{title}</h3><button type="button" class="x" aria-label="Cancel" onclick={() => (board.sheet = null)}>×</button></header>
   {#if far}
     <p class="bad">Out of reach</p>
   {:else}
     {#if choices.length > 1}
-      <div class="kinds" role="radiogroup" aria-label="Order">
+      <div class="choice" role="radiogroup" aria-label="Order">
         {#each choices as c (c.kind)}<button type="button" role="radio" aria-checked={d.kind === c.kind} onclick={() => d.kind !== c.kind && board.draft(c.make())}>{c.label}</button>{/each}
       </div>
     {/if}
@@ -96,24 +96,18 @@
 </form>
 
 <style>
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px 14px; width: 292px; background: var(--surface); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 10px 32px rgb(0 0 0 / 0.22); font-size: 14px; }
-  header { display: flex; align-items: center; }
-  h3 { flex: 1; margin: 0; font-size: 16px; }
-  .close { border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 4px; margin-right: -6px; }
-  .close:hover { color: var(--ink); }
-  .kinds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .kinds button { border: 0; background: none; color: var(--muted); padding: 6px 4px; font-weight: 500; font-size: 13px; cursor: pointer; }
-  .kinds button + button { border-left: 1px solid var(--line); }
-  .kinds button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
-  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
-  legend { padding: 0; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px 16px; width: 268px; background: var(--bg); border: 1px solid var(--ink); }
+  header { display: flex; align-items: baseline; }
+  h3 { flex: 1; margin: 0; font-size: 15px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+  legend { padding: 0; color: var(--muted); margin-bottom: 3px; }
   label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
-  p { margin: 0; font-size: 13px; }
-  dl { margin: 0; padding-top: 9px; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: 13px; line-height: 1.35; }
+  p { margin: 0; }
+  dl { margin: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
   dt { color: var(--muted); }
-  dd { margin: 0; font-weight: 600; }
-  .good { color: var(--good); }
+  dd { margin: 0; }
+  dd.bad { color: var(--bad); }
   .bad { color: var(--bad); }
-  .foot { display: flex; gap: 6px; }
-  .foot .btn { padding: 6px 12px; }
+  .foot { display: flex; align-items: baseline; gap: 18px; }
+  .foot .btn.primary { padding: 7px 14px; }
 </style>

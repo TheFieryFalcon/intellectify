@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fillServed, pickWords } from "@intellectify/content/template";
   /** Every Change of State screen with a made-up game, to look at and try (docs/change-of-state.md). Nothing is saved. */
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -10,7 +11,7 @@
   import Replay from "$lib/components/game/Replay.svelte";
   import Result from "$lib/components/game/Result.svelte";
   import Victory from "$lib/components/game/Victory.svelte";
-  import { loadIndexedQuestion, loadQuestionIndex, type QuestionT } from "$lib/content";
+  import { loadIndexedQuestion, loadQuestionIndex, loadWords, wordLists, type QuestionT } from "$lib/content";
   import type { LobbyView } from "$lib/game/lobby";
   import { awards } from "$lib/game/record";
   import { MORE_PEOPLE, PEOPLE, SAMPLE_TURN, sampleGame, sampleView, STRAIT } from "$lib/game/sample";
@@ -47,7 +48,8 @@
     if (s.step !== "question" || question) return;
     void loadQuestionIndex(fetch, "specialist").then(async (l) => {
       const pool = l.filter((q) => q.tier === s.tier && q.kind === "auto" && q.pool === "practice" && !q.calculator);
-      question = await loadIndexedQuestion(fetch, "specialist", pool[Math.floor(Math.random() * pool.length)]!);
+      const [q] = await Promise.all([loadIndexedQuestion(fetch, "specialist", pool[Math.floor(Math.random() * pool.length)]!), loadWords(fetch)]);
+      question = q && fillServed(q, q.variants?.length ? 0 : null, pickWords(q.words, wordLists()), wordLists());
     });
   });
   const list = [
@@ -94,7 +96,7 @@
 
 <style>
   .dev { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--bg); }
-  nav { flex: none; display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; background: var(--ink); color: var(--bg); font-size: 12.5px; }
+  nav { flex: none; display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; background: #16181d; color: #fff; font-size: 12.5px; }
   nav button, select { border: 0; background: none; color: inherit; cursor: pointer; padding: 2px 8px; font: inherit; }
   nav option { color: var(--ink); background: var(--surface); }
   nav span { margin-left: 10px; opacity: 0.7; }

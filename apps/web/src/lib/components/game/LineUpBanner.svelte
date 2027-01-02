@@ -22,9 +22,9 @@
 </svg>
 
 <style>
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
   svg :global(*) { vector-effect: non-scaling-stroke; }
-  .base { fill: color-mix(in srgb, var(--c) 14%, var(--surface)); stroke: none; }
-  ellipse, circle, path { fill: none; stroke: var(--c); stroke-opacity: 0.38; stroke-width: 1.3; }
-  .solid { fill: var(--c); fill-opacity: 0.16; }
+  .base { fill: color-mix(in srgb, var(--c) 14%, var(--bg)); stroke: none; }
+  ellipse, circle, path { fill: none; stroke: var(--c); stroke-opacity: 0.22; stroke-width: 1; }
+  .solid { fill: var(--c); fill-opacity: 0.06; }
 </style>

@@ -35,13 +35,16 @@
 </div>
 
 <style>
-  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 16px; background: var(--bg); }
-  .sheet { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 24px 32px; background: var(--bg); }
+  .sheet { max-width: 720px; margin: 0 auto; display: grid; gap: 18px; }
   header { display: flex; justify-content: space-between; align-items: center; }
   header p { margin: 0; }
-  .paid { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 600; color: var(--bad); }
+  .paid { margin: 0; font-size: 26px; font-weight: 600; color: var(--bad); }
   .paid.good { color: var(--good); }
-  .solution { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 22px; }
-  h3 { margin: 0 0 8px; font-size: 18px; }
+  .solution { padding: 0 0 8px; }
+  h3 { margin: 0 0 8px; font-size: 15px; }
+  .sheet :global(.step-chip) { border: 0; padding: 0; background: none; color: var(--ink); }
+  .sheet :global(math-field::part(menu-toggle)) { color: var(--muted); }
+  .sheet > :global(article.question) { border: 0; padding: 0; background: none; box-shadow: none; }
   .sheet > .btn { justify-self: start; }
 </style>

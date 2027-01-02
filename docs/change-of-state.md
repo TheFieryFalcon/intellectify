@@ -29,7 +29,7 @@ Status: **rules** (`packages/game`), **manual, and the Strait map (§5.6) built,
 
 - **Header:** a **Games** link, with a count badge of games where it's your turn.
 - **Course map:** a **Your turn** tile beside the daily problem, only while a game is waiting on you.
-- **Games list:** one row per game: pictures of the players, turn (**Turn 8 of 35**), your place, and a status: **Your turn**, **Waiting for Cal**, **Lobby**, or **Finished**. Games waiting on you come first, and finished games are under their own tab.
+- **Games list:** one row per game: the players' names, turn (**Turn 8 of 35**), your place, and a status: **Your turn**, **Waiting for Cal**, **Lobby**, or **Finished**. Games waiting on you come first, and finished games are under their own tab.
 - **Accounts:** playing needs a signed-in account. A signed-out or anonymous visitor who opens an invite signs in or signs up, then lands in the lobby.
 
 ### 3.1 Notifications
@@ -69,7 +69,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 Plays for everyone at once when the last player is ready, about 10 seconds.
 
 - **One card a player,** side by side (two rows from five players; on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
-- **On the card:** profile picture, display name in its frame, **level** badge, equipped **title**, and **rating** (with "?" while provisional), over the player's **line-up banner**, edged in their game color.
+- **On the card:** profile picture, display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional), over the player's **line-up banner**.
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
 - **Afterward** it can be opened again from Players. Reduced motion shows every card at once.
@@ -79,15 +79,15 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 The map appears with the starts marked.
 
 1. **Roll.** Each player presses **Roll** and gets a number from 1 to 100.
-   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, beside that player's picture.
-   - **Order:** once everyone has rolled, the pictures move into order, highest first.
+   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, beside that player's name.
+   - **Order:** once everyone has rolled, the names move into order, highest first.
    - **Ties:** tied players are marked **Tied at 64** and each press **Roll again**, with the same animation. Both numbers stay on show (**64**, then **31**). Only the tie is settled by it, so nobody moves past a player who beat them.
    - **Time:** 15 seconds to press, then it rolls by itself.
    - **Fair:** the Worker draws the number when the button is pressed and saves it, so reloading the page can't change it. Reduced motion shows the number at once.
 2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
 3. **Starts.** In slot order, each player picks a start, seeing who took what. 30 seconds each. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start.
 
-The order runs along the top: every slot, with its player's picture once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
+The order runs along the top: every slot, with its player's marker and name once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
 
 At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's about 3 minutes at most for four players, and 5 for seven, plus 15 seconds for a tie.
 
@@ -105,13 +105,13 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 
 | Element | How |
 |---|---|
-| Owner | A soft tint of their color, and a bold outline around each player's whole territory. Neutral regions are plain |
-| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles) |
-| City | The owner's **city style** (§11) beside the marker. City-states use the plain style |
-| Home city | The city with a ring, and the owner's profile picture above it when zoomed in |
+| Owner | A soft tint of their color, and an outline around each player's whole territory. Neutral regions are pale gray, and the sea is the background |
+| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles). City-states have a plain number, and an empty region shows nothing |
+| City | The owner's **city style** (§11) under the marker. City-states use the plain style |
+| Home city | The city underlined, and the owner's profile picture above it when zoomed in |
 | Fort | A wall around the city |
-| Name | Under the marker. Fades out on phones when zoomed far out |
-| Threat | A small warning mark with a number on your cities, filled when the threat beats the troops there |
+| Name | Above the marker. Fades out on phones when zoomed far out |
+| Threat | A red number beside the troops on your cities, only when the threat beats them |
 | Fallen science city | A telescope mark with the holder's count (**1 of 2 Falls**) |
 
 - **Your troop numbers are live.** They show what's left as you give orders: 12 becomes 4 after ordering 8 away. Troops placed this turn show apart (**4 +5**), because they can't move yet. Other players' numbers are as the last turn left them.
@@ -151,37 +151,39 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 ## 6. Screens
 
+**Look:** black on white (white on near-black in dark mode) in one typeface. The players' colors are the only colors on a screen, apart from red for a danger, amber for a warning, and green for an ally. No cards, shadows, pills, or tinted panels: spacing and thin rules separate things. A choice is plain words with the chosen one underlined, and each screen or sheet has at most one solid button. `lib/components/game/game.css` holds the shared styles.
+
 ### 6.1 Laptop (1024 px and up)
 
 The site header gives way to the game's own bar, to leave the map the height.
 
 ```
 +------------------------------------------------------------------+
-| ← Games  Year 4, Spring  7 of 35 | Troops 14  +6 | Insight 62 +9 |
-|          Cities 4 of 8  Homes 1 of 2     Techs  Notes  Manual  ⋯ |
+| ← Games  Year 4 Spring 7 of 35   14 troops +6   62 Insight       |
+| 4 of 8 cities   1 of 2 homes             Techs  Notes  Manual  ⋯ |
 +-----------+------------------------------------------+-----------+
-| PLAYERS   |                                          | TURN      |
-| (Bo)  21  |                                          | 1 Supply  |
-|  ally, 3  |                                          | 2 Orders  |
-| (Cal) 24 ✓|                                          |           |
-| (Dev)  9  |                  MAP                     | Ur → Ionia|
-|           |                                          |  Move 8   |
-|-----------|                                          | Place 5   |
-| CHAT, 30% |                                          |  Elea     |
-| Bo  Table |                                          |           |
+| Bo   105  |                                          | Supply    |
+|  Ally     |                                          | Orders    |
+| Cal  120  |                                          | Submitted |
+|  submitted|                                          |           |
+| Dev   45  |                  MAP                     | Ur → Ionia|
+|           |                                          |  Move   8 |
+|-----------|                                          | Elea      |
+| Table  Bo |                                          |  Place  5 |
+| (chat)    |                                          |           |
 | ...       |                                          | [Submit]  |
 +-----------+------------------------------------------+-----------+
 ```
 
-- **Top bar, resources:** year, season, and turn; **Troops** in reserve and what the next Fall pays; **Insight** and what the next Fall pays; your progress to an outright win (**Cities 4 of 8, Homes 1 of 2**). Buttons for **Techs**, **Notes**, and **Manual**. The ⋯ menu has Replay, Game settings, and Leave game.
+- **Top bar, resources:** year, season, and turn; **troops** in reserve; **Insight**; what the next Fall pays, beside whichever it goes to; your progress to an outright win (**4 of 8 cities, 1 of 2 homes**). Buttons for **Techs**, **Notes**, and **Manual**. The ⋯ menu has Replay, Game settings, and Leave game.
 - **Left bar, everyone else:** Players in the top 70%, chat in the bottom 30%. A button grows chat to the full bar and back.
 - **Right bar, you:** the turn, step by step, with your orders and **Submit**. A selected region's card opens above the orders.
-- **Panels** for techs, alliances, notes, and the manual open over the map. One at a time, closed with × or Escape, and never over the two bars.
+- **Panels** for techs, alliances, notes, and the manual open over the map. One at a time, closed with **Close** or Escape, and never over the two bars.
 - **Under 1200 px** the bars narrow to 220 px. **Under 1024 px** the phone layout is used.
 
 ### 6.2 Players
 
-One row each, by score: picture, name, score, cities, reserve, techs count, and a tick once they've submitted. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
+One row each, by score: marker, name, score, cities, reserve, techs count, and **submitted** once they have. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
 
 ### 6.3 Phone
 
@@ -388,7 +390,7 @@ The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested
 
 ### 10.3 The end
 
-1. **Victory:** full screen, with the winner's picture, name, and **victory effect**, and how they won.
+1. **Victory:** full screen, in the winner's color, with their name, **victory effect**, and how they won.
 2. **Result:** places, scores, and rating changes, then:
    - **Awards:** up to one a player, from the game's record: Most Cities Taken, Longest Siege Held, Never Lost a City, Most Alliances Kept, Most Alliances Broken, Best Accuracy, Hardest Questions, Kingmaker (most troops spent backing others). A tie gives none.
    - **Territory:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke.
@@ -406,7 +408,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 - **Upload:** pick an image and crop it to a square. The browser shrinks it to 256 × 256 WebP, which drops the file's location and camera data, before it's sent.
 - **Check:** the Worker sends it to **Sightengine** (nudity, violence and weapons, offensive symbols). A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
 - **Limits:** signed-in accounts only, 5 uploads a day each. Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 3 a picture, so about 660 pictures a month; confirm against `request.operations` in its replies.
-- **Default:** the first letter of the name on the level tier's color. Google's photo is never used.
+- **Default:** the first letter of the name on the level tier's color, or in a game on the player's game color. Google's photo is never used.
 - **Owner:** **Remove picture** on `/admin/bans`.
 - **Privacy Policy:** name Sightengine, what it's sent, and what's stored, in the same change.
 
@@ -477,7 +479,7 @@ One phrase beside the thing it's about, the first time it matters, dismissed wit
 
 Opened from the top bar, over the map.
 
-- **Laptop: a tree** of all nine, left to right along what each needs. Each shows its cost, its effect in one phrase, and the pictures of the players who have it.
+- **Laptop: a tree** of all nine, left to right along what each needs. Each shows its cost, its effect in one phrase, and the markers of the players who have it.
 - **Phone: a list** with the same content: affordable first, then the rest, then yours.
 - **States:** yours (filled), affordable (**Research**), too dear (**Needs 15 more Insight**), and needs another tech first.
 - **Research** is an order: it's in the list, can be taken back until the turn resolves, and is announced then. Two in one turn are allowed when one needs the other.

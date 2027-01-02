@@ -18,10 +18,10 @@
   <a class="back" href={games}>← Games</a>
   <div class="when"><b>{season(s.turn)}</b><span class="muted">{s.turn + 1} of {s.turns}</span></div>
   <dl>
-    <div title="Troops in reserve"><dt>Troops</dt><dd>{left.reserve}{#if board.income === "troops" && pays}<small title="Next Fall">+{pays}</small>{/if}</dd></div>
-    <div><dt>Insight</dt><dd>{left.insight}{#if board.income === "insight" && pays}<small title="Next Fall">+{pays}</small>{/if}</dd></div>
-    <div class="win" title="To win outright at a Fall"><dt>Cities</dt><dd>{citiesOf(s, board.you).length} <span class="muted">of {citiesToWin(s)}</span></dd></div>
-    <div title="Rivals' home cities, to win outright at a Fall"><dt>Homes</dt><dd>{homesHeld(s, board.you)} <span class="muted">of {homesToWin(s)}</span></dd></div>
+    <div title="Troops in reserve"><dt>troops</dt><dd>{left.reserve}</dd>{#if board.income === "troops" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
+    <div><dt>Insight</dt><dd>{left.insight}</dd>{#if board.income === "insight" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
+    <div title="To win outright at a Fall"><dt>cities</dt><dd>{citiesOf(s, board.you).length} <span class="muted">of {citiesToWin(s)}</span></dd></div>
+    <div title="Rivals' home cities, to win outright at a Fall"><dt>homes</dt><dd>{homesHeld(s, board.you)} <span class="muted">of {homesToWin(s)}</span></dd></div>
   </dl>
   <nav>
     <button aria-pressed={board.panel?.kind === "techs"} onclick={() => open("techs")}>Techs</button>
@@ -42,28 +42,25 @@
 </header>
 
 <style>
-  header { flex: none; height: 52px; display: flex; align-items: center; gap: 22px; padding: 0 8px 0 14px; background: var(--surface); border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .back { color: var(--muted); text-decoration: none; font-weight: 500; }
+  header { flex: none; height: 50px; display: flex; align-items: baseline; gap: 28px; padding: 15px 20px 0; white-space: nowrap; }
+  .back { color: var(--muted); text-decoration: none; }
   .back:hover { color: var(--ink); }
   .when { display: flex; align-items: baseline; gap: 8px; }
-  .when b { font-family: var(--font-display); font-size: 18px; }
-  .when span { font-size: 12.5px; }
-  dl { display: flex; gap: 22px; margin: 0 auto 0 0; }
-  dl div { display: flex; align-items: baseline; gap: 7px; }
-  dt { font-size: 12.5px; color: var(--muted); }
-  dd { margin: 0; font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
-  dd .muted { font-size: 13px; font-weight: 400; }
-  small { margin-left: 4px; font-size: 12.5px; color: var(--good); }
-  .win { padding-left: 22px; border-left: 1px solid var(--line); }
-  nav { display: flex; gap: 2px; }
-  nav button { border: 0; border-radius: 8px; background: none; color: var(--ink); padding: 7px 11px; font-weight: 500; cursor: pointer; }
-  nav button:hover { background: var(--region); }
-  nav button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  dl { display: flex; gap: 24px; margin: 0 auto 0 0; }
+  dl div { display: flex; align-items: baseline; gap: 5px; }
+  dt { order: 2; color: var(--muted); }
+  dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dd .muted { font-weight: 400; }
+  small { order: 3; font-size: 13px; color: var(--muted); }
+  nav { display: flex; gap: 20px; }
+  nav button { border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; }
+  nav button:hover, nav button[aria-pressed="true"] { color: var(--ink); }
   .more { position: relative; }
-  .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 210px; padding: 5px; display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.18); }
-  .menu button { text-align: left; display: flex; align-items: center; gap: 8px; }
-  .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
+  .menu { position: absolute; right: -20px; top: calc(100% + 13px); z-index: 20; min-width: 200px; padding: 12px 20px 14px; display: grid; gap: 10px; background: var(--bg); border: solid var(--line); border-width: 0 0 1px 1px; }
+  .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; color: var(--ink); }
+  .menu button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
   .menu .bad { color: var(--bad); }
-  kbd { font: inherit; font-size: 11.5px; color: var(--muted); }
-  @media (max-width: 1160px) { header { gap: 14px; } dl { gap: 14px; } .win { padding-left: 14px; } nav button { padding: 7px 8px; } }
+  kbd { font: inherit; color: var(--muted); }
+  @media (max-width: 1160px) { header { gap: 16px; } dl, nav { gap: 14px; } }
 </style>

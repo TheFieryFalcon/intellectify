@@ -56,7 +56,7 @@
     <p class="bad">You break it when this turn resolves</p>
     <div class="acts"><button class="btn" onclick={() => board.remove(breaking)}>Take it back</button></div>
   {:else if sure}
-    <div class="price">
+    <div>
       <h3>Break with {name}</h3>
       <ul>
         <li>{name} gets your stake, {plural(stakeOf(now, board.you), "troop")}</li>
@@ -73,7 +73,7 @@
   {/if}
 {:else if agreed}
   {@render terms([["Lasts", length(agreed.terms)], ["Stake each", plural(agreed.terms.stake, "troop")], ["Infamy for breaking it", plural(agreed.terms.infamy, "turn")]])}
-  <p class="good">Starts when this turn resolves</p>
+  <p>Starts when this turn resolves</p>
 {:else if blocked}
   <p>{blocked.startsWith(s.players[board.you]!.name) ? blocked.replace(s.players[board.you]!.name, "You").replace("needs", "need").replace("is Infamous", "are Infamous") : blocked}</p>
   {#if blocked.includes("Embassies")}<div class="acts"><button class="btn" onclick={() => (board.panel = { kind: "techs" })}>Techs</button></div>{/if}
@@ -94,7 +94,7 @@
   <form onsubmit={(e) => { e.preventDefault(); make(); }}>
     <fieldset>
       <legend>Lasts</legend>
-      <div class="two" role="radiogroup" aria-label="Length">
+      <div class="choice" role="radiogroup" aria-label="Length">
         <button type="button" role="radio" aria-checked={ends} onclick={() => (ends = true)}>Set turns</button>
         <button type="button" role="radio" aria-checked={!ends} onclick={() => (ends = false)}>Until ended</button>
       </div>
@@ -107,24 +107,17 @@
 {/if}
 
 <style>
-  dl { margin: 0 0 14px; display: grid; gap: 7px; }
+  dl { margin: 0 0 20px; display: grid; gap: 6px; }
   dl div { display: flex; justify-content: space-between; gap: 16px; }
   dt { color: var(--muted); }
-  dd { margin: 0; font-weight: 600; text-align: right; }
-  p { margin: 0 0 12px; }
-  :global(.tip) { margin-bottom: 12px !important; }
-  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+  dd { margin: 0; text-align: right; }
+  p { margin: 0 0 14px; }
+  :global(.tip) { margin-bottom: 16px !important; }
+  .acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
   .bad { color: var(--bad); }
-  .good { color: var(--good); }
-  form { display: grid; gap: 16px; }
+  form { display: grid; gap: 22px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-  legend { padding: 0; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .two button { border: 0; background: none; color: var(--muted); padding: 6px 10px; cursor: pointer; font-weight: 500; }
-  .two button + button { border-left: 1px solid var(--line); }
-  .two button[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
-  .price { border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line)); border-radius: 10px; padding: 12px 14px; }
-  .price h3 { margin: 0 0 6px; font-size: 16px; }
-  .price ul { margin: 0 0 12px; padding-left: 18px; }
+  legend { padding: 0; color: var(--muted); margin-bottom: 5px; }
+  h3 { margin: 0 0 6px; font-size: 15px; }
+  ul { list-style: none; margin: 0 0 14px; padding: 0; }
 </style>

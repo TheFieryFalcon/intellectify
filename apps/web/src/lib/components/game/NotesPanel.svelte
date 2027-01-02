@@ -16,11 +16,9 @@
 </div>
 
 <style>
-  .notes { display: grid; gap: 10px; }
-  label { display: grid; grid-template-columns: 90px 1fr; align-items: center; }
-  label span { display: flex; align-items: center; gap: 7px; font-weight: 500; }
-  .page { align-items: start; }
-  .page span { padding-top: 8px; }
-  textarea { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; }
-  p { margin: 0; font-size: 13px; }
+  .notes { display: grid; gap: 14px; }
+  label { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; }
+  label span { display: flex; align-items: center; gap: 7px; }
+  textarea { font: inherit; color: var(--ink); resize: vertical; }
+  p { margin: 0; }
 </style>
