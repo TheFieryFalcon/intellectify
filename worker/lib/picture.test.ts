@@ -39,7 +39,7 @@ function setup(answer: () => Response | Promise<Response> = () => Response.json(
       return answer();
     }) as unknown as typeof fetch,
   };
-  const call = (method: string, as: string | null, uid = "", body?: Uint8Array<ArrayBuffer>) =>
+  const call = (method: string, as: string | null, uid = "", body?: Uint8Array) =>
     handlePicture(new Request(`https://x.test/api/picture${uid && `/${uid}`}`, { method, body, headers: as ? { Authorization: `Bearer ${as}` } : {} }), deps);
   return { deps, sent, call };
 }

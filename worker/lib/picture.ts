@@ -96,7 +96,7 @@ export function allowed(answer: Scores): boolean {
   return scores.every((s) => s < LIMIT);
 }
 
-async function check(bytes: Uint8Array<ArrayBuffer>, type: string, deps: PictureDeps): Promise<boolean> {
+async function check(bytes: Uint8Array, type: string, deps: PictureDeps): Promise<boolean> {
   const form = new FormData();
   form.set("media", new Blob([bytes], { type }), type === "image/webp" ? "picture.webp" : "picture.jpg");
   form.set("models", SIGHTENGINE_MODELS);
@@ -125,7 +125,7 @@ async function who(req: Request, deps: PictureDeps): Promise<Who | null> {
 }
 
 /** The body, or null once it passes the limit: nothing larger is held in memory. */
-async function readBody(req: Request): Promise<Uint8Array<ArrayBuffer> | null> {
+async function readBody(req: Request): Promise<Uint8Array | null> {
   if (Number(req.headers.get("content-length") ?? 0) > MAX_PICTURE_BYTES) return null;
   const parts: Uint8Array[] = [];
   let size = 0;

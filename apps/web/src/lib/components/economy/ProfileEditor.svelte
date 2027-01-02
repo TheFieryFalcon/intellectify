@@ -118,8 +118,6 @@
     </form>
   {:else if tab === "picture"}
     <PictureEditor name={saved} {tier} frame={equipped?.pictureFrame ?? null} />
-  {:else if economy?.failed}
-    <p class="err">Couldn't load your Lemmas, so this can't be changed</p>
   {:else if tab === "showcase"}
     <p class="muted count">{equipped?.showcase.length ?? 0} of 3 cards</p>
     <div class="cards">
