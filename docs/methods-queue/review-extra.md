@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 16:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -329,6 +329,15 @@ Claim: 2027-01-02 16:27
 | `meth.discrete.binomial-problems`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 2, and no answers were wrong: `a-probability-you-dont-need` was `split-does-not-depend-on-p` in `meth.discrete.binomial` with other numbers, so `every-test-was-clear` (1590) replaces it (written in this review, so nobody else has solved it); part (a) of `no-more-than-the-mean` was part (a) of `mean-limits-the-chance` in `meth.discrete.binomial`, so `how-good-is-the-estimate` (1720) replaces it (also written in this review, so nobody else has solved it) |
 | `meth.discrete.expectation`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 2, and no answers were wrong: `three-facts-three-unknowns` was the section quiz question `three-probabilities-from-two-facts` with a 3 in place of the 2, so `one-prize-gets-bigger` (1440) replaces it (written in this review, so nobody else has solved it); the rubric of `someone-reaches-the-average` (b) left out the proof that leaves out the 1 and splits the other nine numbers into three groups |
 | `meth.further-differentiation.product-quotient`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 1: `keeping-a-photo-sharp` was `image-in-a-lens` in `meth.further-differentiation.combined-rules` (it wasn't wrong), so `two-fractions-one-rule` (1530) replaces it (written in this review, so nobody else has solved it) |
+| Second derivative, binomial problems, expectation and product and quotient rule replacements (second solver) | 2027-01-02 16:28 | 5, all variants: `known-only-by-its-equation`, `every-test-was-clear`, `how-good-is-the-estimate`, `one-prize-gets-bigger`, and `two-fractions-one-rule` | 0 |
+| `meth.integrals.antidifferentiation`, 2026-12-24 23:47 | 2027-01-02 16:28 | 5 | 0 |
+| `meth.integrals.exp-trig-integrals`, 2026-12-24 23:47 | 2027-01-02 16:28 | 5 | 0 |
+| `meth.integrals.kinematics`, 2026-12-24 23:47 | 2027-01-02 16:28 | 5 | 3, and no answers were wrong: part (b) of `when-to-start-braking` was part (a) of the Section Challenge question `fastest-trip-between-stops` with other numbers, so it now asks how the time changes on a longer track (written in this review, so nobody else has solved it); the rubric of its part (a) left out the proof with average velocities; the rubric of `early-pushes-count-more` (b) left out the proof with the second sled's velocity |
+| `spec.inference.sample-means`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 0 |
+| `spec.integration.log-partial-fractions`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 2, and no answers were wrong: the solution of `no-logarithms-at-all` used C both for a coefficient that is 0 and for the constant of integration; the rubric of `how-close-an-alternating-sum-gets` left out the proof that ln 2 is between consecutive sums |
+| `spec.vectors-3d.lines-curves`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 0 |
+| `spec.vectors-2d.scalar-product`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 2, and no answers were wrong: the rubric of `always-two-values-of-k` left out factoring the discriminant; the rubric of `four-directions-are-too-many` left out the proof that puts one vector along an axis |
+| `spec.real-complex.induction`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 1: the rubric of `cutting-a-square-into-squares` left out the proof that cuts every even number directly. No answers were wrong |
 
 ## Needs the Owner
 
