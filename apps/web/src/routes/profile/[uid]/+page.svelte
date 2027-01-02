@@ -116,6 +116,8 @@
     {#snippet editButton()}<a class="btn" href="?edit" data-sveltekit-noscroll>Edit profile</a>{/snippet}
     <ProfileHero
       name={isMe && session.user ? session.user.displayName : p.displayName}
+      tier={level?.tier.key}
+      pictureFrame={equipped?.pictureFrame ?? null}
       banner={equipped?.banner ?? null}
       frame={equipped?.frame ?? null}
       title={equipped?.title ?? null}

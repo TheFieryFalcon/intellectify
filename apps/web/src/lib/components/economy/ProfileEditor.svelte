@@ -4,7 +4,7 @@
    * Cosmetics save at once with the next batched write; the name saves with Save. Without the economy (still
    * loading, or it failed to load) only the name can be edited.
    */
-  import { RARITIES } from "@intellectify/engine";
+  import { levelProgress, RARITIES } from "@intellectify/engine";
   import { PROFILE_SLOTS, profileItems, SLOT_NAME, type ProfileSlot } from "$lib/cosmetics";
   import type { Card, EconomyStore } from "$lib/economy.svelte";
   import type { ProfileStore } from "$lib/profile.svelte";
@@ -16,6 +16,7 @@
   import CardFace from "./CardFace.svelte";
   import NamePlate from "./NamePlate.svelte";
   import ProfileHero from "./ProfileHero.svelte";
+  import ProfilePicture from "./ProfilePicture.svelte";
   import Sheet from "./Sheet.svelte";
   import Title from "./Title.svelte";
 
@@ -51,6 +52,7 @@
     }
   }
 
+  const tier = $derived(levelProgress(profile.profile.xp).tier.key);
   const equipped = $derived(economy?.state.equipped ?? null);
   const cardMap = $derived(new Map<string, Card>((economy?.data?.cards ?? []).map((c) => [c.id, c])));
   const foils = $derived(Object.fromEntries(Object.entries(economy?.state.cards ?? {}).map(([id, o]) => [id, o.foil])));
@@ -70,6 +72,7 @@
 
 {#snippet sample(s: ProfileSlot, id: string | null)}
   {#if s === "banner"}<span class="mini"><Banner {id} name={saved} /></span>
+  {:else if s === "pictureFrame"}<span class="pic"><ProfilePicture name={saved} {tier} frame={id} size={48} /></span>
   {:else if s === "frame"}<NamePlate name={saved} frame={id} size={15} />
   {:else if s === "nameOrnament"}<NamePlate name={saved} ornament={id} size={15} />
   {:else if id}<Title title={id} />{/if}
@@ -81,6 +84,8 @@
     <ProfileHero
       compact
       name={shownName}
+      {tier}
+      pictureFrame={equipped?.pictureFrame ?? null}
       banner={equipped?.banner ?? null}
       frame={equipped?.frame ?? null}
       title={equipped?.title ?? null}
@@ -171,11 +176,13 @@
   .sample { display: flex; align-items: center; width: 100%; min-width: 0; }
   .nm { font-size: 13px; font-weight: 500; }
   .cond { display: block; font-size: 12px; font-weight: 400; }
+  .pic { display: inline-flex; padding: 10px; }
   .mini { width: 100%; height: 48px; border-radius: 6px; overflow: hidden; }
   .mini :global(.banner) { min-height: 48px; height: 48px; }
   /* Silhouettes: the item's outline, without showing what it looks like. */
   .shape { display: block; background: var(--track); }
   .shape.banner { width: 100%; height: 48px; border-radius: 6px; }
+  .shape.pictureFrame { width: 66px; height: 66px; margin: 1px; border-radius: 50%; }
   .shape.frame { width: 96px; height: 28px; border-radius: 6px; }
   .shape.nameOrnament { width: 84px; height: 12px; border-radius: 6px; }
   .shape.title { width: 72px; height: 10px; border-radius: 5px; }

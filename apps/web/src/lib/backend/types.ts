@@ -202,7 +202,7 @@ export interface PublicStreak {
 }
 
 export interface PublicEconomy {
-  equipped: Pick<Equipped, "title" | "frame" | "banner" | "nameOrnament" | "showcase">;
+  equipped: Pick<Equipped, "title" | "frame" | "pictureFrame" | "banner" | "nameOrnament" | "showcase">;
   /** Collected card ids: 1 for a foil, 0 otherwise. */
   cards: Record<string, 0 | 1>;
   lemmasEarned: number;
