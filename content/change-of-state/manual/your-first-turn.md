@@ -5,7 +5,7 @@ summary: Choosing a start, then your first question, troops, and messages
 ---
 ## Choosing a start
 
-Everyone rolls. From the highest roll down, each player picks a slot: 1st, 2nd, and so on to last. Then everyone picks a start in slot order.
+Everyone rolls. From the highest roll down, each player picks a slot, from first to last. Then everyone picks a start in slot order.
 
 **Pick early** to get the start you want. **Pick late** to see who your neighbors will be.
 
