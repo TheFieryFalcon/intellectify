@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 18:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -346,6 +346,15 @@ Claim: 2027-01-02 18:27
 | `spec.matrices.determinant-inverse`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 2, and no answers were wrong: the rubric of `powers-of-a-singular-matrix` left out the proof that A² − (a + d)A = O; the rubric of `swapping-the-order-inside` allowed an explicit inverse or determinants in its first point but not in the others |
 | `meth.proportions.sample-proportions`, 2026-12-25 04:39 | 2027-01-02 17:40 | 4 of 5 | 1, and no answers were wrong: the rubric of `can-it-equal-p` (c) gave its first point only for saying that p̂ can't equal p, but comparing p with the most likely value in part (a) is enough. `everyone-in-the-sample-says-yes` isn't counted: the answer to its part (a) was printed with its stem before it was solved, though no error was found in it |
 | `meth.trigonometry.unit-circle`, 2026-12-25 04:39 | 2027-01-02 17:40 | 5 | 1: the rubric of `squares-of-the-heights` (a) left out the proof with coordinates. No answers were wrong |
+| De Moivre replacement (second solver) | 2027-01-02 18:31 | 1: `sines-of-odd-multiples` | 0. `everyone-in-the-sample-says-yes` in `meth.proportions.sample-proportions` still isn't counted: its solution was printed with its stem again, though no error was found in it |
+| `meth.trigonometry.equations`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 2: the rubric of `tangent-from-the-sum-of-its-solutions` (b) left out the proof with two values of c; the rubric of `always-true-or-only-twice` (c) left out comparing the angles of two equal sines. No answers were wrong |
+| `meth.probability.independence`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 2: the rubric of `strips-of-a-square-target` (c) left out the proof with P(D given S); the rubric of `added-by-mistake` (b) left out the proof with (P(A) − P(B))². No answers were wrong |
+| `meth.trigonometry.graphs`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 0 |
+| `meth.differentiation.optimization`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 1: the rubric of `three-generators-share-the-load` (a) left out completing the square. No answers were wrong |
+| `meth.further-differentiation.chain-rule`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 0 |
+| `meth.logarithms.log-equations`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 1: `unknowns-you-never-find` was the Section Challenge question `chain-of-indices` in Exponential functions with other numbers (it wasn't wrong), so `one-solution-gives-three-more` (1490) replaces it (written in this review, so nobody else has solved it) |
+| `meth.probability.combinations`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 2: the rubric of `locks-that-need-three-people` (b) left out the proof that two pairs include at least three people; the rubric of `when-bigger-groups-stop-helping` (a) left out the proof that counts in two ways. No answers were wrong |
+| `meth.probability.binomial-expansion`, 2026-12-25 04:39 | 2027-01-02 18:31 | 5 | 1: the rubric of `how-large-is-the-middle` (a) left out the proofs by doubling each row and by counting groups. No answers were wrong |
 
 ## Needs the Owner
 
