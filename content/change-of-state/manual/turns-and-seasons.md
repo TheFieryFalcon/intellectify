@@ -20,5 +20,3 @@ You answer questions and give orders in both seasons. These happen only at the e
 - **What you hold after Fall's battles is what counts.** A city taken in Fall pays you that same turn, and a city lost in Fall pays its new owner.
 - **Spring is for getting ready.** Troops placed in Spring can move in Fall.
 - **Rivals can undo a Spring.** If you have enough cities to win after a Spring, everyone is warned and has one turn to take one back.
-
-The turn and season always show at the top of the game, such as {{midTurn}}.

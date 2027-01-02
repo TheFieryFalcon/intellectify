@@ -15,7 +15,6 @@ Before each one, choose how hard it is and [what it pays](troops-or-insight).
 - **You get one attempt.** The worked solution shows straight after.
 - **Orders come after Supply.** You can go to them early, but that gives up the questions you have left.
 - **Nobody sees what you earned** until the turn resolves.
-- **No repeats.** A game never gives anyone the same question with the same numbers twice.
 
 ## Which tier?
 

@@ -2,7 +2,7 @@
  * The manual's diagrams (docs/change-of-state.md §12.1). Each is a position on one small map and the orders given in
  * it. What happens next is worked out by the game's own rules, never written by hand.
  */
-import { checkOrders, forecast, hexBorders, hexCenter, hexCorners, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat, type Tile } from "@intellectify/game";
+import { checkOrders, forecast, hexBorders, hexCenter, hexCorners, nameOf, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat, type Tile } from "@intellectify/game";
 
 type Point = [number, number];
 
@@ -17,8 +17,6 @@ const NAMED: Record<Region, { city: string; region: string }> = {
   fez: { city: "Fez", region: "Maghreb" },
   kyoto: { city: "Kyoto", region: "Kansai" },
 };
-/** A place's name in a scene, set by what it is before the turn: a new colony keeps its region's name. */
-export const nameIn = (id: SceneId, r: Region): string => NAMED[r]![(SCENES[id] as Scene).at[r]?.city ? "city" : "region"];
 const TILE = 80;
 const MARGIN: Point = [74, 84];
 
@@ -35,10 +33,10 @@ const REGIONS: Record<Region, { outline: Point[]; at: Point; nameX: number }> = 
 );
 const NEAR = hexBorders(TILES);
 /** The part of the map a scene needs: Kyoto is drawn only where it matters, so the rest can be bigger. */
-export function frame(id: SceneId): { regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX: number }>; size: { width: number; height: number } } {
+export function frame(id: SceneId, s: GameState): { regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX: number }>; size: { width: number; height: number } } {
   const all = "kyoto" in SCENES[id].at;
   const drawn = Object.entries(REGIONS).filter(([r]) => all || r !== "kyoto");
-  return { regions: Object.fromEntries(drawn.map(([r, x]) => [r, { ...x, name: nameIn(id, r) }])), size: { width: all ? WIDTH.all : WIDTH.mainland, height: HEIGHT } };
+  return { regions: Object.fromEntries(drawn.map(([r, x]) => [r, { ...x, name: nameOf(s, r) }])), size: { width: all ? WIDTH.all : WIDTH.mainland, height: HEIGHT } };
 }
 const SEA: Record<Region, Region[]> = { elea: [], samos: [], ur: [], miletus: ["kyoto"], fez: ["kyoto"], kyoto: ["miletus", "fez"] };
 
@@ -199,7 +197,8 @@ export function play(id: SceneId): Played {
   const map: GameMap = {
     id: "manual",
     version: "1",
-    names: Object.fromEntries(regions.map((r) => [r, nameIn(id, r)])),
+    names: Object.fromEntries(regions.map((r) => [r, NAMED[r]![scene.at[r]?.city ? "city" : "region"]])),
+    cityNames: Object.fromEntries(regions.map((r) => [r, NAMED[r]!.city])),
     near: NEAR,
     sea: SEA,
     cities: has("city"),
@@ -241,7 +240,7 @@ export const caption = (id: SceneId, x: Played): string => (SCENES[id] as Scene)
 export function forecastLines(x: Played): [string, string][] {
   const order = x.orders[YOU]!.find((o) => o.kind === "move")!;
   const f = x.forecast(order.to);
-  const name = (r: Region) => x.before.map.names[r]!;
+  const name = (r: Region) => nameOf(x.before, r);
   const says = (o: { outcome: string; left: number; yours: boolean }, holder: string) =>
     o.yours ? `You take ${name(order.to)}, ${o.left} left` : o.outcome === "standoff" ? "Standoff" : `${holder} holds, ${o.left} left`;
   const holder = NAMES[x.before.owner[order.to]!]!;

@@ -83,8 +83,8 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 ### 5.1 Geography
 
 - **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. Where a place lies on the map says nothing about where it was.
-- **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony keeps its name, so orders, chat, and history still match the map.
-- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
+- **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony takes a city name from then on: Sicily becomes Syracuse. History and old messages keep the name it had at the time, and finding either name finds the region.
+- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit.
 - **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
@@ -124,7 +124,7 @@ Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home
 
 `content/change-of-state/maps/strait.json`, previewed at `/dev/maps`.
 
-Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Syria.
+Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Phoenicia.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
@@ -134,7 +134,7 @@ Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains
 | Alexandria | Southwest corner: quiet and poor | 0, 2 | Baghdad, 5 | 1.03 | 1.12 |
 | Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.09 | 1.09 |
 
-Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Four regions can take a colony from the start: Sicily, Macedon, Armenia, and Chaldea. People haven't played it yet.
+Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Only four regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Armenia (Ani), and Chaldea (Babylon). People haven't played it yet.
 
 ## 6. Screens
 
@@ -428,7 +428,7 @@ No tutorial. A manual, and tips in place.
 
 ### 12.1 The manual
 
-A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style.
+A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style. It teaches the rules and how to play well, and isn't a spec: it leaves out chat, blocking, naming, controls, and anything else that doesn't change how you'd play.
 
 - **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
 - **On the site (built):** the same articles at `/manual`, open to anyone, prerendered, with search and the contents beside each article (their own page on phones). Until the game can be played, nothing links there, it's left out of the sitemap, and search engines are told not to index it.
@@ -442,8 +442,8 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 | Orders | Moving, Supporting, Placing Troops, Battles, Standoffs, Bombarding |
 | The map | Cities and Income, City-States, Forts, Colonies, Crossing Seas, Threats |
 | Questions | Supply, Troops or Insight, Techs, The Scientific Revolution |
-| Players | Alliances, Breaking an Alliance, Infamy, Gifts, Suggesting an Order, Blocking |
-| The table | Missed Turns and Bots, Votekicks, Ratings, Battle Forecasts |
+| Players | Alliances, Breaking an Alliance, Infamy, Gifts |
+| The table | Missed Turns and Bots, Ratings, Battle Forecasts |
 
 ### 12.2 Tips
 
@@ -473,7 +473,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
+- **Map files:** `content/change-of-state/maps/`: each region's name and tile (column and row), a city name for each region that can become a colony, mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.

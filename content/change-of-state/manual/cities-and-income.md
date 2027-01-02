@@ -10,8 +10,6 @@ At the end of every [Fall](turns-and-seasons), each city you hold pays you.
 - **Choose troops or Insight** for all your cities at once. The choice stays until you change it. See [Troops or Insight](troops-or-insight).
 - **Each city is worth {{points.city}} points** at the end, and any other region is worth {{points.region}}.
 
-Cities have a city's name, like Ur, and other regions have a region's name, like Sumer.
-
 ## Your home city
 
 Your start is a city like any other, with two differences:

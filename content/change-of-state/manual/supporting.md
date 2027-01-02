@@ -22,4 +22,4 @@ An attack that's beaten on the border never arrives, so it cuts nothing.
 
 ## Two against one
 
-Two players who can't beat a third alone often can together: one moves, and the other supports. Everyone sees who supported whom when the turn resolves. See [Suggesting an Order](suggesting-an-order).
+Two players who can't beat a third alone often can together: one moves, and the other supports. Everyone sees who supported whom when the turn resolves.

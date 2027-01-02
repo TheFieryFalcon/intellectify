@@ -150,4 +150,4 @@ export function scienceAlert(s: GameState, seat: Seat): number {
   return Math.max(0, ...RULES.scienceAlerts.filter((a) => p.insight * 100 >= a * cost));
 }
 
-export const nameOf = (s: GameState, r: Region): string => s.map.names[r] ?? r;
+export const nameOf = (s: GameState, r: Region): string => (s.cities.includes(r) && s.map.cityNames?.[r]) || s.map.names[r] || r;

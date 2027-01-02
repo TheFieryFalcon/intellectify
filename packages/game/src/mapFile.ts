@@ -1,5 +1,5 @@
 import { hexBorders, type Tile } from "./hex.js";
-import { mapProblems } from "./map.js";
+import { colonySites, mapProblems } from "./map.js";
 import { RULES } from "./rules.js";
 import type { GameMap, Region } from "./types.js";
 
@@ -13,7 +13,8 @@ export interface MapFile {
   version: string;
   /** The fewest and most players it's for. */
   players: [number, number];
-  regions: Record<Region, { name: string; tile: Tile }>;
+  /** `city`: its name once it's a colony, for regions that can become one. */
+  regions: Record<Region, { name: string; city?: string; tile: Tile }>;
   /** Tiles nobody can enter. */
   mountains: Tile[];
   /** Regions that border each other across the sea, for players with Navigation. */
@@ -30,6 +31,7 @@ export function readMap(file: MapFile): GameMap {
     id: file.id,
     version: file.version,
     names: Object.fromEntries(regions.map((r) => [r, file.regions[r]!.name])),
+    cityNames: Object.fromEntries(regions.flatMap((r) => (file.regions[r]!.city ? [[r, file.regions[r]!.city!]] : []))),
     near: hexBorders(Object.fromEntries(regions.map((r) => [r, file.regions[r]!.tile]))),
     sea: Object.fromEntries(regions.map((r) => [r, file.crossings.flatMap(([a, b]) => (a === r ? [b] : b === r ? [a] : []))])),
     cities: [...file.starts, ...file.cityStates],
@@ -52,7 +54,11 @@ export function mapFileProblems(file: MapFile): string[] {
   if (least < RULES.minPlayers || most > RULES.maxPlayers || least > most) out.push("Players out of range");
   if (file.starts.length < most) out.push("Too few starts for its players");
   try {
-    out.push(...mapProblems(readMap(file)));
+    const map = readMap(file);
+    out.push(...mapProblems(map));
+    const sites = colonySites(map);
+    for (const [r, { city }] of Object.entries(file.regions))
+      if (sites.includes(r) !== !!city) out.push(city ? `${r}: a city name, but it can't become a colony` : `${r}: no city name for when it's a colony`);
   } catch (e) {
     out.push((e as Error).message);
   }

@@ -12,7 +12,6 @@ export const FACTS: Record<string, string> = Object.fromEntries(
     players: `${RULES.minPlayers} to ${RULES.maxPlayers}`,
     turns: RULES.turns,
     firstTurn: season(0),
-    midTurn: season(7),
     lastTurn: season(RULES.turns - 1),
     startTroops: RULES.startTroops,
     questions: RULES.questionsPerTurn,

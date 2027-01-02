@@ -108,11 +108,10 @@ describe("the manual's diagrams", () => {
     const pool = JSON.parse(readFileSync(`${DIR}../names.json`, "utf8")) as Record<"cities" | "regions", string[]>;
     for (const id of Object.keys(SCENES) as SceneId[]) {
       const x = play(id);
-      const { cities, names } = x.before.map;
-      const shown = Object.entries(frame(id).regions).map(([r, { name }]) => [r, name] as const);
-      for (const [r, name] of shown) expect(pool[cities.includes(r) ? "cities" : "regions"], `${id}: ${name}`).toContain(name);
+      const shown = [x.before, x.after].flatMap((s) => Object.entries(frame(id, s).regions).map(([r, { name }]) => ({ name, city: s.cities.includes(r) })));
+      for (const { name, city } of shown) expect(pool[city ? "cities" : "regions"], `${id}: ${name}`).toContain(name);
       const said = [...pool.cities, ...pool.regions].filter((n) => new RegExp(`\\b${n}\\b`).test(caption(id, x)));
-      for (const n of said) expect(Object.values(names), `${id}'s caption`).toContain(n);
+      for (const n of said) expect(shown.map((s) => s.name), `${id}'s caption`).toContain(n);
     }
   });
   it("all have a caption with no number missing", () => {

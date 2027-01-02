@@ -11,6 +11,8 @@ export interface GameMap {
   version: string;
   /** Display names by region id. */
   names: Record<Region, string>;
+  /** What a region is called once it's a colony. */
+  cityNames?: Record<Region, string>;
   /** Regions that share a border. */
   near: Record<Region, Region[]>;
   /** Regions across a sea or lake, for players with Navigation. */
