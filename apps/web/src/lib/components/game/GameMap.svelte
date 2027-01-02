@@ -5,7 +5,7 @@
    */
   import { nameOf, type GameState, type Order, type Region, type Seat } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
-  import { arrows, lookColor, markerPath, type Point, troopSize, WALL } from "./mapParts";
+  import { arrows, lookColor, markerPath, type Point, WALL } from "./mapParts";
 
   let {
     state: s,
@@ -308,7 +308,7 @@
             {/if}
             <!-- An empty region has no marker. -->
             {#if n > 0}
-              <text class="troops" class:neutral={seat === null} y={troopSize(n) * 0.33} style:font-size="{troopSize(n)}px">{n}</text>
+              <text class="troops" class:neutral={seat === null} y="10">{n}</text>
             {/if}
             {#if placed[r]}<text class="placed" x={n > 0 ? 44 : 0} y="8">+{placed[r]}</text>{/if}
             {#if threats[r]! > n + (placed[r] ?? 0)}<g class="threat" transform="translate({n > 0 || placed[r] ? -44 : 0} 0)"><path d="M-16 -13H16L22 0L16 13H-16Z" /><text y="6">{threats[r]}</text></g>{/if}
@@ -365,15 +365,15 @@
   @keyframes beat { 50% { stroke-opacity: 0.3; } }
   .peaks { fill: var(--ink); }
   .crossing { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 0.1 8; stroke-linecap: round; }
-  .name { font-size: 18px; font-style: italic; fill: var(--bg); }
+  .name { font-family: var(--font-display); font-size: 18px; font-style: italic; fill: var(--bg); }
   .name.free, .name.dim { fill: var(--ink); }
   .name.dim { opacity: 0.55; }
   .city-name { font-style: normal; font-weight: 600; font-size: 16.5px; letter-spacing: -0.03em; }
-  .troops { font-weight: 600; letter-spacing: -0.03em; fill: var(--bg); }
-  .troops.neutral { fill: var(--ink); font-weight: 400; }
-  .placed { font-size: 24px; font-weight: 600; fill: var(--bg); }
+  .troops { font-size: 28px; font-weight: 600; fill: var(--bg); }
+  .troops.neutral { fill: var(--ink); }
+  .placed { font-size: 21px; font-weight: 600; fill: var(--bg); }
   .threat path { fill: var(--ink); }
-  .threat text { font-size: 19px; font-weight: 600; fill: var(--bg); }
+  .threat text { font-size: 17px; font-weight: 600; fill: var(--bg); }
   .city path { fill: var(--bg); }
   .city .home { fill: none; stroke: var(--bg); stroke-width: 2; }
   .city.free path { fill: var(--ink); }
@@ -390,7 +390,7 @@
   .bombard .line { stroke-dasharray: 3 5; }
   .faint { opacity: 0.55; }
   .ghost .line { stroke-width: 4; }
-  .count { font-size: 25px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+  .count { font-size: 21px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
   .pull { fill: none; stroke: var(--ink); stroke-width: 5; pointer-events: none; }
   .zoom { position: absolute; display: flex; flex-direction: column; }
   .zoom button { width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; }

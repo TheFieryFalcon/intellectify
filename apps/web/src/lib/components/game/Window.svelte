@@ -21,5 +21,5 @@
   .window { position: absolute; inset: 0; z-index: 6; overflow-y: auto; background: var(--bg); outline: none; }
   .in { padding: 14px 36px 48px; }
   header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
-  h2 { flex: 1; margin: 0; font-size: 56px; letter-spacing: -0.035em; }
+  h2 { flex: 1; margin: 0; font-size: 24px; }
 </style>

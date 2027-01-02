@@ -6,6 +6,7 @@
   import { loadCourseIndex } from "$lib/courses";
   import { fullGame, supplyOf, type LobbyView, type Scope } from "$lib/game/lobby";
   import type { DrawnMap } from "$lib/game/maps";
+  import Avatar from "./Avatar.svelte";
   import { lookColor, markerPath, PLAYER_LOOKS } from "./mapParts";
   import StillMap from "./StillMap.svelte";
 
@@ -63,7 +64,7 @@
   <section class="who" aria-label="Players">
     <ul>
       {#each lobby.people as p, i (p.uid)}
-        <li class="block" style:--c={lookColor(p.look)}><b>{p.name}</b><span>{[i === lobby.host && "Host", p.ready && "Ready"].filter(Boolean).join(", ")}</span></li>
+        <li class="block" style:--c={lookColor(p.look)}><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={44} on /><div><b>{p.name}</b><span>{[i === lobby.host && "Host", p.ready && "Ready"].filter(Boolean).join(", ")}</span></div></li>
       {/each}
       {#if lobby.people.length < RULES.minPlayers}<li class="open">{RULES.minPlayers - lobby.people.length} more to start</li>{/if}
     </ul>
@@ -137,9 +138,9 @@
   .lobby { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(240px, 27%) minmax(0, 1fr); background: var(--bg); }
   .who { display: flex; flex-direction: column; min-height: 0; }
   .who ul { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-  .who li { flex: 1 0 auto; padding: 8px 20px 12px; }
-  .who li b { display: block; font-size: 46px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
-  .who li span { font-size: 18px; }
+  .who li { flex: 1 0 auto; padding: 14px 20px; display: flex; gap: 14px; align-items: center; }
+  .who li b { display: block; font-size: 18px; line-height: 1.4; font-weight: 600; }
+  .who li div span { font-size: 15px; }
   .who .open { background: var(--region); }
   .colors { flex: none; display: flex; height: 52px; }
   .colors button { flex: 1; display: grid; place-items: center; border: 0; padding: 0; background: var(--c); cursor: pointer; }
@@ -149,18 +150,17 @@
   header { display: flex; align-items: baseline; gap: 24px; padding: 11px 28px 0; }
   header .btn { margin-left: auto; }
   .back { color: inherit; text-decoration: none; }
-  h1 { margin: 0; font-size: 28px; }
-  /* The code is what this screen is for. */
-  .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 28px; margin: 4px 0 8px -0.04em; font: 600 min(12.5vw, 170px)/0.95 var(--font-body); letter-spacing: -0.05em; cursor: pointer; }
-  .code:hover { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 0.08em; }
+  h1 { margin: 0; font-size: 24px; }
+  .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 28px; margin: 28px 0 24px; font: 600 40px/1.1 var(--font-body); letter-spacing: 0.04em; cursor: pointer; }
+  .code:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .cols { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; padding: 8px 28px 20px; align-items: start; }
   h2 { margin: 0 0 12px; font-size: 24px; }
   dl { margin: 0; }
   .settings { display: grid; gap: 14px; }
-  dt { font-style: italic; }
+  dt { color: var(--muted); }
   dd { margin: 0; }
   .scope { display: grid; gap: 8px; }
-  select { font: inherit; font-size: 20px; width: 100%; }
+  select { font: inherit; width: 100%; }
   .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
   .long { display: grid; max-height: 150px; overflow-y: auto; }
   .long b { font-weight: 600; }
@@ -173,6 +173,6 @@
   .facts div { display: flex; gap: 6px; }
   footer { flex: none; position: sticky; bottom: 0; display: flex; align-items: baseline; gap: 20px; padding-left: 28px; background: var(--bg); }
   footer span { margin-left: auto; }
-  footer .btn:last-child { align-self: stretch; min-width: 260px; min-height: 84px; align-items: flex-end; justify-content: flex-start; padding: 12px 20px 14px; font-size: 38px; letter-spacing: -0.03em; line-height: 1; }
+  footer .btn:last-child { align-self: stretch; min-width: 270px; min-height: 56px; align-items: center; justify-content: flex-start; padding: 0 20px; font-size: 18px; line-height: 1.4; }
   footer .btn.primary { background: var(--me); color: var(--bg); font-weight: 600; }
 </style>

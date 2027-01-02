@@ -36,7 +36,7 @@
 
 <style>
   input { font: inherit; width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
-  h2 { font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--muted); margin: 18px 0 4px; }
+  h2 { font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 0 4px; }
   ul { list-style: none; margin: 0; padding: 0; }
   a { display: block; padding: 4px 8px; margin: 0 -8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
   a:hover { color: var(--accent); }
@@ -44,8 +44,8 @@
   ul, nav > div > p { margin-top: 4px; }
   .summaries input { max-width: 420px; }
   .summaries .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 10px 40px; }
-  .summaries h2 { font-family: var(--font-display); font-size: 20px; color: var(--ink); margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .summaries h2 { font-family: var(--font-display); font-size: 18px; color: var(--ink); margin: 22px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .summaries li { padding: 6px 0; }
   .summaries a { display: inline; margin: 0; padding: 0; font-weight: 600; font-size: 15px; }
-  .summaries li p { margin: 1px 0 0; font-size: 14px; }
+  .summaries li p { margin: 1px 0 0; font-size: 15px; }
 </style>

@@ -42,23 +42,23 @@
 </header>
 
 <style>
-  header { flex: none; height: 58px; display: flex; align-items: baseline; gap: 30px; padding: 11px 20px 0; white-space: nowrap; }
+  header { flex: none; height: 52px; display: flex; align-items: baseline; gap: 30px; padding: 11px 20px 0; white-space: nowrap; }
   .back { color: inherit; text-decoration: none; }
-  .when b { font-size: 28px; line-height: 1; letter-spacing: -0.02em; font-weight: 600; margin-right: 8px; }
+  .when b { font-size: 18px; line-height: 1.4; font-weight: 600; margin-right: 8px; }
   dl { display: flex; gap: 26px; margin: 0 auto 0 0; }
   dl div { display: flex; align-items: baseline; gap: 5px; }
   dt { order: 2; }
-  dd { margin: 0; font-size: 28px; line-height: 1; letter-spacing: -0.02em; font-weight: 600; font-variant-numeric: tabular-nums; }
-  dd .muted { font-size: 16px; font-weight: 400; letter-spacing: 0; }
+  dd { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dd .muted { font-size: 15px; font-weight: 400; }
   small { order: 3; font-size: inherit; }
   nav { display: flex; gap: 18px; }
   nav button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
-  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .more { position: relative; }
   .menu { position: absolute; right: -20px; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; background: var(--ink); color: var(--bg); }
   .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; }
   .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
   kbd { font: inherit; opacity: 0.7; }
-  @media (max-width: 1199px) { header { gap: 16px; } dl, nav { gap: 13px; } .when b, dd { font-size: 22px; } }
+  @media (max-width: 1199px) { header { gap: 16px; } dl, nav { gap: 13px; }}
 </style>

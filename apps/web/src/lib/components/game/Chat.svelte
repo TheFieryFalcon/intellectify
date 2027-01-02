@@ -3,6 +3,7 @@
   import { checkOrders, nameOf, seats, type Region } from "@intellectify/game";
   import { seatsOf, type Board } from "$lib/game/board.svelte";
   import { orderLabel, type Message, type Suggested } from "$lib/game/view";
+  import Avatar from "./Avatar.svelte";
   import { lookColor } from "./mapParts";
   import Marker from "./Marker.svelte";
 
@@ -104,7 +105,7 @@
         {#if m.from === null}<p class="note muted">{m.text}</p>
         {:else}
           <div class="message" class:mine={m.from === board.you}>
-            {#if messages[i - 1]?.from !== m.from}<span class="from" style:color={lookColor(board.look(m.from))}>{board.name(m.from)}</span>{/if}
+            {#if messages[i - 1]?.from !== m.from}<span class="from" style:color={lookColor(board.look(m.from))}><Avatar name={board.view.people[m.from]!.name} tier={board.view.people[m.from]!.level.tier.key} look={board.look(m.from)} size={20} />{board.name(m.from)}</span>{/if}
             {#if m.text}<p>{#each pieces(m.text) as x}{#if x.r}<button class="link" onclick={() => go(x.r!)}>{x.x}</button>{:else}{x.x}{/if}{/each}</p>{/if}
             {#if m.orders?.length}
               <div class="suggested">
@@ -142,14 +143,15 @@
   .tab { flex: none; }
   .tabs button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
-  .tab.on button:first-child { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 5px; }
+  .tab button:first-child { border-bottom: 3px solid transparent; }
+  .tab.on button:first-child { border-color: currentColor; }
   .tabs .x { padding-left: 5px; font-size: 15px; }
   .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-left: 4px; vertical-align: 3px; }
   .grow svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.3; }
+  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
   .messages > :first-child { margin-top: auto; }
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .from { font-weight: 600; font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; }
+  .from { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; font-weight: 600; font-size: 15px; line-height: 1.4; }
   .note, .typing { margin: 0; }
   .link { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
   .suggested { margin-top: 4px; font-size: 15px; }
@@ -163,7 +165,7 @@
   form { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 4px 20px 16px; }
   form .suggested { width: 100%; margin: 0; }
   textarea { flex: 1; min-width: 90px; font: inherit; color: var(--ink); resize: none; field-sizing: content; max-height: 90px; }
-  form .btn.primary { background: none; color: var(--ink); padding: 2px 0; font-size: 16px; text-decoration: underline; }
+  form .btn.primary { background: none; color: var(--ink); padding: 2px 0; font-size: 15px; text-decoration: underline; }
   .match { position: absolute; left: 20px; bottom: 100%; border: 0; background: var(--bg); color: var(--ink); padding: 3px 8px 3px 0; cursor: pointer; }
   kbd { font: inherit; color: var(--muted); margin-left: 6px; }
   .pick { padding: 8px 20px; display: grid; gap: 8px; overflow-y: auto; }

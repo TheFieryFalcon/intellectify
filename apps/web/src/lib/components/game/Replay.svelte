@@ -98,21 +98,19 @@
 <style>
   .replay { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
   header { flex: none; height: 58px; display: flex; align-items: baseline; gap: 22px; padding: 11px 0 0 20px; z-index: 8; }
-  h1 { margin: 0; font-size: 28px; }
+  h1 { margin: 0; font-size: 24px; }
   .controls { display: flex; align-items: baseline; gap: 16px; margin-left: auto; }
-  .controls .btn { text-decoration: none; font-size: 20px; }
-  header > .btn.primary { align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 24px; }
+  .controls .btn { text-decoration: none; font-size: 15px; }
+  header > .btn.primary { display: grid; place-content: center; align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 15px; }
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   main { position: relative; overflow: hidden; }
   aside { overflow-y: auto; }
   ol { list-style: none; margin: 0; padding: 0 0 12px; }
-  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.25; }
+  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.4; }
   li button:hover { background: var(--region); }
-  /* The step on screen is the one to read. */
-  li.now button { background: var(--ink); color: var(--bg); font-size: 20px; padding-block: 10px 14px; }
-  li.now b { font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; }
-  .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 20px 14px; background: var(--bg); font-size: 20px; line-height: 1.2; animation: in 0.2s ease-out; }
-  .caption b { margin-right: 14px; font-size: 32px; letter-spacing: -0.03em; }
+  li.now button { background: var(--ink); color: var(--bg); }
+    .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 20px 14px; background: var(--bg); font-size: 15px; line-height: 1.4; animation: in 0.2s ease-out; }
+  .caption b { margin-right: 14px; font-size: 18px; }
   @keyframes in { from { opacity: 0; } }
   @media (max-width: 1199px) { .cols { grid-template-columns: minmax(0, 1fr) 270px; } }
 </style>

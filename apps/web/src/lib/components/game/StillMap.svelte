@@ -4,7 +4,7 @@
    * owner's color, troops, cities, homes, forts, and, with `orders`, arrows.
    */
   import type { GameState, Order, Region, Seat } from "@intellectify/game";
-  import { arrows, markerPath, PLAYER_LOOKS, troopSize, WALL, type Point } from "./mapParts";
+  import { arrows, markerPath, PLAYER_LOOKS, WALL, type Point } from "./mapParts";
 
   let {
     state,
@@ -61,7 +61,7 @@
         </g>
       {/if}
       {#if troops > 0}
-        <text class="troops" class:neutral={seat === null} y={troopSize(troops) * 0.33} style:font-size="{troopSize(troops)}px">{troops}</text>
+        <text class="troops" class:neutral={seat === null} y="10">{troops}</text>
       {/if}
       {#if placed(r)}<text class="placed" x={troops > 0 ? 44 : 0} y="8">+{placed(r)}</text>{/if}
       {#if threats[r]! > troops}<g class="threat" transform="translate({troops > 0 ? -44 : 0} 0)"><path d="M-16 -13H16L22 0L16 13H-16Z" /><text y="6">{threats[r]}</text></g>{/if}
@@ -91,20 +91,20 @@
 </svg>
 
 <style>
-  .still { display: block; width: 100%; height: auto; font-family: "STIX Two Text", Georgia, serif; }
+  .still { display: block; width: 100%; height: auto; font-family: var(--font-body); }
   .region { fill: color-mix(in srgb, var(--ink) 13%, var(--bg)); stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; }
   .region.owned { fill: var(--c); }
   .peaks { fill: var(--ink); }
   .crossing { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 0.1 8; stroke-linecap: round; }
   text { text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .name { font-size: 18px; font-style: italic; fill: var(--bg); }
+  .name { font-family: var(--font-display); font-size: 18px; font-style: italic; fill: var(--bg); }
   .city-name { font-style: normal; font-weight: 600; font-size: 16.5px; letter-spacing: -0.03em; }
   .name.free { fill: var(--ink); }
-  .troops { font-weight: 600; letter-spacing: -0.03em; fill: var(--bg); }
-  .troops.neutral { fill: var(--ink); font-weight: 400; }
-  .placed { font-size: 24px; font-weight: 600; fill: var(--bg); }
+  .troops { font-size: 28px; font-weight: 600; fill: var(--bg); }
+  .troops.neutral { fill: var(--ink); }
+  .placed { font-size: 21px; font-weight: 600; fill: var(--bg); }
   .threat path { fill: var(--ink); }
-  .threat text { font-size: 19px; font-weight: 600; fill: var(--bg); }
+  .threat text { font-size: 17px; font-weight: 600; fill: var(--bg); }
   .city path { fill: var(--bg); }
   .city .home { fill: none; stroke: var(--bg); stroke-width: 2; }
   .city.free path { fill: var(--ink); }
@@ -115,5 +115,5 @@
   .line { stroke: var(--c); stroke-width: 6; }
   .support .line { stroke-dasharray: 10 5; }
   .bombard .line { stroke-dasharray: 3 5; }
-  .count { font-size: 25px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+  .count { font-size: 21px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
 </style>

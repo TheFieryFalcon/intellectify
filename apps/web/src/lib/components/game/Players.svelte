@@ -3,6 +3,7 @@
   import { alliance, citiesOf, nameOf, RULES, score, season, seats, type Seat } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
   import { listed, plural, tagsOf } from "$lib/game/view";
+  import Avatar from "./Avatar.svelte";
   import { lookColor, markerPath } from "./mapParts";
 
   let { board }: { board: Board } = $props();
@@ -43,7 +44,7 @@
   {@const away = p.out !== null || p.bot !== null}
   <div class="one block" style:--c={lookColor(person.look)}>
     <button class="btn link back" onclick={() => (board.opened = null)}>← Players</button>
-    <h3>{person.name}</h3>
+    <h3><Avatar name={person.name} tier={person.level.tier.key} look={person.look} size={48} on />{person.name}</h3>
     <p class="muted">{person.title ?? `Level ${person.level.level}`}</p>
     <p class="tags">{#each tagsOf(s, q, board.you) as t}<span class={t.tone}>{t.text}</span>{/each}</p>
     <dl>
@@ -83,10 +84,11 @@
       {@const p = s.players[q]!}
       {@const who = view.people[q]!}
       {@const tags = tagsOf(s, q, board.you)}
-      <li class="block" class:out={p.out !== null} style:--c={lookColor(who.look)} style:--score={score(s, q) + 10}>
+      <li class="block" class:out={p.out !== null} style:--c={lookColor(who.look)}>
         <button class="row" onclick={() => (board.opened = q)} onpointerenter={() => (board.highlight = q)} onpointerleave={() => (board.highlight = null)} onfocus={() => (board.highlight = q)} onblur={() => (board.highlight = null)}>
+          <Avatar name={who.name} tier={who.level.tier.key} look={who.look} size={34} on />
           <span class="name"><svg viewBox="-32 -34 64 66" width="13" height="13" aria-hidden="true"><path fill="currentColor" d={markerPath(who.look)} /></svg>{who.name}{#if q === board.you}<i>you</i>{/if}</span>
-          <span class="score" title="Score" style:font-size="{26 + Math.min(40, score(s, q) / 4)}px">{score(s, q)}</span>
+          <span class="score" title="Score">{score(s, q)}</span>
           <span class="facts">{citiesOf(s, q).length === 1 ? "1 city" : `${citiesOf(s, q).length} cities`}, {q === board.you ? p.reserve : p.shownReserve} in reserve, {plural(p.techs.length, "tech")}</span>
         </button>
         {#if tags.length || late(q) || view.submitted.includes(q)}
@@ -102,27 +104,28 @@
 {/if}
 
 <style>
-  .list { list-style: none; margin: 0; padding: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
-  /* The more points, the taller the block and the bigger the number. */
-  .list li { flex: var(--score) 0 auto; padding: 3px 20px 7px; }
-  .row { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .list li { padding: 10px 16px; }
+  .row { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; column-gap: 10px; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .row:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .out { opacity: 0.45; }
-  .name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .name { font-size: 15px; font-weight: 600; }
   .name :global(svg) { margin-right: 7px; }
-  .name i { font-size: 16px; font-weight: 400; letter-spacing: 0; margin-left: 7px; }
-  .score { font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-  .facts { grid-column: 1 / 3; font-size: 15px; line-height: 1.2; }
-  .tags { margin: 0; font-size: 15px; line-height: 1.25; }
+  .name i { font-size: 13px; font-style: normal; font-weight: 400; margin-left: 7px; }
+  .score { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .row :global(.avatar) { grid-row: span 2; align-self: center; }
+  .facts { grid-column: 2 / 4; font-size: 13px; line-height: 1.4; }
+  .tags { margin: 0; font-size: 13px; line-height: 1.4; }
+  .list .tags { padding-left: 44px; }
   .tags .btn { padding: 0; }
   .tags > span { margin-right: 8px; font-weight: 600; }
-  .offer { flex: none; padding: 6px 20px 8px; background: var(--ink); color: var(--bg); }
+  .offer { flex: none; padding: 9px 16px; background: var(--ink); color: var(--bg); }
   .one { flex: 1 0 auto; padding: 8px 20px 20px; }
-  h3 { margin: 10px 0 2px; font-size: 52px; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+  h3 { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; font-size: 24px; overflow-wrap: anywhere; }
   h3 + p { margin: 0 0 4px; }
   dl { display: grid; gap: 2px; margin: 14px 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
-  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .place { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
   h4 { font: 600 16px var(--font-body); margin: 18px 0 2px; }

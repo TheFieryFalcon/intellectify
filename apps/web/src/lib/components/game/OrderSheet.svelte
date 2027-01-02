@@ -98,16 +98,16 @@
 <style>
   .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px 16px; width: 268px; background: var(--ink); color: var(--bg); --edge: var(--bg); --bad: var(--bg); }
   .sheet :global(input[type="range"]) { accent-color: var(--bg); }
-  .sheet :global(input.n) { font-size: 34px; width: 52px; }
+  
   header { display: flex; align-items: baseline; }
-  h3 { flex: 1; margin: 0; font-size: 22px; }
+  h3 { flex: 1; margin: 0; font-size: 18px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
   legend { padding: 0; margin-bottom: 3px; }
   label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
   label input { accent-color: var(--bg); }
   p { margin: 0; }
-  dl { margin: 0; display: grid; gap: 6px; line-height: 1.25; }
-  dt { font-style: italic; }
+  dl { margin: 0; display: grid; gap: 6px; line-height: 1.4; }
+  dt { opacity: 0.75; }
   dd { margin: 0; font-weight: 600; }
   .foot { display: flex; align-items: baseline; gap: 18px; }
   .foot .btn.primary { background: var(--bg); color: var(--ink); }

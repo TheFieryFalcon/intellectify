@@ -58,19 +58,19 @@
 <style>
   .card { padding: 8px 20px 14px; }
   header { display: flex; align-items: baseline; }
-  h3 { flex: 1; min-width: 0; margin: 0; font-size: 30px; letter-spacing: -0.03em; }
+  h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
   .who { display: flex; align-items: center; gap: 7px; margin: 2px 0 8px; }
   .who :global(svg) { display: none; }
   dl { display: grid; gap: 2px; margin: 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
-  dt { flex: none; }
+  dt { flex: none; opacity: 0.8; }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
   dd span { white-space: nowrap; }
-  .beats { font-weight: 600; font-size: 24px; line-height: 1; }
+  .beats { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .near button { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
   .near button:hover { text-decoration: underline; text-underline-offset: 3px; }
   ul { list-style: none; margin: 0; padding: 0; }
   .btn { margin-top: 6px; }
   .history { max-height: 170px; overflow-y: auto; font-size: 15px; }
-  .history li { display: grid; grid-template-columns: 74px 1fr; padding: 2px 0; line-height: 1.3; }
+  .history li { display: grid; grid-template-columns: 74px 1fr; padding: 2px 0; line-height: 1.4; }
 </style>

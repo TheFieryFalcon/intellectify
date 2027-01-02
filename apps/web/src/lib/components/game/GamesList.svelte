@@ -3,7 +3,7 @@
   /** Your games, those waiting on you first (docs/change-of-state.md §3). */
   import { goto } from "$app/navigation";
   import { ordinal, type Person } from "$lib/game/view";
-  import { lookColor } from "./mapParts";
+  import Avatar from "./Avatar.svelte";
 
   interface Game {
     id: string;
@@ -47,7 +47,7 @@
       {#each shown as g (g.id)}
         <li class:yours={g.status.kind === "you"}>
           <button class="row" onclick={() => open(g)}>
-            <span class="flag" aria-hidden="true">{#each g.people as p (p.uid)}<i style:--c={lookColor(p.look)}></i>{/each}</span>
+            <span class="faces">{#each g.people as p (p.uid)}<Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={32} />{/each}</span>
             <span class="names">{g.people.map((p) => p.name).join(", ")}</span>
             <span class="turn">{g.turn === null ? "" : `Turn ${g.turn + 1} of ${g.turns}`}</span>
             <span class="place">{g.place ? ordinal(g.place) : ""}</span>
@@ -62,22 +62,17 @@
 <style>
   .wrap { max-width: 1100px; }
   header { display: flex; align-items: baseline; gap: 24px; }
-  h1 { flex: 1; margin: 0; font-size: 72px; letter-spacing: -0.05em; }
+  h1 { flex: 1; margin: 0; font-size: 24px; }
   form { display: flex; align-items: baseline; gap: 16px; justify-content: flex-end; margin-top: 12px; }
   form input { width: 150px; font-size: 24px; text-transform: uppercase; }
   form input::placeholder { text-transform: none; }
   .tabs { margin: 20px 0 16px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { margin-top: 10px; }
-  .row { width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px 40px 170px; align-items: center; gap: 20px; padding: 0; text-align: left; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
-  .flag { display: flex; height: 36px; }
-  .flag i { flex: 1; background: var(--c); }
+  li { margin-top: 12px; }
+  .row { width: 100%; display: grid; grid-template-columns: 250px minmax(0, 1fr) 120px 40px 170px; align-items: center; gap: 20px; padding: 0; text-align: left; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+  .faces { display: flex; gap: 4px; }
   .row:hover .names { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-  /* A game waiting on you is the one to see. */
-  .yours .row { grid-template-columns: 128px minmax(0, 1fr) 120px 40px 170px; }
-  .yours .flag { height: 88px; }
-  .yours .names { font-size: 38px; line-height: 1; letter-spacing: -0.035em; font-weight: 600; }
-  .yours .status { font-weight: 600; font-size: 22px; }
-  em { display: block; font-style: normal; font-weight: 400; font-size: 16px; color: var(--bad); }
-  @media (max-width: 700px) { .row, .yours .row { grid-template-columns: 64px 1fr auto; } .turn, .place { display: none; } }
+  .yours :is(.names, .status) { font-weight: 600; }
+  em { display: block; font-style: normal; font-weight: 400; font-size: 15px; color: var(--bad); }
+  @media (max-width: 700px) { .row { grid-template-columns: auto 1fr auto; } .turn, .place { display: none; } }
 </style>

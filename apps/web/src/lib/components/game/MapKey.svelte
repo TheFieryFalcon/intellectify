@@ -23,7 +23,7 @@
   ul { list-style: none; margin: 16px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 14px; }
   li { display: flex; align-items: center; gap: 10px; }
   svg { flex: none; width: 48px; height: 35px; }
-  text { font: 600 32px "STIX Two Text", Georgia, serif; text-anchor: middle; fill: var(--ink); }
+  text { font: 600 28px var(--font-body); text-anchor: middle; fill: var(--ink); }
   .on { fill: var(--bg); }
   .free { fill: color-mix(in srgb, var(--ink) 13%, var(--bg)); }
   .head { fill: var(--game-blue); }

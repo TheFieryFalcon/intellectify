@@ -44,9 +44,6 @@ export function markerPath(look: number | null): string {
   }
 }
 
-/** An army's number is as big as the army. */
-export const troopSize = (n: number): number => Math.min(60, 22 + 7.5 * Math.sqrt(n));
-
 /** A fort's wall, under the city. */
 export const WALL = "M-20 20V7H-14V12H-7V9H7V12H14V7H20V20Z";
 

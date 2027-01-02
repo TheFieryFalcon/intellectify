@@ -5,6 +5,7 @@
   import type { DrawnMap } from "$lib/game/maps";
   import type { Award } from "$lib/game/record";
   import type { Person, TurnLog } from "$lib/game/view";
+  import Avatar from "./Avatar.svelte";
   import { lookColor } from "./mapParts";
   import Replay from "./Replay.svelte";
   import GameMap from "./GameMap.svelte";
@@ -43,10 +44,10 @@
         {#each order as q}
           {@const p = people[q]!}
           {@const mine = awards.filter((a) => a.seat === q)}
-          <tr class="block" style:--c={lookColor(p.look)} style:font-size="{result.places[q] === 1 ? 20 : 16}px">
+          <tr class="block" style:--c={lookColor(p.look)}>
             <td>{ordinal(result.places[q]!)}</td>
-            <td class="who" style:font-size="{26 + 62 / result.places[q]! ** 1.6}px">{p.name}{#if q === you}<i>you</i>{/if}</td>
-            <td class="n who" style:font-size="{26 + 62 / result.places[q]! ** 1.6}px">{result.scores[q]}</td>
+            <td class="who"><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={28} on />{p.name}{#if q === you}<i>you</i>{/if}</td>
+            <td class="n who">{result.scores[q]}</td>
             <td class="n">{p.rating + ratings[q]!}{p.provisional ? "?" : ""} <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
             <td>{#each mine as a}{a.name}{a.detail ? `, ${a.detail}` : ""}{/each}</td>
           </tr>
@@ -72,18 +73,18 @@
 <style>
   .scroll { position: absolute; inset: 0; overflow-y: auto; background: var(--bg); }
   header { display: flex; align-items: baseline; gap: 24px; padding: 11px 0 0 24px; height: 58px; }
-  header .btn { align-self: stretch; margin: -11px 0 0 auto; min-width: 150px; font-size: 24px; }
+  header .btn { align-self: stretch; margin: -11px 0 0 auto; min-width: 150px; font-size: 15px; display: grid; place-content: center; }
   .back { color: inherit; text-decoration: none; }
-  h1 { margin: 0; font-size: 28px; }
-  h2 { margin: 44px 24px 10px; font-size: 40px; }
+  h1 { margin: 0; font-size: 24px; }
+  h2 { margin: 44px 24px 10px; font-size: 24px; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-weight: 400; padding: 4px 0; }
-  td { padding: 2px 0 8px; }
+  td { padding: 9px 0; }
   td:last-child, th:last-child { padding-right: 24px; }
   td:first-child, th:first-child { padding-left: 24px; width: 110px; }
-  /* First place is the biggest, and it falls away from there. */
-  .who { line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
-  .who i { font-size: 16px; font-weight: 400; letter-spacing: 0; margin-left: 10px; }
+  .who { font-weight: 600; }
+  .who :global(.avatar) { margin-right: 10px; vertical-align: middle; }
+  .who i { font-size: 13px; font-style: normal; font-weight: 400; margin-left: 10px; }
   .n { text-align: right; font-variant-numeric: tabular-nums; }
   .n + td:not(.n), .n + th:not(.n) { padding-left: 56px; }
   .n span { display: inline-block; min-width: 34px; }

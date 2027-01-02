@@ -7,6 +7,6 @@
 <p class="tip" role="note"><span>{TIPS[id]}</span><button class="x" aria-label="Close tip" onclick={() => seenTips.close(id)}>×</button></p>
 
 <style>
-  .tip { display: flex; gap: 6px; align-items: baseline; margin: 0; font-style: italic; line-height: 1.3; }
+  .tip { display: flex; gap: 6px; align-items: baseline; margin: 0; color: var(--muted); line-height: 1.4; }
   span { flex: 1; }
 </style>
