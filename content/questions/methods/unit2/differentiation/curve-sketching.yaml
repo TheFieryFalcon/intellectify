@@ -2600,8 +2600,8 @@
       rating: 1600
       rubric:
         criteria:
-          - { id: needed, description: "Finds what five solutions would need (e.g. one on each side of every stationary point, so k is less than both local maximums and greater than both local minimums)", points: 1, dimension: reasoning }
-          - { id: impossible, description: "Shows that this is impossible, because k would be less than −16 and greater than 16", points: 1, dimension: proof }
+          - { id: needed, description: "Finds what five solutions would need (e.g. one on each side of every stationary point, so k is less than both local maximums and greater than both local minimums), or counts the solutions for every kind of k, as in part (c)", points: 1, dimension: reasoning }
+          - { id: impossible, description: "Shows that five never happens (e.g. k would be less than −16 and greater than 16, or the count is never more than 3)", points: 1, dimension: proof }
   solution: |
     **(a), (b)** $f'(x) = 0$ at $x = -2$, $-1$, $1$ and $2$. The sign of $f'(x)$ between them is
 
@@ -2661,7 +2661,7 @@
       rating: 1550
       rubric:
         criteria:
-          - { id: derivative, description: "Expands the product and differentiates it", points: 1, dimension: reasoning }
+          - { id: derivative, description: "Finds the derivative correctly (e.g. by expanding the product first)", points: 1, dimension: reasoning }
           - { id: points, description: "Finds all three stationary points", points: 1, dimension: reasoning }
           - { id: nature, description: "Shows that only the one at x = 0 is a local maximum, with height h⁴", points: 1, dimension: proof }
     - id: b
@@ -2698,68 +2698,70 @@
         assert f.subs(X, m) == H
         return {"b": low, "c": Poly(f, X).coeff_monomial(X**3)}
 
-# Rating: one idea, looking at the lowest point of the sum, where its derivative is 0; nearest anchor: Specialist questions near 1660.
-- id: meth.differentiation.curve-sketching.adding-every-derivative
-  title: "A Polynomial Plus All of Its Derivatives"
+# Rating: counts the sign changes of a cubic derivative, then finds where the one kind of change can happen; nearest anchor: Specialist questions near 1640.
+- id: meth.differentiation.curve-sketching.when-a-dip-disappears
+  title: "Tilting a Curve Until a Dip Disappears"
   skills: { primary: meth.differentiation.curve-sketching }
-  subsection: "Global maxima and minima"
-  rating: 1740
-  responseSkills: { calculation: 1450, reasoning: 1720, proof: 1740 }
+  subsection: "The nature of stationary points"
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1620, proof: 1630 }
+  variants:
+    - { c: 1, B: 6, D: 12, E: 12, K: 8 }
+    - { c: 2, B: 24, D: 48, E: 12, K: 64 }
+    - { c: 3, B: 54, D: 108, E: 12, K: 216 }
   stem: |
-    Start with a polynomial $p(x)$ and differentiate it again and again. Each derivative has a lower degree than the one before, so in the end we get 0. Let $s(x)$ be the sum of $p(x)$ and all of these derivatives.
-
-    For example, if $p(x) = x^3$, the derivatives are $3x^2$, $6x$, $6$ and $0$, so $s(x) = x^3 + 3x^2 + 6x + 6$.
+    The curve $y = x^4 - {{B}}x^2$ has two dips, with a local maximum between them. Now add $kx$, where $k$ is a constant. The curve becomes
+    $$y = x^4 - {{B}}x^2 + kx.$$
+    If $k$ is far enough from 0, one of the dips disappears, and so does the local maximum.
   parts:
     - id: a
       prompt: |
-        Find $s(x)$ when $p(x) = x^4 + 1$. $s(x) =$
-      rating: 1390
-      answer: { type: expression, key: 'x^4 + 4x^3 + 12x^2 + 24x + 25', vars: { x: { domain: [-3, 3] } } }
+        For which values of $k$ does the new curve have a local maximum?
+      marks: 4
+      rating: 1610
+      answer: { type: interval, variable: k, key: '(-{{K}}, {{K}})' }
     - id: b
       prompt: |
-        Prove that for every polynomial $p(x)$, $s(x) - s'(x) = p(x)$.
-      marks: 2
-      rating: 1560
+        Prove that whenever there is a local maximum, its $x$-coordinate is between $-{{c}}$ and ${{c}}$.
+      marks: 3
+      rating: 1640
       rubric:
         criteria:
-          - { id: shift, description: "Finds that s′(x) is the sum of all the derivatives, without p(x) itself", points: 1, dimension: reasoning }
-          - { id: subtract, description: "Subtracts and concludes that only p(x) is left", points: 1, dimension: proof }
-    - id: c
-      prompt: |
-        Suppose that $p(x) \ge 0$ for every real number $x$. Prove that $s(x) \ge 0$ for every real number $x$. You may use the fact that $s(x)$ then has a global minimum.
-      marks: 4
-      rating: 1740
-      rubric:
-        criteria:
-          - { id: lowest, description: "Considers the value of x at which s(x) has its global minimum", points: 1, dimension: reasoning }
-          - { id: zero, description: "Uses the fact that s′ is 0 there", points: 1, dimension: reasoning }
-          - { id: value, description: "Uses part (b) to find that s and p are equal at this point, so the least value of s isn't negative", points: 1, dimension: proof }
-          - { id: conclude, description: "Concludes that s(x) ≥ 0 for every x, because no value of s is less than its global minimum", points: 1, dimension: proof }
+          - { id: change, description: "Says what happens to the derivative at a local maximum (e.g. it changes from positive to negative, so it can't be increasing there)", points: 1, dimension: reasoning }
+          - { id: where, description: "Finds where the derivative decreases, or where the second derivative is negative: only between −{{c}} and {{c}}", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the local maximum is strictly between −{{c}} and {{c}}, whatever k is", points: 1, dimension: proof }
   solution: |
-    **(a)** The derivatives of $x^4 + 1$ are $4x^3$, $12x^2$, $24x$, $24$ and $0$. Add them all to $x^4 + 1$:
-    $$s(x) = x^4 + 4x^3 + 12x^2 + 24x + 25.$$
+    Let $g(x)$ be the derivative of the new curve:
+    $$g(x) = \frac{dy}{dx} = 4x^3 - {{D}}x + k.$$
 
-    **(b)** Write $p_1$ for the derivative of $p$, $p_2$ for the derivative of $p_1$, and so on, until $p_n$ is the last one that isn't 0. Then
-    $$s(x) = p(x) + p_1(x) + p_2(x) + \cdots + p_n(x).$$
+    At a local maximum, $g(x)$ changes from positive to negative. So look at the graph of $g$, which is a cubic. Its own derivative is
+    $$g'(x) = {{E}}x^2 - {{D}} = {{E}}(x + {{c}})(x - {{c}}).$$
 
-    Differentiate each term. Each one becomes the next, and the last becomes 0:
-    $$s'(x) = p_1(x) + p_2(x) + \cdots + p_n(x).$$
+    So $g$ increases until $x = -{{c}}$, decreases from $x = -{{c}}$ to $x = {{c}}$, and then increases again. Its local maximum and local minimum are
+    $$g(-{{c}}) = k + {{K}} \qquad \text{and} \qquad g({{c}}) = k - {{K}}.$$
 
-    Subtract. Everything cancels except $p(x)$, so $s(x) - s'(x) = p(x)$.
+    **(a)** $g(x)$ can change from positive to negative only while it decreases, from a height of $k + {{K}}$ to a height of $k - {{K}}$. It does this exactly when the first height is positive and the second is negative:
+    $$k + {{K}} > 0 \quad \text{and} \quad k - {{K}} < 0, \qquad \text{so} \qquad -{{K}} < k < {{K}}.$$
 
-    **(c)** Let the global minimum of $s$ be at $x = m$. The domain is all real numbers, so it has no ends, and the global minimum is at a stationary point. So $s'(m) = 0$. By part (b),
-    $$s(m) = p(m) + s'(m) = p(m) \ge 0.$$
+    If $k = {{K}}$ or $k = -{{K}}$, the graph of $g$ only touches the $x$-axis at one of its turning points. So $g$ doesn't change sign there, and the curve has a horizontal point of inflection, not a local maximum.
 
-    So the least value of $s$ isn't negative. Every other value of $s$ is at least as large, so $s(x) \ge 0$ for every real number $x$.
+    **(b)** Suppose that the curve has a local maximum at $x = m$. Then $g(x)$ is positive just to the left of $m$ and negative just to the right.
+
+    If $m \le -{{c}}$, then $g$ increases up to $x = m$. But $g(m) = 0$, so $g(x)$ would be negative just to the left of $m$, which isn't so. If $m \ge {{c}}$, then $g$ increases from $x = m$ on, so $g(x)$ would be positive just to the right of $m$, which isn't so either.
+
+    So $-{{c}} < m < {{c}}$.
   verify: |
-    def answers():
+    def answers(c, B, **rest):
         x = symbols("x", real=True)
-        p = x**4 + 1
-        s, d = p, diff(p, x)
-        while d != 0:
-            s, d = s + d, diff(d, x)
-        assert expand(s - diff(s, x) - p) == 0
-        return {"a": expand(s)}
+        def peaks(k):
+            d = Poly(4*x**3 - 2*B*x + k, x)
+            return [r for r in set(real_roots(d)) if d.diff(x).eval(r) < 0]
+        ends = solve(discriminant(4*x**3 - 2*B*x + symbols("k"), x), symbols("k"))
+        low, high = min(ends), max(ends)
+        assert all(len(peaks(k)) == 0 for k in (low - 1, low, high, high + 1))
+        for k in (low + 1, 0, high - 1):
+            assert len(peaks(k)) == 1 and abs(N(peaks(k)[0])) < c
+        return {"a": Interval.open(low, high)}
 
 # Rating: three conditions on a derivative, compared with its factors; nearest anchor: the angle between two vectors from |a − b| (1450).
 - id: meth.differentiation.curve-sketching.quartic-from-three-stationary-points

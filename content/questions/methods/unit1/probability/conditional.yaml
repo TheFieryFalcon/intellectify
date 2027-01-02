@@ -2484,36 +2484,40 @@
         empty = [i for i in range(n) if not prize[i]]
         return {"a": Rational(sum(1 for i in empty if prize[(i + 1) % n]), len(empty))}
 
-# Rating: turns a condition around in time by listing the equally likely pairs; nearest anchor: Specialist questions near 1440.
+# Rating: a tree with letters in both directions, then what the second card tells us; nearest anchor: Specialist questions near 1480.
 - id: meth.probability.conditional.looking-back-at-the-first-card
   title: "Looking Back at the First Card"
   skills: { primary: meth.probability.conditional }
   subsection: "Working backwards from a tree"
-  rating: 1450
+  rating: 1490
   words: { who: person }
-  responseSkills: { calculation: 1390, reasoning: 1450 }
+  responseSkills: { calculation: 1390, reasoning: 1470, proof: 1480 }
   variants:
-    - { r: 5, b: 4, n: 9, m: 8, s: 4, v: '\frac{1}{2}', w: '\frac{5}{9}', x: '\frac{5}{18}', y: '\frac{5}{18}' }
-    - { r: 7, b: 3, n: 10, m: 9, s: 6, v: '\frac{2}{3}', w: '\frac{7}{10}', x: '\frac{7}{15}', y: '\frac{7}{30}' }
-    - { r: 4, b: 8, n: 12, m: 11, s: 3, v: '\frac{3}{11}', w: '\frac{1}{3}', x: '\frac{1}{11}', y: '\frac{8}{33}' }
-    - { r: 6, b: 9, n: 15, m: 14, s: 5, v: '\frac{5}{14}', w: '\frac{2}{5}', x: '\frac{1}{7}', y: '\frac{9}{35}' }
+    - { r: 5, b: 4, m: 8, s: 4, v: '\frac{1}{2}', w: '\frac{5}{9}' }
+    - { r: 7, b: 3, m: 9, s: 6, v: '\frac{2}{3}', w: '\frac{7}{10}' }
+    - { r: 4, b: 8, m: 11, s: 3, v: '\frac{3}{11}', w: '\frac{1}{3}' }
+    - { r: 6, b: 9, m: 14, s: 5, v: '\frac{5}{14}', w: '\frac{2}{5}' }
   stem: |
-    A pack has {{r}} red cards and {{b}} black cards. Two cards are drawn at random, one after the other, and the first one isn't put back. Give exact answers.
+    Two cards are drawn at random from a pack of red and black cards, one after the other. The first card isn't put back. Let $A$ be "the first card is red", and let $B$ be "the second card is red".
   parts:
     - id: a
       prompt: |
-        The first card is red. Find the probability that the second card is red.
+        The pack has {{r}} red cards and {{b}} black cards. Find the exact value of $P(B \mid A)$.
       rating: 1260
       answer: { type: numeric, key: '{{v}}', form: [exact] }
     - id: b
       prompt: |
-        Instead, the first card is put face down, and nobody sees its color. Then the second card is drawn, and it is red. Find the probability that the first card is red.
-      marks: 2
-      rating: 1430
-      answer: { type: numeric, key: '{{v}}', form: [exact] }
+        Now the pack has $m$ red cards and $n$ black cards, where $m$ and $n$ are any positive whole numbers. Prove that $P(A \mid B) = P(B \mid A)$.
+      marks: 3
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: second, description: "Finds P(B), from both branches of a tree or by saying that every card is equally likely to be drawn second", points: 1, dimension: reasoning }
+          - { id: same, description: "Shows that P(A) and P(B) are equal (both are m/(m + n)), or finds P(A ∩ B) ÷ P(B) in full", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses the definition of conditional probability to conclude that the two are equal", points: 1, dimension: proof }
     - id: c
       prompt: |
-        {{who}} says, "The second card can't change the first one. So in part (b) the probability must be ${{w}}$, the same as before any card was drawn." Explain why {{who}} is wrong.
+        In the pack from part (a), the first card is put face down, and nobody sees its color. Then the second card is drawn, and it is red. {{who}} says, "The second card can't change the first one. So the probability that the first card is red must still be ${{w}}$, the same as before any card was drawn." Explain why {{who}} is wrong.
       marks: 2
       rating: 1450
       rubric:
@@ -2523,75 +2527,83 @@
   solution: |
     **(a)** After a red card is taken, {{s}} of the other {{m}} cards are red. The probability is ${{v}}$.
 
-    **(b)** Multiply along the branches of a tree:
+    **(b)** There are $m + n$ cards, so $P(A) = \dfrac{m}{m + n}$. The second card can be red in two ways. Multiply along the branches of a tree and add:
+    $$P(B) = \frac{m}{m + n} \times \frac{m - 1}{m + n - 1} + \frac{n}{m + n} \times \frac{m}{m + n - 1} = \frac{m(m - 1 + n)}{(m + n)(m + n - 1)} = \frac{m}{m + n}.$$
 
-    - red then red: $\dfrac{ {{r}} }{ {{n}} } \times \dfrac{ {{s}} }{ {{m}} } = {{x}}$;
-    - black then red: $\dfrac{ {{b}} }{ {{n}} } \times \dfrac{ {{r}} }{ {{m}} } = {{y}}$.
+    So $P(A) = P(B)$, and neither is 0. Then
+    $$P(A \mid B) = \frac{P(A \cap B)}{P(B)} = \frac{P(A \cap B)}{P(A)} = P(B \mid A).$$
 
-    So $P(\text{second is red}) = {{x}} + {{y}} = {{w}}$, and
-    $$P(\text{first is red} \mid \text{second is red}) = {{x}} \div {{w}} = {{v}}.$$
-
-    **(c)** It is true that the second card doesn't change the first one. But it tells us something about it. The first card can't be the red card that was drawn second. So it is equally likely to be any of the other {{m}} cards, and {{s}} of these are red. That is why the answer to part (b) is the same as the answer to part (a).
+    **(c)** It is true that the second card doesn't change the first one. But it tells us something about it. The first card can't be the red card that was drawn second. So it is equally likely to be any of the other {{m}} cards, and {{s}} of these are red. The probability is now ${{v}}$, the same as in part (a), just as part (b) says.
   verify: |
     def answers(r, b, **rest):
-        cards = [1]*r + [0]*b
-        pairs = [(i, j) for i in range(r + b) for j in range(r + b) if i != j]
-        both = sum(1 for i, j in pairs if cards[i] and cards[j])
-        return {"a": Rational(both, sum(1 for i, j in pairs if cards[i])), "b": Rational(both, sum(1 for i, j in pairs if cards[j]))}
+        def both_ways(r, b):
+            cards = [1]*r + [0]*b
+            pairs = [(i, j) for i in range(r + b) for j in range(r + b) if i != j]
+            both = sum(1 for i, j in pairs if cards[i] and cards[j])
+            return Rational(both, sum(1 for i, j in pairs if cards[i])), Rational(both, sum(1 for i, j in pairs if cards[j]))
+        for i in range(1, 6):
+            for j in range(1, 6):
+                forward, back = both_ways(i, j)
+                assert forward == back
+        return {"a": both_ways(r, b)[0]}
 
-# Rating: multiplies a chain of conditional probabilities, then finds where the product falls below one half; nearest anchor: Specialist questions near 1480.
-- id: meth.probability.conditional.sooner-than-you-expect
-  title: "How Soon Do Two People Match?"
+# Rating: uses the multiplication rule backward, then a share of a complement, then a short proof; nearest anchor: Specialist questions near 1480.
+- id: meth.probability.conditional.camps-below-the-summit
+  title: "Two Camps Below the Summit"
   skills: { primary: meth.probability.conditional }
   subsection: "The multiplication rule"
-  rating: 1490
-  requiresCalculator: true
-  responseSkills: { calculation: 1450, reasoning: 1490 }
+  rating: 1480
+  responseSkills: { calculation: 1420, reasoning: 1470, proof: 1470 }
   variants:
-    - { n: 12, j: 4, M: 'birth month', D: 'Each person was born in one of the 12 months.', d: 'were all born in different months', k: '0.5729166667', K: '0.5729', e: '\approx', v: '\frac{1}{3}', p: '\frac{11}{12} \times \frac{10}{12} \times \frac{9}{12}', m: 5, h: 4, Q: '0.5729', R: '0.3819' }
-    - { n: 7, j: 3, M: 'day of birth', D: 'Each person was born on one of the 7 days of the week.', d: 'were all born on different days of the week', k: '0.612244898', K: '0.6122', e: '\approx', v: '\frac{3}{7}', p: '\frac{6}{7} \times \frac{5}{7}', m: 4, h: 3, Q: '0.6122', R: '0.3499' }
-    - { n: 10, j: 4, M: 'last digit', D: 'Each person has a phone number that ends in one of the 10 digits.', d: 'have phone numbers that all end in different digits', k: '0.504', K: '0.504', e: '=', v: '\frac{2}{5}', p: '\frac{9}{10} \times \frac{8}{10} \times \frac{7}{10}', m: 5, h: 4, Q: '0.5040', R: '0.3024' }
-    - { n: 20, j: 4, M: 'number', D: 'Each person has picked a number from 1 to 20 in secret.', d: 'have all picked different numbers', k: '0.72675', K: '0.7268', e: '\approx', v: '\frac{1}{5}', p: '\frac{19}{20} \times \frac{18}{20} \times \frac{17}{20}', m: 6, h: 5, Q: '0.5814', R: '0.4360' }
+    - { p: 80, q: 75, s: 45, m: 60, d: 15, f: 55, a: '\frac{3}{4}', b: '\frac{3}{11}' }
+    - { p: 90, q: 80, s: 60, m: 72, d: 12, f: 40, a: '\frac{5}{6}', b: '\frac{3}{10}' }
+    - { p: 75, q: 60, s: 36, m: 45, d: 9, f: 64, a: '\frac{4}{5}', b: '\frac{9}{64}' }
+    - { p: 70, q: 50, s: 21, m: 35, d: 14, f: 79, a: '\frac{3}{5}', b: '\frac{14}{79}' }
   stem: |
-    People come into a room one at a time. {{D}} All {{n}} possibilities are equally likely for each person, whatever the other people have.
+    Everyone who climbs a mountain must pass Camp 1, then Camp 2, then reach the summit. Of all the climbers who start, {{p}}% reach Camp 1. Of the climbers who reach Camp 1, {{q}}% reach Camp 2. Of all the climbers who start, {{s}}% reach the summit. Give exact answers.
   parts:
     - id: a
       prompt: |
-        Find the probability that the first {{j}} people {{d}}.
+        A climber has reached Camp 2. Find the probability that this climber reaches the summit.
       marks: 2
-      rating: 1420
-      answer: { type: numeric, key: '{{k}}', rounding: probability }
+      rating: 1400
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
     - id: b
       prompt: |
-        The first {{j}} people {{d}}. Find the exact probability that the next person has the same {{M}} as somebody already in the room.
-      rating: 1380
-      answer: { type: numeric, key: '{{v}}', form: [exact] }
+        A climber started but didn't reach the summit. Find the probability that this climber reached Camp 2.
+      marks: 2
+      rating: 1460
+      answer: { type: numeric, key: '{{b}}', form: [exact] }
     - id: c
       prompt: |
-        What is the smallest number of people for which it is more likely than not that at least two of them have the same {{M}}?
-      marks: 2
-      rating: 1490
-      answer: { type: numeric, key: '{{m}}' }
+        On another mountain, the percentages are different. Let $C$ be the event that a climber reaches a certain camp, and let $S$ be the event that the climber reaches the summit. Nobody can reach the summit without passing the camp, and $P(C) > 0$. Prove that $P(S \mid C) \ge P(S)$, and say when the two are equal.
+      marks: 3
+      rating: 1480
+      rubric:
+        criteria:
+          - { id: inside, description: "Uses the fact that S can't happen without C, so P(S ∩ C) = P(S)", points: 1, dimension: reasoning }
+          - { id: divide, description: "Divides by P(C), which is at most 1, to get the inequality", points: 1, dimension: proof }
+          - { id: equal, description: "Says that they are equal when P(C) = 1, or when P(S) = 0 (accept either one)", points: 1, dimension: reasoning }
   solution: |
-    **(a)** The first person can have any of the {{n}} possibilities. Each new person must be different from everyone before. Use the multiplication rule, where each probability is conditional on no match so far:
-    $${{p}} {{e}} {{K}}.$$
+    **(a)** By the multiplication rule, the proportion of all climbers who reach Camp 2 is
+    $$\frac{ {{p}} }{100} \times \frac{ {{q}} }{100} = \frac{ {{m}} }{100}.$$
 
-    **(b)** The {{j}} people already have {{j}} of the {{n}} possibilities, and the next person is equally likely to have any of them. The probability is ${{v}}$.
+    Everyone who reaches the summit has passed Camp 2. So out of every 100 climbers who start, {{m}} reach Camp 2, and {{s}} of these reach the summit. The probability is $\dfrac{ {{s}} }{ {{m}} } = {{a}}$.
 
-    **(c)** At least two people match unless all of them are different. So we need the probability that all are different to be less than $0.5$. Carry on multiplying as in part (a):
+    **(b)** Out of every 100 climbers who start, $100 - {{s}} = {{f}}$ don't reach the summit. Of these, ${{m}} - {{s}} = {{d}}$ reached Camp 2. The probability is ${{b}}$.
 
-    - for {{h}} people, all are different with probability about {{Q}};
-    - for {{m}} people, with probability about {{R}}.
+    **(c)** Everyone who reaches the summit has passed the camp, so $S \cap C$ is the same event as $S$. So
+    $$P(S \mid C) = \frac{P(S \cap C)}{P(C)} = \frac{P(S)}{P(C)}.$$
 
-    So {{m}} people are enough, and {{h}} aren't. This is fewer than most people expect, because each new person is compared with *everyone* already in the room.
+    $P(C)$ is positive and at most 1, so dividing by it can't make $P(S)$ smaller. So $P(S \mid C) \ge P(S)$.
+
+    The two are equal when $P(C) = 1$, which means that every climber reaches the camp. They are also equal if $P(S) = 0$, because then nobody reaches the summit and both are 0. In every other case $P(S \mid C)$ is greater.
   verify: |
-    def answers(n, j, **rest):
-        def different(k):
-            return Rational(ff(n, k), n**k)
-        m = 1
-        while 1 - different(m) <= Rational(1, 2):
-            m += 1
-        return {"a": N(different(j), 20), "b": 1 - different(j + 1)/different(j), "c": m}
+    def answers(p, q, s, **rest):
+        camp2 = Rational(p, 100)*Rational(q, 100)
+        top = Rational(s, 100)
+        assert 0 < top < camp2
+        return {"a": top/camp2, "b": (camp2 - top)/(1 - top)}
 
 # Rating: finds the extreme overlaps of two groups, then proves a bound for any two events; nearest anchor: Specialist questions near 1570.
 - id: meth.probability.conditional.how-low-can-a-condition-go
@@ -2627,9 +2639,9 @@
       rating: 1590
       rubric:
         criteria:
-          - { id: split, description: "Splits B into the part inside A and the part outside A (e.g. P(A ∩ B) = P(B) − P(A′ ∩ B))", points: 1, dimension: reasoning }
+          - { id: split, description: "Splits B into the part inside A and the part outside A (e.g. P(A ∩ B) = P(B) − P(A′ ∩ B), or P(A | B) = 1 − P(A′ | B))", points: 1, dimension: reasoning }
           - { id: bound, description: "Uses the fact that the part outside A has probability at most P(A′)", points: 1, dimension: reasoning }
-          - { id: divide, description: "Divides by P(B) to reach the result", points: 1, dimension: proof }
+          - { id: divide, description: "Uses P(B) as the bottom of the fraction to reach the result", points: 1, dimension: proof }
   solution: |
     Imagine a town of 100 adults. Then {{A}} own a bike and {{B}} own a helmet.
 
