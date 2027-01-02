@@ -72,8 +72,9 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 - **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** with its tier (SPEC §15.7, with "?" while provisional). Their profile picture sits above the name.
 - **Level, rating, and title each show their tier in their own way.** All three use the site's tier materials (SPEC §12.4), with a 1px dark edge so they read on any player's color. The banner, the picture, and the rest of the card are never covered or changed.
   - **Level** fills the letters of the name and the level. Every name is the same size.
-  - **Rating** is its tier's name and the number in capitals, white above and the material below ("Expert 1688"). The result table (§10.3) shows it the same way.
+  - **Rating** is its tier's name and the number in capitals, white above and the material below ("Expert 1688").
   - **Title** is in italics, in its rarity's color, beside its gem. Solarium titles have light passing over them, and Antimatter titles run through the spectrum. Axiom titles are ink small caps with ∈, as on profiles.
+  - **Only on these cards.** Everywhere else in the game, such as the result table (§10.3), levels, ratings, and titles are plain text.
 
 | Level tier | The name's and level's letters |
 |---|---|

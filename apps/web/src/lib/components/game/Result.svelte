@@ -1,13 +1,13 @@
 <script lang="ts">
   import "./game.css";
   /** Places, ratings, awards, and the whole game to look back on (docs/change-of-state.md §10.3). */
+  import { eloTier } from "@intellectify/engine";
   import { season } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
   import type { Award } from "$lib/game/record";
   import type { Person, TurnLog } from "$lib/game/view";
   import Avatar from "./Avatar.svelte";
   import { lookColor } from "./mapParts";
-  import Rating from "./Rating.svelte";
   import Replay from "./Replay.svelte";
   import GameMap from "./GameMap.svelte";
   import Territory from "./Territory.svelte";
@@ -52,12 +52,13 @@
       <tbody>
         {#each order as q}
           {@const p = people[q]!}
+          {@const rating = p.rating + ratings[q]!}
           {@const mine = awards.filter((a) => a.seat === q)}
           <tr class="block" style:--c={lookColor(p.look)}>
             <td>{ordinal(result.places[q]!)}</td>
             <td class="who"><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={28} on />{p.name}{#if q === you}<i>you</i>{/if}</td>
             <td class="n who">{result.scores[q]}</td>
-            <td class="n"><Rating rating={p.rating + ratings[q]!} provisional={p.provisional} /> <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
+            <td class="n">{eloTier(rating).name} {rating}{p.provisional ? "?" : ""} <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
             <td>{#each mine as a}{a.name} <span class="for">({a.detail})</span>{/each}</td>
           </tr>
         {/each}
