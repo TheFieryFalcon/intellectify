@@ -15,7 +15,7 @@ export const GROUPS: { name: string; articles: string[] }[] = [
   { name: "Orders", articles: ["moving", "supporting", "placing-troops", "battles", "standoffs", "bombarding"] },
   { name: "The map", articles: ["cities-and-income", "city-states", "forts", "colonies", "crossing-seas", "threats"] },
   { name: "Questions", articles: ["supply", "troops-or-insight", "techs", "the-scientific-revolution"] },
-  { name: "Players", articles: ["alliances", "breaking-an-alliance", "infamy", "gifts"] },
+  { name: "Players", articles: ["alliances", "breaking-an-alliance", "infamy", "gifts", "suggesting-an-order"] },
   { name: "The table", articles: ["missed-turns-and-bots", "ratings", "battle-forecasts"] },
 ];
 

@@ -428,7 +428,7 @@ No tutorial. A manual, and tips in place.
 
 ### 12.1 The manual
 
-A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style. It teaches the rules and how to play well, and isn't a spec: it leaves out chat, blocking, naming, controls, and anything else that doesn't change how you'd play.
+A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style. It teaches the rules and how to play well, and isn't a spec: it leaves out blocking, naming, controls, and anything else that doesn't change how you'd play.
 
 - **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
 - **On the site (built):** the same articles at `/manual`, open to anyone, prerendered, with search and the contents beside each article (their own page on phones). Until the game can be played, nothing links there, it's left out of the sitemap, and search engines are told not to index it.
@@ -442,7 +442,7 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 | Orders | Moving, Supporting, Placing Troops, Battles, Standoffs, Bombarding |
 | The map | Cities and Income, City-States, Forts, Colonies, Crossing Seas, Threats |
 | Questions | Supply, Troops or Insight, Techs, The Scientific Revolution |
-| Players | Alliances, Breaking an Alliance, Infamy, Gifts |
+| Players | Alliances, Breaking an Alliance, Infamy, Gifts, Suggesting an Order |
 | The table | Missed Turns and Bots, Ratings, Battle Forecasts |
 
 ### 12.2 Tips
