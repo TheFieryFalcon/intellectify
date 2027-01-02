@@ -2639,7 +2639,7 @@
   skills: { primary: meth.logarithms.ln-calculus }
   subsection: "The derivative of ln x"
   rating: 1540
-  responseSkills: { calculation: 1510, reasoning: 1530 }
+  responseSkills: { calculation: 1510, reasoning: 1530, proof: 1530 }
   variants:
     - { k: 1, g: '\ln x', E: 'e', w: 3, t: 'e - e', s: 'e', v: '-e', a: '3 - e' }
     - { k: 2, g: '2\ln x', E: 'e^2', w: 4, t: '2e^2 - e^2', s: '4e^2', v: '0', a: '4' }
@@ -2650,10 +2650,13 @@
     $$\int \ln x\,dx = x\ln x - x + c.$$
   parts:
     - id: a
-      prompt: Differentiate $y = x(\ln x)^2$. $\dfrac{dy}{dx} =$
+      prompt: Show that the derivative of $x(\ln x)^2$ is $(\ln x)^2 + 2\ln x$.
       marks: 2
       rating: 1340
-      answer: { type: expression, key: '(\ln x)^2 + 2\ln x', vars: { x: { domain: [0.5, 5] } } }
+      rubric:
+        criteria:
+          - { id: product, description: "Uses the product rule", points: 1, dimension: reasoning }
+          - { id: chain, description: "Differentiates (ln x)² with the chain rule to get (2 ln x)/x (or uses the product rule again), and simplifies to the result", points: 1, dimension: proof }
     - id: b
       prompt: Use part (a) to find the exact area of the region enclosed by the two curves.
       marks: 4
@@ -2661,7 +2664,7 @@
       answer: { type: numeric, key: '{{a}}', form: [exact] }
   solution: |
     **(a)** Use the product rule. By the chain rule, the derivative of $(\ln x)^2$ is $2\ln x \times \dfrac{1}{x}$. So
-    $$\frac{dy}{dx} = (\ln x)^2 + x \times \frac{2\ln x}{x} = (\ln x)^2 + 2\ln x.$$
+    $$\frac{d}{dx}\left(x(\ln x)^2\right) = (\ln x)^2 + x \times \frac{2\ln x}{x} = (\ln x)^2 + 2\ln x.$$
 
     **(b)** Read part (a) backward. The integral of $(\ln x)^2 + 2\ln x$ is $x(\ln x)^2 + c$, so
     $$\int (\ln x)^2\,dx = x(\ln x)^2 - 2(x\ln x - x) + c.$$
@@ -2677,7 +2680,7 @@
         area = integrate(k*log(x) - log(x)**2, (x, 1, exp(k)))
         check = Integral(k*log(x) - log(x)**2, (x, 1, exp(k))).evalf(15)
         assert abs(N(area) - check) < 1e-8
-        return {"a": diff(x*log(x)**2, x), "b": simplify(area)}
+        return {"b": simplify(area)}
 
 # Rating: splits an equation into two cases, then compares sizes of two gradients; nearest anchor: a circle through two corners of a square (1550).
 - id: meth.logarithms.ln-calculus.same-gradient-as-its-logarithm
