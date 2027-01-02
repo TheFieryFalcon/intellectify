@@ -4,6 +4,7 @@ export * from "./map.js";
 export * from "./hex.js";
 export * from "./mapFile.js";
 export * from "./state.js";
+export * from "./starts.js";
 export * from "./orders.js";
 export * from "./actions.js";
 export * from "./battle.js";

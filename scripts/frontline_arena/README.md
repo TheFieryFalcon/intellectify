@@ -13,7 +13,7 @@ Players get one agenda each, dealt round the seats: A scientist, B warmonger, C 
    python3 scripts/frontline_arena/gm.py new "$G" 113 3
    ```
 
-   It prints the folder, each player's letter, name, agenda and home. Note the folder: every step below needs it.
+   It prints the folder, and each player's letter, name, agenda, and roll. Players choose their own starts once they're running (`start.sh`), and the last pick opens turn 1. Note the folder: every step below needs it.
 
 2. Start the game master in the background (Bash tool, `run_in_background: true`):
 
@@ -35,8 +35,8 @@ Players get one agenda each, dealt round the seats: A scientist, B warmonger, C 
 
 Everything is in the game folder:
 
-- `result.json`: how the game ended, the last turn and season, and every player's agenda, score, cities, techs, Insight and whether they went out. Written when the game ends.
-- `log.txt`: one block per turn: each player's one-line note, rejected orders, every message, the results and a status line. Ends with `GAME OVER: ...` and `DONE`.
+- `result.json`: how the game ended, the last turn and season, and every player's agenda, home, score, cities, techs, Insight and whether they went out. Written when the game ends.
+- `log.txt`: the rolls and starts, then one block per turn: each player's one-line note, rejected orders, every message, the results and a status line. Ends with `GAME OVER: ...` and `DONE`.
 - `answers.log`: one line per accepted submission: the `!!` cities shown and the player's answer for each, and notebook length.
 - `msgs.json`: the full record: notes, results, order feedback and messages for every turn.
 - `meta.json`: seed, player count and each letter's agenda.
@@ -48,7 +48,7 @@ The folder is temporary: copy what you need into the repo or your report before 
 
 - **A failed game shows in the log.** `TIMED OUT waiting for replies` means a player stopped submitting for an hour (change with `TURN_TIMEOUT=<seconds>`); `RESOLVE FAILED` means the game master crashed (the error is in the log above it). If a player agent dies mid-game, start it again with the same prompt: it carries on from its view and notebook.
 - **The rules are read live** from `scripts/frontline_play.py`, so don't change that file while a game is running.
-- **Players need Bash without permission prompts** for `wait.sh` and `query.sh`, or they stall on the first turn.
+- **Players need Bash without permission prompts** for `start.sh`, `wait.sh`, and `query.sh`, or they stall before the first turn.
 - **Several games can run at once,** each with its own folder, `run.sh` and players.
 - **Out players** see `YOU ARE OUT OF THE GAME` and reply `done`; the game goes on without them.
 - **Cost:** a 3-player game of 30–35 turns used about 430k tokens (about 140k per player). Bigger games use more per player: longer views and more messages.
@@ -68,6 +68,7 @@ The folder is temporary: copy what you need into the repo or your report before 
 |---|---|
 | `gm.py` | `new <G> <seed> <players> [map]` sets up a game, its rules and briefs; `resolve <G>` resolves a turn |
 | `run.sh <G>` | resolves turns as replies come in, until the game ends |
+| `start.sh <G> <L> [choice]` | a player's slot and start picks: waits for their turn, shows the choices, and prints their first view once everyone has a start |
 | `wait.sh <G> <L>` | a player's submit-and-wait: checks the draft, submits it and prints the next view |
 | `submit.py <G> <L>` | the checklist above |
 | `query.sh <G> <L> <command>` | optional map tool for players (distances, routes, reach, battles) |

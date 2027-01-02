@@ -37,6 +37,8 @@ export const RULES = {
   /** Spring and Fall orders, ending in the Spring of year 18. */
   turns: 35,
   startTroops: 3,
+  /** Sides on the die rolled for who picks first (starts.ts). */
+  startDie: 20,
   questionsPerTurn: 1,
   /** Troops or Insight for a right answer. */
   pay: { 1: 3, 2: 9, 3: 18, 4: 30 } as Record<Tier, number>,

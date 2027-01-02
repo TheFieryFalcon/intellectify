@@ -1869,7 +1869,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 | Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
 | Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
-- **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
+- **Starts:** before the first turn, everyone rolls. From the highest roll down, each player picks a slot in the order (first, second, and so on to last), then players pick a start each in slot order, seeing who took what. 15 seconds a pick, and 30 for a start in Campaign, which everyone starts together ([`change-of-state.md`](change-of-state.md) §4.3). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 15 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains are tiles nobody can enter, and water is where there is no tile; both shape the routes.
@@ -2080,8 +2080,8 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - Campaign answers are like a careful student's, in bot and agent games alike. Players take a lower tier when a miss would hurt: a city under threat, one answer short of a tech, or straight after a miss. An answer's luck is rolled twice for half the pay each, so the average is the same as one roll but fewer turns earn nothing.
   - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
   - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
-- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, on a random square grid or one of the game's own maps (`--map strait`). No live game or skip votes.
-- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules and maps, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
+- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, with starts chosen as in the real game, on a random square grid or one of the game's own maps (`--map strait`). No live game or skip votes.
+- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules and maps, one agent per player choosing their own start, and records results, messages and each player's threat answers (its README has the steps).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Change of State, Divide, Dare and Race. Every completed game is rated.

@@ -8,6 +8,8 @@ HEADS = ("Geography:", "Armies:", "Deals:", "Plan:")
 MAX_LINES = 25
 if os.path.exists(reply):
     sys.exit(0)  # already submitted (or out): just wait
+if not os.path.exists(view):
+    print(f"NOT SUBMITTED: the game hasn't started; choose your start first (start.sh)"); sys.exit(1)
 v = open(view).read()
 m = re.search(r"\(turn (\d+) of", v)
 turn = int(m.group(1)) if m else 0

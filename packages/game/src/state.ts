@@ -9,7 +9,7 @@ export const nextFall = (turn: number): number => (isFall(turn) ? turn + 2 : tur
 
 export const clone = <T>(x: T): T => structuredClone(x);
 
-/** A new Campaign game. `homes` are the starts the players picked, in seat order; starts nobody picked are neutral. */
+/** A new Campaign game. `homes` are the starts the players picked (starts.ts), in seat order; starts nobody picked are neutral. */
 export function newGame(map: GameMap, names: string[], homes: Region[], turns: number = RULES.turns): GameState {
   if (names.length < RULES.minPlayers || names.length > RULES.maxPlayers) throw new Error("A game has 3 to 7 players");
   if (homes.length !== names.length || new Set(homes).size !== homes.length) throw new Error("Each player needs a start of their own");

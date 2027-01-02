@@ -1,8 +1,16 @@
 ---
 title: Your First Turn
 group: Start here
-summary: What to do with your first question, troops, and messages
+summary: Choosing a start, then your first question, troops, and messages
 ---
+## Choosing a start
+
+Everyone rolls. From the highest roll down, each player picks a slot: 1st, 2nd, and so on to last. Then everyone picks a start in slot order.
+
+**Pick early** to get the start you want. **Pick late** to see who your neighbors will be.
+
+## Your turn
+
 You start with a home city and {{startTroops}} troops.
 
 1. **Pick a harder question if you can.** A Tier 4 question pays {{pay.4}}, and a Tier 1 pays {{pay.1}}. You get one question a turn, and one attempt. See [Supply](supply).

@@ -2,6 +2,7 @@
 
 python3 gm.py new <game folder> <seed> <players 3-7> [map]   set up the game, the rules and one brief per player
                                         (map: one of the game's own, such as strait; a random grid without it)
+                                        (players then choose their starts with start.sh, and the last pick opens turn 1)
 python3 gm.py resolve <game folder>                     resolve the turn once every player has replied
 """
 import sys, json, random, builtins, io, os, contextlib
@@ -214,13 +215,24 @@ def setup_files(game, g):
     return roles
 
 
+def begin(game, draft):
+    """Everyone has a start: open turn 1."""
+    use(game); D = os.path.abspath(game); meta = json.load(open(f"{D}/meta.json"))
+    g = f.new_game(NAMES[:meta["players"]], meta["seed"], TURNS, meta["chart"], draft["homes"]); f.save(g, SAVE)
+    P = g["players"]
+    with open(f"{D}/log.txt", "a") as log:
+        log.write("== Starts ==\n  rolls: " + ", ".join(f"{P[p]['letter']} {'/'.join(map(str, draft['rolls'][p]))}" for p in draft["order"])
+                  + "\n  picked in this order: " + ", ".join(f"{P[p]['letter']} {P[p]['home']}" for p in draft["slots"]) + "\n")
+    write_views(g, json.load(open(MSGS)))
+
+
 def write_result(game, g):
     """result.json: who won, how, when, and every player's final state, for comparing many games."""
     P = g["players"]; meta = json.load(open(f"{os.path.abspath(game)}/meta.json"))
     last = json.load(open(MSGS))["log"][-1]["turn"]  # the turn just played (0-based)
     out = {"seed": g["seed"], "map": g["map"].get("name", "random grid"), "players": len(P), "turns_played": last + 1, "ended": f.season(last),
            "result": g.get("result"),
-           "standings": [{"letter": p["letter"], "name": p["name"], "agenda": meta["roles"][p["letter"]],
+           "standings": [{"letter": p["letter"], "name": p["name"], "agenda": meta["roles"][p["letter"]], "home": p["home"],
                           "score": f.score(g, i), "cities": sum(g["owner"][c] == i for c in f.cities(g)),
                           "techs": p["techs"], "insight": p["insight"], "out": p.get("out")}
                          for i, p in enumerate(P)]}
@@ -236,13 +248,18 @@ if __name__ == "__main__":
         if os.path.exists(f"{game}/game.json"):
             sys.exit(f"{game} already holds a game; use a new folder")
         use(game); os.makedirs(PL, exist_ok=True)
-        g = f.new_game(NAMES[:n], seed, TURNS, sys.argv[5] if len(sys.argv) == 6 else None); f.save(g, SAVE)
+        chart = sys.argv[5] if len(sys.argv) == 6 else None
+        g = f.new_game(NAMES[:n], seed, TURNS, chart)
+        for p in g["players"]:  # nobody has a start yet
+            g["owner"][p["home"]], g["troops"][p["home"]], p["home"] = None, f.CITY_STATE_START, None
+        g["held_since"] = {}; f.save(g, SAVE)
+        draft = f.new_draft(n, g["map"]["starts"], random.Random(f"{seed}-starts"))
+        json.dump(draft, open(f"{game}/draft.json", "w"))
         m = {"inbox": {}, "feedback": {}, "log": []}; json.dump(m, open(MSGS, "w"))
         roles = setup_files(game, g)
-        json.dump({"seed": seed, "map": g["map"].get("name", "random grid"), "players": n, "roles": roles}, open(f"{game}/meta.json", "w"), indent=1)
-        write_views(g, m)
+        json.dump({"seed": seed, "map": g["map"].get("name", "random grid"), "chart": chart, "players": n, "roles": roles}, open(f"{game}/meta.json", "w"), indent=1)
         print(f"New game in {os.path.abspath(game)}: seed {seed}, {g['map'].get('name', 'random grid')}, {n} players, "
-              + ", ".join(f"{p['letter']} {p['name']} ({roles[p['letter']]}, home {p['home']})" for p in g["players"]))
+              + ", ".join(f"{p['letter']} {p['name']} ({roles[p['letter']]}, rolled {'/'.join(map(str, draft['rolls'][i]))})" for i, p in enumerate(g["players"])))
     elif cmd == "resolve" and len(sys.argv) == 3:
         use(sys.argv[2]); resolve()
         g = json.load(open(SAVE))

@@ -5,6 +5,8 @@ With turns 0 (the default) it plays until the game ends and checks result.json. 
 """
 import sys, os, json, re, subprocess, tempfile, shutil
 A = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(A))
+import frontline_play as play
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 turns = int(sys.argv[3]) if len(sys.argv) > 3 else 0
@@ -22,6 +24,17 @@ def run(*cmd, ok=True):
 try:
     run("python3", f"{A}/gm.py", "new", G, str(seed), str(n), *chart)
     letters = "ABCDEFG"[:n]
+    # starts: everyone takes the last choice left, and nobody can pick out of turn
+    for _ in range(2 * n):
+        d = json.load(open(f"{G}/draft.json")); t = play.draft_turn(d)
+        if not t:
+            break
+        other = letters[(t[0] + 1) % n]
+        assert "WAITING" in run("python3", f"{A}/start.py", G, other, "1", ok=False).stdout, "picked out of turn"
+        r = run("python3", f"{A}/start.py", G, letters[t[0]], str(t[2][-1] + 1) if t[1] == "slot" else t[2][-1], ok=False)
+        assert r.returncode in (0, 3) and "You picked" in r.stdout, f"{letters[t[0]]} couldn't pick:\n{r.stdout}{r.stderr}"
+    homes = [p["home"] for p in json.load(open(f"{G}/game.json"))["players"]]
+    assert homes == json.load(open(f"{G}/draft.json"))["homes"] and len(set(homes)) == n, f"bad starts {homes}"
     for L in letters:
         assert os.path.getsize(f"{G}/players/{L}_view.txt") > 0, f"no view for {L}"
         b = open(f"{G}/briefs/{L}.md").read()

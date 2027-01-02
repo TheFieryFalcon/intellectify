@@ -76,7 +76,15 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 
 ### 4.3 Starts
 
-The map appears with the starts marked. Players pick in a random order, **30 seconds each**, seeing who took what. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start. At zero, or if someone has left the page, the first free start in the map's list is taken. Then turn 1 opens, and nobody has to stay.
+The map appears with the starts marked.
+
+1. **Roll.** Everyone rolls a 20-sided die at once, each shown by their picture. Players who tie roll again among themselves.
+2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
+3. **Starts.** In slot order, each player picks a start, seeing who took what. 30 seconds each. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start.
+
+The order runs along the top: every slot, with its player's picture once it's taken. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
+
+At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's under 3 minutes for four players, and about 5 for seven.
 
 ## 5. The map
 
@@ -134,7 +142,7 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 | Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.90 | 0.94 |
 | Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.13 | 1.27 |
 
-Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random. Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Three games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, and two with four ended in outright wins. People haven't played it yet.
+Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Three games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, and two with four ended in outright wins. People haven't played it yet.
 
 ## 6. Screens
 
@@ -475,7 +483,7 @@ Opened from the top bar, over the map.
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
 - **Map files:** `content/change-of-state/maps/`: each region's name and tile (column and row), a city name for each region that can become a colony, mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
-- **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
+- **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and the rolls, slots, and start picks with their timers, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
 - **Header badge:** one small document per player, `users/{uid}/meta/games`, written by the Worker, so other pages read one document rather than every game.
 - **A dropped connection** shows **Reconnecting**, keeps your draft orders in the browser, and never submits on its own. A page with an old turn can't submit: it loads the new turn first.
@@ -511,6 +519,7 @@ Chosen here without being asked about:
 | Skips and votekicks need every other person still playing to agree | §9.1, §9.2 |
 | A votekick needs the player's most recent turn to have been skipped, not just any turn in the game | §9.2 |
 | How the bot plays, and that it can't win | §9.4 |
+| A 20-sided die, and 15 seconds to pick a slot | §4.3 |
 | Going to orders without opening the question gives it up | §7.1 |
 | Alliances start and end when the turn resolves, and a break stays secret until then | §8.4 |
 | Chat is deleted 30 days after a game | §8.1 |

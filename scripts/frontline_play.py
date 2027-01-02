@@ -2,7 +2,7 @@
 """Frontline Campaign playtest: a bare-bones pass-and-play CLI (docs/SPEC.md §15.2–§15.4a).
 
 One terminal, players take turns at it. Talk in person (or in any chat) between turns; that's the game.
-Each turn a player answers up to 3 real questions from content/questions (Tiers 1–4, self-marked: you see
+Each turn a player answers a real question from content/questions (Tiers 1–4, self-marked: you see
 the answer and say whether you got it), then gives secret orders. When everyone has played, the turn
 resolves and the results are shown to all. The game is saved to a JSON file after every action, so it can
 stop and resume, or be passed around as a file for remote play (honor system: the file holds secret orders).
@@ -34,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PAY = {1: 3, 2: 9, 3: 18, 4: 30}          # troops or Insight per correct answer
 QUESTIONS_PER_TURN = 1
+START_DIE = 20  # rolled for who picks first
 POINTS = (15, 5, 10)  # at the end: each city, each other region, and the cost of each turn of Infamy left
 TECHS = {  # name: (Insight, needs, what it does)
     "Embassies": (5, None, "make alliances with players who also have Embassies"),
@@ -216,9 +217,58 @@ def bfs(a: str, near: dict) -> dict:
                 queue.append(y)
     return d
 
+# ───────────────────────── Choosing starts ─────────────────────────
+
+def new_draft(n: int, starts: list[str], rng: random.Random) -> dict:
+    """Everyone rolls. From the highest roll down, each picks a slot in the order, then starts are picked in slot order."""
+    rolls: list[list[int]] = [[] for _ in range(n)]
+
+    def rank(tied: list[int]) -> list[int]:
+        if len(tied) < 2:
+            return tied
+        for p in tied:
+            rolls[p].append(rng.randint(1, START_DIE))
+        last = {p: rolls[p][-1] for p in tied}
+        return [p for v in sorted(set(last.values()), reverse=True) for p in rank([q for q in tied if last[q] == v])]
+
+    return {"order": rank(list(range(n))), "rolls": rolls, "slots": [None] * n, "starts": starts[:], "homes": [None] * n}
+
+
+def draft_turn(d: dict) -> tuple[int, str, list] | None:
+    """Whose pick it is, what they pick ("slot" or "start") and the choices left; None once everyone has a start."""
+    free = [i for i, p in enumerate(d["slots"]) if p is None]
+    if free:
+        return next(p for p in d["order"] if p not in d["slots"]), "slot", free
+    p = next((p for p in d["slots"] if d["homes"][p] is None), None)
+    return None if p is None else (p, "start", [c for c in d["starts"] if c not in d["homes"]])
+
+
+def draft_pick(d: dict, choice) -> None:
+    """The next player's pick. Once only one choice is left, it's made for whoever is next."""
+    p, what, free = draft_turn(d)
+    assert choice in free
+    if what == "slot":
+        d["slots"][choice] = p
+    else:
+        d["homes"][p] = choice
+    nxt = draft_turn(d)
+    if nxt and len(nxt[2]) == 1:
+        draft_pick(d, nxt[2][0])
+
+
+def start_facts(m: dict, c: str) -> str:
+    """What a player sees of a start before picking it: its borders, the city-states near it and the nearest other start."""
+    d = bfs(c, m["near"])
+    near = sorted((x for x in m["cities"] if x not in m["starts"] and d.get(x, 99) <= 2), key=lambda x: (d[x], x))
+    o = min((x for x in m["starts"] if x != c), key=lambda x: (d.get(x, 99), x))
+    return (f"{c}: borders {', '.join(m['near'][c])}; city-states within 2 regions: "
+            f"{', '.join(f'{x} ({d[x]})' for x in near) or 'none'}; nearest other start: {o} ({d.get(o, 'no way by land')})")
+
+
 # ───────────────────────── Game state ─────────────────────────
 
-def new_game(names: list[str], seed: int, turns: int, map_name: str | None = None) -> dict:
+def new_game(names: list[str], seed: int, turns: int, map_name: str | None = None, homes: list[str] | None = None) -> dict:
+    """homes: the start each player picked; without it, starts are dealt at random."""
     if not 3 <= len(names) <= 7:
         sys.exit("Frontline is for 3 to 7 players")
     rng = random.Random(seed)
@@ -227,6 +277,7 @@ def new_game(names: list[str], seed: int, turns: int, map_name: str | None = Non
         sys.exit(f"{m['name']} is for {m['players'][0]} to {m['players'][1]} players")
     order = m["starts"][:]  # a map with more starts than players leaves the rest as city-states
     rng.shuffle(order)
+    order = homes or order
     g = {"seed": seed, "turns": turns, "turn": 0, "map": m, "over": False, "log": [],
          "owner": {c: None for c in m["near"]}, "troops": {c: (CITY_STATE_START if c in m["cities"] else 0) for c in m["near"]},
          "fort": [], "held_since": {}, "alliances": [], "proposals": [], "infamy": [], "pending": {}, "used": [],
@@ -1011,6 +1062,17 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "new":
         g = new_game(a.names, a.seed, a.turns, a.map)
+        d = new_draft(len(a.names), g["map"]["starts"], random.Random(f"{a.seed}-starts"))
+        print("Rolls: " + ", ".join(f"{a.names[p]} {' then '.join(map(str, d['rolls'][p]))}" for p in d["order"]))
+        print("\n".join(["Starts:"] + ["  " + start_facts(g["map"], c) for c in d["starts"]]))
+        while (t := draft_turn(d)) is not None:
+            p, what, free = t
+            shown = [str(x + 1) if what == "slot" else x for x in free]
+            ask = "when do you want to pick your start" if what == "slot" else "which start"
+            said = input(f"{a.names[p]}, {ask}? ({', '.join(shown)}) ").strip().lower()
+            if said in shown:
+                draft_pick(d, free[shown.index(said)])
+        g = new_game(a.names, a.seed, a.turns, a.map, d["homes"])
         save(g, a.file)
         print(f"New game saved to {a.file} (seed {a.seed}). Start with: python3 scripts/frontline_play.py play "
               f"--file {a.file}")
