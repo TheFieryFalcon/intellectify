@@ -598,7 +598,7 @@ class Game:
         frontier = [r for r in mine if any(self.owner[s] != p.pid and self.owner[s] not in p.allies for s in self.edges(p, r))] or mine
         # builds
         if "Colonies" in p.techs and p.colonies < 3 and p.reserve >= COLONY_COST + 5:
-            spots = [r for r in mine if r not in self.city and not any(s in self.city for s, _ in self.map.adj[r])]
+            spots = [r for r in mine if r not in self.city and not any(s in self.city for s, water in self.map.adj[r] if not water)]
             if spots:
                 r = min(spots, key=lambda r: threat[r])
                 self.city.add(r)
