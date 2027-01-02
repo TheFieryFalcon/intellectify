@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { colonySites, lands, mapFileProblems, newGame, readMap, type MapFile, type Region } from "../src/index.js";
+import { colonySites, lands, mapFileProblems, newGame, readMap, type GameMap, type MapFile, type Region } from "../src/index.js";
 
 const DIR = new URL("../../../content/change-of-state/maps/", import.meta.url);
 const files = readdirSync(DIR).map((f) => JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as MapFile);
@@ -47,6 +47,19 @@ describe("colony names", () => {
   });
 });
 
+/** How many of these regions could be colonies at once, since no two can touch: a count that always fits, not the most. */
+function room(map: GameMap, sites: Region[]): number {
+  const left = new Set(sites);
+  let n = 0;
+  while (left.size) {
+    const touching = (r: Region) => map.near[r]!.filter((x) => left.has(x));
+    const r = [...left].sort((a, b) => touching(a).length - touching(b).length)[0]!;
+    for (const x of [r, ...touching(r)]) left.delete(x);
+    n++;
+  }
+  return n;
+}
+
 /** Starts at least 4 apart, so no first war before there's time to build, each with a city-state within 3. */
 function fairStarts(file: MapFile): void {
   const map = readMap(file);
@@ -80,12 +93,12 @@ describe("Strait", () => {
 describe("Crossroads", () => {
   const crossroads = files.find((f) => f.id === "crossroads")!;
   const map = readMap(crossroads);
-  const heartland = ["macedon", "constantinople", "elea", "ionia", "anatolia", "attica", "miletus"];
-  const passes = ["vienna", "thrace", "umbria", "cappadocia", "caria"];
+  const heartland = ["croton", "lydia", "constantinople", "macedon", "thrace", "athens", "miletus"];
+  const passes = ["bohemia", "hungary", "umbria", "edessa", "rhodes"];
   it("has 63 regions, 21 cities, and 6 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([63, 21, 6]));
   it("has a heartland that only the five passes lead into", () => {
-    expect(new Set(steps(map.near, "ionia", passes).keys())).toEqual(new Set(heartland));
-    for (const p of passes) expect(steps(map.near, "ionia", passes.filter((x) => x !== p)).size, p).toBeGreaterThan(heartland.length);
+    expect(new Set(steps(map.near, "lydia", passes).keys())).toEqual(new Set(heartland));
+    for (const p of passes) expect(steps(map.near, "lydia", passes.filter((x) => x !== p)).size, p).toBeGreaterThan(heartland.length);
   });
   it("keeps every start outside, 3 or 4 steps from the heartland", () => {
     for (const s of map.starts) {
@@ -98,6 +111,14 @@ describe("Crossroads", () => {
     for (const s of map.starts) expect(outside.has(s), s).toBe(true);
   });
   it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(crossroads));
+  it("has room for 10 colonies or more, 2 of them within 3 of every start", () => {
+    const sites = colonySites(map);
+    expect(room(map, sites)).toBeGreaterThanOrEqual(10);
+    for (const s of map.starts) {
+      const d = steps(map.near, s);
+      expect(room(map, sites.filter((r) => d.get(r)! <= 3)), s).toBeGreaterThanOrEqual(2);
+    }
+  });
 });
 
 describe("Continents", () => {

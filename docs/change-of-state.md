@@ -168,20 +168,22 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 `content/change-of-state/maps/crossroads.json`. 63 regions, 21 cities (6 starts and 15 city-states), and 10 mountains.
 
-**The heartland** is seven regions around Ionia, three of them cities (Constantinople, Elea, and Miletus), walled in by mountains and water. Only five passes lead into it: **Vienna**, itself a city-state, in the northwest, **Thrace** in the north, **Umbria** in the west, **Cappadocia** in the east, and **Caria** in the south. Whoever holds it has all five to guard. Two sea crossings slip past the passes: Aragon to Attica, and Lydia to Constantinople.
+**The heartland** is seven regions around Lydia, four of them cities (Croton, Constantinople, Athens, and Miletus), walled in by mountains and water. Only five passes lead into it: **Bohemia** in the northwest, **Hungary** in the north, **Umbria** in the west, **Edessa** in the east, and **Rhodes** in the south, the last two city-states. Whoever holds it has all five to guard. Two sea crossings slip past the passes: Coimbra to Athens, and Anatolia to Thrace.
 
-**Six lands** lie around it, one for each start, 3 or 4 steps from the heartland. Narrow coast roads join each to the next, so there's always a way around, and two more crossings shorten it: Krakow to Poland, and Nubia to Memphis.
+**Six lands** lie around it, one for each start, 3 or 4 steps from the heartland. Narrow coast roads join each to the next, so there's always a way around, and two more crossings shorten it: Prussia to Poland, and Nubia to Ethiopia.
+
+**Room for colonies:** cities stand in clusters, with open country between them. Sixteen regions can take a colony at the start, at least ten of them at once, and every start has room for two or more within 3 regions. Two of the passes, Bohemia and Hungary, are among them.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 5 players |
 |---|---|---|---|---|
-| Edinburgh | Northwest highlands, above the Vienna pass | 1, 3 | Toledo, 5 | 1.17 |
-| Uppsala | North, a small land above Thrace | 1, 2 | Samarkand, 4 | 0.78 |
-| Samarkand | Northeast: rich, behind a mountain | 3, 4 | Luoyang, 4 | 1.00 |
-| Toledo | West, between two bays | 1, 3 | Alexandria, 5 | 1.00 |
-| Luoyang | East, with the most borders | 2, 3 | Samarkand, 4 | 0.95 |
-| Alexandria | South coast, two borders, below the Caria pass | 2, 3 | Toledo, 5 | 1.10 |
+| Edinburgh | Northwest highlands, above the Bohemia pass | 1, 2 | Toledo, 5 | 1.04 |
+| Samarkand | Northeast, with the most borders | 2, 2 | Kaifeng, 6 | 1.00 |
+| Toledo | West, between two bays | 3, 3 | Alexandria, 5 | 1.29 |
+| Kaifeng | East | 2, 3 | Isfahan, 5 | 0.98 |
+| Alexandria | South coast, two borders | 1, 4 | Isfahan, 4 | 0.79 |
+| Isfahan | Southeast | 1, 2 | Alexandria, 4 | 0.89 |
 
-Wins are as in §5.6, from 4,000 bot games. Seven regions can take a colony, all outside the heartland: Galicia (Santiago), Lydia (Sardis), Chaldea (Babylon), Henan (Kaifeng), Nubia (Meroë), Persia (Isfahan), and Bengal (Nalanda). The bots win 59% of games on points, 28% by science, and 11% outright. Defensive science wins 1.37 times its fair share. Only bots have played it.
+Wins are as in §5.6, from 1,600 bot games, and the starts are still being evened out. Players found 4.7 colonies a game between them. The bots win 60% of games on points, 26% by science, and 12% outright. Defensive science wins 1.35 times its fair share. Only bots have played it.
 
 ### 5.8 Continents (6–7 players)
 
