@@ -1,14 +1,12 @@
 <script lang="ts">
   /**
-   * The Picture tab of Edit profile (docs/change-of-state.md §11.1): pick an image, drag and zoom it into the
-   * circle, and Save sends it to be checked. The old picture stays until the new one passes.
+   * The Picture row of Edit profile (docs/change-of-state.md §11.1): pick an image, drag and zoom it into the
+   * circle, and Save sends it to be checked. The live preview shows the current one. The old picture stays until the new one passes.
    */
   import { centered, clampCrop, cropSide, MAX_ZOOM, pictureOf, removePicture, renderCrop, savePicture, type Crop } from "$lib/picture.svelte";
   import { profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
-  import ProfilePicture from "./ProfilePicture.svelte";
 
-  let { name, tier, frame }: { name: string; tier: string; frame: string | null } = $props();
   const VIEW = 240;
   const current = $derived(pictureOf(session.user?.uid));
   let input = $state<HTMLInputElement | null>(null);
@@ -110,7 +108,6 @@
       <button class="btn" disabled={busy} onclick={() => ((image = null), (note = null))}>Cancel</button>
     </div>
   {:else}
-    <div class="now"><ProfilePicture {name} {tier} src={current} {frame} size={112} /></div>
     <div class="acts">
       <button class="btn primary" disabled={busy} onclick={() => input?.click()}>{current ? "Change picture" : "Upload picture"}</button>
       {#if current}<button class="btn" disabled={busy} onclick={remove}>Remove</button>{/if}
@@ -121,7 +118,6 @@
 
 <style>
   .file { display: none; }
-  .now { padding: 26px; }
   canvas { display: block; width: var(--view); height: var(--view); margin: 4px 0 14px; border-radius: 50%; background: var(--track); cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   .zoom { display: flex; align-items: center; gap: 10px; width: var(--view, 240px); max-width: 100%; margin-bottom: 14px; font-size: 13px; color: var(--muted); }

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { emptyEquipped, equippedColors, STEP_COLORS, type EconomyConfig } from "@intellectify/engine";
 import type { CourseBundle } from "./content";
-import { PROFILE_SLOTS, profileItems, themeCss } from "./cosmetics";
+import { PROFILE_ROWS, PROFILE_SLOTS, profileItems, themeCss } from "./cosmetics";
 import { sampleProgress } from "./sampleProgress";
 
 const sunflower = { kind: "theme", hue: 45, sat: 0.8 } as const;
@@ -63,6 +63,9 @@ describe("the profile editor's choices (SPEC §13.11)", () => {
   } as unknown as EconomyConfig;
   it("covers every cosmetic a profile shows, name ornaments and picture frames included", () => {
     expect([...PROFILE_SLOTS].sort()).toEqual(["banner", "frame", "nameOrnament", "pictureFrame", "title"]);
+  });
+  it("has each of them in exactly one row", () => {
+    expect(PROFILE_ROWS.flatMap((r) => [...r.slots]).sort()).toEqual([...PROFILE_SLOTS].sort());
   });
   it("lists owned items first and keeps locked ones with how to get them", () => {
     expect(profileItems(cfg, {}, "banner", ["waves"]).map((x) => [x.item.id, x.owned])).toEqual([["waves", true], ["rings", false]]);

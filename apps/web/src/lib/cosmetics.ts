@@ -45,6 +45,16 @@ export function catalogue(cfg: EconomyConfig, titles: Record<string, TitleInfo>)
 export const PROFILE_SLOTS = ["pictureFrame", "title", "banner", "frame", "nameOrnament"] as const satisfies readonly CosmeticSlot[];
 export type ProfileSlot = (typeof PROFILE_SLOTS)[number];
 
+/** The profile editor's rows, each with the slots it holds; Name and Picture also hold their own field (SPEC §13.11). */
+export const PROFILE_ROWS = [
+  { id: "name", label: "Name", slots: ["frame", "nameOrnament"] },
+  { id: "picture", label: "Picture", slots: ["pictureFrame"] },
+  { id: "title", label: "Title", slots: ["title"] },
+  { id: "banner", label: "Banner", slots: ["banner"] },
+  { id: "showcase", label: "Showcase", slots: [] },
+] as const satisfies readonly { id: string; label: string; slots: readonly ProfileSlot[] }[];
+export type ProfileRow = (typeof PROFILE_ROWS)[number]["id"];
+
 /** A slot's items for the profile editor: the owned ones first, each group in catalog order. */
 export function profileItems(cfg: EconomyConfig, titles: Record<string, TitleInfo>, slot: ProfileSlot, ownedIds: string[]): { item: CosmeticEntry; owned: boolean }[] {
   const all = catalogue(cfg, titles).filter((c) => c.slot === slot).map((item) => ({ item, owned: ownedIds.includes(item.id) }));

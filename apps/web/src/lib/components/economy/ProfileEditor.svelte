@@ -1,12 +1,12 @@
 <script lang="ts">
   /**
-   * Edit profile (SPEC §13.11): one sheet with a live preview on top and a tab for each thing a profile shows.
+   * Edit profile (SPEC §13.11): one sheet with a live preview on top and a short list of rows that open in place.
    * Cosmetics save at once with the next batched write; the name and picture save with Save. Without the economy (still
    * loading, or it failed to load) only the name and picture can be edited.
    */
   import { levelProgress, RARITIES } from "@intellectify/engine";
-  import { PROFILE_SLOTS, profileItems, SLOT_NAME, type ProfileSlot } from "$lib/cosmetics";
-  import type { Card, EconomyStore } from "$lib/economy.svelte";
+  import { PROFILE_ROWS, profileItems, SLOT_NAME, type ProfileRow, type ProfileSlot } from "$lib/cosmetics";
+  import { cosmetics, type Card, type EconomyStore } from "$lib/economy.svelte";
   import type { ProfileStore } from "$lib/profile.svelte";
   import { loadBannedWords } from "$lib/moderation";
   import { cleanName, NAME_MAX, nameError } from "$lib/names";
@@ -24,13 +24,9 @@
 
   let { economy, profile, onclose }: { economy: EconomyStore | null; profile: ProfileStore; onclose: () => void } = $props();
   loadTitles();
-  type Tab = "name" | "picture" | ProfileSlot | "showcase";
-  const tabs = $derived<{ id: Tab; label: string }[]>([
-    { id: "name", label: "Name" },
-    { id: "picture", label: "Picture" },
-    ...(economy ? [...PROFILE_SLOTS.map((id) => ({ id, label: SLOT_NAME[id] })), { id: "showcase" as const, label: "Showcase" }] : []),
-  ]);
-  let tab = $state<Tab>("name");
+  /** Name and Picture work without the economy; the other rows are all cosmetics. */
+  const rows = $derived(PROFILE_ROWS.filter((r) => economy || r.id === "name" || r.id === "picture"));
+  let open = $state<Partial<Record<ProfileRow, boolean>>>({});
 
   const saved = $derived(session.user?.displayName ?? "");
   let name = $state(session.user?.displayName ?? "");
@@ -60,11 +56,21 @@
   const equipped = $derived(economy?.state.equipped ?? null);
   const cardMap = $derived(new Map<string, Card>((economy?.data?.cards ?? []).map((c) => [c.id, c])));
   const foils = $derived(Object.fromEntries(Object.entries(economy?.state.cards ?? {}).map(([id, o]) => [id, o.foil])));
-  /** A name being typed shows in the preview; the other tabs show the saved one. */
-  const shownName = $derived((tab === "name" && cleanName(name)) || saved);
+  /** A name being typed shows in the preview while its row is open. */
+  const shownName = $derived((open.name && cleanName(name)) || saved);
 
-  const slot = $derived(tab === "name" || tab === "picture" || tab === "showcase" ? null : tab);
-  const items = $derived(slot && economy?.config ? profileItems(economy.config, titles.map, slot, economy.ownedIn(slot)) : []);
+  /** What a row has now, shown while it's closed. */
+  const current = $derived.by((): Record<ProfileRow, string> => {
+    const title = equipped?.title ?? null;
+    const banner = equipped?.banner ?? null;
+    return {
+      name: saved,
+      picture: "",
+      title: title ?? "None",
+      banner: banner ? (cosmetics.map[banner]?.name ?? "") : "Default",
+      showcase: `${equipped?.showcase.length ?? 0} of 3`,
+    };
+  });
   const collected = $derived(
     (economy?.data?.cards ?? []).filter((c) => (economy!.state.cards[c.id]?.n ?? 0) > 0).sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity) || a.name.localeCompare(b.name)),
   );
@@ -80,6 +86,46 @@
   {:else if s === "frame"}<NamePlate name={saved} frame={id} size={15} />
   {:else if s === "nameOrnament"}<NamePlate name={saved} ornament={id} size={15} />
   {:else if id}<Title title={id} />{/if}
+{/snippet}
+
+{#snippet choices(slot: ProfileSlot, titled: boolean)}
+  {#if economy?.config}
+    {@const items = profileItems(economy.config, titles.map, slot, economy.ownedIn(slot))}
+    {@const locked = items.filter((x) => !x.owned)}
+    {@const now = equipped?.[slot] ?? null}
+    {#if titled}<h3>{SLOT_NAME[slot]}</h3>{/if}
+    <ul class="opts">
+      <li>
+        <button class="opt" class:on={!now} aria-pressed={!now} onclick={() => economy.equip(slot, null)}>
+          {#if slot !== "title"}<span class="sample">{@render sample(slot, null)}</span>{/if}
+          <span class="nm">{slot === "title" ? "None" : "Default"}</span>
+        </button>
+      </li>
+      {#each items.filter((x) => x.owned) as { item } (item.id)}
+        <li>
+          <button class="opt" class:on={now === item.id} aria-pressed={now === item.id} onclick={() => economy.equip(slot, item.id)}>
+            <span class="sample">{@render sample(slot, item.id)}</span>
+            {#if slot !== "title"}<span class="nm">{item.name}</span>{/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    {#if locked.length}
+      <details class="locked">
+        <summary>{locked.length} locked</summary>
+        <ul class="opts">
+          {#each locked as { item } (item.id)}
+            <li>
+              <div class="opt off">
+                <span class="sample" aria-hidden="true"><span class="shape {slot}"></span></span>
+                <span class="nm">{item.name}<span class="cond">{item.price !== undefined ? "Shop" : item.condition}</span></span>
+              </div>
+            </li>
+          {/each}
+        </ul>
+      </details>
+    {/if}
+  {/if}
 {/snippet}
 
 <Sheet label="Edit profile" {onclose} wide>
@@ -99,79 +145,63 @@
       cards={cardMap}
       {foils}
     />
-    {#if tabs.length > 1}
-      <div class="tabs" role="tablist" aria-label="Edit profile">
-        {#each tabs as t (t.id)}<button role="tab" aria-selected={tab === t.id} class:on={tab === t.id} onclick={() => (tab = t.id)}>{t.label}</button>{/each}
-      </div>
-    {/if}
   </div>
 
-  <div class="body">
-  {#if tab === "name"}
-    <form onsubmit={rename}>
-      <label for="display-name">Display name</label>
-      <div class="namerow">
-        <input id="display-name" type="text" maxlength={NAME_MAX} autocomplete="off" bind:value={name} oninput={() => (note = null)} aria-invalid={!!err} aria-describedby="name-note" />
-        <button class="btn primary" disabled={!!err || saving || !changed}>Save</button>
-      </div>
-      <p id="name-note" class="note" class:err={!!err || (!!note && note !== "Saved")} role="status">{err ?? note ?? ""}</p>
-    </form>
-  {:else if tab === "picture"}
-    <PictureEditor name={saved} {tier} frame={equipped?.pictureFrame ?? null} />
-  {:else if tab === "showcase"}
-    <p class="muted count">{equipped?.showcase.length ?? 0} of 3 cards</p>
-    <div class="cards">
-      {#each collected as c (c.id)}
-        <div class="pickcard" class:on={equipped?.showcase.includes(c.id)}>
-          <CardFace card={c} width={84} foil={foils[c.id]} onclick={() => toggle(c.id)} />
-        </div>
-      {:else}
-        <p class="muted">No cards yet</p>
-      {/each}
-    </div>
-  {:else if slot && economy}
-    <ul class="opts">
-      <li>
-        <button class="opt" class:on={!equipped?.[slot]} aria-pressed={!equipped?.[slot]} onclick={() => economy.equip(slot, null)}>
-          {#if slot !== "title"}<span class="sample">{@render sample(slot, null)}</span>{/if}
-          <span class="nm">{slot === "title" ? "None" : "Default"}</span>
-        </button>
-      </li>
-      {#each items as { item, owned } (item.id)}
-        <li>
-          {#if owned}
-            <button class="opt" class:on={equipped?.[slot] === item.id} aria-pressed={equipped?.[slot] === item.id} onclick={() => economy.equip(slot, item.id)}>
-              <span class="sample">{@render sample(slot, item.id)}</span>
-              {#if slot !== "title"}<span class="nm">{item.name}</span>{/if}
-            </button>
-          {:else}
-            <div class="opt locked">
-              <span class="sample" aria-hidden="true"><span class="shape {slot}"></span></span>
-              <span class="nm">{item.name}<span class="cond">{item.price !== undefined ? "Shop" : item.condition}</span></span>
-            </div>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <div class="rows">
+    {#each rows as row (row.id)}
+      <details bind:open={open[row.id]}>
+        <summary><span class="lbl">{row.label}</span><span class="cur">{current[row.id]}</span></summary>
+        {#if open[row.id]}
+          <div class="in">
+            {#if row.id === "name"}
+              <form onsubmit={rename}>
+                <div class="namerow">
+                  <input type="text" maxlength={NAME_MAX} autocomplete="off" bind:value={name} oninput={() => (note = null)} aria-label="Display name" aria-invalid={!!err} aria-describedby="name-note" />
+                  <button class="btn primary" disabled={!!err || saving || !changed}>Save</button>
+                </div>
+                <p id="name-note" class="note" class:err={!!err || (!!note && note !== "Saved")} role="status">{err ?? note ?? ""}</p>
+              </form>
+            {:else if row.id === "picture"}
+              <PictureEditor />
+            {:else if row.id === "showcase"}
+              <div class="cards">
+                {#each collected as c (c.id)}
+                  <div class="pickcard" class:on={equipped?.showcase.includes(c.id)}>
+                    <CardFace card={c} width={84} foil={foils[c.id]} onclick={() => toggle(c.id)} />
+                  </div>
+                {:else}
+                  <p class="muted">No cards yet</p>
+                {/each}
+              </div>
+            {/if}
+            {#each row.slots as slot (slot)}{@render choices(slot, row.id === "name" || row.id === "picture")}{/each}
+          </div>
+        {/if}
+      </details>
+    {/each}
   </div>
 </Sheet>
 
 <style>
   h2 { margin: 0 0 12px; font-size: 20px; }
-  /* The preview and the tabs stay in view while the choices scroll under them. */
-  .top { position: sticky; top: -24px; z-index: 2; background: var(--surface); margin: 0 -22px 14px; padding: 8px 22px 0; border-bottom: 1px solid var(--line); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 10px; }
-  .tabs button { font-size: 13px; font-weight: 500; white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 0; min-height: 40px; cursor: pointer; }
-  .tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
-  /* The phone sheet is as tall as its content: hold its height, so the tabs stay put between short and long ones. */
-  .body { min-height: 50vh; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  h3 { margin: 16px 0 8px; font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--muted); }
+  /* The preview stays in view while the choices scroll under it. */
+  .top { position: sticky; top: -24px; z-index: 2; background: var(--surface); margin: 0 -22px; padding: 8px 22px 12px; border-bottom: 1px solid var(--line); }
+  .rows > details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; }
+  .rows > details > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; list-style: none; }
+  .rows > details > summary::-webkit-details-marker { display: none; }
+  .rows > details > summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -3px 3px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .rows > details[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+  .lbl { font-weight: 500; }
+  .cur { flex: 1; min-width: 0; text-align: right; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .in { padding: 4px 0 18px; }
+  .locked { margin-top: 8px; }
+  .locked summary { font-size: 13px; color: var(--muted); padding: 10px 0; }
   .namerow { display: flex; gap: 8px; }
   .namerow input { flex: 1; min-width: 0; }
   .note { font-size: 12px; min-height: 18px; margin: 6px 0 0; color: var(--good); }
   .note.err { color: var(--bad); }
-  .count { margin: 0 0 10px; font-size: 13px; }
   .cards { display: flex; flex-wrap: wrap; gap: 8px; }
   .pickcard { border-radius: 8px; padding: 2px; border: 2px solid transparent; }
   .pickcard.on { border-color: var(--accent); }
@@ -179,7 +209,7 @@
   .opts li { display: flex; }
   .opt { width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; text-align: left; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; min-height: 44px; }
   .opt.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-  .opt.locked { color: var(--muted); border-style: dashed; cursor: default; background: none; }
+  .opt.off { color: var(--muted); border-style: dashed; cursor: default; background: none; }
   .sample { display: flex; align-items: center; width: 100%; min-width: 0; }
   .nm { font-size: 13px; font-weight: 500; }
   .cond { display: block; font-size: 12px; font-weight: 400; }

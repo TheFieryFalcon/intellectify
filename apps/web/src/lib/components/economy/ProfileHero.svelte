@@ -71,5 +71,11 @@
   .titleline { margin-top: 8px; }
   .showcase { display: flex; gap: 8px; flex: none; }
   .compact .showcase { gap: 4px; }
-  @media (max-width: 640px) { .hero:not(.compact) { --h: 120px; } }
+  @media (max-width: 640px) {
+    .hero:not(.compact) { --h: 120px; }
+    /* The phone preview: small cards up on the banner, so the name has the whole row. */
+    .compact .showcase { position: absolute; right: 8px; bottom: calc(100% + 4px); }
+    .compact .showcase :global(.card) { --w: 34px !important; }
+    .compact .showcase :global(.nameplate) { display: none; }
+  }
 </style>

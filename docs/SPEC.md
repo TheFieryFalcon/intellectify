@@ -1777,7 +1777,7 @@ Three sub-tabs.
 - **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. One **Edit profile** button, on the banner, opens the profile editor.
 - **Profile editor:** one sheet, also opened from **Settings** and by `?edit` on your own profile (so Back closes it).
   - **Live preview** of the banner, framed picture, framed name, title, and showcase stays at the top while the choices scroll.
-  - **Tabs:** Name, Picture, Picture frame, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
+  - **Rows**, closed at first, each showing what's set now and opening in place: **Name** (the display name, name frame, and name ornament), **Picture** (the picture and its frame), **Title**, **Banner**, and **Showcase**. Each slot lists its default, then what the student owns, each drawn as it looks. Locked items are folded under their count (**12 locked**), as silhouettes with their condition.
   - **Saving:** the name and picture save with **Save**; everything else saves at once with the next batched write.
   - If the economy hasn't loaded, or failed to, only the name and picture can be edited.
 
