@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 11:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -285,8 +285,17 @@ Claim: 2027-01-02 11:29
 | `meth.functions.transformations`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 0 |
 | `meth.differentiation.polynomial-derivatives`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 3, and no answers were wrong: part (b) of `zero-that-is-also-flat` was the proof in `repeated-factor-test` (`meth.further-differentiation.product-quotient`) and part (c) was the Unit 1 quiz question `cubic-that-touches` with other numbers, so `two-cubics-with-one-gradient` (1560) replaces it (written in this review, so nobody else has solved it). The skill still has 6 at Tier 5; `moment-of-catching-up` had the story of `police-car` in `meth.integrals.kinematics`, and is now about a motorcyclist; the rubric of `almost-its-own-derivative` (c) left out differentiating again and again |
 | `meth.further-differentiation.concavity`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 2, and no answers were wrong: the rubric of `middle-sags-below-the-average` (b) accepted only eˣ, but x² works too; `where-the-tangent-comes-back` is rated 1620 (was 1710), because it is close to the Unit 3 quiz question `inflection-in-the-middle-of-the-zeros` (1580). The skill still has 9 at Tier 5 |
+| Optimization, polynomials, and polynomial derivatives replacements (second solver) | 2027-01-02 11:31 | 3: `water-from-a-hole`, `numbers-that-are-never-prime`, and `two-cubics-with-one-gradient` | 0 |
+| `meth.continuous.pdfs`, 2026-12-24 21:43 | 2027-01-02 11:31 | 5 | 0 |
+| `meth.trigonometry.triangles`, 2026-12-24 21:43 | 2027-01-02 11:31 | 5 | 1: the rubric of `one-angle-double-another` (b) left out proofs that don't use similar triangles, such as the sine rule. No answers were wrong |
+| `meth.logarithms.log-laws`, 2026-12-24 21:43 | 2027-01-02 11:31 | 5 | 1: the rubric of `nothing-but-the-product-law` (c) left out the proof that finds f(10^(1/q)) first. No answers were wrong |
+| `meth.proportions.margin-of-error`, 2026-12-24 22:12 | 2027-01-02 11:31 | 5 | 1: a British "towards" in the rubric of `two-samples-that-disagree` (a). No answers were wrong |
+| `meth.logarithms.log-scales`, 2026-12-24 22:12 | 2027-01-02 11:31 | 5 | 2, and no answers were wrong: the rubrics of `steady-growth-bends-down` (a) and `straight-with-two-logarithmic-axes` (a) left out proofs that compare gradients |
+| `meth.discrete.bernoulli`, 2026-12-24 22:12 | 2027-01-02 11:31 | 5 | 2, and no answers were wrong: the rubric of `spread-of-a-fair-bet` (b) left out finding the variance of the gain directly; the rubric of `one-in-three-from-a-fair-coin` (b) left out adding a geometric series |
+| `meth.differentiation.rates-of-change`, 2026-12-24 22:12 | 2027-01-02 11:31 | 5 | 2, and no answers were wrong: the rubric of `one-part-at-least-as-fast` left out the proofs with a weighted average (a) and with more than 3600 equal periods (b); the rubric of `every-chord-goes-up` (a) left out comparing a³ with b³ by their signs |
+| `meth.discrete.linear-changes`, 2026-12-24 22:12 | 2027-01-02 11:31 | 5 | 0 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve `water-from-a-hole` (`meth.differentiation.optimization`), `numbers-that-are-never-prime` (`meth.functions.polynomials`) and `two-cubics-with-one-gradient` (`meth.differentiation.polynomial-derivatives`), written in the review of the 2026-12-24 21:16 and 21:43 batches. Nobody else has solved them.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
+- Questions in every course mostly leave out the Oxford comma ("$A$, $B$ and $C$"), because they were written before it became a rule (SPEC §16.1). Decide whether to change them all in one pass. The reviews leave it alone.
