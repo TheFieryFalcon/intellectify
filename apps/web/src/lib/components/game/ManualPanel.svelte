@@ -28,5 +28,5 @@
 
 <style>
   .nav { display: flex; gap: 18px; margin: 0 0 6px; }
-  h2 { margin: 0 0 10px; font-size: 24px; }
+  h2 { margin: 0 0 10px; font-size: 20px; }
 </style>

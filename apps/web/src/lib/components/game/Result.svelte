@@ -1,10 +1,10 @@
 <script lang="ts">
+  import "./game.css";
   /** Places, ratings, awards, and the whole game to look back on (docs/change-of-state.md §10.3). */
   import { season } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
   import type { Award } from "$lib/game/record";
   import type { Person, TurnLog } from "$lib/game/view";
-  import Avatar from "./Avatar.svelte";
   import Marker from "./Marker.svelte";
   import Replay from "./Replay.svelte";
   import GameMap from "./GameMap.svelte";
@@ -30,7 +30,7 @@
   let watching = $state<number | null>(null);
 </script>
 
-<div class="scroll">
+<div class="scroll plain">
   <div class="result">
     <header>
       <a class="back" href={games}>← Games</a>
@@ -44,11 +44,11 @@
           {@const p = people[q]!}
           {@const mine = awards.filter((a) => a.seat === q)}
           <tr class:you={q === you}>
-            <td class="place">{ordinal(result.places[q]!)}</td>
-            <td><span class="player"><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={34} /><b>{p.name}</b><Marker look={p.look} /></span></td>
+            <td>{ordinal(result.places[q]!)}</td>
+            <td><span class="player"><Marker look={p.look} size={13} />{p.name}</span></td>
             <td class="n">{result.scores[q]}</td>
-            <td class="n">{p.rating + ratings[q]!}{p.provisional ? "?" : ""} <span class={ratings[q]! < 0 ? "down" : "up"}>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
-            <td>{#each mine as a}<span class="award"><b>{a.name}</b>{#if a.detail}<span class="muted">{a.detail}</span>{/if}</span>{/each}</td>
+            <td class="n">{p.rating + ratings[q]!}{p.provisional ? "?" : ""} <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
+            <td>{#each mine as a}{a.name}{a.detail ? `, ${a.detail}` : ""}{/each}</td>
           </tr>
         {/each}
       </tbody>
@@ -62,7 +62,7 @@
     <div class="timeline">
       <button class="btn" onclick={() => (watching = shown)}>Play this turn</button>
       <input type="range" min="0" max={log.length - 1} value={shown} aria-label="Turn" aria-valuetext={season(shown)} oninput={(e) => (turn = Number(e.currentTarget.value))} />
-      <b>{season(shown)}</b>
+      <span>{season(shown)}</span>
       <button class="btn" onclick={() => { turn = 0; watching = -1; }}>Play them all</button>
     </div>
   </div>
@@ -71,28 +71,22 @@
 
 <style>
   .scroll { position: absolute; inset: 0; overflow-y: auto; background: var(--bg); }
-  .result { max-width: 980px; margin: 0 auto; padding: 20px 24px 60px; }
-  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 18px; }
-  header .btn { justify-self: end; }
-  .back { color: var(--muted); text-decoration: none; font-weight: 500; }
-  h1 { margin: 0; font-size: 32px; }
-  h2 { margin: 34px 0 10px; font-size: 21px; }
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; border-spacing: 0; overflow: hidden; }
-  th { text-align: left; font-size: 12.5px; font-weight: 500; color: var(--muted); padding: 9px 14px; border-bottom: 1px solid var(--line); }
-  td { padding: 10px 14px; }
-  tr + tr td { border-top: 1px solid var(--line); }
-  .you td { background: var(--accent-soft); }
+  .result { max-width: 920px; margin: 0 auto; padding: 24px 24px 64px; }
+  header { display: flex; align-items: baseline; gap: 24px; margin-bottom: 24px; }
+  header .btn { margin-left: auto; }
+  .back { color: var(--muted); text-decoration: none; }
+  h1 { margin: 0; font-size: 15px; }
+  h2 { margin: 48px 0 14px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; color: var(--muted); padding: 6px 0; }
+  td { padding: 10px 0; border-top: 1px solid var(--line); }
+  .you td { font-weight: 600; }
   .n { text-align: right; font-variant-numeric: tabular-nums; }
-  td.n { font-weight: 600; }
-  .n span { font-weight: 500; font-size: 13px; }
-  .up { color: var(--good); }
-  .down { color: var(--bad); }
-  .place { font-family: var(--font-display); font-size: 21px; }
+  .n + td:not(.n), .n + th:not(.n) { padding-left: 48px; }
+  .n span { display: inline-block; min-width: 30px; color: var(--muted); font-weight: 400; }
   .player { display: flex; align-items: center; gap: 9px; }
-  .award { display: grid; line-height: 1.35; }
-  .award .muted { font-size: 13px; }
-  .map { position: relative; height: 470px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .timeline { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
-  .timeline input { flex: 1; accent-color: var(--accent); }
-  .timeline b { min-width: 108px; font-variant-numeric: tabular-nums; }
+  .map { position: relative; height: 470px; }
+  .timeline { display: flex; align-items: baseline; gap: 20px; margin-top: 12px; }
+  .timeline input { flex: 1; align-self: center; height: 2px; accent-color: var(--ink); }
+  .timeline span { min-width: 100px; }
 </style>

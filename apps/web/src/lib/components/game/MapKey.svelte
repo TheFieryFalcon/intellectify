@@ -8,9 +8,9 @@
   {#each PLAYER_LOOKS.slice(0, players.length) as look, i}
     <li><svg viewBox="-30 -30 60 60" aria-hidden="true"><path d={markerPath(i)} style:fill="var({look.color})" /></svg>{players[i]} troops</li>
   {/each}
-  <li><svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="neutral" d={markerPath(null)} /></svg>Neutral troops</li>
+  <li><svg viewBox="-30 -30 60 60" aria-hidden="true"><text class="neutral" y="9">12</text></svg>Neutral troops</li>
   <li><svg viewBox="-22 -22 44 44" aria-hidden="true"><path class="city" d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9Z" /></svg>City</li>
-  <li><svg viewBox="-22 -22 44 44" aria-hidden="true"><circle class="ring" r="18" cy="-1" /><path class="city" d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9Z" /></svg>Home city</li>
+  <li><svg viewBox="-22 -22 44 44" aria-hidden="true"><path class="city" d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9ZM-16 12H15V16H-16Z" /></svg>Home city</li>
   <li>
     <svg viewBox="-22 -22 44 44" aria-hidden="true"><path class="city" d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9Z" /><path class="wall" d="M-16 15V3H-11V7H-6V3H-1V7H4V3H9V7H13V3H17V15Z" /></svg>Fort
   </li>
@@ -24,12 +24,11 @@
   li { display: flex; align-items: center; gap: 8px; }
   svg { flex: none; width: 26px; height: 26px; }
   svg.wide { width: 40px; height: 20px; }
-  .neutral { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+  .neutral { fill: var(--muted); font-size: 24px; font-weight: 500; text-anchor: middle; }
   .city, .head { fill: var(--game-blue); }
   .city { stroke: var(--surface); }
   .wall { fill: var(--ink); stroke: var(--surface); }
-  .ring { fill: var(--surface); stroke: var(--game-blue); stroke-width: 2.5; }
-  .line { fill: none; stroke: var(--game-blue); stroke-width: 4; stroke-linecap: round; }
+  .line { fill: none; stroke: var(--game-blue); stroke-width: 3; stroke-linecap: round; }
   .dash { stroke-dasharray: 9 7; }
   .dot { stroke-dasharray: 0.1 8; }
 </style>

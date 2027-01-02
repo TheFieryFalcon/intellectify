@@ -13,11 +13,10 @@
 </div>
 
 <style>
-  .stepper { display: flex; align-items: center; gap: 6px; }
-  button { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; line-height: 1; }
-  button:hover:not(:disabled) { border-color: var(--edge); }
-  button:disabled { opacity: 0.4; cursor: default; }
-  .all { width: auto; padding: 0 9px; font-size: 13px; }
-  input.n { width: 42px; height: 28px; padding: 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 7px; }
-  input[type="range"] { flex: 1; width: 0; min-width: 40px; padding: 0; accent-color: var(--accent); }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  button { border: 0; background: none; padding: 2px 5px; color: var(--ink); cursor: pointer; font-size: 17px; line-height: 1; }
+  button:disabled { color: var(--edge); cursor: default; }
+  .all { font-size: 13px; }
+  input.n { width: 38px; padding: 2px 0; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] { flex: 1; width: 0; min-width: 40px; height: 2px; accent-color: var(--ink); }
 </style>

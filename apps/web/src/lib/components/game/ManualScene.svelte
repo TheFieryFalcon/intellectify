@@ -36,9 +36,9 @@
 </figure>
 
 <style>
-  figure { margin: 18px 0 20px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px 18px; }
+  figure { margin: 22px 0 24px; }
+  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px 28px; }
   .single { max-width: 440px; }
-  .when { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; }
+  .when { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+  figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 </style>

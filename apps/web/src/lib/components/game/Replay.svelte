@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./game.css";
   /** What happened in a turn, step by step, with the same in words beside it (docs/change-of-state.md §10.1). */
   import { season, type Order, type Seat } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
@@ -62,7 +63,7 @@
 
 <svelte:window onkeydown={(e) => { if (e.key === "Escape") onclose(); else if (e.key === "ArrowRight") { playing = false; next(); } else if (e.key === "ArrowLeft") { playing = false; back(); } }} />
 
-<div class="replay">
+<div class="replay plain">
   <header>
     <h1>{season(turn.turn)}</h1>
     {#if turns.length > 1}<span class="muted">Turn {at + 1} of {turns.length}</span>{/if}
@@ -76,7 +77,7 @@
   </header>
   <div class="cols">
     <main>
-      <GameMap bind:this={map} state={now.state} {drawn} looks={people.map((p) => p.look)} {orders} focus={now.focus} sea={Object.values(orders).some((l) => l.some((o) => "from" in o && turn.before.map.sea[o.from]?.includes(o.to)))} />
+      <GameMap bind:this={map} insets={{ bottom: 44 }} state={now.state} {drawn} looks={people.map((p) => p.look)} {orders} focus={now.focus} sea={Object.values(orders).some((l) => l.some((o) => "from" in o && turn.before.map.sea[o.from]?.includes(o.to)))} />
       {#key `${at} ${step}`}
         <div class="caption" aria-live="polite"><b>{now.title}</b>{#if now.lines.length === 1}<span>{now.lines[0]}</span>{/if}</div>
       {/key}
@@ -96,19 +97,20 @@
 
 <style>
   .replay { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  header { flex: none; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; background: var(--surface); border-bottom: 1px solid var(--line); z-index: 8; }
-  h1 { margin: 0; font-size: 20px; }
-  .controls { display: flex; gap: 6px; margin-left: auto; }
-  .btn { padding: 6px 13px; }
-  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; }
+  header { flex: none; height: 50px; display: flex; align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line); z-index: 8; }
+  h1 { margin: 0; font-size: 15px; }
+  .controls { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+  .controls .btn { text-decoration: none; }
+  .btn.primary { padding: 6px 14px; }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   main { position: relative; overflow: hidden; }
-  aside { border-left: 1px solid var(--line); background: var(--surface); overflow-y: auto; }
-  ol { list-style: none; margin: 0; padding: 6px 0; }
-  li button { width: 100%; display: grid; gap: 2px; text-align: left; border: 0; border-left: 3px solid transparent; background: none; color: inherit; padding: 8px 14px; cursor: pointer; font-size: 13.5px; line-height: 1.4; }
-  li button:hover { background: var(--region); }
-  li.now button { background: var(--accent-soft); border-color: var(--accent); }
-  .caption { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100% - 120px); display: grid; justify-items: center; text-align: center; gap: 2px; padding: 10px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 26px rgb(0 0 0 / 0.16); animation: in 0.25s ease-out; }
-  .caption b { font-family: var(--font-display); font-size: 20px; }
+  aside { border-left: 1px solid var(--line); overflow-y: auto; }
+  ol { list-style: none; margin: 0; padding: 12px 0; }
+  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: var(--muted); padding: 6px 20px; cursor: pointer; line-height: 1.45; }
+  li button b { font-weight: 500; }
+  li button:hover, li.now button { color: var(--ink); }
+  li.now b { font-weight: 600; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 12px 20px 14px; background: var(--bg); font-size: 16px; animation: in 0.2s ease-out; }
   @keyframes in { from { opacity: 0; } }
   @media (max-width: 1199px) { .cols { grid-template-columns: minmax(0, 1fr) 270px; } }
 </style>

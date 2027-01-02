@@ -1,8 +1,8 @@
 <script lang="ts">
+  import "./game.css";
   /** Your games, those waiting on you first (docs/change-of-state.md §3). */
   import { goto } from "$app/navigation";
   import { ordinal, type Person } from "$lib/game/view";
-  import Avatar from "./Avatar.svelte";
 
   interface Game {
     id: string;
@@ -11,7 +11,7 @@
     turn: number | null;
     turns: number;
     place: number | null;
-    status: { kind: "you" | "lobby" | "finished" } | { kind: "waiting"; names: string[] };
+    status: { kind: "you" } | { kind: "lobby" } | { kind: "finished" } | { kind: "waiting"; names: string[] };
     missed?: number;
   }
   let { games, onnew, onopen }: { games: Game[]; onnew: () => void; onopen?: (g: Game) => void } = $props();
@@ -24,7 +24,7 @@
   const open = (g: Game) => (onopen ? onopen(g) : void goto(`/games/${g.id}`));
 </script>
 
-<div class="wrap narrow">
+<div class="wrap narrow plain">
   <header>
     <h1>Games</h1>
     <button class="btn" aria-expanded={joining} onclick={() => (joining = !joining)}>Join with a code</button>
@@ -37,7 +37,7 @@
       <button class="btn primary" disabled={code.trim().length !== 6}>Join</button>
     </form>
   {/if}
-  <div class="tabs" role="tablist">
+  <div class="tabs choice" role="tablist">
     <button role="tab" aria-selected={!done} onclick={() => (done = false)}>Playing</button>
     <button role="tab" aria-selected={done} onclick={() => (done = true)}>Finished</button>
   </div>
@@ -46,9 +46,8 @@
       {#each shown as g (g.id)}
         <li>
           <button class="row" onclick={() => open(g)}>
-            <span class="faces">{#each g.people as p (p.uid)}<Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={36} />{/each}</span>
             <span class="names">{g.people.map((p) => p.name).join(", ")}</span>
-            <span class="turn muted">{g.turn === null ? "" : `Turn ${g.turn + 1} of ${g.turns}`}</span>
+            <span class="turn">{g.turn === null ? "" : `Turn ${g.turn + 1} of ${g.turns}`}</span>
             <span class="place">{g.place ? ordinal(g.place) : ""}</span>
             <span class="status {g.status.kind}">{say(g)}{#if g.missed}<em>Missed {g.missed} of 3</em>{/if}</span>
           </button>
@@ -59,26 +58,21 @@
 </div>
 
 <style>
-  .wrap { max-width: 860px; }
-  header { display: flex; align-items: center; gap: 8px; }
-  h1 { flex: 1; margin: 0; font-size: 32px; }
-  form { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-  form input { width: 150px; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600; }
-  form input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 400; }
-  .tabs { display: flex; gap: 18px; margin: 20px 0 12px; border-bottom: 1px solid var(--line); }
-  .tabs button { border: 0; background: none; padding: 7px 0; color: var(--muted); font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
-  .tabs [aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .row { width: 100%; display: grid; grid-template-columns: 198px minmax(0, 1fr) 110px 40px 150px; align-items: center; gap: 14px; padding: 12px 16px; text-align: left; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
-  .row:hover { border-color: var(--edge); }
-  .faces { display: flex; }
-  .faces > :global(* + *) { margin-left: -9px; }
-  .names { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .place { font-family: var(--font-display); font-size: 18px; }
-  .turn { font-size: 13.5px; }
-  .status { text-align: right; color: var(--muted); display: grid; }
-  .status.you { color: var(--accent); font-weight: 600; }
-  em { font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--bad); }
-  .none { padding: 20px 0; }
-  @media (max-width: 700px) { .row { grid-template-columns: 1fr auto; } .names, .place { display: none; } }
+  .wrap { max-width: 820px; }
+  header { display: flex; align-items: baseline; gap: 20px; }
+  h1 { flex: 1; margin: 0; font-size: 24px; }
+  form { display: flex; align-items: baseline; gap: 16px; justify-content: flex-end; margin-top: 12px; }
+  form input { width: 130px; text-transform: uppercase; letter-spacing: 0.1em; }
+  form input::placeholder { text-transform: none; letter-spacing: 0; }
+  .tabs { margin: 26px 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid var(--line); }
+  .row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 110px 50px 170px; align-items: baseline; gap: 16px; padding: 14px 0; text-align: left; color: var(--muted); background: none; border: 0; cursor: pointer; }
+  .names { color: var(--ink); font-weight: 500; }
+  .row:hover .names { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+  .status { text-align: right; }
+  .status.you { color: var(--ink); font-weight: 600; }
+  em { display: block; font-style: normal; font-weight: 400; color: var(--bad); }
+  .none { padding: 14px 0; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr auto; } .turn, .place { display: none; } }
 </style>

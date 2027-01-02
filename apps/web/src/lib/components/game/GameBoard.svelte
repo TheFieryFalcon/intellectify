@@ -7,6 +7,7 @@
   import { seenTips } from "$lib/game/tips.svelte";
   import type { GameActions, GameView, Suggested } from "$lib/game/view";
   import type { QuestionT } from "$lib/content";
+  import "./game.css";
   import AlliancePanel from "./AlliancePanel.svelte";
   import Chat from "./Chat.svelte";
   import GameMap from "./GameMap.svelte";
@@ -61,7 +62,7 @@
   const numbers = $derived(board.ordering ? board.numbers : {});
 
   // The order sheet sits beside its target, inside the map.
-  const SHEET = 292;
+  const SHEET = 268;
   const spot = $derived.by(() => {
     const r = board.sheet?.to;
     if (!map || !r) return { x: (mapWidth - SHEET) / 2, y: 20 };
@@ -125,12 +126,12 @@
     if (!p) return "";
     return p.kind === "techs" ? "Techs" : p.kind === "notes" ? "Notes" : p.kind === "manual" ? "Manual" : p.kind === "ally" ? `Alliance with ${view.people[p.seat]!.name}` : `${view.people[p.seat]!.name}'s line-up card`;
   });
-  const WIDTH = { techs: 680, notes: 560, manual: 720, ally: 440, card: 290 };
+  const WIDTH = { techs: 700, notes: 560, manual: 720, ally: 420, card: 300 };
 </script>
 
 <svelte:window onkeydown={key} />
 
-<div class="game">
+<div class="game plain">
   <TopBar {board} {games} {onreplay} onleave={() => (leaving = true)} />
   <div class="cols">
     <aside class="left" aria-label="Players">
@@ -213,27 +214,24 @@
 
 <style>
   .game { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr) 272px; }
-  aside { min-height: 0; display: flex; flex-direction: column; background: var(--surface); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 264px minmax(0, 1fr) 264px; border-top: 1px solid var(--line); }
+  aside { min-height: 0; display: flex; flex-direction: column; }
   .left { border-right: 1px solid var(--line); }
   .right { border-left: 1px solid var(--line); }
   .players { flex: 7 1 0; min-height: 0; overflow-y: auto; }
   .talk { flex: 3 1 0; min-height: 0; border-top: 1px solid var(--line); }
-  .region { flex: 0 1 auto; max-height: 46%; overflow-y: auto; }
+  .region { flex: 0 1 auto; max-height: 46%; overflow-y: auto; border-bottom: 1px solid var(--line); }
   main { position: relative; overflow: hidden; }
   .at { position: absolute; z-index: 4; }
   .asking[hidden] { display: none; }
-  .notices { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+  .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
-  .suggesting, .find { display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 14px; background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.14); }
-  .suggesting .btn { padding: 5px 12px; }
-  .suggesting .btn + .btn { margin-left: -6px; }
-  select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; }
-  .find { border-color: var(--line); padding: 6px 14px 6px 6px; }
+  .suggesting, .find { display: flex; align-items: baseline; gap: 18px; padding: 9px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .suggesting .btn.primary { margin-left: auto; padding: 5px 12px; }
+  select { font: inherit; color: var(--ink); }
   .find input { width: 190px; }
-  .floating { position: absolute; left: 12px; bottom: 12px; z-index: 3; max-width: 320px; background: var(--surface); border-radius: 8px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); }
-  .cost { margin: 0 0 14px; }
-  .acts { display: flex; gap: 8px; }
-  .danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+  .floating { position: absolute; left: 20px; bottom: 16px; z-index: 3; max-width: 300px; background: var(--bg); }
+  .cost { margin: 0 0 18px; }
+  .acts { display: flex; gap: 20px; }
   @media (max-width: 1199px) { .cols { grid-template-columns: 236px minmax(0, 1fr) 236px; } }
 </style>

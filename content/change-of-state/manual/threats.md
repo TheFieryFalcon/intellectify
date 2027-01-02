@@ -3,7 +3,7 @@ title: Threats
 group: The map
 summary: The most one rival could send at a city next turn
 ---
-Each of your cities shows a threat: the most troops any one rival could move into it next turn. It's filled in when it beats the troops you have there.
+A threat is the most troops any one rival could move into a city of yours next turn. It shows in red beside your troops when it beats them.
 
 {{scene:threats}}
 
