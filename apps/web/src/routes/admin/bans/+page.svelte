@@ -1,12 +1,14 @@
 <script lang="ts">
   /**
    * Bans (SPEC §12.2a): the owner bans a student from monthly problems and leaderboards, for the rest of the
-   * year (the second-offense rule, §8.6), to a chosen day, or with no end; and lifts a ban.
+   * year (the second-offense rule, §8.6), to a chosen day, or with no end; and lifts a ban. It also takes down
+   * a student's profile picture (docs/change-of-state.md §11.1).
    */
   import { page } from "$app/state";
   import type { Ban, PublicProfile } from "$lib/backend";
   import { banActive, banLabel, endOfYear, loadBans } from "$lib/bans";
   import { forgetBoards, loadPublicProfiles } from "$lib/boards";
+  import { loadPicture, pictureOf, removePicture } from "$lib/picture.svelte";
   import { session } from "$lib/session.svelte";
 
   let admin = $state<boolean | null>(null);
@@ -74,6 +76,14 @@
     if (!picked || t === undefined) return (error = "Choose a day after today");
     void act(() => session.backend!.setBan(picked!, t));
   }
+  $effect(() => {
+    if (admin && picked) void loadPicture(session.backend, picked);
+  });
+  async function takeDown() {
+    busy = true;
+    error = (await removePicture(session.backend!, picked!)) ? "" : "Couldn't remove the picture, try again";
+    busy = false;
+  }
   const lift = (uid: string) => act(() => session.backend!.liftBan(uid));
   const endDay = (t: number) => new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Perth" }).format(t - 1);
 </script>
@@ -95,6 +105,7 @@
       <h2 class="first">Ban a student</h2>
       {#if picked}
         <p class="who"><a href="/profile/{picked}">{name(picked)}</a>{#if current && banActive(current, now)} <span class="chip">{banLabel(current)}</span>{/if} <button class="btn link" onclick={() => (picked = null)}>Change</button></p>
+        {#if pictureOf(picked)}<p class="pic"><img src={pictureOf(picked)} alt="" width="48" height="48" /><button class="btn" disabled={busy} onclick={takeDown}>Remove picture</button></p>{/if}
         <fieldset>
           <legend>Until</legend>
           <label><input type="radio" bind:group={length} value="year" /> End of the year ({endDay(endOfYear(now))})</label>
@@ -139,6 +150,8 @@
   h2 { font-family: var(--font-body); font-size: 14px; font-weight: 600; margin: 20px 0 8px; }
   h2.first { margin-top: 0; }
   .who { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .pic { display: flex; align-items: center; gap: 12px; }
+  .pic img { border-radius: 50%; }
   fieldset { border: 0; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
   legend { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   fieldset label { display: flex; gap: 8px; align-items: center; }

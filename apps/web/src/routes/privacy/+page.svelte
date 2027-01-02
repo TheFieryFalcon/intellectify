@@ -4,7 +4,7 @@
    * since Google's sign-in screen and the login page link to it. Keep it in step with what the app
    * stores and sends (SPEC §10, §12.2, §14, §17.3); change UPDATED with every edit.
    */
-  const UPDATED = "19 December 2026";
+  const UPDATED = "2 January 2027";
   const CONTACT = "privacy@intellectify.net";
 </script>
 
@@ -28,6 +28,8 @@
       Firebase Authentication; we never see them. With Google sign-in, Google also shares your profile picture with Firebase; we don't
       use it.
     </dd>
+    <dt>Profile picture</dt>
+    <dd>If you upload one: a small copy of it, without the location and camera details in your file. Removing it deletes the copy.</dd>
     <dt>Placement</dt>
     <dd>Your most recent maths mark and which year and course it's from, to choose your starting questions.</dd>
     <dt>Courses</dt>
@@ -67,7 +69,7 @@
   <dl>
     <dt>Other signed-in students</dt>
     <dd>
-      Your display name, level and XP, course and skill ranks, achievements, daily streak, problems done, leaderboard positions,
+      Your display name, profile picture, level and XP, course and skill ranks, achievements, daily streak, problems done, leaderboard positions,
       discussion posts, and whether you're banned from monthly problems and leaderboards. Never your email, maths mark, or answers. Anonymous accounts don't appear on leaderboards.
     </dd>
     <dt>Intellectify</dt>
@@ -81,7 +83,8 @@
       <thead><tr><th>Service</th><th>Receives</th><th>For</th></tr></thead>
       <tbody>
         <tr><td>Google Firebase</td><td>Your account and everything saved to it</td><td>Sign-in and storage</td></tr>
-        <tr><td>Cloudflare</td><td>Each request to the site, including your IP address</td><td>Hosting</td></tr>
+        <tr><td>Cloudflare</td><td>Each request to the site, including your IP address</td><td>Hosting, and storing profile pictures</td></tr>
+        <tr><td>Sightengine</td><td>A profile picture you upload, without your name or email</td><td>Checking that it's suitable</td></tr>
         <tr><td>Groq</td><td>Written answers, with the question and marking guide</td><td>AI marking</td></tr>
         <tr><td>Google Gemini</td><td>Photos of written work, and pictures of handwriting when MyScript is unavailable</td><td>Reading handwriting</td></tr>
         <tr><td>MyScript</td><td>Pen strokes from the handwriting pad</td><td>Reading handwriting</td></tr>

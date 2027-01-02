@@ -9,6 +9,7 @@
   import { computeRollups } from "$lib/practice";
   import { courseProgress, session } from "$lib/session.svelte";
   import { profileFor } from "$lib/profile.svelte";
+  import { loadPicture, pictureOf } from "$lib/picture.svelte";
   import { levelProgress } from "@intellectify/engine";
   import { emptyProgress } from "$lib/backend";
   import MathKeypad from "../MathKeypad.svelte";
@@ -21,6 +22,8 @@
 
   let { item, name }: { item: CosmeticEntry; name: string } = $props();
   const tier = levelProgress(profileFor(session.backend, session.user)?.profile.xp ?? 0).tier.key;
+  const picture = $derived(pictureOf(session.user?.uid));
+  $effect(() => void loadPicture(session.backend, session.user?.uid));
   let typed = $state("");
   let replay = $state(0);
   let course = $state<CourseBundle | null>(null);
@@ -47,9 +50,9 @@
     {#key replay}<CelebrationArt id={item.id} inline />{/key}
     <button class="btn link" onclick={() => replay++}>Replay</button>
   {:else if item.slot === "pictureFrame"}
-    <div class="pic"><ProfilePicture {name} {tier} frame={item.id} size={96} /></div>
+    <div class="pic"><ProfilePicture {name} {tier} src={picture} frame={item.id} size={96} /></div>
   {:else if item.slot === "banner"}
-    <ProfileHero {name} {tier} banner={item.id} frame={null} title={null} ornament={null} showcase={[]} cards={new Map()} />
+    <ProfileHero {name} {tier} {picture} banner={item.id} frame={null} title={null} ornament={null} showcase={[]} cards={new Map()} />
   {:else if item.slot === "nodeTheme"}
     {#if section}<div class="tree"><TechTree course={section} {progress} rollups={computeRollups(section, progress)} readonly theme={item.id} /></div>{:else}<p class="muted">Loading…</p>{/if}
   {:else if item.slot === "title"}
@@ -57,7 +60,7 @@
   {:else if item.slot === "lemmaIcon"}
     <p class="icon num">4.56 M<LemmaIcon id={item.id} /></p>
   {:else if item.slot === "nameOrnament"}
-    <ProfileHero {name} {tier} banner={null} frame={null} title={null} ornament={item.id} showcase={[]} cards={new Map()} />
+    <ProfileHero {name} {tier} {picture} banner={null} frame={null} title={null} ornament={item.id} showcase={[]} cards={new Map()} />
   {/if}
 </div>
 

@@ -12,10 +12,12 @@
   import ProfilePicture from "./ProfilePicture.svelte";
   import Title from "./Title.svelte";
 
-  let { name, tier = "basic", pictureFrame = null, banner, frame, title, ornament, showcase, cards, foils = {}, compact = false, action, extra }: {
+  let { name, tier = "basic", picture = null, pictureFrame = null, banner, frame, title, ornament, showcase, cards, foils = {}, compact = false, action, extra }: {
     name: string;
     /** Level tier key: the letter picture's color. */
     tier?: string;
+    /** The uploaded picture, as an image address. */
+    picture?: string | null;
     pictureFrame?: string | null;
     banner: string | null;
     frame: string | null;
@@ -38,7 +40,7 @@
   </div>
   <div class="row">
     <div class="id">
-    <div class="pic"><ProfilePicture {name} {tier} frame={pictureFrame} size={compact ? 48 : 80} /></div>
+    <div class="pic"><ProfilePicture {name} {tier} src={picture} frame={pictureFrame} size={compact ? 48 : 80} /></div>
     <div class="who">
       <NamePlate {name} {frame} {ornament} heading={!compact} size={compact ? 17 : 28} />
       {#if title}<div class="titleline"><Title {title} /></div>{/if}

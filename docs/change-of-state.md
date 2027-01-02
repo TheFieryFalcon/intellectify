@@ -464,13 +464,14 @@ Cosmetic only, never affecting play. They build on the Shop and Wardrobe (SPEC �
 
 ### 11.1 Profile pictures
 
-Free, and used across the site: header, profiles, leaderboards, discussions, and games.
+Free. On profiles now; the header, leaderboards, discussions, and games come later.
 
-- **Upload:** pick an image and crop it to a square. The browser shrinks it to 256 × 256 WebP, which drops the file's location and camera data, before it's sent.
-- **Check:** the Worker sends it to **Sightengine** (nudity, violence and weapons, offensive symbols). A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
-- **Limits:** signed-in accounts only, 5 uploads a day each. Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 3 a picture, so about 660 pictures a month; confirm against `request.operations` in its replies.
+- **Upload:** in the **Picture** tab of **Edit profile** (SPEC §13.11), pick an image, then drag and zoom it into the circle. The browser shrinks it to 256 × 256 WebP (JPEG in Safari, which can't write WebP), which drops the file's location and camera data, before it's sent.
+- **Check:** the Worker sends it to **Sightengine** (nudity, weapons, violence, offensive symbols) and refuses a score of 0.5 or more. Toys, swimwear, and the Asian swastika, a religious symbol, pass. Animations are refused, since later frames could go unchecked. A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
+- **Limits:** signed-in accounts only, 5 uploads a day each (UTC days; a check that couldn't run doesn't count). Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 4 a picture, so about 500 pictures a month; confirm against `request.operations` in its replies.
 - **Default:** the first letter of the name on the level tier's color, or in a game on their game color. On a block of that color, it's a white circle with the letter in the color. Google's photo is never used.
-- **Owner:** **Remove picture** on `/admin/bans`.
+- **Removing:** **Remove** in the Picture tab. The owner has **Remove picture** on `/admin/bans`.
+- **Storage:** on the Worker, one Durable Object per student, never in Firestore, where a student could write an unchecked one. Only signed-in people can load a picture.
 - **Privacy Policy:** name Sightengine, what it's sent, and what's stored, in the same change.
 
 ### 11.2 New slots

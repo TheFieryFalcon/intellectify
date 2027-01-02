@@ -9,6 +9,7 @@
   import TechTree from "$lib/components/TechTree.svelte";
   import TierGem from "$lib/components/TierGem.svelte";
   import { loadAchievementDefs } from "$lib/achievements.svelte";
+  import { loadPicture, pictureOf } from "$lib/picture.svelte";
   import { loadPublicProfiles } from "$lib/boards";
   import type { PublicProfile } from "$lib/backend";
   import { loadCourse, type CourseBundle } from "$lib/content";
@@ -58,6 +59,8 @@
   $effect(() => {
     for (const id of Object.keys(p?.courses ?? {})) if (!courses[id]) void loadCourse(fetch, id).then((c) => (courses = { ...courses, [id]: c })).catch(() => {});
   });
+
+  $effect(() => void loadPicture(session.backend, uid));
 
   const today = perthDay();
   const level = $derived(p ? levelProgress(p.xp) : null);
@@ -117,6 +120,7 @@
     <ProfileHero
       name={isMe && session.user ? session.user.displayName : p.displayName}
       tier={level?.tier.key}
+      picture={pictureOf(uid)}
       pictureFrame={equipped?.pictureFrame ?? null}
       banner={equipped?.banner ?? null}
       frame={equipped?.frame ?? null}

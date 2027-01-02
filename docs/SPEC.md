@@ -1217,7 +1217,7 @@ The owner can ban a student who cheats or abuses the site from **monthly problem
 
 ### 12.3 Profile page
 A public profile shows:
-- profile picture (the first letter of the name on the level tier's color; with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
+- profile picture (uploaded, and checked by Sightengine before anyone sees it, or else the first letter of the name on the level tier's color, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
 - course ranks, plus the tech tree as a read-only view;
 - response-skill ranks;
 - achievements, earned and secret;
@@ -1543,7 +1543,7 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 - **Keypad skins** for the on-screen keypad (§7.2).
 - **Answer celebrations** for correct answers and rank-ups.
 - **Profile banners.**
-- **Picture frames**, around the round profile picture on profiles. The picture is the first letter of the name on the level tier's color until uploads exist ([`change-of-state.md`](change-of-state.md) §11.1).
+- **Picture frames**, around the round profile picture on profiles. The picture is the student's own, or the first letter of their name on the level tier's color ([`change-of-state.md`](change-of-state.md) §11.1).
 
   | Picture frame | Design | Price |
   |---|---|---|
@@ -1775,9 +1775,9 @@ Three sub-tabs.
 - **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. One **Edit profile** button, on the banner, opens the profile editor.
 - **Profile editor:** one sheet, also opened from **Settings** and by `?edit` on your own profile (so Back closes it).
   - **Live preview** of the banner, framed picture, framed name, title, and showcase stays at the top while the choices scroll.
-  - **Tabs:** Name, Picture frame, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
-  - **Saving:** the name saves with **Save**; everything else saves at once with the next batched write.
-  - If the economy hasn't loaded, or failed to, only the name can be edited.
+  - **Tabs:** Name, Picture, Picture frame, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
+  - **Saving:** the name and picture save with **Save**; everything else saves at once with the next batched write.
+  - If the economy hasn't loaded, or failed to, only the name and picture can be edited.
 
 #### Result row
 - **+24 XP** and **+48 ∴** side by side on one line, not joined by a dot (the row breaks them apart) (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.
@@ -2231,7 +2231,7 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
 - **Settings**, top to bottom: **Profile** (the display name, and **Edit profile**); **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
   - **Display name** (Phase 1): changed in the profile editor (§13.11), which **Settings** links to under **Profile**. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
-- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
+- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, profile picture, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Sightengine, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Your courses** (§2.2), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the default course's map. All skills start Unranked.
 
@@ -2301,9 +2301,10 @@ One public page per syllabus section (`/<course>/topics/<section>`), for searche
 ### 17.1a Hosting (implemented)
 - **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files, the prerendered public pages included (§16.5b). `index.html` is the prerendered home page, so static assets run in `"none"` not-found mode: a path that isn't a file runs the Worker, which serves the app shell (`200.html`) with status 200, or a 404 under `/content/`, `/_app/` and `/mathlive/` and for anything but GET and HEAD. `/api/*`, the pages with link previews (§16.4c), `robots.txt` and `sitemap.xml` (§16.5b) and Firebase Auth's paths run Worker code first; every file, the tutorials included, is served without it.
 - **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
-- **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
-- **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
-- **Builds:** Cloudflare Workers Builds, connected to the GitHub repository; Node 22 (`.node-version`). `main` deploys production (`npx wrangler deploy`). Other branches build a Worker Preview (`npx wrangler preview`) at `<preview name>.preview.intellectify.net`, built with `deploy-preview` context (no anonymous limit, §2.1a). Previews don't inherit production secrets: the same four are set once as the **Previews Base** (Worker settings, Variables and secrets), which each new Preview copies.
+- **API routes** take POST only, except `/api/picture` (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
+- **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`, `SIGHTENGINE_API_USER`, `SIGHTENGINE_API_SECRET`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
+- **Builds:** Cloudflare Workers Builds, connected to the GitHub repository; Node 22 (`.node-version`). `main` deploys production (`npx wrangler deploy`). Other branches build a Worker Preview (`npx wrangler preview`) at `<preview name>.preview.intellectify.net`, built with `deploy-preview` context (no anonymous limit, §2.1a). Previews don't inherit production secrets: the same six are set once as the **Previews Base** (Worker settings, Variables and secrets), which each new Preview copies.
+- **Profile pictures** are kept in Durable Objects, one per student (`worker/lib/picture.ts`, [`change-of-state.md`](change-of-state.md) §11.1). The class is declared in `wrangler.jsonc` under `migrations` and reached through `ctx.exports`, so there is no binding or storage to set up, and each Preview gets its own empty store.
 - **Old address:** `intellectify-klkn.netlify.app` answers every path with a 301 to the same path on intellectify.net (`netlify.toml`). Browser storage and sign-ins belong to each address, so people sign in again once on the new one; an anonymous trial left on the old address isn't carried over.
 
 ### 17.2 Client-side logic
@@ -2351,7 +2352,7 @@ content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
 scripts/               Change of State prototype (frontline_play.py) and the games the rules package is checked against (frontline_fixture.py); SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
-worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview, robots)
+worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, picture, share-preview, robots)
 netlify/               redirect page for the old Netlify address
 ```
 

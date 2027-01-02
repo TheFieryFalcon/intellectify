@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
    * Edit profile (SPEC §13.11): one sheet with a live preview on top and a tab for each thing a profile shows.
-   * Cosmetics save at once with the next batched write; the name saves with Save. Without the economy (still
-   * loading, or it failed to load) only the name can be edited.
+   * Cosmetics save at once with the next batched write; the name and picture save with Save. Without the economy (still
+   * loading, or it failed to load) only the name and picture can be edited.
    */
   import { levelProgress, RARITIES } from "@intellectify/engine";
   import { PROFILE_SLOTS, profileItems, SLOT_NAME, type ProfileSlot } from "$lib/cosmetics";
@@ -10,10 +10,12 @@
   import type { ProfileStore } from "$lib/profile.svelte";
   import { loadBannedWords } from "$lib/moderation";
   import { cleanName, NAME_MAX, nameError } from "$lib/names";
+  import { pictureOf } from "$lib/picture.svelte";
   import { session } from "$lib/session.svelte";
   import { loadTitles, titles } from "$lib/titles.svelte";
   import Banner from "./Banner.svelte";
   import CardFace from "./CardFace.svelte";
+  import PictureEditor from "./PictureEditor.svelte";
   import NamePlate from "./NamePlate.svelte";
   import ProfileHero from "./ProfileHero.svelte";
   import ProfilePicture from "./ProfilePicture.svelte";
@@ -22,9 +24,10 @@
 
   let { economy, profile, onclose }: { economy: EconomyStore | null; profile: ProfileStore; onclose: () => void } = $props();
   loadTitles();
-  type Tab = "name" | ProfileSlot | "showcase";
+  type Tab = "name" | "picture" | ProfileSlot | "showcase";
   const tabs = $derived<{ id: Tab; label: string }[]>([
     { id: "name", label: "Name" },
+    { id: "picture", label: "Picture" },
     ...(economy ? [...PROFILE_SLOTS.map((id) => ({ id, label: SLOT_NAME[id] })), { id: "showcase" as const, label: "Showcase" }] : []),
   ]);
   let tab = $state<Tab>("name");
@@ -53,13 +56,14 @@
   }
 
   const tier = $derived(levelProgress(profile.profile.xp).tier.key);
+  const picture = $derived(pictureOf(session.user?.uid));
   const equipped = $derived(economy?.state.equipped ?? null);
   const cardMap = $derived(new Map<string, Card>((economy?.data?.cards ?? []).map((c) => [c.id, c])));
   const foils = $derived(Object.fromEntries(Object.entries(economy?.state.cards ?? {}).map(([id, o]) => [id, o.foil])));
   /** A name being typed shows in the preview; the other tabs show the saved one. */
   const shownName = $derived((tab === "name" && cleanName(name)) || saved);
 
-  const slot = $derived(tab === "name" || tab === "showcase" ? null : tab);
+  const slot = $derived(tab === "name" || tab === "picture" || tab === "showcase" ? null : tab);
   const items = $derived(slot && economy?.config ? profileItems(economy.config, titles.map, slot, economy.ownedIn(slot)) : []);
   const collected = $derived(
     (economy?.data?.cards ?? []).filter((c) => (economy!.state.cards[c.id]?.n ?? 0) > 0).sort((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity) || a.name.localeCompare(b.name)),
@@ -72,7 +76,7 @@
 
 {#snippet sample(s: ProfileSlot, id: string | null)}
   {#if s === "banner"}<span class="mini"><Banner {id} name={saved} /></span>
-  {:else if s === "pictureFrame"}<span class="pic"><ProfilePicture name={saved} {tier} frame={id} size={48} /></span>
+  {:else if s === "pictureFrame"}<span class="pic"><ProfilePicture name={saved} {tier} src={picture} frame={id} size={48} /></span>
   {:else if s === "frame"}<NamePlate name={saved} frame={id} size={15} />
   {:else if s === "nameOrnament"}<NamePlate name={saved} ornament={id} size={15} />
   {:else if id}<Title title={id} />{/if}
@@ -85,6 +89,7 @@
       compact
       name={shownName}
       {tier}
+      {picture}
       pictureFrame={equipped?.pictureFrame ?? null}
       banner={equipped?.banner ?? null}
       frame={equipped?.frame ?? null}
@@ -111,6 +116,8 @@
       </div>
       <p id="name-note" class="note" class:err={!!err || (!!note && note !== "Saved")} role="status">{err ?? note ?? ""}</p>
     </form>
+  {:else if tab === "picture"}
+    <PictureEditor name={saved} {tier} frame={equipped?.pictureFrame ?? null} />
   {:else if tab === "showcase"}
     <p class="muted count">{equipped?.showcase.length ?? 0} of 3 cards</p>
     <div class="cards">
