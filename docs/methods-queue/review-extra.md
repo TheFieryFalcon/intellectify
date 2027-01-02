@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 01:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -212,8 +212,17 @@ Claim: 2027-01-02 01:29
 | `meth.logarithms.ln-calculus`, 2026-12-24 18:09 | 2027-01-02 00:35 | 5 | 1: the rubric of `both-sides-of-the-axis` (c) left out showing one value of x where only the first function is defined. No answers were wrong |
 | `meth.proportions.confidence-intervals`, 2026-12-24 18:09 | 2027-01-02 00:35 | 5 | 2: part (a) of `larger-sample-same-center` was the Unit 4 quiz question `a-larger-survey-agrees`, so only part (b) is left; the rubric of `one-more-yes-lower-end` (c) left out the proof from the only zero of the derivative. No answers were wrong |
 | `water-on-a-wall` in `meth.differentiation.optimization`, from Needs the Owner | 2027-01-02 00:35 | 1 | 1: it repeated `how-far-a-hose-can-reach`, so `highest-point-a-tangent-reaches` (1570) replaces it (written in this review, so nobody else has solved it) |
+| Binomial, optimization and normal probabilities replacements (second solver) | 2027-01-02 01:32 | 5, all variants: `two-chances-with-one-spread`, `cables-between-islands`, `pyramid-from-a-square-sheet`, `highest-point-a-tangent-reaches` and `spread-that-grows-with-the-mean` | 0 |
+| `meth.functions.quadratic-equations`, 2026-12-24 18:09 | 2027-01-02 01:32 | 4 of 4 left | 0. The fifth, `same-coefficients-both-ways`, was no longer in the file |
+| `meth.probability.conditional`, 2026-12-24 18:09 | 2027-01-02 01:32 | 5 | 3: `sooner-than-you-expect` (a) and (c) were `two-people-choose-the-same` in `meth.probability.probability-rules`, so `camps-below-the-summit` (1480) replaces it (written in this review, so nobody else has solved it); part (b) of `looking-back-at-the-first-card` was the section quiz question `second-chocolate-known`, so it now asks for a proof for any pack (also written in this review, so nobody else has solved it); the rubric of `how-low-can-a-condition-go` (c) left out the proof from P(A′ given B). No answers were wrong |
+| `meth.differentiation.curve-sketching`, 2026-12-24 18:09 | 2027-01-02 01:32 | 5 | 3: `adding-every-derivative` was the Section Challenge question of the same name, so `when-a-dip-disappears` (1640) replaces it (written in this review, so nobody else has solved it); the rubric of `peak-lower-than-a-valley` (d) left out the proof from part (c); the rubric of `resting-on-the-axis-twice` (a) wanted the product expanded, which isn't needed. No answers were wrong |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 0 |
+| `meth.probability.combinations`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 1: part (b) of `no-two-days-in-a-row` was the section quiz question `empty-seats-between` with new numbers (it wasn't wrong), so only part (a) is left |
+| `meth.probability.binomial-expansion`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 1: `squares-of-a-row` was the Section Challenge question of the same name (it wasn't wrong), so `entry-against-its-neighbors` (1620) replaces it (written in this review, so nobody else has solved it) |
+| `meth.trigonometry.radians`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 0 |
+| `meth.trigonometry.angle-sums`, 2026-12-24 18:15 | 2027-01-02 01:32 | 4 of 4 left | 0. The fifth, `sum-that-folds-up`, was no longer in the file |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve the questions written on 2027-01-02, which nobody else has solved: `two-chances-with-one-spread`, `cables-between-islands`, `pyramid-from-a-square-sheet`, `highest-point-a-tangent-reaches` and `spread-that-grows-with-the-mean` (b).
+- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 18:09 and 18:15 batches, which nobody else has solved: `camps-below-the-summit`, `when-a-dip-disappears`, `entry-against-its-neighbors` and `looking-back-at-the-first-card` (b).
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
