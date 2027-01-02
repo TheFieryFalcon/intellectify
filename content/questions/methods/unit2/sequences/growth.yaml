@@ -1181,60 +1181,59 @@
             cost[n] = (P - value + repairs)/n
         return {"a": cost[3], "b": min(cost, key=lambda n: cost[n])}
 
-# Rating: sees that the total stays fixed while the difference is geometric; nearest anchor: the smallest starting stock that survives harvesting (1580).
-- id: meth.sequences.growth.towns-that-swap-people
-  title: "Two Towns That Swap People"
+# Rating: finds what one block of years does to the value without the yearly rate, then compares two losses; nearest anchor: a circle through two corners of a square (1550).
+- id: meth.sequences.growth.first-years-cost-the-most
+  title: "The First Years Cost the Most"
   skills: { primary: meth.sequences.growth }
-  subsection: "Populations"
-  rating: 1590
-  requiresCalculator: true
-  responseSkills: { calculation: 1540, reasoning: 1580, reading: 1530 }
+  subsection: "Depreciation"
+  rating: 1560
+  responseSkills: { calculation: 1510, reasoning: 1550, proof: 1520 }
   variants:
-    - { A: 90000, B: 30000, m: 10, k: '0.9', l: '0.1', r: '0.8', T: 120000, D: 60000, h: 60000, d: 30720, a: 75360, n: 19, u: 865, w: 1081, n0: 18 }
-    - { A: 70000, B: 50000, m: 5, k: '0.95', l: '0.05', r: '0.9', T: 120000, D: 20000, h: 60000, d: 14580, a: 67290, n: 29, u: 942, w: 1047, n0: 28 }
-    - { A: 100000, B: 20000, m: 20, k: '0.8', l: '0.2', r: '0.6', T: 120000, D: 80000, h: 60000, d: 17280, a: 68640, n: 9, u: 806, w: 1344, n0: 8 }
-    - { A: 60000, B: 20000, m: 15, k: '0.85', l: '0.15', r: '0.7', T: 80000, D: 40000, h: 40000, d: 13720, a: 46860, n: 11, u: 791, w: 1130, n0: 10 }
+    - { n: 3, A: 18000, B: 10800, q: '0.6', o: '0.4', P: 45000 }
+    - { n: 4, A: 16000, B: 8000, q: '0.5', o: '0.5', P: 32000 }
+    - { n: 2, A: 12000, B: 9000, q: '0.75', o: '0.25', P: 48000 }
+    - { n: 5, A: 15000, B: 6000, q: '0.4', o: '0.6', P: 25000 }
   stem: |
-    Town $A$ has {{A}} people and town $B$ has {{B}}. Every year, {{m}}% of the people in each town move to the other town. Nothing else changes the populations.
+    A car loses the same percentage of its value every year, and it is never worth \$0.
   parts:
     - id: a
       prompt: |
-        Find the population of town $A$ after 3 years.
-      marks: 2
-      rating: 1490
-      answer: { type: numeric, key: '{{a}}' }
+        Let $n$ be a positive whole number. Prove that the car loses more dollars of its value in the first $n$ years than in the next $n$ years.
+      marks: 3
+      rating: 1530
+      rubric:
+        criteria:
+          - { id: model, description: "Writes the values or the losses in terms of the yearly multiplier (e.g. P, Prⁿ, and Pr²ⁿ), or says how one year's loss compares with another's", points: 1, dimension: reasoning }
+          - { id: link, description: "Connects the two losses (e.g. the second is rⁿ times the first, or each year's loss is less than the loss n years earlier)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses that the multiplier is between 0 and 1 to conclude", points: 1, dimension: proof }
     - id: b
       prompt: |
-        After how many whole years is the difference between the two populations less than 1000 for the first time?
+        The car loses \${{A}} of its value in the first {{n}} years, and \${{B}} in the next {{n}} years. What was its price when new, in dollars?
       marks: 3
-      rating: 1590
-      answer: { type: numeric, key: '{{n}}' }
+      rating: 1560
+      answer: { type: numeric, key: '{{P}}' }
   solution: |
-    Suppose that the towns have $a$ and $b$ people one year. The next year they have
-    $${{k}}a + {{l}}b \qquad \text{and} \qquad {{k}}b + {{l}}a.$$
+    Let the price when new be $P$ dollars, and let the value be multiplied by $r$ each year, where $0 < r < 1$.
 
-    The total is still $a + b$, so it is always {{T}}. The difference is
-    $$({{k}}a + {{l}}b) - ({{k}}b + {{l}}a) = {{r}}a - {{r}}b = {{r}}(a - b).$$
+    **(a)** The value is $P$ at the start, $Pr^n$ after $n$ years, and $Pr^{2n}$ after $2n$ years. So the losses are
+    $$P - Pr^n = P(1 - r^n) \qquad \text{and} \qquad Pr^n - Pr^{2n} = r^n \times P(1 - r^n).$$
 
-    So the difference is geometric, with ratio {{r}}. It starts at ${{A}} - {{B}} = {{D}}$, and after $n$ years it is ${{D}} \times {{r}}^n$.
+    The second loss is $r^n$ times the first. Since $0 < r < 1$, $r^n$ is less than 1. So the second loss is smaller.
 
-    **(a)** After 3 years the difference is ${{D}} \times {{r}}^3 = {{d}}$, and the total is {{T}}. Town $A$ has half of the total plus half of the difference:
-    $${{h}} + \frac{ {{d}} }{2} = {{a}}.$$
+    **(b)** By part (a), the second loss is $r^n$ times the first, so for these {{n}} years
+    $$r^{ {{n}} } = \frac{ {{B}} }{ {{A}} } = {{q}}.$$
 
-    **(b)** We need ${{D}} \times {{r}}^n < 1000$. After {{n0}} years the difference is about {{w}}, and after {{n}} years it is about {{u}}. So the answer is {{n}} years.
+    The first loss is $P\left(1 - r^{ {{n}} }\right)$. So
+    $$P \times {{o}} = {{A}}, \qquad \text{which gives} \qquad P = {{P}}.$$
 
-    In the long run, both towns get closer and closer to {{h}} people.
+    The price when new was \${{P}}.
   verify: |
-    def answers(A, B, m, **rest):
-        a, b, p, year = Rational(A), Rational(B), Rational(m, 100), 0
-        third = first = None
-        while first is None or third is None:
-            a, b, year = a - p*a + p*b, b - p*b + p*a, year + 1
-            if year == 3:
-                third = a
-            if first is None and a - b < 1000:
-                first = year
-        return {"a": third, "b": first}
+    def answers(n, A, B, **rest):
+        p, v = symbols("p v", positive=True)
+        # v is the value after n years, and p, v, v**2/p are in geometric sequence.
+        s = solve([p - v - A, v - v**2/p - B], [p, v], dict=True)
+        assert len(s) == 1 and 0 < s[0][v] < s[0][p]
+        return {"b": s[0][p]}
 
 # Rating: compares two growth patterns over a whole cycle and finds the worst moment in each cycle; nearest anchor: derangements of 5 (1600).
 - id: meth.sequences.growth.bonus-every-few-years
@@ -1296,46 +1295,63 @@
         assert all(ahead[n] for n in range(60, 81))
         return {"a": min(n for n in ahead if ahead[n]), "b": max(n for n in ahead if not ahead[n]) + 1}
 
-# Rating: links a rate to a number of years and compares with simple interest or a binomial expansion; nearest anchor: no equal neighbors in 112233 (1650).
-- id: meth.sequences.growth.doubled-by-then
-  title: "Always Doubled by Then"
+# Rating: writes the balance as three products and sees that one order makes each of them as large as possible; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.sequences.growth.best-order-for-three-rates
+  title: "The Best Order for Three Interest Rates"
   skills: { primary: meth.sequences.growth }
-  subsection: "When a value is reached"
-  rating: 1640
-  responseSkills: { reasoning: 1620, proof: 1630 }
+  subsection: "Compound interest"
+  rating: 1620
+  responseSkills: { calculation: 1510, reasoning: 1610, proof: 1610 }
   stem: |
-    A rule for savers says: "Divide 100 by the yearly interest rate, as a percentage. After that many years, your money has at least doubled." For example, at 4% per year this is 25 years.
-
-    Suppose that the interest is compounded yearly at a rate of $\dfrac{100}{n}$% per year, where $n$ is a positive integer.
+    An account pays a different interest rate in each of three years. Interest is added at the end of each year. In some order, the three rates multiply the balance by $a$, $b$, and $c$, where $1 < a < b < c$.
   parts:
     - id: a
       prompt: |
-        Prove that the balance after $n$ years is at least twice the amount first invested.
+        Suppose that \$$D$ is deposited at the start of the first year, and nothing after that. Explain why the order of the rates makes no difference to the balance at the end of the third year.
+      marks: 1
+      rating: 1400
+      rubric:
+        criteria:
+          - { id: product, description: "Says that the balance is D multiplied by all three numbers, and that the order of multiplication doesn't matter", points: 1, dimension: reasoning }
+    - id: b
+      prompt: |
+        Suppose instead that \$$D$ is deposited at the start of *each* of the three years. Prove that the balance at the end of the third year is largest when the lowest rate comes first and the highest rate comes last.
       marks: 4
       rating: 1620
       rubric:
         criteria:
-          - { id: model, description: "Writes the balance after n years as a multiple of the amount invested, (1 + 1/n)ⁿ", points: 1, dimension: reasoning }
-          - { id: compare, description: "Finds a way to bound this from below (e.g. the first two terms of the binomial expansion, or interest of at least 1/n of the starting amount every year)", points: 2, dimension: reasoning }
-          - { id: conclude, description: "Shows that the bound is 2 and concludes", points: 1, dimension: proof }
-    - id: b
+          - { id: model, description: "Writes the balance for a general order (e.g. D(xyz + yz + z), where x, y, and z are the multipliers in years 1, 2, and 3), or for every possible order", points: 2, dimension: reasoning }
+          - { id: compare, description: "Compares the parts that depend on the order (e.g. z is at most c and yz is at most bc, or compares the balance before and after two rates swap places)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that the order a, b, c gives the largest balance of all the orders", points: 1, dimension: proof }
+    - id: c
       prompt: |
-        Prove that after $2n$ years the balance is at least 4 times the amount first invested, although simple interest at the same rate would give only 3 times as much.
-      marks: 3
-      rating: 1640
-      rubric:
-        criteria:
-          - { id: simple, description: "Shows that simple interest for 2n years adds twice the amount invested, which makes 3 times as much", points: 1, dimension: reasoning }
-          - { id: reuse, description: "Uses part (a) for each period of n years, since the balance is multiplied by the same number in both", points: 1, dimension: reasoning }
-          - { id: finish, description: "Concludes that the balance is multiplied by at least 2 × 2 = 4", points: 1, dimension: proof }
+        The deposits are \$1000 at the start of each year, and the rates are 2%, 5%, and 8%. How much larger is the balance with the best order than with the worst order, in dollars?
+      marks: 2
+      rating: 1560
+      answer: { type: numeric, key: '123', rounding: money }
   solution: |
-    **(a)** Let the amount invested be $P$. The rate as a decimal is $\dfrac{1}{n}$, so after $n$ years the balance is
-    $$P\left(1 + \frac{1}{n}\right)^n.$$
+    **(a)** The balance is $D$ multiplied by $a$, $b$, and $c$, in some order. The order of multiplication doesn't matter, so it is always $abcD$.
 
-    The binomial expansion starts with $1 + n \times \dfrac{1}{n} = 2$, and any other terms are positive. So $\left(1 + \dfrac{1}{n}\right)^n \ge 2$, and the balance is at least $2P$.
+    **(b)** Let the multipliers in years 1, 2, and 3 be $x$, $y$, and $z$. These are $a$, $b$, and $c$ in some order. The first deposit gets all three years of interest, the second gets the last two, and the third gets only the last. So the balance is
+    $$D(xyz + yz + z).$$
 
-    Another way is to look at the interest. The balance never falls below $P$, so the interest each year is at least $\dfrac{1}{n}$ of $P$. In $n$ years this adds at least $n \times \dfrac{P}{n} = P$, so the balance is at least $2P$.
+    - $xyz = abc$ for every order.
+    - $yz$ is the product of two of the three numbers. It is largest when they are the two largest, so $yz \le bc$.
+    - $z$ is one of the three numbers, so $z \le c$.
 
-    **(b)** Simple interest adds $\dfrac{P}{n}$ every year. In $2n$ years it adds $2P$, which makes $3P$ in total.
+    So the balance is never more than $D(abc + bc + c)$. The order $x = a$, $y = b$, $z = c$ gives exactly this balance, and any other order makes $z$ or $yz$ smaller. So the balance is largest when the lowest rate comes first and the highest rate comes last.
 
-    With compound interest, every period of $n$ years multiplies the balance by the same number, $\left(1 + \dfrac{1}{n}\right)^n$. By part (a), this number is at least 2. In $2n$ years there are two of these periods, so the balance is multiplied by at least $2 \times 2 = 4$. It is at least $4P$.
+    **(c)** In the same way, $yz + z$ is smallest when $z = a$ and $y = b$, so the worst order starts with the highest rate and ends with the lowest. The part $xyz$ is the same for both orders, so the difference is
+    $$1000\left((1.05 \times 1.08 + 1.08) - (1.05 \times 1.02 + 1.02)\right) = 1000(2.214 - 2.091) = 123 \text{ dollars}.$$
+  verify: |
+    def answers():
+        from itertools import permutations
+        final = {}
+        for order in permutations([Rational(102, 100), Rational(105, 100), Rational(108, 100)]):
+            balance = Integer(0)
+            for m in order:
+                balance = (balance + 1000)*m
+            final[order] = balance
+        best = max(final, key=lambda o: final[o])
+        assert list(best) == sorted(best)
+        return {"c": max(final.values()) - min(final.values())}
