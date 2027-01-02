@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 04:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -239,8 +239,17 @@ Claim: 2027-01-02 04:29
 | `meth.continuous.expectation`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 1: the rubric of `how-many-can-wait-so-long` (c) left out the proof that the inequality in (a) is strict |
 | `meth.differentiation.first-principles`, 2026-12-24 19:09 | 2027-01-02 03:36 | 5 | 1: the rubric of `trapped-between-two-graphs` (b) left out the proof that covers both signs of h at once |
 | `meth.discrete.binomial-problems`, 2026-12-24 19:11 | 2027-01-02 03:36 | 5 | 2: part (a) of `level-after-the-shootout` was `level-after-three-shots` in `meth.discrete.binomial`, with two variants the same (its answers weren't wrong), so `decided-by-the-last-game` (1510) replaces it (written in this review, so nobody else has solved it); the rubric of `a-walk-that-ends-where-it-began` left out comparing m heads directly in (b), and using part (b) in (c) |
+| Arithmetic sequences, arithmetic series and binomial problems replacements (second solver) | 2027-01-02 04:32 | 3, all variants: `products-that-fix-the-start`, `making-up-the-losses` and `decided-by-the-last-game` | 0 |
+| `meth.discrete.expectation`, 2026-12-24 19:11 | 2027-01-02 04:32 | 5 | 1: `two-average-class-sizes` was part (a) of `class-size-paradox` in `meth.proportions.sampling`, with one variant the same (it wasn't wrong), so `which-check-comes-first` (1480) replaces it (written in this review, so nobody else has solved it) |
+| `meth.further-differentiation.product-quotient`, 2026-12-24 19:11 | 2027-01-02 04:32 | 5 | 0 |
+| `meth.integrals.antidifferentiation`, 2026-12-24 19:11 | 2027-01-02 04:32 | 4 of 4 left | 0. The fifth, `integrating-without-a-formula`, was no longer in the file |
+| `meth.integrals.exp-trig-integrals`, 2026-12-24 19:11 | 2027-01-02 04:32 | 5 | 0 |
+| `meth.continuous.normal-probabilities`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 0 |
+| `meth.discrete.binomial`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 1: the rubric of `three-friends-and-their-months` (a) left out the proof with a conditional probability. No answers were wrong |
+| `meth.further-differentiation.optimization`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 1: `one-well-for-five-houses` was parts (b) and (c) of the Section Challenge question `where-to-put-the-bus-stop` in Unit 2, with five houses for seven (it wasn't wrong), so `tank-with-round-ends` (1630) replaces it (written in this review, so nobody else has solved it) |
+| `meth.integrals.areas`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 0 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 19:09 and 19:11 batches, which nobody else has solved: `products-that-fix-the-start`, `making-up-the-losses` and `decided-by-the-last-game`.
+- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 19:11 and 19:54 batches, which nobody else has solved: `which-check-comes-first` and `tank-with-round-ends`.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
