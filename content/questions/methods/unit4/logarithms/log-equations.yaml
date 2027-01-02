@@ -1680,42 +1680,62 @@
         r = [solve(gap - s*g, t)[0] for s in (1, -1)]
         return {"a": [nsimplify(N(a**v, 30), rational=True, tolerance=1e-20) for v in r]}
 
-# Rating: sees that putting each equation inside the next multiplies the indices, so no unknown is needed; nearest anchor: a separable equation with several steps (1480).
-- id: meth.logarithms.log-equations.unknowns-you-never-find
-  title: "Three Unknown Indices You Never Find"
+# Rating: rewrites three index equations with one base, and the last one has the unknown in two terms; nearest anchor: log₃ x + log₉ x = 6 in this skill (1560), which needs a change of base that isn't pointed to.
+- id: meth.logarithms.log-equations.one-solution-gives-three-more
+  title: "One Solution Gives Three More"
   skills: { primary: meth.logarithms.log-equations, secondary: [meth.exponentials.index-laws] }
   subsection: "Index equations"
   rating: 1490
-  responseSkills: { calculation: 1450, reasoning: 1490, synthesis: 1480 }
+  responseSkills: { calculation: 1440, reasoning: 1480, synthesis: 1480 }
   variants:
-    - { a: 2, b: 3, c: 5, d: 16, k: 4 }
-    - { a: 3, b: 2, c: 7, d: 81, k: 4 }
-    - { a: 2, b: 5, c: 3, d: 32, k: 5 }
-    - { a: 5, b: 2, c: 3, d: 125, k: 3 }
+    - { a: 2, b: 7, k: 3, A: 8, m: 56, q: 49, t: 14 }
+    - { a: 3, b: 5, k: 2, A: 9, m: 45, q: 25, t: 15 }
+    - { a: 2, b: 5, k: 4, A: 16, m: 80, q: 25, t: 10 }
+    - { a: 5, b: 2, k: 2, A: 25, m: 50, q: 4, t: 10 }
   stem: |
-    The real numbers $x$, $y$ and $z$ satisfy
-    $${{a}}^x = {{b}}, \qquad {{b}}^y = {{c}} \qquad \text{and} \qquad {{c}}^z = {{d}}.$$
-    Without a calculator, find the exact value of the product $xyz$.
+    Let $s$ be the solution of ${{a}}^x = {{b}}$. Write the solution of each equation in terms of $s$, without logarithms.
   parts:
     - id: a
       prompt: |
-        $xyz =$
-      answer: { type: numeric, key: '{{k}}', form: [exact] }
+        ${{a}}^x = {{m}}$
+
+        $x =$
+      rating: 1390
+      answer: { type: expression, key: 's + {{k}}', vars: { s: { domain: [0.4, 3] } } }
+    - id: b
+      prompt: |
+        $\left(\dfrac{1}{ {{a}} }\right)^x = {{q}}$
+
+        $x =$
+      rating: 1420
+      answer: { type: expression, key: '-2s', vars: { s: { domain: [0.4, 3] } } }
+    - id: c
+      prompt: |
+        ${{t}}^x = {{b}}$
+
+        $x =$
+      rating: 1490
+      answer: { type: expression, key: '\frac{s}{s + 1}', vars: { s: { domain: [0.4, 3] } } }
   solution: |
-    Start from the last equation and put the other two into it, one at a time. Since ${{c}} = {{b}}^y$,
-    $${{d}} = {{c}}^z = \left({{b}}^y\right)^z = {{b}}^{yz}.$$
+    We know that ${{a}}^s = {{b}}$. So write everything as a power of {{a}}, with ${{a}}^s$ in place of {{b}}.
 
-    Since ${{b}} = {{a}}^x$,
-    $${{d}} = \left({{a}}^x\right)^{yz} = {{a}}^{xyz}.$$
+    **(a)** ${{m}} = {{A}} \times {{b}} = {{a}}^{ {{k}} } \times {{a}}^s = {{a}}^{s + {{k}} }$, so $x = s + {{k}}$.
 
-    But ${{d}} = {{a}}^{ {{k}} }$, so $xyz = {{k}}$.
+    **(b)** The left side is ${{a}}^{-x}$. The right side is ${{q}} = {{b}}^2 = \left({{a}}^s\right)^2 = {{a}}^{2s}$. So $-x = 2s$, and $x = -2s$.
 
-    With logarithms, this says that $\log_{ {{a}} } {{b}} \times \log_{ {{b}} } {{c}} \times \log_{ {{c}} } {{d}} = \log_{ {{a}} } {{d}}$. None of $x$, $y$ and $z$ is a neat number on its own, but their product is.
+    **(c)** ${{t}} = {{a}} \times {{b}} = {{a}} \times {{a}}^s = {{a}}^{s + 1}$. The equation becomes
+    $${{a}}^{(s + 1)x} = {{a}}^s, \qquad (s + 1)x = s, \qquad x = \frac{s}{s + 1}.$$
+
+    This is less than 1, which makes sense: {{t}} is larger than {{b}}, so an index of 1 would be too large.
   verify: |
-    def answers(a, b, c, d, **rest):
-        v = N(log(b)/log(a), 40)*N(log(c)/log(b), 40)*N(log(d)/log(c), 40)
-        assert abs(v - round(v)) < 1e-30
-        return {"a": round(v)}
+    def answers(a, b, m, q, t, **rest):
+        s = symbols("s", positive=True)
+        v = log(b)/log(a)
+        forms = {"a": s + round(N(log(Rational(m, b))/log(a))), "b": -2*s, "c": s/(s + 1)}
+        sols = {"a": log(m)/log(a), "b": -log(q)/log(a), "c": log(b)/log(t)}
+        for p in forms:
+            assert abs(N(forms[p].subs(s, v) - sols[p], 30)) < 1e-25
+        return forms
 
 # Rating: solves an equation with a constant in the index, then finds when the coefficient of x is 0 and when it is positive; nearest anchor: the four solutions of z⁴ = −4 (1580).
 - id: meth.logarithms.log-equations.the-one-constant-with-no-solution
