@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 17:37
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -338,6 +338,14 @@ Claim: 2027-01-02 17:37
 | `spec.vectors-3d.lines-curves`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 0 |
 | `spec.vectors-2d.scalar-product`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 2, and no answers were wrong: the rubric of `always-two-values-of-k` left out factoring the discriminant; the rubric of `four-directions-are-too-many` left out the proof that puts one vector along an axis |
 | `spec.real-complex.induction`, 2026-12-25 00:04 | 2027-01-02 16:28 | 5 | 1: the rubric of `cutting-a-square-into-squares` left out the proof that cuts every even number directly. No answers were wrong |
+| Kinematics, 2026-12-24 23:47 (second solver) | 2027-01-02 17:40 | 1, all variants: `when-to-start-braking` (b) | 0 |
+| `spec.complex.de-moivre`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 1, and no answers were wrong: `the-cosine-of-one-degree` was the Section Challenge question `cos-one-degree` in Real and complex numbers, split into two parts, so `sines-of-odd-multiples` (1720) replaces it (written in this review, so nobody else has solved it) |
+| `spec.differential-equations.related-rates`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 1: the rubric of `two-ships-on-straight-courses` left out proofs without a second derivative, such as measuring time from the closest approach. No answers were wrong |
+| `spec.inference.confidence-intervals`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 1: the rubric of `why-the-middle-is-best` left out the proof that compares the interval directly with the usual one. No answers were wrong |
+| `spec.integration.substitution`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 0 |
+| `spec.matrices.determinant-inverse`, 2026-12-25 00:04 | 2027-01-02 17:40 | 5 | 2, and no answers were wrong: the rubric of `powers-of-a-singular-matrix` left out the proof that A² − (a + d)A = O; the rubric of `swapping-the-order-inside` allowed an explicit inverse or determinants in its first point but not in the others |
+| `meth.proportions.sample-proportions`, 2026-12-25 04:39 | 2027-01-02 17:40 | 4 of 5 | 1, and no answers were wrong: the rubric of `can-it-equal-p` (c) gave its first point only for saying that p̂ can't equal p, but comparing p with the most likely value in part (a) is enough. `everyone-in-the-sample-says-yes` isn't counted: the answer to its part (a) was printed with its stem before it was solved, though no error was found in it |
+| `meth.trigonometry.unit-circle`, 2026-12-25 04:39 | 2027-01-02 17:40 | 5 | 1: the rubric of `squares-of-the-heights` (a) left out the proof with coordinates. No answers were wrong |
 
 ## Needs the Owner
 
