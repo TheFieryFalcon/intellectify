@@ -19,7 +19,7 @@ export const PEOPLE: Person[] = [
 export const MORE_PEOPLE: Person[] = [
   { uid: "eve", name: "Eve", look: 4, level: levelProgress(33_000), title: "Cartographer", rating: 1250, provisional: false, banner: "tessellation", entrance: "slide" },
   { uid: "finn", name: "Finn", look: 5, level: levelProgress(5_200), title: null, rating: 1200, provisional: true, banner: "meridians", entrance: "fold" },
-  { uid: "gia", name: "Gia", look: 6, level: levelProgress(71_000), title: null, rating: 1344, provisional: false, banner: "compass", entrance: "draw" },
+  { uid: "gia", name: "Gia", look: 6, level: levelProgress(71_000), title: null, rating: 2041, provisional: false, banner: "compass", entrance: "draw" },
 ];
 /** A table of very high levels, to see what those earn. */
 export const TOP_PEOPLE: Person[] = [

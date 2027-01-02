@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * A name made of its player's level material, on a line-up card (docs/change-of-state.md §4.2): metal up to
+   * A name or level made of its player's level material, on a line-up card (docs/change-of-state.md §4.2): metal up to
    * Platinum, then cut gems, a rippling metal, the sun, and a void with a bright rim. A dark edge keeps it readable on
    * any player's color. It's real text; only its fill changes.
    */

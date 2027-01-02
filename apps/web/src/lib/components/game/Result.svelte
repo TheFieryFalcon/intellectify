@@ -94,7 +94,7 @@
   .who { font-weight: 600; }
   .who :global(.avatar) { margin-right: 10px; vertical-align: middle; }
   .who i { font-size: 13px; font-style: normal; font-weight: 400; margin-left: 10px; }
-  .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .n { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
   .n + td:not(.n), .n + th:not(.n) { padding-left: 56px; }
   .n span { display: inline-block; min-width: 34px; }
   .wide { padding: 0 24px; }
