@@ -221,7 +221,7 @@ def begin(game, draft):
     g = f.new_game(NAMES[:meta["players"]], meta["seed"], TURNS, meta["chart"], draft["homes"]); f.save(g, SAVE)
     P = g["players"]
     with open(f"{D}/log.txt", "a") as log:
-        log.write("== Starts ==\n  rolls: " + ", ".join(f"{P[p]['letter']} {'/'.join(map(str, draft['rolls'][p]))}" for p in draft["order"])
+        log.write("== Starts ==\n  rolls: " + ", ".join(f"{P[p]['letter']} {'/'.join(map(str, draft['rolls'][p]))}" for p in f.roll_order(draft))
                   + "\n  picked in this order: " + ", ".join(f"{P[p]['letter']} {P[p]['home']}" for p in draft["slots"]) + "\n")
     write_views(g, json.load(open(MSGS)))
 
@@ -253,7 +253,7 @@ if __name__ == "__main__":
         for p in g["players"]:  # nobody has a start yet
             g["owner"][p["home"]], g["troops"][p["home"]], p["home"] = None, f.CITY_STATE_START, None
         g["held_since"] = {}; f.save(g, SAVE)
-        draft = f.new_draft(n, g["map"]["starts"], random.Random(f"{seed}-starts"))
+        draft = f.roll_all(f.new_draft(n, g["map"]["starts"]), random.Random(f"{seed}-starts"))
         json.dump(draft, open(f"{game}/draft.json", "w"))
         m = {"inbox": {}, "feedback": {}, "log": []}; json.dump(m, open(MSGS, "w"))
         roles = setup_files(game, g)

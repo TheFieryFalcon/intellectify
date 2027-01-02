@@ -78,13 +78,18 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 
 The map appears with the starts marked.
 
-1. **Roll.** Everyone rolls a 20-sided die at once, each shown by their picture. Players who tie roll again among themselves.
+1. **Roll.** Each player presses **Roll** and gets a number from 1 to 100.
+   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, beside that player's picture.
+   - **Order:** once everyone has rolled, the pictures move into order, highest first.
+   - **Ties:** tied players are marked **Tied at 64** and each press **Roll again**, with the same animation. Both numbers stay on show (**64**, then **31**). Only the tie is settled by it, so nobody moves past a player who beat them.
+   - **Time:** 15 seconds to press, then it rolls by itself.
+   - **Fair:** the Worker draws the number when the button is pressed and saves it, so reloading the page can't change it. Reduced motion shows the number at once.
 2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
 3. **Starts.** In slot order, each player picks a start, seeing who took what. 30 seconds each. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start.
 
-The order runs along the top: every slot, with its player's picture once it's taken. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
+The order runs along the top: every slot, with its player's picture once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
 
-At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's under 3 minutes for four players, and about 5 for seven.
+At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's about 3 minutes at most for four players, and 5 for seven, plus 15 seconds for a tie.
 
 ## 5. The map
 
@@ -519,7 +524,7 @@ Chosen here without being asked about:
 | Skips and votekicks need every other person still playing to agree | §9.1, §9.2 |
 | A votekick needs the player's most recent turn to have been skipped, not just any turn in the game | §9.2 |
 | How the bot plays, and that it can't win | §9.4 |
-| A 20-sided die, and 15 seconds to pick a slot | §4.3 |
+| 15 seconds to roll, and 15 to pick a slot | §4.3 |
 | Going to orders without opening the question gives it up | §7.1 |
 | Alliances start and end when the turn resolves, and a break stays secret until then | §8.4 |
 | Chat is deleted 30 days after a game | §8.1 |

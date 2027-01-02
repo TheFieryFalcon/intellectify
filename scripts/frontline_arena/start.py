@@ -40,7 +40,7 @@ board = io.StringIO()
 with contextlib.redirect_stdout(board):
     f.show_tiles(g) if "tiles" in g["map"] else f.show_board(g)
 print(board.getvalue())
-print("Rolls, highest first: " + ", ".join(f"{name(p)} {' then '.join(map(str, d['rolls'][p]))}" for p in d["order"]))
+print("Rolls, highest first: " + ", ".join(f"{name(p)} {' then '.join(map(str, d['rolls'][p]))}" for p in f.roll_order(d)))
 print("Slots: " + ", ".join(f"{i + 1} {name(p) if p is not None else 'free'}" for i, p in enumerate(d["slots"])))
 print("Starts:")
 for c in d["starts"]:

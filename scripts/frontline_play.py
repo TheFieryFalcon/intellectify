@@ -27,6 +27,7 @@ import random
 import re
 import string
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -34,7 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PAY = {1: 3, 2: 9, 3: 18, 4: 30}          # troops or Insight per correct answer
 QUESTIONS_PER_TURN = 1
-START_DIE = 20  # rolled for who picks first
+ROLL_MAX = 100  # a roll for who picks first is 1 to this
 POINTS = (15, 5, 10)  # at the end: each city, each other region, and the cost of each turn of Infamy left
 TECHS = {  # name: (Insight, needs, what it does)
     "Embassies": (5, None, "make alliances with players who also have Embassies"),
@@ -219,26 +220,40 @@ def bfs(a: str, near: dict) -> dict:
 
 # ───────────────────────── Choosing starts ─────────────────────────
 
-def new_draft(n: int, starts: list[str], rng: random.Random) -> dict:
-    """Everyone rolls. From the highest roll down, each picks a slot in the order, then starts are picked in slot order."""
-    rolls: list[list[int]] = [[] for _ in range(n)]
+def new_draft(n: int, starts: list[str]) -> dict:
+    """Each player rolls, and ties roll again. From the highest roll down, each picks a slot in the order, then starts
+    are picked in slot order."""
+    return {"rolls": [[] for _ in range(n)], "slots": [None] * n, "starts": starts[:], "homes": [None] * n}
 
-    def rank(tied: list[int]) -> list[int]:
-        if len(tied) < 2:
-            return tied
-        for p in tied:
-            rolls[p].append(rng.randint(1, START_DIE))
-        last = {p: rolls[p][-1] for p in tied}
-        return [p for v in sorted(set(last.values()), reverse=True) for p in rank([q for q in tied if last[q] == v])]
 
-    return {"order": rank(list(range(n))), "rolls": rolls, "slots": [None] * n, "starts": starts[:], "homes": [None] * n}
+def to_roll(d: dict) -> list[int]:
+    """Everyone who hasn't rolled, then everyone in a tie. A tie waits until all those in it have rolled the last round."""
+    begins = lambda a, b: b[:len(a)] == a
+    out = []
+    for p, mine in enumerate(d["rolls"]):
+        others = [r for q, r in enumerate(d["rolls"]) if q != p]
+        waiting = any(len(r) < len(mine) and begins(r, mine) for r in others)
+        if not mine or not waiting and any(begins(mine, r) for r in others):
+            out.append(p)
+    return out
+
+
+def roll_order(d: dict) -> list[int]:
+    return sorted(range(len(d["rolls"])), key=lambda p: d["rolls"][p], reverse=True)
+
+
+def roll_all(d: dict, rng: random.Random) -> dict:
+    while ps := to_roll(d):
+        for p in ps:
+            d["rolls"][p].append(rng.randint(1, ROLL_MAX))
+    return d
 
 
 def draft_turn(d: dict) -> tuple[int, str, list] | None:
-    """Whose pick it is, what they pick ("slot" or "start") and the choices left; None once everyone has a start."""
+    """Once the rolls are in: whose pick it is, what they pick ("slot" or "start") and the choices left; None once everyone has a start."""
     free = [i for i, p in enumerate(d["slots"]) if p is None]
     if free:
-        return next(p for p in d["order"] if p not in d["slots"]), "slot", free
+        return next(p for p in roll_order(d) if p not in d["slots"]), "slot", free
     p = next((p for p in d["slots"] if d["homes"][p] is None), None)
     return None if p is None else (p, "start", [c for c in d["starts"] if c not in d["homes"]])
 
@@ -1062,8 +1077,17 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "new":
         g = new_game(a.names, a.seed, a.turns, a.map)
-        d = new_draft(len(a.names), g["map"]["starts"], random.Random(f"{a.seed}-starts"))
-        print("Rolls: " + ", ".join(f"{a.names[p]} {' then '.join(map(str, d['rolls'][p]))}" for p in d["order"]))
+        d, rng = new_draft(len(a.names), g["map"]["starts"]), random.Random(f"{a.seed}-starts")
+        while ps := to_roll(d):
+            for p in ps:
+                input(f"{a.names[p]}, press Enter to roll{' again, you tied' if d['rolls'][p] else ''}... ")
+                n = rng.randint(1, ROLL_MAX)
+                for i in range(15 if sys.stdout.isatty() else 0):  # spins, then slows to a stop
+                    print(f"\r  {random.randint(1, ROLL_MAX):>3}", end="", flush=True)
+                    time.sleep(0.02 + i * 0.01)
+                print(f"\r  {n:>3}")
+                d["rolls"][p].append(n)
+        print("Rolls: " + ", ".join(f"{a.names[p]} {' then '.join(map(str, d['rolls'][p]))}" for p in roll_order(d)))
         print("\n".join(["Starts:"] + ["  " + start_facts(g["map"], c) for c in d["starts"]]))
         while (t := draft_turn(d)) is not None:
             p, what, free = t
