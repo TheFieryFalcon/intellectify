@@ -379,7 +379,7 @@ Everyone is told when a player gets close, in the replay's news and as a label o
 
 | Win | Told when | Label |
 |---|---|---|
-| Science | 60%, 75%, and 90% of the cost (with the Printing Press), and on the Scientific Revolution | **Science 75%**, then **Wins at the end of Year 12 Fall** |
+| Science | 60% and 80% of the cost (with the Printing Press), and on the Scientific Revolution | **Science 80%**, then **Wins at the end of Year 12 Fall** |
 | Outright | One capture away | **1 city from winning**, or **1 home city from winning** |
 | Outright | They already have enough, before a Fall | **Wins this Fall** |
 | Fallen science city | They've held it through one Fall | **Wins next Fall if held** |
@@ -481,7 +481,7 @@ Opened from the top bar, over the map.
 - **Phone: a list** with the same content: affordable first, then the rest, then yours.
 - **States:** yours (filled), affordable (**Research**), too dear (**Needs 15 more Insight**), and needs another tech first.
 - **Research** is an order: it's in the list, can be taken back until the turn resolves, and is announced then. Two in one turn are allowed when one needs the other.
-- **Scientific Revolution** shows your progress to its cost, and the alert points at 60%, 75%, and 90%.
+- **Scientific Revolution** shows your progress to its cost, and the alert points at 60% and 80%.
 
 ## 14. How it's built
 

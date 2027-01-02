@@ -191,7 +191,7 @@ def setup_files(game, g):
     sr = f.SR_COST[n]
     two = f.SR_CITIES.get(n, 1) > 1
     var = {"N_WORD": NUMBER[n], "ROSTER": ", ".join(f"{p['letter']} {p['name']}" for p in P), "TURNS": TURNS,
-           "SR": sr, "A60": sr * 60 // 100, "A75": sr * 75 // 100, "A90": sr * 90 // 100,
+           "SR": sr, "A60": sr * 60 // 100, "A80": sr * 80 // 100,
            "SR_EXTRA": " and one other city" if two else "",
            "SR_NOTE": "; on this map a science win also needs one other city at that Fall" if two else "",
            "SEAT_EXTRA": " (on this map, also holding one other city)" if two else "",

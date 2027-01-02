@@ -56,7 +56,7 @@ export const RULES = {
   betrayal: { breakTurnPercent: 150, infamyPercent: 120, pointsPerTurnLeft: 10 },
   points: { city: 15, region: 5 },
   outrightHomes: 2,
-  scienceAlerts: [60, 75, 90],
+  scienceAlerts: [60, 80],
   /** Falls in a row a fallen science city must be held to win. */
   fallenCityFalls: 2,
   /** Skipped turns in a row before a bot takes the seat. */

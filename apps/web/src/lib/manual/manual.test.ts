@@ -42,7 +42,7 @@ describe("the Change of State manual", () => {
   it("names every tech's cost as the rules have it", () => {
     expect(FACTS["cost.Cavalry"]).toBe("25");
     expect(FACTS["fort.hold"]).toBe("1.5");
-    expect(FACTS["science.alerts"]).toBe("60%, 75%, and 90%");
+    expect(FACTS["science.alerts"]).toBe("60% and 80%");
     expect(FACTS.lastTurn).toBe("Year 18 Spring");
     expect(Number(FACTS["pay.4"])).toBe(RULES.pay[4]);
   });

@@ -28,7 +28,7 @@ Everyone rolls a number from 1 to 100, and ties roll again. From the highest rol
 Every tech anyone researches is announced to everyone when the turn resolves.
 - Embassies 5: make alliances (both players need it; you can ally with anyone, anywhere on the map).
 - Navigation 20: cross seas. Cavalry 25: move up to two regions a turn (first step through your own land).
-- Printing Press 40: answers taken as troops also pay half their value in Insight. Unspent Insight is private (you see only your own). When a player with Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost ({A60}, {A75} and {A90} of {SR}), everyone is told.
+- Printing Press 40: answers taken as troops also pay half their value in Insight. Unspent Insight is private (you see only your own). When a player with Printing Press reaches 60% and 80% of the Scientific Revolution's cost ({A60} and {A80} of {SR}), everyone is told.
 - Cannon 40: bombard: troops destroy a third of their number in a neighboring region (never take it).
 - Star Forts 20 (needs Cannon): fort in a city for 10 troops; its holders count 1.5x.
 - Colonies 20 (needs Navigation): found a city for 10 troops in a region of yours not bordering a city, max 3.

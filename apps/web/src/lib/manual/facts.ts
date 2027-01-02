@@ -43,7 +43,7 @@ export const FACTS: Record<string, string> = Object.fromEntries(
     "science.small": scienceCost(4),
     "science.large": scienceCost(5),
     "science.cities": scienceCities(7),
-    "science.alerts": RULES.scienceAlerts.map((a) => `${a}%`).join(", ").replace(/, (?=[^,]*$)/, ", and "),
+    "science.alerts": RULES.scienceAlerts.map((a) => `${a}%`).join(" and "),
     fallenFalls: RULES.fallenCityFalls,
     missed: RULES.missedForBot,
     skipHours: RULES.skipAfterHours,
