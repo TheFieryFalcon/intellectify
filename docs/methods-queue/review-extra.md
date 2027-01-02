@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 09:29
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -267,8 +267,17 @@ Claim: 2027-01-02 09:29
 | `spec.complex.loci`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
 | `spec.complex.roots`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 1: `turning-a-pentagon-of-roots` didn't say that the angle is in radians, so a correct answer in degrees would be marked wrong |
 | `spec.differential-equations.modeling`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| Replacement and change from the 2026-12-24 21:16 and 20:10 batches (second solver) | 2027-01-02 09:31 | 2: `how-far-and-still-above`, all variants, and `folded-strip-of-paper` | 0 |
+| `spec.differential-equations.separable`, 2026-12-24 20:10 | 2027-01-02 09:31 | 5 | 0 |
+| `meth.further-differentiation.chain-rule`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 2, and no answers were wrong: the rubric of `tangents-that-share-an-intercept` (a) left out the proof with a dilation; the rubric of `using-f-twice-gives-a-line` (b) left out the proof that applies f to f(f(−1)) = −1 |
+| `meth.logarithms.log-equations`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 0 |
+| `meth.probability.conditional`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 4, and no answers were wrong: the rubrics of `the-forecast-that-never-changes` (c), `one-card-is-shown` (c), `around-three-events` (a) and `most-of-most` (b) left out other correct arguments |
+| `meth.functions.quadratic-equations`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 0 |
+| `meth.differentiation.curve-sketching`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 0 |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 2, and no answers were wrong: `product-and-average-from-an-exponential` was `average-beats-product` in `meth.further-differentiation.optimization` and the Section Challenge proof `product-and-the-mean` in Unit 4 logarithms, so `tangents-through-one-point` (1720) replaces it (written in this review, so nobody else has solved it); the rubric of `behaves-like-tan` (a) left out the proof from y = tan(x + π/4) |
+| `meth.continuous.normal`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 1: the rubric of `best-place-for-an-interval` (a) left out the proof that compares strips of area. No answers were wrong |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve `how-far-and-still-above` (`meth.trigonometry.graphs`), written in the review of the 2026-12-24 21:16 batch, and `folded-strip-of-paper` (`spec.trigonometry.compound-angles`), changed in the review of the 2026-12-24 20:10 batch. Nobody else has solved either.
+- For the next review run, not an owner decision: solve `tangents-through-one-point` (`meth.further-differentiation.combined-rules`), written in the review of the 2026-12-24 21:16 batch. Nobody else has solved it.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
