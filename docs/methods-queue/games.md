@@ -85,7 +85,7 @@ The games above were on random square grids. These were on the game's own Strait
 
 - **The northern crossing decided the game:** it let Cal's army reach the east while Bo's was in the south.
 - **Nobody crossed by land:** Constantinople and Armenia, the two land routes between the coasts, were never taken.
-- **Luck was uneven with one question a turn:** Dev got 8 of 18 right, Bo 11, Ada 13, and Cal 14. Dev had two runs of four turns with nothing earned, and lost their home right after the first. That isn't rare: an average student who always picks Tier 4 has a 70% chance of such a run in a full game, against 9% with two questions a turn. Luck didn't settle the order, though: Ada earned the most, 330 against Cal's 228, and came last.
+- **Luck was uneven with one question a turn:** Dev got 8 of 18 right, Bo 11, Ada 13, and Cal 14. Dev had two runs of four turns with nothing earned, and lost their home right after the first. The script marks answers at random, and Dev stayed on Tier 4 through most of both runs. Real students would drop to an easier tier, so this says little about one question a turn. Luck didn't settle the order, though: Ada earned the most, 330 against Cal's 228, and came last.
 - **The win warning wouldn't have helped:** it shows when a player is one capture away, and Cal took the last three cities in one turn. The prototype doesn't have the warning.
 
 ## Needs the Owner
