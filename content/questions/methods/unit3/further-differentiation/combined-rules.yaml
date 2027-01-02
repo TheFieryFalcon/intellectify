@@ -2784,9 +2784,9 @@
       rating: 1560
       rubric:
         criteria:
-          - { id: quotient, description: "Differentiates with the quotient rule, using 1 + tan² x (or 1/cos² x) as the derivative of tan x", points: 1, dimension: reasoning }
-          - { id: simplify, description: "Simplifies the derivative to 2(1 + tan² x)/(1 − tan x)², or an equal expression", points: 1, dimension: reasoning }
-          - { id: other, description: "Writes 1 + y² as a single fraction with the same bottom", points: 1, dimension: reasoning }
+          - { id: quotient, description: "Differentiates with the quotient rule, using 1 + tan² x (or 1/cos² x) as the derivative of tan x (or sees that y = tan(x + π/4), from the angle sum identity)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies the derivative to 2(1 + tan² x)/(1 − tan x)², or an equal expression (or proves that y = tan(x + π/4))", points: 1, dimension: reasoning }
+          - { id: other, description: "Writes 1 + y² as a single fraction with the same bottom (or as 1 + tan²(x + π/4))", points: 1, dimension: reasoning }
           - { id: conclude, description: "Shows that the two are equal", points: 1, dimension: proof }
     - id: b
       prompt: |
@@ -2914,54 +2914,57 @@
         assert len(z) == 1
         return {"b": simplify(s), "c": z[0]}
 
-# Rating: one idea, using one inequality for every number and multiplying, with the choice of numbers given; nearest anchor: Specialist questions near 1660.
-- id: meth.further-differentiation.combined-rules.product-and-average-from-an-exponential
-  title: "The Greatest Product, From One Exponential"
+# Rating: one idea, a condition that holds for every c makes the coefficient of c zero, with a hint for the last step; nearest anchor: Specialist questions near 1650.
+- id: meth.further-differentiation.combined-rules.tangents-through-one-point
+  title: "Adding an Exponential Turns the Tangent About a Point"
   skills: { primary: meth.further-differentiation.combined-rules }
   subsection: "Exponentials with the rules"
-  rating: 1740
-  responseSkills: { reasoning: 1730, proof: 1730 }
+  rating: 1720
+  responseSkills: { reasoning: 1710, proof: 1710 }
   stem: |
-    The numbers $a_1, a_2, \ldots, a_n$ are all positive, and their mean is $m$. So
-    $$a_1 + a_2 + \cdots + a_n = nm.$$
-    This question shows that their product is never greater than $m^n$.
+    A function $f$ is differentiable for every real $x$. For each number $c$, there is a curve
+    $$y = f(x) + ce^x.$$
   parts:
     - id: a
       prompt: |
-        By studying the function $f(x) = e^{x - 1} - x$, prove that $e^{x - 1} \ge x$ for every real $x$, and find when the two sides are equal.
+        Let $a$ be any number. The tangent at $x = a$ is drawn to every one of these curves. Prove that all of these tangents pass through one point, and find its coordinates in terms of $a$, $f(a)$ and $f'(a)$.
       marks: 3
-      rating: 1560
+      rating: 1600
       rubric:
         criteria:
-          - { id: stationary, description: "Differentiates f and finds its only stationary point, at x = 1", points: 1, dimension: reasoning }
-          - { id: least, description: "Shows that f has its least value there (e.g. from the sign of f'(x) on each side)", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Finds that the least value is 0, and concludes, with equality only at x = 1", points: 1, dimension: proof }
+          - { id: tangent, description: "Writes the tangent at x = a for any c, with height f(a) + ceᵃ and gradient f'(a) + ceᵃ", points: 1, dimension: reasoning }
+          - { id: point, description: "Finds the point (a − 1, f(a) − f'(a)), e.g. from two values of c or by collecting the terms in c", points: 1, dimension: reasoning }
+          - { id: every, description: "Shows that the tangent passes through this point for every c", points: 1, dimension: proof }
     - id: b
       prompt: |
-        Use part (a) with $x = \dfrac{a_1}{m}$, then with $x = \dfrac{a_2}{m}$, and so on, to prove that
-        $$a_1 a_2 \cdots a_n \le m^n.$$
-        When are the two sides equal?
+        Now $e^x$ is replaced by another function $g$, which is differentiable for every real $x$. The curves are $y = f(x) + cg(x)$, one for each number $c$. Suppose that for every number $a$, all of the tangents at $x = a$ pass through one point, and its $x$-coordinate is $a - 1$.
+
+        Prove that $g(x) = Ae^x$ for some constant $A$. (Hint: at the end, differentiate $e^{-x}g(x)$. You may use the fact that a function whose derivative is always 0 is constant.)
       marks: 4
-      rating: 1740
+      rating: 1720
       rubric:
         criteria:
-          - { id: multiply, description: "Writes the inequality for each number and multiplies all of them, noting that both sides are positive", points: 1, dimension: proof }
-          - { id: index, description: "Adds the indices to get (a₁ + a₂ + ⋯ + aₙ)/m − n, which is 0", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Shows that the product of the fractions is at most 1, and so reaches the result", points: 1, dimension: proof }
-          - { id: equal, description: "Says that the two sides are equal only when all of the numbers are equal", points: 1, dimension: reasoning }
+          - { id: height, description: "Finds the height of the tangent at x = a − 1, f(a) − f'(a) + c(g(a) − g'(a))", points: 1, dimension: reasoning }
+          - { id: same, description: "Uses the fact that this height is the same for every c to deduce that g'(a) = g(a)", points: 1, dimension: proof }
+          - { id: differentiate, description: "Notes that this is true for every a, and shows that the derivative of e⁻ˣg(x) is 0", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that e⁻ˣg(x) is a constant A, so g(x) = Aeˣ", points: 1, dimension: proof }
   solution: |
-    **(a)** $f'(x) = e^{x - 1} - 1$. This is 0 when $e^{x - 1} = 1$, which is only at $x = 1$. For $x < 1$ the index is negative, so $e^{x - 1} < 1$ and $f$ is decreasing. For $x > 1$, $e^{x - 1} > 1$ and $f$ is increasing. So $f$ has its least value at $x = 1$, and it is $f(1) = 1 - 1 = 0$.
+    **(a)** At $x = a$, the curve has height $f(a) + ce^a$ and gradient $f'(a) + ce^a$. So the tangent is
+    $$y = f(a) + ce^a + \left(f'(a) + ce^a\right)(x - a).$$
+    Put the terms with $c$ together:
+    $$y = f(a) + f'(a)(x - a) + ce^a(1 + x - a).$$
+    The last bracket is 0 at $x = a - 1$. There the height is $f(a) - f'(a)$, whatever $c$ is. So every one of the tangents passes through the point
+    $$\left(a - 1,\ f(a) - f'(a)\right).$$
 
-    So $f(x) \ge 0$, which means $e^{x - 1} \ge x$, for every real $x$. The two sides are equal only at $x = 1$.
+    **(b)** In the same way, the tangent at $x = a$ is now
+    $$y = f(a) + cg(a) + \left(f'(a) + cg'(a)\right)(x - a).$$
+    At $x = a - 1$ its height is
+    $$f(a) - f'(a) + c\left(g(a) - g'(a)\right).$$
+    All of the tangents pass through one point there, so this height is the same for every $c$. For $c = 0$ it is $f(a) - f'(a)$, and for $c = 1$ it is $f(a) - f'(a) + g(a) - g'(a)$. So $g(a) - g'(a) = 0$.
 
-    **(b)** Part (a) gives
-    $$\frac{a_1}{m} \le e^{\frac{a_1}{m} - 1}, \qquad \frac{a_2}{m} \le e^{\frac{a_2}{m} - 1}, \qquad \ldots, \qquad \frac{a_n}{m} \le e^{\frac{a_n}{m} - 1}.$$
-    All of these numbers are positive, so we can multiply the left sides and the right sides:
-    $$\frac{a_1a_2 \cdots a_n}{m^n} \le e^{\frac{a_1 + a_2 + \cdots + a_n}{m} - n}.$$
-    The sum of the numbers is $nm$, so the index is $\dfrac{nm}{m} - n = 0$, and the right side is $e^0 = 1$. So
-    $$\frac{a_1a_2 \cdots a_n}{m^n} \le 1, \qquad \text{which gives} \qquad a_1a_2 \cdots a_n \le m^n.$$
-
-    The two sides are equal only if every one of the inequalities is an equality. By part (a), this needs $\dfrac{a_1}{m} = 1$, $\dfrac{a_2}{m} = 1$ and so on. So they are equal exactly when all of the numbers are the same.
+    This is true for every number $a$, so $g'(x) = g(x)$ for every $x$. By the product rule,
+    $$\frac{d}{dx}\left(e^{-x}g(x)\right) = -e^{-x}g(x) + e^{-x}g'(x) = e^{-x}\left(g'(x) - g(x)\right) = 0.$$
+    So $e^{-x}g(x)$ is a constant. Call it $A$. Multiply by $e^x$: $g(x) = Ae^x$.
 
 # Rating: does the product and chain rules, then factors to match a second route; nearest anchor: a three-set Venn count (1420).
 - id: meth.further-differentiation.combined-rules.two-routes-to-one-derivative
