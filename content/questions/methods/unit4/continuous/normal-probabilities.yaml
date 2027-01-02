@@ -2789,50 +2789,70 @@
         new = Rational(d)/z(Rational(1, 10000))
         return {"a": N(old, 20), "b": N(100*(old - new)/old, 20)}
 
-# Rating: sets up an equation for an unknown mixture, then turns the condition around; nearest anchor: a vector projection used for a distance (1500).
-- id: meth.continuous.normal-probabilities.how-much-of-each-kind
-  title: "How Many of Them Were Trained?"
+# Rating: turns a condition that changes nothing into equal tails, then compares the tails beyond it; nearest: faster-or-steadier (1580).
+- id: meth.continuous.normal-probabilities.a-mass-that-tells-you-nothing
+  title: "A Mass That Tells You Nothing"
   skills: { primary: meth.continuous.normal-probabilities }
   subsection: "Conditional normal probabilities"
-  rating: 1510
-  responseSkills: { calculation: 1460, reasoning: 1510, reading: 1470 }
-  requiresCalculator: true
+  rating: 1600
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1590 }
   variants:
-    - { m: 82, s: 6, n: 70, t: 8, c: 80, Q: 30, q: '0.3', a: '0.6306', b: '0.1056', k: '0.3702551651547', K: '0.3703', j: '0.7782253357691', J: '0.7782' }
-    - { m: 46, s: 5, n: 38, t: 4, c: 45, Q: 25, q: '0.25', a: '0.5793', b: '0.0401', k: '0.3893557640723', K: '0.3894', j: '0.90215242705995', J: '0.9022' }
-    - { m: 90, s: 7, n: 76, t: 10, c: 85, Q: 40, q: '0.4', a: '0.7625', b: '0.1841', k: '0.3733306004715', K: '0.3733', j: '0.7116378794295', J: '0.7116' }
-    - { m: 64, s: 9, n: 55, t: 6, c: 65, Q: 20, q: '0.2', a: '0.4558', b: '0.0478', k: '0.3730868505716', K: '0.3731', j: '0.8501979987218', J: '0.8502' }
+    - { P: 40, m: 200, s: 10, n: 192, t: 14, l: '14(c - 200) = 10(c - 192)', r: '4c = 880', k: 220 }
+    - { P: 30, m: 150, s: 8, n: 147, t: 10, l: '10(c - 150) = 8(c - 147)', r: '2c = 324', k: 162 }
+    - { P: 60, m: 180, s: 12, n: 176, t: 16, l: '16(c - 180) = 12(c - 176)', r: '4c = 768', k: 192 }
+    - { P: 70, m: 120, s: 6, n: 115, t: 8, l: '8(c - 120) = 6(c - 115)', r: '2c = 270', k: 135 }
   stem: |
-    Everybody who applies for a job takes a test. Some of them went to a training course first. The scores of the people who trained are normally distributed with mean {{m}} and standard deviation {{s}}. The scores of the others are normally distributed with mean {{n}} and standard deviation {{t}}. Altogether, {{Q}}% of the applicants score more than {{c}}.
+    A warehouse gets {{P}}% of its pears from orchard $A$ and the rest from orchard $B$. The masses, in grams, are normally distributed. For orchard $A$ the mean is {{m}} and the standard deviation is {{s}}. For orchard $B$ the mean is {{n}} and the standard deviation is {{t}}.
+
+    A pear is chosen at random from the warehouse. If you find out that it is heavier than a certain mass, this usually changes the probability that it came from orchard $A$.
   parts:
     - id: a
       prompt: |
-        What proportion of the applicants went to the course?
+        For one number $c$, finding out that the pear is heavier than $c$ grams doesn't change this probability at all. Find $c$. $c =$
       marks: 3
-      rating: 1510
-      answer: { type: numeric, key: '{{k}}', rounding: probability }
+      rating: 1560
+      answer: { type: numeric, key: '{{k}}' }
     - id: b
       prompt: |
-        An applicant chosen at random scored more than {{c}}. Find the probability that this person went to the course.
-      marks: 2
-      rating: 1480
-      answer: { type: numeric, key: '{{j}}', rounding: probability }
+        Now suppose that the pear is heavier than $d$ grams, where $d$ is greater than your answer to part (a). Is it now more likely or less likely to be from orchard $A$ than before you knew this? Prove your answer.
+      marks: 3
+      rating: 1600
+      rubric:
+        criteria:
+          - { id: scores, description: "Compares the standard scores of d for the two orchards, for every d greater than c (e.g. above c, the score rises faster for A, because its standard deviation is smaller)", points: 1, dimension: reasoning }
+          - { id: tails, description: "Concludes that a smaller proportion of A's pears than of B's are heavier than d", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes, with a reason, that the pear is now less likely to be from orchard A", points: 1, dimension: proof }
   solution: |
-    **(a)** From a calculator, the probability of a score above {{c}} is about ${{a}}$ for a person who trained, and about ${{b}}$ for anyone else.
+    Let $p$ be the probability that a pear is from orchard $A$, before anything is known about its mass.
 
-    Let $w$ be the proportion who trained. Add the two ways to score more than {{c}}:
-    $${{a}}w + {{b}}(1 - w) = {{q}} \quad\Rightarrow\quad w = \frac{ {{q}} - {{b}} }{ {{a}} - {{b}} } \approx {{K}}.$$
-    (Keep all the decimal places on the calculator until the end.)
+    **(a)** Let $a$ and $b$ be the proportions of the pears from $A$ and from $B$ that are heavier than $c$ grams. Then
+    $$P(A \mid \text{heavier than } c) = \frac{pa}{pa + (1 - p)b}.$$
+    This equals $p$ when $a = pa + (1 - p)b$, so $(1 - p)a = (1 - p)b$, and $a = b$. So the condition tells you nothing exactly when it is equally common in both orchards. (The share of {{P}}% doesn't matter.)
 
-    **(b)** Of all the applicants, a proportion of $w \times {{a}}$ trained *and* scored more than {{c}}. So
-    $$P(\text{trained} \mid \text{score} > {{c}}) = \frac{w \times {{a}} }{ {{q}} } \approx {{J}}.$$
+    Equal areas above $c$ mean equal standard scores:
+    $$\frac{c - {{m}} }{ {{s}} } = \frac{c - {{n}} }{ {{t}} } \quad\Rightarrow\quad {{l}} \quad\Rightarrow\quad {{r}} \quad\Rightarrow\quad c = {{k}}.$$
+
+    **(b)** It is **less likely**. Both standard scores of {{k}} are the same number, $z$. Write $d = {{k}} + h$, where $h > 0$. The standard scores of $d$ are
+    $$z + \frac{h}{ {{s}} } \text{ for orchard } A \qquad \text{and} \qquad z + \frac{h}{ {{t}} } \text{ for orchard } B.$$
+    The first is greater, because ${{s}} < {{t}}$. A greater standard score has a smaller area above it. So now let $a$ and $b$ be the proportions that are heavier than $d$ grams: $a < b$.
+
+    So $pa + (1 - p)b > pa + (1 - p)a = a$, and
+    $$P(A \mid \text{heavier than } d) = \frac{pa}{pa + (1 - p)b} < \frac{pa}{a} = p.$$
   verify: |
-    def answers(m, s, n, t, c, Q, **rest):
-        up = lambda u, v: erfc((c - u)/(v*sqrt(2)))/2
-        w = symbols("w")
-        a, b, q = N(up(m, s), 30), N(up(n, t), 30), Rational(Q, 100)
-        v = solve(a*w + b*(1 - w) - q, w)[0]
-        return {"a": v, "b": v*a/q}
+    def answers(P, m, s, n, t, **rest):
+        import math
+        up = lambda c, u, v: math.erfc((c - u)/(v*math.sqrt(2)))/2
+        p = P/100
+        change = lambda c: p*up(c, m, s)/(p*up(c, m, s) + (1 - p)*up(c, n, t)) - p
+        lo, hi = float(n), float(m + 5*s)
+        assert change(lo) > 0 > change(hi)
+        for _ in range(100):
+            c = (lo + hi)/2
+            if change(c) > 0: lo = c
+            else: hi = c
+        assert abs(lo - round(lo)) < 1e-6
+        assert all(change(round(lo) + h) < 0 for h in (0.5, 1, 2, 5, 10, 20))
+        return {"a": round(lo)}
 
 # Rating: splits a target probability between two independent measurements; nearest anchor: a vector projection used for a distance (1500).
 - id: meth.continuous.normal-probabilities.both-measurements-must-fit
