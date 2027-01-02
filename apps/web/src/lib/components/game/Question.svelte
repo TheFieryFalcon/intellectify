@@ -16,7 +16,7 @@
 <div class="over">
   <div class="sheet" role="dialog" aria-label="This turn's question">
     <header>
-      <p class="stake">For <b>{RULES.pay[supply.tier]} {what}</b></p>
+      <p class="stake"><span class="muted">For</span> <b>{RULES.pay[supply.tier]} {what}</b></p>
       <button class="btn" onclick={() => (board.away = true)}>Map</button>
     </header>
     {#if supply.step === "answered"}
@@ -39,9 +39,9 @@
   .sheet { max-width: 720px; display: grid; gap: 18px; }
   header { display: flex; justify-content: space-between; align-items: baseline; }
   header p { margin: 0; }
-  .stake { font-size: 24px; }
-    .paid { margin: 0; font-size: 24px; font-weight: 600; }
-  h3 { margin: 0 0 8px; font-size: 24px; }
+  .paid { margin: 0; font-size: 24px; font-weight: 600; }
+  h3 { margin: 0 0 8px; font-size: 18px; }
+  .sheet > :global(article.question > .md) { font-size: 18px; }
   .sheet :global(.step-chip) { border: 0; padding: 0; background: none; color: var(--ink); }
   .sheet :global(math-field::part(menu-toggle)) { color: var(--ink); }
   .sheet > :global(article.question) { border: 0; padding: 0; background: none; box-shadow: none; }

@@ -13,6 +13,7 @@ export default defineConfig({
       { find: /^svelte\/internal\/server$/, replacement: `${svelteDir}src/internal/server/index.js` },
       { find: /^svelte\/internal\/client$/, replacement: `${svelteDir}src/internal/client/index.js` },
       { find: /^svelte\/internal\/disclose-version$/, replacement: `${svelteDir}src/internal/disclose-version.js` },
+      { find: /^svelte\/animate$/, replacement: `${svelteDir}src/animate/index.js` },
       { find: /^svelte$/, replacement: `${svelteDir}src/index-client.js` },
     ],
   },

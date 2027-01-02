@@ -105,7 +105,7 @@
 
 <style>
   .steps { flex: none; list-style: none; margin: 0; padding: 12px 20px 2px; display: flex; gap: 16px; align-items: baseline; }
-  .steps .on { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .steps .on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .steps .done { text-decoration: line-through; }
   .pad { padding: 10px 20px; display: grid; gap: 14px; align-content: start; }
   .orders { flex: 1; min-height: 90px; overflow-y: auto; gap: 8px; }
@@ -115,9 +115,9 @@
   .tiers button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 7px 20px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .tiers button span:last-child { font-weight: 600; }
   .tiers button:disabled { opacity: 0.4; cursor: default; }
-  .tiers button:hover:not(:disabled, [aria-checked="true"]) { background: var(--region); }
-  .tiers button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
-  .pad .btn.big, footer .btn.big { margin: 0 -20px; width: calc(100% + 40px); min-height: 52px; padding: 8px 20px; align-items: center; justify-content: flex-start; font-size: 18px; line-height: 1.4; font-weight: 600; background: var(--me); color: var(--bg); }
+  .tiers button:hover:not(:disabled, [aria-checked="true"]) { background: color-mix(in srgb, var(--region) 50%, var(--bg)); }
+  .tiers button[aria-checked="true"] { background: var(--region); font-weight: 600; }
+  .pad .btn.big, footer .btn.big { margin: 0 -20px; width: calc(100% + 40px); min-height: 52px; padding: 8px 20px; align-items: center; justify-content: flex-start; font-size: 18px; line-height: 1.4; font-weight: 600; }
   .pad > .btn:not(.primary) { justify-self: start; }
   .sure { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .sure span { width: 100%; }

@@ -143,7 +143,7 @@
   .tab { flex: none; }
   .tabs button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
-  .tab button:first-child { border-bottom: 3px solid transparent; }
+  .tab button:first-child { border-bottom: 2px solid transparent; }
   .tab.on button:first-child { border-color: currentColor; }
   .tabs .x { padding-left: 5px; font-size: 15px; }
   .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-left: 4px; vertical-align: 3px; }

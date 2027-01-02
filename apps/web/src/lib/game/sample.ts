@@ -3,7 +3,7 @@
  * every position, battle, and replay could have happened.
  */
 import { levelProgress } from "@intellectify/engine";
-import { alliance, checkOrders, citiesOf, freeTroops, newGame, offerAlliance, answerOffer, regionsOf, remaining, resolve, targets, techCost, threat, troopsIn, eventsFor, nameOf, viewFor, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
+import { alliance, bordering, checkOrders, citiesOf, freeTroops, newGame, offerAlliance, answerOffer, regionsOf, remaining, resolve, targets, techCost, threat, troopsIn, eventsFor, nameOf, viewFor, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
 import { MAPS } from "./maps";
 import type { GameView, Message, Person, TurnLog } from "./view";
 
@@ -135,7 +135,8 @@ export function sampleView(log: TurnLog[], turn = SAMPLE_TURN): GameView {
   me.insight = Math.max(me.insight, 64);
   // Bo's suggestion: a rival's region that Ada can attack and Bo can back.
   const reachable = (q: Seat) => regionsOf(game, q).filter((r) => troopsIn(game, r) > 0).flatMap((from) => targets(game, q, [], from).map((to) => ({ from, to })));
-  const backs = reachable(1);
+  // A support only reaches next door, whatever the player has researched.
+  const backs = reachable(1).filter((x) => bordering(game, game.players[1]!.techs, x.from).includes(x.to));
   const attack = reachable(0)
     .filter((x) => ![null, 0, 1].includes(game.owner[x.to] ?? null) && backs.some((y) => y.to === x.to))
     .sort((x, y) => troopsIn(game, y.from) - troopsIn(game, x.from))[0];

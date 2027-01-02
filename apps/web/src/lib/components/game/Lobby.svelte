@@ -154,7 +154,7 @@
   .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 28px; margin: 28px 0 24px; font: 600 40px/1.1 var(--font-body); letter-spacing: 0.04em; cursor: pointer; }
   .code:hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .cols { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; padding: 8px 28px 20px; align-items: start; }
-  h2 { margin: 0 0 12px; font-size: 24px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
   dl { margin: 0; }
   .settings { display: grid; gap: 14px; }
   dt { color: var(--muted); }
@@ -165,7 +165,6 @@
   .long { display: grid; max-height: 150px; overflow-y: auto; }
   .long b { font-weight: 600; }
   .checks label { display: flex; align-items: center; gap: 7px; }
-  .checks input { accent-color: var(--ink); }
   .supply { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
   .warn { margin: 0; color: var(--bad); }
   .map { max-width: 350px; margin: -6px 0 8px -6px; }

@@ -17,7 +17,7 @@
 {/if}
 
 <style>
-  .banner { margin: 0; padding: 9px 20px; color: var(--bg); background: var(--ink); }
+  .banner { margin: 0; padding: 9px 20px; background: var(--region); }
   .full { position: fixed; inset: 0; z-index: 60; display: grid; align-content: end; padding: 40px 48px; background: #111; color: #fff; --ink: #fff; --on-accent: #111; }
   h2 { font-size: 40px; margin: 0 0 12px; }
   p { font-size: 18px; margin: 0 0 24px; max-width: 24em; }

@@ -58,7 +58,6 @@
     return { [view.you]: [...list, ...(board.sheet && board.sheet.index === null && !board.why ? [board.sheet.draft] : [])] };
   });
   const last = $derived(view.log.at(-1));
-  const marks = $derived(last ? [...new Set(last.events.flatMap((e) => (e.kind === "battle" ? [e.at] : [])))] : []);
   const faint = $derived(board.lastTurn && last ? Object.fromEntries(last.orders.map((l, i) => [i, l])) : {});
   const numbers = $derived(board.ordering ? board.numbers : {});
 
@@ -152,13 +151,13 @@
         troops={numbers}
         placed={board.placed}
         threats={board.threats}
-        {marks}
         lit={board.lit}
         selected={board.selected}
         highlight={board.highlight}
         sea={board.sea || board.left.techs.includes("Navigation")}
         draggable={(r) => board.ordering && shown.owner[r] === board.actor && (board.numbers[r] ?? 0) > 0}
         onselect={(r) => board.select(r)}
+        ongrab={(r) => { board.sheet = null; board.selected = r; }}
         ondrag={(a, b) => board.aim(a, b)}
       />
       <div class="notices">
@@ -226,9 +225,9 @@
   .asking[hidden] { display: none; }
   .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
-  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--ink); color: var(--bg); }
+  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--region); }
   .suggesting b { font-size: 15px; }
-  .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; background: var(--bg); color: var(--ink); }
+  .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; }
   select { font: inherit; }
   option { color: #111; }
   .find input { width: 260px; }

@@ -4,7 +4,9 @@
    * owner's color, troops, cities, homes, forts, and, with `orders`, arrows.
    */
   import type { GameState, Order, Region, Seat } from "@intellectify/game";
-  import { arrows, markerPath, PLAYER_LOOKS, WALL, type Point } from "./mapParts";
+  import MapArrow from "./MapArrow.svelte";
+  import MapMark from "./MapMark.svelte";
+  import { arrows, PEAKS, PLAYER_LOOKS, tile, type Point, written } from "./mapParts";
 
   let {
     state,
@@ -18,8 +20,7 @@
     label,
   }: {
     state: GameState;
-    /** `nameX`: where the name is centered, when not over the troops. */
-    regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX?: number }>;
+    regions: Record<Region, { name: string; outline: Point[]; at: Point }>;
     size: { width: number; height: number };
     orders?: Partial<Record<Seat, Order[]>>;
     sea?: boolean;
@@ -31,89 +32,39 @@
   } = $props();
 
   const spots = $derived(Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, x.at])));
-  const drawn = $derived(arrows(orders, spots));
   const mine = $derived(Object.values(orders).flatMap((l) => l ?? []));
   const placed = (r: Region) => mine.reduce((n, o) => n + (o.kind === "place" && o.at === r ? o.troops : 0), 0);
+  const threatened = (r: Region) => (threats[r] ?? 0) > (state.troops[r] ?? 0);
   const founding = (r: Region) => mine.some((o) => o.kind === "colony" && o.at === r);
+  const drawn = $derived(
+    arrows([orders], spots, Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, written({ name: x.name, n: state.troops[r] ?? 0, city: state.cities.includes(r) || founding(r), home: homes.includes(r), threat: threatened(r), placed: placed(r) > 0 })]))),
+  );
   const crossings = $derived(sea ? Object.keys(regions).flatMap((a) => (state.map.sea[a] ?? []).filter((b) => a < b).map((b) => [spots[a]!, spots[b]!] as const)) : []);
   const color = (seat: Seat | null | undefined) => (seat == null ? "var(--muted)" : `var(${PLAYER_LOOKS[seat]!.color})`);
-  const points = (p: Point[]) => p.map((v) => v.join(",")).join(" ");
 </script>
 
 <svg class="still" viewBox="0 0 {size.width} {size.height}" role="img" aria-label={label}>
   {#each Object.entries(regions) as [r, x] (r)}
-    <polygon class="region" class:owned={state.owner[r] != null} points={points(x.outline)} style:--c={color(state.owner[r])} />
+    <polygon class="region" class:owned={state.owner[r] != null} points={tile(x.outline)} style:--c={color(state.owner[r])} />
   {/each}
   {#each mountains as m}
-    <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-38 20L-12 -24L4 6L12 -7L34 20Z" />
+    <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d={PEAKS} />
   {/each}
   {#each crossings as [a, b]}<line class="crossing" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />{/each}
 
   {#each Object.entries(regions) as [r, x] (r)}
-    {@const seat = state.owner[r] ?? null}
-    {@const troops = state.troops[r] ?? 0}
-    <g transform="translate({x.at[0]} {x.at[1]})" style:--c={color(seat)}>
-      {#if state.cities.includes(r) || founding(r)}
-        <g class="city" class:free={seat === null} class:planned={!state.cities.includes(r)} transform="translate(0 43)">
-          {#if homes.includes(r)}<circle class="home" r="14" />{/if}
-          <path transform="scale(0.34)" d={markerPath(seat)} />
-          {#if state.forts.includes(r)}<path class="wall" d={WALL} />{/if}
-        </g>
-      {/if}
-      {#if troops > 0}
-        <text class="troops" class:neutral={seat === null} y="10">{troops}</text>
-      {/if}
-      {#if placed(r)}<text class="placed" x={troops > 0 ? 44 : 0} y="8">+{placed(r)}</text>{/if}
-      {#if threats[r]! > troops}<g class="threat" transform="translate({troops > 0 ? -44 : 0} 0)"><path d="M-16 -13H16L22 0L16 13H-16Z" /><text y="6">{threats[r]}</text></g>{/if}
+    {@const n = state.troops[r] ?? 0}
+    <g transform="translate({x.at[0]} {x.at[1]})">
+      <MapMark name={x.name} {n} look={state.owner[r] ?? null} city={state.cities.includes(r)} home={homes.includes(r)} fort={state.forts.includes(r)} planned={founding(r) ? "colony" : null} placed={placed(r)} threat={threatened(r) ? threats[r] : 0} />
     </g>
   {/each}
-
-  {#each drawn as a}
-    <g class="arrow {a.kind}" style:--c={color(a.seat)}>
-      <path class="halo" d={a.path} marker-end="url(#head-halo)" />
-      <path class="line" d={a.path} marker-end="url(#head-{a.seat})" />
-    </g>
-  {/each}
-  {#each drawn as a}
-    <g transform="translate({a.label[0]} {a.label[1]})" style:--c={color(a.seat)}>
-      <text class="count" y="7">{a.troops}</text>
-    </g>
-  {/each}
-  {#each Object.entries(regions) as [r, x] (r)}<text class="name" class:city-name={state.cities.includes(r)} class:free={state.owner[r] == null} x={x.nameX ?? x.at[0]} y={x.at[1] - 36}>{x.name}</text>{/each}
-  <defs>
-    <marker id="head-halo" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="27" markerHeight="27" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style:fill="var(--bg)" /></marker>
-    {#each PLAYER_LOOKS as look, i}
-      <marker id="head-{i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
-        <path d="M0 0L10 5L0 10Z" style:fill="var({look.color})" />
-      </marker>
-    {/each}
-  </defs>
+  {#each drawn as arrow}<MapArrow {arrow} color={color(arrow.seat)} />{/each}
 </svg>
 
 <style>
-  .still { display: block; width: 100%; height: auto; font-family: var(--font-body); }
-  .region { fill: color-mix(in srgb, var(--ink) 13%, var(--bg)); stroke: var(--bg); stroke-width: 3; stroke-linejoin: round; }
+  .still { --region-lit: color-mix(in srgb, var(--ink) 22%, var(--bg)); display: block; width: 100%; height: auto; font-family: var(--font-body); }
+  .region { fill: color-mix(in srgb, var(--ink) 13%, var(--bg)); }
   .region.owned { fill: var(--c); }
-  .peaks { fill: var(--ink); }
-  .crossing { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 0.1 8; stroke-linecap: round; }
-  text { text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .name { font-family: var(--font-display); font-size: 18px; font-style: italic; fill: var(--bg); }
-  .city-name { font-style: normal; font-weight: 600; font-size: 16.5px; letter-spacing: -0.03em; }
-  .name.free { fill: var(--ink); }
-  .troops { font-size: 28px; font-weight: 600; fill: var(--bg); }
-  .troops.neutral { fill: var(--ink); }
-  .placed { font-size: 21px; font-weight: 600; fill: var(--bg); }
-  .threat path { fill: var(--ink); }
-  .threat text { font-size: 17px; font-weight: 600; fill: var(--bg); }
-  .city path { fill: var(--bg); }
-  .city .home { fill: none; stroke: var(--bg); stroke-width: 2; }
-  .city.free path { fill: var(--ink); }
-  .city.free .home { stroke: var(--ink); }
-  .city.planned path { fill: none; stroke: var(--bg); stroke-width: 4; stroke-dasharray: 8 6; }
-  .arrow path { fill: none; }
-  .halo { stroke: var(--bg); stroke-width: 13; }
-  .line { stroke: var(--c); stroke-width: 6; }
-  .support .line { stroke-dasharray: 10 5; }
-  .bombard .line { stroke-dasharray: 3 5; }
-  .count { font-size: 21px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+  .peaks { fill: var(--region-lit); }
+  .crossing { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 0.1 9; stroke-linecap: round; }
 </style>

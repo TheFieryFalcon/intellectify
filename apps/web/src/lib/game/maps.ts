@@ -7,7 +7,7 @@ const files = import.meta.glob("../../../../../content/change-of-state/maps/*.js
 export interface DrawnMap {
   file: MapFile;
   map: GameMap;
-  regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX: number }>;
+  regions: Record<Region, { name: string; outline: Point[]; at: Point }>;
   mountains: Point[][];
   size: { width: number; height: number };
 }
@@ -27,7 +27,7 @@ export function drawMap(file: MapFile): DrawnMap {
       Object.entries(file.regions).map(([r, { name, tile }]) => {
         const [x, y] = shift(hexCenter(tile, TILE));
         // Troops stand left of center, to leave room for a city.
-        return [r, { name, outline: hexCorners(tile, TILE).map(shift), at: [x, y + 2] as Point, nameX: x }];
+        return [r, { name, outline: hexCorners(tile, TILE).map(shift), at: [x, y + 2] as Point }];
       }),
     ),
     mountains: file.mountains.map((t) => hexCorners(t, TILE).map(shift)),

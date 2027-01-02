@@ -101,14 +101,14 @@
   h1 { margin: 0; font-size: 24px; }
   .controls { display: flex; align-items: baseline; gap: 16px; margin-left: auto; }
   .controls .btn { text-decoration: none; font-size: 15px; }
-  header > .btn.primary { display: grid; place-content: center; align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 15px; }
+  header > .btn.primary { background: var(--region); color: var(--ink); display: grid; place-content: center; align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 15px; }
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   main { position: relative; overflow: hidden; }
   aside { overflow-y: auto; }
   ol { list-style: none; margin: 0; padding: 0 0 12px; }
   li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.4; }
   li button:hover { background: var(--region); }
-  li.now button { background: var(--ink); color: var(--bg); }
+  li.now button { background: var(--region); }
     .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 20px 14px; background: var(--bg); font-size: 15px; line-height: 1.4; animation: in 0.2s ease-out; }
   .caption b { margin-right: 14px; font-size: 18px; }
   @keyframes in { from { opacity: 0; } }

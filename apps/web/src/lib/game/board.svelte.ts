@@ -2,7 +2,7 @@
  * The state of the game screen (docs/change-of-state.md §6, §7): what's selected and open, and the orders being
  * given. The game itself comes in as a GameView, and everything that leaves goes through GameActions.
  */
-import { alliance, checkOrders, freeTroops, likelySlips, reach, remaining, techCost, threat, troopsIn, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
+import { alliance, bordering, checkOrders, freeTroops, likelySlips, reach, remaining, techCost, threat, troopsIn, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
 import type { GameActions, GameView, Suggested } from "./view";
 
 export type Panel = { kind: "techs" } | { kind: "notes" } | { kind: "manual"; article?: string } | { kind: "ally"; seat: Seat } | { kind: "card"; seat: Seat };
@@ -48,7 +48,7 @@ export class Board {
   suggesting = $state.raw<Suggesting | null>(null);
   /** Orders going with the message being written. */
   attached = $state.raw<Suggested[]>([]);
-  /** A message's orders, outlined on the map. */
+  /** A message's orders, drawn on the map. */
   ghosts = $state.raw<Suggested[]>([]);
   lastTurn = $state(false);
   sea = $state(false);
@@ -100,7 +100,11 @@ export class Board {
   lit = $derived.by((): Set<Region> | null => {
     const from = this.selected;
     if (!from || !this.ordering || this.game.owner[from] !== this.actor || this.numbers[from] === 0) return null;
-    return reach(this.game, this.actor, from, this.left.techs);
+    const { techs } = this.left;
+    const near = bordering(this.game, techs, from);
+    // An ally's region can only be backed, and only from next door.
+    const shut = (to: Region) => checkOrders(this.game, this.actor, [...this.list, { kind: "move", from, to, troops: 1 }]).at(-1)?.startsWith("You're allied");
+    return new Set([...reach(this.game, this.actor, from, techs)].filter((to) => near.includes(to) || !shut(to)));
   });
 
   #set(next: Order[]) {

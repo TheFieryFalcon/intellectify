@@ -26,12 +26,20 @@
   const end = $derived(log.at(-1)!.after);
   const result = $derived(end.result!);
   const order = $derived(people.map((_, q) => q).sort((a, b) => result.places[a]! - result.places[b]!));
-  let turn = $state(-1);
-  const shown = $derived(turn < 0 ? log.length - 1 : turn);
+  /** Turns played by the board on show, so 0 is the start. */
+  let at = $state(-1);
+  const shown = $derived(at < 0 ? log.length : at);
+  const when = $derived(shown ? season(shown - 1) : "Start");
+  let record = $state<HTMLElement>();
+  /** Picking a turn on the chart shows the board then, with the chart still in view above it. */
+  function jump(i: number) {
+    at = i;
+    record?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   let watching = $state<number | null>(null);
 </script>
 
-<div class="scroll plain">
+<div class="scroll plain" style:--me={lookColor(people[you]!.look)}>
   <div class="result">
     <header>
       <a class="back" href={games}>← Games</a>
@@ -49,22 +57,22 @@
             <td class="who"><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={28} on />{p.name}{#if q === you}<i>you</i>{/if}</td>
             <td class="n who">{result.scores[q]}</td>
             <td class="n">{p.rating + ratings[q]!}{p.provisional ? "?" : ""} <span>{ratings[q]! < 0 ? "−" : "+"}{Math.abs(ratings[q]!)}</span></td>
-            <td>{#each mine as a}{a.name}{a.detail ? `, ${a.detail}` : ""}{/each}</td>
+            <td>{#each mine as a}{a.name} <span class="for">({a.detail})</span>{/each}</td>
           </tr>
         {/each}
       </tbody>
     </table>
 
-    <h2>Cities</h2>
-    <div class="wide"><Territory {log} {people} /></div>
+    <h2 bind:this={record}>Cities</h2>
+    <div class="wide"><Territory {log} {people} {shown} onpick={jump} /></div>
 
     <h2>Replay</h2>
-    <div class="map"><GameMap state={log[shown]!.after} {drawn} looks={people.map((p) => p.look)} /></div>
+    <div class="map"><GameMap state={shown ? log[shown - 1]!.after : log[0]!.before} {drawn} looks={people.map((p) => p.look)} /></div>
     <div class="timeline">
-      <button class="btn" onclick={() => (watching = shown)}>Play this turn</button>
-      <input type="range" min="0" max={log.length - 1} value={shown} aria-label="Turn" aria-valuetext={season(shown)} oninput={(e) => (turn = Number(e.currentTarget.value))} />
-      <span>{season(shown)}</span>
-      <button class="btn" onclick={() => { turn = 0; watching = -1; }}>Play them all</button>
+      <button class="btn" disabled={!shown} onclick={() => (watching = shown - 1)}>Play this turn</button>
+      <input type="range" min="0" max={log.length} value={shown} aria-label="Turn" aria-valuetext={when} oninput={(e) => (at = Number(e.currentTarget.value))} />
+      <span>{when}</span>
+      <button class="btn" onclick={() => { at = 0; watching = -1; }}>Play them all</button>
     </div>
   </div>
 </div>
@@ -76,7 +84,7 @@
   header .btn { align-self: stretch; margin: -11px 0 0 auto; min-width: 150px; font-size: 15px; display: grid; place-content: center; }
   .back { color: inherit; text-decoration: none; }
   h1 { margin: 0; font-size: 24px; }
-  h2 { margin: 44px 24px 10px; font-size: 24px; }
+  h2 { scroll-margin-top: 14px; margin: 44px 24px 10px; font-size: 18px; }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-weight: 400; padding: 4px 0; }
   td { padding: 9px 0; }
@@ -89,8 +97,9 @@
   .n + td:not(.n), .n + th:not(.n) { padding-left: 56px; }
   .n span { display: inline-block; min-width: 34px; }
   .wide { padding: 0 24px; }
-  .map { position: relative; height: 560px; }
+  .map { position: relative; height: clamp(380px, calc(100vh - 430px), 600px); }
+  .for { white-space: nowrap; }
   .timeline { display: flex; align-items: baseline; gap: 20px; margin: 12px 24px 48px; }
-  .timeline input { flex: 1; align-self: center; height: 2px; accent-color: var(--ink); }
+  .timeline input { flex: 1; align-self: center; }
   .timeline span { min-width: 110px; }
 </style>

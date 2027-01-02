@@ -24,15 +24,21 @@
   const map = $derived(drawn.map);
   const turn = $derived(draftTurn(draft));
   const mine = $derived(turn?.picks === "roll" ? turn.seats.includes(you) : turn?.seat === you);
+  // How many of each player's rolls have landed. Those made before the page opened already have.
+  // svelte-ignore state_referenced_locally
+  const before = draft.rolls.map((r) => r.length);
+  let landed = $state([...before]);
+  const spinning = $derived(draft.rolls.some((r, q) => landed[q]! < r.length));
   // The rolls keep their places until everyone's has landed.
   let settled = $state(false);
   $effect(() => {
-    if (turn?.picks === "roll") return void (settled = false);
-    const t = setTimeout(() => (settled = true), settled ? 0 : reduceMotion() ? 0 : 1900);
+    if (turn?.picks === "roll" || spinning) return void (settled = false);
+    const t = setTimeout(() => (settled = true), settled ? 0 : reduceMotion() ? 0 : 400);
     return () => clearTimeout(t);
   });
   const order = $derived(settled ? rollOrder(draft) : draft.rolls.map((_, q) => q));
-  const tied = (q: Seat) => (turn?.picks === "roll" && draft.rolls[q]!.length > 0 && turn.seats.includes(q) ? draft.rolls[q]!.at(-1)! : null);
+  /** What they tied on, once every roll in it has landed. */
+  const tied = (q: Seat) => (turn?.picks === "roll" && !turn.seats.some((x) => landed[x]! < draft.rolls[x]!.length) && draft.rolls[q]!.length > 0 && turn.seats.includes(q) ? draft.rolls[q]!.at(-1)! : null);
   let look = $state<Region | null>(null);
 
   /** The map as it stands: starts taken so far, and the rest as they'd be found. */
@@ -59,7 +65,8 @@
     if (!settled && turn?.picks !== "roll") return "";
     if (!turn) return "Everyone has a start";
     if (turn.picks === "roll") {
-      if (mine) return draft.rolls[you]!.length ? "Tied, roll again" : "Roll for the first pick";
+      if (mine && !draft.rolls[you]!.length) return "Roll for the first pick";
+      if (mine) return tied(you) === null ? "" : "Tied, roll again";
       return `Waiting for ${listed(turn.seats.map((q) => people[q]!.name))}`;
     }
     if (mine) return turn.picks === "slot" ? "Pick your slot" : "Pick your start";
@@ -101,9 +108,9 @@
         {@const p = people[q]!}
         <li animate:flip={{ duration: reduceMotion() ? 0 : 600 }} class="block" style:--c={lookColor(p.look)}>
           <Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={34} on />
-          <span class="name">{p.name}{#if tied(q) !== null}<em>Tied at {tied(q)}</em>{/if}</span>
-          {#if !(q === you && tied(q) !== null)}<span class="numbers">{#each draft.rolls[q]! as n, i (i)}<RollNumber value={n} />{/each}</span>{/if}
-          {#if q === you && mine && turn?.picks === "roll"}<button class="btn primary" onclick={onroll}>{draft.rolls[q]!.length ? "Roll again" : "Roll"}</button>{/if}
+          <span class="name">{p.name}{#if tied(q) !== null}<em>Tied</em>{/if}</span>
+          <span class="numbers">{#each draft.rolls[q]! as n, i (i)}<RollNumber value={n} still={i < before[q]!} onland={() => (landed[q] = Math.max(landed[q]!, i + 1))} />{/each}</span>
+          {#if q === you && mine && turn?.picks === "roll" && (!draft.rolls[q]!.length || tied(q) !== null)}<button class="btn primary" onclick={onroll}>{draft.rolls[q]!.length ? "Roll again" : "Roll"}</button>{/if}
         </li>
       {/each}
     </ul>
@@ -130,10 +137,10 @@
   .slots { list-style: none; display: flex; margin: 0; padding: 0; }
   .slots li { display: grid; width: 112px; }
   .slots button { display: grid; align-content: center; text-align: left; padding: 0 14px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.4; }
-  .slots li:not(.block) + li:not(.block) button { box-shadow: inset 2px 0 var(--bg); }
+  .slots li:not(.block) + li:not(.block) button { box-shadow: inset 5px 0 var(--bg); }
   .slots .block button { background: none; }
   .slots b { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 15px; font-weight: 600; }
-  .slots .open { cursor: pointer; background: var(--ink); color: var(--bg); }
+  .slots .open { cursor: pointer; background: var(--region-lit); }
   .slots .now b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
   .now-what { margin-left: auto; padding-right: 20px; align-self: center; display: flex; align-items: center; gap: 16px; font-size: 15px; }
   .now-what span { min-width: 48px; text-align: right; font-size: 18px; line-height: 1.4; font-weight: 600; }
@@ -148,7 +155,7 @@
   .numbers > :global(span:not(:last-child)) { font-size: 13px; font-weight: 400; text-decoration: line-through; }
   .rolls .btn { font-size: 15px; }
   .card { padding: 0 0 0 20px; }
-  h2 { margin: 0 0 6px; font-size: 24px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
   .who { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
   dl { margin: 0 0 14px; line-height: 1.4; }
   dt { color: var(--muted); margin-top: 6px; }

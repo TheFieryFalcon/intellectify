@@ -30,9 +30,22 @@ describe("a turn's replay", () => {
 });
 
 describe("a finished game's record", () => {
-  it("gives a player one award at most", () => {
-    const seats = awards(log, [0.71, 0.58, 0.64, null]).map((a) => a.seat);
-    expect(new Set(seats).size).toBe(seats.length);
+  const answers = [[34, 24], [33, 19], [28, 18], [0, 0]].map(([asked, right]) => ({ asked: asked!, right: right!, hard: 0 }));
+  it("gives every player one award, with its figure", () => {
+    const list = awards(log, answers);
+    expect(list.map((a) => a.seat)).toEqual([0, 1, 2, 3]);
+    for (const a of list) expect(a.detail).toMatch(/\d|Scientific Revolution|No City Lost/);
+  });
+  it("counts what it names", () => {
+    const broke = log.flatMap((t) => t.events).filter((e) => e.kind === "broke").length;
+    const ruler = awards(log, answers).find((a) => a.name === "Machiavellian Ruler");
+    if (ruler) expect(Number.parseInt(ruler.detail)).toBeLessThanOrEqual(broke);
+  });
+  it("still has one for everybody when nothing tells them apart", () => {
+    const { before } = log[0]!;
+    const quiet = [{ turn: 0, before, after: before, events: [], orders: before.players.map(() => []) }];
+    const list = awards(quiet, before.players.map(() => ({ asked: 0, right: 0, hard: 0 })));
+    expect(list.map((a) => a.detail)).toEqual(before.players.map(() => "Lasted 1 Turn"));
   });
   it("counts cities from the start to the last turn", () => {
     const held = territory(log);

@@ -6,7 +6,14 @@
   import Marker from "./Marker.svelte";
   import { lookColor, markerPath } from "./mapParts";
 
-  let { log, people, at = $bindable(null) }: { log: TurnLog[]; people: Person[]; at?: number | null } = $props();
+  let { log, people, shown, onpick }: {
+    log: TurnLog[];
+    people: Person[];
+    /** Turns played by the board on show, and choosing another. */
+    shown: number;
+    onpick: (turns: number) => void;
+  } = $props();
+  let at = $state<number | null>(null);
   const counts = $derived(territory(log));
   const marks = $derived(landmarks(log));
   let width = $state(600);
@@ -33,17 +40,20 @@
   const when = (i: number) => (i === 0 ? "Start" : season(i - 1));
 </script>
 
+<!-- The slider under the map does the same from the keyboard. -->
 <div class="chart" bind:clientWidth={width}>
-  <svg {width} height={H} role="img" aria-label="Cities by player over the turns" onpointermove={point} onpointerleave={() => (at = null)}>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+  <svg {width} height={H} role="img" aria-label="Cities by player over the turns" onpointermove={point} onpointerleave={() => (at = null)} onclick={() => at !== null && onpick(at)}>
     {#each ticks as t}<line class="grid" x1={pad.l} x2={width - pad.r} y1={y(t, (people.length - 1) / 2)} y2={y(t, (people.length - 1) / 2)} /><text class="tick" x={pad.l - 8} y={y(t, (people.length - 1) / 2) + 4} text-anchor="end">{t}</text>{/each}
     {#each counts as _, i}{#if i % 8 === 1}<text class="tick" x={x(i)} y={H - 7} text-anchor="middle">{season(i - 1).replace(/ (Spring|Fall)/, "")}</text>{/if}{/each}
     {#each marks as m}<path class="mark" d="M{x(m.turn + 1)} {pad.t - 12}l5 5l-5 5l-5 -5Z"><title>{season(m.turn)}: {m.text}</title></path><line class="drop" x1={x(m.turn + 1)} x2={x(m.turn + 1)} y1={pad.t - 2} y2={H - pad.b} />{/each}
     {#each people as p, q}<path class="line" d={line(q)} style:stroke={lookColor(p.look)} />{/each}
     {#each ends as e}<g transform="translate({width - pad.r + 12} {e.y})"><path transform="scale(0.2)" d={markerPath(e.p.look)} style:fill={lookColor(e.p.look)} /><text class="end" x="10" y="4">{e.p.name}</text></g>{/each}
+    <line class="now" x1={x(shown)} x2={x(shown)} y1={pad.t} y2={H - pad.b} />
     {#if at !== null}<line class="cross" x1={x(at)} x2={x(at)} y1={pad.t} y2={H - pad.b} />{/if}
   </svg>
   {#if at !== null}
-    <div class="tip" style={x(at) < width / 2 ? `left: ${x(at) + 12}px` : `right: ${width - x(at) + 12}px`}>
+    <div class="tip popup" style={x(at) < width / 2 ? `left: ${x(at) + 12}px` : `right: ${width - x(at) + 12}px`}>
       <b>{when(at)}</b>
       {#each people.map((p, q) => ({ p, n: counts[at!]![q]! })).sort((a, b) => b.n - a.n) as r}<span><Marker look={r.p.look} size={11} />{r.p.name}<i>{r.n}</i></span>{/each}
       {#each marks.filter((m) => m.turn + 1 === at) as m}<em>{m.text}</em>{/each}
@@ -53,15 +63,16 @@
 
 <style>
   .chart { position: relative; }
-  svg { display: block; touch-action: pan-y; }
+  svg { display: block; touch-action: pan-y; cursor: pointer; }
   .grid { stroke: var(--line); }
-  .tick { font-size: 11.5px; fill: var(--muted); }
+  .tick { font-size: 13px; fill: var(--muted); }
   .line { fill: none; stroke-width: 5; stroke-linejoin: round; }
-  .end { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .end { font-size: 13px; font-weight: 600; fill: var(--ink); }
   .mark { fill: var(--ink); }
   .drop { stroke: var(--edge); stroke-dasharray: 2 4; }
+  .now { stroke: var(--ink); stroke-width: 2; }
   .cross { stroke: var(--ink); stroke-opacity: 0.5; }
-  .tip { position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; background: var(--surface); border: 1px solid var(--ink); font-size: 12.5px; pointer-events: none; }
+  .tip { position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; font-size: 13px; pointer-events: none; }
   .tip span { display: flex; align-items: center; gap: 5px; }
   .tip i { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
   .tip em { font-style: normal; color: var(--muted); }

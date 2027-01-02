@@ -79,9 +79,9 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 The map appears with the starts marked.
 
 1. **Roll.** Each player presses **Roll** and gets a number from 1 to 100.
-   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, beside that player's name.
+   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, their own included, beside that player's name. A roll made before the page opened is just shown.
    - **Order:** once everyone has rolled, the names move into order, highest first.
-   - **Ties:** tied players are marked **Tied at 64** and each press **Roll again**, with the same animation. Both numbers stay on show (**64**, then **31**). Only the tie is settled by it, so nobody moves past a player who beat them.
+   - **Ties:** once their rolls have landed, tied players are marked **Tied** and each press **Roll again**. Only the new number spins, beside the first, which stays put crossed out (**64**, then **31**). Only the tie is settled by it, so nobody moves past a player who beat them.
    - **Time:** 15 seconds to press, then it rolls by itself.
    - **Fair:** the Worker draws the number when the button is pressed and saves it, so reloading the page can't change it. Reduced motion shows the number at once.
 2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
@@ -105,13 +105,13 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 
 | Element | How |
 |---|---|
-| Owner | The whole tile in their color, with a white gap around each player's territory. Neutral regions are gray, and the sea is the background |
+| Owner | The whole tile in their color, with the same thin gap around every tile. Neutral regions are gray, and the sea is the background. Mountains are small and faint |
 | Troops | A white number. City-states have a black one, and an empty region shows nothing |
 | City | A small white shape under the troops. Each color has its own fixed **shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles). City-states have a black ring. A **city style** (§11) replaces the shape |
 | Home city | The city inside a ring |
 | Fort | A wall under the city |
-| Name | Above the troops, upright and bold for a city, italic for anywhere else. Fades out on phones when zoomed far out |
-| Threat | A black tag pointing at the troops on your cities, with the number coming, only when it beats them |
+| Name | Above the troops, bold for a city and regular for anywhere else. Fades out on phones when zoomed far out |
+| Threat | A red tag to the left of the troops on your cities, with the number coming, only when it beats them |
 | Fallen science city | A telescope mark with the holder's count (**1 of 2 Falls**) |
 
 - **Your troop numbers are live.** They show what's left as you give orders: 12 becomes 4 after ordering 8 away. Troops placed this turn show apart (**4 +5**), because they can't move yet. Other players' numbers are as the last turn left them.
@@ -119,7 +119,6 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 
 ### 5.3 Between turns
 
-- **Quiet marks:** a small mark on each region that changed hands or held off an attack last turn. Selecting the region shows the battle's numbers. Gone after the next turn.
 - **Last turn's arrows:** a toggle (**L**) that draws every move, support, and bombardment from last turn, faintly, while you plan. Off by default, and remembered.
 
 ### 5.4 Selecting
@@ -156,6 +155,8 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 - **Color runs to the edges.** Players, the selected region, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
 - **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size. A selected tab is underlined, at the same size and weight as the rest.
 - **Profile pictures** go wherever a player is listed, and with each chat message.
+- **Size follows importance:** the question, a player's score, your resources, and the troops you're setting are 18. Their labels are 13.
+- **One line weight:** every underline is 2 px, and every gap on the map is the same. Radios, sliders, and checkboxes are drawn in the text's color, and what opens over the map has the neutral gray of its tiles.
 - **No** cards, shadows, pills, tints, dividers, or icons where a word will do.
 
 `lib/components/game/game.css` holds the shared styles.
@@ -231,23 +232,24 @@ Three steps, in order: **Replay → Supply → Orders**. Only orders are locked 
 
 **Select, then target** (laptop and phone):
 
-1. Select one of your regions. Everywhere its troops can reach lights up, techs included.
-2. Select a target. The order sheet opens with the likely order already chosen: **Move**.
+1. Select one of your regions. Everywhere its troops can reach stays bright, techs included, and the rest of the map fades. An ally's region beyond next door fades too, since nothing can be done there.
+2. Select a target. The order sheet opens with the likely order already chosen: **Move**. It offers only what can reach: Cavalry and Post Roads carry a move further, but never a support or a bombardment.
 3. Set the order and the number of troops (− and +, a slider, **All**), then **Add order**.
 
 Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, or **Hold** when they apply.
 
-**Drag** (laptop only): drag from a region to a target and an arrow follows the pointer. Releasing opens the same sheet at the arrow's head, with every free troop chosen. Enter accepts it.
+**Drag** (laptop only): drag from a region, and an arrow snaps to whichever region in reach is under the pointer. Anywhere else there's no arrow, and releasing does nothing. Releasing on a region opens the same sheet with every free troop chosen. Enter accepts it.
 
 | Order | On the map |
 |---|---|
-| Move | Solid arrow with its number |
-| Support | Dashed arrow to the battle, ending on the army it backs |
-| Bombard | Dotted arc |
+| Move | A solid arrow in the player's color, with its number on the line |
+| Support | A dashed arrow |
+| Bombard | A dotted arrow |
 | Place | +5 on the region |
 | Fort, Colony | The new building, outlined |
 | Gift | Listed only |
 
+- **Arrows keep clear** of the names, numbers, and cities in the regions they join, and of each other. Next door, they run side by side over the border. Further, they bend around what's on the way.
 - **Support** asks who it backs, naming each army that could be there: **Bo, attacking**, **Cal, holding**. Backing your own move is the first choice.
 - **The list** in the right bar shows every order. Pointing at one highlights its arrow. Each can be changed or removed, and **Undo** (Ctrl+Z) steps back.
 - Troops without an order hold, and the list says so once: **The rest hold**.
@@ -312,7 +314,7 @@ Bo   Hit Ionia together?
      [Show on map]  [Add to my orders]
 ```
 
-- **Show on map** draws them as outlines. **Add to my orders** copies only yours, and is off until you reach Orders. If one can't work, it says why.
+- **Show on map** draws them like any other order. **Add to my orders** copies only yours, and is off until you reach Orders. If one can't work, it says why.
 - Nothing is binding. The sender is never told whether you added it, and it can be a lie.
 
 ### 8.4 Alliances
@@ -399,10 +401,46 @@ The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested
 
 1. **Victory:** full screen, in the winner's color, with their picture, **Bo wins**, their **victory effect**, and how they won.
 2. **Result:** places, scores, and rating changes, then:
-   - **Awards:** up to one a player, from the game's record: Most Cities Taken, Longest Siege Held, Never Lost a City, Most Alliances Kept, Most Alliances Broken, Best Accuracy, Hardest Questions, Kingmaker (most troops spent backing others). A tie gives none.
-   - **Territory:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke.
+   - **Awards:** one for every player, from the table below.
+   - **Cities:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke. Clicking it jumps the replay below to that turn, and a line marks the turn on show.
    - **Replay:** a timeline of every turn. All orders are shown, those submitted and then replaced left out, along with every alliance's terms. Chat and notes stay private.
    - **Rematch:** a new lobby with the same settings, and an invite to everyone who played.
+
+**Awards** have names from history, with what each is for in brackets: **Napoleonic Conqueror (13 Cities Taken)**. A player gets the first one below that they lead. Tied players share it, unless everyone is tied.
+
+| Award | Most |
+|---|---|
+| Napoleonic Conqueror | Cities taken |
+| Machiavellian Ruler | Alliances broken |
+| Virtuoso | Accuracy |
+| Newtonian Genius | Scientific Revolution researched |
+| Visigoth Raider | Home cities sacked |
+| Warwick the Kingmaker | Troops backing others |
+| Byzantine Defender | Attacks on a city held off |
+| Archimedean Solver | Tier 4 questions right |
+| Westphalian Diplomat | Alliances kept to their end |
+| Spartan Defender | Outnumbered in a battle they held |
+| Bourbon Restorer | Cities retaken |
+| Mongol Khan | Regions at once |
+| Vauban's Apprentice | Forts built |
+| Phoenician Founder | Colonies founded |
+| Ottoman Gunner | Troops bombarding |
+| Medici Patron | Techs |
+| Malian Benefactor | Troops given away |
+| Egyptian Pharaoh | Turns in a row holding one city, homes aside |
+| Persian Commander | Troops in one attack |
+| Hanseatic Merchant | Income from cities |
+| Alexandrian Scholar | Questions right |
+| Betrayed Caesar | Alliances broken by the other player |
+| Hundred Years' Warrior | Battles |
+| Pyrrhic Victor | Troops lost in battles won |
+| Trojan Exile | Turns without their home city |
+| Parthian Rider | Moves |
+| Prussian Drillmaster | Troops placed |
+| Fabian Strategist | Troops in reserve at once |
+| Venetian Doge | Never lost a city |
+
+Anyone who leads none of them is a **Stoic Philosopher (Lasted 35 Turns)**, or **Last of the Romans (Held Out 14 Turns)** if they were knocked out.
 
 ## 11. Pictures and vanities
 

@@ -59,7 +59,7 @@
     { id: "d", people: [PEOPLE[0]!, PEOPLE[3]!], turn: null, turns: 35, place: null, status: { kind: "lobby" as const } },
     { id: "e", people: PEOPLE, turn: log.length - 1, turns: 35, place: end.result!.places[0]!, status: { kind: "finished" as const } },
   ];
-  const accuracy = [0.71, 0.58, 0.64, 0.5];
+  const answers = [{ asked: 34, right: 24, hard: 2 }, { asked: 33, right: 19, hard: 5 }, { asked: 28, right: 18, hard: 1 }, { asked: 30, right: 15, hard: 0 }];
   const ratings = end.result!.places.map((p) => [22, 7, -8, -21][p - 1]!);
 </script>
 
@@ -85,7 +85,7 @@
       {:else if screen === "replay"}<Replay turns={[log[SAMPLE_TURN - 1]!]} people={PEOPLE} you={0} drawn={STRAIT} onclose={() => show("turn")} />
       {:else if screen === "broken"}<Replay turns={[log[SAMPLE_TURN - 1]!]} people={PEOPLE} you={2} drawn={STRAIT} onclose={() => show("turn")} />
       {:else if screen === "victory"}<Victory winners={end.result!.winners.map((q) => PEOPLE[q]!)} how={end.result!.how} onclose={() => show("result")} />
-      {:else if screen === "result"}<Result {log} people={PEOPLE} you={0} {ratings} awards={awards(log, accuracy)} drawn={STRAIT} games="/dev/game?screen=games" onrematch={() => show("lobby")} />
+      {:else if screen === "result"}<Result {log} people={PEOPLE} you={0} {ratings} awards={awards(log, answers)} drawn={STRAIT} games="/dev/game?screen=games" onrematch={() => show("lobby")} />
       {:else if screen === "missed"}<MissedNotice missed={2} href="/dev/game?screen=turn" onclose={() => show("turn")} />
       {:else}
         <GameBoard view={table.view} actions={table} drawn={STRAIT} {question} result={{ theta: 1412, deltaTheta: table.view.supply.step === "answered" && table.view.supply.correct ? 14 : -9, rankBefore: 3, rankAfter: 3, xp: table.view.supply.step === "answered" && table.view.supply.correct ? 24 : 0 }} games="/dev/game?screen=games" onreplay={() => show("replay")} />

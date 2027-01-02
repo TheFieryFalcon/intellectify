@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { MAPS } from "$lib/game/maps";
+import { arrows, tile, type Point, written } from "./mapParts";
+
+const drawn = MAPS[0]!;
+const at = Object.fromEntries(Object.entries(drawn.regions).map(([r, x]) => [r, x.at]));
+const points = (d: string): Point[] => [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const between = Object.keys(at).flatMap((from) => drawn.map.near[from]!.map((to) => ({ from, to })));
+
+describe("the map's drawing", () => {
+  it("moves every side of a tile in by the same distance, so rings line up and gaps match", () => {
+    const outline = drawn.regions[Object.keys(at)[0]!]!.outline;
+    const inner = tile(outline, 5).split(" ").map((p) => p.split(",").map(Number) as Point);
+    for (let i = 0; i < 6; i++) {
+      const [a, b, p] = [outline[i]!, outline[(i + 1) % 6]!, inner[i]!];
+      const off = Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+      expect(off).toBeCloseTo(5, 0);
+    }
+  });
+  const boxes = Object.fromEntries(Object.keys(at).map((r) => [r, written({ name: drawn.map.names[r]!, n: 12, city: drawn.map.cities.includes(r), home: drawn.map.starts.includes(r) })]));
+  it("keeps every arrow next door off the names, numbers, and cities at both ends", () => {
+    for (const { from, to } of between)
+      for (const kind of ["move", "support", "bombard"] as const) {
+        const [arrow] = arrows([{ 0: [kind === "support" ? { kind, from, to, troops: 12, who: 0 } : { kind, from, to, troops: 12 }] }], at, boxes);
+        for (const [x, y] of [...points(arrow!.line), ...points(arrow!.head)])
+          for (const r of [from, to]) for (const [l, t, e, b] of boxes[r]!) expect(x > at[r]![0] + l && x < at[r]![0] + e && y > at[r]![1] + t && y < at[r]![1] + b, `${kind} ${from} to ${to}`).toBe(false);
+      }
+  });
+  it("draws two armies crossing the same border side by side", () => {
+    for (const { from, to } of between) {
+      const [a, b] = arrows([{ 0: [{ kind: "move", from, to, troops: 3 }], 1: [{ kind: "move", from: to, to: from, troops: 4 }] }], at, boxes);
+      const nearest = Math.min(...points(a!.line).flatMap((p) => points(b!.line).map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))));
+      expect(nearest, `${from} and ${to}`).toBeGreaterThan(13);
+    }
+  });
+});

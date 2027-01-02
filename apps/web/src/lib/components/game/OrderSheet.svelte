@@ -2,6 +2,7 @@
   /** The order being made: what it is, how many, and what it would do (docs/change-of-state.md §7.2, §7.3). */
   import { canBring, forecast, nameOf, reach, RULES, seats, type Order, type Region, type Seat } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
+  import { aimedKinds } from "$lib/game/kinds";
   import { plural } from "$lib/game/view";
   import Stepper from "./Stepper.svelte";
 
@@ -17,13 +18,12 @@
   const choices = $derived.by((): Choice[] => {
     const { from, to } = sheet;
     if (from && to) {
-      const holder = s.owner[to] ?? null;
-      const list: Choice[] = [
-        { kind: "move", label: "Move", make: () => ({ kind: "move", from, to, troops }) },
-        { kind: "support", label: "Support", make: () => ({ kind: "support", from, to, troops, who: backed(to)[0]?.seat ?? board.actor }) },
-      ];
-      if (techs.includes("Cannon") && holder !== null && holder !== board.actor) list.push({ kind: "bombard", label: "Bombard", make: () => ({ kind: "bombard", from, to, troops }) });
-      return list;
+      const aimed = {
+        move: { label: "Move", make: (): Order => ({ kind: "move", from, to, troops }) },
+        support: { label: "Support", make: (): Order => ({ kind: "support", from, to, troops, who: backed(to)[0]?.seat ?? board.actor }) },
+        bombard: { label: "Bombard", make: (): Order => ({ kind: "bombard", from, to, troops }) },
+      };
+      return aimedKinds(s, board.actor, techs, from, to).map((kind) => ({ kind, ...aimed[kind] }));
     }
     if (to) {
       const list: Choice[] = [{ kind: "place", label: "Place", make: () => ({ kind: "place", at: to, troops: Math.max(1, Math.min(troops, board.left.reserve)) }) }];
@@ -66,7 +66,7 @@
   const far = $derived(!!sheet.from && !reach(s, board.actor, sheet.from, techs).has(sheet.to!));
 </script>
 
-<form class="sheet" aria-label="Order" onsubmit={(e) => { e.preventDefault(); board.accept(); }}>
+<form class="sheet popup" aria-label="Order" onsubmit={(e) => { e.preventDefault(); board.accept(); }}>
   <header><h3>{title}</h3><button type="button" class="x" aria-label="Cancel" onclick={() => (board.sheet = null)}>×</button></header>
   {#if far}
     <p class="bad">Out of reach</p>
@@ -96,19 +96,15 @@
 </form>
 
 <style>
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px 16px; width: 268px; background: var(--ink); color: var(--bg); --edge: var(--bg); --bad: var(--bg); }
-  .sheet :global(input[type="range"]) { accent-color: var(--bg); }
-  
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px 16px; width: 268px; }
   header { display: flex; align-items: baseline; }
   h3 { flex: 1; margin: 0; font-size: 18px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
-  legend { padding: 0; margin-bottom: 3px; }
+  legend { padding: 0; color: var(--muted); font-size: 13px; margin-bottom: 3px; }
   label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
-  label input { accent-color: var(--bg); }
   p { margin: 0; }
   dl { margin: 0; display: grid; gap: 6px; line-height: 1.4; }
-  dt { opacity: 0.75; }
+  dt { color: var(--muted); font-size: 13px; }
   dd { margin: 0; font-weight: 600; }
   .foot { display: flex; align-items: baseline; gap: 18px; }
-  .foot .btn.primary { background: var(--bg); color: var(--ink); }
 </style>

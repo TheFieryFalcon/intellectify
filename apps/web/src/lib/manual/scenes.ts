@@ -25,15 +25,15 @@ const HEIGHT = 288;
 const WIDTH = { mainland: 426, all: 634 };
 const shift = ([x, y]: Point): Point => [x + MARGIN[0], y + MARGIN[1]];
 /** Each region's tile, and where its troops stand: left of center, to leave room for a city. Arrows leave Ur past its name, so that's further left. */
-const REGIONS: Record<Region, { outline: Point[]; at: Point; nameX: number }> = Object.fromEntries(
+const REGIONS: Record<Region, { outline: Point[]; at: Point }> = Object.fromEntries(
   Object.entries(TILES).map(([r, tile]) => {
     const [x, y] = shift(hexCenter(tile, TILE));
-    return [r, { outline: hexCorners(tile, TILE).map(shift), at: [x, y + 2] as Point, nameX: r === "ur" ? x - 26 : x }];
+    return [r, { outline: hexCorners(tile, TILE).map(shift), at: [x, y + 2] as Point }];
   }),
 );
 const NEAR = hexBorders(TILES);
 /** The part of the map a scene needs: Kyoto is drawn only where it matters, so the rest can be bigger. */
-export function frame(id: SceneId, s: GameState): { regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX: number }>; size: { width: number; height: number } } {
+export function frame(id: SceneId, s: GameState): { regions: Record<Region, { name: string; outline: Point[]; at: Point }>; size: { width: number; height: number } } {
   const all = "kyoto" in SCENES[id].at;
   const drawn = Object.entries(REGIONS).filter(([r]) => all || r !== "kyoto");
   return { regions: Object.fromEntries(drawn.map(([r, x]) => [r, { ...x, name: nameOf(s, r) }])), size: { width: all ? WIDTH.all : WIDTH.mainland, height: HEIGHT } };

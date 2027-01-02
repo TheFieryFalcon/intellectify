@@ -17,6 +17,6 @@
   button { border: 0; background: none; padding: 2px 5px; color: inherit; font: inherit; cursor: pointer; font-size: 18px; line-height: 1.4; }
   button:disabled { opacity: 0.35; cursor: default; }
   .all { font-size: 13px; }
-  input.n { width: 38px; padding: 2px 0; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  input[type="range"] { flex: 1; width: 0; min-width: 40px; height: 2px; accent-color: var(--ink); }
+  input.n { width: 38px; padding: 2px 0; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type="range"] { flex: 1; width: 0; min-width: 40px; }
 </style>

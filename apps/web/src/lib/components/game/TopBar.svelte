@@ -30,7 +30,7 @@
     <div class="more">
       <button aria-label="More" aria-expanded={menu} onclick={(e) => { e.stopPropagation(); menu = !menu; }}>⋯</button>
       {#if menu}
-        <div class="menu" role="menu">
+        <div class="popup menu" role="menu">
           <button role="menuitem" onclick={pick(onreplay)}>Replay last turn</button>
           <button role="menuitemcheckbox" aria-checked={board.lastTurn} onclick={pick(() => (board.lastTurn = !board.lastTurn))}>Last turn's arrows <kbd>L</kbd></button>
           <button role="menuitemcheckbox" aria-checked={board.sea} onclick={pick(() => (board.sea = !board.sea))}>Sea crossings</button>
@@ -47,16 +47,16 @@
   .when b { font-size: 18px; line-height: 1.4; font-weight: 600; margin-right: 8px; }
   dl { display: flex; gap: 26px; margin: 0 auto 0 0; }
   dl div { display: flex; align-items: baseline; gap: 5px; }
-  dt { order: 2; }
-  dd { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
-  dd .muted { font-size: 15px; font-weight: 400; }
-  small { order: 3; font-size: inherit; }
+  dt { order: 2; font-size: 13px; color: var(--muted); }
+  dd { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
+  dd .muted { font-size: 13px; font-weight: 400; }
+  small { order: 3; font-size: 13px; color: var(--muted); }
   nav { display: flex; gap: 18px; }
   nav button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
-  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .more { position: relative; }
-  .menu { position: absolute; right: -20px; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; background: var(--ink); color: var(--bg); }
+  .menu { position: absolute; right: -20px; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; }
   .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; }
   .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
   kbd { font: inherit; opacity: 0.7; }

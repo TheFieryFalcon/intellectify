@@ -112,14 +112,14 @@
   .name { font-size: 15px; font-weight: 600; }
   .name svg { margin-right: 7px; }
   .name i { font-size: 13px; font-style: normal; font-weight: 400; margin-left: 7px; }
-  .score { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .score { font-size: 18px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
   .row :global(.avatar) { grid-row: span 2; align-self: center; }
   .facts { grid-column: 2 / 4; font-size: 13px; line-height: 1.4; }
   .tags { margin: 0; font-size: 13px; line-height: 1.4; }
   .list .tags { padding-left: 44px; }
   .tags .btn { padding: 0; }
   .tags > span { margin-right: 8px; font-weight: 600; }
-  .offer { flex: none; padding: 9px 16px; background: var(--ink); color: var(--bg); }
+  .offer { flex: none; padding: 9px 16px; background: var(--region); }
   .one { flex: 1 0 auto; padding: 8px 20px 20px; }
   h3 { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; font-size: 24px; overflow-wrap: anywhere; }
   h3 + p { margin: 0 0 4px; }
@@ -128,7 +128,7 @@
   dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .place { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
-  h4 { font: 600 16px var(--font-body); margin: 18px 0 2px; }
+  h4 { font: 600 15px var(--font-body); margin: 18px 0 2px; }
   .history { list-style: none; margin: 0; padding: 0; font-size: 15px; }
   .history li { display: grid; grid-template-columns: 74px 1fr; padding: 1px 0; }
   .none { margin: 0; }

@@ -1,28 +1,31 @@
 <script lang="ts">
   /** A roll that spins, slows, and lands on its number in about 1.5 seconds (docs/change-of-state.md §4.3). */
   import { RULES } from "@intellectify/game";
+  import { untrack } from "svelte";
   import { reduceMotion } from "./motion";
-  let { value }: { value: number } = $props();
+  let { value, still = false, onland }: {
+    value: number;
+    /** It landed before this page opened, so it's just shown. */
+    still?: boolean;
+    onland: () => void;
+  } = $props();
   const MS = 1500;
   let shown = $state(0);
   let landed = $state(false);
   $effect(() => {
     const to = value;
-    if (reduceMotion()) {
+    const land = () => {
       shown = to;
       landed = true;
-      return;
-    }
+      untrack(onland);
+    };
+    if (untrack(() => still) || reduceMotion()) return land();
     landed = false;
     const from = performance.now();
     let t: ReturnType<typeof setTimeout>;
     const spin = () => {
       const k = (performance.now() - from) / MS;
-      if (k >= 1) {
-        shown = to;
-        landed = true;
-        return;
-      }
+      if (k >= 1) return land();
       shown = 1 + Math.floor(Math.random() * RULES.rollMax);
       t = setTimeout(spin, 35 + 230 * k ** 3);
     };

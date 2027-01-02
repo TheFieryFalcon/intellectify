@@ -5,7 +5,9 @@
    */
   import { nameOf, type GameState, type Order, type Region, type Seat } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
-  import { arrows, lookColor, markerPath, type Point, WALL } from "./mapParts";
+  import MapArrow from "./MapArrow.svelte";
+  import MapMark from "./MapMark.svelte";
+  import { arrows, GAP, lookColor, PEAKS, tile, type Point, written } from "./mapParts";
 
   let {
     state: s,
@@ -17,7 +19,6 @@
     troops = {},
     placed = {},
     threats = {},
-    marks = [],
     lit = null,
     selected = null,
     focus = null,
@@ -25,6 +26,7 @@
     sea = false,
     homes = [],
     draggable = null,
+    ongrab,
     onselect,
     ondrag,
     onhover,
@@ -43,8 +45,6 @@
     troops?: Record<Region, number>;
     placed?: Record<Region, number>;
     threats?: Record<Region, number>;
-    /** Regions that changed hands or held off an attack last turn. */
-    marks?: Region[];
     /** Regions an order can reach; the rest fade. */
     lit?: Set<Region> | null;
     selected?: Region | null;
@@ -54,6 +54,8 @@
     sea?: boolean;
     homes?: Region[];
     draggable?: ((r: Region) => boolean) | null;
+    /** A drag has started from a region of yours, so what it can reach should light up. */
+    ongrab?: (from: Region) => void;
     onselect?: (r: Region | null) => void;
     ondrag?: (from: Region, to: Region) => void;
     onhover?: (r: Region | null) => void;
@@ -69,50 +71,14 @@
   );
   const color = (seat: Seat | null | undefined) => lookColor(seat == null ? null : looks[seat]);
   const look = (seat: Seat | null) => (seat === null ? null : (looks[seat] ?? null));
-  const points = (p: Point[]) => p.map((v) => v.join(",")).join(" ");
-  const drawnOrders = $derived(arrows(orders, spots));
-  const drawnFaint = $derived(arrows(faint, spots));
-  const drawnGhosts = $derived(arrows(ghosts, spots));
+  const count = (r: Region): number => troops[r] ?? s.troops[r] ?? 0;
+  const isHome = (r: Region): boolean => s.players.some((p) => p.home === r) || homes.includes(r);
+  const threatened = (r: Region): boolean => (threats[r] ?? 0) > count(r) + (placed[r] ?? 0);
+  /** Out of this order's reach, or not the player being pointed at. */
+  const faded = (r: Region): boolean => (!!lit && !lit.has(r) && r !== selected) || (highlight !== null && (s.owner[r] ?? null) !== highlight);
   const building = $derived(new Map(Object.values(orders).flatMap((l) => l ?? []).flatMap((o) => (o.kind === "fort" || o.kind === "colony" ? [[o.at, o.kind] as const] : []))));
   const crossings = $derived(sea ? names.flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => [centers[a]!, centers[b]!] as const)) : []);
   const holding = $derived(new Map(s.fallen.map((f) => [f.at, f.falls ?? 0])));
-
-  /** The bold line around each player's land: each side of a tile facing someone else's, drawn just inside it. */
-  const borders = $derived.by(() => {
-    const at = new Map(names.map((r) => [drawn.file.regions[r]!.tile.join(), r]));
-    const sides: Point[] = [[1, -1], [2, 0], [1, 1], [-1, 1], [-2, 0], [-1, -1]];
-    const out = new Map<Seat, string>();
-    for (const r of names) {
-      const seat = s.owner[r] ?? null;
-      if (seat === null) continue;
-      const [c, row] = drawn.file.regions[r]!.tile;
-      const mid = centers[r]!;
-      const inner = regions[r]!.outline.map(([x, y]): Point => [x + (mid[0] - x) * 0.045, y + (mid[1] - y) * 0.045]);
-      const edge = sides.map(([dc, dr]) => {
-        const n = at.get(`${c + dc},${row + dr}`);
-        return n === undefined || s.owner[n] !== seat;
-      });
-      let d = "";
-      for (let i = 0; i < 6; i++) {
-        if (!edge[i]) continue;
-        const j = (i + 1) % 6;
-        // Run on to the tile's own corner where the line continues next door.
-        const a = edge[(i + 5) % 6] ? inner[i]! : slide(regions[r]!.outline[i]!, regions[r]!.outline[j]!, mid);
-        const b = edge[j] ? inner[j]! : slide(regions[r]!.outline[j]!, regions[r]!.outline[i]!, mid);
-        d += `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
-      }
-      out.set(seat, (out.get(seat) ?? "") + d);
-    }
-    return out;
-  });
-  /** A corner moved in from its side by the line's inset, without moving along it. */
-  function slide(p: Point, q: Point, mid: Point): Point {
-    const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
-    const len = Math.hypot(dx, dy);
-    let n: Point = [-dy / len, dx / len];
-    if ((mid[0] - p[0]) * n[0] + (mid[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]];
-    return [p[0] + n[0] * 3.1, p[1] + n[1] * 3.1];
-  }
 
   // ───────────── Pan and zoom ─────────────
   let box = $state<HTMLDivElement | null>(null);
@@ -170,7 +136,12 @@
   }
 
   const fingers = new Map<number, Point>();
-  let drag = $state<{ from: Region; at: Point } | null>(null);
+  let drag = $state<{ from: Region; to: Region | null } | null>(null);
+  /** The arrow being dragged, whole, from one region to the next. */
+  const pulled = $derived.by((): Partial<Record<Seat, Order[]>> => (drag?.to ? { [s.owner[drag.from]!]: [{ kind: "move", from: drag.from, to: drag.to, troops: count(drag.from) || 1 }] } : {}));
+  const boxes = $derived(Object.fromEntries(names.map((r) => [r, written({ name: nameOf(s, r), n: count(r), city: s.cities.includes(r) || building.get(r) === "colony", home: isHome(r), threat: threatened(r), placed: !!placed[r] })])));
+  const FAINT = 2;
+  const drawnArrows = $derived(arrows([orders, ghosts, faint, pulled], spots, boxes));
   let pressed: Region | null = null;
   let start: Point = [0, 0];
   let travelled = false;
@@ -194,9 +165,16 @@
     if (!travelled) {
       travelled = true;
       box!.setPointerCapture(e.pointerId);
-      if (e.pointerType === "mouse" && pressed && draggable?.(pressed)) drag = { from: pressed, at: now };
+      if (e.pointerType === "mouse" && pressed && draggable?.(pressed)) {
+        drag = { from: pressed, to: null };
+        ongrab?.(pressed);
+      }
     }
-    if (drag) drag.at = now;
+    if (drag) {
+      // The arrow snaps to the region under the pointer, if it can go there.
+      const over = regionAt(e);
+      drag.to = over && lit?.has(over) ? over : null;
+    }
     else if (fingers.size === 2) {
       const other = [...fingers].find(([id]) => id !== e.pointerId)![1];
       const ratio = Math.hypot(now[0] - other[0], now[1] - other[1]) / Math.max(1, Math.hypot(was[0] - other[0], was[1] - other[1]));
@@ -212,8 +190,7 @@
   function up(e: PointerEvent) {
     if (!fingers.delete(e.pointerId)) return;
     if (drag) {
-      const to = regionAt(e);
-      if (to && to !== drag.from) ondrag?.(drag.from, to);
+      if (drag.to && e.type === "pointerup") ondrag?.(drag.from, drag.to);
       drag = null;
     } else if (!travelled && e.type === "pointerup") onselect?.(pressed);
   }
@@ -255,20 +232,14 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="map" class:dragging={!!drag} bind:this={box} bind:clientWidth={width} bind:clientHeight={height} use:wheeling onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
   <svg {width} {height} role="group" aria-label="Map">
-    <defs>
-      {#each s.players as _, seat}
-        <marker id="tip-{seat}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style:fill={color(seat)} /></marker>
-      {/each}
-      <marker id="halo" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="27" markerHeight="27" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" style:fill="var(--bg)" /></marker>
-    </defs>
-    <g transform="translate({tx} {ty}) scale({k})" class:far={k < 0.5}>
+    <g transform="translate({tx} {ty}) scale({k})">
       {#each names as r (r)}
         {@const seat = s.owner[r] ?? null}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <g
           class="tile"
           class:owned={seat !== null}
-          class:dim={(lit && !lit.has(r) && r !== selected) || (highlight !== null && seat !== highlight)}
+          class:dim={faded(r)}
           class:lit={lit?.has(r)}
           data-region={r}
           role="button"
@@ -280,62 +251,38 @@
           onpointerenter={() => onhover?.(r)}
           onpointerleave={() => onhover?.(null)}
         >
-          <polygon points={points(regions[r]!.outline)} />
+          <polygon class="hit" points={tile(regions[r]!.outline, 0)} />
+          <polygon class="face" points={tile(regions[r]!.outline)} />
+          <polygon class="ring" class:on={r === selected || r === drag?.to} class:focus={r === focus} points={tile(regions[r]!.outline, GAP + 2.5)} />
         </g>
       {/each}
       <g class="still">
         {#each drawn.mountains as m}
-          <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-38 20L-12 -24L4 6L12 -7L34 20Z" />
+          <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d={PEAKS} />
         {/each}
         {#each crossings as [a, b]}<line class="crossing" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />{/each}
-        {#each borders as [seat, d] (seat)}<path class="border" class:dim={highlight !== null && seat !== highlight} {d} style:--c={color(seat)} />{/each}
-        {#if lit}{#each names.filter((r) => lit.has(r)) as r (r)}<polygon class="reach" points={points(regions[r]!.outline)} />{/each}{/if}
-        {#if selected}<polygon class="selected" points={points(regions[selected]!.outline)} />{/if}
-        {#if focus}<polygon class="selected focus" points={points(regions[focus]!.outline)} />{/if}
-
         {#each names as r (r)}
-          {@const seat = s.owner[r] ?? null}
-          {@const n = troops[r] ?? s.troops[r] ?? 0}
-          {@const city = s.cities.includes(r)}
-          <g class="mark" class:dim={(lit && !lit.has(r) && r !== selected) || (highlight !== null && seat !== highlight)} transform="translate({spots[r]![0]} {spots[r]![1]})" style:--c={color(seat)}>
-            {#if marks.includes(r)}<circle class="recent" cx="0" cy="-64" r="3.5" />{/if}
-            {#if city || building.get(r) === "colony"}
-              <g class="city" class:free={seat === null} class:planned={!city} transform="translate(0 43)">
-                {#if s.players.some((p) => p.home === r) || homes.includes(r)}<circle class="home" r="14" />{/if}
-                <path transform="scale(0.34)" d={markerPath(seat === null ? null : look(seat))} />
-                {#if s.forts.includes(r) || building.get(r) === "fort"}<path class="wall" class:planned={!s.forts.includes(r)} d={WALL} />{/if}
-              </g>
-            {/if}
-            <!-- An empty region has no marker. -->
-            {#if n > 0}
-              <text class="troops" class:neutral={seat === null} y="10">{n}</text>
-            {/if}
-            {#if placed[r]}<text class="placed" x={n > 0 ? 44 : 0} y="8">+{placed[r]}</text>{/if}
-            {#if threats[r]! > n + (placed[r] ?? 0)}<g class="threat" transform="translate({n > 0 || placed[r] ? -44 : 0} 0)"><path d="M-16 -13H16L22 0L16 13H-16Z" /><text y="6">{threats[r]}</text></g>{/if}
-            {#if holding.has(r)}<g class="scope" transform="translate(42 40)"><path d="M-12 2L8 -8L11 -2L-9 8ZM-3 4L-7 15M-1 3L4 15" /><text y="28">{holding.get(r)} of 2</text></g>{/if}
+          {@const n = count(r)}
+          <g transform="translate({spots[r]![0]} {spots[r]![1]})">
+            <MapMark
+              name={k < 0.35 ? null : nameOf(s, r)}
+              {n}
+              look={look(s.owner[r] ?? null)}
+              city={s.cities.includes(r)}
+              home={isHome(r)}
+              fort={s.forts.includes(r)}
+              planned={building.get(r) ?? null}
+              placed={placed[r] ?? 0}
+              threat={threatened(r) ? threats[r] : 0}
+              falls={holding.get(r) ?? null}
+              dim={faded(r)}
+            />
           </g>
         {/each}
-
-        {#each [[drawnFaint, "faint"], [drawnOrders, ""], [drawnGhosts, "ghost"]] as [list, kind]}
-          {#each list as typeof drawnOrders as a}
-            <g class="arrow {a.kind} {kind}" style:--c={color(a.seat)}>
-              <path class="halo" d={a.path} marker-end="url(#halo)" />
-              <path class="line" d={a.path} marker-end="url(#tip-{a.seat})" />
-            </g>
-          {/each}
-          {#each list as typeof drawnOrders as a}
-            <g class="arrow {kind}" transform="translate({a.label[0]} {a.label[1]})" style:--c={color(a.seat)}>
-              <text class="count" y="7">{a.troops}</text>
-            </g>
-          {/each}
-        {/each}
-        {#each names as r (r)}<text class="name" class:city-name={s.cities.includes(r)} class:free={s.owner[r] == null} class:dim={(lit && !lit.has(r) && r !== selected) || (highlight !== null && s.owner[r] !== highlight)} x={regions[r]!.nameX} y={spots[r]![1] - 36}>{nameOf(s, r)}</text>{/each}
+        {#each drawnArrows.filter((a) => a.set === FAINT) as arrow}<MapArrow {arrow} color={color(arrow.seat)} faint />{/each}
+        {#each drawnArrows.filter((a) => a.set !== FAINT) as arrow}<MapArrow {arrow} color={color(arrow.seat)} />{/each}
       </g>
     </g>
-    {#if drag}
-      {@const a = where(drag.from)}
-      <path class="pull" d="M{a[0]} {a[1]}L{drag.at[0]} {drag.at[1]}" style:--c={color(s.owner[drag.from])} marker-end="url(#tip-{s.owner[drag.from]})" />
-    {/if}
   </svg>
   <div class="zoom" style:right="{(insets.right ?? 0) + 12}px" style:bottom="{(insets.bottom ?? 0) + 12}px">
     <button aria-label="Zoom in" onclick={() => zoomAt(width / 2, height / 2, 1.35)}>+</button>
@@ -348,54 +295,27 @@
   .map { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--bg); cursor: grab; }
   .map.dragging { cursor: crosshair; }
   .map > svg { display: block; font-family: var(--font-body); }
-  text { text-anchor: middle; font-variant-numeric: tabular-nums; pointer-events: none; }
-  .still { pointer-events: none; }
+.still { pointer-events: none; }
   .tile { cursor: pointer; outline: none; }
-  .tile polygon { fill: var(--region); stroke: var(--bg); stroke-width: 2; stroke-linejoin: round; transition: fill 0.2s; }
-  .tile.owned polygon { fill: var(--c); }
-  .tile:hover polygon { fill: color-mix(in srgb, var(--ink) 18%, var(--region)); }
-  .tile.owned:hover polygon { fill: color-mix(in srgb, #000 22%, var(--c)); }
-  .tile:focus-visible polygon { stroke: var(--ink); stroke-width: 6; }
-  .tile.dim polygon { fill: color-mix(in srgb, var(--region) 45%, var(--bg)); }
-  .tile.owned.dim polygon { fill: color-mix(in srgb, var(--c) 26%, var(--bg)); }
-  .border { fill: none; stroke: var(--bg); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
-  .reach { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 3 6; stroke-linejoin: round; stroke-linecap: round; }
-  .selected { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linejoin: miter; }
+  .hit { fill: transparent; }
+  .face { fill: var(--region); transition: fill 0.2s; }
+  .owned .face { fill: var(--c); }
+  .lit:not(.owned) .face { fill: var(--region-lit); }
+  .dim .face { fill: color-mix(in srgb, var(--region) 50%, var(--bg)); }
+  .owned.dim .face { fill: color-mix(in srgb, var(--c) 26%, var(--bg)); }
+  /* Inside the tile's own edge, so it never covers a neighbor. */
+  .ring { fill: none; stroke: none; stroke-width: 5; }
+  .tile:hover .ring, .ring.on, .ring.focus, .tile:focus-visible .ring { stroke: var(--ink); }
+  .tile:not(:focus-visible):hover .ring:not(.on, .focus) { stroke-opacity: 0.45; }
+  .dragging .tile:hover .ring:not(.on) { stroke: none; }
   .focus { animation: beat 1s ease-in-out infinite; }
   @keyframes beat { 50% { stroke-opacity: 0.3; } }
-  .peaks { fill: var(--ink); }
-  .crossing { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 0.1 8; stroke-linecap: round; }
-  .name { font-family: var(--font-display); font-size: 18px; font-style: italic; fill: var(--bg); }
-  .name.free, .name.dim { fill: var(--ink); }
-  .name.dim { opacity: 0.55; }
-  .city-name { font-style: normal; font-weight: 600; font-size: 16.5px; letter-spacing: -0.03em; }
-  .troops { font-size: 28px; font-weight: 600; fill: var(--bg); }
-  .troops.neutral { fill: var(--ink); }
-  .placed { font-size: 21px; font-weight: 600; fill: var(--bg); }
-  .threat path { fill: var(--ink); }
-  .threat text { font-size: 17px; font-weight: 600; fill: var(--bg); }
-  .city path { fill: var(--bg); }
-  .city .home { fill: none; stroke: var(--bg); stroke-width: 2; }
-  .city.free path { fill: var(--ink); }
-  .city.free .home { stroke: var(--ink); }
-  .city.planned path { fill: none; stroke: var(--bg); stroke-width: 4; stroke-dasharray: 8 6; }
-  .city .wall.planned { stroke-width: 1.5; stroke-dasharray: 3 3; }
-  .recent { fill: var(--bg); }
-  .scope path { fill: none; stroke: var(--bg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .scope text { font-size: 15px; font-weight: 600; fill: var(--bg); }
-  .arrow path { fill: none; stroke-linecap: butt; }
-  .halo { stroke: var(--bg); stroke-width: 13; }
-  .line { stroke: var(--c); stroke-width: 6; }
-  .support .line { stroke-dasharray: 10 5; }
-  .bombard .line { stroke-dasharray: 3 5; }
-  .faint { opacity: 0.55; }
-  .ghost .line { stroke-width: 4; }
-  .count { font-size: 21px; font-weight: 600; fill: var(--c); stroke: var(--bg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
-  .pull { fill: none; stroke: var(--ink); stroke-width: 5; pointer-events: none; }
+  .peaks { fill: var(--region-lit); }
+  .crossing { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 0.1 9; stroke-linecap: round; }
   .zoom { position: absolute; display: flex; flex-direction: column; }
   .zoom button { width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .zoom button:hover { color: var(--ink); }
   .zoom svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   @media (pointer: coarse) { .zoom button { width: 44px; height: 44px; } .zoom button:not(:last-child) { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .tile polygon { transition: none; } .focus { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .face { transition: none; } .focus { animation: none; } }
 </style>
