@@ -11,7 +11,7 @@
   let data = $state<EconomyData | null>(null);
   $effect(() => void loadEconomyData().then((d) => (data = d)));
   loadTitles();
-  const items = $derived(data ? catalogue(data.config, titles.map).filter((c) => ["keypad", "celebration", "banner", "nodeTheme", "nameOrnament", "lemmaIcon"].includes(c.slot)) : []);
+  const items = $derived(data ? catalogue(data.config, titles.map).filter((c) => ["pictureFrame", "keypad", "celebration", "banner", "nodeTheme", "nameOrnament", "lemmaIcon"].includes(c.slot)) : []);
 </script>
 
 <div class="wrap">
@@ -35,7 +35,7 @@
       </div>
     </section>
     <section>
-      <h2>Frames <span class="muted">Era sets</span></h2>
+      <h2>Name frames <span class="muted">Era sets</span></h2>
       {#each data.config.eras as e (e.id)}<ProfileHero name="Ada ({e.name})" banner={null} frame="frame-{e.id}" title={null} ornament={null} showcase={[]} cards={new Map()} />{/each}
     </section>
   {/if}

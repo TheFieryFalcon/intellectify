@@ -61,8 +61,8 @@ describe("the profile editor's choices (SPEC §13.11)", () => {
     axioms: { list: [{ id: "pairing", name: "Pairing", at: 1000, cosmetics: [{ id: "glow", slot: "nameOrnament", name: "Glow", description: "" }] }] },
     eras: [{ id: "antiquity", name: "Antiquity" }],
   } as unknown as EconomyConfig;
-  it("covers every cosmetic a profile shows, name ornaments included", () => {
-    expect([...PROFILE_SLOTS].sort()).toEqual(["banner", "frame", "nameOrnament", "title"]);
+  it("covers every cosmetic a profile shows, name ornaments and picture frames included", () => {
+    expect([...PROFILE_SLOTS].sort()).toEqual(["banner", "frame", "nameOrnament", "pictureFrame", "title"]);
   });
   it("lists owned items first and keeps locked ones with how to get them", () => {
     expect(profileItems(cfg, {}, "banner", ["waves"]).map((x) => [x.item.id, x.owned])).toEqual([["waves", true], ["rings", false]]);

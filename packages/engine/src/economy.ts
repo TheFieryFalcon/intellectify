@@ -26,9 +26,9 @@ export type TheoremId =
   | "golden"
   | "recurrence";
 
-export type CosmeticSlot = "theme" | "keypad" | "celebration" | "banner" | "nodeTheme" | "frame" | "title" | "lemmaIcon" | "nameOrnament";
+export type CosmeticSlot = "theme" | "keypad" | "celebration" | "banner" | "nodeTheme" | "frame" | "pictureFrame" | "title" | "lemmaIcon" | "nameOrnament";
 /** Cosmetic slots in the Wardrobe; "theme" holds the color, a separate option (SPEC §13.8). */
-export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ["keypad", "celebration", "banner", "nodeTheme", "frame", "title", "lemmaIcon", "nameOrnament"];
+export const COSMETIC_SLOTS: readonly CosmeticSlot[] = ["keypad", "celebration", "banner", "nodeTheme", "pictureFrame", "frame", "title", "lemmaIcon", "nameOrnament"];
 
 export interface TheoremDef {
   id: TheoremId;
@@ -182,7 +182,10 @@ export interface Equipped {
   /** Site color in dark mode; missing in copies saved before it had its own pick, which use `theme` for both. */
   themeDark?: string | null;
   title: string | null;
+  /** The name frame (era sets). */
   frame: string | null;
+  /** Missing in copies saved before picture frames existed. */
+  pictureFrame?: string | null;
   banner: string | null;
   keypad: string | null;
   celebration: string | null;
@@ -238,7 +241,7 @@ export interface EconomyState {
   choicesAt?: number;
 }
 
-export const emptyEquipped = (): Equipped => ({ theme: null, themeDark: null, title: null, frame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
+export const emptyEquipped = (): Equipped => ({ theme: null, themeDark: null, title: null, frame: null, pictureFrame: null, banner: null, keypad: null, celebration: null, nodeTheme: null, lemmaIcon: null, nameOrnament: null, showcase: [] });
 
 export const emptyEconomy = (): EconomyState => ({
   lemmasEarned: 0,

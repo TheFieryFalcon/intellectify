@@ -1217,13 +1217,13 @@ The owner can ban a student who cheats or abuses the site from **monthly problem
 
 ### 12.3 Profile page
 A public profile shows:
-- profile picture (with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
+- profile picture (the first letter of the name on the level tier's color; with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
 - course ranks, plus the tech tree as a read-only view;
 - response-skill ranks;
 - achievements, earned and secret;
 - Elo per game mode, current and peak (§15.7);
 - leaderboard positions;
-- with the economy (§13): banner, framed name and equipped title, the 3-card showcase, the card collection (read-only) and the Axioms proven (§13.11).
+- with the economy (§13): banner, framed picture, framed name, equipped title, the 3-card showcase, the card collection (read-only), and the Axioms proven (§13.11).
 
 Phase 1: `/profile/<uid>` (**Profile** in the header, at every width, links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
@@ -1543,6 +1543,17 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 - **Keypad skins** for the on-screen keypad (§7.2).
 - **Answer celebrations** for correct answers and rank-ups.
 - **Profile banners.**
+- **Picture frames**, around the round profile picture on profiles. The picture is the first letter of the name on the level tier's color until uploads exist ([`change-of-state.md`](change-of-state.md) §11.1).
+
+  | Picture frame | Design | Price |
+  |---|---|---|
+  | **Ring** | Two plain rings | 6 k∴ |
+  | **Protractor** | Sixty ticks around the edge | 30 k∴ |
+  | **Hexagon** | A hexagon around the circle | 120 k∴ |
+  | **Scallop** | A rippling edge of twelve lobes | 500 k∴ |
+  | **Star** | Sixteen points | 1.5 M∴ |
+  | **Satellites** | Three dots in a slow orbit, still with reduced motion | 4 M∴ |
+
 - **Tech-tree node themes.**
 - **For Change of State** (with Phase 3): line-up banners, entrances, city styles, victory effects, and betrayal effects ([`change-of-state.md`](change-of-state.md) §11.2).
 
@@ -1550,7 +1561,7 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 
 **Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. Each mode of a color is Light or Dark (Eclipse and Midnight Blue are Dark in both), and difficulty and tier colors (§16.1) use the matching set. **Light mode and dark mode each have their own pick** (Default or any owned color), made in **Shop › Colors** or **Settings › General**; each applies only in its mode, so picking Eclipse for light mode keeps the site dark. Equipping an Axiom's color from its celebration sets it for both. Accounts saved before the split use their one color for both until either pick changes. The hub keeps its archive look whatever the color.
 
-Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
+Name frames come only from era sets and picture frames only from the Shop, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
 
 ### 13.9 Titles
 - **Every Tanzanite, Vibranium, Solarium and Antimatter achievement unlocks one unique title, and so do six Axioms** (Infinity, Choice, Inaccessible, Measurable, Huge, Rank-into-Rank). Titles can't be bought or dropped, so a title always means its feat.
@@ -1637,12 +1648,12 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
   - theorem levels, institutes built and Conjectures proven;
   - unopened packs per era, packs opened per era and Diamond and Platinum pity counters per era;
   - cards (id → count, foil) and staff slots per institute (slot → card id);
-  - owned cosmetics, unlocked titles and the equipped title, frame, banner, keypad skin, celebration, node theme, showcase and colors (`theme` for light mode, `themeDark` for dark mode);
+  - owned cosmetics, unlocked titles and the equipped title, name frame, picture frame, banner, keypad skin, celebration, node theme, showcase and colors (`theme` for light mode, `themeDark` for dark mode);
   - `lastVisit`: the balance, lifetime Lemmas and Research credited at the end of the last visit to the site, for the hub's **Since last visit** line (§13.11). It is written whenever the page is hidden or closed.
 - **Balance** = `lemmasEarned − lemmasSpent`.
 - **Firestore rules** refuse any write that lowers `lemmasEarned`, `lemmasSpent`, `axiomsProven` or a packs-opened count, or that makes `lemmasSpent` exceed `lemmasEarned`. This is the same guard as XP (§17.2). A purchase raises `lemmasSpent`, so every counter only goes up.
 - **Saving:** changes are saved in the same batched write as XP and the public mirror (§12.2).
-- **Public mirror:** `publicProfiles/{uid}` gains the equipped title, frame, banner and showcase; the collection (card ids, with a foil flag; about 170 ids at most, well within a document); `lemmasEarned`; and `axiomsProven`. These feed the profile's collection and the **Cards collected**, **Lifetime Lemmas** and **Axioms** boards (§12.2). Theorems, institutes, staff and the balance stay private.
+- **Public mirror:** `publicProfiles/{uid}` gains the equipped title, name frame, picture frame, banner, and showcase; the collection (card ids, with a foil flag; about 170 ids at most, well within a document); `lemmasEarned`; and `axiomsProven`. These feed the profile's collection and the **Cards collected**, **Lifetime Lemmas** and **Axioms** boards (§12.2). Theorems, institutes, staff and the balance stay private.
 - **Logic:** formulas (earn rates, Research, Conjectures, theorem costs and effects, corollaries, Axioms, pack rolls) are pure functions in `packages/engine/src/economy.ts`, unit-tested like `level.ts`. Theorem, institute, Conjecture, Axiom (thresholds, cosmetics, titles), pack and shop values live in `content/economy.yaml`.
 - **Implementation notes:**
   - The store is `apps/web/src/lib/economy.svelte.ts`, created with the profile. Every XP grant names its source (question, quiz, daily, rank-up, achievement, other) and pays its Lemmas there; awards that arrive before the economy loads wait for it.
@@ -1749,21 +1760,22 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 
 #### Shop
 Three sub-tabs.
-- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, name frame, title, Lemma icon, and name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
+- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, picture frame, name frame, title, Lemma icon, and name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
 - **Shop:** buyable designs on category shelves, each with its price, **Preview** and **Buy** (**Owned** once bought).
 - **Colors:** every color with a light and a dark swatch, **Buy** or two toggles, **Light** and **Dark**, that equip it for that mode, and **Default** with the same toggles; Axiom colors show their condition.
 - **Preview** opens a sheet with a live sample, and **Buy** is available there:
   - a keypad skin as a working mini keypad;
   - a celebration played on a sample answer, with **Replay**;
+  - a picture frame on the student's own picture;
   - a banner as a profile hero with the student's own name;
   - a node theme on one section of the student's real map.
 
 #### Profile hero
-- **Layout:** the banner runs across the top. The name sits in its frame, with the equipped title under it, overlapping the banner's lower edge. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
+- **Layout:** the banner runs across the top. The picture and the name, each in its frame, overlap the banner's lower edge, with the equipped title under the name. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
 - **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. One **Edit profile** button, on the banner, opens the profile editor.
 - **Profile editor:** one sheet, also opened from **Settings** and by `?edit` on your own profile (so Back closes it).
-  - **Live preview** of the banner, framed name, title, and showcase stays at the top while the choices scroll.
-  - **Tabs:** Name, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
+  - **Live preview** of the banner, framed picture, framed name, title, and showcase stays at the top while the choices scroll.
+  - **Tabs:** Name, Picture frame, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
   - **Saving:** the name saves with **Save**; everything else saves at once with the next batched write.
   - If the economy hasn't loaded, or failed to, only the name can be edited.
 

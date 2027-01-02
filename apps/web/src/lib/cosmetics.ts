@@ -22,6 +22,7 @@ export const SLOT_NAME: Record<CosmeticSlot, string> = {
   celebration: "Celebration",
   banner: "Banner",
   nodeTheme: "Node theme",
+  pictureFrame: "Picture frame",
   frame: "Name frame",
   title: "Title",
   lemmaIcon: "Lemma icon",
@@ -41,7 +42,7 @@ export function catalogue(cfg: EconomyConfig, titles: Record<string, TitleInfo>)
 }
 
 /** What a profile shows, in the order the profile editor lists it (SPEC §13.11). */
-export const PROFILE_SLOTS = ["title", "banner", "frame", "nameOrnament"] as const satisfies readonly CosmeticSlot[];
+export const PROFILE_SLOTS = ["pictureFrame", "title", "banner", "frame", "nameOrnament"] as const satisfies readonly CosmeticSlot[];
 export type ProfileSlot = (typeof PROFILE_SLOTS)[number];
 
 /** A slot's items for the profile editor: the owned ones first, each group in catalog order. */

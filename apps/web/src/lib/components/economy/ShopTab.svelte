@@ -22,8 +22,8 @@
   let sub = $state<"wardrobe" | "shop" | "colors">("wardrobe");
   let preview = $state<CosmeticEntry | null>(null);
   const all = $derived(catalogue(cfg, titles.map));
-  const SHOP_SLOTS: CosmeticSlot[] = ["banner", "keypad", "celebration", "nodeTheme"];
-  const PREVIEWABLE: CosmeticSlot[] = ["banner", "keypad", "celebration", "nodeTheme", "lemmaIcon", "nameOrnament"];
+  const SHOP_SLOTS: CosmeticSlot[] = ["pictureFrame", "banner", "keypad", "celebration", "nodeTheme"];
+  const PREVIEWABLE: CosmeticSlot[] = ["pictureFrame", "banner", "keypad", "celebration", "nodeTheme", "lemmaIcon", "nameOrnament"];
   const owns = (c: CosmeticEntry) => economy.ownedIn(c.slot).includes(c.id);
   const equippedIn = (slot: CosmeticSlot) => (s.equipped[slot] as string | null | undefined) ?? null;
   const colorOwned = (c: ColorDef) => s.owned.includes(c.id);

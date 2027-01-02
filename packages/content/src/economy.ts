@@ -33,6 +33,7 @@ export const STYLE_KINDS: Record<string, string[]> = {
   nodeTheme: ["palette", "geo"],
   lemmaIcon: ["glyph"],
   nameOrnament: ["gradient", "glow", "shimmer"],
+  pictureFrame: ["geo"],
 };
 /** Geometric shop patterns the app draws in the student's color, by slot. */
 export const GEO_PATTERNS: Record<string, string[]> = {
@@ -40,6 +41,7 @@ export const GEO_PATTERNS: Record<string, string[]> = {
   keypad: ["outline", "pill", "inset", "tinted", "block"],
   celebration: ["ripple", "burst", "squares", "shards", "orbit"],
   nodeTheme: ["outline", "bold", "dotted", "lattice", "glow"],
+  pictureFrame: ["ring", "ticks", "hexagon", "scallop", "star", "satellites"],
 };
 const style = z.object({
   kind: z.string(),
@@ -189,7 +191,7 @@ export function loadEconomy(contentDir: string, skillIds: Set<string>, achieveme
   const cj = cfg.conjectures.list;
   if (cj.length !== 12) e(`there must be 12 Conjectures (found ${cj.length})`);
   if (cj.slice(0, -1).some((c) => c.proved === null)) e("only the last Conjecture can still be open (proved: null)");
-  // Cosmetics: unique ids; no frames, titles, icons or ornaments in the shop.
+  // Cosmetics: unique ids; no name frames, titles, icons or ornaments in the shop.
   const cosmeticIds = [...cfg.shop.map((c) => c.id), ...ax.flatMap((a) => a.cosmetics.map((c) => c.id)), ...cfg.eras.map((x) => `frame-${x.id}`)];
   // Styles: a kind the app draws for that slot, with enough colors (or a known pattern).
   const NEED: Record<string, number> = { palette: 4, glyph: 1, gradient: 1, glow: 1, shimmer: 2 };
@@ -217,7 +219,7 @@ export function loadEconomy(contentDir: string, skillIds: Set<string>, achieveme
   cosmeticIds.push(...(cfg.colors ?? []).map((c) => c.id));
   const dup = cosmeticIds.filter((id, i) => cosmeticIds.indexOf(id) !== i);
   if (dup.length) e(`duplicate cosmetic ids: ${[...new Set(dup)].join(", ")}`);
-  for (const c of cfg.shop) if (!["keypad", "celebration", "banner", "nodeTheme"].includes(c.slot)) e(`shop item ${c.id}: ${c.slot} can't be bought`);
+  for (const c of cfg.shop) if (!["keypad", "celebration", "banner", "nodeTheme", "pictureFrame"].includes(c.slot)) e(`shop item ${c.id}: ${c.slot} can't be bought`);
   for (const a of ax) for (const c of a.cosmetics) if (["theme", "frame", "title"].includes(c.slot)) e(`Axiom ${a.name}: ${c.id} can't be a ${c.slot} (colors are listed separately)`);
 
   // Titles (SPEC §13.9): every Tanzanite-and-up achievement has one, no lower tier does, and all are unique.
