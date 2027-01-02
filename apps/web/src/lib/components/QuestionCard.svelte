@@ -32,6 +32,7 @@
   /**
    * `previous`: the answers from an earlier try (as given to `onresolve`), put back so "Try again" can build on them.
    * `mode`: the rules this question was served under. `onattempt`: called after every attempt that counts.
+   * `attempts`: a limit on every part in place of its tier's (one in Change of State).
    */
   let {
     question,
@@ -40,6 +41,7 @@
     previous,
     mode = "normal",
     onattempt,
+    attempts,
   }: {
     question: QuestionT;
     onresolve: (parts: PartResult[], answers: string[]) => void | Promise<void>;
@@ -47,6 +49,7 @@
     previous?: string[];
     mode?: AnswerMode;
     onattempt?: () => void;
+    attempts?: number;
   } = $props();
   // Glossary terms in this question mean its own section's ones (SPEC §3.1).
   setGlossarySkill(() => question.skills.primary);
@@ -142,9 +145,9 @@
     const p = question.parts[i];
     return { type: p?.answer?.type, options: p?.options?.length };
   };
-  const allowedFor = (i: number) => maxAttempts(partTiers[i] ?? tier, mode, kindOf(i));
+  const allowedFor = (i: number) => attempts ?? maxAttempts(partTiers[i] ?? tier, mode, kindOf(i));
   /** The header's count: one part's own limit, or the tier's when every part shares it. */
-  const allowed = $derived(question.parts.length === 1 ? allowedFor(0) : maxAttempts(tier, mode));
+  const allowed = $derived(question.parts.length === 1 ? allowedFor(0) : (attempts ?? maxAttempts(tier, mode)));
   /** Normal mode's limit for a part: where Iterate Mode's stuck prompt appears (§7). */
   const normalLimit = (i: number) => maxAttempts(partTiers[i] ?? tier);
   /** The stuck prompt for this question, once shown: Tutorial for Tier ≤ 3, Share for Tier ≥ 4. */
@@ -275,7 +278,7 @@
       {#if question.requiresCalculator}<span class="muted">Calculator</span>{/if}
       {#if paperFirst(question)}<PaperFirst />{/if}
       {#if iterate}<span class="chip iterate" title={ITERATE_FACTS}>Iterate</span>{/if}
-      {#if !resolved && (!mixed || iterate)}<span class="muted attempts">{allowed === Infinity ? "Unlimited attempts" : iterate ? `${allowed} attempt${allowed === 1 ? "" : "s"}` : `${allowed} attempt${allowed === 1 ? "" : "s"} per part`}</span>{/if}
+      {#if !resolved && (!mixed || iterate || attempts)}<span class="muted attempts">{allowed === Infinity ? "Unlimited attempts" : iterate ? `${allowed} attempt${allowed === 1 ? "" : "s"}` : `${allowed} attempt${allowed === 1 ? "" : "s"} per part`}</span>{/if}
     </div>
     {#if paperFirst(question)}<PaperTip />{/if}
   {/if}

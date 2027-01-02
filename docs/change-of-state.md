@@ -212,7 +212,7 @@ Three steps, in order: **Replay → Supply → Orders**. Only orders are locked 
 ### 7.1 Supply
 
 - **One question a turn.** Choose a tier (1 to 4, with its pay: 3, 9, 18, 30) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
-- **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Give up, no Iterate Mode. A half-typed answer is kept.
+- **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Iterate Mode. **Give up** counts as a wrong answer. A half-typed answer is kept.
 - **The answer** shows at once: **+18 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Go to orders**.
 - **Skipping it:** **Go to orders** is always there. Before the question is opened it asks **Skip this turn's question?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
 - **Privacy:** other players see your reserve as the last turn left it. They learn what you earned when the turn resolves.
@@ -433,7 +433,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 
 - Designs are simple geometry drawn in the player's game color, like the Shop's others. A city, a home city, and a fort stay easy to tell apart in every city style, at the smallest marker size.
 - Effects last 3 seconds at most. Reduced motion shows a still frame.
-- `/dev/cosmetics` previews every item, and `/dev/game` shows the map, line-up, replay, and result with sample data.
+- `/dev/cosmetics` previews every item, and `/dev/game` shows every screen with a sample game, whose buttons work but save nothing.
 
 ## 12. Learning the game
 
@@ -502,6 +502,8 @@ Opened from the top bar, over the map.
 - **Reduced motion** is covered for the line-up, replay, and every effect.
 
 ## 16. Build order
+
+The laptop screens come first, on `/dev/game` with a sample game (**built, in review**). The steps below connect them to real games.
 
 1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait (**built**).
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.

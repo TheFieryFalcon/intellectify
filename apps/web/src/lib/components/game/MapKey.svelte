@@ -5,7 +5,7 @@
 </script>
 
 <ul>
-  {#each PLAYER_LOOKS as look, i}
+  {#each PLAYER_LOOKS.slice(0, players.length) as look, i}
     <li><svg viewBox="-30 -30 60 60" aria-hidden="true"><path d={markerPath(i)} style:fill="var({look.color})" /></svg>{players[i]} troops</li>
   {/each}
   <li><svg viewBox="-30 -30 60 60" aria-hidden="true"><path class="neutral" d={markerPath(null)} /></svg>Neutral troops</li>

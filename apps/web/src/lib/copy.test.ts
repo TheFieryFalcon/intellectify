@@ -8,6 +8,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { TIPS } from "./game/tips.svelte";
 import { ITERATE_FACTS } from "./iterate.svelte";
 
 const SRC = fileURLToPath(new URL("..", import.meta.url));
@@ -19,7 +20,7 @@ const svelteFiles = (dir: string): string[] =>
 
 /** Literal tip texts: `<HelpTip text="…">`, `title="…"` and the Lemma hub's notes (bound values are checked where they're defined). */
 function tips(): { file: string; text: string }[] {
-  const out: { file: string; text: string }[] = [];
+  const out: { file: string; text: string }[] = Object.values(TIPS).map((text) => ({ file: join(SRC, "lib/game/tips.svelte.ts"), text }));
   for (const file of svelteFiles(SRC)) {
     const src = readFileSync(file, "utf8");
     // Shared tip texts written into a longer tip count in full.
