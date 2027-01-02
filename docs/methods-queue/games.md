@@ -75,7 +75,7 @@ The games above were on random square grids. This one was on the game's own Stra
 
 - **Constantinople was worth fighting over:** it changed hands 8 times, more than any other city.
 - **The sea crossings and colonies went unused:** nobody researched Navigation or Colonies.
-- **The far east stayed neutral:** Hangzhou, Krakow, and Luoyang were never taken, and Samarkand, a start nobody had, fell only on turn 33. Ada started next to it all and stopped at 3 cities.
+- **The far east stayed neutral:** Hangzhou, Krakow, and Luoyang were never taken, and Samarkand, a start nobody had, fell only on turn 33. Ada started closest to them and stopped at 3 cities.
 - **Small raids decided most of the land:** 106 of 182 captures were by armies of 5 or fewer, 49 of them by a single troop.
 
 ## Needs the Owner
