@@ -147,7 +147,7 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 | Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.90 | 0.94 |
 | Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.13 | 1.27 |
 
-Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Three games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, and two with four ended in outright wins. People haven't played it yet.
+Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
 
 ## 6. Screens
 
