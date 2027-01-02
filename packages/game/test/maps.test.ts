@@ -125,10 +125,10 @@ describe("Continents", () => {
   const continents = files.find((f) => f.id === "continents")!;
   const map = readMap(continents);
   const all = lands(map);
-  it("has 81 regions, 27 cities, and 8 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([81, 27, 8]));
-  it("has home continents with 4 starts each, and a middle one and two groups of islands with none", () => {
+  it("has 81 regions, 27 cities, and 9 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([81, 27, 9]));
+  it("has home continents with 4 and 5 starts, and a middle one and two groups of islands with none", () => {
     expect(all.map((l) => l.length)).toEqual([32, 30, 13, 3, 3]);
-    expect(all.map((l) => l.filter((r) => map.starts.includes(r)).length)).toEqual([4, 4, 0, 0, 0]);
+    expect(all.map((l) => l.filter((r) => map.starts.includes(r)).length)).toEqual([4, 5, 0, 0, 0]);
   });
   it("makes the middle continent the richest, and leaves the islands for colonies", () => {
     const share = (l: Region[]) => l.filter((r) => map.cities.includes(r)).length / l.length;

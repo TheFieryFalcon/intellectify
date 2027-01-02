@@ -188,13 +188,27 @@ Wins are as in §5.6, from 1,600 bot games, and the starts are still being evene
 
 ### 5.8 Continents (6–7 players)
 
-`content/change-of-state/maps/continents.json`. 81 regions, 27 cities (8 starts and 19 city-states), 7 mountains, and 13 sea crossings. Five lands, and only Navigation leads from one to another:
+`content/change-of-state/maps/continents.json`. 81 regions, 27 cities (9 starts and 18 city-states), 7 mountains, and 13 sea crossings. Five lands, and only Navigation leads from one to another:
 
-- **Two home continents,** west (32 regions) and east (30), with four starts each. At least two players always share one, so there's a rival to meet before anyone sails.
+- **Two home continents,** west (32 regions, four starts) and east (30 regions, five starts). Seven players always leave a rival on each. With six, a player has the west to themselves only if the other five take every start in the east.
 - **The middle continent** has 13 regions and 6 cities, more for its size than anywhere else, and nobody starts there. Each home continent has crossings to it.
 - **Two groups of three islands,** north and south, with no cities: stepping stones, and room for colonies.
 
 An outright win takes 14 cities, more than any one continent has, so it takes Navigation too.
+
+| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 6 players | With 7 |
+|---|---|---|---|---|---|
+| Edinburgh | West: north coast, by the crossing to the northern islands | 1, 2 | Paris, 4 | 1.16 | 1.14 |
+| Paris | West: northwest coast | 2, 3 | Edinburgh, 4 | 1.05 | 0.94 |
+| Toledo | West: the middle of the coast | 2, 3 | Paris, 4 | 0.98 | 0.78 |
+| Timbuktu | West: south, by the crossing to the southern islands | 1, 2 | Toledo, 4 | 1.14 | 1.27 |
+| Samarkand | East: north coast | 2, 2 | Luoyang, 4 | 1.08 | 1.12 |
+| Luoyang | East: northeast coast | 3, 4 | Samarkand, 4 | 0.97 | 0.96 |
+| Baghdad | East: west coast, between three rivals | 3, 4 | Cairo, 4 | 0.81 | 0.74 |
+| Hangzhou | East: southeast corner, with a single border | 1, 2 | Baghdad, 4 | 0.87 | 0.94 |
+| Cairo | East: south coast | 1, 2 | Baghdad, 4 | 0.95 | 1.11 |
+
+Wins are as in §5.6, from 4,000 bot games at each number of players. Twelve regions can take a colony: all six islands, and Northumbria (York), Sogdia (Bukhara), Andalusia (Seville), Attica (Athens), Kansai (Kyoto), and Egypt (Memphis). The bots win 86% of games on points, 8–9% by science, and 2–4% outright, and four in five players research Navigation. Defensive science wins less than half its fair share, since it needs a second city. Only bots have played it.
 
 ## 6. Screens
 
