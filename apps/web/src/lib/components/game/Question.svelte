@@ -16,11 +16,11 @@
 <div class="over">
   <div class="sheet" role="dialog" aria-label="This turn's question">
     <header>
-      <p><span class="muted">For</span> <b>{RULES.pay[supply.tier]} {what}</b></p>
+      <p class="stake"><b>{RULES.pay[supply.tier]}</b> {what}</p>
       <button class="btn" onclick={() => (board.away = true)}>Map</button>
     </header>
     {#if supply.step === "answered"}
-      <p class="paid" class:good={supply.correct} role="status">{supply.correct ? `+${RULES.pay[supply.tier]} ${what}` : "Incorrect"}</p>
+      <p class="paid" role="status">{supply.correct ? `+${RULES.pay[supply.tier]} ${what}` : "Incorrect"}</p>
       {#if result}<ResultRow outcome={supply.correct ? 1 : 0} {...result} lemmas={0} peeked={false} />{/if}
     {/if}
     {#if question}
@@ -35,16 +35,16 @@
 </div>
 
 <style>
-  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 24px 32px; background: var(--bg); }
-  .sheet { max-width: 720px; margin: 0 auto; display: grid; gap: 18px; }
-  header { display: flex; justify-content: space-between; align-items: center; }
+  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 10px 36px 36px; background: var(--bg); }
+  .sheet { max-width: 720px; display: grid; gap: 18px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
   header p { margin: 0; }
-  .paid { margin: 0; font-size: 26px; font-weight: 600; color: var(--bad); }
-  .paid.good { color: var(--good); }
-  .solution { padding: 0 0 8px; }
-  h3 { margin: 0 0 8px; font-size: 15px; }
+  .stake { font-size: 24px; }
+  .stake b { font-size: 72px; line-height: 0.95; letter-spacing: -0.05em; }
+  .paid { margin: 0; font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  h3 { margin: 0 0 8px; font-size: 24px; }
   .sheet :global(.step-chip) { border: 0; padding: 0; background: none; color: var(--ink); }
-  .sheet :global(math-field::part(menu-toggle)) { color: var(--muted); }
+  .sheet :global(math-field::part(menu-toggle)) { color: var(--ink); }
   .sheet > :global(article.question) { border: 0; padding: 0; background: none; box-shadow: none; }
   .sheet > .btn { justify-self: start; }
 </style>

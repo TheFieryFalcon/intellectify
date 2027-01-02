@@ -109,15 +109,15 @@
 <style>
   dl { margin: 0 0 20px; display: grid; gap: 6px; }
   dl div { display: flex; justify-content: space-between; gap: 16px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; text-align: right; }
+  dt { }
+  dd { margin: 0; text-align: right; font-weight: 600; font-size: 20px; }
   p { margin: 0 0 14px; }
   :global(.tip) { margin-bottom: 16px !important; }
   .acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
   .bad { color: var(--bad); }
   form { display: grid; gap: 22px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-  legend { padding: 0; color: var(--muted); margin-bottom: 5px; }
-  h3 { margin: 0 0 6px; font-size: 15px; }
+  legend { padding: 0; margin-bottom: 5px; }
+  h3 { margin: 0 0 8px; font-size: 30px; }
   ul { list-style: none; margin: 0 0 14px; padding: 0; }
 </style>

@@ -3,6 +3,7 @@
   import { checkOrders, nameOf, seats, type Region } from "@intellectify/game";
   import { seatsOf, type Board } from "$lib/game/board.svelte";
   import { orderLabel, type Message, type Suggested } from "$lib/game/view";
+  import { lookColor } from "./mapParts";
   import Marker from "./Marker.svelte";
 
   let { board, tall, ontall }: { board: Board; tall: boolean; ontall: () => void } = $props();
@@ -103,7 +104,7 @@
         {#if m.from === null}<p class="note muted">{m.text}</p>
         {:else}
           <div class="message" class:mine={m.from === board.you}>
-            {#if messages[i - 1]?.from !== m.from}<span class="from"><Marker look={board.look(m.from)} size={12} />{board.name(m.from)}</span>{/if}
+            {#if messages[i - 1]?.from !== m.from}<span class="from" style:color={lookColor(board.look(m.from))}>{board.name(m.from)}</span>{/if}
             {#if m.text}<p>{#each pieces(m.text) as x}{#if x.r}<button class="link" onclick={() => go(x.r!)}>{x.x}</button>{:else}{x.x}{/if}{/each}</p>{/if}
             {#if m.orders?.length}
               <div class="suggested">
@@ -139,30 +140,30 @@
   .tabs { flex: none; display: flex; align-items: baseline; padding: 10px 20px 8px; }
   .scroll { flex: 1; display: flex; align-items: baseline; gap: 14px; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; }
-  .tabs button { border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; }
+  .tabs button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   .tabs button:hover { color: var(--ink); }
-  .tab.on button:first-child { color: var(--ink); font-weight: 600; }
+  .tab.on button:first-child { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 5px; }
   .tabs .x { padding-left: 5px; font-size: 15px; }
   .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-left: 4px; vertical-align: 3px; }
   .grow svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.3; }
   .messages > :first-child { margin-top: auto; }
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .from { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .from { font-weight: 600; font-size: 20px; line-height: 1.1; letter-spacing: -0.02em; }
   .note, .typing { margin: 0; }
   .link { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-  .suggested { margin-top: 4px; font-size: 13px; }
+  .suggested { margin-top: 4px; font-size: 15px; }
   .suggested > p { margin: 4px 0 0; }
   .bad { color: var(--bad); }
   .orders { list-style: none; margin: 0; padding: 0; }
   .orders li { display: grid; grid-template-columns: 30px 1fr; gap: 0 8px; padding: 1px 0; }
   .orders li span:last-child { grid-column: 2; }
   .do { display: flex; gap: 16px; flex-wrap: wrap; }
-  .do .btn { padding: 2px 0; font-size: 13px; }
+  .do .btn { padding: 2px 0; font-size: 15px; }
   form { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 4px 20px 16px; }
   form .suggested { width: 100%; margin: 0; }
   textarea { flex: 1; min-width: 90px; font: inherit; color: var(--ink); resize: none; field-sizing: content; max-height: 90px; }
-  form .btn.primary { background: none; color: var(--ink); padding: 4px 0; }
+  form .btn.primary { background: none; color: var(--ink); padding: 2px 0; font-size: 16px; text-decoration: underline; }
   .match { position: absolute; left: 20px; bottom: 100%; border: 0; background: var(--bg); color: var(--ink); padding: 3px 8px 3px 0; cursor: pointer; }
   kbd { font: inherit; color: var(--muted); margin-left: 6px; }
   .pick { padding: 8px 20px; display: grid; gap: 8px; overflow-y: auto; }

@@ -6,7 +6,7 @@
   import type { DrawnMap } from "$lib/game/maps";
   import { listed, ordinal, type Person } from "$lib/game/view";
   import GameMap from "./GameMap.svelte";
-  import Marker from "./Marker.svelte";
+  import { lookColor } from "./mapParts";
   import { reduceMotion } from "./motion";
   import RollNumber from "./RollNumber.svelte";
 
@@ -70,14 +70,14 @@
   });
 </script>
 
-<div class="starts plain">
+<div class="starts plain" style:--me={you === null ? null : lookColor(people[you]!.look)}>
   <header>
     <h1>Starts</h1>
     <ol class="slots" aria-label="Order of picking starts">
       {#each draft.slots as q, i}
         {@const open = turn?.picks === "slot" && mine && q === null && settled}
-        <li class:now={turn?.picks === "start" && turn.seat === q}>
-          <button disabled={!open} class:open onclick={() => onpick(i)}><span>{i === draft.slots.length - 1 ? "Last" : ordinal(i + 1)}</span><b>{#if q !== null}<Marker look={people[q]!.look} size={12} />{people[q]!.name}{:else if open}Pick{/if}</b></button>
+        <li class:now={turn?.picks === "start" && turn.seat === q} class:block={q !== null} style:--c={q === null ? null : lookColor(people[q]!.look)}>
+          <button disabled={!open} class:open onclick={() => onpick(i)}><span>{i === draft.slots.length - 1 ? "Last" : ordinal(i + 1)}</span><b>{#if q !== null}{people[q]!.name}{:else if open}Pick{/if}</b></button>
         </li>
       {/each}
     </ol>
@@ -94,11 +94,11 @@
       onselect={(r) => (look = r && map.starts.includes(r) ? r : null)}
       insets={{ left: 268 }}
     />
+    <div class="side">
     <ul class="rolls" aria-label="Rolls">
       {#each order as q (q)}
         {@const p = people[q]!}
-        <li animate:flip={{ duration: reduceMotion() ? 0 : 600 }} class:you={q === you}>
-          <Marker look={p.look} />
+        <li animate:flip={{ duration: reduceMotion() ? 0 : 600 }} class="block" style:--c={lookColor(p.look)}>
           <span class="name">{p.name}{#if tied(q) !== null}<em>Tied at {tied(q)}</em>{/if}</span>
           {#if !(q === you && tied(q) !== null)}<span class="numbers">{#each draft.rolls[q]! as n, i (i)}<RollNumber value={n} />{/each}</span>{/if}
           {#if q === you && mine && turn?.picks === "roll"}<button class="btn primary" onclick={onroll}>{draft.rolls[q]!.length ? "Roll again" : "Roll"}</button>{/if}
@@ -108,7 +108,7 @@
     {#if look && steps}
       <div class="card">
         <h2>{map.names[look]}</h2>
-        {#if draft.homes.includes(look)}<p class="who"><Marker look={people[draft.homes.indexOf(look)]!.look} />{people[draft.homes.indexOf(look)]!.name}'s</p>{/if}
+        {#if draft.homes.includes(look)}<p class="who">{people[draft.homes.indexOf(look)]!.name}'s</p>{/if}
         <dl>
           <dt>City-states within 2</dt><dd>{steps.states.length ? steps.states.map((c) => map.names[c]).join(", ") : "None"}</dd>
           <dt>Borders</dt><dd>{steps.near.map((n) => map.names[n]).join(", ")}</dd>
@@ -117,37 +117,40 @@
         {#if mine && turn?.picks === "start" && free.includes(look)}<button class="btn primary" onclick={() => { onpick(look!); look = null; }}>Start in {map.names[look]}</button>{/if}
       </div>
     {/if}
+    </div>
   </main>
 </div>
 
 <style>
   .starts { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  header { flex: none; height: 64px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line); }
-  h1 { margin: 0; font-size: 15px; }
-  .slots { list-style: none; display: flex; gap: 32px; margin: 0; padding: 0; }
-  .slots button { display: grid; text-align: left; min-width: 48px; padding: 0; border: 0; background: none; color: var(--muted); line-height: 1.4; }
-  .slots b { font-weight: 500; display: flex; align-items: center; gap: 6px; color: var(--ink); min-height: 20px; }
-  .slots .open { cursor: pointer; }
-  .slots .open b { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); }
-  .slots .open:hover b { text-decoration-color: currentColor; }
-  .slots .now b { font-weight: 700; }
-  .now-what { justify-self: end; display: flex; align-items: baseline; gap: 14px; }
-  .now-what span { min-width: 20px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-  .now-what .low { color: var(--bad); font-weight: 600; }
+  header { flex: none; height: 64px; display: flex; align-items: stretch; gap: 32px; padding-left: 20px; }
+  h1 { margin: 0; align-self: center; width: 216px; font-size: 28px; }
+  .slots { list-style: none; display: flex; margin: 0; padding: 0; }
+  .slots li { display: grid; width: 112px; }
+  .slots button { display: grid; align-content: center; text-align: left; padding: 0 14px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.15; }
+  .slots li:not(.block) + li:not(.block) button { box-shadow: inset 2px 0 var(--bg); }
+  .slots .block button { background: none; }
+  .slots b { min-height: 22px; font-size: 20px; letter-spacing: -0.02em; font-weight: 600; }
+  .slots .open { cursor: pointer; background: var(--ink); color: var(--bg); }
+  .slots .now { width: 160px; }
+  .slots .now b { font-size: 32px; line-height: 0.95; }
+  .now-what { margin-left: auto; padding-right: 20px; align-self: center; display: flex; align-items: center; gap: 16px; font-size: 20px; }
+  .now-what span { min-width: 48px; text-align: right; font-size: 52px; line-height: 1; letter-spacing: -0.05em; font-weight: 600; }
+  .now-what .low { color: var(--bad); }
   main { position: relative; flex: 1; overflow: hidden; }
-  .rolls { position: absolute; left: 20px; top: 20px; width: 236px; list-style: none; margin: 0; padding: 0; background: var(--bg); }
-  .rolls li { display: flex; align-items: center; gap: 9px; height: 46px; background: var(--bg); }
-  .name { flex: 1; display: grid; line-height: 1.3; }
-  .you .name { font-weight: 600; }
-  em { white-space: nowrap; font-style: normal; font-weight: 400; font-size: 13px; color: var(--muted); }
-  .numbers { display: flex; align-items: baseline; gap: 8px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-  .numbers > :global(span:not(:last-child)) { font-size: 14px; font-weight: 400; }
-  .rolls .btn { padding: 6px 14px; }
-  .card { position: absolute; left: 20px; bottom: 20px; width: 236px; background: var(--bg); }
-  h2 { margin: 0 0 6px; font-size: 18px; }
+  .side { position: absolute; inset: 0 auto 0 0; width: 268px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: var(--bg); overflow-y: auto; }
+  .rolls { list-style: none; margin: 0; padding: 0; }
+  .rolls li { display: flex; align-items: center; gap: 9px; min-height: 58px; padding: 4px 20px 6px; }
+  .name { flex: 1; display: grid; font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+  em { white-space: nowrap; font-style: normal; font-weight: 400; font-size: 16px; letter-spacing: 0; }
+  .numbers { display: flex; align-items: baseline; gap: 10px; }
+  .numbers > :global(span:not(:last-child)) { font-size: 18px !important; font-weight: 400; text-decoration: line-through; letter-spacing: 0; }
+  .rolls .btn { font-size: 24px; }
+  .card { padding: 0 0 0 20px; }
+  h2 { margin: 0 0 6px; font-size: 38px; letter-spacing: -0.04em; }
   .who { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
-  dl { margin: 0 0 14px; }
-  dt { color: var(--muted); margin-top: 6px; }
+  dl { margin: 0 0 14px; line-height: 1.25; }
+  dt { font-style: italic; margin-top: 6px; }
   dd { margin: 0; }
-  .card .btn { width: 100%; justify-content: center; }
+  .card .btn { margin-left: -20px; width: calc(100% + 20px); min-height: 76px; align-items: flex-end; justify-content: flex-start; padding: 12px 20px 14px; font-size: 26px; letter-spacing: -0.02em; font-weight: 600; background: var(--me); color: var(--bg); }
 </style>

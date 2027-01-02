@@ -1,14 +1,12 @@
 <script lang="ts">
-  /** A line-up card's background, drawn in the player's game color (docs/change-of-state.md §11.2). */
-  import { lookColor } from "./mapParts";
-  let { id, look }: { id: string; look: number } = $props();
+  /** A line-up card's background, drawn on the player's game color (docs/change-of-state.md §11.2). */
+  let { id }: { id: string } = $props();
   const uid = Math.random().toString(36).slice(2, 8);
   const n = (count: number) => Array.from({ length: count }, (_, i) => i);
   const wave = (y: number, k: number) => `M-10 ${y}` + n(12).map((i) => `q15 ${(i + k) % 2 ? 13 : -13} 30 0`).join("");
 </script>
 
-<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style:--c={lookColor(look)}>
-  <rect width="240" height="300" class="base" />
+<svg viewBox="0 0 240 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   {#if id === "meridians"}{#each n(7) as i}<ellipse cx="120" cy="92" rx={i * 27} ry="162" />{/each}{#each n(7) as i}<path d="M-50 {-50 + i * 48}Q120 {-15 + i * 36} 290 {-50 + i * 48}" />{/each}
   {:else if id === "compass"}
     <circle cx="120" cy="92" r="84" /><circle cx="120" cy="92" r="66" /><circle cx="120" cy="92" r="128" />
@@ -22,9 +20,8 @@
 </svg>
 
 <style>
-  svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  svg { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
   svg :global(*) { vector-effect: non-scaling-stroke; }
-  .base { fill: color-mix(in srgb, var(--c) 14%, var(--bg)); stroke: none; }
-  ellipse, circle, path { fill: none; stroke: var(--c); stroke-opacity: 0.22; stroke-width: 1; }
-  .solid { fill: var(--c); fill-opacity: 0.06; }
+  ellipse, circle, path { fill: none; stroke: var(--bg); stroke-opacity: 0.3; stroke-width: 1; }
+  .solid { fill: var(--bg); fill-opacity: 0.12; }
 </style>

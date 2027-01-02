@@ -6,8 +6,7 @@
   import { loadCourseIndex } from "$lib/courses";
   import { fullGame, supplyOf, type LobbyView, type Scope } from "$lib/game/lobby";
   import type { DrawnMap } from "$lib/game/maps";
-  import Marker from "./Marker.svelte";
-  import { PLAYER_LOOKS } from "./mapParts";
+  import { lookColor, markerPath, PLAYER_LOOKS } from "./mapParts";
   import StillMap from "./StillMap.svelte";
 
   let { lobby, drawn, games = "/games", onchange, oncolor, onready, onleave }: {
@@ -60,34 +59,28 @@
   });
 </script>
 
-<div class="scroll plain">
-  <div class="lobby">
+<div class="lobby plain" style:--me={lookColor(me.look)}>
+  <section class="who" aria-label="Players">
+    <ul>
+      {#each lobby.people as p, i (p.uid)}
+        <li class="block" style:--c={lookColor(p.look)}><b>{p.name}</b><span>{[i === lobby.host && "Host", p.ready && "Ready"].filter(Boolean).join(", ")}</span></li>
+      {/each}
+      {#if lobby.people.length < RULES.minPlayers}<li class="open">{RULES.minPlayers - lobby.people.length} more to start</li>{/if}
+    </ul>
+    <div class="colors" role="radiogroup" aria-label="Your color">
+      {#each PLAYER_LOOKS as l, i}{#if !taken(i) || me.look === i}<button role="radio" aria-checked={me.look === i} aria-label={l.name} title={l.name} style:--c={lookColor(i)} onclick={() => oncolor(i)}><svg viewBox="-36 -36 72 72" aria-hidden="true"><path d={markerPath(i)} /></svg></button>{/if}{/each}
+    </div>
+  </section>
+  <div class="rest">
     <header>
       <a class="back" href={games}>← Games</a>
       <h1>Lobby</h1>
-      <button class="code" title="Copy the code" onclick={() => copy("code")}>{copied === "code" ? "Copied" : lobby.code}</button>
+      <span>{lobby.people.length} of {RULES.maxPlayers} players</span>
       <button class="btn" onclick={() => copy("link")}>{copied === "link" ? "Copied" : "Copy invite link"}</button>
     </header>
+    <button class="code" title="Copy the code" onclick={() => copy("code")}>{copied === "code" ? "Copied" : lobby.code}</button>
 
     <div class="cols">
-      <section>
-        <h2>Players <span class="muted">{lobby.people.length} of {RULES.maxPlayers}</span></h2>
-        <ul class="people">
-          {#each lobby.people as p, i (p.uid)}
-            <li>
-              <Marker look={p.look} />
-              <span class="name">{p.name}{#if i === lobby.host}<span class="muted">Host</span>{/if}</span>
-              {#if p.ready}<span class="muted">Ready</span>{/if}
-            </li>
-          {/each}
-          {#if lobby.people.length < RULES.minPlayers}<li class="muted open">{RULES.minPlayers - lobby.people.length} more to start</li>{/if}
-        </ul>
-        <h3>Your color</h3>
-        <div class="colors" role="radiogroup" aria-label="Your color">
-          {#each PLAYER_LOOKS as l, i}<button role="radio" aria-checked={me.look === i} aria-label={l.name} title={taken(i) ? undefined : l.name} disabled={taken(i)} onclick={() => oncolor(i)}><Marker look={i} size={20} /></button>{/each}
-        </div>
-      </section>
-
       <section>
         <h2>Settings</h2>
         <dl class="settings">
@@ -120,11 +113,10 @@
       </section>
 
       <section>
-        <h2>Map</h2>
+        <h2>{drawn?.file.name ?? "Map"}</h2>
         {#if drawn && empty}
           <div class="map"><StillMap state={empty} regions={drawn.regions} mountains={drawn.mountains} size={drawn.size} homes={drawn.map.starts} label="The {drawn.file.name} map" /></div>
           <dl class="facts">
-            <div><dt>Name</dt><dd>{drawn.file.name}</dd></div>
             <div><dt>Regions</dt><dd>{Object.keys(drawn.regions).length}</dd></div>
             <div><dt>Cities</dt><dd>{drawn.map.cities.length}</dd></div>
             <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(3, lobby.people.length))} Insight</dd></div>
@@ -135,50 +127,52 @@
 
     <footer>
       <button class="btn quiet" onclick={onleave}>Leave</button>
-      <span class="muted">{lobby.people.length < RULES.minPlayers ? `${RULES.minPlayers - lobby.people.length} more to start` : waiting ? `${waiting} not ready` : "Starting"}</span>
+      <span>{lobby.people.length < RULES.minPlayers ? `${RULES.minPlayers - lobby.people.length} more to start` : waiting ? `${waiting} not ready` : "Starting"}</span>
       <button class="btn" class:primary={!me.ready} disabled={missing} onclick={() => onready(!me.ready)}>{me.ready ? "Not ready" : "Ready"}</button>
     </footer>
   </div>
 </div>
 
 <style>
-  .scroll { position: absolute; inset: 0; overflow-y: auto; background: var(--bg); }
-  .lobby { max-width: 1120px; margin: 0 auto; padding: 24px 24px 40px; }
-  header { display: flex; align-items: baseline; gap: 24px; margin-bottom: 40px; }
-  .back { color: var(--muted); text-decoration: none; }
-  h1 { margin: 0; font-size: 15px; }
-  .code { margin-left: auto; border: 0; background: none; color: var(--ink); padding: 0; font-size: 24px; font-weight: 600; letter-spacing: 0.06em; cursor: pointer; }
-  .cols { display: grid; grid-template-columns: 1fr 1.15fr 1.25fr; gap: 64px; align-items: start; }
-  h2 { margin: 0 0 14px; font-size: 15px; }
-  h2 .muted { font-weight: 400; margin-left: 4px; }
-  h3 { font: 400 14px var(--font-body); color: var(--muted); letter-spacing: 0; margin: 24px 0 8px; }
-  .people { list-style: none; margin: 0; padding: 0; }
-  .people li { display: flex; align-items: center; gap: 9px; padding: 5px 0; }
-  .name { flex: 1; }
-  .name .muted { margin-left: 7px; }
-  .colors { display: flex; gap: 8px; margin-left: -4px; }
-  .colors button { display: grid; place-items: center; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; padding: 4px 3px; }
-  .colors button[aria-checked="true"] { border-color: var(--ink); }
-  .colors button:disabled { opacity: 0.18; cursor: default; }
+  .lobby { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(240px, 27%) minmax(0, 1fr); background: var(--bg); }
+  .who { display: flex; flex-direction: column; min-height: 0; }
+  .who ul { flex: 1; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .who li { flex: 1 0 auto; padding: 8px 20px 12px; }
+  .who li b { display: block; font-size: 46px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
+  .who li span { font-size: 18px; }
+  .who .open { background: var(--region); }
+  .colors { flex: none; display: flex; height: 52px; }
+  .colors button { flex: 1; display: grid; place-items: center; border: 0; padding: 0; background: var(--c); cursor: pointer; }
+  .colors svg { width: 24px; height: 24px; fill: var(--bg); opacity: 0; }
+  .colors button:is([aria-checked="true"], :hover, :focus-visible) svg { opacity: 1; }
+  .rest { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  header { display: flex; align-items: baseline; gap: 24px; padding: 11px 28px 0; }
+  header .btn { margin-left: auto; }
+  .back { color: inherit; text-decoration: none; }
+  h1 { margin: 0; font-size: 28px; }
+  /* The code is what this screen is for. */
+  .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 28px; margin: 4px 0 8px -0.04em; font: 600 min(12.5vw, 170px)/0.95 var(--font-body); letter-spacing: -0.05em; cursor: pointer; }
+  .code:hover { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 0.08em; }
+  .cols { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; padding: 8px 28px 20px; align-items: start; }
+  h2 { margin: 0 0 12px; font-size: 24px; }
   dl { margin: 0; }
-  .settings { display: grid; gap: 22px; }
-  dt { color: var(--muted); margin-bottom: 2px; }
+  .settings { display: grid; gap: 14px; }
+  dt { font-style: italic; }
   dd { margin: 0; }
-  .scope { display: grid; gap: 12px; }
-  select { font: inherit; width: 100%; color: var(--ink); }
-  .checks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .long { display: grid; max-height: 220px; overflow-y: auto; }
-  .long b { font-weight: 500; }
-  .long b:not(:first-child) { margin-top: 8px; }
+  .scope { display: grid; gap: 8px; }
+  select { font: inherit; font-size: 20px; width: 100%; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .long { display: grid; max-height: 150px; overflow-y: auto; }
+  .long b { font-weight: 600; }
   .checks label { display: flex; align-items: center; gap: 7px; }
-  .supply { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .supply b { font-weight: 400; color: var(--ink); }
-  .warn { margin: 0; color: var(--step-4); }
-  .map { margin: 0 -6px 16px; }
-  .facts { display: grid; gap: 4px; }
-  .facts div { display: flex; justify-content: space-between; }
-  .facts dt { margin: 0; }
-  footer { position: sticky; bottom: 0; display: flex; align-items: baseline; gap: 20px; margin-top: 40px; padding: 14px 0; background: var(--bg); }
+  .checks input { accent-color: var(--ink); }
+  .supply { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .warn { margin: 0; color: var(--bad); }
+  .map { max-width: 350px; margin: -6px 0 8px -6px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .facts div { display: flex; gap: 6px; }
+  footer { flex: none; position: sticky; bottom: 0; display: flex; align-items: baseline; gap: 20px; padding-left: 28px; background: var(--bg); }
   footer span { margin-left: auto; }
-  footer .btn:last-child { min-width: 110px; justify-content: center; }
+  footer .btn:last-child { align-self: stretch; min-width: 260px; min-height: 84px; align-items: flex-end; justify-content: flex-start; padding: 12px 20px 14px; font-size: 38px; letter-spacing: -0.03em; line-height: 1; }
+  footer .btn.primary { background: var(--me); color: var(--bg); font-weight: 600; }
 </style>

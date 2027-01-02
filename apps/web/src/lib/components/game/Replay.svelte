@@ -77,7 +77,7 @@
   </header>
   <div class="cols">
     <main>
-      <GameMap bind:this={map} insets={{ bottom: 44 }} state={now.state} {drawn} looks={people.map((p) => p.look)} {orders} focus={now.focus} sea={Object.values(orders).some((l) => l.some((o) => "from" in o && turn.before.map.sea[o.from]?.includes(o.to)))} />
+      <GameMap bind:this={map} insets={{ bottom: 52 }} state={now.state} {drawn} looks={people.map((p) => p.look)} {orders} focus={now.focus} sea={Object.values(orders).some((l) => l.some((o) => "from" in o && turn.before.map.sea[o.from]?.includes(o.to)))} />
       {#key `${at} ${step}`}
         <div class="caption" aria-live="polite"><b>{now.title}</b>{#if now.lines.length === 1}<span>{now.lines[0]}</span>{/if}</div>
       {/key}
@@ -97,20 +97,22 @@
 
 <style>
   .replay { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  header { flex: none; height: 50px; display: flex; align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line); z-index: 8; }
-  h1 { margin: 0; font-size: 15px; }
-  .controls { display: flex; align-items: center; gap: 16px; margin-left: auto; }
-  .controls .btn { text-decoration: none; }
-  .btn.primary { padding: 6px 14px; }
+  header { flex: none; height: 58px; display: flex; align-items: baseline; gap: 22px; padding: 11px 0 0 20px; z-index: 8; }
+  h1 { margin: 0; font-size: 28px; }
+  .controls { display: flex; align-items: baseline; gap: 16px; margin-left: auto; }
+  .controls .btn { text-decoration: none; font-size: 20px; }
+  header > .btn.primary { align-self: stretch; margin-top: -11px; min-width: 120px; padding: 0 20px; font-size: 24px; }
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   main { position: relative; overflow: hidden; }
-  aside { border-left: 1px solid var(--line); overflow-y: auto; }
-  ol { list-style: none; margin: 0; padding: 12px 0; }
-  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: var(--muted); padding: 6px 20px; cursor: pointer; line-height: 1.45; }
-  li button b { font-weight: 500; }
-  li button:hover, li.now button { color: var(--ink); }
-  li.now b { font-weight: 600; }
-  .caption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 12px; padding: 12px 20px 14px; background: var(--bg); font-size: 16px; animation: in 0.2s ease-out; }
+  aside { overflow-y: auto; }
+  ol { list-style: none; margin: 0; padding: 0 0 12px; }
+  li button { width: 100%; display: grid; text-align: left; border: 0; background: none; color: inherit; padding: 5px 20px 7px; cursor: pointer; font: inherit; line-height: 1.25; }
+  li button:hover { background: var(--region); }
+  /* The step on screen is the one to read. */
+  li.now button { background: var(--ink); color: var(--bg); font-size: 20px; padding-block: 10px 14px; }
+  li.now b { font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 20px 14px; background: var(--bg); font-size: 20px; line-height: 1.2; animation: in 0.2s ease-out; }
+  .caption b { margin-right: 14px; font-size: 32px; letter-spacing: -0.03em; }
   @keyframes in { from { opacity: 0; } }
   @media (max-width: 1199px) { .cols { grid-template-columns: minmax(0, 1fr) 270px; } }
 </style>

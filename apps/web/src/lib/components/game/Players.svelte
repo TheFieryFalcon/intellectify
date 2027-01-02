@@ -3,7 +3,7 @@
   import { alliance, citiesOf, nameOf, RULES, score, season, seats, type Seat } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
   import { listed, plural, tagsOf } from "$lib/game/view";
-  import Marker from "./Marker.svelte";
+  import { lookColor, markerPath } from "./mapParts";
 
   let { board }: { board: Board } = $props();
   const s = $derived(board.game);
@@ -41,9 +41,9 @@
   {@const q = board.opened}
   {@const p = s.players[q]!}
   {@const away = p.out !== null || p.bot !== null}
-  <div class="one">
+  <div class="one block" style:--c={lookColor(person.look)}>
     <button class="btn link back" onclick={() => (board.opened = null)}>← Players</button>
-    <h3><Marker look={person.look} />{person.name}{q === board.you ? " (you)" : ""}</h3>
+    <h3>{person.name}</h3>
     <p class="muted">{person.title ?? `Level ${person.level.level}`}</p>
     <p class="tags">{#each tagsOf(s, q, board.you) as t}<span class={t.tone}>{t.text}</span>{/each}</p>
     <dl>
@@ -83,17 +83,17 @@
       {@const p = s.players[q]!}
       {@const who = view.people[q]!}
       {@const tags = tagsOf(s, q, board.you)}
-      <li class:out={p.out !== null} class:you={q === board.you}>
+      <li class="block" class:out={p.out !== null} style:--c={lookColor(who.look)} style:--score={score(s, q) + 10}>
         <button class="row" onclick={() => (board.opened = q)} onpointerenter={() => (board.highlight = q)} onpointerleave={() => (board.highlight = null)} onfocus={() => (board.highlight = q)} onblur={() => (board.highlight = null)}>
-          <Marker look={who.look} size={13} />
-          <span class="name">{who.name}<span class="muted">{[q === board.you && "you", view.submitted.includes(q) && "submitted"].filter(Boolean).join(", ")}</span></span>
-          <span class="score" title="Score">{score(s, q)}</span>
-          <span class="facts muted">{citiesOf(s, q).length === 1 ? "1 city" : `${citiesOf(s, q).length} cities`}, {q === board.you ? p.reserve : p.shownReserve} in reserve, {plural(p.techs.length, "tech")}</span>
+          <span class="name"><svg viewBox="-32 -34 64 66" width="13" height="13" aria-hidden="true"><path fill="currentColor" d={markerPath(who.look)} /></svg>{who.name}{#if q === board.you}<i>you</i>{/if}</span>
+          <span class="score" title="Score" style:font-size="{26 + Math.min(40, score(s, q) / 4)}px">{score(s, q)}</span>
+          <span class="facts">{citiesOf(s, q).length === 1 ? "1 city" : `${citiesOf(s, q).length} cities`}, {q === board.you ? p.reserve : p.shownReserve} in reserve, {plural(p.techs.length, "tech")}</span>
         </button>
-        {#if tags.length || late(q)}
+        {#if tags.length || late(q) || view.submitted.includes(q)}
           <p class="tags">
+            {#if view.submitted.includes(q)}<span>Submitted</span>{/if}
             {#each tags as t}<span class={t.tone}>{t.text}</span>{/each}
-            {#if late(q)}<button class="btn" aria-pressed={skips(q).includes(board.you)} onclick={() => board.do.vote("skip", q)}>Skip {who.name}, {skips(q).length} of {voters.length - 1}</button>{/if}
+            {#if late(q)}<button class="btn" aria-pressed={skips(q).includes(board.you)} title="Skip {who.name}'s turn" onclick={() => board.do.vote("skip", q)}>Skip, {skips(q).length} of {voters.length - 1}</button>{/if}
           </p>
         {/if}
       </li>
@@ -102,37 +102,31 @@
 {/if}
 
 <style>
-  .list { list-style: none; margin: 0; padding: 10px 0; }
-  .list li { padding: 7px 20px; }
-  .row { width: 100%; display: grid; grid-template-columns: 20px 1fr auto; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-  .row :global(svg:first-child) { align-self: center; }
-  .row:hover .name { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); }
-  .out { opacity: 0.5; }
-  .name { font-weight: 600; }
-  .name .muted { font-weight: 400; display: inline-block; margin-left: 6px; }
-  .score { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .facts { grid-column: 2 / 4; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .tags { margin: 0; font-size: 13px; }
-  .list .tags { padding-left: 20px; }
-  .tags > span:not(:last-of-type)::after { content: ", "; color: var(--ink); }
-  .good { color: var(--good); }
-  .warn { color: var(--step-4); }
-  .bad { color: var(--bad); }
-  .list .btn { padding: 0; font-size: 13px; display: block; }
-  .btn[aria-pressed="true"] { font-weight: 600; }
-  .offer { margin: 16px 20px 4px; }
-  .offer .btn { padding: 0; }
-  .one { padding: 14px 20px; }
-  h3 { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 18px; }
-  h3 + p { margin: 0 0 4px; font-size: 13px; }
-  dl { display: grid; gap: 4px; margin: 14px 0; }
+  .list { list-style: none; margin: 0; padding: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
+  /* The more points, the taller the block and the bigger the number. */
+  .list li { flex: var(--score) 0 auto; padding: 3px 20px 7px; }
+  .row { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .row:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+  .out { opacity: 0.45; }
+  .name { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .name :global(svg) { margin-right: 7px; }
+  .name i { font-size: 16px; font-weight: 400; letter-spacing: 0; margin-left: 7px; }
+  .score { font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .facts { grid-column: 1 / 3; font-size: 15px; line-height: 1.2; }
+  .tags { margin: 0; font-size: 15px; line-height: 1.25; }
+  .tags .btn { padding: 0; }
+  .tags > span { margin-right: 8px; font-weight: 600; }
+  .offer { flex: none; padding: 6px 20px 8px; background: var(--ink); color: var(--bg); }
+  .one { flex: 1 0 auto; padding: 8px 20px 20px; }
+  h3 { margin: 10px 0 2px; font-size: 52px; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+  h3 + p { margin: 0 0 4px; }
+  dl { display: grid; gap: 2px; margin: 14px 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
-  dt { color: var(--muted); }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-  .place { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-  .acts { display: flex; flex-wrap: wrap; gap: 2px 18px; }
-  h4 { font: 400 13px var(--font-body); color: var(--muted); margin: 18px 0 2px; }
-  .history { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-  .history li { display: grid; grid-template-columns: 66px 1fr; padding: 2px 0; }
-  .none { margin: 0; font-size: 13px; }
+  .place { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  h4 { font: 600 16px var(--font-body); margin: 18px 0 2px; }
+  .history { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  .history li { display: grid; grid-template-columns: 74px 1fr; padding: 1px 0; }
+  .none { margin: 0; }
 </style>

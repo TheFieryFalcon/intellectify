@@ -1,28 +1,25 @@
 <script lang="ts">
   /** One player's card in the line-up (docs/change-of-state.md §4.2). */
   import type { Person } from "$lib/game/view";
-  import Avatar from "./Avatar.svelte";
   import LineUpBanner from "./LineUpBanner.svelte";
   import { lookColor } from "./mapParts";
   let { person, delay = null }: { person: Person; delay?: number | null } = $props();
 </script>
 
 <article class:enter={delay !== null} class={person.entrance} style="--c: {lookColor(person.look)}; --delay: {delay ?? 0}ms">
-  <div class="face"><LineUpBanner id={person.banner} look={person.look} /><Avatar name={person.name} tier={person.level.tier.key} look={person.look} size={96} /></div>
-  <div class="plate">
-    <h3>{person.name}</h3>
-    <p class="title">{#if person.title}{person.title}{/if}</p>
-    <p class="facts"><span>Level {person.level.level}</span><span>Rating {person.rating}{person.provisional ? "?" : ""}</span></p>
-  </div>
+  <LineUpBanner id={person.banner} />
+  <h3>{person.name}</h3>
+  {#if person.title}<p>{person.title}</p>{/if}
+  <p>Level {person.level.level}<br />Rating {person.rating}{person.provisional ? "?" : ""}</p>
+  <span class="letter" aria-hidden="true">{person.name.slice(0, 1).toUpperCase()}</span>
 </article>
 
 <style>
-  article { position: relative; width: 236px; height: 318px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
-  .face { position: relative; z-index: 0; flex: 1; display: grid; place-items: center; overflow: hidden; }
-  .plate { padding: 12px 0 0; }
-  h3 { margin: 0; font-size: 22px; }
-  .title { margin: 0; min-height: 21px; color: var(--muted); }
-  .facts { margin: 6px 0 0; display: flex; justify-content: space-between; align-items: center; font-variant-numeric: tabular-nums; }
+  /* The letter is as wide as the block and runs off its corner. */
+  article { position: relative; z-index: 0; container-type: inline-size; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 16px 20px; }
+  h3 { margin: 0; font-size: clamp(30px, 17cqw, 60px); letter-spacing: -0.04em; overflow-wrap: anywhere; }
+  p { margin: 4px 0 0; font-size: 18px; line-height: 1.25; }
+  .letter { position: absolute; z-index: -1; right: -0.06em; bottom: -0.25em; font-size: 135cqw; line-height: 1; font-weight: 600; letter-spacing: -0.05em; }
   .enter { animation: slide 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) var(--delay) both; }
   .enter.fold { animation-name: fold; }
   .enter.draw { animation-name: draw; animation-duration: 1s; }

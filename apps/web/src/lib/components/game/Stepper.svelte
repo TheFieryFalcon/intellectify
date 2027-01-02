@@ -14,8 +14,8 @@
 
 <style>
   .stepper { display: flex; align-items: center; gap: 8px; }
-  button { border: 0; background: none; padding: 2px 5px; color: var(--ink); cursor: pointer; font-size: 17px; line-height: 1; }
-  button:disabled { color: var(--edge); cursor: default; }
+  button { border: 0; background: none; padding: 2px 5px; color: inherit; font: inherit; cursor: pointer; font-size: 22px; line-height: 1; }
+  button:disabled { opacity: 0.35; cursor: default; }
   .all { font-size: 13px; }
   input.n { width: 38px; padding: 2px 0; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
   input[type="range"] { flex: 1; width: 0; min-width: 40px; height: 2px; accent-color: var(--ink); }
