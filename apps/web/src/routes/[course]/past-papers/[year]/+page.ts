@@ -1,9 +1,10 @@
 import { error } from "@sveltejs/kit";
 import { loadPastPaper } from "$lib/pastPapers";
+import { PRERENDER_REFERENCE } from "$lib/backend/context";
 
 // Rendered at build time so search engines read the paper and its key (SPEC §8.7, §16.5b).
 export const ssr = true;
-export const prerender = true;
+export const prerender = PRERENDER_REFERENCE;
 
 export async function load({ fetch, params, parent }) {
   const { course } = await parent();

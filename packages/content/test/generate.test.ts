@@ -180,7 +180,10 @@ describe.skipIf(!hasSympy)("submit and collect (mock API)", () => {
 
   beforeAll(async () => {
     contentDir = join(mkdtempSync(join(tmpdir(), "gen-test-")), "content");
-    cpSync(join(root, "content"), contentDir, { recursive: true });
+    // One section's questions: the content is built several times here, and all of it takes about 5 minutes.
+    const source = join(root, "content");
+    const skipped = /[\\/]questions[\\/](?!specialist[\\/]unit1[\\/]combinatorics[\\/]).*\.yaml$/;
+    cpSync(source, contentDir, { recursive: true, filter: (src) => !skipped.test(src.slice(source.length)) });
     server = createServer((req, res) => {
       let body = "";
       req.on("data", (c) => (body += c));
@@ -240,7 +243,7 @@ describe.skipIf(!hasSympy)("submit and collect (mock API)", () => {
     const rejects = readFileSync(join(contentDir, report.failed[0]!.file), "utf8");
     expect(rejects).toMatch(/^# spec\.combinatorics\.combinations\.batch-bad part a: SymPy says "120"/);
     expect(existsSync(join(contentDir, "drafts/msgbatch_test/report.md"))).toBe(true);
-    // The real content still builds with the new question in it.
+    // The content still builds with the new question in it.
     expect(buildContent(contentDir).errors).toEqual([]);
   }, 180_000);
 });

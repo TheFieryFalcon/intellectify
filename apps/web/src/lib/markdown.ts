@@ -15,18 +15,27 @@ const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The section of a skill ID (spec.<section>.<skill>), or undefined. */
 const sectionOf = (skill?: string) => skill?.split(".")[1];
 
+interface GlossaryEntry {
+  term: string;
+  definition: string;
+  skill?: string;
+}
+interface GlossaryMatcher {
+  byKey: Map<string, GlossaryEntry>;
+  re: RegExp;
+}
+const matchers = new WeakMap<GlossaryEntry[], Map<string, GlossaryMatcher>>();
+
 /**
- * Glossary hovers (SPEC §3.1): the first mention of each term (or its plural) becomes a <dfn> with its
- * definition, shown on hover, tap or focus. Runs on the text with math and figures already set aside.
- *
- * `skill` is the skill the text belongs to. Where its section defines a longer term that contains a term from
- * elsewhere ("inverse matrix" contains the logic term "inverse"), a bare mention means the section's own term
- * and shows its definition.
+ * What a glossary matches for text in a section. Kept for each glossary array and section, since building it takes
+ * far longer than using it, and a page renders hundreds of pieces of text. A glossary array is never changed in place.
  */
-export function linkGlossary(text: string, terms: { term: string; definition: string; skill?: string }[], skill?: string): string {
-  if (!terms.length) return text;
+function glossaryMatcher(terms: GlossaryEntry[], here: string | undefined): GlossaryMatcher {
+  let bySection = matchers.get(terms);
+  if (!bySection) matchers.set(terms, (bySection = new Map()));
+  const known = bySection.get(here ?? "");
+  if (known) return known;
   const byKey = new Map(terms.map((t) => [t.term.toLowerCase(), t]));
-  const here = sectionOf(skill);
   if (here) {
     const local = terms.filter((t) => sectionOf(t.skill) === here);
     for (const [key, t] of byKey) {
@@ -38,6 +47,22 @@ export function linkGlossary(text: string, terms: { term: string; definition: st
   }
   const sorted = [...byKey.keys()].sort((a, b) => b.length - a.length);
   const re = new RegExp(`(?<![\\w@-])(${sorted.map(reEsc).join("|")})(s|es)?(?![\\w@-])`, "gi");
+  const made = { byKey, re };
+  bySection.set(here ?? "", made);
+  return made;
+}
+
+/**
+ * Glossary hovers (SPEC §3.1): the first mention of each term (or its plural) becomes a <dfn> with its
+ * definition, shown on hover, tap or focus. Runs on the text with math and figures already set aside.
+ *
+ * `skill` is the skill the text belongs to. Where its section defines a longer term that contains a term from
+ * elsewhere ("inverse matrix" contains the logic term "inverse"), a bare mention means the section's own term
+ * and shows its definition.
+ */
+export function linkGlossary(text: string, terms: GlossaryEntry[], skill?: string): string {
+  if (!terms.length) return text;
+  const { byKey, re } = glossaryMatcher(terms, sectionOf(skill));
   const used = new Set<string>();
   return text.replace(re, (whole: string, word: string, _plural: string | undefined, at: number) => {
     // Not in headings: the first mention in the text itself shows the definition.
