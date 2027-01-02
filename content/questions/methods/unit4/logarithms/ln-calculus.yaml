@@ -2633,40 +2633,51 @@
         f = exp(a*x)*(sin(x) if t else cos(x))**n
         return {"a": simplify((diff(f, x)/f).subs(x, pi/4))}
 
-# Rating: a region between two curves with a logarithm in the answer; nearest anchor: the area between x = y² − 2y and the y-axis (1400), with more steps.
-- id: meth.logarithms.ln-calculus.line-cuts-a-hyperbola
-  title: "The Region Between a Line and a Hyperbola"
+# Rating: reads a product rule backward to integrate a square, then finds a region; nearest anchor: a circle through two corners of a square (1550), with a hint.
+- id: meth.logarithms.ln-calculus.between-a-logarithm-and-its-square
+  title: "Between a Logarithm and Its Square"
   skills: { primary: meth.logarithms.ln-calculus }
-  subsection: "Integrating 1/x"
-  rating: 1470
-  responseSkills: { calculation: 1460, reasoning: 1440 }
+  subsection: "The derivative of ln x"
+  rating: 1540
+  responseSkills: { calculation: 1510, reasoning: 1530 }
   variants:
-    - { c: '\frac{5}{2}', n: 2, q: '2x^2 - 5x + 2', F: '(2x - 1)(x - 2)', r: '\frac{1}{2}', k: '\frac{15}{8} - 2\ln 2' }
-    - { c: '\frac{10}{3}', n: 3, q: '3x^2 - 10x + 3', F: '(3x - 1)(x - 3)', r: '\frac{1}{3}', k: '\frac{40}{9} - 2\ln 3' }
-    - { c: '\frac{26}{5}', n: 5, q: '5x^2 - 26x + 5', F: '(5x - 1)(x - 5)', r: '\frac{1}{5}', k: '\frac{312}{25} - 2\ln 5' }
-    - { c: '\frac{37}{6}', n: 6, q: '6x^2 - 37x + 6', F: '(6x - 1)(x - 6)', r: '\frac{1}{6}', k: '\frac{1295}{72} - 2\ln 6' }
+    - { k: 1, g: '\ln x', E: 'e', w: 3, t: 'e - e', s: 'e', v: '-e', a: '3 - e' }
+    - { k: 2, g: '2\ln x', E: 'e^2', w: 4, t: '2e^2 - e^2', s: '4e^2', v: '0', a: '4' }
+    - { k: 3, g: '3\ln x', E: 'e^3', w: 5, t: '3e^3 - e^3', s: '9e^3', v: 'e^3', a: 'e^3 + 5' }
+    - { k: 4, g: '4\ln x', E: 'e^4', w: 6, t: '4e^4 - e^4', s: '16e^4', v: '2e^4', a: '2e^4 + 6' }
   stem: |
-    Find the exact area of the region enclosed by the curve $y = \dfrac{1}{x}$, where $x > 0$, and the line $y = {{c}} - x$.
+    The curves $y = (\ln x)^2$ and $y = {{g}}$ meet only at $x = 1$ and $x = {{E}}$. You may use
+    $$\int \ln x\,dx = x\ln x - x + c.$$
   parts:
     - id: a
+      prompt: Differentiate $y = x(\ln x)^2$. $\dfrac{dy}{dx} =$
+      marks: 2
+      rating: 1340
+      answer: { type: expression, key: '(\ln x)^2 + 2\ln x', vars: { x: { domain: [0.5, 5] } } }
+    - id: b
+      prompt: Use part (a) to find the exact area of the region enclosed by the two curves.
       marks: 4
-      answer: { type: numeric, key: '{{k}}', form: [exact] }
+      rating: 1540
+      answer: { type: numeric, key: '{{a}}', form: [exact] }
   solution: |
-    They meet where $\dfrac{1}{x} = {{c}} - x$. Multiply by $x$ and clear the fraction:
-    $${{q}} = 0 \quad\Rightarrow\quad {{F}} = 0 \quad\Rightarrow\quad x = {{r}} \text{ or } x = {{n}}.$$
+    **(a)** Use the product rule. By the chain rule, the derivative of $(\ln x)^2$ is $2\ln x \times \dfrac{1}{x}$. So
+    $$\frac{dy}{dx} = (\ln x)^2 + x \times \frac{2\ln x}{x} = (\ln x)^2 + 2\ln x.$$
 
-    Between these, at $x = 1$ for example, the line is higher than the curve. So the area is
-    $$\int_{ {{r}} }^{ {{n}} } \left({{c}} - x - \frac{1}{x}\right)dx = \left[{{c}}x - \frac{x^2}{2} - \ln x\right]_{ {{r}} }^{ {{n}} }.$$
+    **(b)** Read part (a) backward. The integral of $(\ln x)^2 + 2\ln x$ is $x(\ln x)^2 + c$, so
+    $$\int (\ln x)^2\,dx = x(\ln x)^2 - 2(x\ln x - x) + c.$$
 
-    The logarithms give $\ln {{n}} - \ln {{r}} = 2\ln {{n}}$, because $\ln {{r}} = -\ln {{n}}$. Put the limits into the other two terms and subtract. The area is
-    $${{k}}.$$
+    Between $x = 1$ and $x = {{E}}$, $\ln x$ is between 0 and {{k}}. So $(\ln x)^2$ is less than ${{g}}$, and $y = {{g}}$ is the higher curve. An antiderivative of ${{g}} - (\ln x)^2$ is
+    $$F(x) = {{w}}(x\ln x - x) - x(\ln x)^2.$$
+
+    At $x = {{E}}$, $\ln x = {{k}}$, so $F({{E}}) = {{w}}({{t}}) - {{s}} = {{v}}$. At $x = 1$, $\ln x = 0$, so $F(1) = -{{w}}$. The area is
+    $$F({{E}}) - F(1) = {{a}}.$$
   verify: |
-    def answers(n, **rest):
+    def answers(k, **rest):
         x = symbols("x", positive=True)
-        c = n + Rational(1, n)
-        s = sorted(solve(x**2 - c*x + 1, x))
-        assert len(s) == 2
-        return {"a": N(integrate(c - x - 1/x, (x, s[0], s[1])), 20)}
+        area = integrate(k*log(x) - log(x)**2, (x, 1, exp(k)))
+        check = Integral(k*log(x) - log(x)**2, (x, 1, exp(k))).evalf(15)
+        assert abs(N(area) - check) < 1e-8
+        return {"a": diff(x*log(x)**2, x), "b": simplify(area)}
 
 # Rating: splits an equation into two cases, then compares sizes of two gradients; nearest anchor: a circle through two corners of a square (1550).
 - id: meth.logarithms.ln-calculus.same-gradient-as-its-logarithm
@@ -2717,66 +2728,65 @@
         f = x**2 - b*x + Rational(q)
         return {"a": sorted(solve(numer(together(diff(log(f), x) - diff(f, x))), x))}
 
-# Rating: turns a rate that depends on height into a time by adding thin layers; nearest anchor: when a separable solution blows up (1580).
-# Rating: one idea, comparing a sum of logarithms with an area; nearest: Specialist questions near 1660.
-- id: meth.logarithms.ln-calculus.how-large-is-a-factorial
-  title: "How Large Is 100 Factorial?"
+# Rating: a power of t + c from a growth rate, then two doubling times compared; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
+- id: meth.logarithms.ln-calculus.each-doubling-takes-longer
+  title: "When Each Doubling Takes Longer Than the Last"
   skills: { primary: meth.logarithms.ln-calculus }
-  subsection: "The derivative of ln x"
-  rating: 1740
-  responseSkills: { calculation: 1600, reasoning: 1730, proof: 1730 }
-  requiresCalculator: true
+  subsection: "Integrals of f′(x)/f(x)"
+  rating: 1620
+  responseSkills: { calculation: 1510, reasoning: 1610, proof: 1610 }
+  variants:
+    - { n: 2, b: 20, S: 5000, T: 40, u: 60, q: 3, m: 9, N: 45000 }
+    - { n: 3, b: 30, S: 2000, T: 30, u: 60, q: 2, m: 8, N: 16000 }
+    - { n: 2, b: 25, S: 4000, T: 75, u: 100, q: 4, m: 16, N: 64000 }
+    - { n: 3, b: 40, S: 1000, T: 80, u: 120, q: 3, m: 27, N: 27000 }
   stem: |
-    The number $n! = 1 \times 2 \times 3 \times \cdots \times n$ grows so fast that many calculators can't work out $100!$ at all. This question finds how large it must be, with an area. You may use
-    $$\frac{d}{dx}(x\ln x - x) = \ln x.$$
+    The *growth rate* of a positive quantity $P(t)$ is $\dfrac{P'(t)}{P(t)}$. For example, 0.03 means that $P$ is growing at 3% of its value per year.
+
+    A new town grows quickly at first, and then more and more slowly. In one model, its growth rate $t$ years after it was founded is $\dfrac{k}{t + c}$, where $k$ and $c$ are positive constants.
   parts:
     - id: a
-      prompt: |
-        By comparing areas under the graph of $y = \ln x$, prove that for every whole number $n \ge 2$,
-        $$\ln 2 + \ln 3 + \cdots + \ln n > \int_1^n \ln x\,dx.$$
+      prompt: One town had {{S}} people when $t = 0$, and its growth rate is $\dfrac{ {{n}} }{t + {{b}} }$. How many people does the model give when $t = {{T}}$?
       marks: 3
-      rating: 1720
-      rubric:
-        criteria:
-          - { id: strip, description: "Compares each logarithm with the area of a strip 1 wide (e.g. ln k is the area of a rectangle from k − 1 to k)", points: 1, dimension: reasoning }
-          - { id: increasing, description: "Uses the fact that ln x is increasing to say that the rectangle is larger than the area under the curve", points: 1, dimension: reasoning }
-          - { id: add, description: "Adds the strips from 1 to n to reach the result", points: 1, dimension: proof }
+      rating: 1540
+      answer: { type: numeric, key: '{{N}}' }
     - id: b
-      prompt: |
-        Deduce that $n! > e\left(\dfrac{n}{e}\right)^n$.
-      marks: 3
-      rating: 1740
+      prompt: Now let $k$ and $c$ be any positive constants. The population takes $D_1$ years to double from its value at $t = 0$, and then $D_2$ more years to double again. Prove that $D_2 = 2^{\frac{1}{k} }D_1$, so the second doubling always takes longer.
+      marks: 4
+      rating: 1620
       rubric:
         criteria:
-          - { id: law, description: "Writes the sum of the logarithms as ln(n!)", points: 1, dimension: reasoning }
-          - { id: integral, description: "Finds the integral, n ln n − n + 1", points: 1, dimension: reasoning }
-          - { id: back, description: "Returns from logarithms to n! with correct index and logarithm laws, and says that e to a larger number is larger", points: 1, dimension: proof }
-    - id: c
-      prompt: |
-        Use part (b) to find how many digits, at least, the number $100!$ must have.
-      marks: 2
-      rating: 1600
-      answer: { type: numeric, key: '158' }
+          - { id: integrate, description: "Integrates the growth rate to find how P depends on t (e.g. ln P = k ln(t + c) + a constant, or P = A(t + c)ᵏ)", points: 1, dimension: reasoning }
+          - { id: double, description: "Shows what doubling means for t + c: it is multiplied by 2^(1/k)", points: 1, dimension: reasoning }
+          - { id: times, description: "Finds both doubling times, or an equation that connects them (e.g. D₁ = c(2^(1/k) − 1) and D₂ = c × 2^(1/k) × (2^(1/k) − 1))", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Reaches D₂ = 2^(1/k) × D₁, and says that 2^(1/k) is greater than 1", points: 1, dimension: proof }
   solution: |
-    **(a)** Take any whole number $k$ from 2 to $n$. On the interval from $k - 1$ to $k$, $\ln x$ is increasing, so it is less than $\ln k$ everywhere except at the right end. So the area under the curve is less than the area of a rectangle that is 1 wide and $\ln k$ high:
-    $$\int_{k-1}^k \ln x\,dx < \ln k.$$
-    Add these for $k = 2, 3, \ldots, n$. The strips fit together from 1 to $n$, so
-    $$\int_1^n \ln x\,dx < \ln 2 + \ln 3 + \cdots + \ln n.$$
+    The growth rate $\dfrac{P'(t)}{P(t)}$ is the derivative of $\ln P(t)$. So integrate the growth rate to find $\ln P$.
 
-    **(b)** The sum of the logarithms is the logarithm of the product, so it is $\ln(n!)$. The integral is
-    $$\Big[x\ln x - x\Big]_1^n = (n\ln n - n) - (0 - 1) = n\ln n - n + 1.$$
-    So $\ln(n!) > n\ln n - n + 1$. Since $e^x$ is increasing,
-    $$n! > e^{n\ln n - n + 1} = \left(e^{\ln n}\right)^n \times e^{-n} \times e = e\left(\frac{n}{e}\right)^n.$$
+    **(a)** Here
+    $$\ln P = {{n}}\ln(t + {{b}}) + C = \ln\left((t + {{b}})^{{n}}\right) + C,$$
+    so $P = A(t + {{b}})^{{n}}$, where $A = e^C$. From $t = 0$ to $t = {{T}}$, the bracket grows from {{b}} to {{u}}, so it is multiplied by {{q}}. Then $P$ is multiplied by ${{q}}^{{n}} = {{m}}$, and there are ${{m}} \times {{S}} = {{N}}$ people.
 
-    **(c)** Take the logarithm to base 10 of the right side when $n = 100$:
-    $$\log_{10} e + 100\log_{10}\frac{100}{e} \approx 0.4343 + 156.5706 = 157.0048.$$
-    So $100! > 10^{157}$. The number $10^{157}$ is a 1 followed by 157 zeros, which has 158 digits. So $100!$ has at least 158 digits. (In fact it has exactly 158.)
+    **(b)** In the same way, $\ln P = k\ln(t + c) + C$, so $P = A(t + c)^k$, where $A = e^C$ is positive.
+
+    Let $r = 2^{\frac{1}{k} }$, so $r^k = 2$. Then $P$ doubles exactly when $t + c$ is multiplied by $r$.
+    - At the start, $t + c = c$.
+    - After the first doubling, $t + c = rc$. So $D_1 = rc - c = c(r - 1)$.
+    - After the second doubling, $t + c = r^2c$. So $D_2 = r^2c - rc = rc(r - 1)$.
+
+    So $D_2 = rD_1 = 2^{\frac{1}{k} }D_1$. Since $\dfrac{1}{k} > 0$, $2^{\frac{1}{k} }$ is greater than 1, and the second doubling takes longer.
+
+    (If the growth rate were constant, every doubling would take the same time.)
   verify: |
-    def answers():
-        low = N(log(E*(100/E)**100, 10), 30)
-        digits = int(floor(low)) + 1
-        assert digits <= len(str(factorial(100)))
-        return {"c": digits}
+    def answers(n, b, S, T, **rest):
+        t, x = symbols("t x", positive=True)
+        P = lambda u: S*exp(integrate(Rational(n)/(x + b), (x, 0, u)))
+        # times at which the population is 2 and 4 times as large
+        one = b*(root(2, n) - 1)
+        two = b*(root(4, n) - 1)
+        assert abs(N(P(one)/S) - 2) < 1e-9 and abs(N(P(two)/S) - 4) < 1e-9
+        assert abs(N((two - one)/one - root(2, n))) < 1e-9
+        return {"a": simplify(P(T))}
 
 # Rating: a quotient or difference of logarithms and one stationary point; nearest anchor: tape vowels together (1450).
 - id: meth.logarithms.ln-calculus.smallest-gap-between-two-logarithms
