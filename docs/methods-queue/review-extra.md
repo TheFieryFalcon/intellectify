@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 13:31
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -302,8 +302,18 @@ Claim: 2027-01-02 13:31
 | `meth.functions.quadratic-equations`, 2026-12-24 22:47 | 2027-01-02 12:35 | 5 | 1: part (b) of `one-irrational-solution-is-enough` was the practice question `equation-from-a-surd-root` in the same skill with other numbers (its answer wasn't wrong), so only the proof is left |
 | `meth.probability.conditional`, 2026-12-24 22:47 | 2027-01-02 12:35 | 5 | 2, and no answers were wrong: the solution of `chance-that-grows-every-try` (b) said what happens after box 4, but one variant has only 4 boxes; the rubric of `color-left-in-the-bag` (a) left out the proof that builds up from smaller bags |
 | `meth.differentiation.curve-sketching`, 2026-12-24 22:47 | 2027-01-02 12:35 | 5 | 2, and no answers were wrong: the rubric of `fourth-power-plus-a-line` (b) left out the proof that three crossings would need two turning points; `where-level-lines-cross-a-cubic` is rated 1630 (was 1710), because part (a) has the idea of `third-point-on-a-line` in `meth.functions.polynomials` (1600). The skill still has 9 at Tier 5 |
+| Normal probabilities replacement (second solver) | 2027-01-02 13:34 | 1, all variants: `a-mass-that-tells-you-nothing` | 0 |
+| `meth.discrete.binomial`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 2, and no answers were wrong: the rubric of `is-this-table-binomial` (b) left out the proof that (c + b/2)² = c; the rubric of `what-one-extra-shot-is-worth` (a) left out the proof that splits on the extra shot |
+| `meth.further-differentiation.combined-rules`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 1: the rubric of `an-old-estimate-for-sine` (a) left out proofs that multiply by 2 + cos x first. No answers were wrong |
+| `meth.further-differentiation.optimization`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 1: the rubric of `how-long-should-a-bee-stay` (b) left out the proofs with g(t)/g′(t) − t and with two inequalities. No answers were wrong |
+| `meth.integrals.areas`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 0 |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 1: the rubric of `does-the-window-decide` (c) left out differentiating the equations for f and g separately. No answers were wrong |
+| `meth.logarithms.ln-calculus`, 2026-12-24 22:47 | 2027-01-02 13:34 | 4 of 4 left | 2, and no answers were wrong: `how-large-is-a-factorial` was the Section Challenge question `digits-of-a-factorial`, so `each-doubling-takes-longer` (1620) replaces it (written in this review, so nobody else has solved it); `line-cuts-a-hyperbola` was `between-a-line-and-a-hyperbola` in `meth.logarithms.ln-problems` with other numbers, so `between-a-logarithm-and-its-square` (1540) replaces it (also written in this review, so nobody else has solved it). The skill still has 10 at Tier 5. The fifth, `balloon-near-its-ceiling`, was no longer in the file |
+| `meth.proportions.confidence-intervals`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 1: the rubric of `count-the-cases` (a) insisted on taking p̂ inside the root. No answers were wrong |
+| `meth.further-differentiation.increments`, 2026-12-24 23:12 | 2027-01-02 13:34 | 5 | 1: the rubric of `start-below-or-above` (b) left out the proof that takes square roots of both sides. No answers were wrong |
 
 ## Needs the Owner
 
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
 - Questions in every course mostly leave out the Oxford comma ("$A$, $B$ and $C$"), because they were written before it became a rule (SPEC §16.1). Decide whether to change them all in one pass. The reviews leave it alone.
+- The answer checker marks ln² x (with the power on ln) and ln x(ln x + 2) wrong when the key is (ln x)² + 2 ln x, though it accepts (ln x)² + 2 ln x. Decide whether to change how it reads them. No question from this review depends on it.

@@ -12,7 +12,7 @@ import { OWNER_UIDS } from "../../apps/web/src/lib/backend/context";
 import { fail, firebaseClaims, json } from "./mark";
 
 export const SIGHTENGINE_ENDPOINT = "https://api.sightengine.com/1.0/check.json";
-/** Each is one billed operation a picture. */
+/** Together, 3 billed operations a picture. */
 export const SIGHTENGINE_MODELS = "nudity-2.1,weapon,violence,offensive-2.0";
 export const MAX_PICTURE_BYTES = 150_000;
 /** The app sends 256 × 256. */
