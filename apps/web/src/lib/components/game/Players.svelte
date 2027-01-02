@@ -110,7 +110,7 @@
   .row:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .out { opacity: 0.45; }
   .name { font-size: 15px; font-weight: 600; }
-  .name :global(svg) { margin-right: 7px; }
+  .name svg { margin-right: 7px; }
   .name i { font-size: 13px; font-style: normal; font-weight: 400; margin-left: 7px; }
   .score { font-weight: 600; font-variant-numeric: tabular-nums; }
   .row :global(.avatar) { grid-row: span 2; align-self: center; }

@@ -3,7 +3,6 @@
   import { canBring, cityPays, isFall, nameOf, season, seats, troopsIn } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
   import { plural } from "$lib/game/view";
-  import Marker from "./Marker.svelte";
 
   let { board }: { board: Board } = $props();
   const s = $derived(board.game);
@@ -40,7 +39,7 @@
     <h3>{nameOf(s, r)}</h3>
     <button class="x" aria-label="Close" onclick={() => (board.selected = null)}>×</button>
   </header>
-  <p class="who">{#if holder !== null}<Marker look={board.look(holder)} />{/if}{who(holder)}{#if home >= 0}<span class="muted">{home === board.you ? "Your home city" : `${board.view.people[home]!.name}'s home city`}</span>{:else if city && holder !== null}<span class="muted">City</span>{/if}</p>
+  <p class="who">{who(holder)}{#if home >= 0}<span class="muted">{home === board.you ? "Your home city" : `${board.view.people[home]!.name}'s home city`}</span>{:else if city && holder !== null}<span class="muted">City</span>{/if}</p>
   <dl>
     <div><dt>Troops</dt><dd>{troopsIn(s, r)}{#if board.placed[r]} +{board.placed[r]}{/if}</dd></div>
     {#if pays !== null}<div><dt>Next Fall</dt><dd>+{pays}</dd></div>{/if}
@@ -60,7 +59,6 @@
   header { display: flex; align-items: baseline; }
   h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
   .who { display: flex; align-items: center; gap: 7px; margin: 2px 0 8px; }
-  .who :global(svg) { display: none; }
   dl { display: grid; gap: 2px; margin: 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
   dt { flex: none; opacity: 0.8; }

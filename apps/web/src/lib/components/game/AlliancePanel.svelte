@@ -109,7 +109,6 @@
 <style>
   dl { margin: 0 0 20px; display: grid; gap: 6px; }
   dl div { display: flex; justify-content: space-between; gap: 16px; }
-  dt { }
   dd { margin: 0; text-align: right; font-weight: 600; }
   p { margin: 0 0 14px; }
   :global(.tip) { margin-bottom: 16px !important; }
