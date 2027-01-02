@@ -70,7 +70,7 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 
 - **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
 - **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** with its tier (SPEC §15.7, with "?" while provisional). Their profile picture sits above the name.
-- **Level, rating, and title each show their tier in their own way.** All three use the site's tier materials (SPEC §12.4), with a 1px dark edge so they read on any player's color. The banner, the picture, and the rest of the card are never covered or changed.
+- **Level, rating, and title each show their tier in their own way.** All three use the site's tier materials (SPEC §12.4), with a 1px dark edge so they read on any player's color. Names and levels are bold, in light fills that vary only a little within a letter, so they read at a glance. The banner, the picture, and the rest of the card are never covered or changed.
   - **Level** fills the letters of the name and the level. Every name is the same size.
   - **Rating** is its tier's name and the number in capitals, white above and the material below ("Expert 1688").
   - **Title** is in italics, in its rarity's color, beside its gem. Solarium titles have light passing over them, and Antimatter titles run through the spectrum. Axiom titles are ink small caps with ∈, as on profiles.
@@ -83,7 +83,7 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 | Diamond, Ruby, Tanzanite | Cut facets, with a band of light passing every few seconds |
 | Vibranium | Metal with light rippling through it |
 | Solarium | Heat rising through the letters |
-| Antimatter | Black, with a moving iridescent rim |
+| Antimatter | White, with a moving iridescent rim |
 
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
