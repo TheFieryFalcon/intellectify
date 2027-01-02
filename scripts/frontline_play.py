@@ -517,9 +517,9 @@ def free_reserve(g: dict, pid: int, pend: dict) -> int:
 
 def science_alert(g: dict, i: int) -> int:
     """The public alert: the highest of SR_ALERTS (% of the Scientific Revolution's cost) a player with the Printing
-    Press holds, or 0."""
+    Press holds, or 0. Nobody is warned about a player who is out."""
     p = g["players"][i]
-    if "Printing Press" not in p["techs"] or "Scientific Revolution" in p["techs"]:
+    if p.get("out") is not None or "Printing Press" not in p["techs"] or "Scientific Revolution" in p["techs"]:
         return 0
     return max((a for a in SR_ALERTS if p["insight"] * 100 >= a * tech_cost(g, "Scientific Revolution")), default=0)
 
