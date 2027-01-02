@@ -154,7 +154,7 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 **Look:** flat blocks of the players' colors on white (on near-black in dark mode), in the site's fonts.
 
 - **Color runs to the edges.** Players, the selected region, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
-- **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size.
+- **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size. A selected tab is underlined, at the same size and weight as the rest.
 - **Profile pictures** go wherever a player is listed, and with each chat message.
 - **No** cards, shadows, pills, tints, dividers, or icons where a word will do.
 

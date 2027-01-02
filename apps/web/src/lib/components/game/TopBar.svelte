@@ -54,7 +54,7 @@
   nav { display: flex; gap: 18px; }
   nav button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
-  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .more { position: relative; }
   .menu { position: absolute; right: -20px; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; background: var(--ink); color: var(--bg); }
   .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; }

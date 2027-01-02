@@ -105,7 +105,7 @@
 
 <style>
   .steps { flex: none; list-style: none; margin: 0; padding: 12px 20px 2px; display: flex; gap: 16px; align-items: baseline; }
-  .steps .on { font-weight: 600; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .steps .on { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .steps .done { text-decoration: line-through; }
   .pad { padding: 10px 20px; display: grid; gap: 14px; align-content: start; }
   .orders { flex: 1; min-height: 90px; overflow-y: auto; gap: 8px; }
