@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * A name or level made of its player's level material, on a line-up card (docs/change-of-state.md §4.2): metal up to
-   * Platinum, then cut gems, a rippling metal, the sun, and a void with a bright rim. A dark edge keeps it readable on
+   * Platinum, then cut gems, a rippling metal, the sun, and white letters with an iridescent rim. A dark edge keeps it readable on
    * any player's color. It's real text; only its fill changes.
    */
   let { text, tier }: { text: string; tier: string } = $props();
@@ -14,16 +14,16 @@
   .fill { display: inline-block; position: relative; line-height: 1.25; -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* Metal: light above, shade below. */
-  .bronze { --hi: #f0b98a; --lo: #b9713a; }
-  .silver { --hi: #f2f5f8; --lo: #a3adba; }
-  .gold { --hi: #ffe58a; --lo: #e0a81f; }
-  .platinum { --hi: #f4ffff; --lo: #9fd0d6; }
+  .bronze { --hi: #ffd9b8; --lo: #f0ab74; }
+  .silver { --hi: #ffffff; --lo: #d3dae2; }
+  .gold { --hi: #fff0b0; --lo: #ffd257; }
+  .platinum { --hi: #ffffff; --lo: #c5eaee; }
   .bronze .fill, .silver .fill, .gold .fill, .platinum .fill { background-image: linear-gradient(var(--hi) 56%, var(--lo) 56%); background-size: 100% 1.25em; }
 
   /* Gems: two sets of cuts crossing, and a band of light that passes every few seconds. */
-  .diamond { --s1: #58c4f0; --s2: #a9e6fb; --s3: #ffffff; }
-  .ruby { --s1: #d42050; --s2: #fb5a8a; --s3: #ffb3c8; }
-  .tanzanite { --s1: #6456e8; --s2: #9a90ff; --s3: #dedaff; }
+  .diamond { --s1: #7fd8fa; --s2: #b3eaff; --s3: #ffffff; }
+  .ruby { --s1: #ff5f8b; --s2: #ff87a8; --s3: #ffc4d4; }
+  .tanzanite { --s1: #a096ff; --s2: #bab3ff; --s3: #e4e0ff; }
   .diamond .fill, .ruby .fill, .tanzanite .fill {
     background-image:
       linear-gradient(105deg, #0000 46%, #fff 46% 54%, #0000 54%),
@@ -37,16 +37,16 @@
   @keyframes glint { from { background-position: 100% 0, 0 0, 0 0; } 35%, to { background-position: 0% 0, 0 0, 0 0; } }
 
   /* Rippling metal: bands of light running through it. */
-  .vibranium .fill { background-image: repeating-linear-gradient(100deg, #9d96cc 0 0.5em, #c9c4ec 0.5em 0.8em, #ffffff 0.8em 1em, #c9c4ec 1em 1.3em, #9d96cc 1.3em 2em); background-size: calc(2em / 0.9848) 100%; animation: ripple 1.6s linear infinite; }
+  .vibranium .fill { background-image: repeating-linear-gradient(100deg, #cdc8ec 0 0.5em, #e4e1f7 0.5em 0.8em, #ffffff 0.8em 1em, #e4e1f7 1em 1.3em, #cdc8ec 1.3em 2em); background-size: calc(2em / 0.9848) 100%; animation: ripple 1.6s linear infinite; }
   @keyframes ripple { to { background-position: calc(2em / 0.9848) 0; } }
 
   /* The sun: bands of heat rising. */
-  .solarium .fill { background-image: linear-gradient(#ff5a00, #ffae00 25%, #fffbe0 50%, #ffae00 75%, #ff5a00); background-size: 100% 2.5em; animation: rise 3s linear infinite; }
+  .solarium .fill { background-image: linear-gradient(#ff9420, #ffc23d 25%, #fff3c0 50%, #ffc23d 75%, #ff9420); background-size: 100% 2.5em; animation: rise 3s linear infinite; }
   @keyframes rise { to { background-position: 0 -2.5em; } }
 
-  /* Black letters, lit round the edge. */
-  .antimatter .fill { isolation: isolate; color: #000; }
-  .antimatter .fill::before { content: attr(data-text); position: absolute; z-index: -1; inset: 0; color: transparent; -webkit-text-stroke: max(2px, 0.09em) transparent; background: linear-gradient(100deg, #ff4fd8, #7c4dff, #3ad8ff, #59ffa0, #ffe14f, #ff4fd8) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: rim 4s linear infinite; }
+  /* White letters, with the spectrum running round the edge. */
+  .antimatter .fill { isolation: isolate; color: #fff; }
+  .antimatter .fill::before { content: attr(data-text); position: absolute; z-index: -1; inset: 0; color: transparent; -webkit-text-stroke: max(2px, 0.09em) transparent; background: linear-gradient(100deg, #e81cb4, #6a35ff, #0a9be8, #0fb873, #f29a00, #e81cb4) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: rim 4s linear infinite; }
   @keyframes rim { to { background-position: 200% 0; } }
   @media (prefers-reduced-motion: reduce) { .lettering, .fill, .fill::before { animation: none !important; } }
 </style>

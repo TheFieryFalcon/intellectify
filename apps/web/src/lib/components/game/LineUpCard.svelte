@@ -1,5 +1,6 @@
 <script lang="ts">
   /** One player's card in the line-up (docs/change-of-state.md §4.2). */
+  import "@fontsource/stix-two-text/700.css";
   import type { Person } from "$lib/game/view";
   import Avatar from "./Avatar.svelte";
   import Lettering from "./Lettering.svelte";
@@ -23,7 +24,7 @@
 <style>
   article { container-type: inline-size; position: relative; z-index: 0; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
   p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; }
-  h3 { margin: 18px 0 0; font-size: 24px; overflow-wrap: anywhere; }
+  h3 { margin: 18px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; overflow-wrap: anywhere; }
   .level { font-size: 18px; font-weight: 700; }
   .rated { margin-top: 4px; }
   @container (max-width: 170px) { .rated :global(.rating) { font-size: 13px; letter-spacing: 0.01em; } }
