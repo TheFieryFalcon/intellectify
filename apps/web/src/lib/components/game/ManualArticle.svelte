@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { seenTips } from "$lib/game/tips.svelte";
   /** One manual article's text and diagrams. The site's page wraps it, and the game's panel will. */
   import { articleParts, type Article } from "$lib/manual/manual";
   import { forecastLines, play, type SceneId } from "$lib/manual/scenes";
@@ -7,6 +9,10 @@
 
   let { article, base = "/manual/" }: { article: Article; base?: string } = $props();
   const parts = $derived(articleParts(article, base));
+  $effect(() => {
+    const { id } = article;
+    untrack(() => seenTips.read(id));
+  });
   /** The scene a forecast belongs to: the last one before it. */
   const sceneBefore = (i: number): SceneId => parts.slice(0, i).flatMap((p) => (p.kind === "scene" ? [p.id] : [])).at(-1)!;
 </script>

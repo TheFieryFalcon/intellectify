@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TIPS } from "./game/tips.svelte";
+import { articleById } from "./manual/manual";
 import { ITERATE_FACTS } from "./iterate.svelte";
 
 const SRC = fileURLToPath(new URL("..", import.meta.url));
@@ -20,7 +21,7 @@ const svelteFiles = (dir: string): string[] =>
 
 /** Literal tip texts: `<HelpTip text="…">`, `title="…"` and the Lemma hub's notes (bound values are checked where they're defined). */
 function tips(): { file: string; text: string }[] {
-  const out: { file: string; text: string }[] = Object.values(TIPS).map((text) => ({ file: join(SRC, "lib/game/tips.svelte.ts"), text }));
+  const out: { file: string; text: string }[] = Object.values(TIPS).map(({ title: text }) => ({ file: join(SRC, "lib/game/tips.svelte.ts"), text }));
   for (const file of svelteFiles(SRC)) {
     const src = readFileSync(file, "utf8");
     // Shared tip texts written into a longer tip count in full.
@@ -80,6 +81,19 @@ function feedback(): { file: string; text: string }[] {
   for (const file of svelteFiles(SRC)) add(file, new RegExp(String.raw`\bst\.message = (?:${quoted})`, "g"));
   return out;
 }
+
+describe("the game's tips (docs/change-of-state.md §12.2)", () => {
+  it("are at most three short sentences, and lead to a manual article", () => {
+    for (const { title, text, article } of Object.values(TIPS)) {
+      expect(text, title).toMatch(/\.$/);
+      expect(text.split(/[.!?](?:\s|$)/).length - 1, title).toBeLessThanOrEqual(3);
+      expect(text.length, title).toBeLessThanOrEqual(160);
+      expect(text, title).not.toMatch(/[·•]/);
+      expect(text, title).not.toMatch(BRITISH);
+      expect(articleById(article), article).toBeTruthy();
+    }
+  });
+});
 
 describe("answer feedback (SPEC §16.1)", () => {
   it("every checker message and answer-card line follows the tip rules", () => {

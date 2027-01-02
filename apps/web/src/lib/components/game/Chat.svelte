@@ -125,7 +125,7 @@
       {:else}<p class="note muted">No messages yet</p>{/each}
       {#each typing as q}<p class="typing muted">{board.view.people[q]!.name} is typing…</p>{/each}
     </div>
-    <form onsubmit={(e) => { e.preventDefault(); send(); }}>
+    <form data-tip="chat warning" onsubmit={(e) => { e.preventDefault(); send(); }}>
       {#if board.attached.length}<div class="suggested">{@render orders(board.you, board.attached)}<div class="do"><button type="button" class="btn link" onclick={() => board.suggest(to, board.attached)}>Change</button><button type="button" class="btn link" onclick={() => (board.attached = [])}>Remove</button></div></div>{/if}
       {#if match}<button type="button" class="match" onclick={finish}>{match.name} <kbd>Tab</kbd></button>{/if}
       <textarea rows="1" maxlength={MOST} placeholder="Message {board.threadName(board.thread)}" aria-label="Message {board.threadName(board.thread)}" bind:value={text} bind:this={field} onkeydown={key}></textarea>

@@ -20,11 +20,11 @@
   <dl>
     <div title="Troops in reserve"><dt>troops</dt><dd>{left.reserve}</dd>{#if board.income === "troops" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
     <div><dt>Insight</dt><dd>{left.insight}</dd>{#if board.income === "insight" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
-    <div title="To win outright at a Fall"><dt>cities</dt><dd>{citiesOf(s, board.you).length} <span class="muted">of {citiesToWin(s)}</span></dd></div>
+    <div data-tip="goal" title="To win outright at a Fall"><dt>cities</dt><dd>{citiesOf(s, board.you).length} <span class="muted">of {citiesToWin(s)}</span></dd></div>
     <div title="Rivals' home cities, to win outright at a Fall"><dt>homes</dt><dd>{homesHeld(s, board.you)} <span class="muted">of {homesToWin(s)}</span></dd></div>
   </dl>
   <nav>
-    <button aria-pressed={board.panel?.kind === "techs"} onclick={() => open("techs")}>Techs</button>
+    <button data-tip="techs" aria-pressed={board.panel?.kind === "techs"} onclick={() => open("techs")}>Techs</button>
     <button aria-pressed={board.panel?.kind === "notes"} onclick={() => open("notes")}>Notes</button>
     <button aria-pressed={board.panel?.kind === "manual"} onclick={() => open("manual")}>Manual</button>
     <div class="more">

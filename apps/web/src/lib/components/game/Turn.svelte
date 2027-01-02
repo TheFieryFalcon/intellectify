@@ -2,9 +2,7 @@
   /** Your turn, step by step: Supply, then orders and Submit (docs/change-of-state.md §7). */
   import { isFall, RULES, seats, type Pays, type Tier } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
-  import { seenTips } from "$lib/game/tips.svelte";
   import { listed, orderLabel } from "$lib/game/view";
-  import Tip from "./Tip.svelte";
 
   let { board }: { board: Board } = $props();
   const s = $derived(board.game);
@@ -20,7 +18,6 @@
   const shown = $derived(board.orders.map((o, i) => ({ o, i })).filter(({ o }) => o.kind !== "income"));
   const mine = $derived(board.suggesting ? [] : board.problems);
   const stuck = $derived(mine.some((w) => w !== null));
-  const showTip = (id: "supply" | "order" | "placed" | "fall") => !seenTips.ids.includes(id);
   function open() {
     if (!warned) return void (warned = true);
     refused = board.do.open(tier, pays);
@@ -40,8 +37,7 @@
 
   {#if supply.step === "choose"}
     <div class="pad">
-      {#if showTip("supply")}<Tip id="supply" />{/if}
-      <div class="tiers" role="radiogroup" aria-label="Tier">
+      <div class="tiers" data-tip="supply" role="radiogroup" aria-label="Tier">
         {#each tiers as t}
           <button role="radio" aria-checked={tier === t} disabled={!board.view.questions[t]} onclick={() => { tier = t; warned = false; }}><span>Tier {t}</span><span>{board.view.questions[t] ? `+${RULES.pay[t]}` : "None left"}</span></button>
         {/each}
@@ -64,7 +60,6 @@
     </div>
   {:else}
     <div class="pad orders">
-      {#if showTip("order")}<Tip id="order" />{:else if shown.some((x) => x.o.kind === "place") && showTip("placed")}<Tip id="placed" />{:else if isFall(s.turn) && showTip("fall")}<Tip id="fall" />{/if}
       {#if shown.length}
         <ul>
           {#each shown as { o, i } (i)}
@@ -85,7 +80,7 @@
       {:else}<p class="muted">Select one of your regions, then where to send it</p>{/if}
       {#if board.canUndo}<button class="btn" title="Ctrl+Z" onclick={() => board.undo()}>Undo</button>{/if}
       {#if isFall(s.turn)}
-        <div class="income"><span>City income</span>
+        <div class="income" data-tip="fall"><span>City income</span>
           <div class="choice" role="radiogroup" aria-label="City income">
             <button role="radio" aria-checked={board.income === "troops"} onclick={() => (board.income = "troops")}>Troops</button>
             <button role="radio" aria-checked={board.income === "insight"} onclick={() => (board.income = "insight")}>Insight</button>
@@ -98,7 +93,7 @@
       {#if board.submitted}
         <p class="waiting">{waiting.length ? `Waiting for ${listed(waiting.map((q) => board.view.people[q]!.name))}` : "Resolving the turn"}</p>
         {#if board.changed}<button class="btn primary big" disabled={stuck} onclick={() => board.submit()}>Submit changes</button>{/if}
-      {:else}<button class="btn primary big" disabled={stuck} onclick={() => board.submit()}>Submit</button>{/if}
+      {:else}<button class="btn primary big" data-tip="submit" disabled={stuck} onclick={() => board.submit()}>Submit</button>{/if}
     </footer>
   {/if}
 {/if}

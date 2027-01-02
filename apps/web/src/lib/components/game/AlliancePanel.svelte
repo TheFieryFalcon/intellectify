@@ -2,10 +2,8 @@
   /** An alliance with one player: offer, answer, end, or break (docs/change-of-state.md §8.4). */
   import { alliance, allianceBlocked, remaining, RULES, season, stakeOf, type Seat, type Terms } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
-  import { seenTips } from "$lib/game/tips.svelte";
   import { plural } from "$lib/game/view";
   import Stepper from "./Stepper.svelte";
-  import Tip from "./Tip.svelte";
 
   let { board, seat }: { board: Board; seat: Seat } = $props();
   const s = $derived(board.game);
@@ -78,8 +76,7 @@
   <p>{blocked.startsWith(s.players[board.you]!.name) ? blocked.replace(s.players[board.you]!.name, "You").replace("needs", "need").replace("is Infamous", "are Infamous") : blocked}</p>
   {#if blocked.includes("Embassies")}<div class="acts"><button class="btn" onclick={() => (board.panel = { kind: "techs" })}>Techs</button></div>{/if}
 {:else if offer?.kind === "ally" && !changing}
-  {#if !seenTips.ids.includes("offer")}<Tip id="offer" />{/if}
-  {@render terms([["Lasts", length(offer.terms)], ["Stake each", plural(offer.terms.stake, "troop")], ["Infamy for breaking it", plural(offer.terms.infamy, "turn")]])}
+  <div data-tip="offer">{@render terms([["Lasts", length(offer.terms)], ["Stake each", plural(offer.terms.stake, "troop")], ["Infamy for breaking it", plural(offer.terms.infamy, "turn")]])}</div>
   {#if free < offer.terms.stake}<p class="muted">You'd put up the {free} you have</p>{/if}
   <div class="acts">
     <button class="btn primary" onclick={() => (why = board.do.reply(seat, "ally", true, board.orders))}>Accept</button>
@@ -111,7 +108,6 @@
   dl div { display: flex; justify-content: space-between; gap: 16px; }
   dd { margin: 0; text-align: right; font-weight: 600; }
   p { margin: 0 0 14px; }
-  :global(.tip) { margin-bottom: 16px !important; }
   .acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
   .bad { color: var(--bad); }
   form { display: grid; gap: 22px; }

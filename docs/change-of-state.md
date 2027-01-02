@@ -16,7 +16,7 @@ Status: **rules** (`packages/game`), **manual, and the Strait map (§5.6) built,
 3. **Mistakes should be about people, not the interface.** In 5 of 22 test games a rival's win might have been stopped by a better-placed order; the causes included orders that didn't fit together and orders that couldn't work. Order suggestions (§8.3), order checks (§7.4), and win warnings (§10.2) exist for this.
 4. **Secrets stay secret.** The interface never hints at what someone is planning, read, or changed.
 5. **Clean and abstract.** The site's own style (§16.1 of the spec): flat color, Inter and STIX, no textures, no sound.
-6. **Copy** follows SPEC §16.1: labels and numbers, tips as one phrase with no full stop.
+6. **Copy** follows SPEC §16.1: labels and numbers, errors and labels as one phrase with no full stop. Tips (§12.2) and the manual use full sentences.
 
 ## 3. Where it lives
 
@@ -485,7 +485,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 
 ## 12. Learning the game
 
-No tutorial. A manual, and tips in place.
+No separate tutorial. A manual, and tips that teach the game as it's played.
 
 ### 12.1 The manual
 
@@ -508,18 +508,29 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 
 ### 12.2 Tips
 
-One phrase beside the thing it's about, the first time it matters, dismissed with × for good on every device. One at a time. Examples:
+Small panels that teach the game as it's played, like Civilization's. Each points at what it's about, with a title, a sentence or two, **Got it**, and **Read more**, which opens the manual's article.
 
-- First Supply: "Harder questions pay more, and you get one attempt"
-- First order: "Everyone's orders are revealed at once"
-- First placed troops: "Placed troops can't move until next turn"
-- First city-state selected: "Strikes back if your attack fails"
-- First Fall: "Cities pay at the end of every Fall, which is every second turn"
-- First empty city: "One troop can take an empty city"
-- First alliance offer: "Breaking an alliance costs your stake and makes you Infamous"
-- First win warning: "Suggest orders in chat to attack together"
+- **The first time it matters,** one at a time, and never over a question. The game stays usable behind it.
+- **Closed for good** on every device, by **Got it**, **Read more**, or doing what it explains.
+- **None for someone who read the manual first:** more than 3 of its pages, in the game or at `/manual`, before any tip has shown. Once one has shown, the rest still come, however much of the manual is read.
 
-`copy.test.ts` covers the game's tips too.
+| When | Title | Points at |
+|---|---|---|
+| First turn | How to Win | Your cities in the top bar |
+| First Supply | Supply | The tiers |
+| First orders | Giving Orders | Your home's army |
+| First order given | Submitting | **Submit** |
+| First placed troops | Placed Troops | Where they're placed |
+| First city-state selected | City-States | The city-state |
+| First empty city selected | An Empty City | The city |
+| First Fall | City Income | The choice of troops or Insight |
+| First threat that beats your troops | Threats | The city |
+| First tech you can afford | Techs | **Techs** |
+| First turn submitted | Talking | Chat |
+| First alliance offer | Alliances | Its terms |
+| First rival close to winning | A Rival Is Close to Winning | Chat |
+
+`/dev/game` has **Show tips again**, which also forgets the manual pages.
 
 ## 13. Techs
 

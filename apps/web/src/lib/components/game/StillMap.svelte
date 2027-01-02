@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * A still picture of a position (docs/change-of-s.md §5.2, §7.2), for the manual's diagrams: regions in their
+   * A still picture of a position (docs/change-of-state.md §5.2, §7.2), for the manual's diagrams: regions in their
    * owner's color, troops, cities, homes, forts, and, with `orders`, arrows.
    */
   import type { GameState, Order, Region, Seat } from "@intellectify/game";

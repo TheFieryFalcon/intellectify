@@ -1,10 +1,10 @@
 <script lang="ts">
   /** The game on a laptop: everyone else on the left, the map, and your turn on the right (docs/change-of-state.md §6.1). */
-  import { nameOf, winWarnings, type GameState, type Region, type Seat } from "@intellectify/game";
+  import { nameOf, type GameState, type Region, type Seat } from "@intellectify/game";
   import type { ComponentProps } from "svelte";
   import type { DrawnMap } from "$lib/game/maps";
   import { Board, MOST_SUGGESTED } from "$lib/game/board.svelte";
-  import { seenTips } from "$lib/game/tips.svelte";
+  import { seenTips, tipDone, tipFor, type TipId } from "$lib/game/tips.svelte";
   import type { GameActions, GameView, Suggested } from "$lib/game/view";
   import type { QuestionT } from "$lib/content";
   import "./game.css";
@@ -21,7 +21,7 @@
   import Question from "./Question.svelte";
   import RegionCard from "./RegionCard.svelte";
   import Techs from "./Techs.svelte";
-  import Tip from "./Tip.svelte";
+  import TipPanel from "./TipPanel.svelte";
   import TopBar from "./TopBar.svelte";
   import Turn from "./Turn.svelte";
   import Window from "./Window.svelte";
@@ -38,6 +38,7 @@
   const board = new Board(() => view, () => actions);
   const shown: GameState = $derived(view.game);
   let map = $state<ReturnType<typeof GameMap> | null>(null);
+  let root = $state<HTMLElement | null>(null);
   let tall = $state(false);
   let leaving = $state(false);
   let finding = $state<string | null>(null);
@@ -71,12 +72,13 @@
     const left = x + gap + SHEET < mapWidth - 8 ? x + gap : x - gap - SHEET;
     return { x: Math.max(8, Math.min(mapWidth - SHEET - 8, left)), y: Math.max(8, Math.min(mapHeight - sheetHeight - 8, y - 70)) };
   });
-  const tip = $derived.by(() => {
-    const r = board.selected;
-    if (r && shown.owner[r] === null && shown.cities.includes(r) && shown.troops[r] && !seenTips.ids.includes("cityState")) return "cityState" as const;
-    if (r && shown.cities.includes(r) && !shown.troops[r] && !seenTips.ids.includes("empty")) return "empty" as const;
-    if (winWarnings(shown).some((w) => w.seat !== view.you) && !seenTips.ids.includes("warning")) return "warning" as const;
-    return null;
+  const tip = $derived(leaving ? null : tipFor(board, seenTips));
+  const subject = () => (tip ? (root?.querySelector(tip.region ? `[data-region="${tip.region}"]` : `[data-tip~="${tip.id}"]`) ?? null) : null);
+  // Doing what a tip explains closes it.
+  let was: TipId | null = null;
+  $effect(() => {
+    if (was && was !== tip?.id && tipDone(board, was)) seenTips.close(was);
+    was = tip?.id ?? null;
   });
   const asking = $derived(view.supply.step === "question" || view.supply.step === "answered");
   const found = $derived.by((): Region | null => {
@@ -131,7 +133,7 @@
 
 <svelte:window onkeydown={key} />
 
-<div class="game plain" style:--me={lookColor(board.looks[board.you])}>
+<div class="game plain" bind:this={root} style:--me={lookColor(board.looks[board.you])}>
   <TopBar {board} {games} {onreplay} onleave={() => (leaving = true)} />
   <div class="cols">
     <aside class="left" aria-label="Players">
@@ -183,8 +185,7 @@
           </form>
         {/if}
       </div>
-      {#if tip && !asking && !board.panel}<div class="floating"><Tip id={tip} /></div>{/if}
-      {#if board.sheet}<div class="at" bind:clientHeight={sheetHeight} style="left: {spot.x}px; top: {spot.y}px">{#key `${board.sheet.from} ${board.sheet.to} ${board.sheet.who}`}<OrderSheet {board} />{/key}</div>{/if}
+      {#if board.sheet}<div class="at" data-sheet bind:clientHeight={sheetHeight} style="left: {spot.x}px; top: {spot.y}px">{#key `${board.sheet.from} ${board.sheet.to} ${board.sheet.who}`}<OrderSheet {board} />{/key}</div>{/if}
       <!-- Hidden for a look at the map, so what's been typed stays. -->
       {#if asking && view.supply.step !== "choose" && view.supply.step !== "done"}<div class="asking" hidden={board.away}><Question {board} supply={view.supply} {question} {result} /></div>{/if}
       {#if board.panel}
@@ -210,6 +211,7 @@
       <Turn {board} />
     </aside>
   </div>
+  {#if tip}{#key tip.id}<TipPanel id={tip.id} find={subject} onmore={(article) => { trail = [article]; board.panel = { kind: "manual", article }; }} />{/key}{/if}
 </div>
 
 <style>
@@ -231,7 +233,6 @@
   select { font: inherit; }
   option { color: #111; }
   .find input { width: 260px; }
-  .floating { position: absolute; left: 20px; bottom: 16px; z-index: 3; max-width: 320px; background: var(--bg); }
   .cost { margin: 0 0 18px; font-size: 18px; }
   .acts { display: flex; gap: 20px; }
   @media (max-width: 1199px) { .cols { grid-template-columns: 244px minmax(0, 1fr) 236px; } }
