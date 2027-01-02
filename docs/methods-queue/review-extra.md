@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 05:32
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -248,8 +248,18 @@ Claim: 2027-01-02 05:32
 | `meth.discrete.binomial`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 1: the rubric of `three-friends-and-their-months` (a) left out the proof with a conditional probability. No answers were wrong |
 | `meth.further-differentiation.optimization`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 1: `one-well-for-five-houses` was parts (b) and (c) of the Section Challenge question `where-to-put-the-bus-stop` in Unit 2, with five houses for seven (it wasn't wrong), so `tank-with-round-ends` (1630) replaces it (written in this review, so nobody else has solved it) |
 | `meth.integrals.areas`, 2026-12-24 19:54 | 2027-01-02 04:32 | 5 | 0 |
+| Expectation and optimization replacements (second solver) | 2027-01-02 05:40 | 2, all variants: `which-check-comes-first` and `tank-with-round-ends` | 0 |
+| `meth.integrals.kinematics`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 1: the rubric of `five-meters-in-every-second` (c) left out the proof with a stationary point of x − 5t. No answers were wrong |
+| `meth.proportions.sample-proportions`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 2, and no answers were wrong: parts (a) and (b) of `a-coin-that-keeps-secrets` were `secret-coin` in `meth.proportions.sampling`, so `right-answers-from-guessing` (1640) keeps its part (c) with another story (written in this review, so nobody else has solved it); `stopping-at-a-good-answer` was `stopping-when-you-like-the-answer` in the same skill, with n people for 2, so `four-people-who-were-never-asked` (1640) replaces it (written in this review, so nobody else has solved it). The skill still has 5 at Tier 5 |
+| `meth.trigonometry.unit-circle`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 2, and no answers were wrong: `right-answer-in-the-wrong-mode` was `calculator-in-the-wrong-mode` in `meth.trigonometry.equations`, so `one-landing-or-two` (1620) replaces it (written in this review, so nobody else has solved it); the rubric of `a-tangent-and-its-partner` (b) left out proofs that don't go through sin θ cos θ |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 2, and no answers were wrong: parts (a) and (b) of `the-integral-of-a-square` were `square-of-an-integral` in `meth.integrals.definite-integrals`, so it now asks only about the integral of xf(x), with a new proof in (b) and a function to find in (c) (nobody else has solved the new parts); the rubric of `a-factor-that-makes-it-fit` (b) left out the proof with an increasing product |
+| `meth.logarithms.ln-calculus`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 1: the rubric of `a-gap-that-settles-down` left out proofs from ln u ≤ u − 1. No answers were wrong |
+| `meth.proportions.confidence-intervals`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 0 |
+| `meth.probability.independence`, 2026-12-24 21:16 | 2027-01-02 05:40 | 5 | 3, and no answers were wrong: parts (a) and (b) of `between-the-least-and-greatest-overlap` were `range-of-intersection` in `meth.probability.probability-rules`, so they are now one part about where independent events fall in the range (nobody else has solved it); the rubrics of `an-ace-then-a-spade` (b) and (c) left out comparing P(B | A) with P(B), and (c) asked for an "equal pair" of values that aren't equal; the rubric of `same-gap-in-every-cell` (b) left out the proof with letters |
+| `meth.trigonometry.graphs`, 2026-12-24 21:16 | 2027-01-02 05:40 | 5 | 2, and no answers were wrong: part (b) of `two-mirrors-make-a-repeat` was the Section Challenge proof `two-mirror-lines` in Unit 1 functions, with other lines, so `how-far-and-still-above` (1710) replaces it (written in this review, so nobody else has solved it); the solution of `whole-waves-and-a-quarter` rounded 13 ÷ 3.5 to 3.72 in one variant, now 3.71 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 19:11 and 19:54 batches, which nobody else has solved: `which-check-comes-first` and `tank-with-round-ends`.
+- For the next review run, not an owner decision: solve what was written in the review of the 2026-12-24 19:54 and 21:16 batches, which nobody else has solved: `right-answers-from-guessing`, `four-people-who-were-never-asked`, `one-landing-or-two`, `how-far-and-still-above`, all of `the-integral-of-a-square`, and part (a) of `between-the-least-and-greatest-overlap`.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
+- CI on `fedfb12` (2027-01-02) failed one web test, from the Change of State screens and not from this lane: `apps/web/src/lib/tutorial.test.ts`, "no component resizes every SVG inside its Markdown". The content build and SymPy passed on that commit. The session working on the game screens needs to fix it.
