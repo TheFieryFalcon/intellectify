@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 02:37
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -221,8 +221,17 @@ Claim: 2027-01-02 02:37
 | `meth.probability.binomial-expansion`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 1: `squares-of-a-row` was the Section Challenge question of the same name (it wasn't wrong), so `entry-against-its-neighbors` (1620) replaces it (written in this review, so nobody else has solved it) |
 | `meth.trigonometry.radians`, 2026-12-24 18:15 | 2027-01-02 01:32 | 5 | 0 |
 | `meth.trigonometry.angle-sums`, 2026-12-24 18:15 | 2027-01-02 01:32 | 4 of 4 left | 0. The fifth, `sum-that-folds-up`, was no longer in the file |
+| Binomial expansion, conditional probability and curve sketching, 2026-12-24 18:09 and 18:15 (second solver) | 2027-01-02 02:39 | 4, all variants: `camps-below-the-summit`, `when-a-dip-disappears`, `entry-against-its-neighbors` and `looking-back-at-the-first-card` (b) | 0 |
+| `meth.differentiation.motion`, 2026-12-24 18:40 | 2027-01-02 02:39 | 5 | 3: `never-moving-backward` was part (a) of the practice question `tilting-until-it-stops-turning` in `meth.differentiation.curve-sketching`, with the same four cubics and answers, so `opposite-ways` (1480) replaces it (written in this review, so nobody else has solved it); the title of `measured-from-the-far-end` said walk, but it is about a robot that rolls; the rubric of `hanging-in-the-air` (c) left out solving for the times directly. No answers were wrong |
+| `meth.exponentials.exponential-graphs`, 2026-12-24 18:40 | 2027-01-02 02:39 | 5 | 0 |
+| `meth.exponentials.exponential-models`, 2026-12-24 18:40 | 2027-01-02 02:39 | 5 | 1: the solution of `a-mixture-that-slows-down` (a) said Anq² in two places, now mnq² (its answer wasn't wrong) |
+| `meth.exponentials.index-laws`, 2026-12-24 18:40 | 2027-01-02 02:39 | 5 | 1: the rubric of `two-powers-one-sum` left out proofs that compare the size of the sum with powers of 2 |
+| `meth.integrals.definite-integrals`, 2026-12-24 18:40 | 2027-01-02 02:39 | 5 | 1: the rubric of `two-regions-cover-a-rectangle` (b) left out the proof that works out both integrals and finds a least value |
+| `meth.integrals.initial-conditions`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 2: part (a) of `one-line-two-curves` was the practice question `resting-on-the-axis` in `meth.differentiation.antiderivatives` with a sloping line in place of the x-axis, so `gradient-from-the-gap` (1590) replaces it (written in this review, so nobody else has solved it); the rubric of `when-the-gradient-has-a-mirror` (a) left out proofs with integrals. No answers were wrong |
+| `meth.logarithms.log-graphs`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 0 |
+| `meth.proportions.sampling`, 2026-12-24 18:49 | 2027-01-02 02:39 | 5 | 0 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 18:09 and 18:15 batches, which nobody else has solved: `camps-below-the-summit`, `when-a-dip-disappears`, `entry-against-its-neighbors` and `looking-back-at-the-first-card` (b).
+- For the next review run, not an owner decision: solve the questions written in the review of the 2026-12-24 18:40 and 18:49 batches, which nobody else has solved: `opposite-ways` and `gradient-from-the-gap`.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
