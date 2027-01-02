@@ -636,7 +636,11 @@ export class EconomyStore {
     this.inflight = [{ id, earned, spent }];
     this.sending = true;
     this.saveLocal();
-    const { lemmasEarned: _e, lemmasSpent: _s, researchCreditedAt: _r, ...fields } = $state.snapshot(this.state) as EconomyState;
+    // Left out: the two counters go out as increments, and Research credit has its own transaction.
+    const fields = $state.snapshot(this.state) as EconomySave["fields"] & Partial<EconomyState>;
+    delete fields.lemmasEarned;
+    delete fields.lemmasSpent;
+    delete fields.researchCreditedAt;
     return { fields, earned, spent, after: saved?.saveIds?.at(-1) ?? null };
   }
   /** The save went through. */

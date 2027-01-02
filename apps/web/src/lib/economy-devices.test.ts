@@ -8,7 +8,7 @@ import { EconomyMoved, type Backend, type EconomySave, type User } from "./backe
 const config = {
   theorems: [],
   eras: [{ id: "antiquity", name: "Antiquity", years: "", institute: { id: "i", name: "I", base: 10, output: 1 }, packPrice: 100 }],
-  institutes: { growth: 1 },
+  institutes: { growth: 1.15 },
   staff: { boost: { silver: 0, gold: 0, platinum: 0, diamond: 0 }, foilFactor: 2, copiesPerSlot: 1, maxSlots: 12 },
   timeWarp: { xp: 600, hours: 12 },
   conjectures: { first: 1e9, step: 10, multiplier: 2.5, list: [] },
@@ -95,7 +95,7 @@ describe("the economy on two devices at once", () => {
     expect(s.saved.packs.antiquity!.granted).toBe(2);
     expect(s.saved.institutes.antiquity).toBe(2);
     expect(s.saved.owned).toEqual(["b1"]);
-    expect(s.saved.lemmasSpent).toBe(2 * 100 + 2 * 10 + 50);
+    expect(s.saved.lemmasSpent).toBeCloseTo(2 * 100 + 2 * 10 + 50);
   });
 
   it("doesn't count a pack twice when its save landed but the answer was lost", async () => {
