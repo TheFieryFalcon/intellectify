@@ -2,13 +2,17 @@
   /** Starts with three sample rivals, who act after a moment. */
   import { draftTurn, newDraft, pickForThem, pickStart, rollStart, RULES, type Region } from "@intellectify/game";
   import Starts from "$lib/components/game/Starts.svelte";
-  import { PEOPLE, STRAIT } from "$lib/game/sample";
+  import { mapFor } from "$lib/game/maps";
+  import { PEOPLE } from "$lib/game/sample";
+  import type { Person } from "$lib/game/view";
 
-  let { tie = false, ondone }: { tie?: boolean; ondone: () => void } = $props();
+  let { tie = false, people = PEOPLE, ondone }: { tie?: boolean; people?: Person[]; ondone: () => void } = $props();
   const YOU = 0;
   // svelte-ignore state_referenced_locally
-  const set = tie ? [[64, 31], [88], [64, 77], [12]] : [[57], [88], [41], [12]];
-  let draft = $state.raw(newDraft(STRAIT.map, PEOPLE.length));
+  const drawn = mapFor(people.length)!;
+  const set = tie ? [[64, 31], [88], [64, 77], [12]] : [[57], [88], [41], [12], [73], [35], [26]];
+  // svelte-ignore state_referenced_locally
+  let draft = $state.raw(newDraft(drawn.map, people.length));
   let seconds = $state(15);
   const roll = (q: number) => {
     const r = rollStart(draft, q, set[q]![draft.rolls[q]!.length] ?? 1 + Math.floor(Math.random() * RULES.rollMax));
@@ -37,4 +41,4 @@
   });
 </script>
 
-<Starts {draft} people={PEOPLE} you={YOU} drawn={STRAIT} {seconds} onroll={() => roll(YOU)} onpick={pick} />
+<Starts {draft} {people} you={YOU} {drawn} {seconds} onroll={() => roll(YOU)} onpick={pick} />

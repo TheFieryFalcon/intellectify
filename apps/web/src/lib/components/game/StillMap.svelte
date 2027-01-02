@@ -7,7 +7,7 @@
   import ArrowTip from "./ArrowTip.svelte";
   import MapArrow from "./MapArrow.svelte";
   import MapMark from "./MapMark.svelte";
-  import { arrowAt, arrows, PEAKS, PLAYER_LOOKS, tile, type Point, written } from "./mapParts";
+  import { arrowAt, arrows, crossing, nameSize, PEAKS, PLAYER_LOOKS, tile, type Point, written } from "./mapParts";
 
   let {
     state: s,
@@ -18,6 +18,7 @@
     threats = {},
     homes = [],
     mountains = [],
+    names = true,
     label,
   }: {
     state: GameState;
@@ -29,18 +30,22 @@
     homes?: Region[];
     /** Outlines of the tiles nobody can enter. */
     mountains?: Point[][];
+    /** Off where the map is too small to read them. */
+    names?: boolean;
     label: string;
   } = $props();
 
   const spots = $derived(Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, x.at])));
+  /** Names are sized for a column of text, the widest place this is drawn. */
+  const sized = (name: string) => nameSize(name, 740 / size.width);
   const mine = $derived(Object.values(orders).flatMap((l) => l ?? []));
   const placed = (r: Region) => mine.reduce((n, o) => n + (o.kind === "place" && o.at === r ? o.troops : 0), 0);
   const threatened = (r: Region) => (threats[r] ?? 0) > (s.troops[r] ?? 0);
   const founding = (r: Region) => mine.some((o) => o.kind === "colony" && o.at === r);
   const drawn = $derived(
-    arrows([orders], spots, Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, written({ name: x.name, n: s.troops[r] ?? 0, city: s.cities.includes(r) || founding(r), home: homes.includes(r), threat: threatened(r), placed: placed(r) > 0 })]))),
+    arrows([orders], spots, Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, written({ name: x.name, size: sized(x.name), n: s.troops[r] ?? 0, city: s.cities.includes(r) || founding(r), home: homes.includes(r), threat: threatened(r), placed: placed(r) > 0 })]))),
   );
-  const crossings = $derived(sea ? Object.keys(regions).flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => [spots[a]!, spots[b]!] as const)) : []);
+  const crossings = $derived(sea ? Object.keys(regions).flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(spots[a]!, spots[b]!))) : []);
   const color = (seat: Seat | null | undefined) => (seat == null ? "var(--muted)" : `var(${PLAYER_LOOKS[seat]!.color})`);
   let pointer = $state.raw<Point | null>(null);
   const pointed = $derived(arrowAt(drawn, pointer));
@@ -65,7 +70,7 @@
   {#each Object.entries(regions) as [r, x] (r)}
     {@const n = s.troops[r] ?? 0}
     <g transform="translate({x.at[0]} {x.at[1]})">
-      <MapMark name={x.name} {n} look={s.owner[r] ?? null} city={s.cities.includes(r)} home={homes.includes(r)} fort={s.forts.includes(r)} planned={founding(r) ? "colony" : null} placed={placed(r)} threat={threatened(r) ? threats[r] : 0} />
+      <MapMark name={names ? x.name : null} size={sized(x.name)} {n} look={s.owner[r] ?? null} city={s.cities.includes(r)} home={homes.includes(r)} fort={s.forts.includes(r)} planned={founding(r) ? "colony" : null} placed={placed(r)} threat={threatened(r) ? threats[r] : 0} />
     </g>
   {/each}
   {#each drawn as arrow}<MapArrow {arrow} color={color(arrow.seat)} />{/each}

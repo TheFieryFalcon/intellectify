@@ -4,10 +4,10 @@
  */
 import { levelProgress, xpForLevel } from "@intellectify/engine";
 import { alliance, bordering, checkOrders, citiesOf, freeTroops, newGame, offerAlliance, answerOffer, regionsOf, remaining, resolve, targets, techCost, threat, troopsIn, eventsFor, nameOf, viewFor, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
-import { MAPS } from "./maps";
+import { mapFor } from "./maps";
 import type { GameView, Message, Person, TurnLog } from "./view";
 
-export const STRAIT = MAPS.find((m) => m.file.id === "strait")!;
+export const STRAIT = mapFor(4)!;
 
 export const PEOPLE: Person[] = [
   { uid: "ada", name: "Ada", look: 0, level: levelProgress(46_000), title: "Twin Prime", rating: 1312, provisional: false, banner: "meridians", entrance: "slide" },
@@ -55,7 +55,9 @@ function play(s: GameState, seat: Seat, rand: () => number): Order[] {
   const risks = new Map<Region, number>();
   const risk = (r: Region): number => risks.get(r) ?? (risks.set(r, threat(s, seat, r).troops), risks.get(r)!);
   const add = (o: Order) => void (checkOrders(s, seat, [...orders, o]).every((w) => w === null) && orders.push(o));
-  const next = WANTS[seat]!.find((t) => !s.players[seat]!.techs.includes(t));
+  // On Continents, everyone takes to the sea first.
+  const wants = [...(s.map.id === "continents" ? ["Navigation" as const] : []), ...WANTS[seat % WANTS.length]!];
+  const next = wants.find((t) => !s.players[seat]!.techs.includes(t));
   if (next && techCost(next, s.players.length) <= s.players[seat]!.insight) add({ kind: "tech", tech: next });
   const goal = (r: Region): number => (s.cities.includes(r) ? 3 : 1) + (s.owner[r] !== null ? 1 : 0);
   for (const from of regionsOf(s, seat).sort((a, b) => troopsIn(s, b) - troopsIn(s, a))) {
@@ -87,10 +89,10 @@ function play(s: GameState, seat: Seat, rand: () => number): Order[] {
   return orders;
 }
 
-/** The whole sample game, turn by turn. */
-export function sampleGame(seed = SEED): TurnLog[] {
+/** The whole sample game, turn by turn. Other tables play on the map for that many players, each from the next start. */
+export function sampleGame(seed = SEED, people = PEOPLE): TurnLog[] {
   const rand = random(seed);
-  let s = newGame(STRAIT.map, PEOPLE.map((p) => p.name), HOMES);
+  let s = newGame(mapFor(people.length)!.map, people.map((p) => p.name), people === PEOPLE ? HOMES : mapFor(people.length)!.map.starts.slice(0, people.length));
   const log: TurnLog[] = [];
   const talk = (a: Seat, b: Seat, turns: number | null, stake: number, infamy: number) => {
     const offered = offerAlliance(s, a, b, { turns, stake, infamy });
@@ -102,7 +104,7 @@ export function sampleGame(seed = SEED): TurnLog[] {
     s.players.forEach((p, i) => {
       if (p.out !== null) return;
       const pay = s.turn < 2 || rand() < 0.62 ? [9, 18, 18, 30][Math.floor(rand() * 4)]! : 0;
-      const insight = s.turn < 2 || rand() < [0.6, 0.35, 0.35, 0.35][i]!;
+      const insight = s.turn < 2 || rand() < (i ? 0.35 : 0.6);
       if (insight) p.insight += pay;
       else p.reserve += pay;
       if (pay) p.correct += 1;
@@ -132,7 +134,7 @@ const MESSAGES: Omit<Message, "id">[] = [
   { from: 2, to: [0], text: "Dev will come for Baghdad next. I can help if you leave Cyrenaica alone." },
 ];
 
-export function sampleView(log: TurnLog[], turn = SAMPLE_TURN): GameView {
+export function sampleView(log: TurnLog[], turn = SAMPLE_TURN, people = PEOPLE): GameView {
   const game = structuredClone(log[turn]!.before);
   // Before this turn's answers.
   const was = log[turn - 1]!.after;
@@ -148,10 +150,11 @@ export function sampleView(log: TurnLog[], turn = SAMPLE_TURN): GameView {
     .filter((x) => ![null, 0, 1].includes(game.owner[x.to] ?? null) && backs.some((y) => y.to === x.to))
     .sort((x, y) => troopsIn(game, y.from) - troopsIn(game, x.from))[0];
   const back = backs.filter((y) => y.to === attack?.to).sort((x, y) => troopsIn(game, y.from) - troopsIn(game, x.from))[0];
-  const messages: Message[] = MESSAGES.map((m, id) => ({ ...m, id }));
-  if (attack && back) {
-    messages[4]!.text = `Take ${nameOf(game, attack.to)} together?`;
-    messages[4]!.orders = [
+  // They talk about places on Strait.
+  const messages: Message[] = people === PEOPLE ? MESSAGES.map((m, id) => ({ ...m, id })) : [];
+  if (attack && back && messages[4]) {
+    messages[4].text = `Take ${nameOf(game, attack.to)} together?`;
+    messages[4].orders = [
       { seat: 0, order: { kind: "move", ...attack, troops: Math.min(8, troopsIn(game, attack.from)) } },
       { seat: 1, order: { kind: "support", ...back, troops: troopsIn(game, back.from), who: 0 } },
     ];
@@ -164,7 +167,7 @@ export function sampleView(log: TurnLog[], turn = SAMPLE_TURN): GameView {
   // Only what you may see, as the Worker will send it.
   const seen = log.slice(0, turn).map((t) => ({ ...t, before: viewFor(t.before, 0), after: viewFor(t.after, 0), events: eventsFor(t.after, t.events, 0) }));
   return {
-    you: 0, people: PEOPLE, game: viewFor(now, 0), log: seen, submitted: [2], hours: 26, skipVotes: { 3: [1] }, kickVotes: {}, typing: [1], messages, blocked: [],
+    you: 0, people, game: viewFor(now, 0), log: seen, submitted: [2], hours: 26, skipVotes: { 3: [1] }, kickVotes: {}, typing: [1], messages, blocked: [],
     notes: { page: "Scientific Revolution by Year 11.", rivals: { 1: "Kept every deal so far", 3: "Broke with Cal in Year 6" } },
     forecasts: true, supply: { step: "choose" }, questions: { 1: 212, 2: 318, 3: 274, 4: 70 },
   };

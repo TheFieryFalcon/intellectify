@@ -1886,8 +1886,8 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 | Map | Players | Regions | Cities | Shape |
 |---|---|---|---|---|
 | Strait | 3–4 | ~20 | 9 | Two coasts joined by two narrow crossings |
-| Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
-| Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
+| Crossroads | 5 | ~28 | 13 | A rich heartland behind mountains, with five passes into it, and poorer lands around it joined by narrow coast roads |
+| Continents | 6–7 | ~36 | 17 | Two home continents, a rich one between them where nobody starts, and islands. In Campaign, crossing takes Navigation. Live has no techs, so anyone can cross |
 
 - **Starts:** before the first turn, each player presses **Roll** for a number from 1 to 100, and ties roll again. From the highest roll down, each player picks a slot in the order (first, second, and so on to last), then players pick a start each in slot order, seeing who took what. 15 seconds a pick, and 30 for a start in Campaign, which everyone starts together ([`change-of-state.md`](change-of-state.md) §4.3). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 15 points at the end.
@@ -1952,8 +1952,8 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
 | Strait ([`change-of-state.md`](change-of-state.md) §5.6) | 3–4 | 45 | 14 | 260 Insight |
-| Crossroads | 5 | ~42 | 21 | 360 Insight |
-| Continent | 6–7 | ~54 | 27 | 360 Insight |
+| Crossroads ([`change-of-state.md`](change-of-state.md) §5.7) | 5 | 63 | 21 | 360 Insight |
+| Continents ([`change-of-state.md`](change-of-state.md) §5.8) | 6–7 | 81 | 27 | 360 Insight |
 
 **City-states.** Every neutral city is a city-state.
 - It starts with **12 troops** and gains **2 every Fall**, up to 30, so the longer you wait, the more it costs.
@@ -1995,7 +1995,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Star Forts | 20 | Cannon | Build a **fort** in a city for 10 troops: troops holding it count 1.5 times, and bombarding it does half as much |
 | Colonies | 20 | Navigation | Found a **city** for 10 troops in a region you hold that doesn't border another city. At most 3 |
 | Post Roads | 20 | Cavalry | Your armies move any distance through your own land, then one region beyond |
-| Scientific Revolution | 260–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continent you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included (on Continent, also holding one other city) |
+| Scientific Revolution | 260–360, by map (above) | Printing Press | **Science victory:** you win at the end of the next Fall if you still hold your home city. On Continents you also need one other city, and wait for a Fall when you hold one. If your home city falls first, whoever then holds it at the end of two Falls in a row wins, you included (on Continents, also holding one other city) |
 
 **Sacking.** A player whose home city is taken loses half their unspent Insight.
 
@@ -2022,7 +2022,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continent (more where more players make a fair share of wins smaller), about 19–26 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60% and 80% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continents (more where more players make a fair share of wins smaller), about 19–26 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60% and 80% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continents the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Saving up reserve to drop a surprise army next to a target | Placed troops can't move until the next turn, and every reserve is visible (§15.2, §15.4) |
 | Starting in a quiet corner to tech in peace | Quiet starts are poorer (§15.2), everyone sees who picked them, and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |

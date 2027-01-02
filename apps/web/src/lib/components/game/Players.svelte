@@ -79,7 +79,7 @@
       <button class="btn" onclick={() => (board.panel = { kind: "ally", seat: o.from })}>View</button>
     </div>
   {/each}
-  <ul class="list">
+  <ul class="list" class:many={order.length > 5}>
     {#each order as q (q)}
       {@const p = s.players[q]!}
       {@const who = view.people[q]!}
@@ -106,6 +106,7 @@
 <style>
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
   .list li { padding: 12px 20px; }
+  .many li { padding-block: 8px; }
   .row { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; column-gap: 10px; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .row:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .out { opacity: 0.45; }

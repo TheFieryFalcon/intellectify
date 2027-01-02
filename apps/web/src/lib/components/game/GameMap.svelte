@@ -8,7 +8,7 @@
   import ArrowTip from "./ArrowTip.svelte";
   import MapArrow from "./MapArrow.svelte";
   import MapMark from "./MapMark.svelte";
-  import { arrowAt, arrows, GAP, lookColor, PEAKS, tile, type Point, written } from "./mapParts";
+  import { arrowAt, arrows, crossing, GAP, lookColor, nameSize, PEAKS, tile, type Point, written } from "./mapParts";
 
   let {
     state: s,
@@ -78,7 +78,7 @@
   /** Out of this order's reach, or not the player being pointed at. */
   const faded = (r: Region): boolean => (!!lit && !lit.has(r) && r !== selected) || (highlight !== null && (s.owner[r] ?? null) !== highlight);
   const building = $derived(new Map(Object.values(orders).flatMap((l) => l ?? []).flatMap((o) => (o.kind === "fort" || o.kind === "colony" ? [[o.at, o.kind] as const] : []))));
-  const crossings = $derived(sea ? names.flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => [centers[a]!, centers[b]!] as const)) : []);
+  const crossings = $derived(sea ? names.flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(centers[a]!, centers[b]!))) : []);
   const holding = $derived(new Map(s.fallen.map((f) => [f.at, f.falls ?? 0])));
 
   // ───────────── Pan and zoom ─────────────
@@ -140,7 +140,7 @@
   let drag = $state<{ from: Region; to: Region | null } | null>(null);
   /** The arrow being dragged, whole, from one region to the next. */
   const pulled = $derived.by((): Partial<Record<Seat, Order[]>> => (drag?.to ? { [s.owner[drag.from]!]: [{ kind: "move", from: drag.from, to: drag.to, troops: count(drag.from) || 1 }] } : {}));
-  const boxes = $derived(Object.fromEntries(names.map((r) => [r, written({ name: nameOf(s, r), n: count(r), city: s.cities.includes(r) || building.get(r) === "colony", home: isHome(r), threat: threatened(r), placed: !!placed[r] })])));
+  const boxes = $derived(Object.fromEntries(names.map((r) => [r, written({ name: nameOf(s, r), size: nameSize(nameOf(s, r), least), n: count(r), city: s.cities.includes(r) || building.get(r) === "colony", home: isHome(r), threat: threatened(r), placed: !!placed[r] })])));
   const FAINT = 2;
   const drawnArrows = $derived(arrows([orders, ghosts, faint, pulled], spots, boxes));
   /** Where the pointer is on the map, while it isn't pressed. */
@@ -209,7 +209,7 @@
     if (d) {
       e.preventDefault();
       const [x, y] = centers[r]!;
-      const near = [...(s.map.near[r] ?? [])]
+      const near = [...(s.map.near[r] ?? []), ...(s.map.sea[r] ?? [])]
         .map((n) => ({ n, v: ((centers[n]![0] - x) * d[0] + (centers[n]![1] - y) * d[1]) / Math.hypot(centers[n]![0] - x, centers[n]![1] - y) }))
         .sort((a, b) => b.v - a.v)[0];
       if (near && near.v > 0.3) {
@@ -230,6 +230,7 @@
       `${troops[r] ?? s.troops[r] ?? 0} troops`,
       threats[r] ? `threatened by ${threats[r]}` : "",
       `borders ${(s.map.near[r] ?? []).map((n) => nameOf(s, n)).join(", ")}`,
+      s.map.sea[r]?.length ? `by sea ${s.map.sea[r]!.map((n) => nameOf(s, n)).join(", ")}` : "",
     ].filter(Boolean).join(", ");
   };
 </script>
@@ -271,6 +272,7 @@
           <g transform="translate({spots[r]![0]} {spots[r]![1]})">
             <MapMark
               name={k < 0.35 ? null : nameOf(s, r)}
+              size={nameSize(nameOf(s, r), least)}
               {n}
               look={look(s.owner[r] ?? null)}
               city={s.cities.includes(r)}
@@ -290,7 +292,7 @@
       </g>
     </g>
   </svg>
-  <div class="zoom" style:right="{(insets.right ?? 0) + 12}px" style:bottom="{(insets.bottom ?? 0) + 12}px">
+  <div class="zoom" style:right="{(insets.right ?? 0) + 12}px" style:bottom="{insets.bottom ?? 0}px">
     <button aria-label="Zoom in" onclick={() => zoomAt(width / 2, height / 2, 1.35)}>+</button>
     <button aria-label="Zoom out" onclick={() => zoomAt(width / 2, height / 2, 1 / 1.35)}>−</button>
     <button aria-label="Fit the map" onclick={fit}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6M10 2H14V6M14 10V14H10M6 14H2V10" /></svg></button>
@@ -318,7 +320,7 @@
   @keyframes beat { 50% { stroke-opacity: 0.3; } }
   .peaks { fill: var(--region-lit); }
   .crossing { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 0.1 9; stroke-linecap: round; }
-  .zoom { position: absolute; display: flex; flex-direction: column; }
+  .zoom { position: absolute; display: flex; }
   .zoom button { width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .zoom button:hover { color: var(--ink); }
   .zoom svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; }
