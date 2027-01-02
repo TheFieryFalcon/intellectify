@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 08:27
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -257,9 +257,18 @@ Claim: 2027-01-02 08:27
 | `meth.proportions.confidence-intervals`, 2026-12-24 19:54 | 2027-01-02 05:40 | 5 | 0 |
 | `meth.probability.independence`, 2026-12-24 21:16 | 2027-01-02 05:40 | 5 | 3, and no answers were wrong: parts (a) and (b) of `between-the-least-and-greatest-overlap` were `range-of-intersection` in `meth.probability.probability-rules`, so they are now one part about where independent events fall in the range (nobody else has solved it); the rubrics of `an-ace-then-a-spade` (b) and (c) left out comparing P(B | A) with P(B), and (c) asked for an "equal pair" of values that aren't equal; the rubric of `same-gap-in-every-cell` (b) left out the proof with letters |
 | `meth.trigonometry.graphs`, 2026-12-24 21:16 | 2027-01-02 05:40 | 5 | 2, and no answers were wrong: part (b) of `two-mirrors-make-a-repeat` was the Section Challenge proof `two-mirror-lines` in Unit 1 functions, with other lines, so `how-far-and-still-above` (1710) replaces it (written in this review, so nobody else has solved it); the solution of `whole-waves-and-a-quarter` rounded 13 ÷ 3.5 to 3.72 in one variant, now 3.71 |
+| Replacements from the 2026-12-24 19:54 and 21:16 batches (second solver) | 2027-01-02 08:29 | 5: `right-answers-from-guessing`, `four-people-who-were-never-asked`, `one-landing-or-two`, `the-integral-of-a-square` and both parts of `between-the-least-and-greatest-overlap`, all variants | 0. `how-far-and-still-above` isn't counted: its solution was printed while looking at how the file is laid out, before it was solved |
+| `spec.geometry.circle-problems`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| `spec.vectors-2d.applications`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| `spec.trigonometry.compound-angles`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 3, and no answers were wrong: `folded-strip-of-paper` has a short proof that needed no double-angle identity, though that is its subsection, and was rated 1700, so it now asks for w/(2 sin θ cos² θ), is rated 1600 and has a shorter solution; the rubric of `sides-times-cosines` left out the proof with the cosine rule; the rubric of `one-angle-twice-another` left out proofs with the cosine rule or similar triangles |
+| `spec.trigonometry.harmonic-form`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| `spec.trigonometry.identities`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 1: the rubric of `two-ones-that-disappear` left out the proof that writes cot (x/2) as (1 + cos x)/sin x. No answers were wrong |
+| `spec.trigonometry.periodic-models`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| `spec.complex.loci`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
+| `spec.complex.roots`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 1: `turning-a-pentagon-of-roots` didn't say that the angle is in radians, so a correct answer in degrees would be marked wrong |
+| `spec.differential-equations.modeling`, 2026-12-24 20:10 | 2027-01-02 08:29 | 5 | 0 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve what was written in the review of the 2026-12-24 19:54 and 21:16 batches, which nobody else has solved: `right-answers-from-guessing`, `four-people-who-were-never-asked`, `one-landing-or-two`, `how-far-and-still-above`, all of `the-integral-of-a-square`, and part (a) of `between-the-least-and-greatest-overlap`.
+- For the next review run, not an owner decision: solve `how-far-and-still-above` (`meth.trigonometry.graphs`), written in the review of the 2026-12-24 21:16 batch, and `folded-strip-of-paper` (`spec.trigonometry.compound-angles`), changed in the review of the 2026-12-24 20:10 batch. Nobody else has solved either.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
-- CI on `fedfb12` (2027-01-02) failed one web test, from the Change of State screens and not from this lane: `apps/web/src/lib/tutorial.test.ts`, "no component resizes every SVG inside its Markdown". The content build and SymPy passed on that commit. The session working on the game screens needs to fix it.
