@@ -14,15 +14,15 @@
 </script>
 
 <svelte:window onclick={() => (menu = false)} />
-<header>
+<header class="bar">
   <a class="back" href={games}>← Games</a>
-  <div class="when"><b>{season(s.turn)}</b><span class="muted">{s.turn + 1} of {s.turns}</span></div>
-  <dl>
-    <div title="Troops in reserve"><dt>troops</dt><dd>{left.reserve}</dd>{#if board.income === "troops" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
-    <div><dt>Insight</dt><dd>{left.insight}</dd>{#if board.income === "insight" && pays}<small title="Next Fall">+{pays}</small>{/if}</div>
-    <div data-tip="goal" title="To win outright at a Fall"><dt>cities</dt><dd>{citiesOf(s, board.you).length} <span class="muted">of {citiesToWin(s)}</span></dd></div>
-    <div title="Rivals' home cities, to win outright at a Fall"><dt>homes</dt><dd>{homesHeld(s, board.you)} <span class="muted">of {homesToWin(s)}</span></dd></div>
-  </dl>
+  <div class="title"><b>{season(s.turn)}</b><span class="muted">Turn {s.turn + 1} of {s.turns}</span></div>
+  <ul>
+    <li title="Troops in reserve"><b>{left.reserve}</b> troops{#if board.income === "troops" && pays}{" "}<span title="Next Fall">+{pays}</span>{/if}</li>
+    <li><b>{left.insight}</b> Insight{#if board.income === "insight" && pays}{" "}<span title="Next Fall">+{pays}</span>{/if}</li>
+    <li data-tip="goal" title="To win outright at a Fall"><b>{citiesOf(s, board.you).length}</b> of {citiesToWin(s)} cities</li>
+    <li title="Rivals' home cities, to win outright at a Fall"><b>{homesHeld(s, board.you)}</b> of {homesToWin(s)} homes</li>
+  </ul>
   <nav>
     <button data-tip="techs" aria-pressed={board.panel?.kind === "techs"} onclick={() => open("techs")}>Techs</button>
     <button aria-pressed={board.panel?.kind === "notes"} onclick={() => open("notes")}>Notes</button>
@@ -42,23 +42,20 @@
 </header>
 
 <style>
-  header { flex: none; height: 52px; display: flex; align-items: baseline; gap: 30px; padding: 11px 20px 0; white-space: nowrap; }
-  .back { color: inherit; text-decoration: none; }
-  .when b { font-size: 18px; line-height: 1.4; font-weight: 600; margin-right: 8px; }
-  dl { display: flex; gap: 26px; margin: 0 auto 0 0; }
-  dl div { display: flex; align-items: baseline; gap: 5px; }
-  dt { order: 2; font-size: 13px; color: var(--muted); }
-  dd { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
-  dd .muted { font-size: 13px; font-weight: 400; }
-  small { order: 3; font-size: 13px; color: var(--muted); }
-  nav { display: flex; gap: 18px; }
+  .title { margin-right: 8px !important; }
+  b { font-size: 18px; line-height: 1.4; font-weight: 600; }
+  .title .muted, li { font-size: 13px; }
+  ul { list-style: none; display: flex; gap: 24px; margin: 0 auto 0 0; padding: 0; }
+  li { color: var(--muted); }
+  li b { margin-right: 2px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  nav { display: flex; gap: 20px; }
   nav button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
   nav button:hover { text-decoration: underline; text-underline-offset: 3px; }
   nav > button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .more { position: relative; }
-  .menu { position: absolute; right: 0; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 14px 20px 18px; display: grid; gap: 10px; }
+  .menu { position: absolute; right: 0; top: calc(100% + 9px); z-index: 20; min-width: 230px; padding: 16px 20px; display: grid; gap: 10px; }
   .menu button { text-align: left; display: flex; align-items: baseline; gap: 8px; }
   .menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; }
   kbd { font: inherit; opacity: 0.7; }
-  @media (max-width: 1199px) { header { gap: 16px; } dl, nav { gap: 13px; }}
+  @media (max-width: 1199px) { header { --gap: 16px !important; } ul, nav { gap: 14px; } }
 </style>

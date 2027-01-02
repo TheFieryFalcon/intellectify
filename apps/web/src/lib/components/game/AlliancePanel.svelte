@@ -78,12 +78,14 @@
   <p>{blocked.startsWith(s.players[board.you]!.name) ? blocked.replace(s.players[board.you]!.name, "You").replace("needs", "need").replace("is Infamous", "are Infamous") : blocked}</p>
   {#if blocked.includes("Embassies")}<div class="acts"><button class="btn" onclick={() => (board.panel = { kind: "techs" })}>Techs</button></div>{/if}
 {:else if offer?.kind === "ally" && !changing}
-  <div data-tip="offer">{@render terms([["Lasts", length(offer.terms)], ["Stake each", plural(offer.terms.stake, "troop")], ["Infamy for breaking it", plural(offer.terms.infamy, "turn")]])}</div>
-  {#if reserve < offer.terms.stake}<p class="bad">Needs {plural(offer.terms.stake, "troop")}, {reserve} in your reserve</p>{/if}
-  <div class="acts">
-    <button class="btn primary" disabled={reserve < offer.terms.stake} onclick={() => (why = board.do.reply(seat, "ally", true, board.orders))}>Accept</button>
-    <button class="btn" onclick={() => change(offer.terms)}>Change terms</button>
-    <button class="btn quiet" onclick={() => (why = board.do.reply(seat, "ally", false, board.orders))}>Decline</button>
+  <div data-tip="offer">
+    {@render terms([["Lasts", length(offer.terms)], ["Stake each", plural(offer.terms.stake, "troop")], ["Infamy for breaking it", plural(offer.terms.infamy, "turn")]])}
+    {#if reserve < offer.terms.stake}<p class="bad">Needs {plural(offer.terms.stake, "troop")}, {reserve} in your reserve</p>{/if}
+    <div class="acts">
+      <button class="btn primary" disabled={reserve < offer.terms.stake} onclick={() => (why = board.do.reply(seat, "ally", true, board.orders))}>Accept</button>
+      <button class="btn" onclick={() => change(offer.terms)}>Change terms</button>
+      <button class="btn quiet" onclick={() => (why = board.do.reply(seat, "ally", false, board.orders))}>Decline</button>
+    </div>
   </div>
 {:else if sent?.kind === "ally" && !changing}
   {@render terms([["Lasts", length(sent.terms)], ["Stake each", plural(sent.terms.stake, "troop")], ["Infamy for breaking it", plural(sent.terms.infamy, "turn")]])}

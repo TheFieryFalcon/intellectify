@@ -14,11 +14,11 @@
 </script>
 
 <div class="over">
+  <header class="bar">
+    <div class="title"><b>For {RULES.pay[supply.tier]} {what}</b></div>
+    <button class="btn" onclick={() => (board.away = true)}>Map</button>
+  </header>
   <div class="sheet" role="dialog" aria-label="This turn's question">
-    <header>
-      <p class="stake"><span class="muted">For</span> <b>{RULES.pay[supply.tier]} {what}</b></p>
-      <button class="btn" onclick={() => (board.away = true)}>Map</button>
-    </header>
     {#if supply.step === "answered"}
       <p class="paid" role="status">{supply.correct ? `+${RULES.pay[supply.tier]} ${what}` : "Incorrect"}</p>
       {#if result}<ResultRow outcome={supply.correct ? 1 : 0} {...result} lemmas={0} peeked={false} />{/if}
@@ -35,10 +35,10 @@
 </div>
 
 <style>
-  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 10px 36px 36px; background: var(--bg); }
-  .sheet { max-width: 720px; display: grid; gap: 18px; }
-  header { display: flex; justify-content: space-between; align-items: baseline; }
-  header p { margin: 0; }
+  .over { position: absolute; inset: 0; z-index: 5; overflow-y: auto; background: var(--bg); }
+  .sheet { max-width: 720px; display: grid; gap: 20px; padding: 12px 20px 40px; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); }
+  header b { font-size: 18px; }
   .paid { margin: 0; font-size: 24px; font-weight: 600; }
   h3 { margin: 0 0 8px; font-size: 18px; }
   .sheet > :global(article.question > .md) { font-size: 18px; }

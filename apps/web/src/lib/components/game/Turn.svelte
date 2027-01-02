@@ -27,7 +27,7 @@
 {:else if me.bot !== null}
   <div class="pad"><h2>A bot has your seat</h2><p class="muted">Map, replays, and chat stay open</p></div>
 {:else}
-  <ol class="steps" aria-label="Your turn">
+  <ol class="steps bar" aria-label="Your turn">
     <li class:on={supply.step !== "done"} class:done={supply.step === "done"}>Supply</li>
     <li class:on={supply.step === "done" && !board.submitted} class:done={board.submitted}>Orders</li>
     <li class:on={board.submitted}>Submitted</li>
@@ -97,15 +97,15 @@
 {/if}
 
 <style>
-  .steps { flex: none; list-style: none; margin: 0; padding: 12px 20px 2px; display: flex; gap: 16px; align-items: baseline; }
+  .steps { --gap: 16px !important; list-style: none; }
   .steps .on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .steps .done { text-decoration: line-through; }
-  .pad { padding: 10px 20px; display: grid; gap: 14px; align-content: start; }
+  .pad { padding: 4px 20px 20px; display: grid; gap: 16px; align-content: start; }
   .orders { flex: 1; min-height: 90px; overflow-y: auto; gap: 8px; }
   h2 { margin: 0; font-size: 24px; }
   p { margin: 0; }
   .tiers { margin: 0 -20px; }
-  .tiers button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 7px 20px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tiers button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 8px 20px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
   .tiers button span:last-child { font-weight: 600; }
   .tiers button:disabled { opacity: 0.4; cursor: default; }
   .tiers button span:first-child { border-bottom: 2px solid transparent; }
@@ -118,12 +118,12 @@
   ul { list-style: none; margin: 0; padding: 0; }
   li.wrong .order { color: var(--bad); }
   .orders li { display: flex; align-items: baseline; }
-  .order { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; border: 0; background: none; color: inherit; font: inherit; line-height: 1.4; padding: 5px 0; cursor: pointer; }
+  .order { flex: 1; min-width: 0; display: grid; grid-template: "where count" auto "what what" auto "why why" auto / 1fr auto; column-gap: 12px; align-items: baseline; text-align: left; border: 0; background: none; color: inherit; font: inherit; line-height: 1.4; padding: 6px 0; cursor: pointer; }
   .order:hover .where { text-decoration: underline; text-underline-offset: 3px; }
-  .what { order: 2; }
-  .where { font-weight: 600; }
-  .order b { font-weight: 600; }
-  .why { order: 3; grid-column: 1 / -1; }
+  .what { grid-area: what; }
+  .where { grid-area: where; font-weight: 600; }
+  .order b { grid-area: count; font-weight: 600; }
+  .why { grid-area: why; }
   .orders .x { margin-right: -4px; padding-left: 10px; }
   .income { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
   footer { flex: none; margin-top: auto; display: grid; gap: 10px; padding: 10px 20px 0; }

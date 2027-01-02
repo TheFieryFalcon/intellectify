@@ -66,10 +66,9 @@
   form { display: flex; align-items: baseline; gap: 16px; justify-content: flex-end; margin-top: 12px; }
   form input { width: 150px; font-size: 24px; text-transform: uppercase; }
   form input::placeholder { text-transform: none; }
-  .tabs { margin: 20px 0 16px; }
+  .tabs { margin: 24px 0 12px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  li { margin-top: 12px; }
-  .row { width: 100%; display: grid; grid-template-columns: 250px minmax(0, 1fr) 120px 40px 170px; align-items: center; gap: 20px; padding: 0; text-align: left; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+  .row { width: 100%; display: grid; grid-template-columns: 250px minmax(0, 1fr) 120px 40px 170px; align-items: center; gap: 20px; min-height: 56px; padding: 0; text-align: left; color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
   .faces { display: flex; gap: 4px; }
   .row:hover .names { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
   .yours :is(.names, .status) { font-weight: 600; }

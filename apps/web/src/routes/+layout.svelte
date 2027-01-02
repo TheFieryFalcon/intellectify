@@ -30,6 +30,8 @@
   import { browser } from "$app/environment";
   import { beforeNavigate, goto } from "$app/navigation";
   import { page, updated } from "$app/state";
+  import MissedToast from "$lib/components/game/MissedToast.svelte";
+  import { missedTurns } from "$lib/game/missed.svelte";
   import LevelBadge from "$lib/components/LevelBadge.svelte";
   import Logo from "$lib/components/Logo.svelte";
   import TierCelebration from "$lib/components/TierCelebration.svelte";
@@ -182,6 +184,12 @@
     <TierGem tier={shownToast.tier.key} size={12} />
     <span>Level {shownToast.level}</span>
   </div>
+{/if}
+
+<!-- Change of State's missed turns, on any page but a game's own (docs/change-of-state.md §9.3). -->
+{#if session.user && missedTurns.waiting.length && !page.url.pathname.startsWith("/games/")}
+  {@const m = missedTurns.waiting[0]!}
+  {#key m}<MissedToast miss={m} onclose={() => missedTurns.close(m)} />{/key}
 {/if}
 
 {#if markingToasts.length}

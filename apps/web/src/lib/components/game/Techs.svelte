@@ -33,7 +33,6 @@
   </div>
 {/snippet}
 
-<p class="have">{have} Insight</p>
 <div class="tree">
   {#each ROWS as [a, b]}
     {@render node(a)}
@@ -42,9 +41,8 @@
 </div>
 
 <style>
-  .have { margin: -12px 0 20px; }
-  .tree { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 48px; }
-  .tech { display: grid; align-content: start; gap: 2px; }
+  .tree { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+  .tech { display: grid; align-content: start; gap: 4px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   h3 { margin: 0; font-size: 18px; }
   .cost { font-weight: 600; }

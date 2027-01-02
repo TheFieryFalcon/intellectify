@@ -96,7 +96,7 @@
 </form>
 
 <style>
-  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px 16px 16px; width: 268px; }
+  .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; width: 268px; }
   header { display: flex; align-items: baseline; }
   h3 { flex: 1; margin: 0; font-size: 18px; }
   fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }

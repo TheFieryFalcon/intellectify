@@ -41,7 +41,7 @@ On the site only: no push and no email.
 | Your turn | Header badge, course map tile, browser tab title |
 | Message | Dot on the thread's tab, and a toast if you're in the game |
 | Alliance offer, or a request to end one | A card at the top of Players that stays until answered, and a toast if you're in the game |
-| Missed turn | §9.3 |
+| Missed turn | A toast on any page (§9.3) |
 
 Toasts never cover the map's center, and none shows over an open question.
 
@@ -56,7 +56,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | Setting | Options | Default |
 |---|---|---|
 | **Mode** | Campaign, Live (once Live is built) | Campaign |
-| **Questions** | Course, then the whole course, units, or sections. One scope for the table | The host's default course |
+| **Questions** | Course, then the whole course, units, or sections. One scope for the table. Changing the course keeps the units ticked, and each course's sections are as they were left | The host's default course |
 | **Battle forecasts** | On, Off (§7.3) | On |
 
 - **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
@@ -72,7 +72,7 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 - **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** with its tier (SPEC §15.7, with "?" while provisional). Their profile picture sits above the name.
 - **Level, rating, and title each show their tier in their own way.** All three use the site's tier materials (SPEC §12.4), with a 1px dark edge so they read on any player's color. Names and levels are bold, in light fills that vary only a little within a letter, so they read at a glance. The banner, the picture, and the rest of the card are never covered or changed.
   - **Level** fills the letters of the name and the level. Every name is the same size.
-  - **Rating** is its tier's name and the number in capitals, white above and the material below ("Expert 1688").
+  - **Rating** is its tier's name and the number ("Expert 1688"), the size of the level, in white that deepens into the material's color at the foot of the letters.
   - **Title** is in italics, in its rarity's color, beside its gem. Solarium titles have light passing over them, and Antimatter titles run through the spectrum. Axiom titles are ink small caps with ∈, as on profiles.
   - **Only on these cards.** Everywhere else in the game, such as the result table (§10.3), levels, ratings, and titles are plain text.
 
@@ -176,6 +176,7 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 - **Profile pictures** go wherever a player is listed, and with each chat message.
 - **Size follows importance:** the question, a player's score, your resources, and the troops you're setting are 18. Their labels are 13.
 - **One line weight:** every underline is 2 px, and every gap on the map is the same. Radios, sliders, and checkboxes are drawn in the text's color.
+- **One set of margins:** 20 px at the side of every screen, panel, and bar. Each opens with the same 56 px bar, its back link, title, count, and buttons on one baseline. Between things, 4 px, 8 px, 12 px, 16 px, 20 px, or 40 px, more between groups than inside them.
 - **No** cards, shadows, pills, tints, dividers, or icons where a word will do.
 
 `lib/components/game/game.css` holds the shared styles.
@@ -236,7 +237,7 @@ One row each, by score: a block of their color, with their picture, shape, name,
 
 ## 7. Taking a turn
 
-Three steps, in order: **Replay → Supply → Orders**. Only orders are locked until Supply is done. The map, chat, alliances, techs, notes, and the manual are open throughout.
+Three steps, in order: **What happened → Supply → Orders**. Only orders are locked until Supply is done. The map, chat, alliances, techs, notes, and the manual are open throughout.
 
 ### 7.1 Supply
 
@@ -365,9 +366,10 @@ Three skipped turns in a row hand the seat to a bot for good, and the player is 
 
 | Missed | The player sees | Others see |
 |---|---|---|
-| 1 | A banner in the game and a red header badge: **Missed 1 turn, a bot takes over at 3** | **Missed 1 of 3** |
-| 2 | A full-screen notice on any page of the site, which has to be dismissed: **Miss one more turn in Change of State and a bot takes your seat for good** | **Missed 2 of 3** |
+| 1 or 2 | A toast, **Missed 1 of 3 turns** | **Missed 1 of 3** |
 | 3 | **A bot has your seat**, with the game still open to watch | **Bot** |
+
+**The toast** shows on whatever page of the site they open first, and never in the game itself. It says who the game is with and that a bot takes the seat at 3, with **Play my turn**. It sits in the bottom corner until closed or followed, and each miss is told once. With several games, the one nearest to losing its seat comes first. The header badge turns red too.
 
 Leaving the game (⋯, **Leave game**, which names the cost) also gives the seat to a bot, and places the player last.
 
@@ -391,18 +393,28 @@ A private notebook: a line for each rival and a free page, saved to the game so 
 
 ### 10.1 The replay
 
-Opens by itself the first time you come back after a turn resolves. About 20 seconds, with **Skip**, **Pause**, and **Replay**. Turns resolved without you play in order, with **Skip all**.
+**What happened** opens by itself the first time you come back after a turn resolves. It answers what changed and why: a list in plain words beside the map, where picking a line shows it. Nothing plays until asked. **Your turn** leaves it, and **Previous turn** and **Next turn** step through turns resolved without you.
 
-1. **Alliances:** made, ended, and broken (below).
-2. **Orders:** everyone's arrows appear at once.
-3. **Battles:** yours first, then the largest others, one at a time up to six, and the rest together. Each shows the armies, the supports, and what's left: **Cal 14 + 6, Bo 22, Bo takes Samos, 2 left**. The biggest is last.
-4. **City-states** striking back, and those about to.
-5. **Fall:** city income counts up (Falls only).
-6. **News:** techs, science alerts, win warnings, players out.
+**The list,** in order:
 
-**A broken alliance** is a toast in the map's top corner, for everyone: the two players' colors, with their pictures, torn apart, and **Cal broke the alliance with Bo**. The player it was broken with sees **Dev broke your alliance** and the stake they get. Both say how long the breaker is Infamous. It stays 7 seconds while the replay carries on, closes with ×, and plays the breaker's **betrayal effect**.
+1. **Your battles,** each as a headline from your side: **You lost Baghdad to Cal**, **You took Samos**, **Bo beat you to Ur**, **You held Ur against Cal and Dev**. What you lost comes first, then what you took, then the rest, the biggest first. Under each, who fought and with how many, winner first, and how it ended: **Cal 14 + 6, Bo 12, 8 left**. The second number is support.
+2. **Alliances** made, ended, and broken.
+3. **Other battles,** the same way.
+4. **Empty regions** anyone moved into, a line a player.
+5. **News:** techs, science alerts, win warnings, home cities fallen, city-states striking back, players out.
+6. **City income** (Falls only).
 
-**Reduced motion** shows each step as a still frame. Everything in the replay is also a text list beside it, which screen readers use.
+**The map** shows one of three things:
+
+- **5 regions changed,** on opening: the map after the turn, with every region that changed hands lit and the rest faded.
+- **A battle,** once picked: only its regions lit, its arrows, and the troops that fought. After a second, the result.
+- **All orders:** everyone's arrows on the map from before the turn.
+
+**Play** goes through the battles in the list's order, 3 seconds each. **↑** and **↓** pick a battle, and **←** and **→** change turn.
+
+**A broken alliance** is a toast in the map's top corner, for everyone: the two players' colors, with their pictures, torn apart, and **Cal broke the alliance with Bo**. The player it was broken with sees **Dev broke your alliance** and the stake they get. Both say how long the breaker is Infamous. It stays 7 seconds, closes with ×, and plays the breaker's **betrayal effect**.
+
+The list says everything the map shows, which is what screen readers use.
 
 ### 10.2 Win warnings
 
@@ -423,7 +435,7 @@ The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested
 2. **Result:** places, scores, and rating changes, then:
    - **Awards:** one for every player, from the table below.
    - **Cities:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke. Clicking it jumps the replay below to that turn, and a line marks the turn on show.
-   - **Replay:** a timeline of every turn. All orders are shown, those submitted and then replaced left out, along with every alliance's terms. Chat and notes stay private.
+   - **Replay:** a timeline of every turn on one map, with **Play** to run through the game. **What happened** opens that turn (§10.1). All orders are shown, those submitted and then replaced left out, along with every alliance's terms. Chat and notes stay private.
    - **Rematch:** a new lobby with the same settings, and an invite to everyone who played.
 
 **Awards** have names from history, with what each is for in brackets: **Napoleonic Conqueror (13 Cities Taken)**. A player gets the first one below that they lead. Tied players share it, unless everyone is tied.

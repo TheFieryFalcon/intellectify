@@ -55,11 +55,11 @@
 </section>
 
 <style>
-  .card { padding: 8px 20px 14px; }
+  .card { padding: 16px 20px; }
   header { display: flex; align-items: baseline; }
   h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
-  .who { display: flex; align-items: center; gap: 7px; margin: 2px 0 8px; }
-  dl { display: grid; gap: 2px; margin: 0; }
+  .who { display: flex; align-items: center; gap: 7px; margin: 4px 0 12px; }
+  dl { display: grid; gap: 4px; margin: 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
   dt { flex: none; opacity: 0.8; }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -68,7 +68,7 @@
   .near button { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; }
   .near button:hover { text-decoration: underline; text-underline-offset: 3px; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .btn { margin-top: 6px; }
+  .btn { margin-top: 8px; }
   .history { max-height: 170px; overflow-y: auto; font-size: 15px; }
-  .history li { display: grid; grid-template-columns: 74px 1fr; padding: 2px 0; line-height: 1.4; }
+  .history li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 2px 0; line-height: 1.4; }
 </style>

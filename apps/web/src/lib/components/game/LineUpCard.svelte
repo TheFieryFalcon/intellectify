@@ -23,11 +23,10 @@
 
 <style>
   article { container-type: inline-size; position: relative; z-index: 0; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
-  p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; }
-  h3 { margin: 18px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+  p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+  h3 { margin: 20px 0 0; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; overflow-wrap: anywhere; }
   .level { font-size: 18px; font-weight: 700; }
-  .rated { margin-top: 4px; }
-  @container (max-width: 170px) { .rated :global(.rating) { font-size: 13px; letter-spacing: 0.01em; } }
+  @container (max-width: 170px) { .rated :global(.rating) { font-size: 15px; } }
   .title { margin-top: 8px; min-height: 1.6em; font-size: 18px; }
   .enter { animation: slide 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) var(--delay) both; }
   .enter.fold { animation-name: fold; }

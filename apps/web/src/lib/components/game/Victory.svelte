@@ -21,9 +21,9 @@
 </div>
 
 <style>
-  .victory { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 32px 36px; background: var(--c); color: var(--bg); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1); }
+  .victory { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 40px; background: var(--c); color: var(--bg); animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.25, 1); }
   @keyframes rise { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
-  h1 { font-size: 40px; margin: 0; }
+  h1 { font-size: 40px; margin: 16px 0 0; }
   div div { display: flex; align-items: baseline; gap: 24px; font-size: 18px; }
   .victory .btn:focus-visible { outline: none; text-decoration-thickness: 4px; }
   @media (prefers-reduced-motion: reduce) { .victory { animation: none; } }

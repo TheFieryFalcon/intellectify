@@ -4,7 +4,7 @@
   import { newGame, RULES, scienceCost, type Tier } from "@intellectify/game";
   import { loadCourse, loadQuestionIndex, type CourseBundle, type QuestionIndexEntry } from "$lib/content";
   import { loadCourseIndex } from "$lib/courses";
-  import { fullGame, supplyOf, type LobbyView, type Scope } from "$lib/game/lobby";
+  import { fullGame, supplyOf, switchScope, type LobbyView, type Scope, type Ticked } from "$lib/game/lobby";
   import type { DrawnMap } from "$lib/game/maps";
   import Avatar from "./Avatar.svelte";
   import { lookColor, markerPath, PLAYER_LOOKS } from "./mapParts";
@@ -43,6 +43,9 @@
   const tiers: Tier[] = [1, 2, 3, 4];
   const set = (s: Partial<Scope>) => onchange({ scope: { ...scope, ...s } });
   const toggle = (id: string) => set({ picks: scope.picks.includes(id) ? scope.picks.filter((p) => p !== id) : [...scope.picks, id] });
+  /** What's been ticked, by course, for going back to. */
+  const ticked: Ticked = {};
+  const switchTo = (to: Partial<Pick<Scope, "course" | "by">>) => onchange({ scope: switchScope(scope, to, ticked) });
   const missing = $derived(scope.by !== "course" && !scope.picks.length);
   const waiting = $derived(lobby.people.filter((p) => !p.ready).length);
   const taken = (look: number) => lobby.people.some((p, i) => p.look === look && i !== lobby.you);
@@ -73,10 +76,9 @@
     </div>
   </section>
   <div class="rest">
-    <header>
+    <header class="bar">
       <a class="back" href={games}>← Games</a>
-      <h1>Lobby</h1>
-      <span>{lobby.people.length} of {RULES.maxPlayers} players</span>
+      <div class="title"><h1>Lobby</h1><span class="muted">{lobby.people.length} of {RULES.maxPlayers} players</span></div>
       <button class="btn" onclick={() => copy("link")}>{copied === "link" ? "Copied" : "Copy invite link"}</button>
     </header>
     <button class="code" title="Copy the code" onclick={() => copy("code")}>{copied === "code" ? "Copied" : lobby.code}</button>
@@ -89,16 +91,16 @@
           <div>
             <dt>Questions</dt>
             <dd class="scope">
-              <select disabled={!hosting} value={scope.course} aria-label="Course" onchange={(e) => onchange({ scope: { course: e.currentTarget.value, by: "course", picks: [] } })}>
+              <select disabled={!hosting} value={scope.course} aria-label="Course" onchange={(e) => switchTo({ course: e.currentTarget.value })}>
                 {#each courses as c (c.id)}<option value={c.id}>{c.name}</option>{:else}<option value={scope.course}>Loading</option>{/each}
               </select>
               <div class="choice" role="radiogroup" aria-label="How much of it">
-                {#each [["course", "Whole course"], ["units", "Units"], ["sections", "Sections"]] as const as [by, label]}<button role="radio" aria-checked={scope.by === by} disabled={!hosting} onclick={() => scope.by !== by && set({ by, picks: [] })}>{label}</button>{/each}
+                {#each [["course", "Whole course"], ["units", "Units"], ["sections", "Sections"]] as const as [by, label]}<button role="radio" aria-checked={scope.by === by} disabled={!hosting} onclick={() => scope.by !== by && switchTo({ by })}>{label}</button>{/each}
               </div>
               {#if course && scope.by === "units"}
                 <div class="checks">{#each course.units as u}<label><input type="checkbox" disabled={!hosting} checked={scope.picks.includes(String(u.number))} onchange={() => toggle(String(u.number))} />Unit {u.number}</label>{/each}</div>
               {:else if course && scope.by === "sections"}
-                <div class="checks long">{#each course.units as u}<b>Unit {u.number}</b>{#each u.sections as x}<label><input type="checkbox" disabled={!hosting} checked={scope.picks.includes(`${u.number}/${x.id}`)} onchange={() => toggle(`${u.number}/${x.id}`)} />{x.name}</label>{/each}{/each}</div>
+                <div class="checks long">{#each course.units as u}<div><b>Unit {u.number}</b>{#each u.sections as x}<label><input type="checkbox" disabled={!hosting} checked={scope.picks.includes(`${u.number}/${x.id}`)} onchange={() => toggle(`${u.number}/${x.id}`)} />{x.name}</label>{/each}</div>{/each}</div>
               {/if}
               {#if supply && !missing}
                 <ul class="supply">{#each tiers as t}<li>Tier {t} <b>{supply[t]}</b></li>{/each}</ul>
@@ -147,30 +149,32 @@
   .colors svg { width: 24px; height: 24px; fill: var(--bg); opacity: 0; }
   .colors button:is([aria-checked="true"], :hover, :focus-visible) svg { opacity: 1; }
   .rest { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-  header { display: flex; align-items: baseline; gap: 24px; padding: 11px 28px 0; }
-  header .btn { margin-left: auto; }
-  .back { color: inherit; text-decoration: none; }
   h1 { margin: 0; font-size: 24px; }
-  .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 28px; margin: 28px 0 24px; font: 600 40px/1.1 var(--font-body); letter-spacing: 0.04em; cursor: pointer; }
+  .code { align-self: start; border: 0; background: none; color: inherit; padding: 0 20px; margin: 20px 0 32px; font: 600 40px/1.1 var(--font-body); letter-spacing: 0.04em; cursor: pointer; }
   .code:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .cols { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; padding: 8px 28px 20px; align-items: start; }
+  .cols { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; padding: 0 20px 24px; align-items: start; }
   h2 { margin: 0 0 12px; font-size: 18px; }
   dl { margin: 0; }
-  .settings { display: grid; gap: 14px; }
+  .settings { display: grid; gap: 20px; }
+  .settings dt { margin-bottom: 4px; }
   dt { color: var(--muted); }
   dd { margin: 0; }
-  .scope { display: grid; gap: 8px; }
+  .scope { display: grid; gap: 12px; }
+  .scope select { margin-left: -4px; width: calc(100% + 4px); }
   select { font: inherit; width: 100%; }
   .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-  .long { display: grid; max-height: 150px; overflow-y: auto; }
+  .long { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; align-items: start; }
+  .long div { display: grid; gap: 4px; }
+  .long.checks label { align-items: flex-start; line-height: 1.4; }
+  .long input { margin-top: 3px; }
   .long b { font-weight: 600; }
   .checks label { display: flex; align-items: center; gap: 7px; }
   .supply { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
   .warn { margin: 0; color: var(--bad); }
-  .map { max-width: 350px; margin: -6px 0 8px -6px; }
-  .facts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .map { max-width: 350px; margin: 0 0 12px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .facts div { display: flex; gap: 6px; }
-  footer { flex: none; position: sticky; bottom: 0; display: flex; align-items: baseline; gap: 20px; padding-left: 28px; background: var(--bg); }
+  footer { flex: none; position: sticky; bottom: 0; display: flex; align-items: center; gap: 20px; padding-left: 20px; background: var(--bg); }
   footer span { margin-left: auto; }
   footer .btn:last-child { align-self: stretch; min-width: 270px; min-height: 56px; align-items: center; justify-content: flex-start; padding: 0 20px; font-size: 18px; line-height: 1.4; }
   footer .btn.primary { background: var(--me); color: var(--bg); font-weight: 600; }

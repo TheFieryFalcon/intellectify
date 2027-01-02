@@ -79,7 +79,7 @@
 </script>
 
 <div class="starts plain" style:--me={you === null ? null : lookColor(people[you]!.look)}>
-  <header>
+  <header class="bar">
     <h1>Starts</h1>
     <ol class="slots" aria-label="Order of picking starts">
       {#each draft.slots as q, i}
@@ -132,29 +132,29 @@
 
 <style>
   .starts { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  header { flex: none; height: 64px; display: flex; align-items: stretch; gap: 32px; padding-left: 20px; }
-  h1 { margin: 0; align-self: center; width: 216px; font-size: 24px; }
-  .slots { list-style: none; display: flex; margin: 0; padding: 0; }
+  header { flex: none; --gap: 20px; }
+  h1 { margin: 0; width: 228px; font-size: 24px; }
+  .slots { align-self: stretch; list-style: none; display: flex; margin: 0; padding: 0; }
   .slots li { display: grid; width: 112px; }
-  .slots button { display: grid; align-content: center; text-align: left; padding: 0 14px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.4; }
+  .slots button { display: grid; align-content: center; text-align: left; padding: 0 12px; border: 0; background: var(--region); color: inherit; font: inherit; line-height: 1.4; }
   .slots li:not(.block) + li:not(.block) button { box-shadow: inset 5px 0 var(--bg); }
   .slots .block button { background: none; }
-  .slots b { display: flex; align-items: center; gap: 6px; min-height: 22px; font-size: 15px; font-weight: 600; }
+  .slots b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
   .slots .open { cursor: pointer; background: var(--region-lit); }
   .slots .now b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
-  .now-what { margin-left: auto; padding-right: 20px; align-self: center; display: flex; align-items: center; gap: 16px; font-size: 15px; }
+  .now-what { margin-left: auto; display: flex; align-items: baseline; gap: 16px; font-size: 15px; }
   .now-what span { min-width: 48px; text-align: right; font-size: 18px; line-height: 1.4; font-weight: 600; }
   .now-what .low { color: var(--bad); }
   main { position: relative; flex: 1; overflow: hidden; }
   .side { position: absolute; inset: 0 auto 0 0; width: 268px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: var(--bg); overflow-y: auto; }
   .rolls { list-style: none; margin: 0; padding: 0; }
-  .rolls li { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 4px 20px 6px; }
+  .rolls li { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 52px; padding: 6px 20px; }
   .name { flex: 1; display: grid; font-size: 15px; line-height: 1.4; font-weight: 600; }
   em { white-space: nowrap; font-style: normal; font-weight: 400; font-size: 13px; }
   .numbers { font-size: 18px; display: flex; align-items: baseline; gap: 10px; }
   .numbers > :global(span:not(:last-child)) { font-size: 13px; font-weight: 400; text-decoration: line-through; }
   .rolls .btn { font-size: 15px; }
-  .card { padding: 0 0 0 20px; }
+  .card { padding: 20px 0 0 20px; }
   h2 { margin: 0 0 6px; font-size: 18px; }
   .who { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
   dl { margin: 0 0 14px; line-height: 1.4; }

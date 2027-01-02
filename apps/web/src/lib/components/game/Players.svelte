@@ -43,7 +43,7 @@
   {@const p = s.players[q]!}
   {@const away = p.out !== null || p.bot !== null}
   <div class="one block" style:--c={lookColor(person.look)}>
-    <button class="btn link back" onclick={() => (board.opened = null)}>← Players</button>
+    <button class="btn back" onclick={() => (board.opened = null)}>← Players</button>
     <h3><Avatar name={person.name} tier={person.level.tier.key} look={person.look} size={48} on />{person.name}</h3>
     <p class="muted">{person.title ?? `Level ${person.level.level}`}</p>
     <p class="tags">{#each tagsOf(s, q, board.you) as t}<span class={t.tone}>{t.text}</span>{/each}</p>
@@ -105,7 +105,7 @@
 
 <style>
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .list li { padding: 10px 16px; }
+  .list li { padding: 12px 20px; }
   .row { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; column-gap: 10px; align-items: baseline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .row:hover .name { text-decoration: underline; text-underline-offset: 3px; }
   .out { opacity: 0.45; }
@@ -119,17 +119,17 @@
   .list .tags { padding-left: 44px; }
   .tags .btn { padding: 0; }
   .tags > span { margin-right: 8px; font-weight: 600; }
-  .offer { flex: none; margin-bottom: 5px; padding: 9px 16px; }
-  .one { flex: 1 0 auto; padding: 8px 20px 20px; }
-  h3 { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; font-size: 24px; overflow-wrap: anywhere; }
+  .offer { flex: none; margin-bottom: 5px; padding: 12px 20px; }
+  .one { flex: 1 0 auto; padding: 16px 20px 20px; }
+  h3 { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; font-size: 24px; overflow-wrap: anywhere; }
   h3 + p { margin: 0 0 4px; }
-  dl { display: grid; gap: 2px; margin: 14px 0; }
+  dl { display: grid; gap: 4px; margin: 16px 0; }
   dl div { display: flex; justify-content: space-between; gap: 12px; }
   dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .place { border: 0; background: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
-  h4 { font: 600 15px var(--font-body); margin: 18px 0 2px; }
+  h4 { font: 600 15px var(--font-body); margin: 20px 0 4px; }
   .history { list-style: none; margin: 0; padding: 0; font-size: 15px; }
-  .history li { display: grid; grid-template-columns: 74px 1fr; padding: 1px 0; }
+  .history li { display: grid; grid-template-columns: 72px 1fr; gap: 12px; padding: 1px 0; }
   .none { margin: 0; }
 </style>

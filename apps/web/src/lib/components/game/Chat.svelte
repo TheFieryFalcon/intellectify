@@ -138,7 +138,7 @@
 <style>
   form:not(:focus-within) .match { display: none; }
   .chat { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-  .tabs { flex: none; display: flex; align-items: baseline; padding: 10px 20px 8px; }
+  .tabs { flex: none; display: flex; align-items: baseline; padding: 16px 20px 8px; }
   .scroll { flex: 1; display: flex; align-items: baseline; gap: 14px; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; }
   .tabs button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
@@ -148,7 +148,7 @@
   .tabs .x { padding-left: 5px; font-size: 15px; }
   .dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); margin-left: 4px; vertical-align: 3px; }
   .grow svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4; }
+  .messages { flex: 1; overflow-y: auto; padding: 4px 20px 8px; display: flex; flex-direction: column; gap: 10px; line-height: 1.4; }
   .messages > :first-child { margin-top: auto; }
   .message p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   .from { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; font-weight: 600; font-size: 15px; line-height: 1.4; }
@@ -162,7 +162,7 @@
   .orders li span:last-child { grid-column: 2; }
   .do { display: flex; gap: 16px; flex-wrap: wrap; }
   .do .btn { padding: 2px 0; font-size: 15px; }
-  form { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 4px 20px 16px; }
+  form { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 8px 20px 20px; }
   form .suggested { width: 100%; margin: 0; }
   textarea { flex: 1; min-width: 90px; font: inherit; color: var(--ink); resize: none; field-sizing: content; max-height: 90px; }
   form .btn.primary { background: none; color: var(--ink); padding: 2px 0; font-size: 15px; text-decoration: underline; }

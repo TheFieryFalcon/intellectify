@@ -8,13 +8,13 @@
   import type { GameActions, GameView, Suggested } from "$lib/game/view";
   import type { QuestionT } from "$lib/content";
   import "./game.css";
+  import { articleById } from "$lib/manual/manual";
   import { lookColor } from "./mapParts";
   import AlliancePanel from "./AlliancePanel.svelte";
   import Chat from "./Chat.svelte";
   import GameMap from "./GameMap.svelte";
   import LineUpCard from "./LineUpCard.svelte";
   import ManualPanel from "./ManualPanel.svelte";
-  import MissedNotice from "./MissedNotice.svelte";
   import NotesPanel from "./NotesPanel.svelte";
   import OrderSheet from "./OrderSheet.svelte";
   import Players from "./Players.svelte";
@@ -126,7 +126,7 @@
   const panelTitle = $derived.by(() => {
     const p = board.panel;
     if (!p) return "";
-    return p.kind === "techs" ? "Techs" : p.kind === "notes" ? "Notes" : p.kind === "manual" ? "Manual" : p.kind === "ally" ? `Alliance with ${view.people[p.seat]!.name}` : `${view.people[p.seat]!.name}'s line-up card`;
+    return p.kind === "techs" ? "Techs" : p.kind === "notes" ? "Notes" : p.kind === "manual" ? (articleById(trail.at(-1) ?? "")?.title ?? "Manual") : p.kind === "ally" ? `Alliance with ${view.people[p.seat]!.name}` : `${view.people[p.seat]!.name}'s line-up card`;
   });
   const WIDTH = { techs: 700, notes: 560, manual: 720, ally: 540, card: 300 };
 </script>
@@ -163,7 +163,6 @@
         ondrag={(a, b) => board.aim(a, b)}
       />
       <div class="notices">
-        {#if view.game.players[view.you]!.missed === 1}<MissedNotice missed={1} />{/if}
         {#if board.suggesting}
           {@const sg = board.suggesting}
           <div class="suggesting" role="group" aria-label="Suggest orders">
@@ -190,7 +189,8 @@
       {#if asking && view.supply.step !== "choose" && view.supply.step !== "done"}<div class="asking" hidden={board.away}><Question {board} supply={view.supply} {question} {result} /></div>{/if}
       {#if board.panel}
         {@const p = board.panel}
-        <Window title={panelTitle} width={WIDTH[p.kind]} onclose={() => (board.panel = null)}>
+        {#snippet contents()}{#if p.kind === "manual" && trail.length > 1}<button class="btn" onclick={() => (trail = [])}>Contents</button>{/if}{/snippet}
+        <Window title={panelTitle} width={WIDTH[p.kind]} back={p.kind === "manual" && trail.length ? () => (trail = trail.slice(0, -1)) : undefined} tools={contents} onclose={() => (board.panel = null)}>
           {#if p.kind === "techs"}<Techs {board} />
           {:else if p.kind === "notes"}<NotesPanel {board} />
           {:else if p.kind === "manual"}<ManualPanel bind:trail />
@@ -220,14 +220,14 @@
   aside { min-height: 0; display: flex; flex-direction: column; }
   .players { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
   .talk { flex: 3 1 0; min-height: 0; }
-  .region { flex: 0 1 auto; max-height: 52%; overflow-y: auto; }
+  .region { flex: none; max-height: 52%; overflow-y: auto; }
   .region:not(.block) { background: var(--region); }
   main { position: relative; overflow: hidden; }
   .at { position: absolute; z-index: 4; }
   .asking[hidden] { display: none; }
   .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
-  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--bg); }
+  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 12px 20px; background: var(--bg); }
   .suggesting b { font-size: 15px; }
   .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; }
   select { font: inherit; }

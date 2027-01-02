@@ -1,30 +1,57 @@
 import { describe, expect, it } from "vitest";
 import { awards, landmarks, territory } from "./record";
-import { battleLine, replaySteps } from "./replay";
+import { recap } from "./replay";
 import { SAMPLE_TURN, sampleGame } from "./sample";
 
 const log = sampleGame();
 const turn = log[SAMPLE_TURN - 1]!;
 
 describe("a turn's replay", () => {
-  it("goes alliances, orders, battles, then income", () => {
-    const titles = replaySteps(turn, 0).map((s) => s.title);
-    expect(titles.slice(0, 2)).toEqual(["Alliances", "Orders"]);
-    expect(titles.findIndex((t) => t.endsWith("income"))).toBeGreaterThan(titles.indexOf("Other battles"));
+  it("shows every battle once, yours apart from the rest", () => {
+    for (const t of log) {
+      const r = recap(t, 0);
+      const all = [...r.yours, ...r.others].filter((f) => !f.title.includes(" met "));
+      const battles = t.events.filter((e) => e.kind === "battle");
+      const walked = battles.filter((b) => b.kind === "battle" && b.holder === null && b.attackers.length < 2 && !b.garrison.troops && !b.garrison.support);
+      expect(all.length + walked.length).toBe(battles.length);
+      for (const f of r.yours) expect(f.title).toMatch(/\b[Yy]ou(rs?)?\b/);
+      for (const f of r.others) expect(f.title).not.toMatch(/\b[Yy]ou\b/);
+    }
   });
-  it("shows six battles at most on their own, and every one somewhere", () => {
-    const steps = replaySteps(turn, 0);
-    expect(steps.filter((s) => s.focus)).toHaveLength(6);
-    const battles = turn.events.filter((e) => e.kind === "battle");
-    expect(steps.filter((s) => s.focus || s.title === "Other battles").flatMap((s) => s.lines)).toHaveLength(battles.length);
+  it("puts what you lost first, and says who took it", () => {
+    const t = log.find((x) => Object.keys(x.before.owner).some((r) => x.before.owner[r] === 0 && x.after.owner[r] !== 0))!;
+    expect(recap(t, 0).yours[0]!.title).toMatch(/^You lost .+ to (Bo|Cal|Dev)$/);
   });
-  it("opens with the broken alliance, for everyone", () => {
+  it("draws only the orders behind a fight, and lights where they came from", () => {
+    for (const f of [...recap(turn, 0).yours, ...recap(turn, 0).others].filter((x) => !x.title.includes(" met ")))
+      for (const o of Object.values(f.orders).flatMap((l) => l ?? [])) {
+        if (!("from" in o)) throw new Error("not on the map");
+        expect(o.to).toBe(f.at);
+        expect(f.regions).toContain(o.from);
+      }
+  });
+  it("shows the numbers that fought on the map", () => {
+    for (const f of [...recap(turn, 0).yours, ...recap(turn, 0).others].filter((x) => !x.title.includes(" met "))) {
+      const holder = turn.before.owner[f.at] ?? null;
+      expect(f.troops[f.at]).toBe(f.sides.find((x) => x.seat === holder)?.troops ?? 0);
+    }
+  });
+  it("lists every region that changed hands", () => {
+    for (const r of recap(turn, 0).changed) expect(turn.before.owner[r]).not.toBe(turn.after.owner[r]);
+    expect(recap(turn, 0).changed.length).toBeGreaterThan(0);
+  });
+  it("says whose home city was sacked, not that they did it", () => {
+    for (const t of log)
+      for (const e of t.events)
+        if (e.kind === "sacked") {
+          expect(e.at).toBe(t.before.players[e.seat]!.home);
+          expect(recap(t, null).news).toContain(`${t.before.players[e.seat]!.name}'s home city fell, half their Insight lost`);
+        }
+  });
+  it("has the broken alliance, for everyone", () => {
     const broke = turn.events.find((e) => e.kind === "broke")!;
     if (broke.kind !== "broke") throw new Error("no break");
-    for (const you of [broke.with, broke.seat, null]) expect(replaySteps(turn, you)[0]!.broken).toEqual([broke]);
-  });
-  it("names no fight where nobody fought", () => {
-    for (const e of turn.events) if (e.kind === "battle" && e.attackers.length === 1 && !e.garrison.troops) expect(battleLine(turn.before, e)).not.toContain(":");
+    for (const you of [broke.with, broke.seat, null]) expect(recap(turn, you).broken).toEqual([broke]);
   });
 });
 

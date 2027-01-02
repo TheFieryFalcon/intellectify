@@ -31,3 +31,13 @@ export function supplyOf(index: QuestionIndexEntry[], scope: Scope): Record<Tier
 }
 /** What a full game could use. */
 export const fullGame = (players: number): number => players * RULES.turns * RULES.questionsPerTurn;
+
+/** What was ticked before, so going back to it finds it as it was. Every course has the same units, so they share theirs. */
+export type Ticked = Record<string, string[]>;
+const slot = (s: Pick<Scope, "course" | "by">): string => (s.by === "units" ? "units" : `${s.course} ${s.by}`);
+/** The scope after a change of course, or of how much of it, with what's ticked kept in `ticked`. */
+export function switchScope(scope: Scope, to: Partial<Pick<Scope, "course" | "by">>, ticked: Ticked): Scope {
+  ticked[slot(scope)] = scope.picks;
+  const next = { ...scope, ...to };
+  return { ...next, picks: next.by === "course" ? [] : (ticked[slot(next)] ?? []) };
+}

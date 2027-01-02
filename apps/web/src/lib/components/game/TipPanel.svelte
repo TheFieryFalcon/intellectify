@@ -79,7 +79,7 @@
 </div>
 
 <style>
-  .panel { position: absolute; z-index: 8; width: 290px; padding: 14px 18px 16px; }
+  .panel { position: absolute; z-index: 8; width: 290px; padding: 16px; }
   .away { visibility: hidden; }
   h3 { margin: 0 0 4px; font-size: 18px; }
   p { margin: 0 0 12px; }

@@ -168,7 +168,7 @@ export function eventLine(s: GameState, e: GameEvent): string | null {
     case "colony": return `${who(e.seat)} founded ${at(e.at)}`;
     case "struck": return `${at(e.from)} struck back at ${at(e.at)}, ${plural(e.lost, "troop")} lost`;
     case "willStrike": return `${at(e.from)} strikes back at ${who(e.seat)} next turn`;
-    case "sacked": return `${who(e.seat)} sacked ${at(e.at)}`;
+    case "sacked": return `${who(e.seat)}'s home city fell, half their Insight lost`;
     case "armUp": return `City-states arm up, +${e.troops} each`;
     case "gift": return `${who(e.from)} gave ${who(e.to)} ${plural(e.troops, "troop")}`;
     case "income": return `${who(e.seat)} +${e.amount} ${e.pays === "troops" ? "troops" : "Insight"}`;
