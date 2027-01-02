@@ -2214,7 +2214,7 @@
                 hi = mid
         return {"c": N(lo, 20)}
 
-# Rating: replaces two unknowns by one through a fixed ratio; nearest anchor: a typical exam question near 1470.
+# Rating: an unknown mean that cancels, forward and then backward from a probability; nearest anchor: a typical exam question near 1470.
 - id: meth.continuous.normal-probabilities.spread-that-grows-with-the-mean
   title: "Spread That Grows With the Mean"
   skills: { primary: meth.continuous.normal-probabilities }
@@ -2223,40 +2223,42 @@
   requiresCalculator: true
   responseSkills: { calculation: 1460, reasoning: 1480 }
   variants:
-    - { R: 10, r: '0.1', c: 180, Q: 5, a: '0.95', z: '1.6449', f: '1.1645', m: '154.574720959', mr: '154.57', y: '-1', b: '0.158655253931', br: '0.1587' }
-    - { R: 8, r: '0.08', c: 150, Q: 10, a: '0.9', z: '1.2816', f: '1.1025', m: '136.051444649', mr: '136.05', y: '-1.25', b: '0.105649773667', br: '0.1056' }
-    - { R: 12, r: '0.12', c: 220, Q: 2, a: '0.98', z: '2.0537', f: '1.2464', m: '176.5012821', mr: '176.50', y: '-0.8333', b: '0.202328380964', br: '0.2023' }
-    - { R: 15, r: '0.15', c: 90, Q: 20, a: '0.8', z: '0.8416', f: '1.1262', m: '79.911693314', mr: '79.91', y: '-0.6667', b: '0.252492537547', br: '0.2525' }
+    - { R: 10, Q: 10, W: 20, r: '0.1', w: '0.2', o: '1.2', a: '0.9', z: '1.2816', m: '15.6060829214', mr: '15.61', y: '-1', b: '0.158655253931', br: '0.1587' }
+    - { R: 8, Q: 5, W: 25, r: '0.08', w: '0.25', o: '1.25', a: '0.95', z: '1.6449', m: '15.1989207978', mr: '15.20', y: '-1.25', b: '0.105649773667', br: '0.1056' }
+    - { R: 12, Q: 20, W: 10, r: '0.12', w: '0.1', o: '1.1', a: '0.8', z: '0.8416', m: '11.8818294989', mr: '11.88', y: '-0.8333', b: '0.202328380964', br: '0.2023' }
+    - { R: 15, Q: 2, W: 30, r: '0.15', w: '0.3', o: '1.3', a: '0.98', z: '2.0537', m: '14.6074331895', mr: '14.61', y: '-0.6667', b: '0.252492537547', br: '0.2525' }
   stem: |
-    A farm grows many kinds of apple. For every kind, the masses are normally distributed, and the standard deviation is {{R}}% of the mean.
+    A farm grows many kinds of apple and many kinds of pear. For every kind, the masses are normally distributed, but the mean is different for each kind.
   parts:
     - id: a
       prompt: |
-        For one kind, {{Q}}% of the apples have a mass of more than {{c}} g. Find the mean mass of this kind, in grams.
-      marks: 3
-      rating: 1480
-      answer: { type: numeric, key: '{{m}}' }
+        For every kind of apple, the standard deviation is {{R}}% of the mean. What proportion of the apples of one kind have a mass of less than 90% of the mean for their kind?
+      marks: 2
+      rating: 1450
+      answer: { type: numeric, key: '{{b}}', rounding: probability }
     - id: b
       prompt: |
-        For *any* kind, what proportion of the apples have a mass of less than 90% of the mean for their kind?
-      marks: 2
-      rating: 1460
-      answer: { type: numeric, key: '{{b}}', rounding: probability }
+        For every kind of pear, {{Q}}% of the pears have a mass that is more than {{W}}% above the mean for their kind. The standard deviation is what percentage of the mean? Give your answer correct to 2 decimal places.
+      marks: 3
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}', places: 2 }
   solution: |
-    **(a)** Let the mean be $\mu$, so the standard deviation is ${{r}}\mu$. The area below {{c}} is ${{a}}$, and the standard score with this area below it is ${{z}}$. So
-    $$\frac{ {{c}} - \mu}{ {{r}}\mu} = {{z}}, \qquad {{c}} = \mu + {{r}}\mu \times {{z}} = {{f}}\mu, \qquad \mu \approx {{mr}} \text{ g}.$$
-
-    **(b)** The standard score of $0.9\mu$ is
+    **(a)** Let the mean be $\mu$, so the standard deviation is ${{r}}\mu$. The standard score of $0.9\mu$ is
     $$\frac{0.9\mu - \mu}{ {{r}}\mu} = \frac{-0.1}{ {{r}} } \approx {{y}}.$$
     The mean cancels, so the proportion is the same for every kind: $P(Z < {{y}}) \approx {{br}}$.
+
+    **(b)** Let the standard deviation be $k\mu$. A mass that is {{W}}% above the mean is ${{o}}\mu$, and the area below it is ${{a}}$. The standard score with this area below it is about {{z}}, so
+    $$\frac{ {{o}}\mu - \mu}{k\mu} = \frac{ {{w}} }{k} = {{z}}, \qquad k = \frac{ {{w}} }{ {{z}} }.$$
+    With full calculator values, the standard deviation is about {{mr}}% of the mean.
   verify: |
-    def answers(R, c, Q, **rest):
-        z = N(sqrt(2)*erfinv(1 - 2*Rational(Q, 100)), 30)
-        r = Rational(R, 100)
-        m = symbols("m")
-        mean = solve(m + z*r*m - c, m)[0]
+    def answers(R, Q, W, **rest):
         cdf = lambda x, u, s: (1 + erf((x - u)/(s*sqrt(2))))/2
-        return {"a": mean, "b": N(cdf(Rational(9, 10)*70, 70, r*70), 20)}
+        # Any mean gives the same answers, so use 70 for the apples and 160 for the pears
+        below = N(cdf(Rational(9, 10)*70, 70, Rational(R, 100)*70), 20)
+        z = N(sqrt(2)*erfinv(1 - 2*Rational(Q, 100)), 30)
+        sd = 160*Rational(W, 100)/z
+        assert abs(1 - N(cdf(160*(1 + Rational(W, 100)), 160, sd), 20) - Rational(Q, 100)) < 1e-12
+        return {"a": below, "b": 100*sd/160}
 
 # Rating: adds two tails and then conditions on them; nearest anchor: a typical exam question near 1440.
 - id: meth.continuous.normal-probabilities.too-long-or-too-short
