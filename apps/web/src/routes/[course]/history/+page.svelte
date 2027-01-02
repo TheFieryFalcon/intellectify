@@ -1,12 +1,15 @@
 <script lang="ts">
-  /** Answer history (SPEC §16.4b): every answer given in this browser, newest first. Local only. */
+  /** Answer history (SPEC §16.4b): every answer given on any device, newest first. */
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import PastAnswer from "$lib/components/PastAnswer.svelte";
   import SubsectionSelect from "$lib/components/SubsectionSelect.svelte";
   import { inSubsection, subKey } from "$lib/subsections";
   import { indexSkills, loadQuestionIndex, type QuestionIndexEntry } from "$lib/content";
-  import { clearHistory, listHistory, type HistoryEntry, type HistoryMode } from "$lib/history";
+  import { clearHistory, type HistoryEntry, type HistoryMode } from "$lib/history";
+  import { historyOf, pullHistory } from "$lib/accountHistory.svelte";
+  import { profileFor } from "$lib/profile.svelte";
+  import { onRemoteChange } from "$lib/sync";
   import { markingFor } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
 
@@ -14,10 +17,17 @@
   const skills = $derived(indexSkills(data.course));
   const marking = $derived(markingFor(session.backend, session.user));
 
-  let entries = $state<HistoryEntry[]>([]);
+  /** Bumped by Clear history, which empties this browser's log. */
+  let cleared = $state(0);
+  const entries = $derived.by(() => (void cleared, historyOf(data.course.id)));
   let titles = $state(new Map<string, QuestionIndexEntry>());
   $effect(() => {
-    entries = listHistory(data.course.id);
+    const course = data.course.id;
+    if (!session.user) return;
+    void pullHistory(course);
+    return onRemoteChange(() => pullHistory(course));
+  });
+  $effect(() => {
     loadQuestionIndex(fetch, data.course.id).then((ix) => (titles = new Map(ix.map((q) => [q.id, q]))));
   });
 
@@ -76,17 +86,24 @@
   const time = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const pct = (o: number | null) => (o === null ? "Marking" : `${Math.round(o * 100)}%`);
 
-  function clear() {
-    if (!confirm("Clear your answer history in this browser?")) return;
-    clearHistory(data.course.id);
-    entries = [];
+  let clearError = $state("");
+  async function clear() {
+    if (!confirm("Clear your answer history on every device?")) return;
+    clearError = "";
+    try {
+      await profileFor(session.backend, session.user)?.clearHistory(data.course.id);
+      clearHistory(data.course.id);
+      cleared++;
+    } catch {
+      clearError = "Couldn't clear, try again";
+    }
   }
 </script>
 
 <div class="wrap narrow">
   <p class="crumbs"><a href="/{data.course.id}">{data.course.name}</a></p>
   <h1>History <span class="count muted">{shown.length}</span></h1>
-  <p class="muted small">Saved in this browser only</p>
+  {#if clearError}<p class="muted small" role="alert">{clearError}</p>{/if}
 
   <div class="controls filters">
     <label>Skill <select value={get("skill")} onchange={(e) => setSkill(e.currentTarget.value)}><option value="">All</option>{#each [...skills.values()] as k (k.skill.id)}<option value={k.skill.id}>{k.skill.name}</option>{/each}</select></label>

@@ -1,8 +1,9 @@
 <script lang="ts">
-  /** One past answer from the local history (SPEC §16.4b): the question as served, the answers given, and the solution. */
+  /** One past answer from the history (SPEC §16.4b): the question as served, the answers given, and the solution. */
   import Markdown from "./Markdown.svelte";
   import MarkView from "./MarkView.svelte";
-  import { loadIndexedQuestion, loadQuestionIndex, loadWords, type QuestionT } from "$lib/content";
+  import { loadIndexedQuestion, loadQuestionIndex, loadWords, wordLists, type QuestionT } from "$lib/content";
+  import { validPicks } from "@intellectify/content/template";
   import type { HistoryEntry } from "$lib/history";
   import { reserve } from "$lib/practice";
   import { shownAnswer } from "$lib/autoParts";
@@ -26,7 +27,10 @@
         return hit ? loadIndexedQuestion(fetch, e.course, hit) : null;
       })
       .then((full) => {
-        if (e === entry) q = full ? reserve(full, e.variant, e.words).question : null;
+        if (e !== entry) return;
+        // Answers saved before they kept their picked words show with the first of each.
+        const words = full && !validPicks(full.words, e.words, wordLists()) ? Object.fromEntries(Object.keys(full.words ?? {}).map((slot) => [slot, 0])) : e.words;
+        q = full ? reserve(full, e.variant, words).question : null;
       });
   });
 
@@ -63,7 +67,7 @@
       </div>
     {/each}
     {#if entry.jobId}
-      {#if job && marking}<MarkView {job} queue={marking} />{:else}<p class="muted small">Score not available in this browser</p>{/if}
+      {#if job && marking}<MarkView {job} queue={marking} />{:else}<p class="muted small">Score not available</p>{/if}
     {/if}
     {#if solution}
       <h3>Solution</h3>

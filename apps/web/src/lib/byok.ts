@@ -51,6 +51,11 @@ export function saveEffort(p: MarkProvider, level: number) {
   }
 }
 
+/** The account's levels, kept here for marking (SPEC §17.2a). */
+export function storeEffort(levels: EffortStore) {
+  for (const [p, level] of Object.entries(levels) as [MarkProvider, number][]) if (readEffort()[p] !== level) saveEffort(p, level);
+}
+
 /**
  * Check a key with the provider's cheapest call, listing models (SPEC §16.5: test-key button). Nothing
  * is marked and nothing is charged. Returns "ok", "refused" (bad key) or "unreachable".

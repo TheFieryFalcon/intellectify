@@ -4,7 +4,7 @@
  * to an account that already exists, the anonymous progress is merged into it with these rules.
  */
 import type { AchievementRecord, CourseProgress, Profile, StoredSkillState } from "./backend/types";
-import { roll } from "./activity";
+import { sumStats } from "./activity";
 import { mergePeeks } from "./peeks.svelte";
 
 /** The state with more resolved questions wins (the more practiced one); ties go to the newer. */
@@ -14,6 +14,18 @@ const better = (a: StoredSkillState | undefined, b: StoredSkillState | undefined
   if (a.resolved !== b.resolved) return a.resolved > b.resolved ? a : b;
   return (a.updatedAt ?? 0) >= (b.updatedAt ?? 0) ? a : b;
 };
+
+/**
+ * One skill's saved state and this device's (SPEC §17.2a): the one with more answers, a tie going to the saved
+ * one unless this device's is newer. Answered questions and the best rank come from both.
+ */
+export function newerState(saved: StoredSkillState, mine: StoredSkillState | undefined): StoredSkillState {
+  if (!mine) return saved;
+  const win = better(saved, mine)!;
+  const other = win === saved ? mine : saved;
+  const had = new Set(win.seen);
+  return { ...win, seen: [...other.seen.filter((id) => !had.has(id)), ...win.seen].slice(-200), best: Math.max(win.best ?? win.rank, other.best ?? other.rank) as StoredSkillState["rank"] };
+}
 
 const mergeStates = (target: Record<string, StoredSkillState>, from: Record<string, StoredSkillState>) => {
   const out: Record<string, StoredSkillState> = {};
@@ -35,16 +47,7 @@ export function mergeProgress(target: CourseProgress, from: CourseProgress) {
 export function mergeProfile(target: Profile, from: Profile, day: string): Profile {
   const questionXpAt = { ...from.questionXpAt };
   for (const [q, t] of Object.entries(target.questionXpAt)) questionXpAt[q] = Math.max(questionXpAt[q] ?? 0, t);
-  let stats = roll(target.stats, day);
-  const extra = roll(from.stats, day);
-  stats = {
-    ...stats,
-    problems: stats.problems + extra.problems,
-    dayProblems: stats.dayProblems + extra.dayProblems,
-    weekProblems: stats.weekProblems + extra.weekProblems,
-    weekXp: stats.weekXp + extra.weekXp,
-    monthXp: stats.monthXp + extra.monthXp,
-  };
+  const stats = sumStats(target.stats, from.stats, day);
   return {
     ...target,
     xp: target.xp + from.xp,

@@ -5,6 +5,7 @@
 import type { PaperMarks, PastPaperMarks } from "./backend";
 import { guestPapersToClaim, readGuestMarks, writeGuestMarks } from "./pastPapers";
 import { session } from "./session.svelte";
+import { onRemoteChange } from "./sync";
 
 export class PastPaperMarksStore {
   marks = $state<PastPaperMarks>({ papers: {} });
@@ -42,6 +43,16 @@ export class PastPaperMarksStore {
     this.loaded = true;
   }
 
+  /** Take in papers marked on another device, or load again after a failed load. */
+  async refresh() {
+    if (!this.loaded || !this.uid || !session.backend || session.user?.uid !== this.uid) return;
+    const saved = await session.backend.loadPastPaperMarks(this.uid, this.course);
+    if (this.failed) {
+      this.failed = false;
+      await this.load();
+    } else this.marks = saved;
+  }
+
   /** Replace one paper's record. Throws when it can't be saved. */
   async save(year: number, rec: PaperMarks | null) {
     if (!this.loaded || this.failed) throw new Error("Your marks didn't load, so nothing can be saved. Reload the page.");
@@ -55,6 +66,7 @@ export class PastPaperMarksStore {
 }
 
 const stores = new Map<string, PastPaperMarksStore>();
+onRemoteChange(() => Promise.allSettled([...stores.values()].map((s) => s.refresh())));
 /** The store for the current user (or this browser, signed out) and course, loaded on first use. */
 export function pastPaperMarks(course: string): PastPaperMarksStore | null {
   if (!session.ready) return null;

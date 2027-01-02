@@ -13,6 +13,7 @@ import { computeRollups } from "./practice";
 import type { ProfileStore } from "./profile.svelte";
 import type { CourseProgressStore } from "./session.svelte";
 import { toast } from "./celebrations.svelte";
+import { onRemoteChange } from "./sync";
 import { currentEconomy, currentProfile, perthDay } from "./profile.svelte";
 import { onEconomyChange } from "./economy.svelte";
 import { courseProgress } from "./session.svelte";
@@ -226,6 +227,8 @@ export class AchievementsStore {
   async syncReports(store: CourseProgressStore, profile: ProfileStore | null) {
     await this.load();
     if (this.failed) return;
+    // Another device may have been paid for them already.
+    await this.refresh(0);
     const confirmed = await this.backend.confirmedReports(this.user.uid, this.course.id).catch(() => null);
     const fresh = confirmed ? confirmed.length - (this.stats.counts.reports ?? 0) : 0;
     if (!confirmed || fresh <= 0) return;
@@ -258,6 +261,9 @@ if (typeof document !== "undefined") {
     if (document.visibilityState === "visible") for (const s of stores.values()) void s.refresh();
   });
 }
+onRemoteChange(() => {
+  for (const s of stores.values()) void s.refresh(0);
+});
 
 export function achievementsFor(backend: Backend | null, user: User | null, course: CourseBundle): AchievementsStore | null {
   if (!backend || !user) return null;

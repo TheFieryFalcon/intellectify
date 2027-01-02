@@ -99,7 +99,7 @@ describe("serving around a peek", () => {
 
 describe("a peeked answer", () => {
   function fakes(peeks: Record<string, number>) {
-    const store = { progress: emptyProgress(), save: vi.fn().mockResolvedValue(undefined) };
+    const store = { progress: emptyProgress(), freshen: vi.fn().mockResolvedValue(undefined), save: vi.fn().mockResolvedValue(undefined) };
     const profile = {
       profile: { peeks },
       answeredPeek: vi.fn(),

@@ -196,3 +196,18 @@ export function writeGuestMarks(course: string, marks: PastPaperMarks) {
  */
 export const guestPapersToClaim = (account: PastPaperMarks, guest: PastPaperMarks): [string, PaperMarks][] =>
   Object.entries(guest.papers).filter(([year]) => !account.papers[year]);
+
+/**
+ * A paper's points as entered here, over what another device saved since marking started: a part left as it was
+ * keeps the other device's points.
+ */
+export function mergeEntered(entered: Record<string, number>, started: Record<string, number>, saved: Record<string, number>): Record<string, number> {
+  const out = { ...saved, ...entered };
+  for (const k of new Set([...Object.keys(started), ...Object.keys(saved), ...Object.keys(entered)])) {
+    if (entered[k] !== started[k]) {
+      if (entered[k] === undefined) delete out[k];
+    } else if (saved[k] === undefined) delete out[k];
+    else out[k] = saved[k]!;
+  }
+  return out;
+}

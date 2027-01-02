@@ -157,7 +157,7 @@ describe("applying a verified monthly result", () => {
     const grants: unknown[] = [];
     const saves: unknown[] = [];
     const profile = { profile: { questionXpAt: {} as Record<string, number> }, publishCourse() {}, async grant(amount: number, extra: { questionId?: string; stamp?: boolean }) { grants.push({ amount, ...extra }); if (extra.stamp && extra.questionId) this.profile.questionXpAt[extra.questionId] = 1; } };
-    const store = { progress: { skills: {}, responseSkills: {}, rollupRanks: {} }, async save(...a: unknown[]) { saves.push(a); } };
+    const store = { progress: { skills: {}, responseSkills: {}, rollupRanks: {} }, async freshen() {}, async save(...a: unknown[]) { saves.push(a); } };
     const course = { id: "specialist", units: [] } as never;
     const { monthlyQuestion } = await import("@intellectify/content/monthly-marking");
     const question = monthlyQuestion({ ...problem, version: 1, skills: { primary: "s.x.y", secondary: [] }, rating: 2050, responseSkills: { proof: 2040, synthesis: 2040 }, title: "P", stem: "S" } as MonthlyProblemT);

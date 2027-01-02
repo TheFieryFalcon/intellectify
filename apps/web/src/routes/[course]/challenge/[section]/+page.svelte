@@ -18,12 +18,13 @@
   import { loadSectionReviews, loadWords, type QuestionT } from "$lib/content";
   import { reserve, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
-  import { serve, slopeOf, type ChallengeState } from "$lib/review";
+  import { laterChallenge, serve, slopeOf, type ChallengeState } from "$lib/review";
   import SlopeMark from "$lib/components/SlopeMark.svelte";
   import { SLOPES } from "@intellectify/content/reviews";
   import { profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
+  import { onRemoteChange } from "$lib/sync";
 
   let { data } = $props();
   const sectionId = $derived(page.params.section);
@@ -61,6 +62,35 @@
 
   const save = (s: ChallengeState | null) => session.backend && session.user && session.backend.saveChallenge(session.user.uid, data.course.id, sectionId, s);
 
+  /** The saved Challenge, if another device has taken it further or started it again. */
+  async function ahead(): Promise<ChallengeState | null | undefined> {
+    const user = session.user, backend = session.backend;
+    if (!user || !backend || ch === undefined) return undefined;
+    const section = sectionId;
+    try {
+      const saved = await backend.loadChallenge(user.uid, data.course.id, section);
+      const mine = $state.snapshot(ch) as ChallengeState | null;
+      const later = laterChallenge(mine, saved);
+      return section !== sectionId || later === mine ? undefined : later;
+    } catch {
+      return undefined;
+    }
+  }
+  /** Another device moved on: show that, unless a solution is being read here (Next then catches up). */
+  async function catchUp() {
+    const later = await ahead();
+    if (later !== undefined && !resolved) ch = later;
+  }
+  $effect(() => onRemoteChange(catchUp));
+  /** Before an answer counts: true if this problem was already done on another device, which then shows. */
+  async function doneElsewhere() {
+    const later = await ahead();
+    if (!later) return false;
+    resolved = false;
+    ch = later;
+    return true;
+  }
+
   async function start() {
     if (!section) return;
     const served = sequence.map((q) => serve(q));
@@ -86,7 +116,7 @@
   });
 
   async function resolve(parts: PartResult[], answers: string[]) {
-    if (!store || !current || !ch) return;
+    if (!store || !current || !ch || (await doneElsewhere())) return;
     tried.set(triedKey(current), { answers });
     const r = await recordResult({ course: data.course, store, profile, served: current, parts, answers, achievements, mode: MODE });
     lastOutcome = r.summary.outcome;
@@ -97,7 +127,7 @@
   }
 
   async function submitWritten(answers: Record<string, string>) {
-    if (!marking || !current || !ch) return;
+    if (!marking || !current || !ch || (await doneElsewhere())) return;
     tried.set(triedKey(current), { written: answers });
     const q = current.question;
     const job = await marking.submit({ course: data.course.id, skill: q.skills.primary, question: q, variant: current.variant, words: current.words, mode: MODE, answers });
@@ -108,7 +138,7 @@
 
   /** Skip a problem that needs a later unit: no θ change, and left out of the average. */
   async function skip() {
-    if (!ch || !current) return;
+    if (!ch || !current || (await doneElsewhere())) return;
     ch = { ...ch, results: [...ch.results, { id: current.question.id, outcome: null, firstTry: false, skipped: true }] };
     resolved = false;
     await save(ch);
@@ -146,6 +176,8 @@
 
   async function next() {
     if (!ch) return;
+    // Finished or further along on another device: its XP and pack are already given.
+    if (await doneElsewhere()) return;
     resolved = false;
     if (ch.results.length >= ch.questions.length) {
       finishing = true;

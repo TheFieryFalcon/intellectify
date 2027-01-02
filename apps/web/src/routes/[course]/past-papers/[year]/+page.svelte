@@ -7,7 +7,7 @@
   import Markdown from "$lib/components/Markdown.svelte";
   import { indexSkills } from "$lib/content";
   import { DIFFICULTY_LABEL, difficultyStep, partAnchor, partLabel } from "@intellectify/content/past-paper-format";
-  import { markKey, paperResult, percent } from "$lib/pastPapers";
+  import { markKey, mergeEntered, paperResult, percent } from "$lib/pastPapers";
   import { pastPaperMarks } from "$lib/pastPaperMarks.svelte";
   import { session } from "$lib/session.svelte";
   import { SITE, jsonLdScript } from "$lib/seo";
@@ -47,7 +47,10 @@
   const empty = $derived(parts.filter((p) => valueOf(draft[p.key], p.max) === null).length);
   const live = $derived(paperResult(paper, marking ? { parts: entered, updated: 0 } : saved));
 
+  /** The saved points when marking started, to tell what was changed here from what another device saved. */
+  let started: Record<string, number> = {};
   function startMarking() {
+    started = { ...saved?.parts };
     draft = Object.fromEntries(Object.entries(saved?.parts ?? {}).map(([k, v]) => [k, String(v)]));
     saveError = "";
     marking = true;
@@ -60,7 +63,8 @@
   async function commit(how: "zero" | "keep" | "clear") {
     asking = false;
     if (!store) return;
-    const out = { ...entered };
+    await store.refresh().catch(() => {});
+    const out = mergeEntered(entered, started, saved?.parts ?? {});
     if (how === "zero") for (const p of parts) out[p.key] ??= 0;
     saving = true;
     saveError = "";

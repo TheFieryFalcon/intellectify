@@ -13,7 +13,9 @@ const read = () => {
     return false;
   }
 };
-/** The one-time tip, until dismissed (remembered per browser). */
+/** The tip's id among the account's dismissed notes, so it stays dismissed on every device (SPEC §16.5a). */
+export const PAPER_TIP = "paper-first";
+/** The one-time tip, until dismissed (kept in this browser too, for questions shown signed out). */
 export const paperTip = $state({ dismissed: typeof localStorage === "undefined" ? true : read() });
 export function dismissPaperTip() {
   paperTip.dismissed = true;

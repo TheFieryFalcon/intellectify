@@ -71,3 +71,16 @@ export function mergeStats(a: ActivityStats | null | undefined, b: ActivityStats
   const [month, monthXp] = pick(a.month, b.month, a.monthXp, b.monthXp);
   return { problems: Math.max(a.problems, b.problems), day, dayProblems, week, weekProblems, weekXp, month, monthXp };
 }
+
+/** Counters added together: one copy, and activity it doesn't have yet. */
+export function sumStats(a: ActivityStats | null | undefined, b: ActivityStats | null | undefined, day: string): ActivityStats {
+  const [x, y] = [roll(a, day), roll(b, day)];
+  return {
+    ...x,
+    problems: x.problems + y.problems,
+    dayProblems: x.dayProblems + y.dayProblems,
+    weekProblems: x.weekProblems + y.weekProblems,
+    weekXp: x.weekXp + y.weekXp,
+    monthXp: x.monthXp + y.monthXp,
+  };
+}

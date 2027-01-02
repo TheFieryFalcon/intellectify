@@ -3,7 +3,7 @@
   import { courseStreak, currentStreak, dailyTier } from "$lib/daily";
   import { perthDay, profileFor } from "$lib/profile.svelte";
   import { session } from "$lib/session.svelte";
-  import { listHistory } from "$lib/history";
+  import { historyOf } from "$lib/accountHistory.svelte";
   import { ownYearGroup } from "$lib/yearGroup";
   import { loadCourse } from "$lib/content";
   import { monthLabel } from "$lib/monthly";
@@ -30,8 +30,7 @@
   $effect(() => void loadPastPapersIndex(fetch, course).then((i) => (paperYears = i.papers.map((p) => p.year)), () => {}));
   const marks = $derived(yearGroup === 12 ? pastPaperMarks(course) : null);
   const marked = $derived(marks?.loaded && !marks.failed ? paperYears.filter((y) => marks.marks.papers[y]).length : 0);
-  let answers = $state(0);
-  $effect(() => void (answers = listHistory(course).length));
+  const answers = $derived(historyOf(course).length);
 
   const tiles = $derived([
     { href: `/${course}/daily`, title: "Daily", meta: [`Tier ${dailyTier(day)}`, `Streak ${streak}`, ...(solvedToday ? ["Solved"] : [])] },

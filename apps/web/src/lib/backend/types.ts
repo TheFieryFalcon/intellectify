@@ -1,7 +1,9 @@
 import type { WordPicks } from "@intellectify/content/template";
 import type { AnswerMode, EconomyState, Equipped, MarkSource, RankLevel, SkillState, Tier } from "@intellectify/engine";
-import type { MarkResult } from "@intellectify/content/marking";
+import type { MarkProvider, MarkResult } from "@intellectify/content/marking";
 import type { ActivityStats } from "../activity";
+import type { HistoryMode } from "../history";
+import type { Settings } from "../settings";
 export type { ActivityStats };
 
 export interface User {
@@ -43,6 +45,10 @@ export interface AttemptRecord {
   parts: { id: string; solvedOn: number | null; answers: string[] }[];
   deltaTheta: number;
   at: number;
+  /** For the answer history (SPEC §16.4b). Missing on answers saved before it followed the account. */
+  words?: WordPicks | null;
+  mode?: HistoryMode;
+  iterate?: boolean;
 }
 
 export interface CourseProgress {
@@ -73,6 +79,17 @@ export interface Profile {
   stats: ActivityStats | null;
   /** The student has chosen their display name (sign-up form, onboarding or Settings). */
   nameSet?: boolean;
+  /** The display name. With `nameSet`, it wins over the sign-in account's copy, which an open device keeps until a reload. */
+  displayName?: string;
+  /** When something was last saved and by which tab (SPEC §17.2a), so other open devices know to read it. */
+  changedAt?: number;
+  changedBy?: string;
+  /** Marking effort per marker (SPEC §10.4), only where the student has changed it. */
+  effort?: Partial<Record<MarkProvider, number>>;
+  /** Settings › Handwriting pad (SPEC §7.2); missing means on. */
+  handwriting?: boolean;
+  /** When the student last cleared their answer history, per course (SPEC §16.4b): older answers stay hidden. */
+  historyClearedAt?: Record<string, number>;
   /** Phone keyboard Shift keys the student changed from the defaults (SPEC §7.2); null = Shift types the key. */
   shiftKeys?: Record<string, string | null>;
   /** Settings › Show rewards (SPEC §13): false hides the whole Lemma economy for this student. */
@@ -396,6 +413,10 @@ export interface MarkingJob {
   from?: "practice" | "quiz" | "challenge" | "daily" | "revision" | "shared";
   /** When the mark arrived; an undecided mark (normal mode) is kept automatically 24 hours later. */
   markedAt?: number;
+  /** When this job was last saved, so other devices read only what changed. */
+  updatedAt?: number;
+  /** The tab marking it or applying its mark, and until when: two open devices never do either twice. */
+  lease?: { by: string; until: number } | null;
   /** One appeal per marked answer (SPEC §10.3). */
   appeal: {
     argument: string;
@@ -472,6 +493,10 @@ export interface Backend {
   upgradeWithEmail(mode: "sign-up" | "sign-in", name: string, email: string, password: string): Promise<boolean>;
 
   loadProfile(uid: string): Promise<Profile>;
+  /** Call `cb` with the saved profile now and each time it changes, from the server only. Returns a function that stops it. */
+  watchProfile(uid: string, cb: (saved: Profile) => void): () => void;
+  /** The account's saved name differs from this sign-in's copy: use the saved one. */
+  useName(uid: string, name: string): void;
   /** Save the onboarding placement. */
   setPlacement(uid: string, placement: Placement): Promise<void>;
   /** Save the student's phone keyboard Shift keys (only those changed from the defaults). */
@@ -492,10 +517,10 @@ export interface Backend {
    * seconds, not per answer. Anonymous accounts keep their counters but stay off the public mirror.
    */
   savePublic(user: User, stats: ActivityStats | null, pub: PublicProfile, economy?: EconomySave | null): Promise<void>;
-  /** Save the solution peeks (replaces the whole map). */
-  savePeeks(uid: string, peeks: Record<string, number>): Promise<void>;
-  /** Save profile settings (Show rewards). */
-  saveSettings(uid: string, settings: Partial<Pick<Profile, "showRewards" | "iterate" | "courses" | "defaultCourse" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews">>): Promise<void>;
+  /** Save changed solution peeks, null to forget one. Others are left alone. */
+  savePeeks(uid: string, changes: Record<string, number | null>): Promise<void>;
+  /** Save profile settings. Maps (Iterate Mode, effort) merge entry by entry. */
+  saveSettings(uid: string, settings: Settings): Promise<void>;
   /** Add a dismissed hub note to the account (only ever adds, so two devices can't undo each other). */
   dismissHubNote(uid: string, id: string): Promise<void>;
 
@@ -534,7 +559,12 @@ export interface Backend {
   /** Lift a ban (admin only). */
   liftBan(uid: string): Promise<void>;
 
-  loadProgress(uid: string, course: string): Promise<CourseProgress>;
+  /** A course's saved states; with `since`, only those changed after it. */
+  loadProgress(uid: string, course: string, since?: number): Promise<CourseProgress>;
+  /** Just these skills' saved states (missing ones are left out). */
+  loadStates(uid: string, course: string, skills: string[], responseSkills: string[]): Promise<Pick<CourseProgress, "skills" | "responseSkills">>;
+  /** Recorded answers after `since`, newest first, at most `max`. */
+  loadAttempts(uid: string, course: string, since: number, max: number): Promise<AttemptRecord[]>;
   /** Save changed states (and the attempt, if any) in one write batch. */
   saveResult(
     uid: string,
@@ -577,7 +607,12 @@ export interface Backend {
   reviewMonthly(key: string, uid: string, review: MonthlyReview): Promise<void>;
 
   /** Recent marking jobs, newest first. */
-  loadMarkingJobs(uid: string): Promise<MarkingJob[]>;
+  loadMarkingJobs(uid: string, since?: number): Promise<MarkingJob[]>;
+  /**
+   * Change one saved job in one step: `update` gets what is saved right now (null if nothing is) and returns the
+   * new job, or null to leave it. Resolves to the job as saved afterwards. Rejects offline.
+   */
+  updateMarkingJob(uid: string, id: string, update: (saved: MarkingJob | null) => MarkingJob | null): Promise<MarkingJob | null>;
   saveMarkingJob(uid: string, job: MarkingJob): Promise<void>;
   /** A fresh ID token for calls to /api/mark; null in local mode. */
   idToken(): Promise<string | null>;

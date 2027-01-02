@@ -11,7 +11,8 @@
   import { getStartTier, toStored } from "$lib/practice";
   import { RANK_LABEL, score } from "$lib/ranks";
   import { courseProgress } from "$lib/session.svelte";
-  import { listHistory, type HistoryEntry } from "$lib/history";
+  import type { HistoryEntry } from "$lib/history";
+  import { historyOf, pullHistory } from "$lib/accountHistory.svelte";
   import { markingFor } from "$lib/marking.svelte";
   import { session } from "$lib/session.svelte";
 
@@ -44,12 +45,11 @@
     }),
   );
 
-  /** The last answers in this skill, from this browser's history (SPEC §16.4b). */
+  /** The last answers in this skill, from the answer history (SPEC §16.4b). */
   const marking = $derived(markingFor(session.backend, session.user));
-  let recent = $state<HistoryEntry[]>([]);
+  const recent = $derived(entry ? historyOf(data.course.id).filter((h) => h.skill === entry.skill.id).slice(0, 5) : []);
   $effect(() => {
-    const id = entry?.skill.id;
-    recent = id ? listHistory(data.course.id).filter((h) => h.skill === id).slice(0, 5) : [];
+    if (session.user) void pullHistory(data.course.id);
   });
   const outcomeOf = (h: HistoryEntry): string => {
     if (h.outcome !== null) return `${Math.round(h.outcome * 100)}%`;
@@ -82,12 +82,13 @@
 
   async function start() {
     if (!entry || !store) return;
-    if (!skillState) await store.saveSkill(entry.skill.id, toStored(newSkillState(getStartTier(data.course.id))));
+    if (!skillState) await store.saveSkill(entry.skill.id, (now) => now ?? toStored(newSkillState(getStartTier(data.course.id))));
     goto(`/${data.course.id}/practice/${entry.skill.id}`);
   }
   async function toggleDrop() {
-    if (!entry || !store || !skillState) return;
-    await store.saveSkill(entry.skill.id, { ...skillState, dropTier: !skillState.dropTier, updatedAt: Date.now() });
+    const shown = skillState;
+    if (!entry || !store || !shown) return;
+    await store.saveSkill(entry.skill.id, (now) => ({ ...(now ?? shown), dropTier: !shown.dropTier }));
   }
 </script>
 

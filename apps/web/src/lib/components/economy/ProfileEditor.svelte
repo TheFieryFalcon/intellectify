@@ -61,6 +61,8 @@
       {#if err && name.trim()}<p class="err">{err}</p>{:else if note}<p class="err">{note}</p>{/if}
       <button class="btn primary" disabled={!!err || saving}>Save</button>
     </form>
+  {:else if economy.failed}
+    <p class="err">Couldn't load your Lemmas, so this can't be changed</p>
   {:else if field === "showcase"}
     <h2>Showcase</h2>
     <p class="muted">Up to 3 cards ({s.equipped.showcase.length} chosen)</p>

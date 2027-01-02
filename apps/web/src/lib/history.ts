@@ -1,8 +1,9 @@
 /**
- * Answer history (SPEC §16.4b): every answer a student gives, kept in this browser only.
- * Never synced, so it costs no Firestore reads or writes. Oldest entries drop past MAX per course.
+ * Answer history (SPEC §16.4b): every answer a student gives, kept in this browser. Oldest entries drop past
+ * MAX per course. Answers from other devices join it from the account (accountHistory.svelte.ts).
  */
 import type { SubmittedSignals } from "./paste";
+import type { AttemptRecord, MarkingJob } from "./backend/types";
 import type { WordPicks } from "@intellectify/content/template";
 
 export type HistoryMode = "practice" | "quiz" | "challenge" | "daily" | "revision" | "shared";
@@ -41,8 +42,8 @@ export function listHistory(course: string): HistoryEntry[] {
   }
 }
 
-export function addHistory(entry: Omit<HistoryEntry, "id" | "at"> & { at?: number }): void {
-  const full: HistoryEntry = { ...entry, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at: entry.at ?? Date.now() };
+export function addHistory(entry: Omit<HistoryEntry, "id" | "at"> & { id?: string; at?: number }): void {
+  const full: HistoryEntry = { ...entry, id: entry.id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, at: entry.at ?? Date.now() };
   try {
     const all = [full, ...listHistory(entry.course)].slice(0, MAX);
     localStorage.setItem(key(entry.course), JSON.stringify(all));
@@ -57,4 +58,53 @@ export function clearHistory(course: string): void {
   } catch {
     /* ignore */
   }
+}
+
+const fromAttempt = (a: AttemptRecord): HistoryEntry => ({
+  id: a.id,
+  at: a.at,
+  course: a.course,
+  skill: a.skill,
+  questionId: a.questionId,
+  variant: a.variant,
+  words: a.words ?? null,
+  mode: a.mode ?? "practice",
+  answers: a.parts.map((p) => p.answers[0] ?? ""),
+  solvedOn: a.parts.map((p) => p.solvedOn),
+  outcome: a.outcome,
+  ...(a.iterate ? { iterate: true } : {}),
+});
+const fromJob = (j: MarkingJob): HistoryEntry => ({
+  id: j.id,
+  at: j.createdAt,
+  course: j.course,
+  skill: j.skill,
+  questionId: j.questionId,
+  variant: j.variant,
+  words: j.words ?? null,
+  mode: j.from ?? (j.daily ? "daily" : "practice"),
+  answers: Object.keys(j.answers).sort().map((k) => j.answers[k]!),
+  solvedOn: null,
+  outcome: null,
+  jobId: j.id,
+  ...(j.answerMode === "iterate" ? { iterate: true } : {}),
+});
+
+/** Answers logged before the log and the saved answer shared an id are matched by question and time. */
+const SAME_MS = 10_000;
+
+/** This browser's log with the account's answers and written answers, each once, leaving out those before a clear. */
+export function mergeHistory(local: HistoryEntry[], attempts: AttemptRecord[], jobs: MarkingJob[], clearedAt = 0): HistoryEntry[] {
+  const out = [...local];
+  const ids = new Set(local.flatMap((e) => [e.id, ...(e.jobId ? [e.jobId] : [])]));
+  const add = (e: HistoryEntry) => {
+    if (ids.has(e.id) || local.some((l) => l.questionId === e.questionId && Math.abs(l.at - e.at) < SAME_MS)) return;
+    ids.add(e.id);
+    out.push(e);
+  };
+  // A marked written answer is saved as an attempt too, under its job's id: the job holds the score and feedback.
+  for (const j of jobs) add(fromJob(j));
+  // A monthly result isn't an answer given in the app.
+  for (const a of attempts) if (!a.id.startsWith("monthly-")) add(fromAttempt(a));
+  return out.filter((e) => e.at > clearedAt).sort((a, b) => b.at - a.at).slice(0, MAX);
 }

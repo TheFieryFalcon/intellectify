@@ -21,6 +21,7 @@ import { answerLemmas } from "./economy.svelte";
 import { perthDay, profileFor } from "./profile.svelte";
 import { recordAppeal, recordMarked } from "./record";
 import { courseProgress } from "./session.svelte";
+import { DEVICE, onRemoteChange, onReturn } from "./sync";
 
 /** "Marked" toasts for the layout to show. */
 export const markingToasts = $state<{ jobId: string; course: string; score: number; appeal: boolean }[]>([]);
@@ -127,6 +128,30 @@ export const jobFirstTry = (job: MarkingJob | null | undefined): boolean => {
 /** An undecided first mark (normal mode) is kept automatically this long after it arrives. */
 export const KEEP_AFTER_MS = 24 * 3_600_000;
 
+/** How long one tab has to mark an answer, or to apply its mark, before another may (SPEC §10.2). */
+/** Before trying again a job that couldn't be read or claimed. */
+const RECHECK_MS = 30_000;
+const newId = (at = Date.now()) => `${at}-${Math.random().toString(36).slice(2, 8)}`;
+const MARK_LEASE_MS = 5 * 60_000;
+const APPLY_LEASE_MS = 2 * 60_000;
+/** Jobs saved late by a device that was offline: read this far back to catch them. */
+const LATE_MS = 60 * 60_000;
+/** Another tab or device is working on this job. */
+const takenElsewhere = (job: MarkingJob, now = Date.now()) => !!job.lease && job.lease.by !== DEVICE && job.lease.until > now;
+const dueNow = (job: MarkingJob, now = Date.now()) =>
+  !takenElsewhere(job, now) && ((job.status === "pending" && job.nextTryAt <= now) || (job.status === "marked" && job.appeal?.status === "pending" && job.appeal.nextTryAt <= now));
+/** What of this job's marks still has to be applied to progress. */
+const unapplied = (job: MarkingJob): "first" | "appeal" | null =>
+  job.status === "marked" && job.result && !job.applied && isKept(job)
+    ? "first"
+    : job.applied && job.appeal?.status === "marked" && job.appeal.result && !job.appeal.applied
+      ? "appeal"
+      : null;
+
+/** A change to a job as it is now; null when it no longer applies (another device got there first). */
+type Change = (job: MarkingJob) => MarkingJob | null;
+
+/** Every change is made to the job as saved at that moment, never to this device's copy of it (SPEC §10.2). */
 export class MarkingQueue {
   jobs = $state<MarkingJob[]>([]);
   loaded = $state(false);
@@ -135,6 +160,11 @@ export class MarkingQueue {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private loading: Promise<void> | null = null;
   private applying = new Set<string>();
+  /** When the saved jobs were last read; null until a read has worked. */
+  private readAt: number | null = null;
+  /** Changes that couldn't be saved, by job, oldest first. */
+  private unsaved = new Map<string, Change[]>();
+  private stops: (() => void)[] = [];
 
   constructor(
     private readonly backend: Backend,
@@ -143,14 +173,31 @@ export class MarkingQueue {
 
   load(): Promise<void> {
     return (this.loading ??= (async () => {
+      const at = Date.now();
       try {
         this.jobs = await this.backend.loadMarkingJobs(this.user.uid);
+        this.readAt = at;
       } catch {
         this.jobs = [];
       }
+      this.stops = [onRemoteChange(() => this.refresh()), onReturn(() => void this.refresh().catch(() => {}))];
       this.loaded = true;
       this.schedule(0);
     })());
+  }
+
+  /** Take in jobs other devices added or changed, and save again what couldn't be. */
+  async refresh() {
+    if (!this.loaded) return;
+    for (const [id, changes] of [...this.unsaved]) {
+      this.unsaved.delete(id);
+      for (const c of changes) await this.change(id, c);
+    }
+    const at = Date.now();
+    const fresh = await this.backend.loadMarkingJobs(this.user.uid, this.readAt === null ? undefined : this.readAt - LATE_MS);
+    this.readAt = at;
+    for (const job of fresh) if (!this.unsaved.has(job.id)) this.set(job);
+    this.schedule(0);
   }
 
   job(id: string) {
@@ -170,9 +217,11 @@ export class MarkingQueue {
 
   /** Drop an Iterate proof left 7 days without a passing mark: never applied (docs/proposal-iterate-mode.md §7). */
   async drop(jobId: string) {
-    const job = this.head(jobId);
-    if (!job || isKept(job) || job.decision === "dropped") return;
-    await this.put({ ...job, decision: "dropped", status: job.status === "pending" ? "failed" : job.status, lastError: job.status === "pending" ? "Dropped after 7 days" : job.lastError });
+    const head = this.head(jobId);
+    if (!head) return;
+    await this.change(head.id, (job) =>
+      job.decision !== "pending" ? null : { ...job, decision: "dropped", status: job.status === "pending" ? "failed" : job.status, lastError: job.status === "pending" ? "Dropped after 7 days" : job.lastError },
+    );
   }
 
   /** The latest submission of the answer `id` started: follows resubmissions to the newest job. */
@@ -202,6 +251,8 @@ export class MarkingQueue {
     answerMode?: AnswerMode;
     /** Internal: a resubmission of an earlier job. */
     previous?: MarkingJob;
+    /** Internal: the id a resubmission was announced under. */
+    id?: string;
   }): Promise<MarkingJob> {
     await this.load();
     const now = Date.now();
@@ -221,7 +272,7 @@ export class MarkingQueue {
           from,
         };
     const job: MarkingJob = {
-      id: `${now}-${Math.random().toString(36).slice(2, 8)}`,
+      id: input.id ?? newId(now),
       course: input.course,
       skill: input.skill,
       questionId: input.question.id,
@@ -241,8 +292,9 @@ export class MarkingQueue {
       ...(signals ? { signals } : {}),
       ...terms,
     };
-    await this.put(job);
+    await this.add(job);
     addHistory({
+      id: job.id,
       course: input.course,
       skill: input.skill,
       questionId: input.question.id,
@@ -262,11 +314,8 @@ export class MarkingQueue {
 
   /** Keep this mark: it's applied to θ, ranks, XP and achievements now (docs/proposal-iterate-mode.md §6). */
   async keep(jobId: string) {
-    const job = this.job(jobId);
-    if (!job || job.decision !== "pending" || job.status !== "marked") return;
-    const kept: MarkingJob = { ...job, decision: "kept" };
-    await this.put(kept);
-    await this.apply(kept);
+    const kept = await this.change(jobId, (job) => (job.decision === "pending" && job.status === "marked" ? { ...job, decision: "kept" } : null));
+    if (kept) await this.apply(kept);
   }
 
   /** Revise and resubmit: a new job for the same question, numbers and words; this one is never applied. */
@@ -275,7 +324,11 @@ export class MarkingQueue {
     if (!job || !this.canResubmit(job)) return null;
     const question = await jobQuestion(job);
     if (!question) return null;
-    const next = await this.submit({
+    // Decided first, so an answer resubmitted or kept on another device isn't resubmitted again here.
+    const id = newId();
+    if (!(await this.change(job.id, (j) => (j.decision === "pending" && j.status === "marked" ? { ...j, decision: "resubmitted", nextJobId: id } : null)))) return null;
+    return this.submit({
+      id,
       course: job.course,
       skill: job.skill,
       question,
@@ -284,41 +337,74 @@ export class MarkingQueue {
       answers,
       previous: job,
     });
-    await this.put({ ...(this.job(job.id) ?? job), decision: "resubmitted", nextJobId: next.id });
-    return next;
   }
 
   /** One appeal per kept mark (SPEC §10.3); none in Iterate Mode, where resubmitting replaces appealing. */
   async appeal(jobId: string, argument: string) {
-    const job = this.job(jobId);
-    if (!job || job.status !== "marked" || job.appeal || !isKept(job) || job.answerMode === "iterate") return;
-    await this.put({ ...job, appeal: { argument, status: "pending", attempts: 0, nextTryAt: Date.now(), lastError: null, result: null, applied: false } });
+    await this.change(jobId, (job) =>
+      job.status !== "marked" || job.appeal || !isKept(job) || job.answerMode === "iterate"
+        ? null
+        : { ...job, appeal: { argument, status: "pending", attempts: 0, nextTryAt: Date.now(), lastError: null, result: null, applied: false } },
+    );
     this.schedule(0);
   }
 
   /** Try now (the "Retry now" and "Try again" buttons). */
   retryNow(jobId: string) {
-    const job = this.job(jobId);
-    if (!job || job.decision === "dropped") return;
-    if (job.status === "pending") void this.put({ ...job, nextTryAt: Date.now() });
-    // A failed answer (e.g. the server couldn't find the question) gets a fresh start.
-    else if (job.status === "failed") void this.put({ ...job, status: "pending", attempts: 0, nextTryAt: Date.now(), lastError: null });
-    else if (job.appeal?.status === "pending") void this.put({ ...job, appeal: { ...job.appeal, nextTryAt: Date.now() } });
-    this.schedule(0);
+    void this.change(jobId, (job) => {
+      if (job.decision === "dropped") return null;
+      const nextTryAt = Date.now();
+      if (job.status === "pending") return { ...job, nextTryAt };
+      // A failed answer (e.g. the server couldn't find the question) gets a fresh start.
+      if (job.status === "failed") return { ...job, status: "pending", attempts: 0, nextTryAt, lastError: null };
+      return job.appeal?.status === "pending" ? { ...job, appeal: { ...job.appeal, nextTryAt } } : null;
+    }).then(() => this.schedule(0));
   }
 
   stop() {
+    for (const f of this.stops.splice(0)) f();
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
   }
 
-  private async put(job: MarkingJob) {
-    const i = this.jobs.findIndex((j) => j.id === job.id);
-    this.jobs = i < 0 ? [job, ...this.jobs] : this.jobs.map((j) => (j.id === job.id ? job : j));
+  private set(job: MarkingJob) {
+    this.jobs = this.jobs.some((j) => j.id === job.id) ? this.jobs.map((j) => (j.id === job.id ? job : j)) : [job, ...this.jobs].sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  /** Save a new answer. Never over a saved copy: the queue may have claimed it for marking already, and losing that claim would mark it twice. */
+  private async add(job: MarkingJob) {
+    this.set({ ...job, updatedAt: Date.now() });
+    await this.change(job.id, (j) => j);
+  }
+
+  private later(id: string, change: Change) {
+    this.unsaved.set(id, [...(this.unsaved.get(id) ?? []), change]);
+  }
+
+  /**
+   * Change a job as it is saved now. Resolves to the changed job, or null if the change no longer applies. One
+   * that can't be saved still counts here and is saved later, unless `online`: then nothing changes.
+   */
+  private async change(id: string, change: Change, online = false): Promise<MarkingJob | null> {
+    const mine = this.job(id);
+    const local = mine && ($state.snapshot(mine) as MarkingJob);
+    let changed = false;
     try {
-      await this.backend.saveMarkingJob(this.user.uid, job);
+      if (this.unsaved.has(id)) throw new Error("earlier changes first");
+      const now = await this.backend.updateMarkingJob(this.user.uid, id, (saved) => {
+        const job = saved ?? local;
+        const next = job && change(job);
+        changed = !!next;
+        return next ? { ...next, updatedAt: Date.now() } : null;
+      });
+      if (now) this.set(now);
+      return changed ? now : null;
     } catch {
-      /* kept in memory; saved again on the next change */
+      const next = !online && local ? change(local) : null;
+      if (!next) return null;
+      this.later(id, change);
+      this.set(next);
+      return next;
     }
   }
 
@@ -338,58 +424,71 @@ export class MarkingQueue {
     for (const job of this.jobs) {
       if (job.status !== "marked" || job.decision !== "pending" || !job.result) continue;
       const stale = job.answerMode !== "iterate" && Date.now() - (job.markedAt ?? job.createdAt) > KEEP_AFTER_MS;
-      if (stale || keptOnMark(job, job.result.score)) await this.put({ ...job, decision: "kept" });
+      if (stale || keptOnMark(job, job.result.score)) await this.change(job.id, (j) => (j.decision === "pending" && j.status === "marked" ? { ...j, decision: "kept" } : null));
     }
     // Apply any results not yet applied (e.g. marked on another device, or before a reload).
     for (const job of this.jobs) void this.apply(job);
 
     const now = Date.now();
     const due = this.jobs
-      .filter((j) => (j.status === "pending" && j.nextTryAt <= now) || (j.appeal?.status === "pending" && j.appeal.nextTryAt <= now))
+      .filter((j) => dueNow(j, now))
       .sort((a, b) => a.createdAt - b.createdAt)[0];
     if (due) await this.attempt(due);
 
     const next = Math.min(
-      ...this.jobs.flatMap((j) => [j.status === "pending" ? j.nextTryAt : Infinity, j.appeal?.status === "pending" ? j.appeal.nextTryAt : Infinity]),
+      ...this.jobs.map((j) => {
+        const at = Math.min(j.status === "pending" ? j.nextTryAt : Infinity, j.appeal?.status === "pending" ? j.appeal.nextTryAt : Infinity, unapplied(j) && takenElsewhere(j) ? now : Infinity);
+        return Number.isFinite(at) && takenElsewhere(j) ? Math.max(at, j.lease!.until) : at;
+      }),
     );
-    if (Number.isFinite(next)) this.schedule(next - Date.now());
+    // A job that couldn't be claimed (offline) is still due: wait a little before trying it again.
+    if (Number.isFinite(next)) this.schedule(Math.max(next - Date.now(), due && dueNow(this.job(due.id) ?? due) ? RECHECK_MS : 0));
   }
 
-  private async attempt(job: MarkingJob) {
-    const isAppeal = job.status === "marked" && job.appeal?.status === "pending";
-    this.busy = job.id;
+  private async attempt(due: MarkingJob) {
+    this.busy = due.id;
     try {
-      const question = await jobQuestion(job);
-      if (!question) throw new GiveUp("This question no longer exists.");
-      const appeal: Appeal | undefined = isAppeal ? { argument: job.appeal!.argument, previous: job.result! } : undefined;
-      const byok = loadByok();
-      const marked = byok ? await markWithOwnKey(byok, question, job.answers, appeal) : await markOnServer(this.backend, job, appeal);
-      const result = withAutoParts(question, marked, await checkAutoParts(question, job.answers));
-      const updated: MarkingJob = isAppeal
-        ? { ...job, appeal: { ...job.appeal!, status: "marked", result, lastError: null, attempts: job.appeal!.attempts + 1 } }
-        : {
-            ...job,
-            status: "marked",
-            result,
-            lastError: null,
-            attempts: job.attempts + 1,
-            markedAt: Date.now(),
-            ...(keptOnMark(job, result.score) ? { decision: "kept" as const } : {}),
-          };
-      await this.put(updated);
-      await this.apply(updated);
-      markingToasts.push({ jobId: job.id, course: job.course, score: result.score, appeal: isAppeal });
-    } catch (e) {
-      const msg = (e as Error).message;
-      if (e instanceof GiveUp) {
-        await this.put(isAppeal ? { ...job, appeal: { ...job.appeal!, status: "failed", lastError: msg } } : { ...job, status: "failed", lastError: msg });
-      } else {
-        const retryAfter = e instanceof RetryLater ? e.retryAfterMs : 0;
-        if (isAppeal) {
-          const a = job.appeal!;
-          await this.put({ ...job, appeal: { ...a, attempts: a.attempts + 1, nextTryAt: Date.now() + nextDelay(a.attempts + 1, retryAfter), lastError: msg } });
+      // Claimed on the server first, so two open devices never mark the same answer.
+      const job = await this.change(due.id, (j) => (dueNow(j) ? { ...j, lease: { by: DEVICE, until: Date.now() + MARK_LEASE_MS } } : null), true);
+      if (!job) return;
+      const isAppeal = job.status === "marked" && job.appeal?.status === "pending";
+      /** Saved only while the job still waits for this mark: not if it was dropped, or marked elsewhere, meanwhile. */
+      const finish = (next: Change) =>
+        this.change(job.id, (j) => {
+          const done = (isAppeal ? j.appeal?.status === "pending" : j.status === "pending") ? next(j) : null;
+          return done && { ...done, lease: null };
+        });
+      try {
+        const question = await jobQuestion(job);
+        if (!question) throw new GiveUp("This question no longer exists.");
+        const appeal: Appeal | undefined = isAppeal ? { argument: job.appeal!.argument, previous: job.result! } : undefined;
+        const byok = loadByok();
+        const marked = byok ? await markWithOwnKey(byok, question, job.answers, appeal) : await markOnServer(this.backend, job, appeal);
+        const result = withAutoParts(question, marked, await checkAutoParts(question, job.answers));
+        const updated = await finish((j) =>
+          isAppeal
+            ? { ...j, appeal: { ...j.appeal!, status: "marked", result, lastError: null, attempts: j.appeal!.attempts + 1 } }
+            : {
+                ...j,
+                status: "marked",
+                result,
+                lastError: null,
+                attempts: j.attempts + 1,
+                markedAt: Date.now(),
+                ...(keptOnMark({ ...j, status: "marked" }, result.score) ? { decision: "kept" as const } : {}),
+              },
+        );
+        if (!updated) return;
+        await this.apply(updated);
+        markingToasts.push({ jobId: job.id, course: job.course, score: result.score, appeal: isAppeal });
+      } catch (e) {
+        const msg = (e as Error).message;
+        if (e instanceof GiveUp) {
+          await finish((j) => (isAppeal ? { ...j, appeal: { ...j.appeal!, status: "failed", lastError: msg } } : { ...j, status: "failed", lastError: msg }));
         } else {
-          await this.put({ ...job, attempts: job.attempts + 1, nextTryAt: Date.now() + nextDelay(job.attempts + 1, retryAfter), lastError: msg });
+          const retryAfter = e instanceof RetryLater ? e.retryAfterMs : 0;
+          const again = (attempts: number) => ({ attempts, nextTryAt: Date.now() + nextDelay(attempts, retryAfter), lastError: msg });
+          await finish((j) => (isAppeal ? { ...j, appeal: { ...j.appeal!, ...again(j.appeal!.attempts + 1) } } : { ...j, ...again(j.attempts + 1) }));
         }
       }
     } finally {
@@ -398,17 +497,22 @@ export class MarkingQueue {
   }
 
   /** Apply a mark (or an appeal's correction) to progress, once. */
-  private async apply(job: MarkingJob) {
-    const first = job.status === "marked" && job.result && !job.applied && isKept(job);
-    const appeal = job.applied && job.appeal?.status === "marked" && job.appeal.result && !job.appeal.applied;
-    if ((!first && !appeal) || this.applying.has(job.id)) return;
-    this.applying.add(job.id);
+  private async apply(waiting: MarkingJob) {
+    const kind = unapplied(waiting);
+    if (!kind || this.applying.has(waiting.id)) return;
+    this.applying.add(waiting.id);
     try {
-      const [course, question] = await Promise.all([loadCourse(fetch, job.course), jobQuestion(job)]);
-      const store = courseProgress(job.course);
+      const [course, question] = await Promise.all([loadCourse(fetch, waiting.course), jobQuestion(waiting)]);
+      const store = courseProgress(waiting.course);
       if (!question || !store) return;
       await store.ready;
       const profile = profileFor(this.backend, this.user);
+      // Progress that didn't load can't take the mark: it waits for a visit that can save it.
+      if (store.failed || profile?.failed) return;
+      // Claimed on the server first: its XP, rating, and achievements count once, however many devices are open.
+      const job = await this.change(waiting.id, (j) => (unapplied(j) === kind && !takenElsewhere(j) ? { ...j, lease: { by: DEVICE, until: Date.now() + APPLY_LEASE_MS } } : null), true);
+      if (!job) return;
+      const first = kind === "first";
       if (first) {
         const r = await recordMarked({
           course,
@@ -429,7 +533,7 @@ export class MarkingQueue {
         const p = r.summary.primary;
         const lemmas = answerLemmas.current ? answerLemmas.current.parts.reduce((t, p) => t + p.lemmas, 0) + (answerLemmas.current.warp?.lemmas ?? 0) : 0;
         const effect = { ...(r.peeked ? { peeked: true } : {}), xp: r.xp + dailyXp, lemmas, outcome: r.summary.outcome, theta: p.after.theta, deltaTheta: p.deltaTheta, rankBefore: p.rankBefore, rankAfter: p.rankAfter };
-        await this.put({ ...(this.job(job.id) ?? job), applied: true, effect });
+        await this.change(job.id, (j) => ({ ...j, applied: true, effect, lease: null }));
         if (job.daily && profile) {
           const day = job.daily.split(":")[0]!;
           const solved = daily?.solved ?? false;
@@ -442,15 +546,13 @@ export class MarkingQueue {
         }
       } else if (job.effect?.peeked) {
         // A peeked answer left θ alone (docs/proposal-solution-peek.md), so its re-mark has nothing to correct.
-        const cur = this.job(job.id) ?? job;
-        await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
+        await this.change(job.id, (j) => ({ ...j, appeal: { ...j.appeal!, applied: true }, lease: null }));
       } else {
         await recordAppeal({ course, store, profile, question, first: job.result!, second: job.appeal!.result!, achievements: achievementsFor(this.backend, this.user, course), credit: job.credit ?? 1 });
-        const cur = this.job(job.id) ?? job;
-        await this.put({ ...cur, appeal: { ...cur.appeal!, applied: true } });
+        await this.change(job.id, (j) => ({ ...j, appeal: { ...j.appeal!, applied: true }, lease: null }));
       }
     } finally {
-      this.applying.delete(job.id);
+      this.applying.delete(waiting.id);
     }
   }
 }
@@ -458,7 +560,14 @@ export class MarkingQueue {
 let current: { key: string; queue: MarkingQueue } | null = null;
 /** The signed-in student's marking queue, loaded on first use. */
 export function markingFor(backend: Backend | null, user: User | null): MarkingQueue | null {
-  if (!backend || !user) return null;
+  if (!backend || !user) {
+    // Signed out: the next sign-in loads afresh.
+    if (backend && current) {
+      current.queue.stop();
+      current = null;
+    }
+    return null;
+  }
   if (current?.key !== user.uid) {
     current?.queue.stop();
     current = { key: user.uid, queue: new MarkingQueue(backend, user) };

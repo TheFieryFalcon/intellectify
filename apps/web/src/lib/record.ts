@@ -51,6 +51,9 @@ function celebrateResult(course: CourseBundle, store: CourseProgressStore, resul
   if (ranked || correct) playCelebration(currentEconomy()?.state.equipped.celebration, ranked ? "rankUp" : "correct");
 }
 
+/** The skills a question touches, as last saved by any device: an answer builds on those (SPEC §17.2a). */
+const latest = (store: CourseProgressStore, q: QuestionT) => store.freshen([q.skills.primary, ...q.skills.secondary], Object.keys(q.responseSkills));
+
 export async function recordResult(opts: {
   course: CourseBundle;
   store: CourseProgressStore;
@@ -68,6 +71,7 @@ export async function recordResult(opts: {
   beginAnswer();
   const question = served.question;
   const index = indexSkills(course);
+  await latest(store, question);
   const before = store.progress.skills[question.skills.primary];
   // Solution shown first (docs/proposal-solution-peek.md): practice only, then the peek is used up.
   const key = peekKey(question.id, served.variant, served.words, isRubricMarked(question));
@@ -78,7 +82,10 @@ export async function recordResult(opts: {
   const result = peeked ? practiceOnly(scored) : scored;
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rollups = computeRollups(course, after);
+  // The history and the saved answer share an id, so the account's copy isn't listed twice (SPEC §16.4b).
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   addHistory({
+    id,
     course: course.id,
     skill: question.skills.primary,
     questionId: question.id,
@@ -98,11 +105,14 @@ export async function recordResult(opts: {
   await store.save(
     { ...result.changes, rollupRanks: rollups.ranks },
     {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      id,
       course: course.id,
       questionId: question.id,
       questionVersion: question.version,
       variant: served.variant,
+      words: served.words,
+      mode: opts.mode ?? "practice",
+      ...(answerMode === "iterate" ? { iterate: true } : {}),
       skill: question.skills.primary,
       rating: question.rating,
       outcome: result.outcome,
@@ -182,6 +192,7 @@ export async function recordMarked(opts: {
   const credit = opts.terms?.credit ?? 1;
   beginAnswer();
   const index = indexSkills(course);
+  await latest(store, question);
   const before = store.progress.skills[question.skills.primary];
   // A written question is flagged as a whole (docs/proposal-solution-peek.md).
   const peeked = activePeek(profile?.profile.peeks, question.id, opts.answeredAt ?? Date.now());
@@ -251,6 +262,7 @@ export async function recordAppeal(opts: {
 }): Promise<{ summary: ResultSummary; xp: number }> {
   const { course, store, profile, question } = opts;
   const index = indexSkills(course);
+  await latest(store, question);
   const result = reviseMarked(store.progress, question, opts.first, opts.second, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id), opts.credit ?? 1);
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   const rankXp = rankUpXp(course, store, result, false);
@@ -278,6 +290,7 @@ export async function recordMonthly(opts: {
   const { course, store, profile, question, mark } = opts;
   if (profile.profile.questionXpAt[question.id] || mark.score <= 0) return null;
   const index = indexSkills(course);
+  await latest(store, question);
   const result = scoreMarked(store.progress, question, mark, (id) => index.get(id)?.skill.size ?? "medium", getStartTier(course.id));
   const after = { ...store.progress, skills: { ...store.progress.skills, ...result.changes.skills }, responseSkills: { ...store.progress.responseSkills, ...result.changes.responseSkills } };
   await store.save(

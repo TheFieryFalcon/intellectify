@@ -48,6 +48,8 @@ export async function settleMonthly(opts: {
       const problem = await loadMonthlyProblem(fetch, opts.course.id, e.month, e.yearGroup);
       const mark = problem && verifiedMark(problem, record);
       if (!problem || !mark) continue;
+      // Another device may have applied it already: the profile's stamp says so.
+      await opts.profile.refresh();
       const done = await recordMonthly({ course: opts.course, store: opts.store, profile: opts.profile, question: monthlyQuestion(problem), mark, milestones: milestonesScored(problem, record), key });
       const review = record.review;
       if (!done || !review) continue;

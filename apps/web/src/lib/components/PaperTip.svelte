@@ -1,13 +1,18 @@
 <script lang="ts">
   /** One-time tip explaining "Paper first", until dismissed. */
-  import { dismissPaperTip, paperTip } from "$lib/paper.svelte";
+  import { dismissPaperTip, PAPER_TIP, paperTip } from "$lib/paper.svelte";
+  import { currentProfile } from "$lib/profile.svelte";
+  const dismiss = () => {
+    dismissPaperTip();
+    currentProfile()?.dismissHubNote(PAPER_TIP);
+  };
   let { written = false }: { written?: boolean } = $props();
 </script>
 
 {#if !paperTip.dismissed}
   <div class="tip" role="note">
     <span>Work harder questions on paper first, then enter your answer here.{#if written}{" "}Written answers can be photographed.{/if}</span>
-    <button class="btn quiet" onclick={dismissPaperTip}>Got it</button>
+    <button class="btn quiet" onclick={dismiss}>Got it</button>
   </div>
 {/if}
 

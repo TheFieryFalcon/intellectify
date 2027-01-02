@@ -1,5 +1,6 @@
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
+import { withSettings } from "../settings";
+import { emptyProfile, emptyProgress, type AchievementRecord, type AttemptRecord, type Backend, type Ban, type ChallengeState, type CourseProgress, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type ThreadSummary, type User } from "./types";
 
 /**
  * Local backend: a single guest user whose progress lives in this browser's localStorage.
@@ -102,6 +103,9 @@ export function createLocalBackend(): Backend {
     async loadProfile(uid) {
       return { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}) };
     },
+    // One browser, one copy: nothing else changes it.
+    watchProfile: () => () => {},
+    useName() {},
     async saveShiftKeys(uid, keys) {
       write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), shiftKeys: keys });
     },
@@ -141,11 +145,13 @@ export function createLocalBackend(): Backend {
       const prev = read<Partial<PublicProfile>>(publicKey(u.uid), {});
       write(publicKey(u.uid), { ...prev, ...pub, courses: { ...prev.courses, ...pub.courses }, achievements: { ...prev.achievements, ...pub.achievements } });
     },
-    async savePeeks(uid, peeks) {
-      write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), peeks });
+    async savePeeks(uid, changes) {
+      const p = { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}) };
+      const peeks = Object.fromEntries(Object.entries({ ...p.peeks, ...changes }).filter((e): e is [string, number] => e[1] !== null));
+      write(profileKey(uid), { ...p, peeks });
     },
     async saveSettings(uid, settings) {
-      write(profileKey(uid), { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}), ...settings });
+      write(profileKey(uid), withSettings({ ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}) }, settings));
     },
     async dismissHubNote(uid, id) {
       const p = { ...emptyProfile(), ...read<Partial<Profile>>(profileKey(uid), {}) };
@@ -228,6 +234,14 @@ export function createLocalBackend(): Backend {
     async loadProgress(uid, course) {
       return { ...emptyProgress(), ...read<Partial<CourseProgress>>(progressKey(uid, course), {}) };
     },
+    async loadStates(uid, course, skills, responseSkills) {
+      const p = { ...emptyProgress(), ...read<Partial<CourseProgress>>(progressKey(uid, course), {}) };
+      const only = <T>(all: Record<string, T>, ids: string[]) => Object.fromEntries(ids.filter((id) => all[id]).map((id) => [id, all[id]!]));
+      return { skills: only(p.skills, skills), responseSkills: only(p.responseSkills, responseSkills) };
+    },
+    async loadAttempts(uid, course, since, max) {
+      return read<AttemptRecord[]>(attemptsKey(uid, course), []).filter((a) => a.at > since).sort((a, b) => b.at - a.at).slice(0, max);
+    },
     async saveResult(uid, course, changes, attempt) {
       const current = { ...emptyProgress(), ...read<Partial<CourseProgress>>(progressKey(uid, course), {}) };
       write(progressKey(uid, course), {
@@ -288,6 +302,12 @@ export function createLocalBackend(): Backend {
       const jobs = read<MarkingJob[]>(markingKey(uid), []).filter((j) => j.id !== job.id);
       // Keep the newest 200.
       write(markingKey(uid), [job, ...jobs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 200));
+    },
+    async updateMarkingJob(uid, id, update) {
+      const saved = read<MarkingJob[]>(markingKey(uid), []).find((j) => j.id === id) ?? null;
+      const next = update(saved);
+      if (next) await this.saveMarkingJob(uid, next);
+      return next ?? saved;
     },
     async idToken() {
       return null;

@@ -25,8 +25,15 @@
   const colors = $derived(equippedColors(economy?.state.equipped ?? emptyEquipped()));
   const ownedColors = $derived((economy?.config?.colors ?? []).filter((c) => economy!.state.owned.includes(c.id)));
   const COLOR_MODES = ["light", "dark"] as const;
-  /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off, per browser. */
+  /** Handwriting pad (SPEC §7.2, §16.5): on unless turned off; the account's choice once there is one. */
   let stylus = $state(stylusOn());
+  $effect(() => {
+    if (profile?.profile.handwriting !== undefined) stylus = profile.profile.handwriting;
+  });
+  function setPad() {
+    setStylus(stylus);
+    void profile?.setHandwriting(stylus).catch(() => {});
+  }
 
   const saved = loadByok();
   let provider = $state<ByokProvider>(saved?.provider ?? "gemini");
@@ -40,6 +47,8 @@
   const EFFORT_MAX = 10;
   let effort = $state(loadEffort(saved?.provider ?? "free"));
   $effect(() => {
+    // The account's level, or a change made on another device.
+    void profile?.profile.effort?.[marker];
     effort = loadEffort(marker);
   });
   const setEffort = (v: number) => {
@@ -127,13 +136,13 @@
     <h2>General</h2>
     <div class="toggles">
       <div class="toggle">
-        <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={() => setStylus(stylus)} /> Handwriting pad</label>
+        <label class="switch"><input type="checkbox" bind:checked={stylus} onchange={setPad} /> Handwriting pad</label>
         <HelpTip text="Write maths with a pen or finger" />
       </div>
       {#if session.user && profile}
         {#each enrolled as id (id)}
           <div class="toggle">
-            <label class="switch"><input type="checkbox" checked={profile.iterateOn(id)} disabled={!profile.loaded} onchange={(e) => void profile.setIterate(id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({courseLabel(id, courseList)})</label>
+            <label class="switch"><input type="checkbox" checked={profile.iterateOn(id)} disabled={!profile.loaded || profile.failed} onchange={(e) => void profile.setIterate(id, e.currentTarget.checked).catch(() => {})} /> Iterate Mode ({courseLabel(id, courseList)})</label>
             <HelpTip text={ITERATE_FACTS} />
           </div>
         {/each}
@@ -155,7 +164,7 @@
           {/if}
         {/if}
         <div class="toggle">
-          <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked)} /> Show rewards</label>
+          <label class="switch"><input type="checkbox" checked={profile.profile.showRewards !== false} disabled={profile.failed} onchange={(e) => void profile.setShowRewards(e.currentTarget.checked).catch(() => {})} /> Show rewards</label>
           <HelpTip text="Shows Lemmas and packs" />
         </div>
         {#if economy?.loaded && !economy.failed && economy.config}
@@ -230,6 +239,7 @@
           e.currentTarget.value = String(v);
           setEffort(v);
         }}
+        onchange={() => void profile?.setEffort(marker, effort).catch(() => {})}
       />
       <div class="ticks" aria-hidden="true">
         {#each Array.from({ length: EFFORT_MAX }, (_, i) => i + 1) as n (n)}<span class:locked={n > top}>{n}</span>{/each}

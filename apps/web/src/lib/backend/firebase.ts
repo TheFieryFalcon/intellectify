@@ -17,12 +17,13 @@ import {
   updateProfile,
   type User as FirebaseUser,
 } from "firebase/auth";
-import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, deleteField, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocFromServer, getDocs, getDocsFromServer, getFirestore, deleteField, onSnapshot, increment, limit, orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from "firebase/firestore";
 import { emptyEconomy, type EconomyState } from "@intellectify/engine";
 import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { loadCourseIndex } from "../courses";
+import { DEVICE } from "../sync";
 import { OWNER_UIDS } from "./context";
-import { emptyProfile, emptyProgress, type AchievementRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
+import { emptyProfile, emptyProgress, type AchievementRecord, type AttemptRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -91,10 +92,20 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     return { ...emptyEconomy(), ...(rest as Partial<EconomyState>), researchCreditedAt: at ? at.toMillis() : null };
   };
 
+  const toProfile = (d: Record<string, unknown>): Profile => {
+    const at = d.changedAt as Timestamp | undefined;
+    return { ...emptyProfile(), ...(d as Partial<Profile>), ...(at ? { changedAt: at.toMillis() } : {}) };
+  };
+  /** Goes on the profile with every save another device should read (SPEC §17.2a). */
+  const mark = () => ({ changedAt: serverTimestamp(), changedBy: DEVICE });
+  const markChanged = (uid: string) => setDoc(doc(db, "users", uid), mark(), { merge: true });
+  /** The account's saved name, once it's known to differ from the sign-in's copy. */
+  let savedName: { uid: string; name: string } | null = null;
+
   const listeners = new Set<(u: User | null) => void>();
   const toUser = (u: FirebaseUser): User => ({
     uid: u.uid,
-    displayName: u.displayName || u.email?.split("@")[0] || (u.isAnonymous ? `Anonymous ${u.uid.slice(0, 4)}` : "Student"),
+    displayName: (savedName?.uid === u.uid && savedName.name) || u.displayName || u.email?.split("@")[0] || (u.isAnonymous ? `Anonymous ${u.uid.slice(0, 4)}` : "Student"),
     email: u.email,
     local: false,
     anonymous: u.isAnonymous,
@@ -217,26 +228,48 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     async loadProfile(uid) {
       // From the server only: a cached copy can be partial (e.g. just the "last seen" fields written at
       // sign-in), and treating it as the whole profile once reset a student's data. Offline → it throws.
-      const d = (await getDocFromServer(doc(db, "users", uid))).data() ?? {};
-      return { ...emptyProfile(), ...(d as Partial<Profile>) };
+      return toProfile((await getDocFromServer(doc(db, "users", uid))).data() ?? {});
+    },
+    watchProfile(uid, cb) {
+      return onSnapshot(
+        doc(db, "users", uid),
+        { includeMetadataChanges: true },
+        (d) => {
+          // Only what the server holds: a cached copy can be partial (see loadProfile).
+          if (!d.metadata.fromCache && !d.metadata.hasPendingWrites && d.exists()) cb(toProfile(d.data()));
+        },
+        () => {
+          /* signed out, or refused: coming back to the page still reads the latest */
+        },
+      );
+    },
+    useName(uid, name) {
+      const u = auth.currentUser;
+      if (u?.uid !== uid || (savedName?.uid === uid && savedName.name === name)) return;
+      savedName = { uid, name };
+      if (u.displayName !== name) void updateProfile(u, { displayName: name }).catch(() => {});
+      emit(u);
     },
     async saveShiftKeys(uid, keys) {
       // mergeFields replaces the whole map, so keys set back to their default disappear.
       await setDoc(doc(db, "users", uid), { shiftKeys: keys }, { mergeFields: ["shiftKeys"] });
     },
-    async savePeeks(uid, peeks) {
-      // mergeFields replaces the whole map, so answered and expired peeks disappear.
-      await setDoc(doc(db, "users", uid), { peeks }, { mergeFields: ["peeks"] });
+    async savePeeks(uid, changes) {
+      // Entry by entry, so a peek made on another device stays.
+      const peeks = Object.fromEntries(Object.entries(changes).map(([k, t]) => [k, t ?? deleteField()]));
+      await setDoc(doc(db, "users", uid), { peeks }, { merge: true });
     },
     async setPlacement(uid, placement) {
       await setDoc(doc(db, "users", uid), { placement }, { merge: true });
     },
     async setDisplayName(u, name) {
-      if (auth.currentUser) await updateProfile(auth.currentUser, { displayName: name });
+      // The saved copies first: if they're refused, nothing has changed. They win over the sign-in's own copy.
       const batch = writeBatch(db);
       batch.set(doc(db, "users", u.uid), { displayName: name, nameSet: true }, { merge: true });
       if (!u.anonymous) batch.set(doc(db, "publicProfiles", u.uid), { displayName: name }, { merge: true });
       await batch.commit();
+      savedName = { uid: u.uid, name };
+      if (auth.currentUser) await updateProfile(auth.currentUser, { displayName: name }).catch(() => {});
       emit(auth.currentUser);
     },
     async grantXp(u, grant) {
@@ -256,7 +289,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     },
     async savePublic(u, stats, pub, economy) {
       const batch = writeBatch(db);
-      batch.set(doc(db, "users", u.uid), { stats }, { merge: true });
+      batch.set(doc(db, "users", u.uid), { stats, ...mark() }, { merge: true });
       // The economy (SPEC §13.10) saves in the same batch. Its two counters move by increments, so two tabs
       // never overwrite each other's earnings or purchases; Firestore rules refuse any lowering.
       if (economy) {
@@ -379,6 +412,7 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
       const ref = doc(db, "users", uid, "pastPapers", course);
       if (record) await setDoc(ref, { papers: { [year]: record } }, { mergeFields: [`papers.${year}`] });
       else await updateDoc(ref, { [`papers.${year}`]: deleteField() });
+      void markChanged(uid).catch(() => {});
     },
     async loadMonthly(key, uid) {
       const d = await getDocFromServer(doc(db, "monthly", key, "students", uid));
@@ -410,13 +444,30 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
     async reviewMonthly(key, uid, review) {
       await updateDoc(doc(db, "monthly", key, "students", uid), { review: JSON.parse(JSON.stringify(review)) });
     },
-    async loadMarkingJobs(uid) {
-      const snap = await getDocsFromServer(query(collection(db, "users", uid, "markingJobs"), orderBy("createdAt", "desc"), limit(100)));
+    async loadMarkingJobs(uid, since) {
+      const jobs = collection(db, "users", uid, "markingJobs");
+      const snap = await getDocsFromServer(since === undefined ? query(jobs, orderBy("createdAt", "desc"), limit(100)) : query(jobs, where("updatedAt", ">", since), limit(100)));
       return snap.docs.map((d) => d.data() as MarkingJob);
     },
     async saveMarkingJob(uid, job) {
       // Firestore rejects undefined values; a JSON round trip drops them.
-      await setDoc(doc(db, "users", uid, "markingJobs", job.id), JSON.parse(JSON.stringify(job)));
+      const batch = writeBatch(db);
+      batch.set(doc(db, "users", uid, "markingJobs", job.id), JSON.parse(JSON.stringify(job)));
+      batch.set(doc(db, "users", uid), mark(), { merge: true });
+      await batch.commit();
+    },
+    async updateMarkingJob(uid, id, update) {
+      const ref = doc(db, "users", uid, "markingJobs", id);
+      return runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        const saved = snap.exists() ? (snap.data() as MarkingJob) : null;
+        const next = update(saved);
+        if (!next) return saved;
+        const clean = JSON.parse(JSON.stringify(next)) as MarkingJob;
+        tx.set(ref, clean);
+        tx.set(doc(db, "users", uid), mark(), { merge: true });
+        return clean;
+      });
     },
     async idToken() {
       return auth.currentUser ? auth.currentUser.getIdToken() : null;
@@ -429,19 +480,34 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
       const ref = doc(courseDoc(uid, course), "challenges", section);
       if (state) await setDoc(ref, state);
       else await deleteDoc(ref);
+      void markChanged(uid).catch(() => {});
     },
-    async loadProgress(uid, course) {
+    async loadProgress(uid, course, since) {
       const progress = emptyProgress();
       const base = courseDoc(uid, course);
+      const changed = (name: string) => (since === undefined ? query(collection(base, name)) : query(collection(base, name), where("updatedAt", ">", since)));
       const [meta, skills, rs] = await Promise.all([
         getDocFromServer(base),
-        getDocsFromServer(collection(base, "skillStates")),
-        getDocsFromServer(collection(base, "responseSkillStates")),
+        getDocsFromServer(changed("skillStates")),
+        getDocsFromServer(changed("responseSkillStates")),
       ]);
       progress.rollupRanks = (meta.data()?.rollupRanks as typeof progress.rollupRanks) ?? {};
       skills.forEach((d) => (progress.skills[d.id] = d.data() as StoredSkillState));
       rs.forEach((d) => (progress.responseSkills[d.id] = d.data() as StoredSkillState));
       return progress;
+    },
+    async loadStates(uid, course, skills, responseSkills) {
+      const base = courseDoc(uid, course);
+      const read = async (name: string, ids: string[]) => {
+        const docs = await Promise.all(ids.map((id) => getDocFromServer(doc(base, name, id))));
+        return Object.fromEntries(docs.filter((d) => d.exists()).map((d) => [d.id, d.data() as StoredSkillState]));
+      };
+      const [a, b] = await Promise.all([read("skillStates", skills), read("responseSkillStates", responseSkills)]);
+      return { skills: a, responseSkills: b };
+    },
+    async loadAttempts(uid, course, since, max) {
+      const snap = await getDocsFromServer(query(collection(courseDoc(uid, course), "attempts"), where("at", ">", since), orderBy("at", "desc"), limit(max)));
+      return snap.docs.map((d) => d.data() as AttemptRecord);
     },
     async saveResult(uid, course, changes, attempt) {
       const base = courseDoc(uid, course);

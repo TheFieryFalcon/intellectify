@@ -146,6 +146,9 @@ export function combineEconomy(local: LocalEconomy | null, saved: EconomyState |
   }
   const base = saved ?? emptyEconomy();
   const merged = saved ? mergeEconomy(local.state, saved) : local.state;
+  // Two devices can spend the same Lemmas before either hears of the other. Firestore refuses spending past
+  // earnings, which would block every later save, so what was bought stays and the balance stops at zero.
+  pendingSpent = Math.min(pendingSpent, Math.max(0, base.lemmasEarned + pendingEarned - base.lemmasSpent));
   return {
     state: { ...merged, lemmasEarned: base.lemmasEarned + pendingEarned, lemmasSpent: base.lemmasSpent + pendingSpent, researchCreditedAt: saved?.researchCreditedAt ?? local.state.researchCreditedAt, saveIds: saved?.saveIds ?? [] },
     pendingEarned,
@@ -174,10 +177,9 @@ export class EconomyStore {
   private retouch = false;
   /** Awards and events that arrived before the economy loaded, applied once it has. */
   private queued: (() => void)[] = [];
-  /** Run now if loaded, else once loaded (never if the load failed). */
+  /** Run now if loaded, else once loaded (a failed load is tried again, see refresh). */
   private whenLoaded(fn: () => void) {
-    if (this.failed) return;
-    if (this.loaded && this.data) fn();
+    if (this.loaded && !this.failed && this.data) fn();
     else this.queued.push(fn);
   }
   private researchTimer: ReturnType<typeof setInterval> | null = null;
@@ -256,6 +258,7 @@ export class EconomyStore {
       this.loaded = true;
       return;
     }
+    this.failed = false;
     this.loaded = true;
     this.visitStart = this.state.lastVisit;
     this.saveLocal();
@@ -267,7 +270,32 @@ export class EconomyStore {
     for (const fn of this.queued.splice(0)) fn();
     await this.creditResearch();
     // Crediting runs on load; while the app stays open it catches up every few minutes too.
-    if (typeof window !== "undefined") this.researchTimer = setInterval(() => void this.creditResearch(), 10 * 60_000);
+    if (typeof window !== "undefined") this.researchTimer ??= setInterval(() => void this.creditResearch(), 10 * 60_000);
+  }
+
+  private refreshing = false;
+  /** Take in what another device saved (SPEC §17.2a), or load again after a failed load. */
+  async refresh() {
+    if (this.refreshing || !this.loaded || this.profile.failed) return;
+    this.refreshing = true;
+    try {
+      if (this.failed) return await this.load();
+      if (this.sending) return;
+      const saved = await this.backend.loadEconomy(this.user.uid);
+      // A save that started meanwhile takes the saved copy in itself.
+      if (this.sending) return;
+      const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight }, saved);
+      this.state = c.state;
+      this.pendingEarned = c.pendingEarned;
+      this.pendingSpent = c.pendingSpent;
+      this.inflight = [];
+      this.saveLocal();
+      for (const fn of changeListeners) fn();
+    } catch {
+      /* offline: the next change or return to the page reads it */
+    } finally {
+      this.refreshing = false;
+    }
   }
 
   /** Research due since it was last credited, in whole hours of server time (SPEC §13.3). */
@@ -293,15 +321,15 @@ export class EconomyStore {
   }
 
   /** Replace the state, counting what was earned or spent as pending, and schedule the batched save. */
-  private apply(next: EconomyState) {
+  private apply(next: EconomyState, soon = false) {
+    // Nothing that couldn't be loaded is changed: it would look saved and be gone after a reload.
+    if (this.failed || !this.loaded) return;
     this.pendingEarned += Math.max(0, next.lemmasEarned - this.state.lemmasEarned);
     this.pendingSpent += Math.max(0, next.lemmasSpent - this.state.lemmasSpent);
     this.state = next;
-    if (!this.failed) {
-      this.saveLocal();
-      this.profile.touch();
-      for (const fn of changeListeners) fn();
-    }
+    this.saveLocal();
+    this.profile.touch(soon);
+    for (const fn of changeListeners) fn();
   }
 
   /** Counts and feats for the economy achievements (SPEC §12.1, §13). */
@@ -332,8 +360,8 @@ export class EconomyStore {
    * every grant; awards before the economy has loaded wait for it.
    */
   award(source: LemmaSource, xp: number): AwardPart | null {
-    if (xp <= 0 || this.failed) return null;
-    if (!this.loaded || !this.data) {
+    if (xp <= 0 || this.profile.failed) return null;
+    if (!this.loaded || this.failed || !this.data) {
       this.queued.push(() => void this.award(source, xp));
       return null;
     }
@@ -421,33 +449,33 @@ export class EconomyStore {
   /* ───────────── Hub actions (SPEC §13.11). No confirmations, no undo. ───────────── */
 
   buyTheorem(id: TheoremId, amount: BuyAmount) {
-    if (!this.data) return 0;
+    if (!this.data || this.failed) return 0;
     const r = buyTheorem(this.data.config, this.state, id, amount);
-    if (r.count) this.apply(r.state);
+    if (r.count) this.apply(r.state, true);
     return r.count;
   }
   buyInstitute(era: string, amount: BuyAmount) {
-    if (!this.data) return 0;
+    if (!this.data || this.failed) return 0;
     const r = buyInstitute(this.data.config, this.state, era, amount);
-    if (r.count) this.apply(r.state);
+    if (r.count) this.apply(r.state, true);
     return r.count;
   }
   buyMax(tab: "theorems" | "research") {
-    if (!this.data) return { count: 0, cost: 0 };
+    if (!this.data || this.failed) return { count: 0, cost: 0 };
     const r = buyCheapest(this.data.config, this.state, tab);
-    if (r.count) this.apply(r.state);
+    if (r.count) this.apply(r.state, true);
     return r;
   }
   buyPacks(era: string, n: number) {
-    if (!this.data) return false;
+    if (!this.data || this.failed) return false;
     const e = this.data.config.eras.find((x) => x.id === era);
     if (!e || e.packPrice * n > this.balance) return false;
-    this.apply(buyPacks(this.data.config, this.state, era, n));
+    this.apply(buyPacks(this.data.config, this.state, era, n), true);
     return true;
   }
   /** Open up to `n` packs of an era; returns each pack's cards. */
   openPacks(era: string, n: number): PackResult[] {
-    if (!this.data) return [];
+    if (!this.data || this.failed) return [];
     const cards = this.cardsOf(era);
     const out: PackResult[] = [];
     let s = this.state;
@@ -459,52 +487,52 @@ export class EconomyStore {
       out.push(r.result);
     }
     if (out.some((r) => r.cards.filter((c) => c.rarity === "diamond").length >= 2) && !(s.feats ?? []).includes("luckyDraw")) s = { ...s, feats: [...(s.feats ?? []), "luckyDraw"] };
-    if (out.length) this.apply(s);
+    if (out.length) this.apply(s, true);
     return out;
   }
   /** Prove every reached Axiom (free). The celebrations queue plays them. */
   proveAxioms(): AxiomDef[] {
-    if (!this.data) return [];
+    if (!this.data || this.failed) return [];
     const r = proveAxioms(this.data.config, this.state, Date.now());
     if (!r.proven.length) return [];
-    this.apply(r.state);
+    this.apply(r.state, true);
     celebrate({ kind: "axiom", axioms: r.proven });
     return r.proven;
   }
   proveConjecture(): ConjectureDef | null {
-    if (!this.data) return null;
+    if (!this.data || this.failed) return null;
     const next = proveConjecture(this.data.config, this.state, Date.now());
     if (!next) return null;
     const c = this.data.config.conjectures.list[this.state.conjectures]!;
     const before = this.rate;
-    this.apply(next);
+    this.apply(next, true);
     celebrate({ kind: "conjecture", conjecture: c, index: next.conjectures - 1, rateBefore: before, rateAfter: researchRate(this.data.config, next, this.cardMap, this.ctx) });
     return c;
   }
   buyCosmetic(id: string) {
-    if (!this.data) return false;
+    if (!this.data || this.failed) return false;
     const next = buyCosmetic(this.data.config, this.state, id);
     if (!next) return false;
-    this.apply(next);
+    this.apply(next, true);
     return true;
   }
   /** Equip a cosmetic or title (null = Default). */
   equip(slot: CosmeticSlot, id: string | null) {
-    this.apply({ ...this.state, equipped: { ...this.state.equipped, [slot]: id }, choicesAt: Date.now() });
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, [slot]: id }, choicesAt: Date.now() }, true);
   }
   /** Equip a site color (null = Default) for light mode, dark mode or both (SPEC §13.8). */
   equipColor(id: string | null, mode: "light" | "dark" | "both") {
     const { light, dark } = equippedColors(this.state.equipped);
     const theme = mode === "dark" ? light : id;
     const themeDark = mode === "light" ? dark : id;
-    this.apply({ ...this.state, equipped: { ...this.state.equipped, theme, themeDark }, choicesAt: Date.now() });
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, theme, themeDark }, choicesAt: Date.now() }, true);
   }
   setShowcase(ids: string[]) {
-    this.apply({ ...this.state, equipped: { ...this.state.equipped, showcase: ids.slice(0, 3) }, choicesAt: Date.now() });
+    this.apply({ ...this.state, equipped: { ...this.state.equipped, showcase: ids.slice(0, 3) }, choicesAt: Date.now() }, true);
   }
   setStaff(era: string, slot: number, card: string | null) {
-    if (!this.data) return;
-    this.apply({ ...setStaff(this.data.config, this.state, era, slot, card), choicesAt: Date.now() });
+    if (!this.data || this.failed) return;
+    this.apply({ ...setStaff(this.data.config, this.state, era, slot, card), choicesAt: Date.now() }, true);
   }
 
   /**

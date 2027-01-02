@@ -5,7 +5,13 @@ import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
 import { shiftOverrides, storeShiftOverrides, type ShiftMap } from "./keypad";
 import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
-import { addProblem, addXp, mergeStats, roll } from "./activity";
+import { addProblem, addXp, mergeStats, roll, sumStats, type ActivityStats } from "./activity";
+import { withSettings, type Settings } from "./settings";
+import { DEVICE, onRemoteChange, onReturn, remoteChanged } from "./sync";
+import { storeEffort } from "./byok";
+import { setStylus } from "./ink";
+import { dismissPaperTip, PAPER_TIP, paperTip } from "./paper.svelte";
+import type { MarkProvider } from "@intellectify/content/marking";
 import type { CourseBundle } from "./content";
 import { publicCourse, publicStreak } from "./public";
 import { loadBannedWords, safeName } from "./moderation";
@@ -72,6 +78,14 @@ export function combineProfile(saved: Profile, local: LocalProfile | null): { pr
   };
 }
 
+/** A change made here that the server hasn't confirmed: shown over what's saved, and sent again if it failed. */
+interface Held {
+  apply: (p: Profile) => Profile;
+  write: () => Promise<void>;
+  failed: boolean;
+}
+const NOT_LOADED = "Your profile didn't load, so this can't be saved. Reload the page.";
+
 export interface LevelUp {
   level: number;
   tier: LevelTier;
@@ -106,6 +120,96 @@ export class ProfileStore {
     }
   }
 
+  /* ───────────── Other devices (SPEC §17.2a) ───────────── */
+
+  private held: Held[] = [];
+  /** XP granted here that the server hasn't confirmed. */
+  private unsentXp = 0;
+  /** The last change mark seen on the saved profile. */
+  private seenChange: number | null = null;
+  private stops: (() => void)[] = [];
+
+  /** Follow the saved profile while this store is in use. */
+  private follow() {
+    this.stop();
+    this.stops = [
+      this.backend.watchProfile?.(this.user.uid, (saved) => this.take(saved)),
+      onReturn(() => void this.refresh()),
+      onRemoteChange(() => this.economy.refresh()),
+    ].filter((f) => !!f);
+  }
+  stop() {
+    for (const f of this.stops.splice(0)) f();
+  }
+  /** Firebase reports the account again (a login added to an anonymous account, say): keep up with it. */
+  adopt(user: User) {
+    this.user = { ...user, displayName: this.user.displayName };
+  }
+
+  /** Read the saved profile now, and send again anything that failed to save. Quietly does nothing offline. */
+  async refresh() {
+    if (!this.loaded || this.failed) return;
+    try {
+      this.take(await this.backend.loadProfile(this.user.uid));
+    } catch {
+      return;
+    }
+    for (const h of this.held.filter((x) => x.failed)) await this.send(h).catch(() => {});
+    if (this.economy.failed) await this.economy.refresh();
+    if (this.dirty) await this.flush();
+  }
+
+  /** Take in the saved profile: its settings, with changes still on their way kept, and never a lower count. */
+  private take(saved: Profile) {
+    if (!this.loaded || this.failed) return;
+    const cur = this.profile;
+    const c = combineProfile(saved, cur).profile;
+    let next: Profile = { ...c, xp: Math.max(cur.xp, saved.xp + this.unsentXp), stats: roll(c.stats, perthDay()) };
+    for (const h of this.held) next = h.apply(next);
+    this.profile = next;
+    this.applySettings();
+    this.saveLocal();
+    const at = saved.changedAt ?? 0;
+    if (this.seenChange !== null && at > this.seenChange && saved.changedBy !== DEVICE) remoteChanged();
+    this.seenChange = Math.max(this.seenChange ?? 0, at);
+  }
+
+  /** Settings that code without a profile at hand reads from this browser, and the saved name. */
+  private applySettings() {
+    const p = this.profile;
+    if (p.placement?.tiers) setStartTiers(p.placement.tiers);
+    if (p.shiftKeys) storeShiftOverrides(p.shiftKeys);
+    if (p.effort) storeEffort(p.effort);
+    if (p.handwriting !== undefined) setStylus(p.handwriting);
+    if (p.hubNotes?.includes(PAPER_TIP) && !paperTip.dismissed) dismissPaperTip();
+    if (p.nameSet && p.displayName && p.displayName !== this.user.displayName) {
+      this.user = { ...this.user, displayName: p.displayName };
+      this.backend.useName(this.user.uid, p.displayName);
+    }
+  }
+
+  private async send(h: Held) {
+    h.failed = false;
+    try {
+      await h.write();
+      this.held = this.held.filter((x) => x !== h);
+    } catch (err) {
+      h.failed = true;
+      throw err;
+    }
+  }
+  /** Change the profile here at once, then save it. Rejects if it can't be saved now; it's tried again later. */
+  private async hold(apply: Held["apply"], write: Held["write"]) {
+    if (this.failed) throw new Error(NOT_LOADED);
+    this.profile = apply(this.profile);
+    const h: Held = { apply, write, failed: false };
+    this.held = [...this.held, h];
+    await this.send(h);
+  }
+  private saveSettings(change: Settings) {
+    return this.hold((p) => withSettings(p, change), () => this.backend.saveSettings(this.user.uid, change));
+  }
+
   /**
    * Public mirror (SPEC §12.2–12.3): changes collect here and are saved together a few seconds after the
    * last one, so a run of answers costs one write, not one per answer.
@@ -114,47 +218,66 @@ export class ProfileStore {
   private pendingCourses: Record<string, PublicCourse> = {};
   private pendingAchievements: Record<string, { ids: string[]; points: number }> = {};
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private soon = false;
+  /** Problems and XP counted here since the last confirmed save. */
+  private activity: ActivityStats | null = null;
   static readonly PUBLISH_DELAY_MS = 15_000;
+  /** After a purchase or a pick on the Lemmas pages, so another device shows it at once. */
+  static readonly SOON_MS = 2000;
+  /** Try a batched save that failed again after this long. */
+  static readonly RETRY_MS = 60_000;
   /** How long to wait before re-reading a profile that looks new. */
   static readonly CONFIRM_NEW_MS = 1500;
 
-  private schedule() {
+  private schedule(soon = false) {
     this.saveLocal();
     this.dirty = true;
+    // A save due soon isn't put off by an ordinary change after it.
+    if (this.timer && this.soon && !soon) return;
+    this.saveIn(soon ? ProfileStore.SOON_MS : ProfileStore.PUBLISH_DELAY_MS);
+    this.soon = soon;
+  }
+  private saveIn(ms: number) {
     if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => void this.flush(), ProfileStore.PUBLISH_DELAY_MS);
+    this.timer = setTimeout(() => void this.flush(), ms);
   }
 
   /** The economy changed: save it with the next batched write. */
-  touch() {
-    this.schedule();
+  touch(soon = false) {
+    this.schedule(soon);
   }
 
   /** Save counters and the public mirror now, if anything changed. */
   async flush() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    this.soon = false;
     if (!this.dirty || !this.loaded || this.failed) return;
     this.dirty = false;
     const courses = this.pendingCourses;
     const achievements = this.pendingAchievements;
     this.pendingCourses = {};
     this.pendingAchievements = {};
+    const activity = this.activity;
+    this.activity = null;
+    /** Keep the changes for the next try. */
+    const keep = () => {
+      this.pendingCourses = { ...courses, ...this.pendingCourses };
+      this.pendingAchievements = { ...achievements, ...this.pendingAchievements };
+      if (activity) this.activity = sumStats(activity, this.activity, perthDay());
+      this.dirty = true;
+      if (!this.timer) this.saveIn(ProfileStore.RETRY_MS);
+    };
     // XP, the daily record and the counters are saved as whole values, so first take in anything newer
     // already saved (another tab or device, or an earlier session): an out-of-date tab never lowers them.
     try {
       const latest = await this.backend.loadProfile(this.user.uid);
-      this.profile = {
-        ...this.profile,
-        xp: Math.max(this.profile.xp, latest.xp),
-        daily: newerDaily(this.profile.daily, latest.daily),
-        stats: mergeStats(this.profile.stats, latest.stats),
-      };
+      this.take(latest);
+      // Problems done here and on another device since each last looked both count.
+      if (activity) this.profile = { ...this.profile, stats: mergeStats(this.profile.stats, sumStats(latest.stats, activity, perthDay())) };
     } catch {
       // Can't check what's saved: try again later rather than risk overwriting it.
-      this.pendingCourses = { ...courses, ...this.pendingCourses };
-      this.pendingAchievements = { ...achievements, ...this.pendingAchievements };
-      this.dirty = true;
+      keep();
       return;
     }
     const d = this.profile.daily;
@@ -183,10 +306,7 @@ export class ProfileStore {
       this.saveLocal();
     } catch {
       if (economy) this.economy.restoreSave(economy);
-      // Keep the changes for the next try.
-      this.pendingCourses = { ...courses, ...this.pendingCourses };
-      this.pendingAchievements = { ...achievements, ...this.pendingAchievements };
-      this.dirty = true;
+      keep();
     }
   }
 
@@ -204,6 +324,7 @@ export class ProfileStore {
   /** One more problem done (any mode). */
   countProblem() {
     this.profile = { ...this.profile, stats: addProblem(this.profile.stats, perthDay()) };
+    this.activity = addProblem(this.activity, perthDay());
     // The anonymous limit (SPEC §2.1a) can't wait for the batched save: count it here at once.
     if (this.user.anonymous) {
       try {
@@ -264,9 +385,9 @@ export class ProfileStore {
         void this.backend.setPlacement(this.user.uid, saved).catch(() => {});
       }
     }
-    if (this.profile.placement?.tiers) setStartTiers(this.profile.placement.tiers);
-    // The account's phone keyboard Shift keys follow the student to this device.
-    if (this.profile.shiftKeys) storeShiftOverrides(this.profile.shiftKeys);
+    // The account's settings follow the student to this device.
+    this.applySettings();
+    this.seenChange = this.profile.changedAt ?? 0;
     this.profile = { ...this.profile, stats: roll(this.profile.stats, perthDay()) };
     this.loaded = true;
     // Counters only this browser had are saved with the next batched write.
@@ -277,6 +398,7 @@ export class ProfileStore {
     // Only now that the profile has loaded: name, email and last seen.
     void this.backend.markSeen(this.user).catch(() => {});
     void this.economy.load();
+    this.follow();
   }
 
   /**
@@ -285,17 +407,17 @@ export class ProfileStore {
    */
   peek(key: string) {
     if (!this.loaded || this.failed || activePeek(this.profile.peeks, key)) return;
-    const peeks = addPeek(this.profile.peeks ?? {}, key);
-    this.profile = { ...this.profile, peeks };
-    void this.backend.savePeeks(this.user.uid, peeks).catch(() => {});
+    const before = this.profile.peeks ?? {};
+    const at = Date.now();
+    const after = addPeek(before, key, at);
+    // Expired ones go too.
+    const gone = Object.fromEntries(Object.keys(before).filter((k) => !(k in after)).map((k) => [k, null]));
+    void this.hold((p) => ({ ...p, peeks: addPeek(p.peeks ?? {}, key, at) }), () => this.backend.savePeeks(this.user.uid, { ...gone, [key]: at })).catch(() => {});
   }
   /** The peeked question (or generation) was answered: later answers count in full again. */
   answeredPeek(key: string) {
-    const prev = this.profile.peeks ?? {};
-    const peeks = clearPeek(prev, key);
-    if (peeks === prev || this.failed) return;
-    this.profile = { ...this.profile, peeks };
-    void this.backend.savePeeks(this.user.uid, peeks).catch(() => {});
+    if (!(key in (this.profile.peeks ?? {})) || this.failed) return;
+    void this.hold((p) => ({ ...p, peeks: clearPeek(p.peeks ?? {}, key) }), () => this.backend.savePeeks(this.user.uid, { [key]: null })).catch(() => {});
   }
 
   /** Iterate Mode for a course (docs/proposal-iterate-mode.md). */
@@ -305,10 +427,7 @@ export class ProfileStore {
 
   /** Settings › Iterate Mode, per course: saved to the account with the time, so the latest change wins. */
   async setIterate(course: string, on: boolean) {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
-    const iterate = { ...this.profile.iterate, [course]: { on, at: Date.now() } };
-    this.profile = { ...this.profile, iterate };
-    await this.backend.saveSettings(this.user.uid, { iterate });
+    await this.saveSettings({ iterate: { [course]: { on, at: Date.now() } } });
   }
 
   /** The courses the student is signed up to (SPEC §2.2). */
@@ -322,6 +441,8 @@ export class ProfileStore {
 
   /** Sign up to or leave a course (Settings or onboarding). The last course can't be left. */
   async setEnrolled(course: string, on: boolean) {
+    // The list is saved whole, so start from the latest saved one.
+    await this.refresh();
     const next = withCourse(this.profile, course, on);
     if (!next) throw new Error("Keep at least one course");
     await this.saveCourses(next);
@@ -329,6 +450,7 @@ export class ProfileStore {
 
   /** Make a course the default, signing up to it if needed. */
   async setDefaultCourse(course: string) {
+    await this.refresh();
     await this.saveCourses(withDefault(this.profile, course));
   }
 
@@ -339,24 +461,20 @@ export class ProfileStore {
   }
 
   private async saveCourses(next: Required<Pick<Profile, "courses" | "defaultCourse">>) {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
-    this.profile = { ...this.profile, ...next };
-    await this.backend.saveSettings(this.user.uid, next);
+    await this.saveSettings(next);
   }
 
   /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */
   async pledgeMonthly() {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
-    const at = Date.now();
-    this.profile = { ...this.profile, monthlyPledge: at };
-    await this.backend.saveSettings(this.user.uid, { monthlyPledge: at });
+    await this.saveSettings({ monthlyPledge: Date.now() });
   }
 
-  /** A Lemmas hub tab note was dismissed (SPEC §13.11): saved to the account, so other devices skip it too. */
+  /** A Lemmas hub tab note or the Paper first tip was dismissed (SPEC §13.11, §16.5a): saved to the account, so other devices skip it too. */
   dismissHubNote(id: string) {
     if (this.profile.hubNotes?.includes(id)) return;
-    this.profile = { ...this.profile, hubNotes: [...(this.profile.hubNotes ?? []), id] };
-    if (this.loaded && !this.failed) void this.backend.dismissHubNote(this.user.uid, id).catch(() => {});
+    const apply = (p: Profile) => ({ ...p, hubNotes: [...new Set([...(p.hubNotes ?? []), id])] });
+    if (!this.loaded || this.failed) this.profile = apply(this.profile);
+    else void this.hold(apply, () => this.backend.dismissHubNote(this.user.uid, id)).catch(() => {});
   }
 
   /**
@@ -364,30 +482,39 @@ export class ProfileStore {
    * in Review (§5.3a) in the same write, so moving up and its card can't come apart.
    */
   async setYearGroup(yearGroup: StoredYear, due?: YearReviewDue | null) {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
-    this.profile = { ...this.profile, yearGroup, ...(due ? { yearReviewDue: due } : {}) };
-    await this.backend.saveSettings(this.user.uid, { yearGroup, ...(due ? { yearReviewDue: due } : {}) });
+    await this.saveSettings({ yearGroup, ...(due ? { yearReviewDue: due } : {}) });
   }
 
   /** Settings › Hide Year 12 on the map (SPEC §5.3a). */
   async setHideYear12(on: boolean) {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
-    this.profile = { ...this.profile, hideYear12: on };
-    await this.backend.saveSettings(this.user.uid, { hideYear12: on });
+    await this.saveSettings({ hideYear12: on });
   }
 
   /** Keep a WACE Rewind (SPEC §5.3a) and clear the one that was due, in one write. */
   async saveYearReview(review: YearReview) {
     if (this.failed) return;
-    const yearReviews = { ...this.profile.yearReviews, [review.schoolYear]: review };
-    this.profile = { ...this.profile, yearReviews, yearReviewDue: null };
-    await this.backend.saveSettings(this.user.uid, { yearReviews, yearReviewDue: null });
+    await this.saveSettings({ yearReviews: { [review.schoolYear]: review }, yearReviewDue: null });
   }
 
   /** Settings › Show rewards (SPEC §13). */
   async setShowRewards(on: boolean) {
-    this.profile = { ...this.profile, showRewards: on };
-    await this.backend.saveSettings(this.user.uid, { showRewards: on });
+    await this.saveSettings({ showRewards: on });
+  }
+
+  /** Settings › Handwriting pad (SPEC §7.2). */
+  async setHandwriting(on: boolean) {
+    setStylus(on);
+    await this.saveSettings({ handwriting: on });
+  }
+
+  /** Settings › Marking effort (SPEC §10.4), per marker. */
+  async setEffort(marker: MarkProvider, level: number) {
+    await this.saveSettings({ effort: { [marker]: level } });
+  }
+
+  /** History › Clear history (SPEC §16.4b): answers up to now stay hidden on every device. */
+  async clearHistory(course: string) {
+    await this.saveSettings({ historyClearedAt: { [course]: Date.now() } });
   }
 
   /** Add XP (and its Lemmas, SPEC §13.1), update the level immediately, and persist. */
@@ -405,6 +532,7 @@ export class ProfileStore {
       lastVisitDay: extra.visitDay ?? this.profile.lastVisitDay,
       stats: addXp(this.profile.stats, perthDay(), amount),
     };
+    if (amount > 0) this.activity = addXp(this.activity, perthDay(), amount);
     this.schedule();
     const after = levelProgress(this.profile.xp);
     if (amount > 0) this.economy.award(source, amount);
@@ -416,37 +544,36 @@ export class ProfileStore {
         celebrate({ kind: "tier", level: after.level, tier: after.tier, packs });
       } else toast({ kind: "levelUp", level: after.level, tier: after.tier });
     }
-    try {
-      const { stamp: _stamp, ...saved } = extra;
+    const { stamp: _stamp, ...saved } = extra;
+    this.unsentXp += amount;
+    // A save that fails is sent again later; practice itself is unaffected.
+    await this.hold((p) => p, async () => {
       await this.backend.grantXp(this.user, { amount, ...saved });
-    } catch {
-      // A failed save loses this grant on reload; practice itself is unaffected.
-    }
+      this.unsentXp -= amount;
+    }).catch(() => {});
   }
 
   /** Change the display name (onboarding or Settings). Checked for banned words by the caller and the rules. */
   async rename(name: string) {
     await this.backend.setDisplayName(this.user, name);
     this.user = { ...this.user, displayName: name };
-    this.profile = { ...this.profile, nameSet: true };
+    this.profile = { ...this.profile, nameSet: true, displayName: name };
   }
 
   /** Save the phone keyboard Shift keys (SPEC §7.2), on this device and the account. */
   async setShiftKeys(map: ShiftMap) {
-    if (this.failed) throw new Error("Your profile didn't load, so this can't be saved. Reload the page.");
+    if (this.failed) throw new Error(NOT_LOADED);
     const shiftKeys = shiftOverrides(map);
     storeShiftOverrides(shiftKeys);
-    this.profile = { ...this.profile, shiftKeys };
-    await this.backend.saveShiftKeys(this.user.uid, shiftKeys);
+    await this.hold((p) => ({ ...p, shiftKeys }), () => this.backend.saveShiftKeys(this.user.uid, shiftKeys));
   }
 
   /** Save the onboarding placement; new skills start at its tier for their course from now on. */
   async setPlacement(placement: Placement) {
     if (this.failed) throw new Error("Your profile didn't load. Reload the page.");
-    this.profile = { ...this.profile, placement };
     setStartTiers(placement.tiers);
     if (this.user.anonymous) writeAnonPlacement(placement);
-    await this.backend.setPlacement(this.user.uid, placement);
+    await this.hold((p) => ({ ...p, placement }), () => this.backend.setPlacement(this.user.uid, placement));
   }
 
   /**
@@ -464,11 +591,8 @@ export class ProfileStore {
     this.profile = { ...this.profile, daily };
     if (solved) this.economy.onDailySolved(firstOfDay, fullWeek(daily, day));
     this.schedule();
-    try {
-      await this.backend.saveDaily(this.user, daily);
-    } catch {
-      // Saved locally in the store; a failed save is retried with the next daily problem.
-    }
+    // Sent again later if it fails, with anything newer.
+    await this.hold((p) => ({ ...p, daily: newerDaily(daily, p.daily) }), () => this.backend.saveDaily(this.user, ($state.snapshot(this.profile.daily) as DailyRecord | null) ?? daily)).catch(() => {});
     if (!solved || !tier) return { bonus: 0, solved };
     const bonus = XP.daily(tier);
     await this.grant(bonus, {}, "daily");
@@ -486,11 +610,8 @@ export class ProfileStore {
     const daily = recordDay(prev, key, "revealed", ownYearGroup(this.profile));
     this.profile = { ...this.profile, daily };
     this.schedule();
-    try {
-      await this.backend.saveDaily(this.user, daily);
-    } catch {
-      // Saved locally in the store; a failed save is retried with the next daily problem.
-    }
+    // Sent again later if it fails, with anything newer.
+    await this.hold((p) => ({ ...p, daily: newerDaily(daily, p.daily) }), () => this.backend.saveDaily(this.user, ($state.snapshot(this.profile.daily) as DailyRecord | null) ?? daily)).catch(() => {});
   }
 
   /** The daily record is saved whole: start from the latest saved one, not this tab's copy. */
@@ -560,8 +681,17 @@ let current: { key: string; store: ProfileStore } | null = null;
  * caller's `$derived` re-running (Firebase reports the same user more than once) can't destroy its deriveds.
  */
 export function profileFor(backend: Backend | null, user: User | null): ProfileStore | null {
-  if (!backend || !user) return null;
-  if (current?.key !== user.uid) {
+  if (!backend || !user) {
+    // Signed out: the next sign-in loads afresh.
+    if (backend && current) {
+      current.store.stop();
+      current = null;
+    }
+    return null;
+  }
+  if (current?.key === user.uid) current.store.adopt(user);
+  else {
+    current?.store.stop();
     // The old store's root is left alone: a save it started may still read its deriveds.
     const store = detached(() => {
       const s = new ProfileStore(backend, user);

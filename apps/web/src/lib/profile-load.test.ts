@@ -77,7 +77,8 @@ describe("saving from an out-of-date tab", () => {
     const [, stats, pub] = savePublic.mock.calls[0]!;
     expect(pub.xp).toBe(244);
     expect(pub.daily).toEqual({ streak: 1, best: 1, last: "2026-11-27", courses: { specialist: { streak: 1, best: 1, last: "2026-11-27" } } });
-    expect(stats).toMatchObject({ problems: 2, dayProblems: 2, weekXp: 244, monthXp: 244 });
+    // The other device's two problems and the one done here.
+    expect(stats).toMatchObject({ problems: 3, dayProblems: 3, weekXp: 244, monthXp: 244 });
   });
 });
 

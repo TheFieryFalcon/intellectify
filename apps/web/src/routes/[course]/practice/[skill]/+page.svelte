@@ -12,17 +12,18 @@
   import { isRubricMarked } from "@intellectify/content/marking";
   import { markingFor, settled } from "$lib/marking.svelte";
   import { indexSkills, loadQuestions, loadWords, wordLists, type QuestionT } from "$lib/content";
-  import { getStartTier, reserve, serveQuestion, stateOrNew, usesUnstarted, type PartResult, type ResultSummary, type Served } from "$lib/practice";
+  import { getStartTier, reserve, serveQuestion, stateOrNew, toStored, usesUnstarted, type PartResult, type ResultSummary, type Served } from "$lib/practice";
   import { recordResult } from "$lib/record";
   import { serve } from "$lib/review";
   import { profileFor } from "$lib/profile.svelte";
   import { achievementsFor } from "$lib/achievements.svelte";
   import { courseProgress, session } from "$lib/session.svelte";
   import PastAnswer from "$lib/components/PastAnswer.svelte";
-  import { listHistory, type HistoryEntry } from "$lib/history";
+  import type { HistoryEntry } from "$lib/history";
+  import { historyOf, pullHistory } from "$lib/accountHistory.svelte";
   import { expired, loadCurrent, saveCurrent } from "$lib/current";
   import { answerModeFor, stuck } from "$lib/iterate.svelte";
-  import type { AnswerMode } from "@intellectify/engine";
+  import { newSkillState, type AnswerMode } from "@intellectify/engine";
   import { validPicks } from "@intellectify/content/template";
 
   let { data } = $props();
@@ -47,14 +48,22 @@
   /** The rules the current question was served under, fixed until it's answered (docs/proposal-iterate-mode.md §3). */
   let answerMode = $state<AnswerMode>("normal");
 
-  /** Back (SPEC §16.4b): earlier answers in this skill, from local history, newest first. 0 = the current question. */
+  /** Back (SPEC §16.4b): earlier answers in this skill, newest first. 0 = the current question. */
   let past = $state<HistoryEntry[]>([]);
   let back = $state(0);
   const snapshot = () => {
-    past = listHistory(data.course.id).filter((e) => e.skill === skillId).slice(0, 50);
+    past = historyOf(data.course.id).filter((e) => e.skill === skillId).slice(0, 50);
     back = 0;
   };
   const ago = (t: number) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+  // Answers given on other devices join the earlier ones, unless one is being looked at.
+  $effect(() => {
+    if (!session.user) return;
+    void pullHistory(data.course.id).then(() => {
+      if (back === 0 && !summary) snapshot();
+    });
+  });
 
   // Load the pool when the skill changes, once progress is available.
   let loadedFor = "";
@@ -131,8 +140,12 @@
   /** Add an expired question to the skill's seen list, so it isn't served again straight away. */
   function dropExpired(id: string) {
     if (!store) return;
-    const st = stateOrNew(store.progress, skillId, getStartTier(data.course.id));
-    if (!st.seen.includes(id)) void store.saveSkill(skillId, { ...st, seen: [...st.seen, id].slice(-200) });
+    const tier = getStartTier(data.course.id);
+    if (stateOrNew(store.progress, skillId, tier).seen.includes(id)) return;
+    void store.saveSkill(skillId, (now) => {
+      const st = now ?? toStored(newSkillState(tier));
+      return { ...st, seen: [...st.seen.filter((x) => x !== id), id].slice(-200) };
+    });
   }
   const forget = () => saveCurrent(data.course.id, skillId, null);
 

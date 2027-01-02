@@ -53,4 +53,16 @@ export function buildQuiz(pools: Map<string, QuestionT[]>, mix: Partial<Record<T
   return picked.sort((a, b) => a.rating - b.rating).map((q) => serve(q, rand));
 }
 
-export type { ChallengeState } from "./backend/types";
+import type { ChallengeState } from "./backend/types";
+export type { ChallengeState };
+
+/**
+ * Two copies of a Challenge, this page's and the saved one (SPEC §8.4): the newer start, then the finished one,
+ * then the one further along. Null when it was cleared on another device.
+ */
+export function laterChallenge(mine: ChallengeState | null, saved: ChallengeState | null): ChallengeState | null {
+  if (!mine || !saved) return saved;
+  if (mine.startedAt !== saved.startedAt) return saved.startedAt > mine.startedAt ? saved : mine;
+  if (!mine.finishedAt !== !saved.finishedAt) return mine.finishedAt ? mine : saved;
+  return saved.results.length > mine.results.length ? saved : mine;
+}
