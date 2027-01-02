@@ -237,6 +237,8 @@ export interface EconomyState {
   lastVisit: { balance: number; earned: number; researchHours: number } | null;
   /** Ids of the latest batched saves that reached the server, so a browser knows which of its sends landed. */
   saveIds?: string[];
+  /** Ids of the latest gains counted in this copy (see Gain). */
+  gainIds?: string[];
   /** When equipped items or staff last changed (ms): in a merge, the newer copy's choices win. */
   choicesAt?: number;
 }
@@ -766,16 +768,16 @@ export function grantPacks(s: EconomyState, era: string | null, n: number): Econ
 }
 
 /** Packs for reaching level tiers: every tier above the last one paid, each in its own era. */
-export function tierPacks(cfg: EconomyConfig, s: EconomyState, tierIndex: number, released: Set<string>): { state: EconomyState; grants: { era: string; packs: number }[] } {
+export function tierPacks(cfg: EconomyConfig, s: EconomyState, tierIndex: number, released: Set<string>): { state: EconomyState; grants: { tier: number; era: string; packs: number }[] } {
   let state = s;
-  const grants: { era: string; packs: number }[] = [];
+  const grants: { tier: number; era: string; packs: number }[] = [];
   for (let i = s.tierReached + 1; i <= tierIndex; i++) {
     const rule = cfg.packs.levelTier[LEVEL_TIERS[i]!.key];
     if (!rule) continue;
     const era = freePackEra(cfg, state, rule.era, released);
     if (era) {
       state = grantPacks(state, era, rule.packs);
-      grants.push({ era, packs: rule.packs });
+      grants.push({ tier: i, era, packs: rule.packs });
     }
   }
   return { state: { ...state, tierReached: Math.max(s.tierReached, tierIndex) }, grants };
@@ -940,6 +942,66 @@ export function mergeEconomy(mine: EconomyState, saved: EconomyState): EconomySt
     fullWeeks: [...new Set([...mine.fullWeeks, ...saved.fullWeeks])],
     ...(theirs ? { equipped: saved.equipped, staff: saved.staff, choicesAt: saved.choicesAt } : {}),
   };
+}
+
+/**
+ * Something added on this device that the saved copy may not count yet. Two devices can each add one, so these
+ * are added to the saved count rather than keeping the larger of the two.
+ */
+export type Gain = { id: string } & (
+  /** `once`: an award paid once per account, e.g. "tier:3", "achievement:specialist:b1" or "week:2027-01-04". */
+  | { kind: "packs"; key: string; n: number; once?: string }
+  | { kind: "theorems" | "institutes"; key: string; n: number; max?: number }
+  /** Bought once only: if another device bought it first, this one's Lemmas come back. */
+  | { kind: "cosmetic"; key: string; cost: number }
+  | { kind: "conjecture"; key: number; cost: number }
+);
+/** How many gain ids the saved copy keeps. */
+export const GAIN_IDS = 200;
+
+/** Has the saved copy paid this once-only award already? */
+function paid(s: EconomyState, once: string): boolean {
+  const at = once.indexOf(":");
+  const [what, id] = [once.slice(0, at), once.slice(at + 1)];
+  return what === "tier" ? s.tierReached >= Number(id) : what === "achievement" ? id in s.achievements : s.fullWeeks.includes(id);
+}
+
+/**
+ * Put this device's gains on top of the saved counts, in `merged` (the two copies merged). Returns the gains still
+ * to be saved, and the Lemmas to give back for anything another device had already bought.
+ */
+export function addGains(merged: EconomyState, saved: EconomyState, gains: Gain[]): { state: EconomyState; gains: Gain[]; refund: number } {
+  const counted = new Set(saved.gainIds ?? []);
+  const packs = Object.fromEntries(Object.entries(merged.packs).map(([era, p]) => [era, { ...p, granted: packCounts(saved, era).granted }]));
+  const state: EconomyState = { ...merged, packs, theorems: { ...saved.theorems }, institutes: { ...saved.institutes } };
+  const due: Gain[] = [];
+  let refund = 0;
+  for (const g of gains) {
+    if (counted.has(g.id)) continue;
+    if (g.kind === "packs") {
+      if (g.once && paid(saved, g.once)) continue;
+      const p = packCounts(state, g.key);
+      packs[g.key] = { ...p, granted: p.granted + g.n };
+    } else if (g.kind === "cosmetic" ? saved.owned.includes(g.key) : g.kind === "conjecture" && saved.conjectures > g.key) {
+      refund += (g as { cost: number }).cost;
+      continue;
+    } else if (g.kind === "theorems" || g.kind === "institutes") {
+      const levels = state[g.kind] as Record<string, number>;
+      levels[g.key] = Math.min(g.max ?? Infinity, (levels[g.key] ?? 0) + g.n);
+    }
+    due.push(g);
+  }
+  return { state, gains: due, refund };
+}
+
+/** The gains a browser copy written before gains were tracked holds over the saved copy. */
+export function gainsOver(mine: EconomyState, saved: EconomyState, newId: () => string): Gain[] {
+  const out: Gain[] = [];
+  const more = (kind: "packs" | "theorems" | "institutes", key: string, n: number) => n > 0 && out.push({ id: newId(), kind, key, n });
+  for (const [era, p] of Object.entries(mine.packs)) more("packs", era, p.granted - packCounts(saved, era).granted);
+  for (const kind of ["theorems", "institutes"] as const)
+    for (const [key, n] of Object.entries(mine[kind])) more(kind, key, (n ?? 0) - ((saved[kind] as Record<string, number>)[key] ?? 0));
+  return out;
 }
 
 /* ───────────────────────── Site themes (SPEC §13.8) ───────────────────────── */

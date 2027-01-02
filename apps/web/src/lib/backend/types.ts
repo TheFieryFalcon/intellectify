@@ -233,7 +233,11 @@ export interface EconomySave {
   fields: Omit<EconomyState, "lemmasEarned" | "lemmasSpent" | "researchCreditedAt">;
   earned: number;
   spent: number;
+  /** The last save id in the copy these fields were worked out from: refused (EconomyMoved) if another save came since. */
+  after: string | null;
 }
+/** Another device saved the economy between reading it and saving: read it again and retry. */
+export class EconomyMoved extends Error {}
 
 /** A ban from monthly problems and leaderboards: bans/{uid} (SPEC §12.2a). Only the owner writes them. */
 export interface Ban {

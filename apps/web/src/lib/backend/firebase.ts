@@ -23,7 +23,7 @@ import { mergeAchievements, mergeProfile, mergeProgress } from "../claim";
 import { loadCourseIndex } from "../courses";
 import { DEVICE } from "../sync";
 import { OWNER_UIDS } from "./context";
-import { emptyProfile, emptyProgress, type AchievementRecord, type AttemptRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
+import { EconomyMoved, emptyProfile, emptyProgress, type AchievementRecord, type AttemptRecord, type Backend, type Ban, type ChallengeState, type MarkingJob, type MonthlyRecord, type MonthlySubmission, type PastPaperMarks, type Post, type Profile, type PublicProfile, type Report, type StoredSkillState, type ThreadSummary, type User } from "./types";
 
 export interface FirebaseConfig {
   apiKey: string;
@@ -288,18 +288,20 @@ export function createFirebaseBackend(config: FirebaseConfig): Backend {
       await setDoc(doc(db, "users", u.uid), { daily }, { merge: true });
     },
     async savePublic(u, stats, pub, economy) {
-      const batch = writeBatch(db);
-      batch.set(doc(db, "users", u.uid), { stats, ...mark() }, { merge: true });
-      // The economy (SPEC §13.10) saves in the same batch. Its two counters move by increments, so two tabs
-      // never overwrite each other's earnings or purchases; Firestore rules refuse any lowering.
-      if (economy) {
-        const { researchCreditedAt: _r, ...fields } = economy.fields as typeof economy.fields & { researchCreditedAt?: unknown };
-        batch.set(economyDoc(u.uid), { ...JSON.parse(JSON.stringify(fields)), lemmasEarned: increment(economy.earned), lemmasSpent: increment(economy.spent) }, { merge: true });
-      }
-      // Public mirror for leaderboards and profiles (SPEC §12.2). Anonymous test accounts stay off it.
-      // Courses merge key by key, so a course not touched this session keeps its last mirror.
-      if (!u.anonymous) batch.set(doc(db, "publicProfiles", u.uid), JSON.parse(JSON.stringify(pub)), { merge: true });
-      await batch.commit();
+      // The economy (SPEC §13.10) saves with it, only over the copy it was worked out from, so two devices saving at
+      // once both count. Its two counters move by increments; Firestore rules refuse any lowering.
+      await runTransaction(db, async (tx) => {
+        if (economy) {
+          const last = ((await tx.get(economyDoc(u.uid))).data()?.saveIds as string[] | undefined)?.at(-1) ?? null;
+          if (last !== economy.after) throw new EconomyMoved();
+          const { researchCreditedAt: _r, ...fields } = economy.fields as typeof economy.fields & { researchCreditedAt?: unknown };
+          tx.set(economyDoc(u.uid), { ...JSON.parse(JSON.stringify(fields)), lemmasEarned: increment(economy.earned), lemmasSpent: increment(economy.spent) }, { merge: true });
+        }
+        tx.set(doc(db, "users", u.uid), { stats, ...mark() }, { merge: true });
+        // Public mirror for leaderboards and profiles (SPEC §12.2). Anonymous test accounts stay off it.
+        // Courses merge key by key, so a course not touched this session keeps its last mirror.
+        if (!u.anonymous) tx.set(doc(db, "publicProfiles", u.uid), JSON.parse(JSON.stringify(pub)), { merge: true });
+      });
     },
     async saveSettings(uid, settings) {
       await setDoc(doc(db, "users", uid), settings, { merge: true });

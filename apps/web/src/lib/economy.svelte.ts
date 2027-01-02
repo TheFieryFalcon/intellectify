@@ -22,6 +22,10 @@ import {
   LEVEL_TIERS,
   lemmaAward,
   mergeEconomy,
+  addGains,
+  GAIN_IDS,
+  gainsOver,
+  type Gain,
   openPack,
   proveAxioms,
   proveConjecture,
@@ -111,6 +115,8 @@ interface LocalEconomy {
   pendingEarned: number;
   pendingSpent: number;
   inflight: InFlight[];
+  /** What was added here and may not be in the saved copy yet; missing in copies written before January 2027. */
+  gains?: Gain[];
 }
 /** A save sent with id `id`; it landed once the saved copy lists the id in `saveIds`. */
 interface InFlight {
@@ -124,7 +130,7 @@ const localKey = (uid: string) => `intellectify:economy:${uid}`;
 export function readLocalEconomy(uid: string): LocalEconomy | null {
   try {
     const l = JSON.parse(localStorage.getItem(localKey(uid)) ?? "null") as LocalEconomy | null;
-    return l?.state ? { state: { ...emptyEconomy(), ...l.state }, pendingEarned: l.pendingEarned || 0, pendingSpent: l.pendingSpent || 0, inflight: l.inflight ?? [] } : null;
+    return l?.state ? { state: { ...emptyEconomy(), ...l.state }, pendingEarned: l.pendingEarned || 0, pendingSpent: l.pendingSpent || 0, inflight: l.inflight ?? [], gains: l.gains } : null;
   } catch {
     return null;
   }
@@ -135,8 +141,8 @@ const newSaveId = () => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${M
  * The browser copy combined with the saved copy: never lower than either, with this browser's unsaved
  * increments (and sends that never landed) on top of the saved counters.
  */
-export function combineEconomy(local: LocalEconomy | null, saved: EconomyState | null): { state: EconomyState; pendingEarned: number; pendingSpent: number } {
-  if (!local) return { state: saved ?? emptyEconomy(), pendingEarned: 0, pendingSpent: 0 };
+export function combineEconomy(local: LocalEconomy | null, saved: EconomyState | null): { state: EconomyState; pendingEarned: number; pendingSpent: number; gains: Gain[] } {
+  if (!local) return { state: saved ?? emptyEconomy(), pendingEarned: 0, pendingSpent: 0, gains: [] };
   const landed = new Set(saved?.saveIds ?? []);
   let pendingEarned = local.pendingEarned;
   let pendingSpent = local.pendingSpent;
@@ -146,14 +152,17 @@ export function combineEconomy(local: LocalEconomy | null, saved: EconomyState |
     pendingSpent += f.spent;
   }
   const base = saved ?? emptyEconomy();
-  const merged = saved ? mergeEconomy(local.state, saved) : local.state;
+  // Packs, levels and purchases made here are added to the saved ones, so two devices' both count.
+  const { state: merged, gains, refund } = addGains(saved ? mergeEconomy(local.state, saved) : local.state, base, local.gains ?? gainsOver(local.state, base, newSaveId));
+  pendingSpent = Math.max(0, pendingSpent - refund);
   // Two devices can spend the same Lemmas before either hears of the other. Firestore refuses spending past
   // earnings, which would block every later save, so what was bought stays and the balance stops at zero.
   pendingSpent = Math.min(pendingSpent, Math.max(0, base.lemmasEarned + pendingEarned - base.lemmasSpent));
   return {
-    state: { ...merged, lemmasEarned: base.lemmasEarned + pendingEarned, lemmasSpent: base.lemmasSpent + pendingSpent, researchCreditedAt: saved?.researchCreditedAt ?? local.state.researchCreditedAt, saveIds: saved?.saveIds ?? [] },
+    state: { ...merged, lemmasEarned: base.lemmasEarned + pendingEarned, lemmasSpent: base.lemmasSpent + pendingSpent, researchCreditedAt: saved?.researchCreditedAt ?? local.state.researchCreditedAt, saveIds: saved?.saveIds ?? [], gainIds: saved?.gainIds ?? [] },
     pendingEarned,
     pendingSpent,
+    gains,
   };
 }
 
@@ -174,6 +183,8 @@ export class EconomyStore {
   private pendingSpent = 0;
   /** Saves sent and not yet confirmed (see LocalEconomy). */
   private inflight: InFlight[] = [];
+  /** Packs, levels and purchases not yet confirmed saved (see Gain). */
+  private gains: Gain[] = [];
   private sending = false;
   private retouch = false;
   /** Awards and events that arrived before the economy loaded, applied once it has. */
@@ -253,6 +264,7 @@ export class EconomyStore {
       this.state = c.state;
       this.pendingEarned = c.pendingEarned;
       this.pendingSpent = c.pendingSpent;
+      this.gains = c.gains;
       this.inflight = [];
     } catch {
       this.failed = true;
@@ -264,10 +276,10 @@ export class EconomyStore {
     this.visitStart = this.state.lastVisit;
     this.saveLocal();
     // Lemmas from a session that closed before its batched save go out with the next one.
-    if (this.pendingEarned || this.pendingSpent) this.profile.touch();
+    if (this.pendingEarned || this.pendingSpent || this.gains.length) this.profile.touch();
     // Packs for level tiers already reached before the economy existed count once.
     const idx = tierIndex(this.profile.progress.tier.key);
-    if (idx > this.state.tierReached) this.apply(tierPacks(this.data.config, this.state, idx, this.released).state);
+    if (idx > this.state.tierReached) this.reachTier(idx);
     for (const fn of this.queued.splice(0)) fn();
     await this.creditResearch();
     // Crediting runs on load; while the app stays open it catches up every few minutes too.
@@ -285,10 +297,11 @@ export class EconomyStore {
       const saved = await this.backend.loadEconomy(this.user.uid);
       // A save that started meanwhile takes the saved copy in itself.
       if (this.sending) return;
-      const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight }, saved);
+      const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight, gains: this.gains }, saved);
       this.state = c.state;
       this.pendingEarned = c.pendingEarned;
       this.pendingSpent = c.pendingSpent;
+      this.gains = c.gains;
       this.inflight = [];
       this.saveLocal();
       for (const fn of changeListeners) fn();
@@ -322,11 +335,12 @@ export class EconomyStore {
   }
 
   /** Replace the state, counting what was earned or spent as pending, and schedule the batched save. */
-  private apply(next: EconomyState, soon = false) {
+  private apply(next: EconomyState, soon = false, gains: Gain[] = []) {
     // Nothing that couldn't be loaded is changed: it would look saved and be gone after a reload.
     if (this.failed || !this.loaded) return;
     this.pendingEarned += Math.max(0, next.lemmasEarned - this.state.lemmasEarned);
     this.pendingSpent += Math.max(0, next.lemmasSpent - this.state.lemmasSpent);
+    this.gains.push(...gains);
     this.state = next;
     this.saveLocal();
     this.profile.touch(soon);
@@ -391,11 +405,31 @@ export class EconomyStore {
     this.whenLoaded(() => {
       const idx = tierIndex(key);
       if (idx <= this.state.tierReached) return;
-      const r = tierPacks(this.data!.config, this.state, idx, this.released);
-      packs = r.grants.reduce((t, g) => t + g.packs, 0);
-      this.apply(r.state);
+      packs = this.reachTier(idx);
     });
     return packs;
+  }
+  private reachTier(idx: number): number {
+    const r = tierPacks(this.data!.config, this.state, idx, this.released);
+    this.apply(r.state, false, r.grants.map((g) => ({ id: newSaveId(), kind: "packs", key: g.era, n: g.packs, once: `tier:${g.tier}` })));
+    return r.grants.reduce((t, g) => t + g.packs, 0);
+  }
+  /** Packs of an era and the gain that records them. */
+  private grant(s: EconomyState, era: string | null, n: number, gains: Gain[], once?: string): EconomyState {
+    if (era && n > 0) gains.push({ id: newSaveId(), kind: "packs", key: era, n, ...(once ? { once } : {}) });
+    return grantPacks(s, era, n);
+  }
+  /** Save a purchase of theorem levels or institutes. */
+  private bought(next: EconomyState) {
+    const gains: Gain[] = [];
+    for (const kind of ["theorems", "institutes"] as const) {
+      const before = this.state[kind] as Record<string, number>;
+      for (const [key, n] of Object.entries(next[kind])) {
+        const max = kind === "theorems" ? this.data!.config.theorems.find((t) => t.id === key)?.maxLevel : undefined;
+        if ((n ?? 0) > (before[key] ?? 0)) gains.push({ id: newSaveId(), kind, key, n: n! - (before[key] ?? 0), ...(max ? { max } : {}) });
+      }
+    }
+    this.apply(next, true, gains);
   }
 
   /**
@@ -414,6 +448,7 @@ export class EconomyStore {
     let s = this.state;
     const achievements = { ...s.achievements };
     const titles = new Set(s.titles);
+    const gains: Gain[] = [];
     for (const a of earned) {
       const key = `${course}:${a.id}`;
       const isNew = !(key in achievements);
@@ -421,16 +456,19 @@ export class EconomyStore {
       if (a.title) titles.add(a.title);
       if (isNew) {
         const rule = cfg.packs.achievement[a.tier as AchievementTier];
-        if (rule) s = grantPacks(s, freePackEra(cfg, s, rule.era, this.released), rule.packs);
+        if (rule) s = this.grant(s, freePackEra(cfg, s, rule.era, this.released), rule.packs, gains, `achievement:${key}`);
       }
     }
     if (Object.keys(achievements).length === Object.keys(s.achievements).length && titles.size === s.titles.length && s === this.state && earned.every((a) => s.achievements[`${course}:${a.id}`] === a.points)) return;
-    this.apply({ ...s, achievements, titles: [...titles] });
+    this.apply({ ...s, achievements, titles: [...titles] }, false, gains);
   }
 
   /** A Section Challenge finished (SPEC §13.7): 1 pack of the latest unlocked era. */
   onChallenge() {
-    this.whenLoaded(() => this.apply(grantPacks(this.state, latestEra(this.data!.config, this.state, this.released), this.data!.config.packs.challenge)));
+    this.whenLoaded(() => {
+      const gains: Gain[] = [];
+      this.apply(this.grant(this.state, latestEra(this.data!.config, this.state, this.released), this.data!.config.packs.challenge, gains), false, gains);
+    });
   }
 
   /** A daily problem solved on a new day (Geometric Series counts days), and a Full Week's pack. */
@@ -440,11 +478,12 @@ export class EconomyStore {
   private dailySolved(firstOfDay: boolean, fullWeekMonday: string | null) {
     if (!this.data) return;
     let s = this.state;
+    const gains: Gain[] = [];
     if (firstOfDay) s = { ...s, dailyDays: s.dailyDays + 1 };
     if (fullWeekMonday && !s.fullWeeks.includes(fullWeekMonday)) {
-      s = grantPacks({ ...s, fullWeeks: [...s.fullWeeks, fullWeekMonday].slice(-60) }, latestEra(this.data.config, s, this.released), this.data.config.packs.fullWeek);
+      s = this.grant({ ...s, fullWeeks: [...s.fullWeeks, fullWeekMonday].slice(-60) }, latestEra(this.data.config, s, this.released), this.data.config.packs.fullWeek, gains, `week:${fullWeekMonday}`);
     }
-    if (s !== this.state) this.apply(s);
+    if (s !== this.state) this.apply(s, false, gains);
   }
 
   /* ───────────── Hub actions (SPEC §13.11). No confirmations, no undo. ───────────── */
@@ -452,26 +491,28 @@ export class EconomyStore {
   buyTheorem(id: TheoremId, amount: BuyAmount) {
     if (!this.data || this.failed) return 0;
     const r = buyTheorem(this.data.config, this.state, id, amount);
-    if (r.count) this.apply(r.state, true);
+    if (r.count) this.bought(r.state);
     return r.count;
   }
   buyInstitute(era: string, amount: BuyAmount) {
     if (!this.data || this.failed) return 0;
     const r = buyInstitute(this.data.config, this.state, era, amount);
-    if (r.count) this.apply(r.state, true);
+    if (r.count) this.bought(r.state);
     return r.count;
   }
   buyMax(tab: "theorems" | "research") {
     if (!this.data || this.failed) return { count: 0, cost: 0 };
     const r = buyCheapest(this.data.config, this.state, tab);
-    if (r.count) this.apply(r.state, true);
+    if (r.count) this.bought(r.state);
     return r;
   }
   buyPacks(era: string, n: number) {
     if (!this.data || this.failed) return false;
     const e = this.data.config.eras.find((x) => x.id === era);
     if (!e || e.packPrice * n > this.balance) return false;
-    this.apply(buyPacks(this.data.config, this.state, era, n), true);
+    const next = buyPacks(this.data.config, this.state, era, n);
+    if (next === this.state) return false;
+    this.apply(next, true, [{ id: newSaveId(), kind: "packs", key: era, n }]);
     return true;
   }
   /** Open up to `n` packs of an era; returns each pack's cards. */
@@ -506,7 +547,7 @@ export class EconomyStore {
     if (!next) return null;
     const c = this.data.config.conjectures.list[this.state.conjectures]!;
     const before = this.rate;
-    this.apply(next, true);
+    this.apply(next, true, [{ id: newSaveId(), kind: "conjecture", key: this.state.conjectures, cost: next.lemmasSpent - this.state.lemmasSpent }]);
     celebrate({ kind: "conjecture", conjecture: c, index: next.conjectures - 1, rateBefore: before, rateAfter: researchRate(this.data.config, next, this.cardMap, this.ctx) });
     return c;
   }
@@ -514,7 +555,7 @@ export class EconomyStore {
     if (!this.data || this.failed) return false;
     const next = buyCosmetic(this.data.config, this.state, id);
     if (!next) return false;
-    this.apply(next, true);
+    this.apply(next, true, [{ id: newSaveId(), kind: "cosmetic", key: id, cost: next.lemmasSpent - this.state.lemmasSpent }]);
     return true;
   }
   /** Equip a cosmetic or title (null = Default). */
@@ -583,23 +624,25 @@ export class EconomyStore {
     }
     // Earlier sends that never landed (a failed save may still have committed: the saved ids tell) go
     // back into the increments.
-    const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight }, saved);
+    const c = combineEconomy({ state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight, gains: this.gains }, saved);
     this.inflight = [];
     const earned = c.pendingEarned;
     const spent = c.pendingSpent;
     const id = newSaveId();
-    this.state = { ...c.state, saveIds: [...(saved?.saveIds ?? []), id].slice(-SAVE_IDS) };
+    this.state = { ...c.state, saveIds: [...(saved?.saveIds ?? []), id].slice(-SAVE_IDS), gainIds: [...(saved?.gainIds ?? []), ...c.gains.map((g) => g.id)].slice(-Math.max(GAIN_IDS, c.gains.length)) };
+    this.gains = c.gains;
     this.pendingEarned = 0;
     this.pendingSpent = 0;
     this.inflight = [{ id, earned, spent }];
     this.sending = true;
     this.saveLocal();
     const { lemmasEarned: _e, lemmasSpent: _s, researchCreditedAt: _r, ...fields } = $state.snapshot(this.state) as EconomyState;
-    return { fields, earned, spent };
+    return { fields, earned, spent, after: saved?.saveIds?.at(-1) ?? null };
   }
   /** The save went through. */
   confirmSave(s: EconomySave) {
     this.inflight = this.inflight.filter((f) => !s.fields.saveIds?.includes(f.id));
+    this.gains = this.gains.filter((g) => !s.fields.gainIds?.includes(g.id));
     this.sending = false;
     this.saveLocal();
     if (this.retouch) this.profile.touch();
@@ -620,7 +663,7 @@ export class EconomyStore {
   private saveLocal() {
     if (this.failed || !this.loaded) return;
     try {
-      const l: LocalEconomy = { state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight };
+      const l: LocalEconomy = { state: $state.snapshot(this.state) as EconomyState, pendingEarned: this.pendingEarned, pendingSpent: this.pendingSpent, inflight: this.inflight, gains: this.gains };
       localStorage.setItem(localKey(this.user.uid), JSON.stringify(l));
     } catch {
       /* storage blocked or full: the batched save still runs */

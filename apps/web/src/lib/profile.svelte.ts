@@ -4,7 +4,7 @@ import { detached } from "./detached.svelte";
 import { celebrate, toast } from "./celebrations.svelte";
 import { withRetry } from "./retry";
 import { shiftOverrides, storeShiftOverrides, type ShiftMap } from "./keypad";
-import { emptyProfile, type Backend, type CourseProgress, type DailyRecord, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
+import { EconomyMoved, emptyProfile, type Backend, type CourseProgress, type DailyRecord, type Placement, type Profile, type PublicCourse, type StoredYear, type User, type YearReview, type YearReviewDue } from "./backend";
 import { addProblem, addXp, mergeStats, roll, sumStats, type ActivityStats } from "./activity";
 import { withSettings, type Settings } from "./settings";
 import { DEVICE, onRemoteChange, onReturn, remoteChanged } from "./sync";
@@ -226,6 +226,7 @@ export class ProfileStore {
   static readonly SOON_MS = 2000;
   /** Try a batched save that failed again after this long. */
   static readonly RETRY_MS = 60_000;
+  static readonly MOVED_MS = 500;
   /** How long to wait before re-reading a profile that looks new. */
   static readonly CONFIRM_NEW_MS = 1500;
 
@@ -304,9 +305,11 @@ export class ProfileStore {
       }, economy);
       if (economy) this.economy.confirmSave(economy);
       this.saveLocal();
-    } catch {
+    } catch (e) {
       if (economy) this.economy.restoreSave(economy);
       keep();
+      // Another device saved in between: nothing is wrong, so try again at once.
+      if (e instanceof EconomyMoved) this.saveIn(ProfileStore.MOVED_MS);
     }
   }
 
