@@ -37,9 +37,9 @@ export const RULES = {
   /** Spring and Fall orders, ending in the Spring of year 18. */
   turns: 35,
   startTroops: 3,
-  questionsPerTurn: 3,
+  questionsPerTurn: 1,
   /** Troops or Insight for a right answer. */
-  pay: { 1: 1, 2: 3, 3: 6, 4: 10 } as Record<Tier, number>,
+  pay: { 1: 3, 2: 9, 3: 18, 4: 30 } as Record<Tier, number>,
   /** Share of an answer's troops also paid in Insight with the Printing Press, rounded down. */
   printingPressShare: 0.5,
   giftCap: 5,

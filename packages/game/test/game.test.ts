@@ -156,13 +156,16 @@ describe("orders", () => {
 });
 
 describe("Supply", () => {
-  it("pays right answers, three a turn, and keeps them from the others until the turn resolves", () => {
-    let s = game();
-    for (const right of [true, false, true]) s = must(answerQuestion(must(openQuestion(s, A, 4, "troops")), A, right));
-    expect(s.players[A]).toMatchObject({ reserve: 20, shownReserve: 0, correct: 2, supply: { opened: 3, done: true } });
-    expect(openQuestion(s, A, 1, "troops")).toEqual({ ok: false, why: "No questions left this turn" });
+  it("pays a right answer, one a turn, and keeps it from the others until the turn resolves", () => {
+    const s = must(answerQuestion(must(openQuestion(game(), A, 4, "troops")), A, true));
+    expect(s.players[A]).toMatchObject({ reserve: 30, shownReserve: 0, correct: 1, supply: { opened: 1, done: true } });
+    expect(openQuestion(s, A, 1, "troops")).toEqual({ ok: false, why: "No question left this turn" });
     expect(viewFor(s, B).players[A]!.reserve).toBe(0);
-    expect(viewFor(play(s).state, B).players[A]!.reserve).toBe(20);
+    expect(viewFor(play(s).state, B).players[A]!.reserve).toBe(30);
+  });
+  it("pays nothing for a wrong answer, and still uses the question up", () => {
+    const s = must(answerQuestion(must(openQuestion(game(), A, 4, "troops")), A, false));
+    expect(s.players[A]).toMatchObject({ reserve: 0, insight: 0, correct: 0, supply: { opened: 1, done: true } });
   });
   it("uses a question up when it's opened, and can't go to orders past one", () => {
     const s = must(openQuestion(game(), A, 3, "insight"));
@@ -172,7 +175,7 @@ describe("Supply", () => {
   });
   it("adds half in Insight with the Printing Press, rounded down", () => {
     const s = must(answerQuestion(must(openQuestion(game({ techs: { [A]: ["Printing Press"] } }), A, 2, "troops")), A, true));
-    expect([s.players[A]!.reserve, s.players[A]!.insight]).toEqual([3, 1]);
+    expect([s.players[A]!.reserve, s.players[A]!.insight]).toEqual([9, 4]);
   });
 });
 

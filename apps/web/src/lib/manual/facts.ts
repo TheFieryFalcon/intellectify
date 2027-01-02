@@ -5,6 +5,7 @@ import { RULES, TECHS, season, scienceCities, scienceCost, techCost, type Tier }
  * the game's own rules, so the manual can't disagree with the game.
  */
 const times = (percent: number): string => String(percent / 100);
+const count = (n: number, what: string): string => (n === 1 ? `one ${what}` : `${n} ${what}s`);
 const tiers: Tier[] = [1, 2, 3, 4];
 
 export const FACTS: Record<string, string> = Object.fromEntries(
@@ -14,7 +15,7 @@ export const FACTS: Record<string, string> = Object.fromEntries(
     firstTurn: season(0),
     lastTurn: season(RULES.turns - 1),
     startTroops: RULES.startTroops,
-    questions: RULES.questionsPerTurn,
+    questions: count(RULES.questionsPerTurn, "question"),
     ...Object.fromEntries(tiers.map((t) => [`pay.${t}`, RULES.pay[t]])),
     "gift.cap": RULES.giftCap,
     "city.first": RULES.cityIncome.first,

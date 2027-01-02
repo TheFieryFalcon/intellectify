@@ -42,7 +42,7 @@ try:
             t = re.search(r"\(turn (\d+) of", v).group(1)
             threats = {c: "selftest: hold" for c in re.findall(r"!! Threat to (\w+)", v)}
             mine = [c for c, o in g["owner"].items() if o == i]
-            json.dump({"supply": ["3 t", "3 t", "3 t"], "orders": [f"place {mine[0]} *"] if mine else [],
+            json.dump({"supply": ["3 t"], "orders": [f"place {mine[0]} *"] if mine else [],
                        "checklist": {"threats": threats}, "note": "selftest"}, open(f"{G}/players/{L}_draft.json", "w"))
             open(f"{G}/players/{L}_notes.md", "w").write(
                 f"T{t}\nGeography: selftest\nArmies: turn {t}\nDeals: none\nPlan: hold\n")

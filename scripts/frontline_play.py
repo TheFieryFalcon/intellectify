@@ -32,8 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ───────────────────────── Rules (§15.4a) ─────────────────────────
 
-PAY = {1: 1, 2: 3, 3: 6, 4: 10}           # troops or Insight per correct answer
-QUESTIONS_PER_TURN = 3
+PAY = {1: 3, 2: 9, 3: 18, 4: 30}          # troops or Insight per correct answer
+QUESTIONS_PER_TURN = 1
 TECHS = {  # name: (Insight, needs, what it does)
     "Embassies": (5, None, "make alliances with players who also have Embassies"),
     "Navigation": (20, None, "cross seas (~): regions on either side of a sea cell border each other"),
@@ -456,8 +456,7 @@ def take_turn(g: dict, pid: int, qs: dict, path: str) -> None:
                   f"'accept {who}', 'decline {who}' or counter with 'ally {who} ...'.")
     # Supply
     while pend["supply_done"] < QUESTIONS_PER_TURN:
-        n = pend["supply_done"] + 1
-        a = input(f"\n  Supply question {n} of {QUESTIONS_PER_TURN}: tier 1-4 and t (troops) or i (Insight), "
+        a = input(f"\n  Supply question: tier 1-4 and t (troops) or i (Insight), "
                   f"e.g. '3 t', or 'skip' for none: ").strip().lower().split()
         if a == ["skip"]:
             pend["supply_done"] = QUESTIONS_PER_TURN

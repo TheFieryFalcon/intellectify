@@ -99,6 +99,12 @@ describe("the same rules as the prototype", () => {
     for (const [n, x] of Object.entries(r.science)) expect([scienceCost(Number(n)), scienceCities(Number(n))]).toEqual(x);
   });
 
+  it("covers every kind of win but last, and every order", () => {
+    expect([...new Set(fixture.games.map((g) => g.result.how))].sort()).toEqual(["fallen", "outright", "science", "score"]);
+    const orders = new Set(fixture.games.flatMap((g) => g.turns.flatMap((t) => Object.values(t.orders).flat().map((o) => o[0]))));
+    expect([...orders].sort()).toEqual(["bombard", "break", "colony", "fort", "gift", "income", "move", "place", "support", "tech"]);
+  });
+
   for (const g of fixture.games)
     it(`plays ${g.players} players, seed ${g.seed} (${g.result.how}) the same way`, () => {
       const names = Object.fromEntries(Object.keys(g.near).map((r) => [r, r]));

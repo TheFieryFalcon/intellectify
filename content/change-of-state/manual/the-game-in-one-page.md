@@ -13,7 +13,7 @@ Change of State is a game of alliances and betrayal for {{players}} players. You
 
 Each turn is a season, Spring or Fall, and two make a year. See [Turns and Seasons](turns-and-seasons).
 
-1. **Supply.** Answer up to {{questions}} questions. Right answers pay [troops or Insight](troops-or-insight).
+1. **Supply.** Answer {{questions}}. A right answer pays [troops or Insight](troops-or-insight).
 2. **Orders.** [Place](placing-troops) your reserve, then [move](moving) and [support](supporting) with the troops already on the map.
 3. **Submit.** When everyone has, all the orders happen at the same moment.
 

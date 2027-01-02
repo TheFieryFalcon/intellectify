@@ -62,7 +62,8 @@ PLACED_MOVE = False   # True: reserve placed this turn can attack at once; False
 SEAT_FALLS = 2        # 0: one science chance. N: once a chance fails, whoever holds that home city through N Falls in a row wins
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
-CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
+CAMPAIGN_PAY = {1: 3, 2: 9, 3: 18, 4: 30}
+CAMPAIGN_QUESTIONS = 1  # a turn (§15.4a)
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
 
@@ -359,7 +360,7 @@ class Game:
             share = 1.0 if "Printing Press" not in p.techs else p.strat.after_defended if self.defended(p) else 0.0
         if turn < self.troops_first or turn < p.strat.troops_until:
             share = 0.0
-        for _ in range(3):
+        for _ in range(CAMPAIGN_QUESTIONS):
             as_insight = want_insight and self.rng.random() < share
             if self.rng.random() < acc[tier]:
                 p.correct += 1

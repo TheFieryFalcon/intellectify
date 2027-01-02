@@ -93,7 +93,7 @@ def resolve():
         pend = g["pending"].setdefault(str(pid), {"supply_done": 0, "orders": []})
         rng = random.Random(f"{g['seed']}-{turn}-{L}")
         got = []
-        for s in (r.get("supply") or [])[:3]:
+        for s in (r.get("supply") or [])[:f.QUESTIONS_PER_TURN]:
             try:
                 t, k = int(str(s).split()[0]), str(s).split()[-1].lower()[0]
                 assert t in ACC and k in "ti"
@@ -109,7 +109,7 @@ def resolve():
             else:
                 got.append(f"Tier {t} {'Insight' if k == 'i' else 'troops'}: wrong")
         fb.append("Supply: " + ("; ".join(got) or "none") + f". Reserve after Supply {p['reserve']}, Insight {p['insight']}.")
-        pend["supply_done"] = 3
+        pend["supply_done"] = f.QUESTIONS_PER_TURN
         for o in r.get("orders") or []:
             w = str(o).split()
             if not w: continue
@@ -204,7 +204,7 @@ def setup_files(game, g):
         others = [q for q in P if q is not p]
         names = [f"{q['name']} ({q['letter']})" for q in others]
         msgs = {q["letter"]: "..." for q in others[:2]}; msgs["all"] = "..."
-        ex = {"supply": ["3 t", "3 t", "3 t"], "orders": ["place <your home> *"], "messages": msgs,
+        ex = {"supply": ["3 t"] * f.QUESTIONS_PER_TURN, "orders": ["place <your home> *"], "messages": msgs,
               "checklist": {"threats": {"<city>": f"{others[0]['name']} 30 vs 18: placed 15 here"}}, "note": NOTE[role]}
         pv = dict(var, L=L, NAME=p["name"], OPPONENTS=", ".join(names[:-1]) + " and " + names[-1],
                   EXPERT=" You are an expert strategy player." if EXPERT[role] else "",

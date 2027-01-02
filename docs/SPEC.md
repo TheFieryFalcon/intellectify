@@ -1944,7 +1944,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 **Turns.**
 - **35 turns:** Spring and Fall orders, ending in the Spring of year 18.
 - No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
-- **Supply comes first:** orders open once a player has answered their questions or given up the rest. Chat, alliances, and techs are open throughout.
+- **Supply comes first:** orders open once a player has answered their question or skipped it. Chat, alliances, and techs are open throughout.
 - **Changing orders:** a submitted turn can be changed until it resolves.
 - **Skip vote:** once a player has had 24 hours on a turn, everyone else can vote to skip them. Their regions hold for that turn.
 - **Votekick:** while a player's most recent turn was skipped, everyone else can vote to remove them.
@@ -1952,14 +1952,14 @@ Change of State's main mode, played at its own pace like an online game of Civil
 - **Notifications,** on the site only: a **Your turn** badge in the header, messages, alliance offers, and missed turns.
 
 **Supply** (each turn, in your own time)
-- Up to **3 questions** a turn, at any of Tiers 1–4, with no timer.
-- Before each question, choose what it pays: **troops** or **Insight** (for research). Opening a question uses one of the 3, so there's no backing out of a hard one.
+- **One question** a turn, at any of Tiers 1–4, with no timer.
+- Before opening it, choose what it pays: **troops** or **Insight** (for research). Opening it uses it up, so there's no backing out of a hard one.
 
   | Tier | 1 | 2 | 3 | 4 |
   |---|---|---|---|---|
-  | Troops or Insight | 1 | 3 | 6 | 10 |
+  | Troops or Insight | 3 | 9 | 18 | 30 |
 
-- With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
+- With one question and no clock, harder questions pay more; the only risk is getting them wrong, which leaves that turn with no troops or Insight from Supply.
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
@@ -2010,7 +2010,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
 | Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
 | Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
-| Opening questions and backing out of hard ones in Campaign | Opening a question uses the slot (§15.4a) |
+| Opening questions and backing out of hard ones in Campaign | Opening the turn's question uses it up (§15.4a) |
 | Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
 | Skipping a slower player in Campaign | A skip vote opens only after 24 hours on the turn (§15.4a) |
 | Kicking the leader to stop a win | A votekick needs everyone else to agree, and only while the player's most recent turn was skipped (§15.4a) |

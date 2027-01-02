@@ -60,7 +60,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | **Battle forecasts** | On, Off (§7.3) | On |
 
 - **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
-- **Question supply.** A full game can use 105 questions a player: 315 for three, 735 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
+- **Question supply.** A full game can use 35 questions a player: 105 for three, 245 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
 - **Color:** each player picks one of seven, first come. Changing it is free until the start.
 - **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when 3 or more are in and all are ready.
 
@@ -128,11 +128,11 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
-| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.90 | 1.05 |
-| Florence | West coast | 2, 3 | Paris, 4 | 0.90 | 0.80 |
-| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.13 | 0.95 |
-| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.89 | 1.02 |
-| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.17 | 1.19 |
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.93 | 1.07 |
+| Florence | West coast | 2, 3 | Paris, 4 | 0.90 | 0.78 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.06 | 0.90 |
+| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.96 | 1.06 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.15 | 1.19 |
 
 Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random. Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). People haven't played it yet.
 
@@ -198,10 +198,10 @@ Three steps, in order: **Replay → Supply → Orders**. Only orders are locked 
 
 ### 7.1 Supply
 
-- **Three questions.** For each, choose a tier (1 to 4, with its pay: 1, 3, 6, 10) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
+- **One question a turn.** Choose a tier (1 to 4, with its pay: 3, 9, 18, 30) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
 - **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Give up, no Iterate Mode. A half-typed answer is kept.
-- **The answer** shows at once: **+6 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Next question**.
-- **Moving on early:** **Go to orders** is always there. With questions left it asks **Give up 2 questions?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
+- **The answer** shows at once: **+18 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Go to orders**.
+- **Skipping it:** **Go to orders** is always there. Before the question is opened it asks **Skip this turn's question?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
 - **Privacy:** other players see your reserve as the last turn left it. They learn what you earned when the turn resolves.
 - **No repeats in a game.** Because solutions show straight away, one game never serves the same question with the same numbers twice, to anyone. When a tier has no unseen questions left in the scope, it uses ones with fresh numbers, and when those run out the tier shows **None left**.
 
@@ -511,7 +511,7 @@ Chosen here without being asked about:
 | Skips and votekicks need every other person still playing to agree | §9.1, §9.2 |
 | A votekick needs the player's most recent turn to have been skipped, not just any turn in the game | §9.2 |
 | How the bot plays, and that it can't win | §9.4 |
-| Moving on from Supply early gives up the questions left | §7.1 |
+| Going to orders without opening the question gives it up | §7.1 |
 | Alliances start and end when the turn resolves, and a break stays secret until then | §8.4 |
 | Chat is deleted 30 days after a game | §8.1 |
 | Playing needs an account | §3 |

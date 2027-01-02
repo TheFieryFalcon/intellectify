@@ -82,7 +82,7 @@ def reach_report(g, q, target, n):
     if soon and not lines:
         lines.append(f"    no stacks, but reserve can be placed on {min(soon, key=arr.get)} and arrive in {min(arr[r] for r in soon) + lag}")
     res = P[q]["reserve"] if soon else 0
-    sup = 30 * (n - lag) if soon else 0
+    sup = f.PAY[4] * f.QUESTIONS_PER_TURN * (n - lag) if soon else 0
     head = (f"  {P[q]['name']} -> {target} within {n} turn{'s' if n > 1 else ''}: stacks {total}, reserve {res}, "
             + (f"up to {total + res + sup} with {n - lag} full Suppl{'y' if n - lag == 1 else 'ies'}" if sup
                else f"{total} at most: nothing more can arrive in time"))

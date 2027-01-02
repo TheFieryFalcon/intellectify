@@ -4,7 +4,7 @@ WHAT LOST EARLIER GAMES (don't repeat): a scientist sat at 1 city all game; one 
 
 PHASES:
 1. EXPAND (about turns 1-8). Answers: troops, Tier 3. Take the city-states nearest your home one at a time, before they arm up: mass 1.5x its troops next to it, then attack. Stop at 3-4 cities. Don't fight other players for land.
-2. TECH (once you hold 3 cities, or by turn 8): Embassies (5), then Printing Press (40). From then on troops answers also pay half their value in Insight, so troops answers are usually best: Tier 4 troops is 10 troops + 5 Insight when right.
+2. TECH (once you hold 3 cities, or by turn 8): Embassies (5), then Printing Press (40). From then on troops answers also pay half their value in Insight, so troops answers are usually best: Tier 4 troops is 30 troops + 15 Insight when right.
 3. BANK (below {A60}). `income insight`. Everyone is told at {A60} (60%), {A75} (75%) and {A90} (90%), and every tech you research is announced, so the Printing Press already marks you. Before you reach {A60}, build home so it beats every threat line with 20 to spare, plus any rival reserve that could be placed next to it this turn and attack next turn.
 4. SPRINT ({A60} to {SR}, about 4-5 turns): Insight answers at Tier 4, income insight. Each turn first re-check defense; if home shows `!!`, or a rival's stacks within two regions plus their reserve beat it, switch answers to troops that turn.
 5. WIN: research the SR in a SPRING turn only (you win at the end of that Fall, one turn later), and only if home beats every threat line AND every rival's stacks within two regions plus their reserve. Otherwise wait a turn and add troops. If home falls anyway, it becomes a fallen science city: retake it and hold it two Falls in a row.

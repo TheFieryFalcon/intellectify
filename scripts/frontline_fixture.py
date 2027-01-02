@@ -24,13 +24,15 @@ import frontline_play as F  # noqa: E402
 F.yes = lambda _prompt: True  # breaking an alliance asks first
 
 OUT = os.path.join(F.ROOT, "packages", "game", "test", "parity.json")
-GAMES = [(3, 3), (3, 9), (4, 5), (5, 10), (6, 1), (7, 7)]  # players, seed: between them, every kind of win but last
+# players, seed, and the game's own map if not a random grid: between them, every kind of win but last. Grids never
+# have room for a colony, so one game is on Strait.
+GAMES = [(3, 4), (4, 3), (4, 9, "strait"), (5, 24), (6, 3), (7, 16)]
 WANTS = ["Embassies", "Navigation", "Cavalry", "Printing Press", "Cannon", "Star Forts", "Colonies", "Post Roads"]
 
 
-def play(players: int, seed: int) -> dict:
+def play(players: int, seed: int, chart: str | None = None) -> dict:
     rng = random.Random(f"{players}-{seed}")
-    g = F.new_game(list("ABCDEFG"[:players]), seed, 35)
+    g = F.new_game(list("ABCDEFG"[:players]), seed, 35, chart)
     m = g["map"]
     start = {"near": m["near"], "sea": m["sea"], "cities": list(m["cities"]), "homes": [p["home"] for p in g["players"]]}
     scholar = [rng.random() < 0.35 for _ in range(players)]
@@ -43,7 +45,7 @@ def play(players: int, seed: int) -> dict:
 def one_turn(g: dict, rng: random.Random, scholar: list[bool]) -> dict:
     P, owner, troops, near = g["players"], g["owner"], g["troops"], g["map"]["near"]
     live = [i for i, p in enumerate(P) if p["out"] is None]
-    pend = {i: {"supply_done": 3, "orders": []} for i in live}
+    pend = {i: {"supply_done": F.QUESTIONS_PER_TURN, "orders": []} for i in live}
     log = {"answers": {}, "orders": {i: [] for i in live}, "ends": [], "deals": []}
     diplomats = [i for i in live if "Embassies" in P[i]["techs"]]
 
@@ -57,7 +59,7 @@ def one_turn(g: dict, rng: random.Random, scholar: list[bool]) -> dict:
     for i in live:
         p = P[i]
         log["answers"][i] = []
-        for _ in range(3):
+        for _ in range(F.QUESTIONS_PER_TURN):
             tier, right = rng.choice([2, 3, 4, 4]), rng.random() < 0.8
             pays = "insight" if rng.random() < (0.8 if scholar[i] else 0.3) else "troops"
             log["answers"][i].append([tier, pays, right])
