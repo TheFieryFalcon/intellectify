@@ -84,7 +84,7 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 
 - **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. Where a place lies on the map says nothing about where it was.
 - **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony takes a city name from then on: Sicily becomes Syracuse. History and old messages keep the name it had at the time, and finding either name finds the region.
-- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit.
+- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit. Names should be easy to say.
 - **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
@@ -124,17 +124,17 @@ Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home
 
 `content/change-of-state/maps/strait.json`, previewed at `/dev/maps`.
 
-Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Phoenicia.
+Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Phoenicia.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
-| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.90 | 1.06 |
-| Florence | West coast | 2, 4 | Paris, 4 | 0.96 | 0.86 |
-| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.02 | 0.87 |
-| Alexandria | Southwest corner: quiet and poor | 0, 2 | Baghdad, 5 | 1.03 | 1.12 |
-| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.09 | 1.09 |
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.90 | 1.05 |
+| Florence | West coast | 2, 3 | Paris, 4 | 0.90 | 0.80 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.13 | 0.95 |
+| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.89 | 1.02 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.17 | 1.19 |
 
-Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Only four regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Armenia (Ani), and Chaldea (Babylon). People haven't played it yet.
+Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random. Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). People haven't played it yet.
 
 ## 6. Screens
 

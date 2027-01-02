@@ -49,7 +49,7 @@ describe("colony names", () => {
 
 describe("Strait", () => {
   const map = readMap(strait);
-  it("has 45 regions, 15 cities, and 5 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([45, 15, 5]));
+  it("has 45 regions, 14 cities, and 5 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([45, 14, 5]));
   it("has two coasts that only Armenia and Constantinople join by land", () => {
     const bridges = ["armenia", "constantinople"];
     const west = steps(map.near, "paris", bridges);

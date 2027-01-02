@@ -1931,7 +1931,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
-| Strait ([`change-of-state.md`](change-of-state.md) §5.6) | 3–4 | 45 | 15 | 260 Insight |
+| Strait ([`change-of-state.md`](change-of-state.md) §5.6) | 3–4 | 45 | 14 | 260 Insight |
 | Crossroads | 5 | ~42 | 21 | 360 Insight |
 | Continent | 6–7 | ~54 | 27 | 360 Insight |
 
