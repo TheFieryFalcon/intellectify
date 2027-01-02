@@ -45,7 +45,8 @@
   const drawn = $derived(
     arrows([orders], spots, Object.fromEntries(Object.entries(regions).map(([r, x]) => [r, written({ name: x.name, size: sized(x.name), n: s.troops[r] ?? 0, city: s.cities.includes(r) || founding(r), home: homes.includes(r), threat: threatened(r), placed: placed(r) > 0 })]))),
   );
-  const crossings = $derived(sea ? Object.keys(regions).flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(spots[a]!, spots[b]!))) : []);
+  const solid = $derived([...Object.values(regions).map((r) => r.outline), ...mountains]);
+  const crossings = $derived(sea ? Object.keys(regions).flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(regions[a]!.outline, regions[b]!.outline, solid))) : []);
   const color = (seat: Seat | null | undefined) => (seat == null ? "var(--muted)" : `var(${PLAYER_LOOKS[seat]!.color})`);
   let pointer = $state.raw<Point | null>(null);
   const pointed = $derived(arrowAt(drawn, pointer));

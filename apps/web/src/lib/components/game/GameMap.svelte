@@ -78,7 +78,8 @@
   /** Out of this order's reach, or not the player being pointed at. */
   const faded = (r: Region): boolean => (!!lit && !lit.has(r) && r !== selected) || (highlight !== null && (s.owner[r] ?? null) !== highlight);
   const building = $derived(new Map(Object.values(orders).flatMap((l) => l ?? []).flatMap((o) => (o.kind === "fort" || o.kind === "colony" ? [[o.at, o.kind] as const] : []))));
-  const crossings = $derived(sea ? names.flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(centers[a]!, centers[b]!))) : []);
+  const solid = $derived([...Object.values(drawn.regions).map((r) => r.outline), ...drawn.mountains]);
+  const crossings = $derived(sea ? names.flatMap((a) => (s.map.sea[a] ?? []).filter((b) => a < b).map((b) => crossing(drawn.regions[a]!.outline, drawn.regions[b]!.outline, solid))) : []);
   const holding = $derived(new Map(s.fallen.map((f) => [f.at, f.falls ?? 0])));
 
   // ───────────── Pan and zoom ─────────────

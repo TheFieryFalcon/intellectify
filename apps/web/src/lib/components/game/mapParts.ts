@@ -61,10 +61,26 @@ export function tile(outline: Point[], by = GAP): string {
   return join(outline.map((p) => along(p, mid, by / side)));
 }
 
-/** Where a sea crossing's line runs between two tiles' centers, clear of what's written in them. */
-export function crossing(a: Point, b: Point): [Point, Point] {
-  const t = 58 / far(a, b);
-  return [along(a, b, t), along(b, a, t)];
+/** Whether a point is on a tile, given the tile's corners in order. */
+export const inTile = ([x, y]: Point, outline: Point[]): boolean => {
+  const turns = outline.map(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length]!;
+    return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  });
+  return turns.every((t) => t > 0.5) || turns.every((t) => t < -0.5);
+};
+
+/** Where a sea crossing's line runs: the shortest way from a side of one tile to a side of the other that stays over water. `tiles` is every tile on the map, mountains too. */
+export function crossing(from: Point[], to: Point[], tiles: Point[][]): [Point, Point] {
+  const sides = (o: Point[]) => o.map((p, i) => along(p, o[(i + 1) % o.length]!, 0.5));
+  let best: { ends: [Point, Point]; cost: number } | null = null;
+  for (const a of sides(from))
+    for (const b of sides(to)) {
+      const over = Array.from({ length: 41 }, (_, i) => along(a, b, i / 40)).filter((p) => tiles.some((t) => inTile(p, t))).length;
+      const cost = over * 1000 + far(a, b);
+      if (!best || cost < best.cost) best = { ends: [a, b], cost };
+    }
+  return best!.ends;
 }
 
 /** A range of mountains, centered on 0, 0. */

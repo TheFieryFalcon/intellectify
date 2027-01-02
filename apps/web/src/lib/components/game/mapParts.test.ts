@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAPS } from "$lib/game/maps";
 import { readFileSync } from "node:fs";
-import { arrowAt, arrows, crossing, nameSize, nameY, onBorder, tile, type Point, written } from "./mapParts";
+import { arrowAt, arrows, crossing, inTile, nameSize, nameY, onBorder, tile, type Point, written } from "./mapParts";
 
 const drawn = MAPS[0]!;
 const at = Object.fromEntries(Object.entries(drawn.regions).map(([r, x]) => [r, x.at]));
@@ -70,13 +70,12 @@ describe("the map's drawing", () => {
         expect(half, `${name} on ${m.file.name}`).toBeLessThan(side * Math.min(1, (top - peak) / (shoulder - peak)));
       }
   });
-  it.each(MAPS.map((m) => [m.file.name, m] as const))("keeps the sea crossings on %s off the troops and cities at both ends", (_, m) => {
+  it.each(MAPS.map((m) => [m.file.name, m] as const))("keeps the sea crossings on %s over water, from coast to coast", (_, m) => {
+    const solid = [...Object.values(m.regions).map((r) => r.outline), ...m.mountains];
     for (const [a, b] of m.file.crossings) {
-      const ends = crossing(m.regions[a]!.at, m.regions[b]!.at);
-      [a, b].forEach((r, i) => {
-        const [x, y] = [ends[i]![0] - m.regions[r]!.at[0], ends[i]![1] - m.regions[r]!.at[1]];
-        for (const [l, t, e, f] of written({ name: m.map.names[r]!, n: 12, city: m.map.cities.includes(r) }).slice(1)) expect(x > l && x < e && y > t && y < f, `${a} to ${b}`).toBe(false);
-      });
+      const [p, q] = crossing(m.regions[a]!.outline, m.regions[b]!.outline, solid);
+      for (let i = 0; i <= 200; i++) expect(solid.some((t) => inTile([p[0] + ((q[0] - p[0]) * i) / 200, p[1] + ((q[1] - p[1]) * i) / 200], t)), `${a} to ${b}`).toBe(false);
+      expect(Math.hypot(q[0] - p[0], q[1] - p[1]), `${a} to ${b}`).toBeGreaterThan(60);
     }
   });
   it("draws last turn's arrows solid, so nothing shows through them", () => {
