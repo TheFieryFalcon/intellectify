@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 10:32
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -276,8 +276,17 @@ Claim: 2027-01-02 10:32
 | `meth.differentiation.curve-sketching`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 0 |
 | `meth.further-differentiation.combined-rules`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 2, and no answers were wrong: `product-and-average-from-an-exponential` was `average-beats-product` in `meth.further-differentiation.optimization` and the Section Challenge proof `product-and-the-mean` in Unit 4 logarithms, so `tangents-through-one-point` (1720) replaces it (written in this review, so nobody else has solved it); the rubric of `behaves-like-tan` (a) left out the proof from y = tan(x + π/4) |
 | `meth.continuous.normal`, 2026-12-24 21:16 | 2027-01-02 09:31 | 5 | 1: the rubric of `best-place-for-an-interval` (a) left out the proof that compares strips of area. No answers were wrong |
+| Combined rules replacement (second solver) | 2027-01-02 10:34 | 1: `tangents-through-one-point` | 0 |
+| `meth.differentiation.optimization`, 2026-12-24 21:16 | 2027-01-02 10:34 | 3 of 3 left | 1: `cutting-off-a-corner` was `triangle-cut-off-by-a-line` in `meth.further-differentiation.optimization`, with letters for numbers (it wasn't wrong), so `water-from-a-hole` (1590) replaces it (written in this review, so nobody else has solved it). The skill still has 7 at Tier 5. The other two, `cylinder-in-a-sphere` and `water-on-a-wall`, were no longer in the file |
+| `meth.trigonometry.equations`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 2, and no answers were wrong: the rubric of `three-waves-in-turn` (c) left out arguments that cover every pair at once; the rubric of `cubic-solved-with-cosines` (c) left out showing that there are no solutions outside −2 to 2 |
+| `meth.functions.functions`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 1: the rubric of `functions-that-keep-distances` (b) left out comparing every number with one fixed number. No answers were wrong |
+| `meth.functions.polynomials`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 2, and no answers were wrong: part (c) of `brackets-that-double-their-powers` was a case of `product-that-becomes-a-sum` in `meth.sequences.geometric-series`, so `numbers-that-are-never-prime` (1570) replaces it (written in this review, so nobody else has solved it); the rubric of `three-checks-are-a-proof` (a) left out the proof with three factors |
+| `meth.functions.quadratic-graphs`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 3, and no answers were wrong: part (b) of `no-parallelogram-on-a-parabola` was the Section Challenge proof `middles-of-parallel-chords`, so it is gone, and the last part has a shorter solution, a rubric that accepts other proofs and a rating of 1710 (was 1740); part (b) of `two-balls-one-after-the-other` was a case of `two-balls-pass` (b) in `meth.differentiation.motion`, so only part (a) is left; the rubric of `meetings-that-never-move` (b) left out factorizing |
+| `meth.functions.transformations`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 0 |
+| `meth.differentiation.polynomial-derivatives`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 3, and no answers were wrong: part (b) of `zero-that-is-also-flat` was the proof in `repeated-factor-test` (`meth.further-differentiation.product-quotient`) and part (c) was the Unit 1 quiz question `cubic-that-touches` with other numbers, so `two-cubics-with-one-gradient` (1560) replaces it (written in this review, so nobody else has solved it). The skill still has 6 at Tier 5; `moment-of-catching-up` had the story of `police-car` in `meth.integrals.kinematics`, and is now about a motorcyclist; the rubric of `almost-its-own-derivative` (c) left out differentiating again and again |
+| `meth.further-differentiation.concavity`, 2026-12-24 21:43 | 2027-01-02 10:34 | 5 | 2, and no answers were wrong: the rubric of `middle-sags-below-the-average` (b) accepted only eˣ, but x² works too; `where-the-tangent-comes-back` is rated 1620 (was 1710), because it is close to the Unit 3 quiz question `inflection-in-the-middle-of-the-zeros` (1580). The skill still has 9 at Tier 5 |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: solve `tangents-through-one-point` (`meth.further-differentiation.combined-rules`), written in the review of the 2026-12-24 21:16 batch. Nobody else has solved it.
+- For the next review run, not an owner decision: solve `water-from-a-hole` (`meth.differentiation.optimization`), `numbers-that-are-never-prime` (`meth.functions.polynomials`) and `two-cubics-with-one-gradient` (`meth.differentiation.polynomial-derivatives`), written in the review of the 2026-12-24 21:16 and 21:43 batches. Nobody else has solved them.
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
