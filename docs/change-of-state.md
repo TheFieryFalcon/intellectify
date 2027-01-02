@@ -66,26 +66,25 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 
 ### 4.2 Line-up
 
-Plays for everyone at once when the last player is ready, about 10 seconds, or up to 15 with a full table or very high levels.
+Plays for everyone at once when the last player is ready, about 10 seconds.
 
-- **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, the lowest level first, each with its owner's **entrance**, then hold together.
+- **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
 - **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture sits above the name.
-- **Higher levels get a grander card.** The player's color, name, and numbers stay in a block at the foot. The picture above is drawn over their banner, in flat shapes that keep moving:
+- **Level shows in the name's lettering, and rarity in the title's.** Each is made of its tier's material, with a 1px dark edge so it reads on any player's color. The banner, the picture, and the rest of the card are never covered or changed.
 
-| Level tier | Adds |
+| Tier | Lettering |
 |---|---|
-| Basic to Silver | Nothing |
-| Gold, Platinum | A struck medal around the profile picture, kept by every tier above |
-| Diamond | A dark sky, with a cut diamond that light travels around. Their name is larger, and from here each tier's card is a little wider than the last |
-| Ruby | A cut ruby. From here, the other cards go dark as theirs comes in, and it holds on its own for longer |
-| Tanzanite | A finer cut, with sparkles |
-| Vibranium | Metal plates, with ripples running through them |
-| Solarium | A sun rising behind their picture, with turning rays |
-| Antimatter | A black hole, with light turning around it and stars falling in |
+| Basic | Plain |
+| Bronze, Silver, Gold, Platinum | Two-tone metal, still |
+| Diamond, Ruby, Tanzanite | Cut facets, with a band of light passing every few seconds. From Diamond, names are also larger where the card is wide enough |
+| Vibranium | Metal with light rippling through it |
+| Solarium | Heat rising through the letters |
+| Antimatter | Black, with a moving iridescent rim |
+| Axiom titles | Ink small caps with ∈, as on profiles |
 
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
-- **Afterward** it can be opened again from Players. Reduced motion shows every card at once, still.
+- **Afterward** it can be opened again from Players. Reduced motion shows every card at once, with the lettering still.
 
 ### 4.3 Starts
 

@@ -1,39 +1,36 @@
 <script lang="ts">
   /** One player's card in the line-up (docs/change-of-state.md §4.2). */
   import type { Person } from "$lib/game/view";
+  import { loadTitles, titles } from "$lib/titles.svelte";
+  import Title from "$lib/components/economy/Title.svelte";
   import Avatar from "./Avatar.svelte";
-  import { hasArt, hasMedal } from "$lib/game/standing";
-  import LevelArt from "./LevelArt.svelte";
-  import Medal from "./Medal.svelte";
+  import Lettering from "./Lettering.svelte";
   import LineUpBanner from "./LineUpBanner.svelte";
   import { lookColor } from "./mapParts";
   let { person, delay = null }: { person: Person; delay?: number | null } = $props();
+  loadTitles();
+  /** The title's rarity: its achievement's tier, or "axiom". */
+  const rarity = $derived(person.title ? titles.map[person.title]?.kind : undefined);
   const tier = $derived(person.level.tier.key);
+  /** Gems and up are set large, where the card is wide enough for the longest word. */
+  const big = $derived(!["basic", "bronze", "silver", "gold", "platinum"].includes(tier) && person.name.split(" ").every((w) => w.length <= 11));
 </script>
 
-{#snippet picture()}<Avatar name={person.name} {tier} look={person.look} size={104} on />{/snippet}
-<article class="{person.entrance} {tier}" class:enter={delay !== null} class:art={hasArt(tier)} style="--c: {lookColor(person.look)}; --delay: {delay ?? 0}ms; --land: {delay === null ? 0 : delay + 600}ms; z-index: {delay === null ? 0 : Math.round(delay / 100)}">
+<article class:enter={delay !== null} class={person.entrance} style="--c: {lookColor(person.look)}; --delay: {delay ?? 0}ms; --land: {delay === null ? 0 : delay + 700}ms">
   <LineUpBanner id={person.banner} />
-  {#if hasArt(tier)}<div class="sky"><LineUpBanner id={person.banner} /></div><LevelArt {tier} />{/if}
-  {#if hasMedal(tier)}<Medal {tier}>{@render picture()}</Medal>{:else}{@render picture()}{/if}
-  <h3>{person.name}</h3>
+  <Avatar name={person.name} {tier} look={person.look} size={104} on />
+  <h3 class:big><Lettering text={person.name} {tier} /></h3>
   <p>Level {person.level.level}<br />Rating {person.rating}{person.provisional ? "?" : ""}</p>
-  <p class="title">{person.title ?? ""}</p>
+  <p class="title">{#if rarity === "axiom"}<Title title={person.title!} />{:else if person.title}<Lettering text={person.title} tier={rarity ?? "basic"} />{/if}</p>
 </article>
 
 <style>
-  article { position: relative; z-index: 0; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
-  /* From Diamond up: a dark sky over the player's color, with their picture on the edge. */
-  .art { --foot: 200px; container-type: inline-size; }
-  .sky { position: absolute; z-index: -1; inset: 0; clip-path: inset(0 0 var(--foot)); --bg: var(--c); background: color-mix(in srgb, var(--c) 26%, #07080b); }
-  .solarium .sky { background: #431d00; }
-  .vibranium .sky { background: #16131f; }
-  .antimatter .sky { background: #000; }
-  .art h3 { margin-top: 10px; }
-  @container (min-width: 190px) { .art h3 { font-size: 40px; } }
-  h3 { margin: 18px 0 0; font-size: 24px; overflow-wrap: anywhere; }
-  .title { min-height: 1.4em; }
+  article { container-type: inline-size; position: relative; z-index: 0; min-width: 0; min-height: 440px; overflow: hidden; background: var(--c); color: var(--bg); padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; }
   p { margin: 2px 0 0; font-size: 15px; line-height: 1.4; }
+  h3 { margin: 18px 0 0; font-size: 24px; overflow-wrap: anywhere; }
+  @container (min-width: 190px) { .big { font-size: 40px; } }
+  .title { min-height: 1.6em; font-size: 18px; font-weight: 600; --ink: currentColor; }
+  .title :global(.in) { color: inherit; }
   .enter { animation: slide 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) var(--delay) both; }
   .enter.fold { animation-name: fold; }
   .enter.draw { animation-name: draw; animation-duration: 1s; }

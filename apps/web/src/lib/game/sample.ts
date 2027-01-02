@@ -10,23 +10,23 @@ import type { GameView, Message, Person, TurnLog } from "./view";
 export const STRAIT = MAPS.find((m) => m.file.id === "strait")!;
 
 export const PEOPLE: Person[] = [
-  { uid: "ada", name: "Ada", look: 0, level: levelProgress(46_000), title: "Euclid's Heir", rating: 1312, provisional: false, banner: "meridians", entrance: "slide" },
+  { uid: "ada", name: "Ada", look: 0, level: levelProgress(46_000), title: "Twin Prime", rating: 1312, provisional: false, banner: "meridians", entrance: "slide" },
   { uid: "bo", name: "Bo", look: 1, level: levelProgress(9_800), title: null, rating: 1204, provisional: true, banner: "compass", entrance: "fold" },
-  { uid: "cal", name: "Cal", look: 2, level: levelProgress(120_000), title: "Night Owl", rating: 1388, provisional: false, banner: "contours", entrance: "draw" },
+  { uid: "cal", name: "Cal", look: 2, level: levelProgress(120_000), title: "Helios", rating: 1388, provisional: false, banner: "contours", entrance: "draw" },
   { uid: "dev", name: "Dev", look: 3, level: levelProgress(21_500), title: null, rating: 1176, provisional: true, banner: "coastline", entrance: "scatter" },
 ];
 /** For a full table: three more, with the other colors. */
 export const MORE_PEOPLE: Person[] = [
-  { uid: "eve", name: "Eve", look: 4, level: levelProgress(33_000), title: "Steady Hand", rating: 1250, provisional: false, banner: "tessellation", entrance: "slide" },
+  { uid: "eve", name: "Eve", look: 4, level: levelProgress(33_000), title: "Cartographer", rating: 1250, provisional: false, banner: "tessellation", entrance: "slide" },
   { uid: "finn", name: "Finn", look: 5, level: levelProgress(5_200), title: null, rating: 1200, provisional: true, banner: "meridians", entrance: "fold" },
   { uid: "gia", name: "Gia", look: 6, level: levelProgress(71_000), title: null, rating: 1344, provisional: false, banner: "compass", entrance: "draw" },
 ];
 /** A table of very high levels, to see what those earn. */
 export const TOP_PEOPLE: Person[] = [
-  { uid: "hana", name: "Hana", look: 6, level: levelProgress(xpForLevel(340)), title: "Night Owl", rating: 1420, provisional: false, banner: "tessellation", entrance: "slide" },
-  { uid: "ivo", name: "Ivo", look: 4, level: levelProgress(xpForLevel(455)), title: null, rating: 1465, provisional: false, banner: "coastline", entrance: "fold" },
-  { uid: "jun", name: "Jun", look: 0, level: levelProgress(xpForLevel(610)), title: "Euclid's Heir", rating: 1502, provisional: false, banner: "meridians", entrance: "slide" },
-  { uid: "kit", name: "Kit", look: 3, level: levelProgress(xpForLevel(812)), title: null, rating: 1581, provisional: false, banner: "contours", entrance: "draw" },
+  { uid: "hana", name: "Hana", look: 6, level: levelProgress(xpForLevel(340)), title: "Geodesic", rating: 1420, provisional: false, banner: "tessellation", entrance: "slide" },
+  { uid: "ivo", name: "Ivo", look: 4, level: levelProgress(xpForLevel(455)), title: "Totality", rating: 1465, provisional: false, banner: "coastline", entrance: "fold" },
+  { uid: "jun", name: "Jun", look: 0, level: levelProgress(xpForLevel(610)), title: "Huge", rating: 1502, provisional: false, banner: "meridians", entrance: "slide" },
+  { uid: "kit", name: "Kit", look: 3, level: levelProgress(xpForLevel(812)), title: "Singularity", rating: 1581, provisional: false, banner: "contours", entrance: "draw" },
 ];
 export const HOMES: Region[] = ["baghdad", "florence", "alexandria", "samarkand"];
 const WANTS: Tech[][] = [

@@ -1567,6 +1567,7 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
 - **Effects, in practice:**
   - They run in CSS and SVG only, the title stays real, selectable text, and contrast passes WCAG AA.
   - On leaderboard rows the effect plays only on hover or focus, so long lists stay calm and cheap. It plays in full on profiles, in lobbies and in the achievement's full-screen celebration.
+  - On a Change of State line-up card, a title is lettered in its tier's material instead (docs/change-of-state.md §4.2).
   - Reduced motion shows a still frame.
   - A preview of every title is at `/dev/titles`.
 
