@@ -157,13 +157,13 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
-| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.92 | 1.05 |
-| Florence | West coast | 2, 3 | Paris, 4 | 0.97 | 0.80 |
-| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.07 | 0.94 |
-| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.90 | 0.94 |
-| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.13 | 1.27 |
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 1.20 | 1.12 |
+| Florence | West coast | 2, 3 | Paris, 4 | 1.09 | 0.97 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 0.93 | 1.07 |
+| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.81 | 0.90 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 0.97 | 0.94 |
 
-Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
+Wins are against a fair share (1.00), from 800 bot games at each number of players, with starts given at random rather than chosen (§4.3). They move about ±0.15 between runs. Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
 
 ### 5.7 Crossroads (4–6 players)
 
@@ -177,15 +177,15 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 4 players | With 5 | With 6 |
 |---|---|---|---|---|---|---|
-| Samarkand | Northeast | 1, 3 | Luoyang, 5 | 0.96 | 1.03 | 0.96 |
-| Paris | Northwest | 1, 2 | Toledo, 4 | 1.13 | 1.08 | 1.15 |
-| Vienna | On the northwest pass | 2, 4 | Paris, 5 | 0.89 | 0.91 | 0.96 |
-| Toledo | West, between two bays | 2, 2 | Alexandria, 4 | 1.05 | 1.10 | 1.01 |
-| Luoyang | East | 2, 2 | Isfahan, 5 | 0.99 | 1.01 | 1.00 |
-| Alexandria | South coast, two borders | 2, 5 | Isfahan, 4 | 0.92 | 0.90 | 0.87 |
-| Isfahan | Southeast | 2, 3 | Alexandria, 4 | 1.07 | 0.99 | 1.07 |
+| Samarkand | Northeast | 1, 3 | Luoyang, 5 | 0.79 | 0.71 | 0.69 |
+| Paris | Northwest | 1, 2 | Toledo, 4 | 0.94 | 0.69 | 0.62 |
+| Vienna | On the northwest pass | 2, 4 | Paris, 5 | 0.85 | 0.98 | 0.96 |
+| Toledo | West, between two bays | 2, 2 | Alexandria, 4 | 1.21 | 1.09 | 1.18 |
+| Luoyang | East | 2, 2 | Isfahan, 5 | 0.96 | 0.98 | 1.16 |
+| Alexandria | South coast, two borders | 2, 5 | Isfahan, 4 | 1.02 | 1.32 | 1.10 |
+| Isfahan | Southeast | 2, 3 | Alexandria, 4 | 1.22 | 1.23 | 1.31 |
 
-Wins are as in §5.6, from 4,000 bot games at each number of players. Players found 4 to 5 colonies a game between them. With five players, a bot that expands through colonies wins 0.97 of its fair share, and 0.69 if it never founds one. Defensive science wins 1.26 times its fair share with four players, 1.48 with five, and 0.67 with six, who need a second city. At Strait's 260 Insight it would be 1.9 with four, so the Scientific Revolution costs 360 here. Only bots have played it.
+Wins are as in §5.6. Paris and Samarkand win too rarely and Isfahan too often, so the map needs evening out. Defensive science wins about 0.7 of its fair share with four or five players and 0.5 with six, who need a second city. Only bots have played it.
 
 ### 5.8 Continents (6–7 players)
 
@@ -199,17 +199,17 @@ An outright win takes 14 cities, more than any one continent has, so it takes Na
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 6 players | With 7 |
 |---|---|---|---|---|---|
-| Edinburgh | West: north coast, by the crossing to the northern islands | 1, 2 | Paris, 4 | 1.16 | 1.14 |
-| Paris | West: northwest coast | 2, 3 | Edinburgh, 4 | 1.05 | 0.94 |
-| Toledo | West: the middle of the coast | 2, 3 | Paris, 4 | 0.98 | 0.78 |
-| Timbuktu | West: south, by the crossing to the southern islands | 1, 2 | Toledo, 4 | 1.14 | 1.27 |
-| Samarkand | East: north coast | 2, 2 | Luoyang, 4 | 1.08 | 1.12 |
-| Luoyang | East: northeast coast | 3, 4 | Samarkand, 4 | 0.97 | 0.96 |
-| Baghdad | East: west coast, between three rivals | 3, 4 | Cairo, 4 | 0.81 | 0.74 |
-| Hangzhou | East: southeast corner, with a single border | 1, 2 | Baghdad, 4 | 0.87 | 0.94 |
-| Cairo | East: south coast | 1, 2 | Baghdad, 4 | 0.95 | 1.11 |
+| Edinburgh | West: north coast, by the crossing to the northern islands | 1, 2 | Paris, 4 | 1.02 | 1.13 |
+| Paris | West: northwest coast | 2, 3 | Edinburgh, 4 | 0.95 | 1.13 |
+| Toledo | West: the middle of the coast | 2, 3 | Paris, 4 | 0.87 | 0.83 |
+| Timbuktu | West: south, by the crossing to the southern islands | 1, 2 | Toledo, 4 | 1.26 | 1.48 |
+| Samarkand | East: north coast | 2, 2 | Luoyang, 4 | 1.08 | 1.15 |
+| Luoyang | East: northeast coast | 3, 4 | Samarkand, 4 | 0.88 | 0.63 |
+| Baghdad | East: west coast, between three rivals | 3, 4 | Cairo, 4 | 0.87 | 0.67 |
+| Hangzhou | East: southeast corner, with a single border | 1, 2 | Baghdad, 4 | 0.95 | 0.79 |
+| Cairo | East: south coast | 1, 2 | Baghdad, 4 | 1.13 | 1.20 |
 
-Wins are as in §5.6, from 4,000 bot games at each number of players. Twelve regions can take a colony: all six islands, and Northumbria (York), Sogdia (Bukhara), Andalusia (Seville), Attica (Athens), Kansai (Kyoto), and Egypt (Memphis). The bots win 86% of games on points, 8–9% by science, and 2–4% outright, and four in five players research Navigation. Defensive science wins less than half its fair share, since it needs a second city. Only bots have played it.
+Wins are as in §5.6. With seven players, Timbuktu wins too often and Luoyang and Baghdad too rarely, so the map needs evening out. Twelve regions can take a colony: all six islands, and Northumbria (York), Sogdia (Bukhara), Andalusia (Seville), Attica (Athens), Kansai (Kyoto), and Egypt (Memphis). The bots win about 80% of games on points, 12–15% by science, and 5–8% outright. Defensive science wins about 0.55 of its fair share, since it needs a second city. Only bots have played it.
 
 ## 6. Screens
 
