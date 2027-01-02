@@ -1158,55 +1158,70 @@
         kind = ("a" if b < a else "none") if a > 0 else ("c" if b < a else "b" if b > a else "d")
         return {"a": dV.subs(t, 2), "b": top, "c": kind}
 
-# Rating: tells a zero where the gradient changes sign from one where it doesn't; nearest anchor: tape vowels together and arrange (1450).
-- id: meth.differentiation.derivative-meaning.gradient-graph-touches-the-axis
-  title: "When the Gradient Graph Only Touches the Axis"
+# Rating: compares tangents with a chord by how steep they are and which way they slope, then follows the gradient along the curve; nearest anchor: solve XA = X + B (1480).
+- id: meth.differentiation.derivative-meaning.three-tangents-and-a-chord
+  title: "Three Tangents and a Chord"
   skills: { primary: meth.differentiation.derivative-meaning }
-  subsection: "Sketching the gradient function"
-  rating: 1450
-  responseSkills: { calculation: 1380, reasoning: 1440, reading: 1430 }
+  subsection: "Gradient of a tangent"
+  rating: 1470
+  responseSkills: { reasoning: 1460, reading: 1450 }
   stem: |
-    This is the graph of the *derivative*, $y = f'(x)$. It crosses the $x$-axis at $x = -3$ and touches it at $x = 1$, and doesn't meet it anywhere else.
+    The graph shows a cubic function $y = f(x)$, with turning points at $x = -2$ and $x = 2$. The dashed line is the chord from $x = 0$ to $x = 2$.
 
     ```diagram
-    view: [-4.4, 3.6, -3.4, 5]
-    width: 300
+    view: [-4.6, 4.6, -3.4, 3.4]
+    width: 330
     grid: true
-    axes: { x: x, y: "f'(x)", ticks: 1 }
-    alt: "A curve that is below the x-axis to the left of −3, crosses the axis at −3, rises to a peak, comes down to touch the axis at 1, and then rises again"
+    axes: { x: x, y: y, ticks: 1 }
+    alt: "A cubic curve that rises steeply through (−3, 1.1) to a peak at (−2, 2), falls through the origin to a low point at (2, −2), and rises again. A dashed chord joins the origin to (2, −2). The curve is below the chord between these two points"
+    points: { O: [0, 0], B: [2, -2] }
     draw:
-      - { type: function, fn: '(x + 3)(x - 1)^2/4', color: accent }
+      - { type: function, fn: '(x^3 - 12x)/8', domain: [-4.2, 4.2], color: accent }
+      - { type: segment, from: O, to: B, color: muted, dashed: true }
+      - { type: point, at: O }
+      - { type: point, at: B }
     ```
+
+    Here are four numbers:
+
+    1. $f'(-3)$
+    2. $f'(0)$
+    3. $f'(2)$
+    4. the average rate of change of $f$ from $x = 0$ to $x = 2$
   parts:
     - id: a
       prompt: |
-        The graph of $f$ has only one turning point. Find its $x$-coordinate. $x =$
-      rating: 1430
-      answer: { type: numeric, key: '-3' }
+        Put the four numbers in order, from least to greatest. Answer with 1, 2, 3, and 4 in the right order.
+      marks: 2
+      rating: 1450
+      answer: { type: list, key: ['2', '4', '3', '1'] }
     - id: b
       prompt: |
-        What does the graph of $f$ do as $x$ passes through 1?
-      rating: 1450
-      options:
-        - { id: a, text: 'It goes up, is flat for an instant, and then goes down' }
-        - { id: b, text: 'It goes down, is flat for an instant, and then goes up' }
-        - { id: c, text: 'It goes up, is flat for an instant, and then goes up again' }
-        - { id: d, text: 'It goes down, is flat for an instant, and then goes down again' }
-      answer: { type: mcq, key: c }
+        For how many values of $x$ between $-2$ and $2$ is $f'(x)$ equal to number 4?
+      rating: 1470
+      answer: { type: numeric, key: '2' }
   solution: |
-    The gradient of $f$ is 0 at $x = -3$ and at $x = 1$. What matters is its sign on each side.
+    **(a)** Each number is the gradient of a line: a tangent for the first three, and the chord for the last.
 
-    **(a)** To the left of $-3$, $f'(x)$ is negative, so $f$ goes down. To the right, $f'(x)$ is positive, so $f$ goes up. So $f$ has a turning point at $x = -3$.
+    - $f'(-3)$ is positive, because the graph goes up there.
+    - $f'(2) = 0$, because there is a turning point at $x = 2$.
+    - The chord goes down, so its gradient is negative. It is $\dfrac{-2 - 0}{2 - 0} = -1$.
+    - $f'(0)$ is negative too. Just to the right of $x = 0$ the curve drops below the chord, so it is steeper than the chord there. So $f'(0)$ is less than the gradient of the chord.
 
-    **(b)** Near $x = 1$, $f'(x)$ is positive on both sides and 0 only at $x = 1$. So $f$ goes up, is flat for an instant, and then goes up again. This isn't a turning point.
+    From least to greatest, the order is 2, 4, 3, 1.
+
+    **(b)** Follow the gradient from $x = -2$ to $x = 2$. It starts at 0 at the peak and falls to its least value at $x = 0$, where the curve is steepest. Then it rises back to 0 at $x = 2$.
+
+    The gradient of the chord is between 0 and the least value. So $f'(x)$ passes it once on the way down and once on the way up, which makes 2 values of $x$.
   verify: |
     def answers():
         x = symbols("x", real=True)
-        g = (x + 3)*(x - 1)**2/4
-        side = lambda c: (sign(g.subs(x, c - Rational(1, 100))), sign(g.subs(x, c + Rational(1, 100))))
-        turns = [r for r in solve(g, x) if side(r)[0] != side(r)[1]]
-        assert len(turns) == 1
-        return {"a": turns[0], "b": {(1, -1): "a", (-1, 1): "b", (1, 1): "c", (-1, -1): "d"}[tuple(int(s) for s in side(1))]}
+        f = (x**3 - 12*x)/8
+        g = diff(f, x)
+        chord = (f.subs(x, 2) - f.subs(x, 0))/2
+        four = {1: g.subs(x, -3), 2: g.subs(x, 0), 3: g.subs(x, 2), 4: chord}
+        assert len(set(four.values())) == 4
+        return {"a": sorted(four, key=lambda i: four[i]), "b": len([r for r in solve(g - chord, x) if -2 < r < 2])}
 
 # Rating: turns a change of playing speed or direction into a change of gradient, without a rule for it; nearest anchor: solve XA = X + B (1480).
 - id: meth.differentiation.derivative-meaning.playing-a-video-differently
