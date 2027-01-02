@@ -29,6 +29,6 @@ Ties go to the player with more cities, then the one with more right answers. Pl
 
 ## When more than one happens
 
-On the same Fall, science counts first, then a fallen science city, then an outright win.
+On the same Fall, your own Scientific Revolution counts first, then an outright win, then a fallen science city.
 
 A player with no regions is out, and places below everyone still playing. If only one person is left, they win.

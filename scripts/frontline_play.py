@@ -965,7 +965,7 @@ def resolve(g: dict) -> list[str]:
             if owner[c] is None:
                 troops[c] = min(CITY_STATE_MAX, troops[c] + CITY_STATE_ARM * fallen)
         rep.append(f"The other city-states arm up (+{CITY_STATE_ARM * fallen})")
-    # science, then Fall income and the outright win
+    # science, the outright win, then a fallen science city, then Fall income
     fall = turn % 2 == 1
     science = []  # who meets the science win this Fall
     for i, p in enumerate(P):
@@ -986,6 +986,11 @@ def resolve(g: dict) -> list[str]:
     if science:  # a tie: most cities, then most correct answers (§15.4a)
         w = max(science, key=lambda i: (sum(owner[c] == i for c in cities(g)), P[i]["correct"], random.Random(f"{g['seed']}-{i}").random()))
         g["over"], g["result"] = True, f"{P[w]['name']} wins by science"
+    if fall and not g["over"]:
+        for i, p in enumerate(P):
+            rival_homes = sum(owner[q["home"]] == i for j, q in enumerate(P) if j != i)
+            if 2 * sum(owner[c] == i for c in cities(g)) > len(cities(g)) and rival_homes >= min(2, len(P) - 1):
+                g["over"], g["result"] = True, f"{p['name']} wins outright: more than half the cities and two rival homes"
     if fall and not g["over"]:
         for c, st in g.get("seats", {}).items():
             o = owner[c]
@@ -1011,10 +1016,6 @@ def resolve(g: dict) -> list[str]:
                     P[o]["insight"] += min(5, 2 + years)
                 else:
                     P[o]["reserve"] += min(5, 2 + years)
-        for i, p in enumerate(P):
-            rival_homes = sum(owner[q["home"]] == i for j, q in enumerate(P) if j != i)
-            if 2 * sum(owner[c] == i for c in cities(g)) > len(cities(g)) and rival_homes >= min(2, len(P) - 1):
-                g["over"], g["result"] = True, f"{p['name']} wins outright: more than half the cities and two rival homes"
     # alliances run out
     for al in list(g["alliances"]):
         if al["ends"] is not None and turn >= al["ends"]:

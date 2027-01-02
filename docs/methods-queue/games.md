@@ -100,7 +100,7 @@ The games above were on random square grids. These were on the game's own Strait
 
 **Seed 26 (four players)**
 
-- **The win rules' order decided it:** on turn 24 Bo had 9 of 14 cities and two rival homes, enough for an outright win that same Fall. Cal's fallen science city counts first, so Cal won with one city and 30 points against 220.
+- **The win rules' order decided it:** on turn 24 Bo had 9 of 14 cities and two rival homes, enough for an outright win that same Fall. Cal's fallen science city counts first, so Cal won with one city and 30 points against 220. The order was then changed, so an outright win now counts ahead of a fallen science city.
 - **Everyone took the earliest slot left,** so starts were picked in roll order. The two scientists went east, and the other two got the west.
 - **Both science runs reached the end and failed:** each scientist's home fell on the Fall they would have won, after the science alerts had warned everyone.
 - **Nobody was knocked out,** unlike seed 25.

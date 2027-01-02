@@ -880,6 +880,11 @@ class Game:
                     p.sr_failed = True
                     if SEAT_FALLS:
                         self.seats[p.home] = [self.owner[p.home], -1]  # counting starts at the next Fall
+            if fall:
+                for p in self.players:
+                    if self.conquered(p):
+                        self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
+                        return
             if fall and SEAT_FALLS:
                 for t, st in self.seats.items():
                     o = self.owner[t]
@@ -905,10 +910,6 @@ class Game:
                             q.reserve += pay
                         if self.mode == "campaign" and isinstance(CITY_PAYS, int):
                             q.insight += CITY_PAYS
-                for p in self.players:
-                    if self.conquered(p):
-                        self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
-                        return
         # ties: cities, then correct answers (§15.4), then at random rather than by seat
         self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct, self.rng.random())).pid
 

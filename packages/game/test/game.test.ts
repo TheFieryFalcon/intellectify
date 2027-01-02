@@ -283,6 +283,14 @@ describe("winning", () => {
     expect(winWarnings(done.state)).toEqual([{ seat: A, kind: "science", winsTurn: 1 }]);
     expect(play(done.state).state.result).toMatchObject({ how: "science", winners: [A], places: [1, 2, 2] });
   });
+  it("counts an outright win ahead of a fallen science city", () => {
+    // Cy has held a fallen science city for one Fall, and Bo has 3 of the 5 cities.
+    const s = game({ own: { ur: [C, 9], elea: [B, 3], vienna: [B, 3], kyoto: [B, 3], toledo: [A, 3] }, turn: 3 });
+    s.fallen = [{ at: "ur", holder: C, falls: 1 }];
+    expect(play(s).state.result).toMatchObject({ how: "fallen", winners: [C] }); // Bo holds one rival home only
+    s.players[A]!.home = "kyoto"; // now Bo holds two
+    expect(play(s).state.result).toMatchObject({ how: "outright", winners: [B] });
+  });
   it("shares a place when every tie-break is level", () => {
     const s = game({ turn: 34 });
     expect(play(s).state.result).toMatchObject({ how: "score", winners: [A, B, C], places: [1, 1, 1] });
