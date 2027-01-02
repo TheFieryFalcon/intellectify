@@ -98,7 +98,7 @@ function tryOrder(s: GameState, seat: Seat, o: Order, spent: Spent): string | nu
   switch (o.kind) {
     case "tech": {
       const needs = techNeeds(o.tech);
-      const cost = techCost(o.tech, s.players.length);
+      const cost = techCost(o.tech, s.map);
       if (spent.techs.includes(o.tech)) return "You have it";
       if (needs && !spent.techs.includes(needs)) return `Needs ${needs}`;
       const short = cost - (p.insight - spent.insight);

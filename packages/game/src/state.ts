@@ -1,4 +1,4 @@
-import { RULES, scienceCost, type Tech } from "./rules.js";
+import { RULES, type Tech } from "./rules.js";
 import type { Alliance, GameMap, GameState, Player, Region, Seat } from "./types.js";
 
 export const isFall = (turn: number): boolean => turn % 2 === 1;
@@ -146,7 +146,7 @@ export function score(s: GameState, seat: Seat): number {
 export function scienceAlert(s: GameState, seat: Seat): number {
   const p = player(s, seat);
   if (!p.techs.includes("Printing Press") || p.techs.includes("Scientific Revolution")) return 0;
-  const cost = scienceCost(s.players.length);
+  const cost = s.map.scienceCost;
   return Math.max(0, ...RULES.scienceAlerts.filter((a) => p.insight * 100 >= a * cost));
 }
 

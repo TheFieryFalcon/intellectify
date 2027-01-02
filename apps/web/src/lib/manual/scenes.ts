@@ -201,6 +201,7 @@ export function play(id: SceneId): Played {
     cityNames: Object.fromEntries(regions.map((r) => [r, NAMED[r]!.city])),
     near: NEAR,
     sea: SEA,
+    scienceCost: 260,
     cities: has("city"),
     starts: regions,
   };

@@ -3,7 +3,7 @@ import { draftTurn, newDraft, newGame, pickForThem, pickStart, rollOrder, rollSt
 
 const STARTS = ["ur", "elea", "vienna", "fez", "toledo"];
 const map = (starts: Region[]): GameMap => ({
-  id: "test", version: "1.0", names: {}, near: Object.fromEntries(starts.map((r) => [r, []])), sea: {}, cities: starts, starts,
+  id: "test", version: "1.0", names: {}, near: Object.fromEntries(starts.map((r) => [r, []])), sea: {}, scienceCost: 260, cities: starts, starts,
 });
 const roll = (d: StartDraft, seat: Seat, n: number): StartDraft => {
   const r = rollStart(d, seat, n);

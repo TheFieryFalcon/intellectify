@@ -1,4 +1,5 @@
-import { RULES, TECHS, season, scienceCities, scienceCost, techCost, type Tier } from "@intellectify/game";
+import { RULES, TECHS, season, scienceCities, techCost, type Tier } from "@intellectify/game";
+import { MAPS } from "$lib/game/maps";
 
 /**
  * The numbers the manual may use, as `{{name}}` in an article (docs/change-of-state.md §12.1). All of them come from
@@ -6,6 +7,8 @@ import { RULES, TECHS, season, scienceCities, scienceCost, techCost, type Tier }
  */
 const times = (percent: number): string => String(percent / 100);
 const count = (n: number, what: string): string => (n === 1 ? `one ${what}` : `${n} ${what}s`);
+/** The Scientific Revolution costs one amount on the smallest map and another on the rest. */
+const scienceCosts = [...new Set(MAPS.map((m) => m.file.scienceCost))];
 const tiers: Tier[] = [1, 2, 3, 4];
 
 export const FACTS: Record<string, string> = Object.fromEntries(
@@ -40,13 +43,13 @@ export const FACTS: Record<string, string> = Object.fromEntries(
     "points.city": RULES.points.city,
     "points.region": RULES.points.region,
     homes: RULES.outrightHomes,
-    "science.small": scienceCost(4),
-    "science.large": scienceCost(5),
+    "science.small": scienceCosts[0]!,
+    "science.large": scienceCosts[1]!,
     "science.cities": scienceCities(7),
     "science.alerts": RULES.scienceAlerts.map((a) => `${a}%`).join(" and "),
     fallenFalls: RULES.fallenCityFalls,
     missed: RULES.missedForBot,
     skipHours: RULES.skipAfterHours,
-    ...Object.fromEntries(TECHS.filter((t) => t !== "Scientific Revolution").map((t) => [`cost.${t}`, techCost(t, 3)])),
+    ...Object.fromEntries(TECHS.filter((t) => t !== "Scientific Revolution").map((t) => [`cost.${t}`, techCost(t, MAPS[0]!.map)])),
   }).map(([k, v]) => [k, String(v)]),
 );

@@ -121,7 +121,7 @@ export function orderLabel(s: GameState, o: Order, you: Seat): { where: string; 
     case "gift":
       return { where: s.players[o.who]!.name, what: "Gift", count: o.troops };
     case "tech":
-      return { where: o.tech, what: `Research, ${techCost(o.tech, s.players.length)} Insight` };
+      return { where: o.tech, what: `Research, ${techCost(o.tech, s.map)} Insight` };
     case "break":
       return { where: s.players[o.who]!.name, what: "Break alliance" };
     case "income":

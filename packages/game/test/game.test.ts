@@ -16,6 +16,7 @@ const MAP: GameMap = {
   names: { ur: "Ur", samos: "Samos", elea: "Elea", toledo: "Toledo", fez: "Fez", vienna: "Vienna", kyoto: "Kyoto" },
   near,
   sea: { ur: ["vienna"], vienna: ["ur"] },
+  scienceCost: 260,
   cities: ["ur", "elea", "vienna", "kyoto", "toledo"],
   starts: ["ur", "elea", "vienna"],
 };

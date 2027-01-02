@@ -30,8 +30,8 @@ describe("map files", () => {
   it("has no name for both a city and a region", () => expect(pool.cities.filter((n) => pool.regions.includes(n))).toEqual([]));
 
   it("finds mountains on regions, crossings into homes, and too few starts", () => {
-    const bad: MapFile = { ...strait, mountains: [[6, 0], [1, 0]], crossings: [["paris", "krakow"]], starts: ["paris", "florence", "baghdad"], cityStates: [...strait.cityStates, "samarkand", "alexandria"] };
-    expect(mapFileProblems(bad)).toEqual(["Mountain 6,0 is on another tile", "Mountain 1,0 isn't on the grid", "paris: a sea crossing into a home city", "Too few starts for its players"]);
+    const bad: MapFile = { ...strait, scienceCost: 0, mountains: [[6, 0], [1, 0]], crossings: [["paris", "krakow"]], starts: ["paris", "florence", "baghdad"], cityStates: [...strait.cityStates, "samarkand", "alexandria"] };
+    expect(mapFileProblems(bad)).toEqual(["Mountain 6,0 is on another tile", "Mountain 1,0 isn't on the grid", "paris: a sea crossing into a home city", "No cost for the Scientific Revolution", "Too few starts for its players"]);
   });
 });
 
@@ -93,22 +93,23 @@ describe("Strait", () => {
 describe("Crossroads", () => {
   const crossroads = files.find((f) => f.id === "crossroads")!;
   const map = readMap(crossroads);
-  const heartland = ["croton", "lydia", "constantinople", "macedon", "thrace", "athens", "miletus"];
-  const passes = ["bohemia", "hungary", "umbria", "edessa", "rhodes"];
-  it("has 63 regions, 21 cities, and 6 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([63, 21, 6]));
+  const heartland = ["delphi", "thrace", "macedon", "pergamon", "anatolia", "athens", "ephesus"];
+  const passes = ["vienna", "hungary", "umbria", "cappadocia", "caria"];
+  it("has 63 regions, 21 cities, and 7 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([63, 21, 7]));
   it("has a heartland that only the five passes lead into", () => {
-    expect(new Set(steps(map.near, "lydia", passes).keys())).toEqual(new Set(heartland));
-    for (const p of passes) expect(steps(map.near, "lydia", passes.filter((x) => x !== p)).size, p).toBeGreaterThan(heartland.length);
+    expect(new Set(steps(map.near, "pergamon", passes).keys())).toEqual(new Set(heartland));
+    for (const p of passes) expect(steps(map.near, "pergamon", passes.filter((x) => x !== p)).size, p).toBeGreaterThan(heartland.length);
   });
-  it("keeps every start outside, 3 or 4 steps from the heartland", () => {
-    for (const s of map.starts) {
+  it("keeps every start outside, one on a pass and the rest 3 or 4 steps from the heartland", () => {
+    expect(map.starts.filter((s) => passes.includes(s))).toEqual(["vienna"]);
+    for (const s of map.starts.filter((s) => s !== "vienna")) {
       const d = steps(map.near, s);
       expect([3, 4], s).toContain(Math.min(...heartland.map((r) => d.get(r)!)));
     }
   });
   it("has a way around by land, with every pass shut", () => {
-    const outside = steps(map.near, map.starts[0]!, passes);
-    for (const s of map.starts) expect(outside.has(s), s).toBe(true);
+    const outside = steps(map.near, "paris", passes);
+    for (const s of map.starts.filter((s) => s !== "vienna")) expect(outside.has(s), s).toBe(true);
   });
   it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(crossroads));
   it("has room for 10 colonies or more, 2 of them within 3 of every start", () => {

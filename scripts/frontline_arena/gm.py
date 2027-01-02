@@ -188,7 +188,7 @@ def map_text(g):
 def setup_files(game, g):
     """RULES.md for everyone and briefs/<L>.md for each player, filled in for this game."""
     P = g["players"]; n = len(P); D = os.path.abspath(game)
-    sr = f.SR_COST[n]
+    sr = f.tech_cost(g, "Scientific Revolution")
     two = f.SR_CITIES.get(n, 1) > 1
     var = {"N_WORD": NUMBER[n], "ROSTER": ", ".join(f"{p['letter']} {p['name']}" for p in P), "TURNS": TURNS,
            "SR": sr, "A60": sr * 60 // 100, "A80": sr * 80 // 100,

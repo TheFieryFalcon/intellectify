@@ -58,7 +58,7 @@ export function resolve(before: GameState, submissions: Submissions): Resolved {
   });
   each("tech", (o, seat) => {
     const p = player(s, seat);
-    p.insight -= techCost(o.tech, s.players.length);
+    p.insight -= techCost(o.tech, s.map);
     p.techs.push(o.tech);
     if (o.tech === "Scientific Revolution") p.scienceTurn = turn;
   });

@@ -154,7 +154,7 @@ export class Board {
     const why = checkOrders(this.game, this.you, [...this.orders, { kind: "tech", tech }]).at(-1)!;
     return why ? { state: "no", why } : { state: "open", why: null };
   }
-  techPrice = (tech: Tech): number => techCost(tech, this.game.players.length);
+  techPrice = (tech: Tech): number => techCost(tech, this.game.map);
 
   /** What city income is paid in this Fall. */
   get income(): "troops" | "insight" {

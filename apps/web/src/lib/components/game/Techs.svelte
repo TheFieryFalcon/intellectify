@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The nine techs, left to right along what each needs (docs/change-of-state.md §13). */
-  import { RULES, scienceCost, seats, type Tech } from "@intellectify/game";
+  import { RULES, seats, type Tech } from "@intellectify/game";
   import type { Board } from "$lib/game/board.svelte";
   import { TECH_EFFECTS } from "$lib/game/view";
   import Avatar from "./Avatar.svelte";
@@ -10,7 +10,7 @@
   const s = $derived(board.game);
   const owners = (t: Tech) => seats(s).filter((q) => s.players[q]!.techs.includes(t));
   const have = $derived(board.left.insight);
-  const cost = $derived(scienceCost(s.players.length));
+  const cost = $derived(s.map.scienceCost);
 </script>
 
 {#snippet node(t: Tech)}

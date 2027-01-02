@@ -32,6 +32,7 @@
 
   const ALL = [...PEOPLE, ...MORE_PEOPLE];
   /** A bigger table, for the screens that have one. */
+  // Their seeds are games where nobody is out yet and you hold a few cities.
   const big = $derived(screen.endsWith("-5") ? ALL.slice(0, 5) : screen.endsWith("-7") ? ALL : null);
   const log = sampleGame();
   const end = log.at(-1)!.after;
@@ -39,7 +40,7 @@
   const ordering = { supply: { step: "done" } } as const;
   const table = $derived(
     new SampleTable(
-      big && screen.startsWith("orders") ? { ...sampleView(sampleGame(undefined, big), LATE - 3, big), ...ordering, submitted: [1, 2, 3, 4], skipVotes: {}, typing: [] } : screen === "orders" ? { ...sampleView(log), ...ordering } : screen === "fall" ? { ...sampleView(log, LATE), ...ordering, messages: [], submitted: [1], hours: 3, skipVotes: {} } : sampleView(log),
+      big && screen.startsWith("orders") ? { ...sampleView(sampleGame(big.length === 5 ? 65 : 58, big), LATE - 3, big), ...ordering, submitted: [1, 2, 3, 4], skipVotes: {}, typing: [] } : screen === "orders" ? { ...sampleView(log), ...ordering } : screen === "fall" ? { ...sampleView(log, LATE), ...ordering, messages: [], submitted: [1], hours: 3, skipVotes: {} } : sampleView(log),
     ),
   );
 

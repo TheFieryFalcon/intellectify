@@ -52,7 +52,7 @@ FORT_COST, COLONY_COST, MAX_COLONIES = 10, 10, 3
 GIFT_CAP = 5
 INFAMY_MULT = 1.2  # the betrayed player against their betrayer, attacking or defending, for the Infamy turns
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break, whatever Infamy was agreed
-SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution: Strait, Crossroads, Continents
+SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution, on generated maps; the game's own maps carry theirs
 SEAT_FALLS = 2  # a fallen science home: whoever holds it at this many Falls in a row wins
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continents needs a second
 SR_ALERTS = (60, 80)  # Insight is private; everyone is told when a player with the Printing Press reaches these % of it
@@ -190,7 +190,7 @@ def load_map(name: str) -> dict:
     at = {t: r for r, t in tiles.items()}
     near = {r: [at[(x + a, y + b)] for a, b in HEX_NEXT if (x + a, y + b) in at] for r, (x, y) in tiles.items()}
     sea = {r: [b if a == r else a for a, b in m["crossings"] if r in (a, b)] for r in tiles}
-    return {"name": m["name"], "players": m["players"], "tiles": {r: list(t) for r, t in tiles.items()}, "mountains": m["mountains"],
+    return {"name": m["name"], "players": m["players"], "scienceCost": m["scienceCost"], "tiles": {r: list(t) for r, t in tiles.items()}, "mountains": m["mountains"],
             "near": near, "sea": sea, "starts": m["starts"], "cities": m["starts"] + m["cityStates"]}
 
 
@@ -593,7 +593,7 @@ def science_alert(g: dict, i: int) -> int:
 
 def tech_cost(g: dict, name: str) -> int:
     if name == "Scientific Revolution":
-        return SR_COST[len(g["players"])]
+        return g["map"].get("scienceCost") or SR_COST[len(g["players"])]
     return TECHS[name][0]
 
 
