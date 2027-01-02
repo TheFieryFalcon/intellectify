@@ -56,10 +56,10 @@ export function mapFileProblems(file: MapFile): string[] {
   try {
     const map = readMap(file);
     out.push(...mapProblems(map));
-    // Whichever starts are left over, every home has a rival it can reach without Navigation.
+    // At a full table, whichever starts are left over, every home has a rival it can reach without Navigation.
     for (const land of lands(map)) {
       const homes = land.filter((r) => map.starts.includes(r));
-      if (homes.length && homes.length - (map.starts.length - least) < 2) out.push(`${homes.join(", ")}: a player could be alone on this land`);
+      if (homes.length && homes.length - (map.starts.length - most) < 2) out.push(`${homes.join(", ")}: a player could be alone on this land`);
     }
     const sites = colonySites(map);
     for (const [r, { city }] of Object.entries(file.regions))

@@ -126,7 +126,7 @@ describe("Continents", () => {
   const map = readMap(continents);
   const all = lands(map);
   it("has 81 regions, 27 cities, and 8 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([81, 27, 8]));
-  it("has two home continents with 4 starts each, and a middle one and two groups of islands with none", () => {
+  it("has home continents with 4 starts each, and a middle one and two groups of islands with none", () => {
     expect(all.map((l) => l.length)).toEqual([32, 30, 13, 3, 3]);
     expect(all.map((l) => l.filter((r) => map.starts.includes(r)).length)).toEqual([4, 4, 0, 0, 0]);
   });
@@ -140,9 +140,9 @@ describe("Continents", () => {
     for (const home of all.slice(0, 2)) expect(continents.crossings.filter((c) => c.some((r) => home.includes(r)) && c.some((r) => all[2]!.includes(r))).length).toBeGreaterThanOrEqual(3);
   });
   it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(continents));
-  it("can't leave a player alone on their land", () => {
-    const [west] = all;
-    const bad: MapFile = { ...continents, starts: map.starts.filter((r) => !west!.includes(r)).concat(map.starts.filter((r) => west!.includes(r)).slice(0, 2)), cityStates: [...continents.cityStates, ...map.starts.filter((r) => west!.includes(r)).slice(2)], players: [5, 6] };
-    expect(mapFileProblems(bad).filter((p) => p.endsWith("a player could be alone on this land")).length).toBe(1);
+  it("can't leave a player alone on their land at a full table", () => {
+    const west = map.starts.filter((r) => all[0]!.includes(r));
+    const bad: MapFile = { ...continents, starts: map.starts.filter((r) => !west.slice(2).includes(r)), cityStates: [...continents.cityStates, ...west.slice(2)], players: [4, 5] };
+    expect(mapFileProblems(bad).filter((p) => p.endsWith("a player could be alone on this land"))).toEqual([`${west.slice(0, 2).join(", ")}: a player could be alone on this land`]);
   });
 });
