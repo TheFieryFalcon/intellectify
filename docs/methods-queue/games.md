@@ -69,12 +69,13 @@ Changes 1, 2 and 6 only make the rules and orders clearer. Changes 3, 4 and 5 af
 
 ## On Strait
 
-The games above were on random square grids. These were on the game's own Strait map. Seed 23 had three questions a turn, which was the rule then, and seed 24 had one.
+The games above were on random square grids. These were on the game's own Strait map. Seed 23 had three questions a turn, which was the rule then, and seeds 24 and 25 had one. Seed 25 was the first where luck was rolled twice for half the pay each.
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
 | 23 | 3 | 2027-01-02 03:15 | Bo (warmonger), points | 35 | Bo 36, Cal 21, Ada 7 | 708k | Ada sat on 3 cities behind a pact with Cal and banked Insight while Bo and Cal fought over the west. Cal led with 28 points on turn 17, then broke the pact on turn 20, the turn after the 75% alert, and took Ada's home with 144 troops. That stopped the science win but left the west open, and Bo went from 10 points to 30 by turn 22. On turn 27 Bo held 8 of 14 cities and both rival homes, enough for an outright win that Fall. Cal saw it and took Constantinople and Baghdad on turn 28. |
 | 24 | 4 | 2027-01-02 03:36 | Cal (schemer), outright | 18 | Cal 30, Bo 15, Dev 12, Ada 5 | 591k | One question a turn. Dev got four questions in a row wrong, on turns 8 to 11, and earned nothing. Cal broke their pact on turn 11 and took Dev's home on turn 12 with an army of 66. Ada banked science and passed 75% on turn 14, and Bo walked 192 troops to Ada's border to stop it, leaving their own cities empty. Cal researched Navigation, sent 80 troops from Leiden across the sea to Khorasan on turn 16, and took Samarkand, Krakow, and Hangzhou together on turn 18. Ada had urged Cal to do it, and no message said it could win outright. |
+| 25 | 4 | 2027-01-02 04:07 | Bo (warmonger), outright | 20 | Bo 41, Cal 25, Ada 0 (out turn 14), Dev 0 (out turn 9) | 606k | Dev held still beside Bo, who built up 52 troops and took Oxford from Dev's 44 on turn 6, then Dev's home on turn 8. Cal and Ada kept telling Dev that Bo's own home was empty, and neither went for it. Cal took Ada's home on turn 10 with 70 troops. Bo needed one of Cal's two home cities from turn 16, and took Baghdad with 100 on turn 20 while Cal's reserve went to Samarkand. |
 
 **Seed 23 (three players)**
 
@@ -89,6 +90,12 @@ The games above were on random square grids. These were on the game's own Strait
 - **Nobody crossed by land:** Constantinople and Armenia, the two land routes between the coasts, were never taken.
 - **Luck was uneven with one question a turn:** Dev got 8 of 18 right, Bo 11, Ada 13, and Cal 14. Dev had two runs of four turns with nothing earned, and lost their home right after the first. The script marks answers at random, and Dev stayed on Tier 4 through most of both runs. Real students would drop to an easier tier, so this says little about one question a turn. Luck didn't settle the order, though: Ada earned the most, 330 against Cal's 228, and came last.
 - **The win warning wouldn't have helped:** it shows when a player is one capture away, and Cal took the last three cities in one turn. The prototype doesn't have the warning.
+
+**Seed 25 (four players)**
+
+- **Both scientists went out early:** Dev on turn 9 and Ada on turn 14, each to the aggressive player next door. Neither built a fort.
+- **Few turns earned nothing:** 9 of 63, and none of Cal's 20.
+- **Tier 3 was the usual choice:** 54 of 63 answers, with Tier 4 only 4 times.
 
 ## Needs the Owner
 
