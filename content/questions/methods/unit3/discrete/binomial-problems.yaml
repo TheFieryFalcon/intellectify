@@ -1834,48 +1834,54 @@
 
 # Extra questions, 25 December 2026
 
-# Rating: finds that the unknown probability cancels from a condition on a total; nearest anchor: groups with no labels (1590).
-- id: meth.discrete.binomial-problems.a-probability-you-dont-need
-  title: "A Probability You Don't Need"
+# Rating: conditions on a clear result one cow at a time, then sees that what is left is binomial; nearest anchor: derangements of 5 (1600).
+- id: meth.discrete.binomial-problems.every-test-was-clear
+  title: "Every Test Was Clear"
   skills: { primary: meth.discrete.binomial-problems }
   subsection: "Conditional binomial probabilities"
   rating: 1590
   requiresCalculator: true
-  responseSkills: { calculation: 1530, reasoning: 1590, reading: 1540 }
+  responseSkills: { calculation: 1530, reasoning: 1580, reading: 1550 }
   variants:
-    - { m: 8, n: 12, T: 20, k: 3, j: 2, i: 1, a: 28, b: 12, c: 1140, K: '0.2947', s: 17, u: 6, v: 11 }
-    - { m: 10, n: 20, T: 30, k: 4, j: 2, i: 2, a: 45, b: 190, c: 27405, K: '0.3120', s: 26, u: 8, v: 18 }
-    - { m: 6, n: 9, T: 15, k: 3, j: 2, i: 1, a: 15, b: 9, c: 455, K: '0.2967', s: 12, u: 4, v: 8 }
-    - { m: 12, n: 18, T: 30, k: 4, j: 3, i: 1, a: 220, b: 18, c: 27405, K: '0.1445', s: 26, u: 9, v: 17 }
+    - { n: 20, p: '0.05', r: '0.9', R: 90, h: '0.95', f: '0.1', o: '0.005', t: '0.955', k: '0.900336120891', K: '0.9003', e: '0.104712041885', E: '0.105' }
+    - { n: 30, p: '0.04', r: '0.8', R: 80, h: '0.96', f: '0.2', o: '0.008', t: '0.968', k: '0.779607972938', K: '0.7796', e: '0.247933884298', E: '0.248' }
+    - { n: 12, p: '0.1', r: '0.85', R: 85, h: '0.9', f: '0.15', o: '0.015', t: '0.915', k: '0.820081442598', K: '0.8201', e: '0.196721311475', E: '0.197' }
+    - { n: 40, p: '0.02', r: '0.75', R: 75, h: '0.98', f: '0.25', o: '0.005', t: '0.985', k: '0.815818985355', K: '0.8158', e: '0.203045685279', E: '0.203' }
   stem: |
-    Two buses take a school to camp, with {{m}} students on the first bus and {{n}} on the second. Each student forgets to bring a hat with the same probability, independently of the others. Nobody knows what this probability is.
+    A vet tests a herd of {{n}} cows for a disease. Each cow has the disease with probability {{p}}, independently of the others. The test finds the disease in {{R}}% of the cows that have it, and it never gives a positive result for a healthy cow. The results for different cows are independent.
 
-    Altogether, exactly {{k}} students forgot their hats. Find the probability that exactly {{j}} of them were on the first bus. Give your answer correct to 4 decimal places.
+    All {{n}} results are negative.
   parts:
     - id: a
+      prompt: Find the probability that none of the cows has the disease. Give your answer correct to 4 decimal places.
       marks: 4
-      answer: { type: numeric, key: '\frac{ {{a}} \times {{b}} }{ {{c}} }', rounding: probability }
+      rating: 1580
+      answer: { type: numeric, key: '{{k}}', rounding: probability }
+    - id: b
+      prompt: Find the expected number of cows in this herd that have the disease, now that the results are known. Give your answer correct to 3 decimal places.
+      marks: 2
+      rating: 1590
+      answer: { type: numeric, key: '{{e}}', places: 3 }
   solution: |
-    Let $p$ be the unknown probability, and $q = 1 - p$.
+    **(a)** First look at one cow. There are two ways for its result to be negative:
 
-    For exactly {{j}} on the first bus and {{k}} altogether, there must be {{j}} on the first bus and {{i}} on the second. The buses are independent, so this has probability
-    $$\binom{ {{m}} }{ {{j}} }p^{{j}}q^{{u}} \times \binom{ {{n}} }{ {{i}} }p^{{i}}q^{ {{v}} } = {{a}} \times {{b}} \times p^{{k}}q^{ {{s}} }.$$
+    - it is healthy, with probability ${{h}}$
+    - it has the disease and the test misses it, with probability ${{p}} \times {{f}} = {{o}}$.
 
-    The condition is that exactly {{k}} of all {{T}} students forgot their hats:
-    $$\binom{ {{T}} }{ {{k}} }p^{{k}}q^{ {{s}} } = {{c}}\,p^{{k}}q^{ {{s}} }.$$
+    So a negative result has probability ${{h}} + {{o}} = {{t}}$. All {{n}} results are negative with probability ${{t}}^{ {{n}} }$.
 
-    Divide. The powers of $p$ and $q$ are the same on the top and the bottom, so they cancel:
-    $$\frac{ {{a}} \times {{b}} }{ {{c}} } \approx {{K}}.$$
+    If every cow is healthy, all the results are certain to be negative. So "every cow is healthy and every result is negative" has probability ${{h}}^{ {{n}} }$. The conditional probability is
+    $$\frac{ {{h}}^{ {{n}} } }{ {{t}}^{ {{n}} } } = \left(\frac{ {{h}} }{ {{t}} }\right)^{ {{n}} } \approx {{K}}.$$
 
-    So $p$ isn't needed. Once we know that {{k}} students forgot their hats, every group of {{k}} students is equally likely to be the one that did.
+    **(b)** A cow with a negative result has the disease with probability $\dfrac{ {{o}} }{ {{t}} }$. The cows are independent, so the number that have the disease is binomial, with {{n}} trials and this probability. Its mean is
+    $${{n}} \times \frac{ {{o}} }{ {{t}} } \approx {{E}}.$$
   verify: |
-    def answers(m, n, k, j, **rest):
-        p = symbols("p", positive=True)
-        P = lambda N0, x: binomial(N0, x)*p**x*(1 - p)**(N0 - x)
-        total = sum(P(m, x)*P(n, k - x) for x in range(0, k + 1))
-        r = cancel(P(m, j)*P(n, k - j)/total)
-        assert not r.free_symbols
-        return {"a": r}
+    def answers(n, p, r, **rest):
+        p, r = Rational(p), Rational(r)
+        # Count the cows with the disease first. All of them must be missed.
+        joint = [binomial(n, x)*p**x*(1 - p)**(n - x)*(1 - r)**x for x in range(n + 1)]
+        total = sum(joint)
+        return {"a": N(joint[0]/total, 15), "b": N(sum(x*w for x, w in enumerate(joint))/total, 15)}
 
 # Rating: an "all work" inequality that rounds down, then again with a probability worked out first; nearest anchor: vowels together (1450).
 - id: meth.discrete.binomial-problems.how-many-parts-at-most
@@ -2020,59 +2026,75 @@
         a = decides(Rational(1, 2))
         return {"a": N(a, 15), "b": N(decides(Rational(str(p))), 15), "c": N(1 - (1 - a)**m, 15)}
 
-# Rating: one idea, comparing a probability with an expected value term by term; nearest: Specialist proofs near 1640. Methods Tier 5 (§7).
-- id: meth.discrete.binomial-problems.no-more-than-the-mean
-  title: "A Quick Limit on a Small Risk"
+# Rating: one idea, turning an inequality for whole numbers into one for expected values, with the inequality given; nearest: Specialist proofs near 1650. Methods Tier 5 (§7).
+- id: meth.discrete.binomial-problems.how-good-is-the-estimate
+  title: "How Good Is the Quick Estimate?"
   skills: { primary: meth.discrete.binomial-problems }
-  subsection: "Finding n or p"
-  rating: 1700
-  responseSkills: { calculation: 1400, reasoning: 1690, proof: 1700 }
+  subsection: "Binomial models in context"
+  rating: 1720
+  responseSkills: { calculation: 1400, reasoning: 1710, proof: 1720 }
   variants:
-    - { p: '0.00002', c: 1, C: '0.01', k: 500 }
-    - { p: '0.00005', c: 2, C: '0.02', k: 400 }
-    - { p: '0.0004', c: 5, C: '0.05', k: 125 }
+    - { n: 51, N: 50, p: '0.002', e: '0.102', k: '0.0051' }
+    - { n: 41, N: 40, p: '0.005', e: '0.205', k: '0.0205' }
+    - { n: 101, N: 100, p: '0.001', e: '0.101', k: '0.00505' }
+    - { n: 26, N: 25, p: '0.01', e: '0.26', k: '0.0325' }
   stem: |
-    Let $X \sim \text{Bin}(n, p)$, where $0 < p < 1$.
+    Let $X \sim \text{Bin}(n, p)$. When $p$ is small, $np$ is a quick estimate of $P(X \ge 1)$. It is never too small. This question finds how much too large it can be.
+
+    You may use $E(X) = np$ and $\text{Var}(X) = np(1 - p)$.
   parts:
     - id: a
-      prompt: By comparing the sums for $P(X \ge 1)$ and $E(X)$, prove that $P(X \ge 1) \le np$.
-      marks: 3
-      rating: 1700
+      prompt: |
+        Show that $E\left(X(X - 1)\right) = n(n - 1)p^2$.
+      marks: 2
+      rating: 1540
       rubric:
         criteria:
-          - { id: sums, description: "Writes P(X ≥ 1) as the sum of P(X = x), and E(X) as the sum of x P(X = x), for x from 1 to n", points: 1, dimension: reasoning }
-          - { id: compare, description: "Compares the sums term by term, using x ≥ 1 and that probabilities aren't negative", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes that P(X ≥ 1) ≤ E(X), and uses E(X) = np", points: 1, dimension: proof }
+          - { id: split, description: "Writes E(X(X − 1)) as E(X²) − E(X), and finds E(X²) from the variance and the mean (or works from the sum for the expected value)", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Simplifies to n(n − 1)p²", points: 1, dimension: proof }
     - id: b
-      prompt: Deduce that $(1 - p)^n \ge 1 - np$.
-      rating: 1500
+      prompt: |
+        Explain why $x - \dfrac{x(x - 1)}{2} \le 1$ for every whole number $x \ge 1$. Deduce that
+        $$P(X \ge 1) \ge np - \frac{n(n - 1)p^2}{2}.$$
+      marks: 4
+      rating: 1720
       rubric:
         criteria:
-          - { id: complement, description: "Uses P(X ≥ 1) = 1 − (1 − p)ⁿ in part (a), and rearranges", points: 1, dimension: proof }
+          - { id: whole, description: "Explains the inequality for whole numbers (e.g. 1 minus the left side is (x − 1)(x − 2)/2, which is never negative for a whole number x; or checks x = 1 and x = 2 and shows that the left side is at most 0 from x = 3)", points: 1, dimension: reasoning }
+          - { id: multiply, description: "Multiplies the inequality by P(X = x), which isn't negative, and adds over x from 1 to n (or compares expected values)", points: 1, dimension: reasoning }
+          - { id: recognize, description: "Recognizes the sums as P(X ≥ 1), E(X), and half of E(X(X − 1)), where x = 0 adds nothing", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Uses E(X) = np and part (a) to reach the result", points: 1, dimension: proof }
     - id: c
-      prompt: Each time a safety switch is used, it fails with probability {{p}}, independently of the other times. What is the greatest number of uses for which part (a) guarantees that the probability of any failure is at most {{c}}%?
-      rating: 1390
-      answer: { type: numeric, key: '{{k}}' }
+      prompt: |
+        Each time a switch is used, it fails with probability {{p}}, independently of the other times. The probability of at least one failure in {{n}} uses is estimated as ${{n}} \times {{p}} = {{e}}$. By part (b), what is the most that this estimate can be too large by? Give the exact value.
+      rating: 1440
+      answer: { type: numeric, key: '{{k}}', form: [exact] }
   solution: |
-    **(a)** Write both as sums. The value $x = 0$ adds nothing to the mean, so
-    $$P(X \ge 1) = \sum_{x = 1}^n P(X = x), \qquad E(X) = \sum_{x = 1}^n x \times P(X = x).$$
+    **(a)** Since $X(X - 1) = X^2 - X$, its expected value is $E(X^2) - E(X)$. The variance is $E(X^2) - \left(E(X)\right)^2$, so $E(X^2) = np(1 - p) + n^2p^2$. So
+    $$E\left(X(X - 1)\right) = np(1 - p) + n^2p^2 - np = n^2p^2 - np^2 = n(n - 1)p^2.$$
 
-    In each term $x \ge 1$, and $P(X = x)$ isn't negative. So $P(X = x) \le x \times P(X = x)$. Every term of the first sum is at most the matching term of the second. So
-    $$P(X \ge 1) \le E(X) = np.$$
+    **(b)** Take the left side away from 1:
+    $$1 - x + \frac{x(x - 1)}{2} = \frac{x^2 - 3x + 2}{2} = \frac{(x - 1)(x - 2)}{2}.$$
 
-    **(b)** "At least one" is the complement of "none", so $P(X \ge 1) = 1 - (1 - p)^n$. By (a), $1 - (1 - p)^n \le np$. Rearrange to get
-    $$(1 - p)^n \ge 1 - np.$$
+    For $x = 1$ and $x = 2$ this is 0. For a larger whole number both brackets are positive. So it is never negative, which proves the inequality.
 
-    **(c)** With $n$ uses, (a) says that the probability of at least one failure is at most ${{p}}n$. This is at most {{C}} when
-    $$n \le \frac{ {{C}} }{ {{p}} } = {{k}}.$$
+    Now multiply the inequality by $P(X = x)$, which isn't negative, and add for $x = 1, 2, \ldots, n$:
+    $$\sum_{x = 1}^n x\,P(X = x) - \frac{1}{2}\sum_{x = 1}^n x(x - 1)P(X = x) \le \sum_{x = 1}^n P(X = x).$$
 
-    So it is guaranteed for up to {{k}} uses, and no power has to be worked out.
+    The right side is $P(X \ge 1)$. On the left, $x = 0$ would add nothing to either sum, so they are $E(X)$ and $E\left(X(X - 1)\right)$. By part (a),
+    $$np - \frac{n(n - 1)p^2}{2} \le P(X \ge 1).$$
+
+    **(c)** By (b), $np$ is more than the true probability by at most
+    $$\frac{n(n - 1)p^2}{2} = \frac{ {{n}} \times {{N}} \times {{p}}^2}{2} = {{k}}.$$
+
+    This is small compared with the estimate, {{e}}.
   verify: |
-    def answers(p, c, **rest):
+    def answers(n, p, **rest):
         p = Rational(p)
-        n = floor(Rational(c, 100)/p)
-        assert 1 - (1 - p)**n <= n*p
-        return {"c": n}
+        P = [binomial(n, x)*p**x*(1 - p)**(n - x) for x in range(n + 1)]
+        most = sum(x*(x - 1)*w for x, w in enumerate(P))/2
+        assert 0 <= n*p - (1 - P[0]) <= most
+        return {"c": most}
 
 # Rating: solves an "at least one" inequality and compares it with a common guess; nearest anchor: vowels together (1450).
 - id: meth.discrete.binomial-problems.who-shares-your-birthday

@@ -1940,50 +1940,49 @@
         p = Rational(wins, n**2)
         return {"a": p, "b": W*p - W*(1 - p)}
 
-# Rating: turns three facts into three equations, one of them through E(X²); nearest anchor: a three-set Venn count (1420) and longer.
-- id: meth.discrete.expectation.three-facts-three-unknowns
-  title: "Three Facts for Three Probabilities"
+# Rating: sees that the change in the mean gives one probability by itself; nearest anchor: a three-set Venn count (1420).
+- id: meth.discrete.expectation.one-prize-gets-bigger
+  title: "One Prize Gets Bigger"
   skills: { primary: meth.discrete.expectation }
   subsection: "Finding unknown probabilities"
-  rating: 1450
-  responseSkills: { calculation: 1430, reasoning: 1440 }
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1400 }
   variants:
-    - { m: '1.4', v: '1.24', s: '3.2', a: '0.2', b: '0.5', c: '0.3', d: '1.8', M: '1.96' }
-    - { m: '0.9', v: '0.69', s: '1.5', a: '0.3', b: '0.6', c: '0.1', d: '0.6', M: '0.81' }
-    - { m: '1.9', v: '1.29', s: '4.9', a: '0.1', b: '0.4', c: '0.5', d: '3', M: '3.61' }
-    - { m: '1.4', v: '1.84', s: '3.8', a: '0.4', b: '0.2', c: '0.4', d: '2.4', M: '1.96' }
+    - { T: 5, U: 9, m: '2.30', M: '3.10', g: 4, D: '0.8', c: '0.2', s: '0.8', r: '1.3', b: '0.5', a: '0.3' }
+    - { T: 10, U: 15, m: '2.20', M: '2.70', g: 5, D: '0.5', c: '0.1', s: '0.9', r: '1.2', b: '0.3', a: '0.6' }
+    - { T: 6, U: 10, m: '2.70', M: '3.90', g: 4, D: '1.2', c: '0.3', s: '0.7', r: '0.9', b: '0.2', a: '0.5' }
+    - { T: 20, U: 30, m: '2.20', M: '2.70', g: 10, D: '0.5', c: '0.05', s: '0.95', r: '1.2', b: '0.25', a: '0.7' }
   stem: |
-    A random variable $X$ takes only the values 0, 1 and 3, with probabilities $a$, $b$ and $c$. Its mean is {{m}} and its variance is {{v}}.
+    Every spin of a wheel pays \$1, \$2, or \${{T}}, and the mean payment is \${{m}}. If the \${{T}} prize is raised to \${{U}} and nothing else changes, the mean payment becomes \${{M}}.
   parts:
     - id: a
-      prompt: $a =$
-      rating: 1450
-      answer: { type: numeric, key: '{{a}}' }
-    - id: b
-      prompt: $b =$
-      rating: 1450
-      answer: { type: numeric, key: '{{b}}' }
-    - id: c
-      prompt: $c =$
-      rating: 1440
+      prompt: Find the probability of winning the top prize.
+      marks: 2
+      rating: 1430
       answer: { type: numeric, key: '{{c}}' }
+    - id: b
+      prompt: Find the probability of winning \$1.
+      marks: 2
+      rating: 1440
+      answer: { type: numeric, key: '{{a}}' }
   solution: |
-    The mean gives
-    $$b + 3c = {{m}}.$$
+    Let the probabilities of \$1, \$2, and the top prize be $a$, $b$, and $c$.
 
-    For a second equation, use $\text{Var}(X) = E(X^2) - \mu^2$. So $E(X^2) = {{v}} + {{m}}^2 = {{v}} + {{M}} = {{s}}$, which gives
-    $$b + 9c = {{s}}.$$
+    **(a)** The two means are
+    $$a + 2b + {{T}}c = {{m}} \qquad \text{and} \qquad a + 2b + {{U}}c = {{M}}.$$
 
-    Subtract the first from the second: $6c = {{d}}$, so $c = {{c}}$. Then $b = {{m}} - 3 \times {{c}} = {{b}}$.
+    Only the last term is different. Subtract: ${{g}}c = {{D}}$, so $c = {{c}}$.
 
-    The probabilities add to 1, so $a = 1 - {{b}} - {{c}} = {{a}}$.
+    **(b)** The probabilities add to 1, so $a + b = 1 - {{c}} = {{s}}$. The first mean gives $a + 2b = {{m}} - {{T}} \times {{c}} = {{r}}$.
+
+    Subtract again: $b = {{r}} - {{s}} = {{b}}$. So $a = {{s}} - {{b}} = {{a}}$.
   verify: |
-    def answers(m, v, **rest):
+    def answers(T, U, m, M, **rest):
         a, b, c = symbols("a b c")
-        m, v = Rational(str(m)), Rational(str(v))
-        var = sum((x - m)**2*p for x, p in ((0, a), (1, b), (3, c)))
-        s = solve([a + b + c - 1, b + 3*c - m, var - v], [a, b, c])
-        return {"a": s[a], "b": s[b], "c": s[c]}
+        mean = lambda top: a + 2*b + top*c
+        s = solve([a + b + c - 1, mean(T) - Rational(m), mean(U) - Rational(M)], [a, b, c])
+        assert all(0 < v < 1 for v in s.values())
+        return {"a": s[c], "b": s[a]}
 
 # Rating: sets up a variance with a letter and then finds its largest value from a limit on p; nearest anchor: a three-set Venn count (1420).
 - id: meth.discrete.expectation.a-little-over-a-little-under
@@ -2105,10 +2104,10 @@
       rating: 1730
       rubric:
         criteria:
-          - { id: variable, description: "Defines a random variable that suits the problem (e.g. the total of three neighbors starting from a random place), or considers the average of all ten totals", points: 1, dimension: reasoning }
-          - { id: count, description: "Shows that each number is in exactly three of the ten totals", points: 1, dimension: reasoning }
-          - { id: mean, description: "Finds the mean total, 16.5", points: 1, dimension: reasoning }
-          - { id: conclude, description: "Concludes that some total is at least 16.5, and so at least 17 because it is a whole number", points: 1, dimension: proof }
+          - { id: variable, description: "Defines a random variable that suits the problem (e.g. the total of three neighbors starting from a random place), or considers the average of all ten totals, or leaves out one number (e.g. the 1) and splits the other nine into three groups of neighbors", points: 1, dimension: reasoning }
+          - { id: count, description: "Shows that each number is in exactly three of the ten totals (or in exactly one of the three groups)", points: 1, dimension: reasoning }
+          - { id: mean, description: "Finds the mean total, 16.5 (or the total of the three groups, e.g. 54)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Concludes that some total is at least 17 (e.g. it is at least 16.5 and is a whole number)", points: 1, dimension: proof }
   solution: |
     **(a)** Suppose that every value $x$ with a positive probability is less than $\mu$. Then $x \times P(X = x) < \mu \times P(X = x)$ for each of them. Add these up:
     $$E(X) = \sum x \times P(X = x) < \mu \sum P(X = x) = \mu \times 1 = \mu.$$

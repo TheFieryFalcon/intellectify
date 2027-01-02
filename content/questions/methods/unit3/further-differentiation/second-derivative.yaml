@@ -1183,7 +1183,7 @@
       rubric:
         criteria:
           - { id: gap, description: "Looks at the difference of the two heights, or of the two velocities, as a function of t", points: 1, dimension: reasoning }
-          - { id: zero, description: "Shows that the second derivative of the difference of heights is −10 − (−10) = 0", points: 1, dimension: reasoning }
+          - { id: zero, description: "Shows that the second derivative of the difference of heights is −10 − (−10) = 0 (or writes each velocity as a constant minus 10t)", points: 1, dimension: reasoning }
           - { id: conclude, description: "Concludes that its first derivative is constant", points: 1, dimension: proof }
     - id: b
       prompt: |
@@ -1212,49 +1212,59 @@
         assert rate.is_number
         return {"b": rate}
 
-# Rating: differentiates an equation about an unknown polynomial and divides by its derivative; nearest anchor: z⁴ + 4 as a product of two real quadratics (1620).
-- id: meth.further-differentiation.second-derivative.polynomial-from-its-gradient-squared
-  title: "A Polynomial From the Square of Its Gradient"
+# Rating: differentiates two new functions twice without a formula, then uses the given equation; nearest anchor: a projection used for a distance (1500) and harder.
+- id: meth.further-differentiation.second-derivative.known-only-by-its-equation
+  title: "A Function Known Only by Its Equation"
   skills: { primary: meth.further-differentiation.second-derivative }
   subsection: "Finding second derivatives"
-  rating: 1630
-  responseSkills: { calculation: 1570, reasoning: 1620 }
+  rating: 1530
+  responseSkills: { calculation: 1480, reasoning: 1520 }
   variants:
-    - { k: 3, c: 9, b: 6, B: 36 }
-    - { k: 2, c: 4, b: 4, B: 16 }
-    - { k: 4, c: 16, b: 8, B: 64 }
-    - { k: 5, c: 25, b: 10, B: 100 }
+    - { m: 5, M: 45, K: 9, k: 3, p: 2, u: 3, d: 4, e: 8, w: 15, z: 30, H: 38 }
+    - { m: 2, M: 32, K: 16, k: 4, p: 3, u: 5, d: -1, e: -2, w: 10, z: 30, H: 28 }
+    - { m: -3, M: -12, K: 4, k: 2, p: 4, u: 2, d: 7, e: 14, w: -6, z: -24, H: -10 }
+    - { m: -2, M: -50, K: 25, k: 5, p: 3, u: -1, d: 6, e: 12, w: 2, z: 6, H: 18 }
   stem: |
-    A polynomial $f$, which isn't constant, satisfies
-    $$\left(f'(x)\right)^2 = 4f(x)$$
-    for every real $x$, and $f(0) = {{c}}$. There are two polynomials like this. Find both of them.
+    A function $f$ satisfies $f''(x) = {{m}}f(x)$ for every real $x$. You don't know a formula for $f$, but it isn't 0 for every $x$.
   parts:
     - id: a
-      prompt: $f(x) =$
-      marks: 4
-      answer: { type: set, element: expression, key: ['(x + {{k}})^2', '(x - {{k}})^2'], vars: { x: {} } }
+      prompt: |
+        Let $g(x) = f(kx)$, where $k$ is a positive constant. Find the value of $k$ for which $g''(x) = {{M}}g(x)$ for every $x$.
+      marks: 2
+      rating: 1500
+      answer: { type: numeric, key: '{{k}}' }
+    - id: b
+      prompt: |
+        Let $h(x) = xf(x)$. You are told that $f({{p}}) = {{u}}$ and $f'({{p}}) = {{d}}$. Find $h''({{p}})$.
+      marks: 3
+      rating: 1530
+      answer: { type: numeric, key: '{{H}}' }
   solution: |
-    Differentiate both sides. The left side is $f'(x) \times f'(x)$, so use the product rule:
-    $$2f'(x)f''(x) = 4f'(x).$$
+    **(a)** Use the chain rule twice. Each time, the inside function $kx$ gives another factor of $k$:
+    $$g'(x) = kf'(kx), \qquad g''(x) = k^2f''(kx).$$
 
-    Since $f$ isn't constant, $f'(x)$ is a polynomial that is 0 for at most a few values of $x$. For every other $x$ we can divide by $2f'(x)$, which gives $f''(x) = 2$. The polynomial $f''$ is equal to 2 for all but a few values of $x$, so it is 2 for every $x$.
+    The equation for $f$ is true at every number, so it is true at $kx$. This gives $f''(kx) = {{m}}f(kx)$, and
+    $$g''(x) = k^2 \times ({{m}}) \times f(kx) = k^2 \times ({{m}}) \times g(x).$$
 
-    So $f'(x) = 2x + b$ for some constant $b$, and since $f(0) = {{c}}$,
-    $$f(x) = x^2 + bx + {{c}}.$$
+    We need $k^2 \times ({{m}}) = {{M}}$, so $k^2 = {{K}}$. Since $k$ is positive, $k = {{k}}$.
 
-    Put $x = 0$ in the original equation: $b^2 = 4 \times {{c}} = {{B}}$, so $b = {{b}}$ or $b = -{{b}}$. The two polynomials are
-    $$x^2 + {{b}}x + {{c}} = (x + {{k}})^2 \qquad \text{and} \qquad x^2 - {{b}}x + {{c}} = (x - {{k}})^2.$$
+    **(b)** Use the product rule twice:
+    $$h'(x) = f(x) + xf'(x), \qquad h''(x) = f'(x) + f'(x) + xf''(x) = 2f'(x) + xf''(x).$$
 
-    Both work. For example, the derivative of $(x + {{k}})^2$ is $2(x + {{k}})$, and its square is $4(x + {{k}})^2$.
+    At $x = {{p}}$, the equation for $f$ gives $f''({{p}}) = {{m}} \times ({{u}}) = {{w}}$. So
+    $$h''({{p}}) = 2 \times ({{d}}) + {{p}} \times ({{w}}) = {{e}} + ({{z}}) = {{H}}.$$
   verify: |
-    def answers(c, **rest):
-        x, p, q, r = symbols("x p q r")
-        # The degree n satisfies 2(n - 1) = n, so n = 2; a cubic is tried as well, with its coefficient left free.
-        f = p*x**3 + q*x**2 + r*x + c
-        s = solve(Poly(expand(diff(f, x)**2 - 4*f), x).all_coeffs(), [p, q, r], dict=True)
-        found = {expand(f.subs(v)) for v in s}
-        assert len(found) == 2
-        return {"a": sorted(found, key=str)}
+    def answers(m, M, p, u, d, **rest):
+        x, A, B = symbols("x A B")
+        k = symbols("k", positive=True)
+        r = sqrt(Integer(m))
+        # Every function of this kind can be written with two exponentials (with complex powers if m < 0)
+        f = A*exp(r*(x - p)) + B*exp(-r*(x - p))
+        assert simplify(diff(f, x, 2) - m*f) == 0
+        g = f.subs(x, k*x)
+        s = solve(simplify(diff(g, x, 2)/g) - M, k)
+        c = solve([f.subs(x, p) - u, diff(f, x).subs(x, p) - d], [A, B])
+        return {"a": s[0], "b": simplify(diff(x*f, x, 2).subs(x, p).subs(c))}
 
 # Rating: shows that a product has a derivative that is never negative, then squeezes it between two zeros; nearest anchor: Specialist proofs near 1660. Methods Tier 5 (§7).
 - id: meth.further-differentiation.second-derivative.pinned-at-both-ends
@@ -1286,7 +1296,7 @@
       rubric:
         criteria:
           - { id: ends, description: "Notes that p(0) = p(1) = 0", points: 1, dimension: reasoning }
-          - { id: monotonic, description: "Uses part (a) to say that p never decreases", points: 1, dimension: reasoning }
+          - { id: monotonic, description: "Uses part (a) to say that p never decreases (or that the integral of p′ from 0 to 1 is 0, while p′ is never negative)", points: 1, dimension: reasoning }
           - { id: zero, description: "Concludes that p is 0 all the way from 0 to 1, so its derivative is 0 there", points: 1, dimension: proof }
           - { id: conclude, description: "Shows that a sum of two squares can be 0 only if both are 0, so f(x) = 0", points: 1, dimension: proof }
   solution: |
