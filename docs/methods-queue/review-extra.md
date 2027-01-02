@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 00:32
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -202,7 +202,18 @@ Claim: 2027-01-02 00:32
 | `meth.trigonometry.triangles`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 0 |
 | `meth.logarithms.log-laws`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 1: the rubric of `three-logarithms-in-a-loop` (b) left out the proof that multiplies the three logarithms. No answers were wrong |
 | `meth.proportions.margin-of-error`, 2026-12-24 17:43 | 2027-01-01 23:34 | 5 | 3, all repeats of questions in `meth.proportions.confidence-intervals` (none was wrong): `nobody-said-yes` was `no-faults-found`, so `lead-and-margin-on-a-circle` (1570) replaces it; `how-many-turtles` was `fish-in-a-lake`, so `some-answers-already-known` (1580) replaces it (both written in this review, so nobody else has solved them); part (a) of `how-many-minds-must-change` was `heads-needed`, so only part (b) is left |
+| Lead on a circle and answers already known (second solver) | 2027-01-02 00:35 | 2, all variants: `lead-and-margin-on-a-circle` and `some-answers-already-known` | 0 |
+| `meth.functions.circles`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 1: the rubric of `four-distances-that-share-a-total` (a) left out the proof with Pythagoras in two right-angled triangles. No answers were wrong |
+| `meth.discrete.binomial`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 3: `crab-that-walks-sideways` was the section quiz question `forward-and-back`, so `two-chances-with-one-spread` (1480) replaces it; `blocks-of-heads-and-tails` was the Section Challenge question `runs-in-coin-tosses`, so `cables-between-islands` (1570) replaces it (neither was wrong; both new ones were wrthemten in this review, so nobody else has solved them); the rubric of `one-more-toss-than-the-other` (b) left out the proof that looks at who is ahead before the last toss |
+| `meth.further-differentiation.optimization`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 1, in another skill: `drum-cut-from-a-ball` is the same question as `cylinder-in-a-sphere` in `meth.differentiation.optimization` (batch of 2026-12-24 21:16), with the same numbers. That is the later one, so `pyramid-from-a-square-sheet` (1600) replaces it there (written in this review, so nobody else has solved it). No answers were wrong |
+| `meth.integrals.fundamental-theorem`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 1: the rubric of `window-whose-area-never-changes` (c) left out working out the integral with ln. No answers were wrong |
+| `meth.continuous.normal-probabilities`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 1: part (a) of `spread-that-grows-with-the-mean` was the section quiz question `spread-as-a-percentage-of-the-mean` (it wasn't wrong), so that part now asks for the standard deviation as a percentage of the mean, and is part (b) (written in this review, so nobody else has solved it) |
+| `meth.integrals.areas`, 2026-12-24 17:43 | 2027-01-02 00:35 | 5 | 1: the rubric of `path-with-one-width` (a) left out the proofs with horizontal strips and with the regions under the path. No answers were wrong |
+| `meth.logarithms.ln-calculus`, 2026-12-24 18:09 | 2027-01-02 00:35 | 5 | 1: the rubric of `both-sides-of-the-axis` (c) left out showing one value of x where only the first function is defined. No answers were wrong |
+| `meth.proportions.confidence-intervals`, 2026-12-24 18:09 | 2027-01-02 00:35 | 5 | 2: part (a) of `larger-sample-same-center` was the Unit 4 quiz question `a-larger-survey-agrees`, so only part (b) is left; the rubric of `one-more-yes-lower-end` (c) left out the proof from the only zero of the derivative. No answers were wrong |
+| `water-on-a-wall` in `meth.differentiation.optimization`, from Needs the Owner | 2027-01-02 00:35 | 1 | 1: it repeated `how-far-a-hose-can-reach`, so `highest-point-a-tangent-reaches` (1570) replaces it (written in this review, so nobody else has solved it) |
 
 ## Needs the Owner
 
-- For the next review run, not an owner decision: `meth.differentiation.optimization.water-on-a-wall` (batch of 2026-12-24 21:16) has the same curve and the same idea as `meth.functions.quadratic-graphs.how-far-a-hose-can-reach`, and one variant has the same numbers. Replace `water-on-a-wall`, the later one.
+- For the next review run, not an owner decision: solve the questions written on 2027-01-02, which nobody else has solved: `two-chances-with-one-spread`, `cables-between-islands`, `pyramid-from-a-square-sheet`, `highest-point-a-tangent-reaches` and `spread-that-grows-with-the-mean` (b).
+- The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
