@@ -1869,7 +1869,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 | Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
 | Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
-- **Starts:** before the first turn, everyone rolls. From the highest roll down, each player picks a slot in the order (first, second, and so on to last), then players pick a start each in slot order, seeing who took what. 15 seconds a pick, and 30 for a start in Campaign, which everyone starts together ([`change-of-state.md`](change-of-state.md) §4.3). Each is a home city with 3 troops. Starts nobody picks become neutral.
+- **Starts:** before the first turn, each player presses **Roll** for a number from 1 to 100, and ties roll again. From the highest roll down, each player picks a slot in the order (first, second, and so on to last), then players pick a start each in slot order, seeing who took what. 15 seconds a pick, and 30 for a start in Campaign, which everyone starts together ([`change-of-state.md`](change-of-state.md) §4.3). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 15 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains are tiles nobody can enter, and water is where there is no tile; both shape the routes.
