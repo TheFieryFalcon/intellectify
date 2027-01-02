@@ -75,8 +75,8 @@ export interface Arrow {
   head: string;
   /** The two as one shape, which its outline runs around. */
   whole: string;
-  /** Where its number sits, on the line. */
-  label: Point;
+  /** Along its middle, from tail to tip. */
+  points: Point[];
 }
 
 /** What's written in a region, as boxes around its center that arrows keep off: left, top, right, bottom. */
@@ -93,14 +93,13 @@ export function written(r: { name: string; n: number; city?: boolean; home?: boo
 
 const HEAD = 20;
 export const SHAFT = 6;
-/** How far a line stays from what's written, and a number from either end of its line. */
+/** How far a line stays from what's written. */
 const CLEAR = 7;
-const BADGE = 13;
 /** How long one next door gets, and the space between points worked out along a line. */
 const LONG = 84;
 const STEP = 3;
-/** An arrow shorter than this has no room for its number. */
-const SHORT = HEAD + 2 * BADGE + 4;
+/** An arrow shorter than this is all head. */
+const SHORT = HEAD + 26;
 
 /**
  * Arrows for these orders, each from one region into the other, clear of the names, numbers, and cities in both and
@@ -178,8 +177,13 @@ export function arrows(sets: Partial<Record<Seat, Order[]>>[], at: Record<Region
         return [x[0] - ((q[1] - p[1]) / step) * by, x[1] + ((q[0] - p[0]) / step) * by];
       });
     const whole = `${path([...side(SHAFT / 2), wing(HEAD / 2), tip, wing(-HEAD / 2), ...side(-SHAFT / 2).reverse()])}Z`;
-    // On the line, with some of it showing before the head.
-    const label = [...shaft].reverse().find((x) => far(x, tip) >= Math.max(HEAD + BADGE + 4, Math.min(HEAD + BADGE + 14, far(shown[0]!, tip) - BADGE))) ?? shaft[0]!;
-    return { kind: o.kind, set, seat, troops: o.troops, line: path(shaft), head: `${path([tip, wing(HEAD / 2), wing(-HEAD / 2)])}Z`, whole, label };
+    return { kind: o.kind, set, seat, troops: o.troops, line: path(shaft), head: `${path([tip, wing(HEAD / 2), wing(-HEAD / 2)])}Z`, whole, points: shown };
   });
+}
+
+/** The arrow under the pointer, if there is one, so it can say how many troops it is. */
+export function arrowAt(list: Arrow[], p: Point | null): Arrow | null {
+  if (!p) return null;
+  const near = list.map((arrow) => ({ arrow, d: Math.min(...arrow.points.map((x) => far(x, p))) })).sort((a, b) => a.d - b.d)[0];
+  return near && near.d < 13 ? near.arrow : null;
 }

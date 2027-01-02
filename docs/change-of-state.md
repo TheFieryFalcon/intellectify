@@ -242,13 +242,14 @@ Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, 
 
 | Order | On the map |
 |---|---|
-| Move | A solid arrow in the player's color, with its number on the line |
+| Move | A solid arrow in the player's color |
 | Support | A dashed arrow |
 | Bombard | A dotted arrow |
 | Place | +5 on the region |
 | Fort, Colony | The new building, outlined |
 | Gift | Listed only |
 
+- **Pointing at an arrow** shows how many troops it is, **8 troops**.
 - **Arrows keep clear** of the names, numbers, and cities in the regions they join, and of each other. Next door, they run side by side over the border. Further, they bend around what's on the way.
 - **Support** asks who it backs, naming each army that could be there: **Bo, attacking**, **Cal, holding**. Backing your own move is the first choice.
 - **The list** in the right bar shows every order. Pointing at one highlights its arrow. Each can be changed or removed, and **Undo** (Ctrl+Z) steps back.

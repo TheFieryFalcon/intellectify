@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAPS } from "$lib/game/maps";
-import { arrows, tile, type Point, written } from "./mapParts";
+import { arrowAt, arrows, tile, type Point, written } from "./mapParts";
 
 const drawn = MAPS[0]!;
 const at = Object.fromEntries(Object.entries(drawn.regions).map(([r, x]) => [r, x.at]));
@@ -25,6 +25,14 @@ describe("the map's drawing", () => {
         for (const [x, y] of [...points(arrow!.line), ...points(arrow!.head)])
           for (const r of [from, to]) for (const [l, t, e, b] of boxes[r]!) expect(x > at[r]![0] + l && x < at[r]![0] + e && y > at[r]![1] + t && y < at[r]![1] + b, `${kind} ${from} to ${to}`).toBe(false);
       }
+  });
+  it("finds the arrow under the pointer, and none beside it", () => {
+    const { from, to } = between[0]!;
+    const list = arrows([{ 0: [{ kind: "move", from, to, troops: 7 }] }], at, boxes);
+    const middle = list[0]!.points[5]!;
+    expect(arrowAt(list, middle)?.troops).toBe(7);
+    expect(arrowAt(list, [middle[0] + 60, middle[1] + 60])).toBeNull();
+    expect(arrowAt(list, null)).toBeNull();
   });
   it("draws two armies crossing the same border side by side", () => {
     for (const { from, to } of between) {

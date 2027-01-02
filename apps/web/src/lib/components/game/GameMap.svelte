@@ -5,9 +5,10 @@
    */
   import { nameOf, type GameState, type Order, type Region, type Seat } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
+  import ArrowTip from "./ArrowTip.svelte";
   import MapArrow from "./MapArrow.svelte";
   import MapMark from "./MapMark.svelte";
-  import { arrows, GAP, lookColor, PEAKS, tile, type Point, written } from "./mapParts";
+  import { arrowAt, arrows, GAP, lookColor, PEAKS, tile, type Point, written } from "./mapParts";
 
   let {
     state: s,
@@ -142,6 +143,9 @@
   const boxes = $derived(Object.fromEntries(names.map((r) => [r, written({ name: nameOf(s, r), n: count(r), city: s.cities.includes(r) || building.get(r) === "colony", home: isHome(r), threat: threatened(r), placed: !!placed[r] })])));
   const FAINT = 2;
   const drawnArrows = $derived(arrows([orders, ghosts, faint, pulled], spots, boxes));
+  /** Where the pointer is on the map, while it isn't pressed. */
+  let pointer = $state.raw<Point | null>(null);
+  const pointed = $derived(arrowAt(drawnArrows, pointer));
   let pressed: Region | null = null;
   let start: Point = [0, 0];
   let travelled = false;
@@ -159,8 +163,9 @@
   }
   function move(e: PointerEvent) {
     const was = fingers.get(e.pointerId);
-    if (!was) return;
     const now = local(e);
+    pointer = was || e.pointerType !== "mouse" || (e.target as HTMLElement).closest(".zoom") ? null : [(now[0] - tx) / k, (now[1] - ty) / k];
+    if (!was) return;
     if (!travelled && Math.hypot(now[0] - start[0], now[1] - start[1]) < 6) return;
     if (!travelled) {
       travelled = true;
@@ -230,7 +235,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="map" class:dragging={!!drag} bind:this={box} bind:clientWidth={width} bind:clientHeight={height} use:wheeling onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
+<div class="map" class:dragging={!!drag} bind:this={box} bind:clientWidth={width} bind:clientHeight={height} use:wheeling onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up} onpointerleave={() => (pointer = null)}>
   <svg {width} {height} role="group" aria-label="Map">
     <g transform="translate({tx} {ty}) scale({k})">
       {#each names as r (r)}
@@ -281,6 +286,7 @@
         {/each}
         {#each drawnArrows.filter((a) => a.set === FAINT) as arrow}<MapArrow {arrow} color={color(arrow.seat)} faint />{/each}
         {#each drawnArrows.filter((a) => a.set !== FAINT) as arrow}<MapArrow {arrow} color={color(arrow.seat)} />{/each}
+        {#if pointed}<ArrowTip arrow={pointed} scale={1 / k} />{/if}
       </g>
     </g>
   </svg>
@@ -295,7 +301,7 @@
   .map { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--bg); cursor: grab; }
   .map.dragging { cursor: crosshair; }
   .map > svg { display: block; font-family: var(--font-body); }
-.still { pointer-events: none; }
+  .still { pointer-events: none; }
   .tile { cursor: pointer; outline: none; }
   .hit { fill: transparent; }
   .face { fill: var(--region); transition: fill 0.2s; }
