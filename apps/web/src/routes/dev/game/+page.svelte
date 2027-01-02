@@ -13,32 +13,39 @@
   import { loadIndexedQuestion, loadQuestionIndex, loadWords, wordLists, type QuestionT } from "$lib/content";
   import type { LobbyView } from "$lib/game/lobby";
   import { missedTurns } from "$lib/game/missed.svelte";
+  import { mapFor } from "$lib/game/maps";
   import { awards } from "$lib/game/record";
   import { MORE_PEOPLE, PEOPLE, SAMPLE_TURN, sampleGame, sampleView, STRAIT, TOP_PEOPLE } from "$lib/game/sample";
+  import type { Person } from "$lib/game/view";
   import { SampleTable } from "$lib/game/sampleTable.svelte";
   import { seenTips } from "$lib/game/tips.svelte";
   import SampleStarts from "./SampleStarts.svelte";
 
   const SCREENS = [
-    ["games", "Games List"], ["lobby", "Lobby"], ["line-up", "Line-up, 4 Players"], ["line-up-7", "Line-up, 7 Players"], ["line-up-top", "Line-up, High Levels"], ["starts", "Starts"], ["tie", "Starts with a Tie"],
-    ["turn", "Your Turn"], ["orders", "Giving Orders"], ["fall", "A Fall, Late On"], ["replay", "What Happened"], ["broken", "What Happened, Alliance Broken"], ["away", "What Happened, 3 Turns"], ["victory", "Victory"], ["result", "Result"], ["missed", "Missed Turn, Any Page"],
+    ["games", "Games List"], ["lobby", "Lobby"], ["lobby-5", "Lobby, 5 Players"], ["lobby-7", "Lobby, 7 Players"], ["line-up", "Line-up, 4 Players"], ["line-up-7", "Line-up, 7 Players"], ["line-up-top", "Line-up, High Levels"], ["starts", "Starts"], ["tie", "Starts with a Tie"], ["starts-5", "Starts, 5 Players"], ["starts-7", "Starts, 7 Players"],
+    ["turn", "Your Turn"], ["orders", "Giving Orders"], ["fall", "A Fall, Late On"], ["orders-5", "Giving Orders, 5 Players"], ["orders-7", "Giving Orders, 7 Players"], ["replay", "What Happened"], ["broken", "What Happened, Alliance Broken"], ["away", "What Happened, 3 Turns"], ["victory", "Victory"], ["result", "Result"], ["missed", "Missed Turn, Any Page"],
   ] as const;
   type Screen = (typeof SCREENS)[number][0];
   const screen = $derived((SCREENS.find(([id]) => id === page.url.searchParams.get("screen"))?.[0] ?? "games") as Screen);
   const show = (id: Screen) => goto(`/dev/game?screen=${id}`, { keepFocus: true });
   const at = $derived(SCREENS.findIndex(([id]) => id === screen));
 
+  const ALL = [...PEOPLE, ...MORE_PEOPLE];
+  /** A bigger table, for the screens that have one. */
+  const big = $derived(screen.endsWith("-5") ? ALL.slice(0, 5) : screen.endsWith("-7") ? ALL : null);
   const log = sampleGame();
   const end = log.at(-1)!.after;
   const LATE = Math.min(log.length - 2, 19);
   const ordering = { supply: { step: "done" } } as const;
   const table = $derived(
     new SampleTable(
-      screen === "orders" ? { ...sampleView(log), ...ordering } : screen === "fall" ? { ...sampleView(log, LATE), ...ordering, messages: [], submitted: [1], hours: 3, skipVotes: {} } : sampleView(log),
+      big && screen.startsWith("orders") ? { ...sampleView(sampleGame(undefined, big), LATE - 3, big), ...ordering, submitted: [1, 2, 3, 4], skipVotes: {}, typing: [] } : screen === "orders" ? { ...sampleView(log), ...ordering } : screen === "fall" ? { ...sampleView(log, LATE), ...ordering, messages: [], submitted: [1], hours: 3, skipVotes: {} } : sampleView(log),
     ),
   );
 
-  let lobby = $state<LobbyView>({ code: "K7Q2PX", you: 0, host: 0, people: PEOPLE.slice(0, 4).map((p, i) => ({ ...p, ready: i === 2 })), scope: { course: "specialist", by: "course", picks: [] }, forecasts: true });
+  const seated = (people: Person[]) => people.map((p, i) => ({ ...p, ready: i === 2 }));
+  let lobby = $state<LobbyView>({ code: "K7Q2PX", you: 0, host: 0, people: seated(PEOPLE), scope: { course: "specialist", by: "course", picks: [] }, forecasts: true });
+  $effect(() => void (lobby.people = seated(screen.startsWith("lobby") && big ? big : PEOPLE)));
   const unready = () => lobby.people.map((p) => ({ ...p, ready: false }));
 
   let question = $state.raw<QuestionT | null>(null);
@@ -82,20 +89,21 @@
   <div class="screen">
     {#key screen}
       {#if screen === "games" || screen === "missed"}<div class="scroll"><GamesList games={list} onnew={() => show("lobby")} onopen={(g) => show(g.status.kind === "lobby" ? "lobby" : g.status.kind === "finished" ? "result" : "turn")} /></div>
-      {:else if screen === "lobby"}
-        <Lobby {lobby} drawn={STRAIT} games="/dev/game?screen=games" onchange={(c) => (lobby = { ...lobby, ...c, people: unready() })} oncolor={(look) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, look } : p)) })} onready={(ready) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, ready } : p)) })} onleave={() => show("games")} />
+      {:else if screen.startsWith("lobby")}
+        <Lobby {lobby} drawn={mapFor(lobby.people.length)!} games="/dev/game?screen=games" onchange={(c) => (lobby = { ...lobby, ...c, people: unready() })} oncolor={(look) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, look } : p)) })} onready={(ready) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, ready } : p)) })} onleave={() => show("games")} />
       {:else if screen === "line-up"}<LineUp people={PEOPLE} map="Strait" ondone={() => {}} />
-      {:else if screen === "line-up-7"}<LineUp people={[...PEOPLE, ...MORE_PEOPLE]} map="Continent" ondone={() => {}} />
+      {:else if screen === "line-up-7"}<LineUp people={ALL} map="Continents" ondone={() => {}} />
       {:else if screen === "line-up-top"}<LineUp people={TOP_PEOPLE} map="Strait" ondone={() => {}} />
       {:else if screen === "starts"}<SampleStarts ondone={() => show("turn")} />
       {:else if screen === "tie"}<SampleStarts tie ondone={() => show("turn")} />
+      {:else if big && screen.startsWith("starts")}<SampleStarts people={big} ondone={() => show(screen === "starts-5" ? "orders-5" : "orders-7")} />
       {:else if screen === "replay"}<Replay turns={[log[SAMPLE_TURN - 1]!]} people={PEOPLE} you={0} drawn={STRAIT} onclose={() => show("turn")} />
       {:else if screen === "broken"}<Replay turns={[log[SAMPLE_TURN - 1]!]} people={PEOPLE} you={2} drawn={STRAIT} onclose={() => show("turn")} />
       {:else if screen === "away"}<Replay turns={log.slice(SAMPLE_TURN - 3, SAMPLE_TURN)} people={PEOPLE} you={0} drawn={STRAIT} onclose={() => show("turn")} />
       {:else if screen === "victory"}<Victory winners={end.result!.winners.map((q) => PEOPLE[q]!)} how={end.result!.how} onclose={() => show("result")} />
       {:else if screen === "result"}<Result {log} people={PEOPLE} you={0} {ratings} awards={awards(log, answers)} drawn={STRAIT} games="/dev/game?screen=games" onrematch={() => show("lobby")} />
       {:else}
-        <GameBoard view={table.view} actions={table} drawn={STRAIT} {question} result={{ theta: 1412, deltaTheta: table.view.supply.step === "answered" && table.view.supply.correct ? 14 : -9, rankBefore: 3, rankAfter: 3, xp: table.view.supply.step === "answered" && table.view.supply.correct ? 24 : 0 }} games="/dev/game?screen=games" onreplay={() => show("replay")} />
+        <GameBoard view={table.view} actions={table} drawn={mapFor(table.view.people.length)!} {question} result={{ theta: 1412, deltaTheta: table.view.supply.step === "answered" && table.view.supply.correct ? 14 : -9, rankBefore: 3, rankAfter: 3, xp: table.view.supply.step === "answered" && table.view.supply.correct ? 24 : 0 }} games="/dev/game?screen=games" onreplay={() => show("replay")} />
       {/if}
     {/key}
   </div>

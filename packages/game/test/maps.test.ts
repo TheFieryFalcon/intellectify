@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { colonySites, mapFileProblems, newGame, readMap, type MapFile, type Region } from "../src/index.js";
+import { colonySites, lands, mapFileProblems, newGame, readMap, type MapFile, type Region } from "../src/index.js";
 
 const DIR = new URL("../../../content/change-of-state/maps/", import.meta.url);
 const files = readdirSync(DIR).map((f) => JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as MapFile);
@@ -47,6 +47,16 @@ describe("colony names", () => {
   });
 });
 
+/** Starts at least 4 apart, so no first war before there's time to build, each with a city-state within 3. */
+function fairStarts(file: MapFile): void {
+  const map = readMap(file);
+  for (const s of map.starts) {
+    const d = steps(map.near, s);
+    for (const o of map.starts) if (o !== s) expect(d.get(o) ?? Infinity, `${s} and ${o}`).toBeGreaterThanOrEqual(4);
+    expect(file.cityStates.some((c) => d.get(c)! <= 3), s).toBe(true);
+  }
+}
+
 describe("Strait", () => {
   const map = readMap(strait);
   it("has 45 regions, 14 cities, and 5 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([45, 14, 5]));
@@ -58,17 +68,60 @@ describe("Strait", () => {
     for (const b of bridges) expect(steps(map.near, "paris", bridges.filter((x) => x !== b)).has("samarkand")).toBe(true);
     for (const [a, b] of strait.crossings) expect(west.has(a) !== west.has(b)).toBe(true);
   });
-  it("keeps starts at least 4 apart, each with a city-state within 3", () => {
-    for (const s of map.starts) {
-      const d = steps(map.near, s);
-      for (const o of map.starts) if (o !== s) expect(d.get(o)).toBeGreaterThanOrEqual(4);
-      expect(strait.cityStates.some((c) => d.get(c)! <= 3)).toBe(true);
-    }
-  });
+  it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(strait));
   it("leaves room for colonies on both coasts", () => {
     const sites = colonySites(map);
     const west = steps(map.near, "paris", ["armenia", "constantinople"]);
     expect(sites.length).toBeGreaterThanOrEqual(4);
     expect(new Set(sites.map((r) => west.has(r))).size).toBe(2);
+  });
+});
+
+describe("Crossroads", () => {
+  const crossroads = files.find((f) => f.id === "crossroads")!;
+  const map = readMap(crossroads);
+  const heartland = ["macedon", "constantinople", "elea", "ionia", "anatolia", "attica", "miletus"];
+  const passes = ["vienna", "thrace", "umbria", "cappadocia", "caria"];
+  it("has 63 regions, 21 cities, and 6 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([63, 21, 6]));
+  it("has a heartland that only the five passes lead into", () => {
+    expect(new Set(steps(map.near, "ionia", passes).keys())).toEqual(new Set(heartland));
+    for (const p of passes) expect(steps(map.near, "ionia", passes.filter((x) => x !== p)).size, p).toBeGreaterThan(heartland.length);
+  });
+  it("keeps every start outside, 3 or 4 steps from the heartland", () => {
+    for (const s of map.starts) {
+      const d = steps(map.near, s);
+      expect([3, 4], s).toContain(Math.min(...heartland.map((r) => d.get(r)!)));
+    }
+  });
+  it("has a way around by land, with every pass shut", () => {
+    const outside = steps(map.near, map.starts[0]!, passes);
+    for (const s of map.starts) expect(outside.has(s), s).toBe(true);
+  });
+  it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(crossroads));
+});
+
+describe("Continents", () => {
+  const continents = files.find((f) => f.id === "continents")!;
+  const map = readMap(continents);
+  const all = lands(map);
+  it("has 81 regions, 27 cities, and 8 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([81, 27, 8]));
+  it("has two home continents with 4 starts each, and a middle one and two groups of islands with none", () => {
+    expect(all.map((l) => l.length)).toEqual([32, 30, 13, 3, 3]);
+    expect(all.map((l) => l.filter((r) => map.starts.includes(r)).length)).toEqual([4, 4, 0, 0, 0]);
+  });
+  it("makes the middle continent the richest, and leaves the islands for colonies", () => {
+    const share = (l: Region[]) => l.filter((r) => map.cities.includes(r)).length / l.length;
+    expect(share(all[2]!)).toBeGreaterThan(Math.max(share(all[0]!), share(all[1]!)));
+    const sites = colonySites(map);
+    for (const r of [...all[3]!, ...all[4]!]) expect(sites).toContain(r);
+  });
+  it("has at least 3 crossings from each home continent to the middle", () => {
+    for (const home of all.slice(0, 2)) expect(continents.crossings.filter((c) => c.some((r) => home.includes(r)) && c.some((r) => all[2]!.includes(r))).length).toBeGreaterThanOrEqual(3);
+  });
+  it("keeps starts at least 4 apart, each with a city-state within 3", () => fairStarts(continents));
+  it("can't leave a player alone on their land", () => {
+    const [west] = all;
+    const bad: MapFile = { ...continents, starts: map.starts.filter((r) => !west!.includes(r)).concat(map.starts.filter((r) => west!.includes(r)).slice(0, 2)), cityStates: [...continents.cityStates, ...map.starts.filter((r) => west!.includes(r)).slice(2)], players: [5, 6] };
+    expect(mapFileProblems(bad).filter((p) => p.endsWith("a player could be alone on this land")).length).toBe(1);
   });
 });

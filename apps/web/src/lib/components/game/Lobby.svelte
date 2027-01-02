@@ -12,8 +12,8 @@
 
   let { lobby, drawn, games = "/games", onchange, oncolor, onready, onleave }: {
     lobby: LobbyView;
-    /** The map this many players get, or null when it has none yet. */
-    drawn: DrawnMap | null;
+    /** The map this many players get, or Strait until there are enough to play. */
+    drawn: DrawnMap;
     games?: string;
     onchange: (settings: Partial<Pick<LobbyView, "scope" | "forecasts">>) => void;
     oncolor: (look: number) => void;
@@ -55,7 +55,6 @@
     setTimeout(() => (copied = null), 1600);
   }
   const empty = $derived.by(() => {
-    if (!drawn) return null;
     const s = newGame(drawn.map, drawn.map.starts.slice(0, 3), drawn.map.starts.slice(0, 3));
     for (const r of drawn.map.starts) [s.owner[r], s.troops[r]] = [null, 0];
     for (const c of drawn.map.cities) s.troops[c] = 0;
@@ -116,15 +115,13 @@
       </section>
 
       <section>
-        <h2>{drawn?.file.name ?? "Map"}</h2>
-        {#if drawn && empty}
-          <div class="map"><StillMap state={empty} regions={drawn.regions} mountains={drawn.mountains} size={drawn.size} homes={drawn.map.starts} label="The {drawn.file.name} map" /></div>
-          <dl class="facts">
-            <div><dt>Regions</dt><dd>{Object.keys(drawn.regions).length}</dd></div>
-            <div><dt>Cities</dt><dd>{drawn.map.cities.length}</dd></div>
-            <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(3, lobby.people.length))} Insight</dd></div>
-          </dl>
-        {:else}<p class="muted">No map for {lobby.people.length} players yet</p>{/if}
+        <h2>{drawn.file.name}</h2>
+        <div class="map"><StillMap state={empty} regions={drawn.regions} mountains={drawn.mountains} size={drawn.size} homes={drawn.map.starts} names={false} sea label="The {drawn.file.name} map" /></div>
+        <dl class="facts">
+          <div><dt>Regions</dt><dd>{Object.keys(drawn.regions).length}</dd></div>
+          <div><dt>Cities</dt><dd>{drawn.map.cities.length}</dd></div>
+          <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(3, lobby.people.length))} Insight</dd></div>
+        </dl>
       </section>
     </div>
 

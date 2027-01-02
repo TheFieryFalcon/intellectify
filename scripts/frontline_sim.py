@@ -47,8 +47,8 @@ ABILITY = {
 LIVE_TROOPS = {1: 1, 2: 4, 3: 16}
 NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
-SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
-SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
+SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continents (§15.4a)
+SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continents needs a second
 SR_ALERT = 0.8  # bots react to the science alerts (60% and 80%, §15.4a) from this share of the cost
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
@@ -873,7 +873,7 @@ class Game:
                 if p.sr_turn is not None and fall and turn > p.sr_turn:
                     if self.owner[p.home] == p.pid:
                         if self.city_count(p.pid) < SR_CITIES.get(len(self.players), 1):
-                            continue  # short of a second city on Continent: wait for a later Fall
+                            continue  # short of a second city on Continents: wait for a later Fall
                         self.winner, self.win_type, self.end_turn = p.pid, "science", turn + 1
                         return
                     p.sr_turn = None  # lost the home city in time: the chance is gone

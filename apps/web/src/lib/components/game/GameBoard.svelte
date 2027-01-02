@@ -219,7 +219,8 @@
   .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 276px minmax(0, 1fr) 270px; }
   aside { min-height: 0; display: flex; flex-direction: column; }
   .players { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
-  .talk { flex: 3 1 0; min-height: 0; }
+  /* Always room for the last message and a reply. With seven players, the list scrolls instead. */
+  .talk { flex: 3 1 0; min-height: 190px; }
   .region { flex: none; max-height: 52%; overflow-y: auto; }
   .region:not(.block) { background: var(--region); }
   main { position: relative; overflow: hidden; }

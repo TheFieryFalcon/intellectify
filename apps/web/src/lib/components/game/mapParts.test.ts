@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAPS } from "$lib/game/maps";
 import { readFileSync } from "node:fs";
-import { arrowAt, arrows, onBorder, tile, type Point, written } from "./mapParts";
+import { arrowAt, arrows, crossing, nameSize, nameY, onBorder, tile, type Point, written } from "./mapParts";
 
 const drawn = MAPS[0]!;
 const at = Object.fromEntries(Object.entries(drawn.regions).map(([r, x]) => [r, x.at]));
@@ -54,6 +54,30 @@ describe("the map's drawing", () => {
         // Points are 3 apart, and a side is 92.
         expect(longest * 3, `${from} to ${to}`).toBeLessThan(70);
       }
+  });
+  // The map's own column between the two bars of a 1280 x 720 window, less its margins.
+  const ROOM = { w: 734 - 20, h: 664 - 20 };
+  it.each(MAPS.map((m) => [m.file.name, m] as const))("shows every name on %s at a readable size, inside its tile, when the whole map fits a laptop", (_, m) => {
+    const scale = Math.min(ROOM.w / m.size.width, ROOM.h / m.size.height);
+    for (const [r, { outline, at: [x, y] }] of Object.entries(m.regions))
+      for (const name of [m.map.names[r]!, ...(m.map.cityNames?.[r] ? [m.map.cityNames[r]!] : [])]) {
+        const size = nameSize(name, scale);
+        expect(size * scale, name).toBeGreaterThan(7.2);
+        // About as wide as the site's bold letters run.
+        const half = (name.length * size * 0.56) / 2;
+        const top = y + nameY(size) - size * 0.75;
+        const [peak, shoulder, side] = [Math.min(...outline.map((p) => p[1])), outline.map((p) => p[1]).sort((a, b) => a - b)[1]!, Math.max(...outline.map((p) => p[0])) - x];
+        expect(half, `${name} on ${m.file.name}`).toBeLessThan(side * Math.min(1, (top - peak) / (shoulder - peak)));
+      }
+  });
+  it.each(MAPS.map((m) => [m.file.name, m] as const))("keeps the sea crossings on %s off the troops and cities at both ends", (_, m) => {
+    for (const [a, b] of m.file.crossings) {
+      const ends = crossing(m.regions[a]!.at, m.regions[b]!.at);
+      [a, b].forEach((r, i) => {
+        const [x, y] = [ends[i]![0] - m.regions[r]!.at[0], ends[i]![1] - m.regions[r]!.at[1]];
+        for (const [l, t, e, f] of written({ name: m.map.names[r]!, n: 12, city: m.map.cities.includes(r) }).slice(1)) expect(x > l && x < e && y > t && y < f, `${a} to ${b}`).toBe(false);
+      });
+    }
   });
   it("draws last turn's arrows solid, so nothing shows through them", () => {
     expect(readFileSync(new URL("./MapArrow.svelte", import.meta.url), "utf8")).not.toMatch(/opacity/);

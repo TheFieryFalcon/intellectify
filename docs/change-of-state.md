@@ -1,6 +1,6 @@
 # Change of State: Screens and Player Experience
 
-Status: **rules** (`packages/game`), **manual, and the Strait map (§5.6) built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+Status: **rules** (`packages/game`), **manual, and the three maps (§5.6–5.8) built; laptop screens built with a sample game, in review (§16)**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
@@ -59,7 +59,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | **Questions** | Course, then the whole course, units, or sections. One scope for the table. Changing the course keeps the units ticked, and each course's sections are as they were left | The host's default course |
 | **Battle forecasts** | On, Off (§7.3) | On |
 
-- **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
+- **The map follows the number of players** (Strait 3–4, Crossroads 5, Continents 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
 - **Question supply.** A full game can use 35 questions a player: 105 for three, 245 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
 - **Color:** each player picks one of seven, first come. Changing it is free until the start.
 - **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when 3 or more are in and all are ready.
@@ -113,8 +113,9 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 - **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. Where a place lies on the map says nothing about where it was.
 - **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony takes a city name from then on: Sicily becomes Syracuse. History and old messages keep the name it had at the time, and finding either name finds the region.
 - **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit. Names should be easy to say.
-- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
-- **Size:** every region fits its number and name inside it when the whole map fits a 1280 × 720 laptop window.
+- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on, and clear of the troops at both ends. None lands on a start, so a home is never taken by sea without a turn's warning. They're always drawn in the lobby and while picking starts, and a region's card lists what it reaches **By sea**.
+- **Lands across the sea:** a map may have lands that only Navigation reaches (§5.8). Every start can still reach another by land, whichever starts are left over, so nobody is alone at first.
+- **Size:** every region fits its number and name inside it when the whole map fits a 1280 × 720 laptop window. Names are sized for that view, about 10 pixels on every map and never under 7, and the lobby's small preview leaves them out.
 
 ### 5.2 What a region shows
 
@@ -163,6 +164,35 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 
 Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
 
+### 5.7 Crossroads (5 players)
+
+`content/change-of-state/maps/crossroads.json`. 63 regions, 21 cities (6 starts and 15 city-states), and 10 mountains.
+
+**The heartland** is seven regions around Ionia, three of them cities (Constantinople, Elea, and Miletus), walled in by mountains and water. Only five passes lead into it: **Vienna**, itself a city-state, in the northwest, **Thrace** in the north, **Umbria** in the west, **Cappadocia** in the east, and **Caria** in the south. Whoever holds it has all five to guard. Two sea crossings slip past the passes: Aragon to Attica, and Lydia to Constantinople.
+
+**Six lands** lie around it, one for each start, 3 or 4 steps from the heartland. Narrow coast roads join each to the next, so there's always a way around, and two more crossings shorten it: Krakow to Poland, and Nubia to Memphis.
+
+| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 5 players |
+|---|---|---|---|---|
+| Edinburgh | Northwest highlands, above the Vienna pass | 1, 3 | Toledo, 5 | 1.17 |
+| Uppsala | North, a small land above Thrace | 1, 2 | Samarkand, 4 | 0.78 |
+| Samarkand | Northeast: rich, behind a mountain | 3, 4 | Luoyang, 4 | 1.00 |
+| Toledo | West, between two bays | 1, 3 | Alexandria, 5 | 1.00 |
+| Luoyang | East, with the most borders | 2, 3 | Samarkand, 4 | 0.95 |
+| Alexandria | South coast, two borders, below the Caria pass | 2, 3 | Toledo, 5 | 1.10 |
+
+Wins are as in §5.6, from 4,000 bot games. Seven regions can take a colony, all outside the heartland: Galicia (Santiago), Lydia (Sardis), Chaldea (Babylon), Henan (Kaifeng), Nubia (Meroë), Persia (Isfahan), and Bengal (Nalanda). The bots win 59% of games on points, 28% by science, and 11% outright. Defensive science wins 1.37 times its fair share. Only bots have played it.
+
+### 5.8 Continents (6–7 players)
+
+`content/change-of-state/maps/continents.json`. 81 regions, 27 cities (8 starts and 19 city-states), 7 mountains, and 13 sea crossings. Five lands, and only Navigation leads from one to another:
+
+- **Two home continents,** west (32 regions) and east (30), with four starts each. At least two players always share one, so there's a rival to meet before anyone sails.
+- **The middle continent** has 13 regions and 6 cities, more for its size than anywhere else, and nobody starts there. Each home continent has crossings to it.
+- **Two groups of three islands,** north and south, with no cities: stepping stones, and room for colonies.
+
+An outright win takes 14 cities, more than any one continent has, so it takes Navigation too.
+
 ## 6. Screens
 
 **Look:** flat blocks of the players' colors on white (on near-black in dark mode), in the site's fonts.
@@ -204,7 +234,7 @@ The site header gives way to the game's own bar, to leave the map the height.
 ```
 
 - **Top bar, resources:** year, season, and turn; **troops** in reserve; **Insight**; what the next Fall pays, beside whichever it goes to; your progress to an outright win (**4 of 8 cities, 1 of 2 homes**). Buttons for **Techs**, **Notes**, and **Manual**. The ⋯ menu has Replay, Game settings, and Leave game.
-- **Left bar, everyone else:** Players in the top 70%, chat in the bottom 30%. A button grows chat to the full bar and back.
+- **Left bar, everyone else:** players at the top, and chat in what's left, never less than the last message and a reply. With six or seven players the rows are closer together, and the list scrolls if it has to. A button grows chat to the full bar and back.
 - **Right bar, you:** the turn, step by step, with your orders and **Submit**. A selected region's card opens above the orders.
 - **Panels** for techs, alliances, notes, and the manual open over the map. One at a time, closed with **Close** or Escape, and never over the two bars.
 - **Under 1200 px** the bars narrow to 220 px. **Under 1024 px** the phone layout is used.
@@ -577,7 +607,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: each region's name and tile (column and row), a city name for each region that can become a colony, mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
+- **Map files:** `content/change-of-state/maps/`: each region's name and tile (column and row), a city name for each region that can become a colony, mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable by land or sea, no player can start alone on their land, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and the rolls, slots, and start picks with their timers, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
@@ -596,13 +626,12 @@ Opened from the top bar, over the map.
 
 The laptop screens come first, on `/dev/game` with a sample game (**built, in review**). The steps below connect them to real games.
 
-1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait (**built**).
+1. Rules package, with tests against the prototype (**built**). The three maps (**built**).
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
 3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
 4. Replay, win warnings, and result screens.
 5. Phone layout, the manual's in-game panel (the manual itself is **built**), and tips. Link the manual, add it to the sitemap, and let search engines index it once the game is open.
 6. Profile pictures, line-up, and vanities.
-7. Crossroads and Continent.
 
 **Done when:** three people can play a whole game on laptops and phones without help from anyone who knows the rules, and no order fails at resolution that the interface allowed.
 

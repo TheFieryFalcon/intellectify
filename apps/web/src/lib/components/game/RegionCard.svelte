@@ -39,7 +39,7 @@
     <h3>{nameOf(s, r)}</h3>
     <button class="x" aria-label="Close" onclick={() => (board.selected = null)}>×</button>
   </header>
-  <p class="who">{who(holder)}{#if home >= 0}<span class="muted">{home === board.you ? "Your home city" : `${board.view.people[home]!.name}'s home city`}</span>{:else if city && holder !== null}<span class="muted">City</span>{/if}</p>
+  <p class="who">{who(holder)}{#if home >= 0}<span class="muted">{home === holder ? "Home city" : home === board.you ? "Your home city" : `${board.view.people[home]!.name}'s home city`}</span>{:else if city && holder !== null}<span class="muted">City</span>{/if}</p>
   <dl>
     <div><dt>Troops</dt><dd>{troopsIn(s, r)}{#if board.placed[r]} +{board.placed[r]}{/if}</dd></div>
     {#if pays !== null}<div><dt>Next Fall</dt><dd>+{pays}</dd></div>{/if}
@@ -47,6 +47,7 @@
     {#if s.forts.includes(r)}<div><dt>Fort</dt><dd>Holds at 1.5 times</dd></div>{/if}
     {#if reaching.length}<div><dt>Can attack</dt><dd>{#each reaching as x, i}{i ? ", " : ""}<span>{who(x.q)} <span class:beats={x.n > troopsIn(s, r) + (board.placed[r] ?? 0)}>{x.n}</span></span>{/each}</dd></div>{/if}
     <div class="near"><dt>Borders</dt><dd>{#each s.map.near[r]! as n, i}{i ? ", " : ""}<button onclick={() => (board.selected = n)}>{nameOf(s, n)}</button>{/each}</dd></div>
+    {#if s.map.sea[r]?.length}<div class="near"><dt>By sea</dt><dd>{#each s.map.sea[r]! as n, i}{i ? ", " : ""}<button onclick={() => (board.selected = n)}>{nameOf(s, n)}</button>{/each}</dd></div>{/if}
   </dl>
   {#if history.length}
     <button class="btn" aria-expanded={open} onclick={() => (open = !open)}>{open ? "Hide history" : "History"}</button>

@@ -61,6 +61,12 @@ export function tile(outline: Point[], by = GAP): string {
   return join(outline.map((p) => along(p, mid, by / side)));
 }
 
+/** Where a sea crossing's line runs between two tiles' centers, clear of what's written in them. */
+export function crossing(a: Point, b: Point): [Point, Point] {
+  const t = 58 / far(a, b);
+  return [along(a, b, t), along(b, a, t)];
+}
+
 /** A range of mountains, centered on 0, 0. */
 export const PEAKS = "M-28 15L-9 -18L3 4L9 -5L25 15Z";
 
@@ -79,13 +85,19 @@ export interface Arrow {
   points: Point[];
 }
 
+/** How big a region's name is, in the map's units: about 10 pixels when the whole map shows at `scale`, and never wider than its tile. */
+export const nameSize = (name: string, scale: number): number => Math.max(15, Math.min(21, 10 / scale, 224 / name.length));
+/** Where a name of that size stands. Bigger ones sit lower, where the tile is wider. */
+export const nameY = (size: number): number => 1.5 * size - 55.5;
+
 /** What's written in a region, as boxes around its center that arrows keep off: left, top, right, bottom. */
 export type Box = [number, number, number, number];
-export function written(r: { name: string; n: number; city?: boolean; home?: boolean; threat?: boolean; placed?: boolean }): Box[] {
-  const name = r.name.length * (r.city ? 4.9 : 4.5) + 2;
+export function written(r: { name: string; size?: number; n: number; city?: boolean; home?: boolean; threat?: boolean; placed?: boolean }): Box[] {
+  const size = r.size ?? 15;
+  const name = (r.name.length * (r.city ? 4.9 : 4.5) * size) / 15 + 2;
   const digits = r.n ? 8.5 * String(r.n).length : 0;
   return [
-    [-name, -49, name, -28],
+    [-name, nameY(size) - 1.07 * size, name, nameY(size) + size / 3],
     ...(r.n || r.placed ? [[-digits - (r.threat ? 40 : 0), -12, digits + (r.placed ? 34 : 0), 12] as Box] : []),
     ...(r.city ? [(r.home ? [-15, 28, 15, 58] : [-9, 34, 9, 52]) as Box] : []),
   ];

@@ -2,10 +2,12 @@
 
 <script lang="ts">
   /** What's written in a region (docs/change-of-state.md §5.2): its name, troops, city, fort, and threat. Centered on 0, 0. */
-  import { GAP, markerPath, WALL } from "./mapParts";
-  let { name = null, n, look, city = false, home = false, fort = false, planned = null, placed = 0, threat = 0, falls = null, dim = false }: {
+  import { GAP, markerPath, nameY, WALL } from "./mapParts";
+  let { name = null, size = 15, n, look, city = false, home = false, fort = false, planned = null, placed = 0, threat = 0, falls = null, dim = false }: {
     /** Left out when the map is too small to read it. */
     name?: string | null;
+    /** The name's. */
+    size?: number;
     n: number;
     /** The owner's look, or null for nobody's. */
     look: number | null;
@@ -25,7 +27,7 @@
 </script>
 
 <g class:dim class:free={look === null}>
-  {#if name}<text class="name" class:city y="-33">{name}</text>{/if}
+  {#if name}<text class="name" class:city y={nameY(size)} font-size={size}>{name}</text>{/if}
   <!-- An empty region shows no number. -->
   {#if n > 0 || placed}<text class="troops" y="10">{#if n > 0}{n}{/if}{#if placed}<tspan class="placed" dx={n > 0 ? 5 : 0}>+{placed}</tspan>{/if}</text>{/if}
   {#if threat}<g class="threat" style:--gap={GAP * 2} transform="translate({n > 0 || placed ? -wide - 23 : 0} 0)"><rect x="-15" y="-11" width="30" height="22" /><text y="5.5">{threat}</text></g>{/if}
@@ -45,7 +47,6 @@
   .free, .dim { --on: var(--ink); }
   .dim { opacity: 0.5; }
   text { text-anchor: middle; font-variant-numeric: tabular-nums; fill: var(--on); }
-  .name { font-size: 15px; }
   .name.city { font-weight: 600; letter-spacing: -0.01em; }
   .troops { font-size: 28px; font-weight: 600; }
   .placed { font-size: 19px; }

@@ -56,7 +56,7 @@
     const queue = [look];
     for (const r of queue) for (const n of map.near[r]!) if (!far.has(n)) { far.set(n, far.get(r)! + 1); queue.push(n); }
     const states = map.cities.filter((c) => !map.starts.includes(c) && far.get(c)! <= 2);
-    const rivals = draft.homes.flatMap((h, q) => (h && h !== look ? [{ q, n: far.get(h)! }] : [])).sort((a, b) => a.n - b.n);
+    const rivals = draft.homes.flatMap((h, q) => (h && h !== look ? [{ q, n: far.get(h) ?? Infinity }] : [])).sort((a, b) => a.n - b.n);
     return { states, rival: rivals[0] ?? null, near: map.near[look]! };
   });
   const free = $derived(turn?.picks === "start" ? turn.from : []);
@@ -101,6 +101,7 @@
       selected={look}
       onselect={(r) => (look = r && map.starts.includes(r) ? r : null)}
       insets={{ left: 268 }}
+      sea
     />
     <div class="side">
     <ul class="rolls" aria-label="Rolls">
@@ -121,7 +122,7 @@
         <dl>
           <dt>City-states within 2</dt><dd>{steps.states.length ? steps.states.map((c) => map.names[c]).join(", ") : "None"}</dd>
           <dt>Borders</dt><dd>{steps.near.map((n) => map.names[n]).join(", ")}</dd>
-          <dt>Nearest rival</dt><dd>{steps.rival ? `${people[steps.rival.q]!.name}, ${steps.rival.n} away` : "Nobody has picked yet"}</dd>
+          <dt>Nearest rival</dt><dd>{steps.rival ? `${people[steps.rival.q]!.name}, ${steps.rival.n === Infinity ? "across the sea" : `${steps.rival.n} away`}` : "Nobody has picked yet"}</dd>
         </dl>
         {#if mine && turn?.picks === "start" && free.includes(look)}<button class="btn primary" onclick={() => { onpick(look!); look = null; }}>Start in {map.names[look]}</button>{/if}
       </div>

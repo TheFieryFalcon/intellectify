@@ -4,6 +4,19 @@ import type { GameMap, Region } from "./types.js";
 /** Regions that could become a colony: no city is next door. Cities never go, so no others ever can. */
 export const colonySites = (map: GameMap): Region[] => Object.keys(map.near).filter((r) => !map.cities.includes(r) && !map.near[r]!.some((n) => map.cities.includes(n)));
 
+/** The map's lands: regions joined without crossing water, biggest first. */
+export function lands(map: GameMap): Region[][] {
+  const left = new Set(Object.keys(map.near));
+  const out: Region[][] = [];
+  for (const start of left) {
+    const land = new Set([start]);
+    for (const r of land) for (const n of map.near[r]!) land.add(n);
+    for (const r of land) left.delete(r);
+    out.push([...land]);
+  }
+  return out.sort((a, b) => b.length - a.length);
+}
+
 /** What's wrong with a map's rules side (docs/change-of-state.md §5.1, §14). Empty when it's fine. */
 export function mapProblems(map: GameMap): string[] {
   const out: string[] = [];
@@ -28,11 +41,10 @@ export function mapProblems(map: GameMap): string[] {
   for (const r of map.starts) if (!map.cities.includes(r)) out.push(`${r}: a start must be a city`);
   if (map.starts.length < RULES.minPlayers) out.push("Too few starts");
 
-  // Reachable by land alone, so no start depends on Navigation.
   const seen = new Set<Region>(regions.slice(0, 1));
-  for (const r of seen) for (const n of map.near[r] ?? []) if (known.has(n)) seen.add(n);
+  for (const r of seen) for (const n of [...(map.near[r] ?? []), ...(map.sea[r] ?? [])]) if (known.has(n)) seen.add(n);
   const cutOff = regions.filter((r) => !seen.has(r));
-  if (cutOff.length) out.push(`Not reachable by land: ${cutOff.join(", ")}`);
+  if (cutOff.length) out.push(`Not reachable, even by sea: ${cutOff.join(", ")}`);
 
   const first = new Map<string, string>();
   for (const r of regions) if (!map.names[r]) out.push(`${r}: no name`);

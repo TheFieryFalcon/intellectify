@@ -25,13 +25,13 @@
     <section>
       <h2>{m.file.name}</h2>
       <dl>
-        <div><dt>Players</dt><dd>{m.file.players[0]}–{m.file.players[1]}</dd></div>
+        <div><dt>Players</dt><dd>{[...new Set(m.file.players)].join("–")}</dd></div>
         <div><dt>Regions</dt><dd>{Object.keys(m.regions).length}</dd></div>
         <div><dt>Cities</dt><dd>{m.map.cities.length}</dd></div>
         <div><dt>Starts (ringed)</dt><dd>{m.map.starts.length}</dd></div>
         <div><dt>Sea crossings</dt><dd>{m.file.crossings.length}</dd></div>
       </dl>
-      <div class="map"><StillMap state={untouched(m)} regions={m.regions} mountains={m.mountains} size={m.size} homes={m.map.starts} {sea} label="The {m.file.name} map" /></div>
+      <StillMap state={untouched(m)} regions={m.regions} mountains={m.mountains} size={m.size} homes={m.map.starts} {sea} label="The {m.file.name} map" />
     </section>
   {/each}
 </main>
@@ -41,5 +41,4 @@
   dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 16px; }
   dt { font-size: 13px; color: var(--muted); }
   dd { margin: 0; font-weight: 600; }
-  .map { background: var(--track); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 </style>

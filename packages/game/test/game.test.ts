@@ -369,6 +369,6 @@ describe("maps", () => {
     expect(problems).toContain("samos: a start must be a city");
     expect(problems).toContain("Too few starts");
     expect(problems).toContain("Basra and Basel: same first three letters");
-    expect(problems.some((p) => p.startsWith("Not reachable by land"))).toBe(true);
+    expect(problems.some((p) => p.startsWith("Not reachable, even by sea"))).toBe(true);
   });
 });
