@@ -7,20 +7,27 @@ wins, loses the next strongest's troops, ties bounce), city income, the outright
 regions out of the game, and for Campaign its larger maps, city-states, the tech tree, colonies, forts,
 bombard, alliances, sacking and the science victory.
 
+How a bot plays a turn (Game.plan): it keeps troops in its cities in step with what could reach them, sends
+everyone else at whatever gains most for the troops and turns it takes, several targets at once, marches the rest
+toward the next, and places its reserve beside a target still short of troops. Strategies differ in their techs,
+Insight, caution, and alliances, not in how well they play.
+
+Turns are worked out by the real rules: `check` compares every one with scripts/frontline_play.py.
+
 Trust it for arithmetic: troops and Insight per turn, when techs and the Scientific Revolution can land,
 what a tech returns, battle math, and exploits that need no talking. Don't trust it for social play: bots
-don't negotiate, plan over several turns or read each other, and the SOCIAL behaviors (ganging up,
-marching on a scientist, betrayal, opportunists) are hand-written guesses that can swing a result alone.
-Also not modeled: gifts, alliance terms (length, stake, Infamy are fixed and alliances never expire),
-supports for other players' armies (only pooled attacks), swaps fought on the border,
-chat costing Supply time, and hand-made maps. Win rates move about ±0.1x between seeds at 1000 games.
+don't negotiate or guess what a rival is planning, and the SOCIAL behaviors (ganging up, watching for science,
+betrayal) are hand-written guesses that can swing a result alone. Also not modeled: gifts, and alliance terms
+(length, stake, and Infamy are fixed, and alliances never expire). Win rates move about ±0.1x between seeds at
+1000 games.
 
 Usage:
     python3 scripts/frontline_sim.py              # everything, 400 games each
     python3 scripts/frontline_sim.py supply       # live Supply: troops per phase by ability and tier plan
     python3 scripts/frontline_sim.py live 1000    # live Frontline strategy win rates
     python3 scripts/frontline_sim.py campaign 1000
-    python3 scripts/frontline_sim.py social 400   # win rates as support orders, ganging up and order limits are added
+    python3 scripts/frontline_sim.py social 400   # win rates as ganging up, watching for science, and betrayal are added
+    python3 scripts/frontline_sim.py check 60     # whether turns still match the real rules
     python3 scripts/frontline_sim.py techs 600    # what each Campaign tech is worth to a troops-only player
     python3 scripts/frontline_sim.py rush 400     # the Printing Press rush against the usual strategies
     python3 scripts/frontline_sim.py ability      # one strong or weak player among average ones
@@ -29,6 +36,7 @@ Usage:
 
 from __future__ import annotations
 
+import heapq
 import math
 import random
 import sys
@@ -58,16 +66,18 @@ COLONY_COST = 10      # Campaign: troops to found a colony
 INFAMY_MULT = 1.2     # Campaign: how much stronger a betrayed player counts against their betrayer, attacking or defending (§15.4a)
 BETRAYAL_FIRST = 1.5  # the same on the turn of the break
 INFAMY_TURNS = 3      # the Infamy bots agree to
-PLACED_MOVE = False   # True: reserve placed this turn can attack at once; False: it holds until next turn (§15.2)
 SEAT_FALLS = 2        # 0: one science chance. N: once a chance fails, whoever holds that home city through N Falls in a row wins
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
-HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
 CAMPAIGN_PAY = {1: 3, 2: 9, 3: 18, 4: 30}
 CAMPAIGN_QUESTIONS = 1  # a turn (§15.4a)
 # Real students don't miss at random: Campaign bots drop to a tier they're sure of when a miss would hurt (careful_tier),
 # and an answer's luck is rolled twice for half the pay each, so the average is the same but a blank turn is rarer.
 HALVES = True         # False: one roll for all of it
 CAREFUL = True
+# How the bots weigh things up
+TROOP = 0.35          # points a troop is worth to them: about what taking a city costs
+LATER = 0.8           # what a target a turn further off is worth, next to one in reach
+GUARD = 0.9           # share of the worst attack a city keeps troops for, times the strategy's garrison
 SURE = 0.85           # how likely pay has to be for a careful student to count on it
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
@@ -126,16 +136,20 @@ class Map:
     adj: dict[int, list[tuple[int, bool]]]  # neighbor, across water
     city: set[int]
     starts: list[int]
+    _hops: dict = field(default_factory=dict, repr=False)
 
-    def hops(self, a: int) -> list[int]:
-        dist = [-1] * self.n
-        dist[a], queue = 0, [a]
-        for x in queue:
-            for y, _ in self.adj[x]:
-                if dist[y] < 0:
-                    dist[y] = dist[x] + 1
-                    queue.append(y)
-        return dist
+    def hops(self, a: int, sea: bool = True) -> list[int]:
+        """Steps from a region to every other, or -1 where there's no way, without the sea crossings if asked."""
+        if (a, sea) not in self._hops:
+            dist = [-1] * self.n
+            dist[a], queue = 0, [a]
+            for x in queue:
+                for y, water in self.adj[x]:
+                    if dist[y] < 0 and (sea or not water):
+                        dist[y] = dist[x] + 1
+                        queue.append(y)
+            self._hops[a, sea] = dist
+        return self._hops[a, sea]
 
     def remoteness(self, s: int) -> int:
         d = self.hops(s)
@@ -241,10 +255,10 @@ STRATEGIES = [
     Strategy("Warmonger", 0.25, ("Cavalry", "Cannon", "Post Roads"), margin=1.15, garrison=0.4, bombard=True),
     Strategy("Turtle scientist", 0.9, ("Embassies", "Printing Press", "Cannon", "Star Forts", "Scientific Revolution"),
              margin=3.0, garrison=1.4, home_bias=0.6, allies=True),
-    Strategy("Expander", 0.4, ("Navigation", "Colonies", "Embassies", "Printing Press"), margin=1.4, garrison=0.8,
+    Strategy("Expander", 0.4, ("Navigation", "Colonies", "Cannon", "Embassies", "Cavalry"), margin=1.4, garrison=0.8,
              neutral_bias=1.8, allies=True),
     Strategy("Balanced", 0.35, ("Printing Press", "Cavalry", "Cannon", "Star Forts", "Post Roads"), margin=1.5, garrison=1.0, bombard=True),
-    Strategy("Diplomat", 0.35, ("Embassies", "Printing Press", "Navigation", "Colonies"), margin=1.5, garrison=0.8,
+    Strategy("Diplomat", 0.35, ("Embassies", "Printing Press", "Cannon", "Navigation", "Colonies"), margin=1.5, garrison=0.8,
              allies=True, betray_leader=True),
 ]
 EXPANDING_SCIENTIST = Strategy("Expanding scientist", 1.0, ("Printing Press", "Scientific Revolution"), margin=1.3,
@@ -315,14 +329,11 @@ class Game:
         # social: human behavior the plain bots lack (SOCIAL below)
         # troops_first: every player takes troops for this many turns before following their plan
         self.mode, self.rng, self.social, self.troops_first = mode, rng, social, troops_first
-        self.alert = alert or "march" in social  # marching on a science threat means watching for one
+        self.alert = alert or "watch" in social
         self.grudge: dict[tuple[int, int], int] = {}   # (victim, attacker) -> turn the grudge lasts until
         self.coalition: set[int] = set()               # players ganging up on the leader this turn
         self.leader: int | None = None
         self.broke_on: dict[tuple[int, int], int] = {}  # (victim, breaker) -> turn of the break
-        self.habit: dict[int, float] = defaultdict(float)  # share of their troops each player usually moves out
-        self.marching: dict[int, float] = defaultdict(float)  # share of their troops each player sent marching last turn
-        self.marching_next: dict[int, float] = defaultdict(float)
         self.map = make_map(len(strats), rng, CAMPAIGN_SCALE if mode == "campaign" else 1.0)
         m = self.map
         self.owner: list[int | None] = [None] * m.n
@@ -457,60 +468,6 @@ class Game:
         return self.alert and "Printing Press" in q.techs and "Scientific Revolution" not in q.techs \
             and q.insight >= SR_ALERT * SR_COST[len(self.players)]
 
-    def march(self, p: Player, mine: list[int], avail: dict[int, int], moves: list, supports: list, cap: int, defense) -> None:
-        """People don't wait for a science threat to reach them: spare troops within 6 regions head for its home,
-        through their own land, empty land, or whoever is weakly in the way."""
-        threats = [q for q in self.players if q.pid != p.pid and q.pid not in p.allies and self.owner[q.home] == q.pid
-                   and (q.sr_turn is not None or self.banking(q))]
-        goals = [q.home for q in threats] + [t for t in self.seats if self.hot(t, p)]
-        if not goals:
-            return
-        threat_land = {r for r in range(self.map.n) if self.owner[r] in {self.owner[g] for g in goals}}
-        best = None
-        for goal in goals:
-            dist = [-1] * self.map.n
-            dist[goal], queue = 0, [goal]
-            for x in queue:
-                for y in self.edges(p, x):
-                    if dist[y] < 0:
-                        dist[y] = dist[x] + 1
-                        queue.append(y)
-            near = min((dist[r] for r in mine if dist[r] >= 0), default=99)
-            if best is None or near < best[0]:
-                best = (near, dist)
-        near, dist = best
-        if near > 6:
-            return
-        if "opportunist" in self.social:  # neighbors may stab while you're away: keep every border fully guarded
-            for r in mine:
-                foes = [self.seen[x] for x in self.edges(p, r) if self.enemy(p, x) and x not in threat_land]
-                avail[r] = max(0, min(avail[r], self.troops[r] - max(foes, default=0)))
-        total = sum(self.troops[r] for r in mine) or 1
-        sent = 0
-        for r in sorted(mine, key=lambda r: dist[r] if dist[r] >= 0 else 99):
-            if len(moves) + len(supports) >= cap:
-                break
-            if avail[r] <= 0 or dist[r] <= 1:  # next to the home: the attack loop already commits these
-                continue
-            steps = [x for x in self.edges(p, r) if 0 <= dist[x] < dist[r]]
-            mine_steps = [x for x in steps if self.owner[x] == p.pid]
-            if mine_steps:
-                moves.append((r, mine_steps[0], avail[r], False))
-                sent += avail[r]
-                avail[r] = 0
-                continue
-            open_steps = [x for x in steps if self.owner[x] not in p.allies and avail[r] > 1.2 * defense(x)]
-            if open_steps:
-                x = min(open_steps, key=defense)
-                moves.append((r, x, avail[r], False))
-                sent += avail[r]
-                avail[r] = 0
-        self.marching_next[p.pid] = sent / total
-
-    def pooled(self, p: Player, t: int) -> bool:
-        """A region of the runaway leader, which the coalition attacks together."""
-        return self.owner[t] is not None and self.owner[t] == self.leader and p.pid in self.coalition
-
     def gang_up(self) -> None:
         """Scores are public (§15.4): when one player pulls clearly ahead, most of the others agree in chat to
         stop fighting each other and go after them."""
@@ -586,274 +543,429 @@ class Game:
             return INFAMY_MULT
         return 1.0
 
-    # orders
-    def plan(self, p: Player, turn: int):
-        mine = self.owned(p.pid)
-        moves, bombs = [], []
-        if not mine:  # out of the game (§15.4)
-            self.supports[p.pid] = []
-            return [], bombs
-        seen = self.seen
-        threat = {r: max([seen[s] for s in self.edges(p, r) if self.enemy(p, s)] or [0]) for r in mine}
-        frontier = [r for r in mine if any(self.owner[s] != p.pid and self.owner[s] not in p.allies for s in self.edges(p, r))] or mine
-        # builds
-        if "Colonies" in p.techs and p.colonies < 3 and p.reserve >= COLONY_COST + 5:
-            spots = [r for r in mine if r not in self.city and not any(s in self.city for s, water in self.map.adj[r] if not water)]
-            if spots:
-                r = min(spots, key=lambda r: threat[r])
-                self.city.add(r)
-                self.held_since[r] = turn
-                p.colonies += 1
-                p.reserve -= COLONY_COST
-        if "Star Forts" in p.techs:  # a fort adds half the garrison, so only where that beats spending the troops
-            for c in sorted((c for c in mine if c in self.city and not self.fort[c]), key=lambda c: -threat[c]):
-                if p.reserve >= FORT_COST and self.troops[c] >= 2 * FORT_COST and threat[c] >= self.troops[c] / 2:
-                    self.fort[c] = True
-                    p.reserve -= FORT_COST
-        # placement
-        before = {r: self.troops[r] for r in mine}  # troops placed below hold this turn (§15.2)
-        held_seats = [t for t in self.seats if self.owner[t] == p.pid]
-        if p.reserve > 0 and held_seats:
-            seat_part = p.reserve // 2
-            self.troops[held_seats[0]] += seat_part
-            p.reserve -= seat_part
-        if p.reserve > 0:
-            home_part = int(p.reserve * p.strat.home_bias) if self.owner[p.home] == p.pid else 0
-            self.troops[p.home] += home_part
-            rest = p.reserve - home_part
-            if "orders" in self.social:  # a person places on a few regions, not a spread over every border
-                frontier = sorted(frontier, key=lambda r: -(threat[r] + 1 + (2 if r in self.city else 0)))[:3]
-            w = [threat[r] + 1 + (2 if r in self.city else 0) for r in frontier]
-            tot = sum(w)
-            given = 0
-            for r, wi in zip(frontier, w):
-                k = rest * wi // tot
-                self.troops[r] += k
-                given += k
-            self.troops[frontier[0]] += rest - given
-            p.reserve = 0
-        # available troops per region
-        avail = {r: max(0, self.troops[r] - math.ceil(p.strat.garrison * threat[r])) for r in mine}
-        if not PLACED_MOVE:
-            avail = {r: min(k, before.get(r, 0)) for r, k in avail.items()}
-        for t in held_seats:
-            avail[t] = 0  # hold the seat
-        # who can reach a target: neighbors, two steps with Cavalry, the whole connected land with Post Roads
-        def sources(t):
-            near = [r for r in mine if t in self.edges(p, r)]
-            if "Post Roads" in p.techs:
-                comp, stack = set(near), list(near)
-                while stack:
-                    x = stack.pop()
-                    for s in self.edges(p, x):
-                        if self.owner[s] == p.pid and s not in comp:
-                            comp.add(s)
-                            stack.append(s)
-                return list(comp)
-            if "Cavalry" in p.techs:
-                return list({*near, *(r for n in near for r in self.edges(p, n) if self.owner[r] == p.pid)})
-            return near
-        targets = {s for r in mine for s in self.edges(p, r) if self.owner[s] != p.pid and self.owner[s] not in p.allies}
-        if p.pid in self.coalition:
-            targets = {t for t in targets if self.owner[t] not in self.coalition}
-        if p.strat.peace_until and (p.strat.peace_until == "never" or p.strat.peace_until not in p.techs):
-            targets = {t for t in targets if self.owner[t] is None}
-        def value(t):
-            v = 3 if t in self.city else 1
-            if t == self.players[self.owner[t]].home if self.owner[t] is not None else False:
-                v += 3
-            if self.owner[t] is None:
-                v *= p.strat.neutral_bias
-            o = self.owner[t]
-            if o is not None and "opportunist" in self.social and self.marching[o] > 0.15 and not self.is_threat(o):
-                v *= 1.5  # their army is away fighting the scientist
-            if o is not None and "coalition" in self.social and self.grudge.get((p.pid, o), -1) >= turn:
-                v *= 1.5  # pay back whoever attacked you
-            if o is not None and o == self.leader and p.pid in self.coalition:
-                v *= 2.0
-            if self.hot(t, p):
-                v += 50  # stop whoever holds a failed science home
-            if o is not None and t == self.players[o].home:
-                q = self.players[o]
-                if q.sr_turn is not None:
-                    v += 50  # stop a science victory
-                elif self.banking(q):
-                    v += q.insight / 15  # sack the Insight before it lands
-            return v
-        def defense(t):
-            d = seen[t] * (1.5 if self.fort[t] else 1) * (HOLD_BONUS if self.owner[t] is not None else 1)
-            if "read" in self.social and self.owner[t] is not None:
-                d *= 1 - 0.8 * self.habit[self.owner[t]]  # people learn who empties their regions to attack
-            if "opportunist" in self.social and self.owner[t] is not None:
-                d *= 1 - self.marching[self.owner[t]]
-            if self.owner[t] is not None:
-                d *= self.betrayal_mult(self.owner[t], p.pid, turn)  # a player you betrayed holds harder
-            return d
-        def urgent(t):  # a science home to take before it wins, or (alert) one banking Insight to sack
-            o = self.owner[t]
-            if self.hot(t, p):
-                return True
-            if o is None or t != self.players[o].home:
-                return False
-            q = self.players[o]
-            return q.sr_turn is not None or self.banking(q)
-        ranked = sorted(targets, key=lambda t: (not urgent(t), -value(t) / (defense(t) + 1)))
-        supports: list[tuple[int, int, int, int]] = []  # from, into, troops, army helped (by player)
-        cap = 6 if "orders" in self.social else 10**9  # orders a person can give in 60 seconds
-        for t in ranked:
-            if len(moves) + len(supports) >= cap:
-                break
-            pooled = self.alert and urgent(t) or self.pooled(p, t)
-            need = math.ceil((1.05 if pooled else p.strat.margin) * defense(t)) + 1
-            src = sorted(sources(t), key=lambda r: -avail[r])
-            if pooled:  # a coalition target: commit everything that can reach it (resolve pools it)
-                need = sum(avail[r] for r in src)
-            elif sum(avail[r] for r in src) < need:
-                continue
-            first = True
-            for r in src:
-                k = min(avail[r], need)
-                if k:
-                    # with support orders, only the biggest army moves; neighbors support it and keep their region
-                    if "support" in self.social and not first and t in self.edges(p, r):
-                        supports.append((r, t, k, p.pid))
-                    else:
-                        moves.append((r, t, k, False))
-                    first = False
-                    avail[r] -= k
-                    need -= k
-                if need <= 0:
-                    break
-        if "march" in self.social:
-            self.march(p, mine, avail, moves, supports, cap, defense)
-        if "support" in self.social:  # spare troops support the most endangered neighboring region
+    # orders: what a player who means to win does with a turn
+    def look(self) -> None:
+        """What everyone can see before giving orders: troops, and what each player could send where."""
+        self.seen = self.troops[:]
+        self.reach: list[dict[int, set[int]]] = []  # by player: from each of their regions, everywhere its troops can go
+        self.power = [[0] * self.map.n for _ in self.players]  # by player: the most they could bring into each region
+        for p in self.players:
+            mine = self.owned(p.pid)
+            edges = {r: self.edges(p, r) for r in mine}
+            out = {}
             for r in mine:
-                if avail[r] <= 0 or len(moves) + len(supports) >= cap:
-                    continue
-                risky = [s for s in self.edges(p, r) if self.owner[s] == p.pid and threat[s] > self.troops[s] * 0.8]
-                if risky:
-                    s2 = max(risky, key=lambda s: threat[s] - self.troops[s])
-                    supports.append((r, s2, avail[r], p.pid))
-                    avail[r] = 0
-        if "Cannon" in p.techs and p.strat.bombard:
-            for r in mine:
-                if avail[r] >= 6:
-                    foes = [s for s in self.edges(p, r) if self.enemy(p, s) and self.troops[s] > 1]
-                    if foes:
-                        bombs.append((r, max(foes, key=lambda s: self.troops[s]), avail[r]))
-                        avail[r] = 0
-        self.supports[p.pid] = supports
-        return moves, bombs
+                via, last = {r}, [r]
+                for _ in range(99 if "Post Roads" in p.techs else 1 if "Cavalry" in p.techs else 0):
+                    last = [y for y in {y for x in last for y in edges[x]} if self.owner[y] == p.pid and y not in via]
+                    if not last:
+                        break
+                    via.update(last)
+                out[r] = {y for x in via for y in edges[x]} - {r}
+                if self.seen[r]:
+                    for y in out[r]:
+                        self.power[p.pid][y] += self.seen[r]
+            self.reach.append(out)
+        self.points = [self.score(p) for p in self.players]
 
-    def resolve(self, orders, turn: int) -> None:
-        # bombard first (§15.4a): a third of the firing troops, half on a fort, never below 1
-        for pid, (moves, bombs) in orders.items():
-            for r, t, k in bombs:
-                hit = k // 3 // (2 if self.fort[t] else 1)
-                self.troops[t] = max(1, self.troops[t] - hit) if self.troops[t] > 0 else 0
-        # city-states strike back (§15.4a): half their troops hit the attacker's weakest region next door
-        grudges, self.cs_grudge = self.cs_grudge, {}
-        for c, pid in grudges.items():
-            if self.owner[c] is not None:
+    def danger(self, p: Player, r: int) -> int:
+        """The most one rival could send into a region next turn, as the map's threat numbers show it."""
+        return max((self.power[q.pid][r] for q in self.players if q is not p and q.pid not in p.allies), default=0)
+
+    def years_left(self, turn: int) -> int:
+        return max(0, (self.turns - turn) // 2)
+
+    def worth(self, p: Player, t: int, turn: int) -> float:
+        """What holding a region is worth, in points at the end. Troops a city will pay count as TROOP points each."""
+        o = self.owner[t]
+        if t in self.city:
+            years = self.years_left(turn)
+            v = 15 + TROOP * (sum(min(5, 2 + y) for y in range(years)) if self.mode == "campaign" else CITY_INCOME * years)
+        else:
+            v = 5.0
+        if o is None:
+            return v * p.strat.neutral_bias
+        q, mine = self.players[o], self.points[p.pid]
+        v *= 1.2 + min(1.0, max(0.0, self.points[o] / max(mine, 15) - 1))  # it also sets back whoever is ahead
+        if o == self.leader and p.pid in self.coalition or self.grudge.get((p.pid, o), -1) >= turn:
+            v *= 1.5
+        if t == q.home:
+            v += 5 + q.insight * SACK_SHARE * TROOP
+            if q.sr_turn is not None:
+                v += 100  # they win at the next Fall otherwise
+            elif self.banking(q):
+                v += 40
+        if self.hot(t, p):
+            v += 100
+        return v
+
+    def urgent(self, p: Player, t: int) -> bool:
+        """A home city everyone has to take: its owner is about to win by science, or someone holds a fallen one."""
+        o = self.owner[t]
+        return o is not None and o != p.pid and (self.hot(t, p) or t == self.players[o].home and self.is_threat(o))
+
+    def expected(self, p: Player, t: int, turn: int) -> float:
+        """How strongly a region is likely to be held once orders are revealed."""
+        o = self.owner[t]
+        if o is None:
+            return self.seen[t]
+        q = self.players[o]
+        near = sum(self.seen[x] for x in self.edges(q, t) if self.owner[x] == o)
+        d = self.seen[t] * (1.5 if self.fort[t] else 1) + (0.5 if t in self.city else 0.1) * q.reserve + 0.25 * near
+        return d * self.betrayal_mult(o, p.pid, turn)
+
+    def plan(self, p: Player, turn: int) -> list[tuple]:
+        """Orders, as (kind, ...): colony r, fort r, place r n, move r t n, support r t n who, bomb r t n.
+        Cities are guarded against what could reach them, then whatever pays best for its troops is attacked, and
+        everyone left over gathers for the next big target instead of standing still."""
+        mine = self.owned(p.pid)
+        if not mine:  # out of the game (§15.4)
+            return []
+        st, seen, own = p.strat, self.seen, set(mine)
+        reach, reserve = self.reach[p.pid], p.reserve
+        danger = {r: self.danger(p, r) for r in mine}
+        want = self.guards(p, mine, danger, turn)
+        orders = self.builds(p, mine, danger, turn)
+        reserve -= sum(COLONY_COST if o[0] == "colony" else FORT_COST for o in orders)
+        # the reserve saves cities first, the best ones that can be saved
+        place = Counter()
+        allowed = self.can_place(p, mine)
+        if st.home_bias and p.home in allowed:
+            k = min(int(reserve * st.home_bias), max(0, want[p.home] - seen[p.home]))
+            place[p.home] += k
+            reserve -= k
+        for c in sorted((c for c in mine if c in self.city and want[c] > seen[c]), key=lambda c: -self.worth(p, c, turn)):
+            short = want[c] - seen[c] - place[c]
+            if short > 0 and c in allowed and seen[c] + place[c] + reserve >= 0.6 * want[c]:
+                k = min(short, reserve)
+                place[c] += k
+                reserve -= k
+        # everyone else gets a job: the target that gains most for the troops and turns it takes, then the next
+        avail = {r: max(0, seen[r] - want[r]) for r in mine}
+        sea = "Navigation" in p.techs
+        left = self.turns - turn  # turns to play, this one included
+        price = TROOP * min(1.0, (left - 1) / 10) + 0.02  # troops are worth nothing once the game ends
+        jobs = []
+        for t in range(self.map.n):
+            if t in own or not self.may_attack(p, t):
                 continue
-            near = [r for r, _ in self.map.adj[c] if self.owner[r] == pid]
-            k = self.troops[c] // 2
-            if near and k:
-                t = min(near, key=lambda r: self.troops[r])
-                lost = min(k, self.troops[t])
-                self.troops[c] -= lost
-                self.troops[t] -= lost
-                if k > lost:
-                    self.owner[t] = None
-        attacks: dict[int, dict[int, list[tuple[int, int]]]] = defaultdict(lambda: defaultdict(list))
-        for pid, (moves, bombs) in orders.items():  # learn habits from what the reveal shows
-            had = sum(self.troops[r] for r in self.owned(pid))
-            out = sum(k for r, t, k, res in moves if not res)
-            if had:
-                self.habit[pid] = 0.5 * self.habit[pid] + 0.5 * min(1.0, out / had)
-        for pid, (moves, bombs) in orders.items():
-            for r, t, k, from_reserve in moves:
-                if not from_reserve:
-                    k = min(k, self.troops[r])
-                    self.troops[r] -= k
-                attacks[t][pid].append((r, k))
-        # supports (§15.3): cut if the supporting region is attacked by someone else
-        attacked_by = defaultdict(set)
-        for t, by in attacks.items():
-            attacked_by[t] |= set(by)
-        support_in = defaultdict(lambda: defaultdict(float))
-        support_out = Counter()
-        for pid, lst in self.supports.items():
-            for r, t, k, helped in lst:
-                support_out[r] += k
-                if self.owner[r] == pid and not (attacked_by[r] - {pid}):
-                    support_in[t][helped] += min(k, self.troops[r])
-        for t, by in attacks.items():
-            if self.owner[t] is not None:
-                for pid in by:
-                    if pid != self.owner[t]:
-                        self.grudge[(self.owner[t], pid)] = turn + 4
-        for t, by in attacks.items():
-            holder = self.owner[t]
-            mult = 1.5 if self.fort[t] else 1
-            armies = {pid: sum(k for _, k in lst) for pid, lst in by.items()}
-            strength = {pid: float(n) + support_in[t].get(pid, 0.0) for pid, n in armies.items()}
-            # betrayed players count extra against their betrayer (Infamy)
-            if holder is not None:
-                for pid in strength:
-                    strength[pid] *= self.betrayal_mult(pid, holder, turn)
-            q = self.players[holder] if holder is not None else None
-            if q is not None and (self.alert and (t == q.home and (q.sr_turn is not None or self.banking(q)) or t in self.seats)
-                    or holder == self.leader and self.coalition):
-                # alert players coordinate in chat: the biggest army attacks, the others support it (§15.3)
-                foes = [pid for pid in armies if pid != holder and (holder != self.leader or pid in self.coalition)]
-                if len(foes) > 1:
-                    lead = max(foes, key=lambda pid: armies[pid])
-                    for pid in foes:
-                        if "ally_support" in self.social and pid not in self.players[lead].allies:
-                            continue  # only allies may support each other's attacks
-                        if pid != lead:
-                            strength[lead] += strength.pop(pid)
-                            for r, k in by[pid]:
-                                if self.owner[r] == pid:
-                                    self.troops[r] += k  # supporters stay where they are
-                            armies.pop(pid)
-                            by.pop(pid)
-            if holder in armies:  # own troops arriving join the garrison
-                self.troops[t] += armies.pop(holder)
-                strength.pop(holder)
-            supporting = min(self.troops[t], support_out[t])
-            holding = self.troops[t] - supporting
-            hold_strength = (holding * (HOLD_BONUS if holder is not None else 1) + supporting) * mult + (
-                support_in[t].get(holder, 0.0) if holder is not None else 0.0)
-            if holder is not None and strength:  # holding against a betrayer counts extra too
-                hold_strength *= max(self.betrayal_mult(holder, pid, turn) for pid in strength)
-            contenders = sorted([(s, pid) for pid, s in strength.items()] + [(hold_strength, -1)], reverse=True)
-            top, second = contenders[0], (contenders[1] if len(contenders) > 1 else (0, None))
-            if len(contenders) > 1 and contenders[0][0] == contenders[1][0]:
-                for pid, lst in by.items():  # standoff: attackers go home
-                    if pid != holder:
-                        for r, k in lst:
-                            if self.owner[r] == pid:
-                                self.troops[r] += k
-                continue
-            if top[1] == -1:
-                self.troops[t] = max(1, self.troops[t] - math.ceil(second[0] / mult)) if self.troops[t] else 0
-                if holder is None and t in self.city and self.mode == "campaign" and second[1] is not None:
-                    self.cs_grudge[t] = second[1]
+            far = self.map.hops(t, sea)
+            o, e, urgent, others = self.owner[t], self.expected(p, t, turn), self.urgent(p, t), self.danger(p, t)
+            need = math.floor(e) + 1 if o is None else math.ceil((1.05 if urgent else st.margin) * e) + 1
+            if o is None and others and t in self.city:
+                need += 1 + others // 10  # a rival may want it too
+            keep = 0  # enough to hold on to it afterwards, if there is enough
+            if t in self.city and left > 1 and not urgent:
+                keep = int(GUARD * st.garrison * others)
+            v = self.worth(p, t, turn) * (0.7 if others > 2 * e + 10 and left > 1 else 1) - price * min(e, need)
+            if v > 0:
+                jobs.append((t, far, v, need, keep, urgent))
+        waiting = []  # jobs that need more troops than there are
+        def rate(job):
+            """How good a job is now, and who would do it."""
+            t, far, v, need, keep, urgent = job
+            crew, got, d = [], 0, 0
+            for r in sorted((r for r in mine if avail[r] and 0 < self.steps(p, r, t, far) < left + 1), key=lambda r: (self.steps(p, r, t, far), -avail[r], r)):
+                crew.append(r)
+                got += avail[r]
+                d = self.steps(p, r, t, far)
+                if got >= need:
+                    break
+            if urgent and crew and got < need:  # the table can do it together
+                table = sum(self.power[q.pid][t] for q in self.players if q is not p and self.owner[t] not in (q.pid, *q.allies))
+                if got + 0.6 * table >= need:
+                    return v / (need + 2) * LATER ** (d - 1), crew, d
+            return (v / (need + 2) * LATER ** (d - 1), crew, d) if crew and got >= need else (0.0, [], 0)
+        queue = []
+        for i, job in enumerate(jobs):
+            x, crew, _ = rate(job)
+            if x:
+                queue.append((-x * (100 if job[5] else 1), i))
             else:
-                pid = top[1]
-                n = armies[pid]
-                self.troops[t] = max(1, n - math.ceil(second[0]))
-                if holder is not None and t == self.players[holder].home:
-                    q2 = self.players[holder]
-                    q2.insight -= int(q2.insight * SACK_SHARE)  # sacked
-                if holder is None and t in self.city and self.mode == "campaign" and CITY_STATE_WARY:
-                    for c in self.city:  # the other city-states arm up
-                        if self.owner[c] is None and c != t:
-                            self.troops[c] = min(CITY_STATE[2], self.troops[c] + CITY_STATE_WARY)
-                self.owner[t] = pid
+                waiting.append(i)
+        heapq.heapify(queue)
+        while queue and any(avail.values()):
+            x, i = heapq.heappop(queue)
+            t, far, v, need, keep, urgent = job = jobs[i]
+            now, crew, d = rate(job)
+            now *= 100 if urgent else 1
+            if not now:
+                waiting.append(i)
+                continue
+            if queue and now < -queue[0][0] - 1e-9:  # others got its troops, and something else is better now
+                heapq.heappush(queue, (-now, i))
+                continue
+            near = [r for r in crew if t in reach[r]]
+            if d > 1 and len(near) < len(crew):  # not there yet: march, and hold whoever is already next door
+                for r in crew:
+                    k = min(avail[r], need)
+                    need -= k
+                    avail[r] -= k
+                    if r not in near:
+                        self.step(p, r, t, far, k, orders)
+                continue
+            if urgent:
+                need = sum(avail[r] for r in crew)
+            elif keep:
+                crew = crew + [r for r in mine if avail[r] and r not in crew and t in reach[r]]
+                need = min(sum(avail[r] for r in crew), need + keep)
+            first = True
+            for r in crew:
+                k = min(avail[r], need)
+                if not k:
+                    break
+                # the biggest army goes in, and neighbors with a border to watch back it from where they are
+                orders.append(("support", r, t, k, p.pid) if not first and danger[r] and t in self.edges(p, r) else ("move", r, t, k))
+                first = False
+                avail[r] -= k
+                need -= k
+        # the rest of the reserve goes beside the best target still short of troops, and idle troops head there too
+        best = (0.0, None, None)
+        for i in waiting:
+            t, far, v, need, *_ = jobs[i]
+            near = [r for r in allowed if far[r] > 0]
+            if not near:
+                continue
+            spot = min(near, key=lambda r: (far[r], -seen[r], r))
+            wait = max(far[spot], (need - seen[spot] - reserve) / 12)
+            if wait < left - 1 and v * LATER ** wait > best[0]:
+                best = (v * LATER ** wait, spot, t)
+        spot = best[1] if best[1] is not None else max(allowed, key=lambda r: (danger[r] - seen[r], r), default=None)
+        if spot is not None and reserve:
+            place[spot] += reserve
+        if best[2] is not None:
+            far = self.map.hops(best[2], sea)
+            for r in mine:
+                if avail[r] and far[r] > 1 and self.step(p, r, best[2], far, avail[r], orders):
+                    avail[r] = 0
+        orders += self.standing(p, mine, danger, place, orders, turn)
+        orders += [("place", r, k) for r, k in place.items() if k]
+        whole = Counter()  # several jobs for one region's troops, the same way, are one order
+        for o in orders:
+            if o[0] in ("move", "support", "place"):
+                whole[(*o[:2], o[2], *o[4:]) if o[0] != "place" else o[:2]] += o[3] if o[0] != "place" else o[2]
+        orders = [o for o in orders if o[0] not in ("move", "support", "place")] + [
+            (*key, k) if key[0] == "place" else (*key[:3], k, *key[3:]) for key, k in whole.items()]
+        if self.mode == "live":  # as many as a person can give in 60 seconds, the attacks first
+            first = [o for o in orders if o[0] != "move" or o[2] not in own]
+            orders = sorted(orders, key=lambda o: (o[0] != "place", o not in first, o[0] == "support"))[:6]
+        return orders
+
+    def guards(self, p: Player, mine: list[int], danger: dict[int, int], turn: int) -> dict[int, int]:
+        """Troops each region should keep: cities in step with what could hit them, land just enough to cost the taker."""
+        st, seen = p.strat, self.seen
+        want = {}
+        for r in mine:
+            if r in self.city:
+                k = GUARD * st.garrison
+                if r == p.home and (p.sr_turn is not None or p.insight >= 40):
+                    k *= 1.5
+                coming = max((sum(seen[x] for x in range(self.map.n) if self.owner[x] == q.pid and 0 < self.map.hops(r)[x] <= 2)
+                              for q in self.players if q is not p and q.pid not in p.allies), default=0) if turn < self.turns - 1 else 0
+                want[r] = math.ceil(k * max(danger[r], coming // 2) / (1.5 if self.fort[r] else 1)) + 1
+            else:
+                want[r] = 1 if danger[r] else 0
+        return want
+
+    def builds(self, p: Player, mine: list[int], danger: dict[int, int], turn: int) -> list[tuple]:
+        orders, reserve = [], p.reserve
+        if "Colonies" in p.techs:
+            while p.colonies + sum(o[0] == "colony" for o in orders) < 3 and reserve >= COLONY_COST and self.years_left(turn) >= 1:
+                built = self.city | {o[1] for o in orders}
+                spots = [r for r in mine if r not in built and not any(s in built for s, water in self.map.adj[r] if not water)]
+                if not spots:
+                    break
+                r = min(spots, key=lambda r: self.colony_site(p, r, danger))
+                orders.append(("colony", r))
+                reserve -= COLONY_COST
+        if "Star Forts" in p.techs:  # a fort adds half the garrison, so only where that beats spending the troops
+            for c in sorted((c for c in mine if c in self.city and not self.fort[c]), key=lambda c: -danger[c]):
+                if reserve >= FORT_COST and self.seen[c] >= 2 * FORT_COST and danger[c] >= self.seen[c] / 2:
+                    orders.append(("fort", c))
+                    reserve -= FORT_COST
+        return orders
+
+    def standing(self, p: Player, mine: list[int], danger: dict[int, int], place: Counter, given: list[tuple], turn: int) -> list[tuple]:
+        """Troops staying put bombard, or back whichever neighbor needs it most. Both are free."""
+        seen, own, orders = self.seen, set(mine), []
+        for r in mine:
+            k = seen[r] - sum(o[3] for o in given if o[0] in ("move", "support") and o[1] == r)
+            if k <= 0:
+                continue
+            edges = self.edges(p, r)
+            if "Cannon" in p.techs and k >= 6:
+                foes = [t for t in edges if t not in own and self.may_attack(p, t) and seen[t] > 1]
+                if foes:
+                    t = max(foes, key=lambda t: (self.owner[t] is not None, min(seen[t] - 1, k // 3)))
+                    orders.append(("bomb", r, t, k))
+                    continue
+            weak = [x for x in edges if x in own and danger[x] > seen[x] + place[x]]
+            if weak:
+                orders.append(("support", r, max(weak, key=lambda x: (self.worth(p, x, turn), danger[x])), k, p.pid))
+        return orders
+
+    def colony_site(self, p: Player, r: int, danger: dict[int, int]) -> float:
+        """Lowest is best: somewhere safe."""
+        return danger[r]
+
+    def can_place(self, p: Player, mine: list[int]) -> set[int]:
+        return set(mine)
+
+    def may_attack(self, p: Player, t: int) -> bool:
+        o = self.owner[t]
+        if o is None:
+            return True
+        if o in p.allies or p.pid in self.coalition and o in self.coalition:
+            return False
+        until = p.strat.peace_until
+        return self.urgent(p, t) or not until or until != "never" and until in p.techs
+
+    def steps(self, p: Player, r: int, t: int, far: list[int]) -> int:
+        """Turns for an army to get from r into t: one if it can go now."""
+        return 1 if t in self.reach[p.pid][r] else max(2, far[r]) if far[r] > 0 else -1
+
+    def step(self, p: Player, r: int, t: int, far: list[int], k: int, orders: list[tuple]) -> bool:
+        """Send k troops from r a turn closer to t, through the player's own land or whatever they can take on the way."""
+        on = [x for x in self.reach[p.pid][r] if 0 <= far[x] < far[r]]
+        own = [x for x in on if self.owner[x] == p.pid]
+        if own:
+            orders.append(("move", r, min(own, key=lambda x: (far[x], -self.seen[x], x)), k))
+            return True
+        weak = [x for x in on if self.may_attack(p, x) and k > p.strat.margin * self.expected(p, x, 0) + 1]
+        if weak:
+            orders.append(("move", r, min(weak, key=lambda x: (far[x], self.seen[x], x)), k))
+            return True
+        return False
+
+    def team_up(self, orders: dict[int, list[tuple]]) -> None:
+        """Players going for the same science home agree in chat: the biggest army attacks, and the rest support it."""
+        into = defaultdict(lambda: defaultdict(list))
+        for pid, lst in orders.items():
+            for i, o in enumerate(lst):
+                if o[0] == "move" and self.owner[o[2]] != pid and (self.urgent(self.players[pid], o[2])
+                                                                     or self.owner[o[2]] is not None and self.owner[o[2]] == self.leader and pid in self.coalition):
+                    into[o[2]][pid].append(i)
+        for t, by in into.items():
+            if len(by) < 2:
+                continue
+            lead = max(by, key=lambda pid: (sum(orders[pid][i][3] for i in by[pid]), -pid))
+            for pid, at in by.items():
+                for i in at if pid != lead else ():
+                    _, r, _, k = orders[pid][i]
+                    if t in self.edges(self.players[pid], r):
+                        orders[pid][i] = ("support", r, t, k, lead)
+
+    def resolve(self, orders: dict[int, list[tuple]], turn: int) -> None:
+        """One turn by the real rules (§15.3, §15.4a). `check` compares it with scripts/frontline_play.py."""
+        P, owner, troops = self.players, self.owner, self.troops
+        each = lambda *kinds: [(pid, o) for pid, lst in orders.items() for o in lst if o[0] in kinds]
+        for pid, o in each("fort", "colony"):
+            if o[0] == "fort":
+                self.fort[o[1]] = True
+                P[pid].reserve -= FORT_COST
+            else:
+                self.city.add(o[1])
+                self.held_since[o[1]] = turn
+                P[pid].colonies += 1
+                P[pid].reserve -= COLONY_COST
+        for pid, o in each("place"):
+            troops[o[1]] += o[2]
+            P[pid].reserve -= o[2]
+        # city-states strike back: half their troops hit the attacker's weakest region next door
+        grudges, self.cs_grudge = self.cs_grudge, {}
+        for c, pid in sorted(grudges.items()):
+            near = [r for r, water in self.map.adj[c] if owner[r] == pid and not water]
+            k = troops[c] // 2
+            if owner[c] is not None or not near or not k:
+                continue
+            t = min(near, key=lambda r: (troops[r], r))
+            lost = min(k, troops[t])
+            troops[c] -= lost
+            troops[t] -= lost
+            if k > lost:
+                owner[t] = None
+        hits = Counter()
+        for pid, (_, r, t, k) in each("bomb"):
+            hits[t] += min(k, troops[r]) // 3 // (2 if self.fort[t] else 1)
+        for t, h in hits.items():
+            if troops[t]:
+                troops[t] = max(1, troops[t] - h)
+        # moves leave, and armies swapping regions meet on the border
+        arrive: dict[int, dict[int, list[list[int]]]] = {}
+        for pid, (_, r, t, k) in each("move"):
+            k = min(k, troops[r])
+            troops[r] -= k
+            arrive.setdefault(t, {}).setdefault(pid, []).append([r, k])
+        for a in list(arrive):
+            for pa, la in list(arrive[a].items()):
+                for b in {r for r, _ in la}:
+                    for pb, lb in list(arrive.get(b, {}).items()):
+                        ab, ba = [x for x in la if x[0] == b], [x for x in lb if x[0] == a]
+                        na, nb = sum(x[1] for x in ab), sum(x[1] for x in ba)
+                        if pa == pb or not na or not nb:
+                            continue
+                        if na == nb:
+                            troops[b] += na
+                            troops[a] += nb
+                            losers = ab + ba
+                        else:
+                            winners, losers = (ab, ba) if na > nb else (ba, ab)
+                            cut = min(na, nb)
+                            for x in winners:
+                                take = min(x[1], cut)
+                                x[1] -= take
+                                cut -= take
+                        for x in losers:
+                            x[1] = 0
+        # supports: cut if someone else attacks the region they come from
+        attacked = {t: {pid for pid, lst in by.items() if any(x[1] for x in lst)} for t, by in arrive.items()}
+        backing, sup = troops[:], defaultdict(Counter)
+        for pid, (_, r, t, k, who) in each("support"):
+            if owner[r] != pid or attacked.get(r, set()) - {pid}:
+                continue
+            k = min(k, backing[r])
+            backing[r] -= k
+            sup[t][who] += k
+        # battles, all at once: troops sent back and city-states arming up wait for the rest
+        back, fallen = [], 0
+        for t, by in arrive.items():
+            holder = owner[t]
+            if holder in by:
+                troops[t] += sum(x[1] for x in by.pop(holder))
+            by = {pid: lst for pid, lst in by.items() if sum(x[1] for x in lst)}
+            if not by:
+                continue
+            fort = 1.5 if self.fort[t] else 1
+            armies = {pid: sum(x[1] for x in lst) for pid, lst in by.items()}
+            strength = {pid: (k + sup[t][pid]) * (self.betrayal_mult(pid, holder, turn) if holder is not None else 1) for pid, k in armies.items()}
+            hold = troops[t] * fort
+            if holder is not None:
+                hold = (hold + sup[t][holder]) * max(self.betrayal_mult(holder, pid, turn) for pid in armies)
+                for pid in by:
+                    self.grudge[(holder, pid)] = turn + 4
+            ranked = sorted([(hold, 1, -1)] + [(s, 0, pid) for pid, s in strength.items()], reverse=True)
+            (s1, _, win), (s2, _, _) = ranked[0], ranked[1]
+            if s1 == s2:
+                back += [(pid, r, k) for pid, lst in by.items() for r, k in lst if k]
+            elif win == -1:
+                troops[t] = max(1 if troops[t] else 0, troops[t] - math.ceil(s2 / fort))
+                if holder is None and t in self.city and troops[t] and self.mode == "campaign":
+                    self.cs_grudge[t] = max(strength, key=lambda pid: (strength[pid], -pid))
+            else:
+                troops[t] = max(1, armies[win] - math.ceil(s2))
+                if holder is not None and t == P[holder].home:
+                    P[holder].insight -= int(P[holder].insight * SACK_SHARE)
+                owner[t] = win
                 self.held_since[t] = turn
+                fallen += holder is None and t in self.city
+        for pid, r, k in back:  # home again, or to the reserve if the region they left has fallen
+            if owner[r] == pid:
+                troops[r] += k
+            else:
+                P[pid].reserve += k
+        if fallen and self.mode == "campaign":
+            for c in self.city:
+                if owner[c] is None:
+                    troops[c] = min(CITY_STATE[2], troops[c] + CITY_STATE_WARY * fallen)
 
     def run(self) -> None:
         self._carry: dict[int, tuple[int, float] | None] = {p.pid: None for p in self.players}
@@ -862,10 +974,9 @@ class Game:
                 self.supply(p, turn)
             self.diplomacy(turn)
             self.gang_up()
-            self.seen = self.troops[:]
-            self.marching, self.marching_next = self.marching_next, defaultdict(float)
-            self.supports: dict[int, list[tuple[int, int, int, int]]] = {}
+            self.look()
             orders = {p.pid: self.plan(p, turn) for p in self.players}
+            self.team_up(orders)
             self.resolve(orders, turn)
             fall = turn % 2 == 1
             # science victory: at the end of the next Fall after researching it, holding the home city (§15.4a)
@@ -967,16 +1078,12 @@ def tournament(mode: str, games: int, players: int = 5, seed: int = 7) -> None:
     print(f"Average length: {sum(ends) / len(ends):.1f} of {CAMPAIGN_TURNS if mode == 'campaign' else 12} turns\n")
 
 
-SOCIAL = {  # what real players do that the plain bots don't
+SOCIAL = {  # what real players do together that bots playing for themselves don't
     "plain bots": frozenset(),
-    "+ support orders": frozenset({"support"}),
     "+ gang up, grudges": frozenset({"coalition"}),
-    "+ 6 orders a turn": frozenset({"orders"}),
-    "+ reading habits": frozenset({"read"}),
-    "+ march on science": frozenset({"march"}),
+    "+ watch for science": frozenset({"watch"}),
     "+ betray for gain": frozenset({"stab"}),
-    "+ march, with opportunists": frozenset({"march", "opportunist"}),
-    "all seven": frozenset({"support", "coalition", "orders", "read", "march", "stab", "opportunist"}),
+    "all three": frozenset({"coalition", "watch", "stab"}),
 }
 
 
@@ -1002,7 +1109,7 @@ def social_report(mode: str, games: int, players: int = 5, seed: int = 7) -> Non
     print()
 
 
-HUMAN = frozenset({"support", "coalition", "orders", "read", "march", "stab", "opportunist"})
+HUMAN = SOCIAL["all three"]
 TECH_TESTS = {  # tech chain to research first (every answer Insight until done), and play settings that use it
     "Embassies": (("Embassies",), {"allies": True}),
     "Navigation": (("Navigation",), {}),
@@ -1049,7 +1156,7 @@ def rush_report(games: int = 400, seed: int = 13) -> None:
                 wins, sci, sr_turns, stopped = 0, 0, [], 0
                 for _ in range(games):
                     g = Game("campaign", [strat] + [rng.choice(STRATEGIES) for _ in range(4)], ["average"] * 5, rng,
-                             remote_seat0=remote, social=HUMAN if alert else HUMAN - {"march"})
+                             remote_seat0=remote, social=HUMAN if alert else HUMAN - {"watch"})
                     g.run()
                     me = g.players[0]
                     wins += g.winner == 0
@@ -1121,9 +1228,65 @@ def ability_report(games: int = 400, seed: int = 11) -> None:
         print()
 
 
+def check(games: int, seed: int = 3) -> None:
+    """Play bot games, and work out every turn again with the prototype's rules (frontline_play.py): owners, troops,
+    reserves, and Insight all have to match."""
+    import frontline_play as F
+    turns = Counter()
+    for n in range(games):
+        rng = random.Random(f"{seed}-{n}")
+        players = rng.randint(3, 7)
+        g = Game("campaign", [rng.choice(STRATEGIES) for _ in range(players)], ["average"] * players, rng, social=HUMAN)
+        real = g.resolve
+
+        def both(orders, turn):
+            kept = {pid: list(lst) for pid, lst in orders.items()}
+            if n % 2:  # every other game adds wild orders, to reach what bots avoid
+                for pid, lst in kept.items():
+                    for r in g.owned(pid):
+                        if r in g.city and not g.fort[r] and rng.random() < 0.1 and not any(o[0] in ("fort", "colony", "place") for o in lst) and g.players[pid].reserve >= FORT_COST:
+                            lst.append(("fort", r))
+                        k = g.seen[r] - sum(o[3] for o in lst if o[0] in ("move", "support", "bomb") and o[1] == r)
+                        t = rng.choice(g.edges(g.players[pid], r))
+                        if k > 0 and g.owner[t] not in g.players[pid].allies:
+                            lst.append(rng.choice([("move", r, t, k), ("support", r, t, k, rng.choice([pid, rng.randrange(players)])), ("bomb", r, t, k)]))
+            name = lambda r: f"{r:03}"
+            d = {"turn": turn, "turns": g.turns, "seed": 0, "over": False, "log": [], "alliances": [], "proposals": [], "used": [],
+                 "map": {"near": {name(r): [name(x) for x, w in g.map.adj[r] if not w] for r in range(g.map.n)},
+                         "sea": {name(r): [name(x) for x, w in g.map.adj[r] if w] for r in range(g.map.n)}, "cities": [name(c) for c in sorted(g.city)]},
+                 "owner": {name(r): o for r, o in enumerate(g.owner)}, "troops": {name(r): k for r, k in enumerate(g.troops)},
+                 "fort": [name(r) for r in range(g.map.n) if g.fort[r]], "held_since": {name(r): k for r, k in enumerate(g.held_since)},
+                 "strike": {name(c): pid for c, pid in g.cs_grudge.items()},
+                 "infamy": [{"breaker": p.pid, "victim": v.pid, "turn": g.broke_on.get((v.pid, p.pid), -1), "until": p.infamous_until}
+                            for v in g.players for p in g.players if p.pid in v.betrayed_by],
+                 "players": [{"name": str(p.pid), "letter": "ABCDEFG"[p.pid], "home": name(p.home), "reserve": p.reserve, "insight": p.insight,
+                              "techs": sorted(p.techs), "colonies": p.colonies, "correct": 0, "sr_turn": None, "out": None, "alert": 0} for p in g.players],
+                 "pending": {str(pid): {"supply_done": 1, "orders": [[o[0], *(name(x) if i in (1, 2) and (i == 1 or o[0] in ("move", "support", "bomb")) else x
+                             for i, x in enumerate(o) if i)] for o in lst]} for pid, lst in kept.items()}}
+            fall = turn % 2  # Fall's income and wins are worked out elsewhere here, so leave them out there
+            d["turn"] = turn - fall
+            for x in d["infamy"]:
+                x["turn"], x["until"] = x["turn"] - fall, x["until"] - fall
+            F.resolve(d)
+            real(kept, turn)
+            ours = (g.owner, g.troops, [p.reserve for p in g.players], [p.insight for p in g.players], g.cs_grudge)
+            theirs = ([d["owner"][name(r)] for r in range(g.map.n)], [d["troops"][name(r)] for r in range(g.map.n)], [p["reserve"] for p in d["players"]],
+                      [p["insight"] for p in d["players"]], {int(c): pid for c, pid in d["strike"].items()})
+            for what, a, b in zip(("owners", "troops", "reserves", "Insight", "strikes"), ours, theirs):
+                if a != b:
+                    sys.exit(f"Game {n}, turn {turn}: {what} differ from the prototype\n  here  {a}\n  there {b}\n  orders {kept}")
+            turns["all"] += 1
+
+        g.resolve = both
+        g.run()
+    print(f"{turns['all']} turns of {games} games match the prototype's rules")
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 400
+    if what == "check":
+        check(n)
     if what in ("supply", "all"):
         report_supply()
         print()
