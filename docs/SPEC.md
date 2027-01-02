@@ -1792,7 +1792,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), and `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks). Previews never equip or save anything.
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks), and `/dev/maps` (every Change of State map). Previews never equip or save anything.
 
 ---
 
@@ -1872,8 +1872,8 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 - **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
 - **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
-- **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains and lakes are impassable tiles that shape the routes.
-- Maps are data files in `content/change-of-state/maps/`: each region's tile, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
+- **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains are tiles nobody can enter, and water is where there is no tile; both shape the routes.
+- Maps are data files in `content/change-of-state/maps/`: each region's tile, mountains, sea crossings, starts, and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Change of State: turns
@@ -1927,11 +1927,11 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 ### 15.4a Change of State Campaign (correspondence)
 Change of State's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Change of State rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
 
-**Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
+**Maps.** Each map's Campaign edition has more regions and cities, so starts are further apart and there's time to build before the first war.
 
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
-| Strait | 3–4 | ~30 | 15 | 260 Insight |
+| Strait ([`change-of-state.md`](change-of-state.md) §5.6) | 3–4 | 45 | 15 | 260 Insight |
 | Crossroads | 5 | ~42 | 21 | 360 Insight |
 | Continent | 6–7 | ~54 | 27 | 360 Insight |
 

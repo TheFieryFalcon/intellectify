@@ -1,6 +1,6 @@
 # Change of State: Screens and Player Experience
 
-Status: **rules** (`packages/game`) **and manual built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+Status: **rules** (`packages/game`), **manual, and the Strait map (§5.6) built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
@@ -82,9 +82,9 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 
 ### 5.1 Geography
 
-- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Seas, lakes, and mountains are gaps and tiles nobody can enter. Flat color throughout. A region is named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
+- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. A region is named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
 - **Names** come from the pool in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
-- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on.
+- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
 ### 5.2 What a region shows
@@ -118,6 +118,22 @@ Selecting any region shows its card in the right bar (a sheet on phones): owner,
 ### 5.5 Moving around
 
 Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home city. Phone: pinch and pan, opening on your own land. The whole map always fits at the smallest zoom.
+
+### 5.6 Strait (3–4 players)
+
+`content/change-of-state/maps/strait.json`, previewed at `/dev/maps`.
+
+Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Edessa** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Merv, Croton and Ujjain, Memphis and Damascus.
+
+| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
+|---|---|---|---|---|---|
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.90 | 1.06 |
+| Florence | West coast | 2, 4 | Paris, 4 | 0.96 | 0.86 |
+| Samarkand | East, by Edessa: rich, with five borders | 3, 4 | Baghdad, 4 | 1.02 | 0.87 |
+| Alexandria | Southwest corner: quiet and poor | 0, 2 | Baghdad, 5 | 1.03 | 1.12 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.09 | 1.09 |
+
+Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Four regions can take a colony from the start: Croton, Rhodes, Edessa, and Babylon. People haven't played it yet.
 
 ## 6. Screens
 
@@ -456,7 +472,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains and lakes, sea crossings, starts, and cities. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. The build checks that every region is reachable and names follow §5.1.
+- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
@@ -473,7 +489,7 @@ Opened from the top bar, over the map.
 
 ## 16. Build order
 
-1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait.
+1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait (**built**).
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
 3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
 4. Replay, win warnings, and result screens.

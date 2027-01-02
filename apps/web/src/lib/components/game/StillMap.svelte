@@ -14,15 +14,19 @@
     sea = false,
     threats = {},
     homes = [],
+    mountains = [],
     label,
   }: {
     state: GameState;
-    regions: Record<Region, { name: string; outline: Point[]; at: Point }>;
+    /** `nameX`: where the name is centered, when not over the troops. */
+    regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX?: number }>;
     size: { width: number; height: number };
     orders?: Partial<Record<Seat, Order[]>>;
     sea?: boolean;
     threats?: Record<Region, number>;
     homes?: Region[];
+    /** Outlines of the tiles nobody can enter. */
+    mountains?: Point[][];
     label: string;
   } = $props();
 
@@ -39,6 +43,10 @@
 <svg class="still" viewBox="0 0 {size.width} {size.height}" role="img" aria-label={label}>
   {#each Object.entries(regions) as [r, x] (r)}
     <polygon class="region" class:owned={state.owner[r] != null} points={points(x.outline)} style:--c={color(state.owner[r])} />
+  {/each}
+  {#each mountains as m}
+    <polygon class="mountain" points={points(m)} />
+    <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-40 22L-14 -22L4 8L14 -8L36 22Z" />
   {/each}
   {#each crossings as [a, b]}<line class="crossing" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />{/each}
 
@@ -79,7 +87,7 @@
       <text class="count" y="7">{a.troops}</text>
     </g>
   {/each}
-  {#each Object.entries(regions) as [r, x] (r)}<text class="name" x={x.at[0]} y={x.at[1] - 36}>{x.name}</text>{/each}
+  {#each Object.entries(regions) as [r, x] (r)}<text class="name" x={x.nameX ?? x.at[0]} y={x.at[1] - 36}>{x.name}</text>{/each}
   <defs>
     {#each PLAYER_LOOKS as look, i}
       <marker id="head-{i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
@@ -93,9 +101,11 @@
   .still { display: block; width: 100%; height: auto; font-family: var(--font-body); }
   .region { fill: var(--region); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; }
   .region.owned { fill: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+  .mountain { fill: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; }
+  .peaks { fill: var(--muted); }
   .crossing { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
   text { text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .name { font-size: 20px; fill: var(--ink); stroke: var(--surface); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+  .name { font-size: 19px; fill: var(--ink); stroke: var(--surface); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
   .marker { fill: var(--c); }
   .marker.neutral { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
   .troops { font-size: 23px; font-weight: 600; fill: var(--surface); }

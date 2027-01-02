@@ -1,0 +1,53 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { mapFileProblems, newGame, readMap, type MapFile, type Region } from "../src/index.js";
+
+const DIR = new URL("../../../content/change-of-state/maps/", import.meta.url);
+const files = readdirSync(DIR).map((f) => JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as MapFile);
+const strait = files.find((f) => f.id === "strait")!;
+
+/** Steps by land from a region, with some regions shut. */
+function steps(near: Record<Region, Region[]>, from: Region, shut: Region[] = []): Map<Region, number> {
+  const d = new Map([[from, 0]]);
+  for (const [r, n] of d) for (const x of near[r]!) if (!d.has(x) && !shut.includes(x)) d.set(x, n + 1);
+  return d;
+}
+
+describe("map files", () => {
+  it.each(files.map((f) => [f.name, f] as const))("%s has no mistakes and starts a game", (_, file) => {
+    expect(mapFileProblems(file)).toEqual([]);
+    const names = Array.from({ length: file.players[1] }, (_, i) => `P${i}`);
+    expect(newGame(readMap(file), names, file.starts.slice(0, names.length)).players.length).toBe(names.length);
+  });
+
+  it("finds mountains on regions, crossings into homes, and too few starts", () => {
+    const bad: MapFile = { ...strait, mountains: [[6, 0], [1, 0]], crossings: [["paris", "krakow"]], starts: ["paris", "florence", "baghdad"] };
+    expect(mapFileProblems(bad)).toEqual(["Mountain 6,0 is on another tile", "Mountain 1,0 isn't on the grid", "paris: a sea crossing into a home city", "Too few starts for its players"]);
+  });
+});
+
+describe("Strait", () => {
+  const map = readMap(strait);
+  it("has 45 regions, 15 cities, and 5 starts", () => expect([Object.keys(map.near).length, map.cities.length, map.starts.length]).toEqual([45, 15, 5]));
+  it("has two coasts that only Edessa and Constantinople join by land", () => {
+    const bridges = ["edessa", "constantinople"];
+    const west = steps(map.near, "paris", bridges);
+    expect([west.size, west.has("samarkand")]).toEqual([21, false]);
+    expect(steps(map.near, "samarkand", bridges).size).toBe(22);
+    for (const b of bridges) expect(steps(map.near, "paris", bridges.filter((x) => x !== b)).has("samarkand")).toBe(true);
+    for (const [a, b] of strait.crossings) expect(west.has(a) !== west.has(b)).toBe(true);
+  });
+  it("keeps starts at least 4 apart, each with a city-state within 3", () => {
+    for (const s of map.starts) {
+      const d = steps(map.near, s);
+      for (const o of map.starts) if (o !== s) expect(d.get(o)).toBeGreaterThanOrEqual(4);
+      expect(strait.cityStates.some((c) => d.get(c)! <= 3)).toBe(true);
+    }
+  });
+  it("leaves room for colonies on both coasts", () => {
+    const sites = Object.keys(map.near).filter((r) => !map.cities.includes(r) && !map.near[r]!.some((n) => map.cities.includes(n)));
+    const west = steps(map.near, "paris", ["edessa", "constantinople"]);
+    expect(sites.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(sites.map((r) => west.has(r))).size).toBe(2);
+  });
+});
