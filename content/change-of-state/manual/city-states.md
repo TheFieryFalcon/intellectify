@@ -5,7 +5,7 @@ summary: Neutral cities that defend themselves and strike back
 ---
 Every neutral city is a city-state, with its own army.
 
-- **It starts with {{cityState.start}} troops** and gains {{cityState.perFall}} every Fall, up to {{cityState.max}}. The longer you wait, the more it costs.
+- **It starts with {{cityState.start}} troops** and gains {{cityState.perFall}} every [Fall](turns-and-seasons), up to {{cityState.max}}. The longer you wait, the more it costs.
 - **When one falls, the others arm up.** Every other city-state gains {{cityState.armUp}} troops.
 - **Once taken,** it's an ordinary city of yours.
 

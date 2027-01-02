@@ -11,13 +11,13 @@ const playing = (s: GameState, seat: Seat): string | null =>
 
 // ───────────── Supply ─────────────
 
-/** Opening a question uses one of the turn's three, whatever comes of it. */
+/** Opening the turn's question uses it up, whatever comes of it. */
 export function openQuestion(s: GameState, seat: Seat, tier: Tier, pays: Pays): Outcome {
   const stop = playing(s, seat);
   if (stop) return no(stop);
   const { supply } = player(s, seat);
   if (supply.open) return no("Answer the open question first");
-  if (supply.done) return no("No questions left this turn");
+  if (supply.done) return no("No question left this turn");
   const state = clone(s);
   Object.assign(player(state, seat).supply, { opened: supply.opened + 1, open: { tier, pays } });
   return { ok: true, state };
@@ -49,7 +49,7 @@ export function answerQuestion(s: GameState, seat: Seat, correct: boolean): Outc
   return { ok: true, state };
 }
 
-/** Goes to orders, giving up the questions left. There's no coming back this turn. */
+/** Goes to orders, giving up the question if it wasn't opened. There's no coming back this turn. */
 export function endSupply(s: GameState, seat: Seat): Outcome {
   const stop = playing(s, seat);
   if (stop) return no(stop);

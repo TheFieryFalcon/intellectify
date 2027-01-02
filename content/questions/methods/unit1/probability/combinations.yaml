@@ -887,10 +887,10 @@
   words: { who: person }
   responseSkills: { calculation: 1650, reasoning: 1700 }
   variants:
-    - { n: 14, k: 5, r: 9, g: 10, v: 252, t: 2002, p: '\frac{18}{143}' }
-    - { n: 12, k: 4, r: 8, g: 9, v: 126, t: 495, p: '\frac{14}{55}' }
-    - { n: 10, k: 4, r: 6, g: 7, v: 35, t: 210, p: '\frac{1}{6}' }
-    - { n: 15, k: 4, r: 11, g: 12, v: 495, t: 1365, p: '\frac{33}{91}' }
+    - { n: 14, k: 5, r: 9, g: 10, v: 252 }
+    - { n: 12, k: 4, r: 8, g: 9, v: 126 }
+    - { n: 10, k: 4, r: 6, g: 7, v: 35 }
+    - { n: 15, k: 4, r: 11, g: 12, v: 495 }
   stem: |
     {{who}} plans to train on {{k}} of the next {{n}} days, but never on two days in a row.
   parts:
@@ -900,25 +900,18 @@
       marks: 4
       rating: 1700
       answer: { type: numeric, key: '{{v}}' }
-    - id: b
-      prompt: |
-        Instead, {{who}} chooses {{k}} of the {{n}} days completely at random. Find the exact probability that no two of them are in a row.
-      rating: 1480
-      answer: { type: numeric, key: '{{p}}', form: [exact] }
   solution: |
-    **(a)** There are ${{n}} - {{k}} = {{r}}$ rest days. Write them in a line first, with a gap before, between and after them:
+    There are ${{n}} - {{k}} = {{r}}$ rest days. Write them in a line first, with a gap before, between and after them:
     $$\_\;R\;\_\;R\;\_\;\cdots\;\_\;R\;\_$$
 
     There are {{g}} gaps. Two training days are never in a row, so each gap holds at most one training day. So choose {{k}} of the {{g}} gaps, and put one training day in each. Every such choice gives a different plan, and every allowed plan comes from one choice. The number of ways is
     $$\binom{ {{g}} }{ {{k}} } = {{v}}.$$
-
-    **(b)** There are $\dbinom{ {{n}} }{ {{k}} } = {{t}}$ equally likely choices of {{k}} days, and {{v}} of them have no two days in a row. The probability is $\dfrac{ {{v}} }{ {{t}} } = {{p}}$.
   verify: |
     def answers(n, k, **rest):
         from itertools import combinations
         days = list(combinations(range(n), k))
         good = sum(1 for d in days if all(b - a > 1 for a, b in zip(d, d[1:])))
-        return {"a": good, "b": Rational(good, len(days))}
+        return {"a": good}
 
 # Rating: counts the places left after fixing one person, then three people; nearest anchor: Specialist questions near 1470.
 - id: meth.probability.combinations.friends-on-the-same-team

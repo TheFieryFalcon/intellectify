@@ -1,6 +1,9 @@
 import { RULES } from "./rules.js";
 import type { GameMap, Region } from "./types.js";
 
+/** Regions that could become a colony: no city is next door. Cities never go, so no others ever can. */
+export const colonySites = (map: GameMap): Region[] => Object.keys(map.near).filter((r) => !map.cities.includes(r) && !map.near[r]!.some((n) => map.cities.includes(n)));
+
 /** What's wrong with a map's rules side (docs/change-of-state.md §5.1, §14). Empty when it's fine. */
 export function mapProblems(map: GameMap): string[] {
   const out: string[] = [];
@@ -31,17 +34,14 @@ export function mapProblems(map: GameMap): string[] {
   const cutOff = regions.filter((r) => !seen.has(r));
   if (cutOff.length) out.push(`Not reachable by land: ${cutOff.join(", ")}`);
 
-  const first = new Map<string, Region>();
-  for (const r of regions) {
-    const name = map.names[r];
-    if (!name) {
-      out.push(`${r}: no name`);
-      continue;
-    }
+  const first = new Map<string, string>();
+  for (const r of regions) if (!map.names[r]) out.push(`${r}: no name`);
+  for (const name of [...regions.map((r) => map.names[r]), ...Object.values(map.cityNames ?? {})]) {
+    if (!name) continue;
     if (name.length > 14) out.push(`${name}: longer than 14 characters`);
     const key = name.slice(0, 3).toLowerCase();
-    if (first.has(key)) out.push(`${name} and ${map.names[first.get(key)!]}: same first three letters`);
-    else first.set(key, r);
+    if (first.has(key)) out.push(`${name} and ${first.get(key)}: same first three letters`);
+    else first.set(key, name);
   }
   return out;
 }

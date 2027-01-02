@@ -4,7 +4,7 @@ import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/: the rules
 import frontline_play as f
 D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "."  # the game folder
-HELP = """Commands (regions like b3, players by letter):
+HELP = """Commands (regions as the map names them, players by letter):
   near <region> [radius]        every region within radius steps (default 2): owner, troops, city/home, steps
   path <from> <to>              shortest route over land for you (Navigation counts if you have it), with owners and troops
   dist <from> <to>              steps between two regions for you
@@ -27,6 +27,7 @@ def who(g, x):
     sys.exit(f"no player {x}")
 
 def region(g, r):
+    r = r.lower()
     if r not in g["owner"]:
         sys.exit(f"{r} is not a region (sea, mountain or off the map)")
     return r
@@ -81,7 +82,7 @@ def reach_report(g, q, target, n):
     if soon and not lines:
         lines.append(f"    no stacks, but reserve can be placed on {min(soon, key=arr.get)} and arrive in {min(arr[r] for r in soon) + lag}")
     res = P[q]["reserve"] if soon else 0
-    sup = 30 * (n - lag) if soon else 0
+    sup = f.PAY[4] * f.QUESTIONS_PER_TURN * (n - lag) if soon else 0
     head = (f"  {P[q]['name']} -> {target} within {n} turn{'s' if n > 1 else ''}: stacks {total}, reserve {res}, "
             + (f"up to {total + res + sup} with {n - lag} full Suppl{'y' if n - lag == 1 else 'ies'}" if sup
                else f"{total} at most: nothing more can arrive in time"))

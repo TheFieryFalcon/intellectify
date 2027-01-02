@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  alliance, answerOffer, answerQuestion, botOrders, canVoteOut, checkOrders, endSupply, eventsFor, forecast, freeTroops, leave, likelySlips, mapProblems,
+  alliance, answerOffer, answerQuestion, botOrders, canVoteOut, checkOrders, endSupply, eventsFor, forecast, freeTroops, hexBorders, hexCorners, leave, likelySlips, mapProblems,
   newGame, offerAlliance, offerEnd, openQuestion, resolve, season, targets, threat, viewFor, winWarnings,
   type GameMap, type GameState, type Order, type Outcome, type Region, type Seat, type Tech,
 } from "../src/index.js";
@@ -156,13 +156,16 @@ describe("orders", () => {
 });
 
 describe("Supply", () => {
-  it("pays right answers, three a turn, and keeps them from the others until the turn resolves", () => {
-    let s = game();
-    for (const right of [true, false, true]) s = must(answerQuestion(must(openQuestion(s, A, 4, "troops")), A, right));
-    expect(s.players[A]).toMatchObject({ reserve: 20, shownReserve: 0, correct: 2, supply: { opened: 3, done: true } });
-    expect(openQuestion(s, A, 1, "troops")).toEqual({ ok: false, why: "No questions left this turn" });
+  it("pays a right answer, one a turn, and keeps it from the others until the turn resolves", () => {
+    const s = must(answerQuestion(must(openQuestion(game(), A, 4, "troops")), A, true));
+    expect(s.players[A]).toMatchObject({ reserve: 30, shownReserve: 0, correct: 1, supply: { opened: 1, done: true } });
+    expect(openQuestion(s, A, 1, "troops")).toEqual({ ok: false, why: "No question left this turn" });
     expect(viewFor(s, B).players[A]!.reserve).toBe(0);
-    expect(viewFor(play(s).state, B).players[A]!.reserve).toBe(20);
+    expect(viewFor(play(s).state, B).players[A]!.reserve).toBe(30);
+  });
+  it("pays nothing for a wrong answer, and still uses the question up", () => {
+    const s = must(answerQuestion(must(openQuestion(game(), A, 4, "troops")), A, false));
+    expect(s.players[A]).toMatchObject({ reserve: 0, insight: 0, correct: 0, supply: { opened: 1, done: true } });
   });
   it("uses a question up when it's opened, and can't go to orders past one", () => {
     const s = must(openQuestion(game(), A, 3, "insight"));
@@ -172,7 +175,7 @@ describe("Supply", () => {
   });
   it("adds half in Insight with the Printing Press, rounded down", () => {
     const s = must(answerQuestion(must(openQuestion(game({ techs: { [A]: ["Printing Press"] } }), A, 2, "troops")), A, true));
-    expect([s.players[A]!.reserve, s.players[A]!.insight]).toEqual([3, 1]);
+    expect([s.players[A]!.reserve, s.players[A]!.insight]).toEqual([9, 4]);
   });
 });
 
@@ -280,6 +283,14 @@ describe("winning", () => {
     expect(winWarnings(done.state)).toEqual([{ seat: A, kind: "science", winsTurn: 1 }]);
     expect(play(done.state).state.result).toMatchObject({ how: "science", winners: [A], places: [1, 2, 2] });
   });
+  it("counts an outright win ahead of a fallen science city", () => {
+    // Cy has held a fallen science city for one Fall, and Bo has 3 of the 5 cities.
+    const s = game({ own: { ur: [C, 9], elea: [B, 3], vienna: [B, 3], kyoto: [B, 3], toledo: [A, 3] }, turn: 3 });
+    s.fallen = [{ at: "ur", holder: C, falls: 1 }];
+    expect(play(s).state.result).toMatchObject({ how: "fallen", winners: [C] }); // Bo holds one rival home only
+    s.players[A]!.home = "kyoto"; // now Bo holds two
+    expect(play(s).state.result).toMatchObject({ how: "outright", winners: [B] });
+  });
   it("shares a place when every tie-break is level", () => {
     const s = game({ turn: 34 });
     expect(play(s).state.result).toMatchObject({ how: "score", winners: [A, B, C], places: [1, 1, 1] });
@@ -291,7 +302,7 @@ describe("winning", () => {
   });
   it("charges Infamy left when the game ends", () => {
     const s = allied(game({ turn: 34 }), 4);
-    expect(play(s, [{ kind: "break", who: B }]).state.result!.scores).toEqual([3 - 6, 3, 3]);
+    expect(play(s, [{ kind: "break", who: B }]).state.result!.scores).toEqual([15 - 30, 15, 15]);
   });
 });
 
@@ -332,6 +343,16 @@ describe("what each player can see", () => {
 });
 
 describe("maps", () => {
+  it("take their borders from where the hexagon tiles are", () => {
+    const near = hexBorders({ a: [0, 0], b: [2, 0], c: [1, 1], d: [4, 0], far: [7, 1] });
+    expect(near).toEqual({ a: ["b", "c"], b: ["d", "c", "a"], c: ["a", "b"], d: ["b"], far: [] });
+    expect(() => hexBorders({ a: [0, 0], b: [0, 0] })).toThrow("share a tile");
+    expect(() => hexBorders({ a: [1, 0] })).toThrow("isn't on the grid");
+    // Neighbors share exactly two corners.
+    const a = hexCorners([0, 0], 10);
+    const c = hexCorners([1, 1], 10);
+    expect(a.filter((p) => c.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9)).length).toBe(2);
+  });
   it("accepts a sound one", () => expect(mapProblems(MAP)).toEqual([]));
   it("finds one-way borders, cut-off regions, and names too alike", () => {
     const bad: GameMap = { ...MAP, near: { ...near, ur: [], basel: [], basra: ["ur"] }, names: { ...MAP.names, basel: "Basel", basra: "Basra" }, starts: ["ur", "samos"] };

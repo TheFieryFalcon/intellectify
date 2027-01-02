@@ -8,14 +8,8 @@ export const RADIUS = 24;
 export const PLAYER_LOOKS = [
   { color: "--game-blue", shape: "circle" },
   { color: "--game-orange", shape: "square" },
-  { color: "--game-green", shape: "hexagon" },
+  { color: "--game-green", shape: "diamond" },
 ] as const;
-
-const polygon = (n: number, turn: number, r: number): string =>
-  Array.from({ length: n }, (_, i) => {
-    const a = (2 * Math.PI * i) / n + turn;
-    return `${i ? "L" : "M"}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
-  }).join("") + "Z";
 
 /** A marker's outline, centered on 0, 0. Neutral troops have a plain rounded tag. */
 export function markerPath(seat: Seat | null): string {
@@ -25,8 +19,8 @@ export function markerPath(seat: Seat | null): string {
       return `M${-R} 0A${R} ${R} 0 1 1 ${R} 0A${R} ${R} 0 1 1 ${-R} 0Z`;
     case "square":
       return `M${-R + 3} ${-R + 3}H${R - 3}V${R - 3}H${-R + 3}Z`;
-    case "hexagon":
-      return polygon(6, 0, R + 2);
+    case "diamond":
+      return `M0 ${-R - 5}L${R + 5} 0L0 ${R + 5}L${-R - 5} 0Z`;
     default:
       return `M-14 -15H14A8 8 0 0 1 22 -7V7A8 8 0 0 1 14 15H-14A8 8 0 0 1 -22 7V-7A8 8 0 0 1 -14 -15Z`;
   }

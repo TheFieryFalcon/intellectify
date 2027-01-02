@@ -917,63 +917,50 @@
         assert len(ns) == 1
         return {"a": ns[0], "b": s(ns[0])}
 
-# Rating: completes a square from the sum formula, then uses it as a test; nearest anchor: a projection used to find a distance (1500).
-- id: meth.sequences.arithmetic-series.testing-a-total
-  title: "Is It 1 + 2 + 3 + … + n for Some n?"
+# Rating: two inequalities in context, where the second is about the sum and not the term; nearest anchor: a three-set Venn count (1420).
+- id: meth.sequences.arithmetic-series.making-up-the-losses
+  title: "When a New Cafe Makes Up Its Losses"
   skills: { primary: meth.sequences.arithmetic-series }
   subsection: "Finding the number of terms"
-  rating: 1500
-  responseSkills: { calculation: 1460, reasoning: 1500 }
-  requiresCalculator: true
+  rating: 1440
+  responseSkills: { calculation: 1400, reasoning: 1430, reading: 1420 }
   variants:
-    - { A: 3002, B: 3003, C: 3005, D: 3033, a: 24017, b: 24025, c: 24041, d: 24265, r: 155, n: 77 }
-    - { A: 2414, B: 2415, C: 2417, D: 2445, a: 19313, b: 19321, c: 19337, d: 19561, r: 139, n: 69 }
-    - { A: 4004, B: 4005, C: 4007, D: 4035, a: 32033, b: 32041, c: 32057, d: 32281, r: 179, n: 89 }
-    - { A: 1890, B: 1891, C: 1893, D: 1921, a: 15121, b: 15129, c: 15145, d: 15369, r: 123, n: 61 }
+    - { a: 450, d: 40, A: 900, u: '11.25', h: '22.50', m: 13, n: 24, j: 23, x: 230, y: 240 }
+    - { a: 620, d: 50, A: 1240, u: '12.40', h: '24.80', m: 14, n: 26, j: 25, x: 500, y: 130 }
+    - { a: 340, d: 30, A: 680, u: '11.33', h: '22.67', m: 13, n: 24, j: 23, x: 230, y: 120 }
+    - { a: 700, d: 60, A: 1400, u: '11.67', h: '23.33', m: 13, n: 25, j: 24, x: 240, y: 500 }
   stem: |
-    Let $T = 1 + 2 + 3 + \cdots + n$.
+    A new cafe loses \${{a}} in its first month. Each month after that, its result is \${{d}} better than the month before. So the losses get smaller, and later they turn into profits that grow.
   parts:
     - id: a
-      prompt: Write $8T + 1$ as the square of an expression in $n$.
-      marks: 2
-      rating: 1460
-      answer: { type: expression, key: '(2n + 1)^2', vars: { n: { domain: [1, 20] } }, form: [factored] }
+      prompt: What is the number of the first month with a profit?
+      rating: 1380
+      answer: { type: numeric, key: '{{m}}' }
     - id: b
-      prompt: Exactly one of these numbers is equal to $1 + 2 + 3 + \cdots + n$ for some whole number $n$. Which one?
-      rating: 1500
-      options:
-        - { id: a, text: '{{A}}' }
-        - { id: b, text: '{{B}}' }
-        - { id: c, text: '{{C}}' }
-        - { id: d, text: '{{D}}' }
-      answer: { type: mcq, key: b }
-    - id: c
-      prompt: What is $n$ for that number?
-      rating: 1470
+      prompt: What is the smallest number of months after which the cafe has made a profit *in total*?
+      rating: 1440
       answer: { type: numeric, key: '{{n}}' }
   solution: |
-    **(a)** The sum formula gives $T = \dfrac{n(n + 1)}{2}$. So
-    $$8T + 1 = 4n(n + 1) + 1 = 4n^2 + 4n + 1 = (2n + 1)^2.$$
+    Count a loss as a negative number. The monthly results are an arithmetic sequence with first term $-{{a}}$ and common difference {{d}}.
 
-    **(b)** If a number is one of these totals, then 8 times it plus 1 must be a perfect square. This is quick to test:
+    **(a)** The result in month $n$ is $-{{a}} + {{d}}(n - 1)$. This is more than 0 when
+    $$n - 1 > \frac{ {{a}} }{ {{d}} } \approx {{u}}.$$
+    The smallest whole number that works is $n = {{m}}$.
 
-    | Number | 8 times it, plus 1 | Square root |
-    |---|---|---|
-    | {{A}} | {{a}} | not whole |
-    | {{B}} | {{b}} | {{r}} |
-    | {{C}} | {{c}} | not whole |
-    | {{D}} | {{d}} | not whole |
+    **(b)** The total after $n$ months is
+    $$S_n = \frac{n}{2}\left(-{{A}} + {{d}}(n - 1)\right).$$
+    Since $n$ is positive, this is more than 0 when the bracket is:
+    $$n - 1 > \frac{ {{A}} }{ {{d}} } \approx {{h}}.$$
+    The smallest whole number that works is $n = {{n}}$.
 
-    So the number is {{B}}.
-
-    **(c)** $2n + 1 = {{r}}$, so $n = {{n}}$.
+    As a check, after {{j}} months the cafe is still \${{x}} behind, and after {{n}} months it is \${{y}} ahead. It takes about twice as long to make up the losses as it does to stop making them.
   verify: |
-    def answers(A, B, C, D, **rest):
-        n = symbols("n", positive=True)
-        t = summation(symbols("k"), (symbols("k"), 1, n))
-        hits = [(o, i) for o, v in zip("abcd", (A, B, C, D)) for i in range(1, 200) if sum(range(i + 1)) == v]
-        assert len(hits) == 1
-        return {"a": factor(8*t + 1), "b": hits[0][0], "c": hits[0][1]}
+    def answers(a, d, **rest):
+        results = [-a + d*i for i in range(200)]
+        first = next(i for i, r in enumerate(results, 1) if r > 0)
+        total = next(i for i in range(1, 200) if sum(results[:i]) > 0)
+        assert all(sum(results[:i]) > 0 for i in range(total, 200))
+        return {"a": first, "b": total}
 
 # Rating: pairs the terms and sees that each difference of squares is a sum; nearest anchor: a circle through two corners of a square (1550).
 - id: meth.sequences.arithmetic-series.squares-added-and-subtracted
@@ -997,8 +984,8 @@
       rating: 1570
       rubric:
         criteria:
-          - { id: pair, description: "Pairs the squares and writes each pair as a sum of two whole numbers next to each other (e.g. k² − (k − 1)² = k + (k − 1))", points: 1, dimension: reasoning }
-          - { id: every, description: "Explains that, because n is even, the pairs use every whole number from 1 to n exactly once, so the total is the sum of them all", points: 1, dimension: proof }
+          - { id: pair, description: "Pairs the squares and simplifies each pair (e.g. k² − (k − 1)² = k + (k − 1), or 2k − 1)", points: 1, dimension: reasoning }
+          - { id: every, description: "Uses the fact that n is even to finish (e.g. the pairs use every whole number from 1 to n exactly once; or the pairs are an arithmetic series 3 + 7 + … + (2n − 1) with n/2 terms, which adds to n(n + 1)/2, the same as 1 + 2 + … + n)", points: 1, dimension: proof }
   solution: |
     **(a)** Take the squares in pairs. Each pair is a difference of two squares, and the numbers in it differ by 1:
     $$100^2 - 99^2 = (100 - 99)(100 + 99) = 100 + 99.$$
@@ -1085,8 +1072,8 @@
       rating: 1700
       rubric:
         criteria:
-          - { id: split, description: "Writes each number as a part that depends only on its row plus a part that depends only on its column (e.g. 10(r − 1) + c)", points: 1, dimension: reasoning }
-          - { id: once, description: "Uses the fact that every row and every column is used exactly once, so each row part and each column part is added exactly once", points: 1, dimension: proof }
+          - { id: split, description: "Writes each number as a part that depends only on its row plus a part that depends only on its column (e.g. 10(r − 1) + c), or shows that the total stays the same when two rows swap their columns", points: 1, dimension: reasoning }
+          - { id: once, description: "Uses the fact that every row and every column is used exactly once, so each row part and each column part is added exactly once, or explains that swaps lead from any choice to any other", points: 1, dimension: proof }
           - { id: total, description: "Concludes that the total doesn't depend on the choice (e.g. it is always 450 + 55 = 505)", points: 1, dimension: reasoning }
   solution: |
     **(a)** These numbers are an arithmetic sequence with 10 terms, from 1 to 100:

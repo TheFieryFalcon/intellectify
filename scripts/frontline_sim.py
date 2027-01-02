@@ -49,7 +49,7 @@ NEUTRAL_CITY = 2      # troops on a neutral city at the start (§15.2)
 CITY_PAYS = "choice"  # Campaign city income: "troops", "choice" (troops or Insight), or n Insight a Fall per city too
 SR_COST = {3: 260, 4: 260, 5: 360, 6: 360, 7: 360}  # Scientific Revolution by map: Strait, Crossroads, Continent (§15.4a)
 SR_CITIES = {6: 2, 7: 2}  # cities a science win needs at the Fall (default 1, the home): Continent needs a second
-SR_ALERT = 0.75  # bots react to the science alerts (60%, 75%, 90%, §15.4a) from this share of the cost
+SR_ALERT = 0.8  # bots react to the science alerts (60% and 80%, §15.4a) from this share of the cost
 CITY_STATE = (12, 2, 30)  # Campaign city-states: troops at the start, added each Fall, most (§15.4a)
 CITY_STATE_WARY = 3  # troops every other city-state gains when one falls
 CITY_INCOME = 2       # live: troops per city after each Fall (§15.2)
@@ -62,7 +62,13 @@ PLACED_MOVE = False   # True: reserve placed this turn can attack at once; False
 SEAT_FALLS = 2        # 0: one science chance. N: once a chance fails, whoever holds that home city through N Falls in a row wins
 SACK_SHARE = 0.5      # Campaign: share of unspent Insight lost when your home city is taken
 HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither moves nor supports)
-CAMPAIGN_PAY = {1: 1, 2: 3, 3: 6, 4: 10}
+CAMPAIGN_PAY = {1: 3, 2: 9, 3: 18, 4: 30}
+CAMPAIGN_QUESTIONS = 1  # a turn (§15.4a)
+# Real students don't miss at random: Campaign bots drop to a tier they're sure of when a miss would hurt (careful_tier),
+# and an answer's luck is rolled twice for half the pay each, so the average is the same but a blank turn is rarer.
+HALVES = True         # False: one roll for all of it
+CAREFUL = True
+SURE = 0.85           # how likely pay has to be for a careful student to count on it
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
 
@@ -270,6 +276,17 @@ TECHS = {  # cost, needs (§15.4a)
 
 # ───────────────────────── Game ─────────────────────────
 
+def rolls_of(pay: int) -> list[int]:
+    """What each roll of an answer's luck pays: half each, with the odd one on the first."""
+    return [pay - pay // 2, pay // 2] if HALVES else [pay]
+
+
+def sure_pay(pay: int, acc: float) -> int:
+    """The pay a careful student can count on: all of it, half, or none."""
+    rolls = rolls_of(pay)
+    return pay if acc ** len(rolls) >= SURE else min(rolls) if 1 - (1 - acc) ** len(rolls) >= SURE else 0
+
+
 @dataclass
 class Player:
     pid: int
@@ -286,6 +303,7 @@ class Player:
     sr_turn: int | None = None
     correct: int = 0
     sr_failed: bool = False
+    missed: bool = False  # the last answer was wrong
 
 
 class Game:
@@ -352,37 +370,65 @@ class Game:
                 p.reserve += got
             return
         pay = CAMPAIGN_PAY
-        tier = max(pay, key=lambda t: pay[t] * acc[t])
         want_insight = any(t not in p.techs for t in p.strat.techs)
         share = p.strat.insight
         if p.strat.press_rush:
             share = 1.0 if "Printing Press" not in p.techs else p.strat.after_defended if self.defended(p) else 0.0
         if turn < self.troops_first or turn < p.strat.troops_until:
             share = 0.0
-        for _ in range(3):
+        for _ in range(CAMPAIGN_QUESTIONS):
             as_insight = want_insight and self.rng.random() < share
-            if self.rng.random() < acc[tier]:
-                p.correct += 1
-                if as_insight:
-                    p.insight += pay[tier]
-                else:
-                    p.reserve += pay[tier]
-                    if "Printing Press" in p.techs:
-                        p.insight += pay[tier] // 2
+            tier = self.careful_tier(p, acc, as_insight) or max(pay, key=lambda t: pay[t] * acc[t])
+            rolls = rolls_of(pay[tier])
+            right = [n for n in rolls if self.rng.random() < acc[tier]]
+            p.missed = not right
+            p.correct += len(right) / len(rolls)
+            if as_insight:
+                p.insight += sum(right)
+            else:
+                p.reserve += sum(right)
+                if "Printing Press" in p.techs:
+                    p.insight += sum(right) // 2
+        name, cost = self.next_tech(p)
+        if name and p.insight >= cost:
+            p.insight -= cost
+            p.techs.add(name)
+            if name == "Scientific Revolution":
+                p.sr_turn = turn
+
+    def next_tech(self, p: Player) -> tuple[str | None, int]:
+        """The first tech on the player's list they don't have and may research, and its cost."""
         for t in p.strat.techs:
-            if t in p.techs:
-                continue
             cost, need = TECHS[t]
-            if t == "Scientific Revolution":
-                cost = SR_COST[len(self.players)]  # a solo race, so it costs more where a fair share is smaller
-            if need and need not in p.techs:
+            if t not in p.techs and (not need or need in p.techs):
+                # the Scientific Revolution is a solo race, so it costs more where a fair share is smaller
+                return t, SR_COST[len(self.players)] if t == "Scientific Revolution" else cost
+        return None, 0
+
+    def careful_tier(self, p: Player, acc: dict[int, float], as_insight: bool) -> int | None:
+        """The tier a careful student takes when avoiding a miss matters more than the pay, or None when it doesn't."""
+        if not CAREFUL:
+            return None
+        sure = {t: sure_pay(n, acc[t]) for t, n in CAMPAIGN_PAY.items()}  # what each tier can be counted on for
+        if as_insight:  # one sure answer buys the next tech
+            name, cost = self.next_tech(p)
+            enough = [t for t in sure if name and p.insight + sure[t] >= cost]
+            if enough:
+                return min(enough)
+        return max(sure, key=lambda t: sure[t]) if p.missed or self.in_danger(p) else None
+
+    def in_danger(self, p: Player) -> bool:
+        """An army next door could take one of the player's cities."""
+        for c in self.city:
+            if self.owner[c] != p.pid:
                 continue
-            if p.insight >= cost:
-                p.insight -= cost
-                p.techs.add(t)
-                if t == "Scientific Revolution":
-                    p.sr_turn = turn
-            break  # buy in priority order
+            near = Counter()
+            for r, water in self.map.adj[c]:
+                if self.enemy(p, r) and (not water or "Navigation" in self.players[self.owner[r]].techs):
+                    near[self.owner[r]] += self.troops[r]
+            if near and max(near.values()) >= self.troops[c] * (1.5 if self.fort[c] else 1):
+                return True
+        return False
 
     def defended(self, p: Player) -> bool:
         """Home strength against the biggest force any one enemy has within 3 regions, reserve included."""
@@ -473,7 +519,7 @@ class Game:
             return
         ranked = sorted(self.players, key=lambda q: -self.score(q))
         top, second = self.score(ranked[0]), self.score(ranked[1])
-        if top >= second + 4 and top >= 1.3 * second:
+        if top >= second + 20 and top >= 1.3 * second:
             self.leader = ranked[0].pid
             self.coalition = {q.pid for q in ranked[1:] if self.rng.random() < 0.75}
 
@@ -834,6 +880,11 @@ class Game:
                     p.sr_failed = True
                     if SEAT_FALLS:
                         self.seats[p.home] = [self.owner[p.home], -1]  # counting starts at the next Fall
+            if fall:
+                for p in self.players:
+                    if self.conquered(p):
+                        self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
+                        return
             if fall and SEAT_FALLS:
                 for t, st in self.seats.items():
                     o = self.owner[t]
@@ -859,10 +910,6 @@ class Game:
                             q.reserve += pay
                         if self.mode == "campaign" and isinstance(CITY_PAYS, int):
                             q.insight += CITY_PAYS
-                for p in self.players:
-                    if self.conquered(p):
-                        self.winner, self.win_type, self.end_turn = p.pid, "conquest", turn + 1
-                        return
         # ties: cities, then correct answers (§15.4), then at random rather than by seat
         self.winner = max(self.players, key=lambda p: (self.score(p), self.city_count(p.pid), p.correct, self.rng.random())).pid
 
@@ -887,9 +934,9 @@ class Game:
     def score(self, p: Player) -> float:
         regions = self.owned(p.pid)
         cities = sum(1 for r in regions if r in self.city)
-        s = 3 * cities + (len(regions) - cities)
+        s = 15 * cities + 5 * (len(regions) - cities)
         if self.mode == "campaign" and p.infamous_until > self.turns:
-            s -= 2 * (p.infamous_until - self.turns)
+            s -= 10 * (p.infamous_until - self.turns)
         return s
 
 # ───────────────────────── Reports ─────────────────────────

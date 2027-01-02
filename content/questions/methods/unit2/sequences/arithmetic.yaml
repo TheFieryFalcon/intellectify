@@ -876,7 +876,7 @@
     - { a: 12, b: 8, k: '6', p: '\frac{2}{8}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
     - { a: 15, b: 10, k: '7.5', p: '\frac{2}{10}', l: '\frac{1}{2}', r: '\frac{1}{4}' }
   stem: |
-    Two candles are the same length, but one is thicker. Each gets shorter by the same amount every hour. The thick candle lasts {{a}} hours and the thin one lasts {{b}} hours. They are lit at the same moment.
+    Two candles are the same length, but one is thicker. Each one gets shorter at its own steady rate. The thick candle lasts {{a}} hours and the thin one lasts {{b}} hours. They are lit at the same moment.
 
     After how many hours is the thick candle exactly twice as long as the thin one?
   parts:
@@ -945,22 +945,22 @@
         assert sum(ok) <= 1
         return {"a": max(ds), "b": "abc"[ok.index(True)] if any(ok) else "d"}
 
-# Rating: turns "arithmetic" into a condition on the first terms, then proves it for every term; nearest anchor: a lemma proved along the way (1550 to 1600).
-- id: meth.sequences.arithmetic.one-start-that-works
-  title: "The One Start That Makes It Arithmetic"
+# Rating: a condition from three terms, then a step that carries a formula from each term to the next; nearest anchor: a lemma proved along the way (1550 to 1699).
+- id: meth.sequences.arithmetic.products-that-fix-the-start
+  title: "The One Start That Gives Equal Steps"
   skills: { primary: meth.sequences.arithmetic }
   subsection: "Recursive rules"
   rating: 1600
-  responseSkills: { calculation: 1530, reasoning: 1590, proof: 1600 }
+  responseSkills: { calculation: 1540, reasoning: 1590, proof: 1600 }
   stem: |
-    A sequence has the rule
-    $$t_{n+1} = 2t_n - 3n + 1.$$
-    For most first terms, the sequence isn't arithmetic. For one value of $t_1$, it is.
+    All the terms of a sequence are positive. When each term is multiplied by the next one, the result is
+    $$t_n \times t_{n+1} = 9n^2 + 21n + 10 \qquad \text{for every } n \ge 1.$$
+    So the first term decides all the others. For most first terms, the sequence isn't arithmetic. For one value of $t_1$, it is.
   parts:
     - id: a
       prompt: Find this value. $t_1 =$
       marks: 2
-      rating: 1560
+      rating: 1570
       answer: { type: numeric, key: '5' }
     - id: b
       prompt: Prove that with this first term, *every* term of the sequence fits one arithmetic sequence.
@@ -969,31 +969,35 @@
       rubric:
         criteria:
           - { id: formula, description: "Gives a formula for the terms of the arithmetic sequence (e.g. 3n + 2)", points: 1, dimension: reasoning }
-          - { id: rule, description: "Shows that if a term is given by the formula, then the rule gives the next number from the formula (e.g. 2(3n + 2) − 3n + 1 = 3(n + 1) + 2)", points: 1, dimension: reasoning }
-          - { id: all, description: "Explains that the first terms agree, so the second terms agree, and so on for every term", points: 1, dimension: proof }
+          - { id: rule, description: "Shows that the formula agrees with the rule for every n (e.g. (3n + 2)(3n + 5) = 9n² + 21n + 10)", points: 1, dimension: reasoning }
+          - { id: all, description: "Explains that the first terms agree and that the rule fixes each term from the one before, so the second terms agree, and so on for every term", points: 1, dimension: proof }
   solution: |
-    **(a)** Write the first three terms using $t_1$. The rule with $n = 1$ and then $n = 2$ gives
-    $$t_2 = 2t_1 - 2, \qquad t_3 = 2t_2 - 5 = 4t_1 - 9.$$
+    **(a)** The rule with $n = 1$ and then $n = 2$ gives
+    $$t_1t_2 = 40, \qquad t_2t_3 = 88.$$
 
-    The first two differences must be equal:
-    $$t_2 - t_1 = t_1 - 2, \qquad t_3 - t_2 = 2t_1 - 7.$$
+    So $t_2 = \dfrac{40}{t_1}$ and $t_3 = \dfrac{88}{t_2} = \dfrac{88t_1}{40} = \dfrac{11t_1}{5}$.
 
-    So $t_1 - 2 = 2t_1 - 7$, and $t_1 = 5$.
+    The first two differences must be equal, so $t_1 + t_3 = 2t_2$:
+    $$t_1 + \frac{11t_1}{5} = \frac{80}{t_1}, \qquad \frac{16t_1^2}{5} = 80, \qquad t_1^2 = 25.$$
 
-    **(b)** Part (a) only checks three terms. With $t_1 = 5$ the common difference is $5 - 2 = 3$, so the arithmetic sequence is $5, 8, 11, \ldots$, with formula $3n + 2$.
+    The terms are positive, so $t_1 = 5$.
 
-    Suppose that one term of our sequence agrees with this, so $t_n = 3n + 2$. Then the rule gives
-    $$t_{n+1} = 2(3n + 2) - 3n + 1 = 3n + 5 = 3(n + 1) + 2.$$
+    **(b)** Part (a) only checks three terms. With $t_1 = 5$ we get $t_2 = 8$, so the common difference is 3. The arithmetic sequence is $5, 8, 11, \ldots$, with formula $3n + 2$.
+
+    Suppose that one term of our sequence agrees with this, so $t_n = 3n + 2$. Factoring the rule gives
+    $$9n^2 + 21n + 10 = (3n + 2)(3n + 5).$$
+    So the next term is
+    $$t_{n+1} = \frac{(3n + 2)(3n + 5)}{3n + 2} = 3n + 5 = 3(n + 1) + 2.$$
 
     That is the formula with $n + 1$ in place of $n$, so the next term agrees too.
 
     The first term agrees, because $3 \times 1 + 2 = 5$. So the second agrees, and then the third, and so on. Every term is $3n + 2$, and the sequence is arithmetic.
   verify: |
     def answers():
-        s = symbols("s")
+        s = symbols("s", positive=True)
         t = [s]
         for n in range(1, 12):
-            t.append(expand(2*t[-1] - 3*n + 1))
+            t.append(simplify((9*n**2 + 21*n + 10)/t[-1]))
         r = solve(t[2] - 2*t[1] + t[0], s)
         assert len(r) == 1
         v = [x.subs(s, r[0]) for x in t]

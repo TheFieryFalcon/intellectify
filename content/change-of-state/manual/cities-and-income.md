@@ -3,7 +3,7 @@ title: Cities and Income
 group: The map
 summary: What cities pay, and why holding on to them matters
 ---
-Every Fall, each city you hold pays you.
+At the end of every [Fall](turns-and-seasons), each city you hold pays you.
 
 **It pays {{city.first}} in the year you take it, and {{city.perYear}} more for each full year you've held it, up to {{city.max}}.** If you lose it, it starts again at {{city.first}}.
 

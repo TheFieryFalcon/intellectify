@@ -14,15 +14,19 @@
     sea = false,
     threats = {},
     homes = [],
+    mountains = [],
     label,
   }: {
     state: GameState;
-    regions: Record<Region, { name: string; outline: Point[]; at: Point }>;
+    /** `nameX`: where the name is centered, when not over the troops. */
+    regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX?: number }>;
     size: { width: number; height: number };
     orders?: Partial<Record<Seat, Order[]>>;
     sea?: boolean;
     threats?: Record<Region, number>;
     homes?: Region[];
+    /** Outlines of the tiles nobody can enter. */
+    mountains?: Point[][];
     label: string;
   } = $props();
 
@@ -40,6 +44,10 @@
   {#each Object.entries(regions) as [r, x] (r)}
     <polygon class="region" class:owned={state.owner[r] != null} points={points(x.outline)} style:--c={color(state.owner[r])} />
   {/each}
+  {#each mountains as m}
+    <polygon class="mountain" points={points(m)} />
+    <path class="peaks" transform="translate({m[0]![0]} {(m[0]![1] + m[3]![1]) / 2})" d="M-40 22L-14 -22L4 8L14 -8L36 22Z" />
+  {/each}
   {#each crossings as [a, b]}<line class="crossing" x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />{/each}
 
   {#each Object.entries(regions) as [r, x] (r)}
@@ -47,7 +55,7 @@
     {@const troops = state.troops[r] ?? 0}
     <g transform="translate({x.at[0]} {x.at[1]})" style:--c={color(seat)}>
       {#if state.cities.includes(r) || founding(r)}
-        <g class="city" class:planned={!state.cities.includes(r)} transform="translate(46 -17) scale(1.3)">
+        <g class="city" class:planned={!state.cities.includes(r)} transform="translate(43 25) scale(1.25)">
           {#if homes.includes(r)}<circle class="ring" r="18" cy="-1" />{/if}
           <path d="M-10 9V-4L-5 -9L0 -4V9ZM0 9V-10H9V9Z" />
           {#if state.forts.includes(r)}<path class="wall" d="M-16 15V3H-11V7H-6V3H-1V7H4V3H9V7H13V3H17V15Z" />{/if}
@@ -57,9 +65,9 @@
         <path class="marker" class:neutral={seat === null} d={markerPath(seat)} />
         <text class="troops" class:neutral={seat === null} y="8">{troops}</text>
       {/if}
-      {#if placed(r)}<text class="placed" x="-30" y="7" text-anchor="end">+{placed(r)}</text>{/if}
+      {#if placed(r)}<text class="placed" x="0" y="48">+{placed(r)}</text>{/if}
       {#if threats[r]}
-        <g class="threat" class:beats={threats[r]! > troops} transform="translate(-44 -12)">
+        <g class="threat" class:beats={threats[r]! > troops} transform="translate(0 46)">
           <path d="M0 -15L17 14H-17Z" />
           <text y="10">{threats[r]}</text>
         </g>
@@ -75,11 +83,11 @@
   {/each}
   {#each drawn as a}
     <g transform="translate({a.label[0]} {a.label[1]})" style:--c={color(a.seat)}>
-      <rect class="tag" x="-15" y="-12" width="30" height="24" rx="6" />
+      <rect class="tag" x={a.troops > 9 ? -15 : -11} y="-12" width={a.troops > 9 ? 30 : 22} height="24" rx="6" />
       <text class="count" y="7">{a.troops}</text>
     </g>
   {/each}
-  {#each Object.entries(regions) as [r, x] (r)}<text class="name" x={x.at[0]} y={x.at[1] + 46}>{x.name}</text>{/each}
+  {#each Object.entries(regions) as [r, x] (r)}<text class="name" x={x.nameX ?? x.at[0]} y={x.at[1] - 36}>{x.name}</text>{/each}
   <defs>
     {#each PLAYER_LOOKS as look, i}
       <marker id="head-{i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto">
@@ -93,14 +101,16 @@
   .still { display: block; width: 100%; height: auto; font-family: var(--font-body); }
   .region { fill: var(--region); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; }
   .region.owned { fill: color-mix(in srgb, var(--c) 18%, var(--surface)); }
+  .mountain { fill: var(--edge); stroke: var(--edge); stroke-width: 1.5; stroke-linejoin: round; }
+  .peaks { fill: var(--muted); }
   .crossing { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
   text { text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .name { font-size: 20px; fill: var(--ink); stroke: var(--surface); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+  .name { font-size: 19px; fill: var(--ink); stroke: var(--surface); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
   .marker { fill: var(--c); }
   .marker.neutral { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
   .troops { font-size: 23px; font-weight: 600; fill: var(--surface); }
   .troops.neutral { fill: var(--ink); }
-  .placed { text-anchor: end; font-size: 21px; font-weight: 600; fill: var(--c); }
+  .placed { font-size: 21px; font-weight: 600; fill: var(--c); }
   .city path { fill: var(--c); stroke: var(--surface); stroke-width: 1; }
   .city .wall { fill: var(--ink); }
   .city .ring { fill: var(--surface); stroke: var(--c); stroke-width: 2.5; }

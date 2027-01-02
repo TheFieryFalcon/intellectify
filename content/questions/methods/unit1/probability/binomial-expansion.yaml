@@ -907,54 +907,47 @@
         assert len(found) == 1
         return {"a": found[0]}
 
-# Rating: one idea, expanding the same power in two ways and comparing one coefficient; nearest anchor: Specialist questions near 1650.
-- id: meth.probability.binomial-expansion.squares-of-a-row
-  title: "Adding the Squares of a Whole Row"
+# Rating: writes three neighbors with factorials and compares by dividing, for every entry; nearest anchor: Specialist questions near 1610.
+- id: meth.probability.binomial-expansion.entry-against-its-neighbors
+  title: "An Entry Squared Against Its Two Neighbors"
   skills: { primary: meth.probability.binomial-expansion }
   subsection: "Pascal's triangle"
-  rating: 1710
-  responseSkills: { calculation: 1400, reasoning: 1700, proof: 1710 }
+  rating: 1620
+  responseSkills: { reasoning: 1610, proof: 1620 }
   stem: |
-    Row 4 of Pascal's triangle is 1, 4, 6, 4, 1. The squares of these numbers add to
-    $$1 + 16 + 36 + 16 + 1 = 70,$$
-    which is the number in the middle of row 8.
+    Row 6 of Pascal's triangle is 1, 6, 15, 20, 15, 6, 1. Take any entry between the two ends, such as the first 15. Its square is greater than the product of its two neighbors: $15^2 = 225$, but $6 \times 20 = 120$.
   parts:
     - id: a
       prompt: |
-        Add the squares of the numbers in row 6.
-      rating: 1280
-      answer: { type: numeric, key: 924 }
-    - id: b
-      prompt: |
-        Prove that for every positive whole number $n$,
-        $$\binom{n}{0}^2 + \binom{n}{1}^2 + \binom{n}{2}^2 + \cdots + \binom{n}{n}^2 = \binom{2n}{n}.$$
+        Prove that this is true in every row. That is, for all whole numbers $n$ and $r$ with $1 \le r \le n - 1$,
+        $$\binom{n}{r}^2 > \binom{n}{r - 1}\binom{n}{r + 1}.$$
       marks: 4
-      rating: 1710
+      rating: 1620
       rubric:
         criteria:
-          - { id: idea, description: "Finds one thing to count or expand in two ways (e.g. (1 + x)²ⁿ and (1 + x)ⁿ(1 + x)ⁿ, or groups of n from n + n people)", points: 1, dimension: reasoning }
-          - { id: one, description: "Gets the right side from it", points: 1, dimension: reasoning }
-          - { id: other, description: "Gets the sum of the products nCr × nC(n − r) from it", points: 1, dimension: reasoning }
-          - { id: symmetry, description: "Uses nC(n − r) = nCr to turn each product into a square, and concludes", points: 1, dimension: proof }
+          - { id: formula, description: "Writes the three entries with factorials, or uses a correct formula for an entry divided by its neighbor", points: 1, dimension: reasoning }
+          - { id: simplify, description: "Cancels the factorials, so that only a few factors are left to compare (e.g. (r + 1)(n − r + 1) and r(n − r))", points: 1, dimension: reasoning }
+          - { id: compare, description: "Proves which is greater (e.g. each factor on one side is greater than the matching one on the other)", points: 1, dimension: proof }
+          - { id: conclude, description: "Concludes that the square is greater for every n and r, using the fact that the entries are positive", points: 1, dimension: proof }
+    - id: b
+      prompt: |
+        In the list 4, 12, 36, each number is 3 times the one before. Explain why three entries next to each other in a row can never go up by the same multiple like this, whatever the multiple is.
+      marks: 1
+      rating: 1490
+      rubric:
+        criteria:
+          - { id: middle, description: "Shows that in such a list the square of the middle number equals the product of the other two, which contradicts part (a)", points: 1, dimension: proof }
   solution: |
-    **(a)** Row 6 is 1, 6, 15, 20, 15, 6, 1. The squares add to
-    $$1 + 36 + 225 + 400 + 225 + 36 + 1 = 924.$$
-    This is $\dbinom{12}{6}$, the number in the middle of row 12.
+    **(a)** Use $\dbinom{n}{r} = \dfrac{n!}{r!\,(n - r)!}$, and divide the entry by each of its neighbors. Almost everything cancels:
+    $$\binom{n}{r} \div \binom{n}{r - 1} = \frac{(r - 1)!\,(n - r + 1)!}{r!\,(n - r)!} = \frac{n - r + 1}{r},$$
+    $$\binom{n}{r} \div \binom{n}{r + 1} = \frac{(r + 1)!\,(n - r - 1)!}{r!\,(n - r)!} = \frac{r + 1}{n - r}.$$
 
-    **(b)** Look at the coefficient of $x^n$ in $(1 + x)^{2n}$. By the binomial expansion, it is $\dbinom{2n}{n}$.
+    Multiply these two results:
+    $$\frac{\binom{n}{r}^2}{\binom{n}{r - 1}\binom{n}{r + 1} } = \frac{n - r + 1}{r} \times \frac{r + 1}{n - r} = \frac{r + 1}{r} \times \frac{n - r + 1}{n - r}.$$
 
-    But $(1 + x)^{2n} = (1 + x)^n \times (1 + x)^n$. When these two brackets are multiplied, $x^n$ comes from $x^r$ in the first and $x^{n - r}$ in the second, for $r = 0, 1, 2, \ldots, n$. So the coefficient of $x^n$ is also
-    $$\binom{n}{0}\binom{n}{n} + \binom{n}{1}\binom{n}{n - 1} + \cdots + \binom{n}{n}\binom{n}{0}.$$
+    Since $1 \le r \le n - 1$, both $r$ and $n - r$ are positive. So each of the last two fractions is greater than 1, and so is their product. The entries are positive, so the top is greater than the bottom, which is what we had to prove.
 
-    Each row reads the same in both directions, so $\dbinom{n}{n - r} = \dbinom{n}{r}$. Every product is therefore a square, and the sum is
-    $$\binom{n}{0}^2 + \binom{n}{1}^2 + \cdots + \binom{n}{n}^2.$$
-
-    Both expressions are the coefficient of $x^n$ in the same expansion, so they are equal.
-  verify: |
-    def answers():
-        for n in range(1, 9):
-            assert sum(binomial(n, r)**2 for r in range(n + 1)) == binomial(2*n, n)
-        return {"a": sum(binomial(6, r)**2 for r in range(7))}
+    **(b)** Suppose that the three entries were $a$, $am$ and $am^2$, where $m$ is the multiple. Then the square of the middle one would be $a^2m^2$, and the product of the other two would be $a \times am^2 = a^2m^2$ as well. By part (a), the square is always greater than the product. So this can't happen.
 
 # Rating: finds every pair of terms whose powers add to the right number when one bracket goes up in twos; nearest anchor: a projection used for a distance (1500).
 - id: meth.probability.binomial-expansion.brackets-with-different-steps

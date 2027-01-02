@@ -295,7 +295,7 @@ function battles(s: GameState, arriving: Map<Region, Moving[]>, support: Map<Reg
   }
 }
 
-/** Fall only: science first, then a fallen science city, then income and the outright win. */
+/** Fall only: science first, then the outright win, then a fallen science city, then income. */
 function endOfSeason(s: GameState, say: Say): Over | null {
   if (!isFall(s.turn)) return null;
   const science: Seat[] = [];
@@ -311,6 +311,8 @@ function endOfSeason(s: GameState, say: Say): Over | null {
     else say({ kind: "scienceWaits", seat: q, cities: citiesOf(s, q).length });
   }
   if (science.length) return { how: "science", winners: best(s, science) };
+  const outright = seats(s).filter((q) => isPlaying(s, q) && citiesOf(s, q).length >= citiesToWin(s) && homesHeld(s, q) >= homesToWin(s));
+  if (outright.length) return { how: "outright", winners: outright };
 
   const holding: Seat[] = [];
   for (const f of s.fallen) {
@@ -339,8 +341,7 @@ function endOfSeason(s: GameState, say: Say): Over | null {
     else p.reserve += amount;
     say({ kind: "income", seat, pays: p.cityPay, amount, ...(p.cityPay === "insight" ? { only: [seat] } : {}) });
   }
-  const outright = seats(s).filter((q) => isPlaying(s, q) && citiesOf(s, q).length >= citiesToWin(s) && homesHeld(s, q) >= homesToWin(s));
-  return outright.length ? { how: "outright", winners: outright } : null;
+  return null;
 }
 
 /** What a held city pays this year: 2, and 1 more for each full year held, up to 5. */

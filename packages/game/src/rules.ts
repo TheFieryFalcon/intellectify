@@ -37,9 +37,11 @@ export const RULES = {
   /** Spring and Fall orders, ending in the Spring of year 18. */
   turns: 35,
   startTroops: 3,
-  questionsPerTurn: 3,
+  /** The highest roll for who picks first (starts.ts). */
+  rollMax: 100,
+  questionsPerTurn: 1,
   /** Troops or Insight for a right answer. */
-  pay: { 1: 1, 2: 3, 3: 6, 4: 10 } as Record<Tier, number>,
+  pay: { 1: 3, 2: 9, 3: 18, 4: 30 } as Record<Tier, number>,
   /** Share of an answer's troops also paid in Insight with the Printing Press, rounded down. */
   printingPressShare: 0.5,
   giftCap: 5,
@@ -51,10 +53,10 @@ export const RULES = {
   bombardPerKill: 3,
   alliance: { minTurns: 2, maxTurns: 10, maxInfamy: 6 },
   /** How much the betrayed player's strength counts against their betrayer, in percent. */
-  betrayal: { breakTurnPercent: 150, infamyPercent: 120, pointsPerTurnLeft: 2 },
-  points: { city: 3, region: 1 },
+  betrayal: { breakTurnPercent: 150, infamyPercent: 120, pointsPerTurnLeft: 10 },
+  points: { city: 15, region: 5 },
   outrightHomes: 2,
-  scienceAlerts: [60, 75, 90],
+  scienceAlerts: [60, 80],
   /** Falls in a row a fallen science city must be held to win. */
   fallenCityFalls: 2,
   /** Skipped turns in a row before a bot takes the seat. */

@@ -1651,42 +1651,60 @@
             return max(Integer(0), go)
         return {"a": W(1, 1), "b": W(2, 1), "c": W(2, 2)}
 
-# Rating: weights each class by the students in it; nearest anchor: a three-set Venn count (1420).
-- id: meth.discrete.expectation.two-average-class-sizes
-  title: "Two Averages of the Same Classes"
+# Rating: two expected costs, where the second check is only sometimes needed, then the price that makes them equal; nearest anchor: a projection used to find a distance (1500), a little less.
+- id: meth.discrete.expectation.which-check-comes-first
+  title: "Which Check Should Come First?"
   skills: { primary: meth.discrete.expectation }
   subsection: "Expected value"
-  rating: 1440
-  responseSkills: { calculation: 1390, reasoning: 1440, reading: 1420 }
+  rating: 1480
+  responseSkills: { calculation: 1430, reasoning: 1470, reading: 1450 }
   variants:
-    - { a: 10, b: 20, c: 30, d: 40, N: 100, m: '25', k: '30' }
-    - { a: 8, b: 12, c: 20, d: 40, N: 80, m: '20', k: '27.6' }
-    - { a: 5, b: 15, c: 30, d: 50, N: 100, m: '25', k: '36.5' }
-    - { a: 6, b: 10, c: 24, d: 40, N: 80, m: '20', k: '28.9' }
+    - { a: 2, p: '0.1', P: '0.9', b: 5, q: '0.4', Q: '0.6', j: '6.5', k: '6.2', m: '1.25', s: '12.5' }
+    - { a: 3, p: '0.2', P: '0.8', b: 4, q: '0.5', Q: '0.5', j: '6.2', k: '5.5', m: '1.6', s: '8' }
+    - { a: 1, p: '0.1', P: '0.9', b: 6, q: '0.3', Q: '0.7', j: '6.4', k: '6.7', m: '2', s: '20' }
+    - { a: 4, p: '0.3', P: '0.7', b: 6, q: '0.4', Q: '0.6', j: '8.2', k: '8.4', m: '4.5', s: '15' }
   stem: |
-    A school of music has four classes, with {{a}}, {{b}}, {{c}} and {{d}} students. Each student is in exactly one class.
+    Every helmet that a factory makes has to pass two checks. Checking the strap costs \${{a}}, and a helmet fails this check with probability {{p}}. Checking the shell costs \${{b}}, and a helmet fails this check with probability {{q}}. The results of the two checks are independent.
+
+    The checks are done one after the other. A helmet that fails the first check is thrown away at once, so it never has the second.
   parts:
     - id: a
-      prompt: One of the *classes* is chosen at random. Find the expected number of students in it.
-      rating: 1200
-      answer: { type: numeric, key: '{{m}}' }
+      prompt: The strap is checked first. Find the expected cost of checking a helmet, in dollars.
+      rating: 1420
+      answer: { type: numeric, key: '{{j}}' }
     - id: b
-      prompt: One of the *students* is chosen at random, and says how many students are in their class. Find the expected value of this number.
-      rating: 1440
+      prompt: Now the shell is checked first. Find the expected cost of checking a helmet, in dollars.
+      rating: 1410
       answer: { type: numeric, key: '{{k}}' }
+    - id: c
+      prompt: The price of checking the strap changes, and nothing else does. For which price, in dollars, do the two orders have the same expected cost?
+      rating: 1480
+      answer: { type: numeric, key: '{{m}}' }
   solution: |
-    **(a)** Each class has probability $\dfrac{1}{4}$, so the expected value is
-    $$\frac{ {{a}} + {{b}} + {{c}} + {{d}} }{4} = {{m}}.$$
+    **(a)** Every helmet has the strap check, which costs \${{a}}. The shell check is only needed if the strap passes, with probability $1 - {{p}} = {{P}}$. So the expected cost is
+    $${{a}} + {{P}} \times {{b}} = {{j}} \text{ dollars}.$$
 
-    **(b)** There are {{N}} students. The student is from the class of {{a}} with probability $\dfrac{ {{a}} }{ {{N}} }$, from the class of {{b}} with probability $\dfrac{ {{b}} }{ {{N}} }$, and so on. So the expected value is
-    $${{a}} \times \frac{ {{a}} }{ {{N}} } + {{b}} \times \frac{ {{b}} }{ {{N}} } + {{c}} \times \frac{ {{c}} }{ {{N}} } + {{d}} \times \frac{ {{d}} }{ {{N}} } = {{k}}.$$
+    **(b)** Now every helmet has the shell check, and the strap check is needed with probability $1 - {{q}} = {{Q}}$:
+    $${{b}} + {{Q}} \times {{a}} = {{k}} \text{ dollars}.$$
 
-    This is larger than in (a), because a large class has more students to choose from. So the school and its students can give different average class sizes, and both are right.
+    **(c)** Let the strap check cost $x$ dollars. The two expected costs are equal when
+    $$x + {{P}} \times {{b}} = {{b}} + {{Q}}x.$$
+    Put the terms with $x$ on one side:
+    $$x - {{Q}}x = {{b}} - {{P}} \times {{b}}, \qquad {{q}}x = {{p}} \times {{b}}, \qquad x = {{m}}.$$
+
+    At this price, the cost of each check divided by the probability that a helmet fails it is the same: ${{m}} \div {{p}} = {{b}} \div {{q}} = {{s}}$. At other prices, the check for which this number is smaller should come first. So a more expensive check can be the better one to start with, if it finds enough of the bad helmets.
   verify: |
-    def answers(a, b, c, d, **rest):
-        s = [a, b, c, d]
-        students = [x for x in s for _ in range(x)]
-        return {"a": Rational(sum(s), 4), "b": Rational(sum(students), len(students))}
+    def answers(a, p, b, q, **rest):
+        p, q, x = Rational(str(p)), Rational(str(q)), symbols("x")
+        def cost(first, fail, second, other):
+            # the four results of the two checks, with what each one costs
+            total = Integer(0)
+            for one in (True, False):
+                for two in (True, False):
+                    chance = (fail if one else 1 - fail)*(other if two else 1 - other)
+                    total += chance*(first if one else first + second)
+            return expand(total)
+        return {"a": cost(a, p, b, q), "b": cost(b, q, a, p), "c": solve(cost(x, p, b, q) - cost(b, q, x, p), x)[0]}
 
 # Rating: sees that every term of the expected value is the same; nearest anchor: a projection used to find a distance (1500).
 - id: meth.discrete.expectation.a-prize-that-doubles

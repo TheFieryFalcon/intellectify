@@ -43,6 +43,8 @@ const RULES = [
   [/^content\/(curriculum|economy\.yaml|achievements\.yaml)/, { content: true, contentTests: true, cards: true }],
   // The game manual is part of the web app, not the content build.
   [/^content\/change-of-state\/manual\//, { units: ["web"], build: true }],
+  // Its maps and their names are checked by the game package's tests and drawn by the web app.
+  [/^content\/change-of-state\/(maps\/|names\.json$)/, { units: ["game"], build: true }],
   [/^content\//, { content: true }],
   // The code that checks questions: SymPy runs again over every question.
   [/^scripts\/verify_(questions|geometry)\.py$/, { verify: true }],

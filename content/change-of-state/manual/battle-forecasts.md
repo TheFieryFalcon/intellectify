@@ -3,7 +3,7 @@ title: Battle Forecasts
 group: The table
 summary: What your orders would do against what you can see
 ---
-With forecasts on, each attack you order shows how it would end. The host turns them on or off for everyone before the game starts.
+With forecasts on, each attack you order shows how it would end.
 
 {{scene:forecast}}
 

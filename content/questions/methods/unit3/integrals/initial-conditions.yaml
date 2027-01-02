@@ -889,50 +889,53 @@
         end = simplify((y - y.subs(x, 0)).subs(x, l))
         return {"a": end.subs(l, symbols("L")), "b": end.subs(l, L), "c": simplify(end.subs(l, m*l)/end)}
 
-# Rating: sees that a line can touch the family at two different x-values; nearest anchor: a circle touching the opposite side (1550).
-- id: meth.integrals.initial-conditions.one-line-two-curves
+# Rating: works back from the gap between two curves to the two points of contact; nearest anchor: derangements of 5 (1600).
+- id: meth.integrals.initial-conditions.gradient-from-the-gap
   title: "One Line That Touches Two Curves of a Family"
   skills: { primary: meth.integrals.initial-conditions }
   subsection: "Families of curves"
-  rating: 1560
-  responseSkills: { calculation: 1510, reasoning: 1560 }
+  rating: 1590
+  responseSkills: { calculation: 1540, reasoning: 1580 }
   variants:
-    - { d: '3x^2 - 3', D: '3*x**2 - 3', m: 9, l: '9x + 2', B: 2, F: 'x^3 - 3x', p: 2, y1: 20, f1: 2, c1: 18, y2: -16, f2: -2, c2: -14, g: 32 }
-    - { d: '3x^2 - 12', D: '3*x**2 - 12', m: 15, l: '15x + 4', B: 4, F: 'x^3 - 12x', p: 3, y1: 49, f1: -9, c1: 58, y2: -41, f2: 9, c2: -50, g: 108 }
-    - { d: '3x^2 + 1', D: '3*x**2 + 1', m: 4, l: '4x - 5', B: -5, F: 'x^3 + x', p: 1, y1: -1, f1: 2, c1: -3, y2: -9, f2: -2, c2: -7, g: 4 }
-    - { d: '6x^2 - 4', D: '6*x**2 - 4', m: 20, l: '20x + 1', B: 1, F: '2x^3 - 4x', p: 2, y1: 41, f1: 8, c1: 33, y2: -39, f2: -8, c2: -31, g: 64 }
+    - { d: '3x^2 - 3', D: '3*x**2 - 3', dp: '3p^2 - 3', F: 'x^3 - 3x', Fp: 'p^3 - 3p', mp: '3p^3 - 3p', G: '4p^3', g: 32, c: 8, p: 2, m: 9 }
+    - { d: '3x^2 - 12', D: '3*x**2 - 12', dp: '3p^2 - 12', F: 'x^3 - 12x', Fp: 'p^3 - 12p', mp: '3p^3 - 12p', G: '4p^3', g: 108, c: 27, p: 3, m: 15 }
+    - { d: '3x^2 + 1', D: '3*x**2 + 1', dp: '3p^2 + 1', F: 'x^3 + x', Fp: 'p^3 + p', mp: '3p^3 + p', G: '4p^3', g: 4, c: 1, p: 1, m: 4 }
+    - { d: '6x^2 - 4', D: '6*x**2 - 4', dp: '6p^2 - 4', F: '2x^3 - 4x', Fp: '2p^3 - 4p', mp: '6p^3 - 4p', G: '8p^3', g: 64, c: 8, p: 2, m: 20 }
   stem: |
-    A family of curves has $\dfrac{dy}{dx} = {{d}}$. The line $y = {{l}}$ is a tangent to exactly two curves of the family.
+    Two curves are in the family with $\dfrac{dy}{dx} = {{d}}$. Measured vertically, they are {{g}} units apart. One straight line is a tangent to both curves. Find the gradient of this line.
   parts:
     - id: a
-      prompt: The two curves cross the $y$-axis at $(0, c)$ and $(0, d)$. Find $c$ and $d$.
-      rating: 1560
-      answer: { type: set, key: ['{{c1}}', '{{c2}}'] }
-    - id: b
-      prompt: How far apart are the two curves, measured vertically?
-      rating: 1540
-      answer: { type: numeric, key: '{{g}}' }
+      answer: { type: numeric, key: '{{m}}' }
   solution: |
-    **(a)** Where the line touches a curve, the gradients are equal:
-    $${{d}} = {{m}}, \qquad \text{so} \qquad x = {{p}} \text{ or } x = -{{p}}.$$
+    Let the line be $y = mx + b$. Where it touches a curve, the gradients are equal, so ${{d}} = m$. The left side is the same for $x$ and $-x$, so its solutions are $x = p$ and $x = -p$ for some number $p \ge 0$.
 
-    Every curve of the family has gradient {{m}} at both of these values. A curve touches the line if it also has the same *height* as the line there.
+    The line can't touch both curves at the same value of $x$, because there they have different heights. So it touches one curve at $x = p$ and the other at $x = -p$, and $p$ isn't 0.
 
-    Integrate: $y = {{F}} + C$.
-    - At $x = {{p}}$ the line has height ${{y1}}$. So ${{f1}} + C = {{y1}}$, and $C = {{c1}}$.
-    - At $x = -{{p}}$ the line has height ${{y2}}$. So ${{f2}} + C = {{y2}}$, and $C = {{c2}}$.
+    Integrate to get the two curves: $y = {{F}} + C$, which touches the line at $x = p$, and $y = {{F}} + D$, which touches it at $x = -p$. At each point of contact, the curve and the line have the same height:
+    $$({{Fp}}) + C = mp + b, \qquad -({{Fp}}) + D = -mp + b.$$
 
-    At $x = 0$ the height of a curve is $C$. So the two curves cross the $y$-axis at ${{c1}}$ and at ${{c2}}$, and these are $c$ and $d$.
+    Subtract the second equation from the first. This removes $b$:
+    $$C - D = 2mp - 2({{Fp}}).$$
 
-    **(b)** Two curves of a family are the same vertical distance apart everywhere: ${{c1}} - ({{c2}}) = {{g}}$.
+    Since $m = {{dp}}$, $mp = {{mp}}$. So
+    $$C - D = 2({{mp}}) - 2({{Fp}}) = {{G}}.$$
+
+    The curves are $C - D$ units apart at every $x$. So ${{G}} = {{g}}$, which gives $p^3 = {{c}}$ and $p = {{p}}$. The gradient of the line is $m = {{dp}} = {{m}}$.
   verify: |
-    def answers(D, m, B, **rest):
+    def answers(D, g, **rest):
         x = symbols("x", real=True)
         d = sympify(D, locals={"x": x})
         F = integrate(d, x)
-        cs = [m*p + B - F.subs(x, p) for p in solve(d - m, x)]
-        assert len(set(cs)) == 2
-        return {"a": cs, "b": abs(cs[0] - cs[1])}
+        found = []
+        for m in range(-20, 60):
+            at = solve(d - m, x)
+            if len(at) == 2:
+                # the constant of the curve that touches y = mx (moving the line up moves both curves)
+                first, second = [m*q - F.subs(x, q) for q in at]
+                if simplify(abs(first - second) - g) == 0:
+                    found.append(m)
+        assert len(found) == 1
+        return {"a": found[0]}
 
 # Rating: sees that adding the function to its reflection gives a zero derivative; nearest anchor: Specialist proofs near 1650.
 - id: meth.integrals.initial-conditions.when-the-gradient-has-a-mirror
@@ -954,9 +957,9 @@
       rating: 1700
       rubric:
         criteria:
-          - { id: combine, description: "Looks at the sum f(x) + f(−x) as one function of x", points: 1, dimension: proof }
-          - { id: differentiate, description: "Differentiates it with the chain rule and uses the symmetry of f′ to get 0", points: 1, dimension: reasoning }
-          - { id: constant, description: "Concludes that the sum is constant, and finds the constant from x = 0", points: 1, dimension: proof }
+          - { id: combine, description: "Looks at the sum f(x) + f(−x) as one function of x, or writes f(x) − f(0) and f(−x) − f(0) as integrals of f′, or compares f(x) with −f(−x)", points: 1, dimension: proof }
+          - { id: differentiate, description: "Uses the symmetry of f′ (e.g. to show with the chain rule that the derivative of the sum is 0, or that the two integrals add to 0)", points: 1, dimension: reasoning }
+          - { id: constant, description: "Concludes that the sum is 2f(0) for every x (e.g. it is constant, and x = 0 gives the constant)", points: 1, dimension: proof }
     - id: b
       prompt: You can't find an antiderivative of ${{g}}$ in this course. A function has $f'(x) = {{g}}$ and $f(0) = {{k}}$, and a computer gives $f({{X}}) \approx {{v}}$. Find $f(-{{X}})$, correct to 3 decimal places.
       rating: 1550

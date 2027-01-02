@@ -7,7 +7,7 @@ The game ends as soon as someone wins in one of these ways.
 
 ## Outright
 
-Hold **more than half of the map's cities** at the end of a Fall, including at least **{{homes}} other players' home cities**. [Colonies](colonies) count, and add to the total.
+Hold **more than half of the map's cities** at the end of a [Fall](turns-and-seasons), including at least **{{homes}} other players' home cities**. [Colonies](colonies) count, and add to the total.
 
 Everyone is warned when a player is one capture away, and when a player already has enough before a Fall.
 
@@ -29,6 +29,6 @@ Ties go to the player with more cities, then the one with more right answers. Pl
 
 ## When more than one happens
 
-On the same Fall, science counts first, then a fallen science city, then an outright win.
+On the same Fall, your own Scientific Revolution counts first, then an outright win, then a fallen science city.
 
 A player with no regions is out, and places below everyone still playing. If only one person is left, they win.

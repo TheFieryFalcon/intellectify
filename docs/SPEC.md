@@ -1792,7 +1792,7 @@ Three sub-tabs.
 - **Keyboard:** every tab, node, slot, card and button is reachable. Escape closes the top sheet or overlay.
 
 #### Previews
-`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), and `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks). Previews never equip or save anything.
+`/dev/cards` (every rarity, foil, the reveal, the Diamond reveal, duplicates), `/dev/archive` (every stage, light and dark), `/dev/celebrations` (Axiom, multi-Axiom, Conjecture and WACE Rewind moments, and the queue order) `/dev/cosmetics` (every shop and Axiom cosmetic in its preview frame), `/dev/themes` (every node theme and site color on the full tree of any course, with sample ranks), and `/dev/maps` (every Change of State map). Previews never equip or save anything.
 
 ---
 
@@ -1869,11 +1869,11 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 | Crossroads | 5 | ~28 | 13 | A rich center open to every start, ringed by safer, poorer edges |
 | Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
-- **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
-- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
+- **Starts:** before the first turn, each player presses **Roll** for a number from 1 to 100, and ties roll again. From the highest roll down, each player picks a slot in the order (first, second, and so on to last), then players pick a start each in slot order, seeing who took what. 15 seconds a pick, and 30 for a start in Campaign, which everyone starts together ([`change-of-state.md`](change-of-state.md) §4.3). Each is a home city with 3 troops. Starts nobody picks become neutral.
+- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 15 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
-- Mountains and lakes are impassable and shape the borders.
-- Maps are data files in `content/change-of-state/maps/`: regions, borders, terrain, starts and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and regions are named after hubs of thought up to the Enlightenment ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
+- **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains are tiles nobody can enter, and water is where there is no tile; both shape the routes.
+- Maps are data files in `content/change-of-state/maps/`: each region's tile, mountains, sea crossings, starts, and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and places are named after hubs of thought up to the Enlightenment: cities have city names, and other regions have region names ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
 - **Balance:** before release, bot simulations play each start thousands of times and flag starts that win too often or too rarely. After release, win rate by start is tracked, and maps are retuned by publishing a new version.
 
 ### 15.3 Change of State: turns
@@ -1916,7 +1916,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 
 **Winning.**
 - **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
-- **Otherwise,** after year 6: **3 points per city, 1 per other region.**
+- **Otherwise,** after year 6: **15 points per city, 5 per other region.**
 - Scores, every region's troops and every player's reserve are always visible. Orders are secret.
 - **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it. It's highlighted when that beats the city's troops.
 - Ties are broken by cities, then by correct answers. Players still level share the place.
@@ -1927,11 +1927,11 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 ### 15.4a Change of State Campaign (correspondence)
 Change of State's main mode, played at its own pace like an online game of Civilization: take your turn whenever you like, and it resolves once everyone has played. The orders, battles, chat and scoring are the shared Change of State rules (§15.2–§15.4). Campaign adds time to think, harder questions, more room, city-states, an empire to grow, a tech tree that changes how you play, and alliances.
 
-**Maps.** Each map's Campaign edition has about 1.5 times the regions and cities, so starts are further apart and there's time to build before the first war.
+**Maps.** Each map's Campaign edition has more regions and cities, so starts are further apart and there's time to build before the first war.
 
 | Map | Players | Regions | Cities | Scientific Revolution |
 |---|---|---|---|---|
-| Strait | 3–4 | ~30 | 15 | 260 Insight |
+| Strait ([`change-of-state.md`](change-of-state.md) §5.6) | 3–4 | 45 | 14 | 260 Insight |
 | Crossroads | 5 | ~42 | 21 | 360 Insight |
 | Continent | 6–7 | ~54 | 27 | 360 Insight |
 
@@ -1944,7 +1944,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 **Turns.**
 - **35 turns:** Spring and Fall orders, ending in the Spring of year 18.
 - No deadlines. A turn resolves the moment the last player submits, so a game can finish in an evening or run for weeks.
-- **Supply comes first:** orders open once a player has answered their questions or given up the rest. Chat, alliances, and techs are open throughout.
+- **Supply comes first:** orders open once a player has answered their question or skipped it. Chat, alliances, and techs are open throughout.
 - **Changing orders:** a submitted turn can be changed until it resolves.
 - **Skip vote:** once a player has had 24 hours on a turn, everyone else can vote to skip them. Their regions hold for that turn.
 - **Votekick:** while a player's most recent turn was skipped, everyone else can vote to remove them.
@@ -1952,18 +1952,18 @@ Change of State's main mode, played at its own pace like an online game of Civil
 - **Notifications,** on the site only: a **Your turn** badge in the header, messages, alliance offers, and missed turns.
 
 **Supply** (each turn, in your own time)
-- Up to **3 questions** a turn, at any of Tiers 1–4, with no timer.
-- Before each question, choose what it pays: **troops** or **Insight** (for research). Opening a question uses one of the 3, so there's no backing out of a hard one.
+- **One question** a turn, at any of Tiers 1–4, with no timer.
+- Before opening it, choose what it pays: **troops** or **Insight** (for research). Opening it uses it up, so there's no backing out of a hard one.
 
   | Tier | 1 | 2 | 3 | 4 |
   |---|---|---|---|---|
-  | Troops or Insight | 1 | 3 | 6 | 10 |
+  | Troops or Insight | 3 | 9 | 18 | 30 |
 
-- With a fixed number of questions and no clock, harder questions pay more; the only risk is getting them wrong.
+- With one question and no clock, harder questions pay more; the only risk is getting them wrong, which leaves that turn with no troops or Insight from Supply.
 
 **Cities grow.** A city pays 2 a year when you take it, and 1 more for every year you hold it without a break, up to 5. Losing it starts it again at 2. Each Fall, your cities pay in troops or in Insight, as you choose, so science grows with your empire.
 
-**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every new tech is announced to everyone when the turn resolves, so an early Printing Press gives a science rush away; unspent Insight is private. When a player with the Printing Press reaches 60%, 75% and 90% of the Scientific Revolution's cost, everyone is told.
+**Tech tree.** Campaign is set in the Renaissance, around 1450–1650, and its techs come from that age. Spend Insight on techs; each needs the one listed beside it, if any, and lasts the game. Every new tech is announced to everyone when the turn resolves, so an early Printing Press gives a science rush away; unspent Insight is private. When a player with the Printing Press reaches 60% and 80% of the Scientific Revolution's cost, everyone is told.
 
 | Tech | Insight | Needs | Changes |
 |---|---|---|---|
@@ -1988,10 +1988,10 @@ Change of State's main mode, played at its own pace like an online game of Civil
 - An agreed alliance, or an agreed end, takes effect when the turn resolves, and then everyone sees it (not its terms, until the game ends). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it as a secret order, in time to attack the same turn, and everyone sees who did when the turn resolves. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong against them, attacking or defending. On the turn of the break, whatever the Infamy, the betrayed player counts 1.5 times as strong against them.
 - **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
-- **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
+- **Infamy at the end:** any Infamy still running when the game ends costs 10 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
-**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Change of State. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Change of State Elo (§15.7).
+**Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Change of State. On the same Fall, the winner's own Scientific Revolution counts first, then the outright win, then a fallen science city. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Change of State Elo (§15.7).
 
 ### 15.4b Change of State: fair play
 **Strategies that would ruin a game, and the rule that stops each:**
@@ -2002,7 +2002,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Racing through Tier 1 questions, which a fast student answers in a few seconds | At most 3 Tier 1 questions a Supply (§15.3) |
 | A losing player, or a second account, feeding every troop to one player | Gifts are capped at 5 troops a turn (§15.3); rated games need signed-in accounts and repeat games are unrated (§15.7) |
 | Leaving a game to dodge a loss | A player who leaves is placed last (§15.4) |
-| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continent (more where more players make a fair share of wins smaller), about 17–24 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60%, 75% and 90% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
+| Turtling behind forts and racing to the Scientific Revolution | It costs 260 Insight on Strait and 360 on Crossroads and Continent (more where more players make a fair share of wins smaller), about 19–26 turns of an average student's whole Supply unless their cities pay Insight too, and everyone is told when a player is 60% and 80% of the way there, allies included, who can break away for a little Infamy rather than lose. On Continent the winner also needs a second city, so a safe corner isn't enough. A thinly held home city gets taken, which sacks half the Insight; a player who turtled and missed holds one city at the end |
 | Saving up reserve to drop a surprise army next to a target | Placed troops can't move until the next turn, and every reserve is visible (§15.2, §15.4) |
 | Starting in a quiet corner to tech in peace | Quiet starts are poorer (§15.2), everyone sees who picked them, and map balance tracks win rate by start |
 | Winning Campaign outright by sweeping up city-states | City-states are strong and strike back, and the outright win also needs two other players' home cities (§15.4a) |
@@ -2010,8 +2010,8 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Forts that nothing can break | Forts multiply by 1.5, not 2; bombarding still hurts them at half strength |
 | Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
 | Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
-| Opening questions and backing out of hard ones in Campaign | Opening a question uses the slot (§15.4a) |
-| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
+| Opening questions and backing out of hard ones in Campaign | Opening the turn's question uses it up (§15.4a) |
+| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 10 points a turn (§15.4a) |
 | Skipping a slower player in Campaign | A skip vote opens only after 24 hours on the turn (§15.4a) |
 | Kicking the leader to stop a win | A votekick needs everyone else to agree, and only while the player's most recent turn was skipped (§15.4a) |
 | Two people sharing a question's solution in Campaign | One game never serves the same question with the same numbers twice (§15.1) |
@@ -2077,10 +2077,11 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
 - **Cloudflare usage:** game routes use a small share of the Workers free plan (§17.5). No extra production deploys are needed.
 - **Balance tooling:** `scripts/frontline_sim.py` runs bot simulations of Change of State and Campaign: Supply troops by tier, strategy win rates, what each tech is worth, the Printing Press rush, one strong or weak player among average ones, and Campaign map size against how often science can win (§15.2–§15.4b).
   - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
+  - Campaign answers are like a careful student's, in bot and agent games alike. Players take a lower tier when a miss would hurt: a city under threat, one answer short of a tech, or straight after a miss. An answer's luck is rolled twice for half the pay each, so the average is the same as one roll but fewer turns earn nothing.
   - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
   - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
-- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, and a random grid map. No live game, hand-made maps or skip votes.
-- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
+- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, with starts chosen as in the real game, on a random square grid or one of the game's own maps (`--map strait`). No live game or skip votes.
+- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules and maps, one agent per player choosing their own start, and records results, messages and each player's threat answers (its README has the steps).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Change of State, Divide, Dare and Race. Every completed game is rated.

@@ -1,6 +1,6 @@
 # Change of State: Screens and Player Experience
 
-Status: **rules** (`packages/game`) **and manual built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
+Status: **rules** (`packages/game`), **manual, and the Strait map (§5.6) built, no game screens yet**. The rules are in [`SPEC.md`](SPEC.md) §15.2–15.4b. This file covers what players see and do in **Campaign**. Live keeps its rules there; its screens aren't designed yet.
 
 ## 1. Name
 
@@ -60,7 +60,7 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | **Battle forecasts** | On, Off (§7.3) | On |
 
 - **The map follows the number of players** (Strait 3–4, Crossroads 5, Continent 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
-- **Question supply.** A full game can use 105 questions a player: 315 for three, 735 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
+- **Question supply.** A full game can use 35 questions a player: 105 for three, 245 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
 - **Color:** each player picks one of seven, first come. Changing it is free until the start.
 - **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when 3 or more are in and all are ready.
 
@@ -76,15 +76,29 @@ Plays for everyone at once when the last player is ready, about 10 seconds.
 
 ### 4.3 Starts
 
-The map appears with the starts marked. Players pick in a random order, **30 seconds each**, seeing who took what. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start. At zero, or if someone has left the page, the first free start in the map's list is taken. Then turn 1 opens, and nobody has to stay.
+The map appears with the starts marked.
+
+1. **Roll.** Each player presses **Roll** and gets a number from 1 to 100.
+   - **The animation:** the number spins, slows, and lands, in about 1.5 seconds. Everyone sees every roll land, beside that player's picture.
+   - **Order:** once everyone has rolled, the pictures move into order, highest first.
+   - **Ties:** tied players are marked **Tied at 64** and each press **Roll again**, with the same animation. Both numbers stay on show (**64**, then **31**). Only the tie is settled by it, so nobody moves past a player who beat them.
+   - **Time:** 15 seconds to press, then it rolls by itself.
+   - **Fair:** the Worker draws the number when the button is pressed and saves it, so reloading the page can't change it. Reduced motion shows the number at once.
+2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
+3. **Starts.** In slot order, each player picks a start, seeing who took what. 30 seconds each. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start.
+
+The order runs along the top: every slot, with its player's picture once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
+
+At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's about 3 minutes at most for four players, and 5 for seven, plus 15 seconds for a tie.
 
 ## 5. The map
 
 ### 5.1 Geography
 
-- **Invented geography with real names.** Irregular, hand-drawn regions with coasts, seas, and mountains, in flat color. Each region is a wide area named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
-- **Names** come from the pool in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
-- **Borders show who touches whom.** Regions that touch at a border share at least 24 px of it at the map's base size. Regions never meet at a single point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on.
+- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. Where a place lies on the map says nothing about where it was.
+- **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony takes a city name from then on: Sicily becomes Syracuse. History and old messages keep the name it had at the time, and finding either name finds the region.
+- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit. Names should be easy to say.
+- **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
 ### 5.2 What a region shows
@@ -92,7 +106,7 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 | Element | How |
 |---|---|
 | Owner | A soft tint of their color, and a bold outline around each player's whole territory. Neutral regions are plain |
-| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, hexagon, diamond, shield, triangle, octagon |
+| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles) |
 | City | The owner's **city style** (§11) beside the marker. City-states use the plain style |
 | Home city | The city with a ring, and the owner's profile picture above it when zoomed in |
 | Fort | A wall around the city |
@@ -119,6 +133,22 @@ Selecting any region shows its card in the right bar (a sheet on phones): owner,
 
 Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home city. Phone: pinch and pan, opening on your own land. The whole map always fits at the smallest zoom.
 
+### 5.6 Strait (3–4 players)
+
+`content/change-of-state/maps/strait.json`, previewed at `/dev/maps`.
+
+Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Phoenicia.
+
+| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
+|---|---|---|---|---|---|
+| Paris | Northwest corner | 2, 2 | Florence, 4 | 0.92 | 1.05 |
+| Florence | West coast | 2, 3 | Paris, 4 | 0.97 | 0.80 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.07 | 0.94 |
+| Alexandria | Southwest corner: quiet and poor | 0, 1 | Baghdad, 5 | 0.90 | 0.94 |
+| Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.13 | 1.27 |
+
+Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
+
 ## 6. Screens
 
 ### 6.1 Laptop (1024 px and up)
@@ -134,7 +164,7 @@ The site header gives way to the game's own bar, to leave the map the height.
 | (Bo)  21  |                                          | 1 Supply  |
 |  ally, 3  |                                          | 2 Orders  |
 | (Cal) 24 ✓|                                          |           |
-| (Dev)  9  |                  MAP                     | Ur → Samos|
+| (Dev)  9  |                  MAP                     | Ur → Ionia|
 |           |                                          |  Move 8   |
 |-----------|                                          | Place 5   |
 | CHAT, 30% |                                          |  Elea     |
@@ -163,7 +193,7 @@ One row each, by score: picture, name, score, cities, reserve, techs count, and 
 |         MAP          |
 |                      |
 |----------------------|
-| Ur → Samos   Move 8  |
+| Ur → Ionia   Move 8  |
 | Place 5      Elea    |
 |       [Submit]       |
 |----------------------|
@@ -181,10 +211,10 @@ Three steps, in order: **Replay → Supply → Orders**. Only orders are locked 
 
 ### 7.1 Supply
 
-- **Three questions.** For each, choose a tier (1 to 4, with its pay: 1, 3, 6, 10) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
+- **One question a turn.** Choose a tier (1 to 4, with its pay: 3, 9, 18, 30) and what it pays, **Troops** or **Insight**. **Open question** uses it up, and the button says so the first time.
 - **The question opens over the map,** with both bars still in view, and has a **Map** button that hides it for a look around. On a phone it fills the screen. It's the site's own question card: one attempt, paper-first label, answer pad, no Give up, no Iterate Mode. A half-typed answer is kept.
-- **The answer** shows at once: **+6 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Next question**.
-- **Moving on early:** **Go to orders** is always there. With questions left it asks **Give up 2 questions?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
+- **The answer** shows at once: **+18 troops** or **Incorrect**, the usual θ and XP row, and the **worked solution**. Then **Go to orders**.
+- **Skipping it:** **Go to orders** is always there. Before the question is opened it asks **Skip this turn's question?** There's no coming back to Supply that turn. An opened question must be answered or given up first.
 - **Privacy:** other players see your reserve as the last turn left it. They learn what you earned when the turn resolves.
 - **No repeats in a game.** Because solutions show straight away, one game never serves the same question with the same numbers twice, to anyone. When a tier has no unseen questions left in the scope, it uses ones with fresh numbers, and when those run out the tier shows **None left**.
 
@@ -218,12 +248,12 @@ Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, 
 
 A lobby setting for the whole table, fixed once the game starts.
 
-**On.** The order sheet and the list show what an order does against what's visible. Ur has 12 troops, and Cal has 5 in Samos and 9 next door in Miletus:
+**On.** The order sheet and the list show what an order does against what's visible. Ur has 12 troops, and Cal has 5 in Ionia and 9 next door in Caria:
 
 ```
-Ur → Samos            Move 12
-If nobody else acts   You take Samos, 7 left
-If Cal backs Samos    Cal holds, 2 left
+Ur → Ionia            Move 12
+If nobody else acts   You take Ionia, 7 left
+If Cal backs Ionia    Cal holds, 2 left
 Ur is left empty      Bo can bring 6
 ```
 
@@ -267,9 +297,9 @@ Ur is left empty      Bo can bring 6
 The **Order** button in the message box attaches up to four orders, made on the map in the usual way, for the other player or as a statement of your own:
 
 ```
-Bo   Hit Samos together?
-     You   Move 8     Elea → Samos
-     Me    Support 6  Ur → Samos
+Bo   Hit Ionia together?
+     You   Move 8     Lucania → Ionia
+     Me    Support 6  Ur → Ionia
      [Show on map]  [Add to my orders]
 ```
 
@@ -349,7 +379,7 @@ Everyone is told when a player gets close, in the replay's news and as a label o
 
 | Win | Told when | Label |
 |---|---|---|
-| Science | 60%, 75%, and 90% of the cost (with the Printing Press), and on the Scientific Revolution | **Science 75%**, then **Wins at the end of Year 12 Fall** |
+| Science | 60% and 80% of the cost (with the Printing Press), and on the Scientific Revolution | **Science 80%**, then **Wins at the end of Year 12 Fall** |
 | Outright | One capture away | **1 city from winning**, or **1 home city from winning** |
 | Outright | They already have enough, before a Fall | **Wins this Fall** |
 | Fallen science city | They've held it through one Fall | **Wins next Fall if held** |
@@ -411,7 +441,7 @@ No tutorial. A manual, and tips in place.
 
 ### 12.1 The manual
 
-A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style.
+A small wiki: short linked articles with still diagrams, drawn with the game's own map parts so they never go out of date in style. It teaches the rules and how to play well, and isn't a spec: it leaves out blocking, naming, controls, and anything else that doesn't change how you'd play.
 
 - **In the game:** opens as a panel beside your turn, with search, links between articles, and Back. It remembers where you were. **?** opens the article for whatever is selected.
 - **On the site (built):** the same articles at `/manual`, open to anyone, prerendered, with search and the contents beside each article (their own page on phones). Until the game can be played, nothing links there, it's left out of the sitemap, and search engines are told not to index it.
@@ -421,12 +451,12 @@ A small wiki: short linked articles with still diagrams, drawn with the game's o
 
 | Group | Articles |
 |---|---|
-| Start here | The Game in One Page, Your First Turn, Ways to Win |
+| Start here | The Game in One Page, Turns and Seasons, Your First Turn, Ways to Win |
 | Orders | Moving, Supporting, Placing Troops, Battles, Standoffs, Bombarding |
 | The map | Cities and Income, City-States, Forts, Colonies, Crossing Seas, Threats |
 | Questions | Supply, Troops or Insight, Techs, The Scientific Revolution |
-| Players | Alliances, Breaking an Alliance, Infamy, Gifts, Suggesting an Order, Blocking |
-| The table | Missed Turns and Bots, Votekicks, Ratings, Battle Forecasts |
+| Players | Alliances, Breaking an Alliance, Infamy, Gifts, Suggesting an Order |
+| The table | Missed Turns and Bots, Ratings, Battle Forecasts |
 
 ### 12.2 Tips
 
@@ -436,6 +466,7 @@ One phrase beside the thing it's about, the first time it matters, dismissed wit
 - First order: "Everyone's orders are revealed at once"
 - First placed troops: "Placed troops can't move until next turn"
 - First city-state selected: "Strikes back if your attack fails"
+- First Fall: "Cities pay at the end of every Fall, which is every second turn"
 - First empty city: "One troop can take an empty city"
 - First alliance offer: "Breaking an alliance costs your stake and makes you Infamous"
 - First win warning: "Suggest orders in chat to attack together"
@@ -450,14 +481,14 @@ Opened from the top bar, over the map.
 - **Phone: a list** with the same content: affordable first, then the rest, then yours.
 - **States:** yours (filled), affordable (**Research**), too dear (**Needs 15 more Insight**), and needs another tech first.
 - **Research** is an order: it's in the list, can be taken back until the turn resolves, and is announced then. Two in one turn are allowed when one needs the other.
-- **Scientific Revolution** shows your progress to its cost, and the alert points at 60%, 75%, and 90%.
+- **Scientific Revolution** shows your progress to its cost, and the alert points at 60% and 80%.
 
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: region outlines, label and marker points, borders, sea crossings, starts, and cities. The build checks that borders match the outlines, every region is reachable, names follow §5.1, and markers fit.
+- **Map files:** `content/change-of-state/maps/`: each region's name and tile (column and row), a city name for each region that can become a colony, mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
-- **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
+- **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and the rolls, slots, and start picks with their timers, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
 - **Header badge:** one small document per player, `users/{uid}/meta/games`, written by the Worker, so other pages read one document rather than every game.
 - **A dropped connection** shows **Reconnecting**, keeps your draft orders in the browser, and never submits on its own. A page with an old turn can't submit: it loads the new turn first.
@@ -466,13 +497,13 @@ Opened from the top bar, over the map.
 ## 15. Accessibility
 
 - **Keyboard:** every region, order, and panel can be reached. Arrow keys move between neighbors, **/** finds a region by name, Enter selects, and Escape closes.
-- **Screen readers:** a region reads as "Samos, Cal, city, 5 troops, threatened by 12, borders Ur, Elea, and Miletus". Orders are a real list, and results are announced as text.
+- **Screen readers:** a region reads as "Samos, Cal, city, 5 troops, threatened by 12, borders Sumer, Lucania, and Caria". Orders are a real list, and results are announced as text.
 - **Contrast** is AA for all text on the map, over every tint, light and dark.
 - **Reduced motion** is covered for the line-up, replay, and every effect.
 
 ## 16. Build order
 
-1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait.
+1. Rules package, with tests against the prototype (**built**). Map files and the first map, Strait (**built**).
 2. Lobby, starts, map, Supply, orders, Submit, and resolution: a playable game.
 3. Chat with suggestions, alliances, blocking, notes, skips, votekicks, and the bot.
 4. Replay, win warnings, and result screens.
@@ -493,7 +524,8 @@ Chosen here without being asked about:
 | Skips and votekicks need every other person still playing to agree | §9.1, §9.2 |
 | A votekick needs the player's most recent turn to have been skipped, not just any turn in the game | §9.2 |
 | How the bot plays, and that it can't win | §9.4 |
-| Moving on from Supply early gives up the questions left | §7.1 |
+| 15 seconds to roll, and 15 to pick a slot | §4.3 |
+| Going to orders without opening the question gives it up | §7.1 |
 | Alliances start and end when the turn resolves, and a break stays secret until then | §8.4 |
 | Chat is deleted 30 days after a game | §8.1 |
 | Playing needs an account | §3 |
@@ -507,18 +539,6 @@ Chosen here without being asked about:
 - **Narrow scopes run out of questions** in long games (§4.1).
 - **Win warnings may make outright wins too rare.** Run more test games with them before release.
 
-## Appendix A: Region names
+## Appendix A: Names
 
-| Area | Names |
-|---|---|
-| Mesopotamia and Persia | Ur, Babylon, Nineveh, Nippur, Baghdad, Basra, Isfahan, Nishapur, Maragheh, Gundeshapur |
-| Central Asia | Samarkand, Bukhara, Merv, Balkh |
-| South Asia | Taxila, Nalanda, Ujjain, Varanasi, Vikramashila |
-| East Asia | Luoyang, Hangzhou, Kaifeng, Qufu, Linzi, Kyoto |
-| Egypt and Africa | Alexandria, Memphis, Heliopolis, Cairo, Fez, Kairouan, Timbuktu |
-| Greek world | Athens, Miletus, Samos, Elea, Croton, Syracuse, Ephesus, Rhodes, Pergamon |
-| Levant and Anatolia | Damascus, Harran, Edessa, Constantinople |
-| Iberia and Italy | Cordoba, Toledo, Salamanca, Coimbra, Bologna, Padua, Florence, Salerno, Venice |
-| Western and northern Europe | Paris, Chartres, Oxford, Leiden, Edinburgh, York, Uppsala, Basel |
-| Central Europe | Vienna, Prague, Krakow, Heidelberg, Göttingen, Königsberg |
-| Americas | Texcoco, Tikal, Copán |
+`content/change-of-state/names.json` lists the city names (Ur, Baghdad, Florence) and the region names (Sumer, Persia, Tuscany) that maps may use.

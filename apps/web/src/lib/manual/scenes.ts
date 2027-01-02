@@ -2,36 +2,42 @@
  * The manual's diagrams (docs/change-of-state.md §12.1). Each is a position on one small map and the orders given in
  * it. What happens next is worked out by the game's own rules, never written by hand.
  */
-import { checkOrders, forecast, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat } from "@intellectify/game";
+import { checkOrders, forecast, hexBorders, hexCenter, hexCorners, nameOf, newGame, resolve, threat, type Forecast, type GameMap, type GameState, type Order, type Region, type Seat, type Tile } from "@intellectify/game";
 
 type Point = [number, number];
 
-/** Corners shared by neighbors, so borders always meet. */
-const V = {
-  a: [20, 42], b: [155, 16], c: [310, 30], d: [430, 14], e: [550, 52],
-  f: [10, 165], g: [108, 150], h: [190, 168], i: [262, 146], j: [335, 168], k: [424, 156], l: [556, 166],
-  m: [172, 92], n: [322, 96],
-  o: [26, 292], p: [140, 308], q: [268, 302], r: [392, 300], s: [246, 226], t: [404, 232],
-} satisfies Record<string, Point>;
-const outline = (ids: string): Point[] => ids.split("").map((c) => V[c as keyof typeof V]);
+/** One hexagon a region, with a gap of sea before Kyoto. Borders follow from the tiles. */
+const TILES: Record<Region, Tile> = { elea: [0, 0], samos: [2, 0], miletus: [4, 0], ur: [1, 1], fez: [3, 1], kyoto: [7, 1] };
+/** Each place's name where it's a city in the scene, and where it isn't (docs/change-of-state.md §5.1). */
+const NAMED: Record<Region, { city: string; region: string }> = {
+  elea: { city: "Elea", region: "Lucania" },
+  samos: { city: "Samos", region: "Ionia" },
+  miletus: { city: "Miletus", region: "Caria" },
+  ur: { city: "Ur", region: "Sumer" },
+  fez: { city: "Fez", region: "Maghreb" },
+  kyoto: { city: "Kyoto", region: "Kansai" },
+};
+const TILE = 80;
+const MARGIN: Point = [74, 84];
 
-export const SIZE = { width: 570, height: 322 };
-export const REGIONS: Record<Region, { name: string; outline: Point[]; at: Point }> = {
-  elea: { name: "Elea", outline: outline("abmhgf"), at: [88, 88] },
-  samos: { name: "Samos", outline: outline("bcnjihm"), at: [244, 82] },
-  miletus: { name: "Miletus", outline: outline("cdelkjn"), at: [438, 84] },
-  ur: { name: "Ur", outline: outline("fghisqpo"), at: [136, 222] },
-  fez: { name: "Fez", outline: outline("ijktrqs"), at: [330, 226] },
-  kyoto: { name: "Kyoto", outline: [[456, 206], [536, 196], [560, 240], [538, 300], [466, 306], [442, 256]], at: [500, 244] },
-};
-const NEAR: Record<Region, Region[]> = {
-  elea: ["samos", "ur"],
-  samos: ["elea", "miletus", "ur", "fez"],
-  miletus: ["samos", "fez"],
-  ur: ["elea", "samos", "fez"],
-  fez: ["ur", "samos", "miletus"],
-  kyoto: [],
-};
+const HEIGHT = 288;
+/** The mainland's width, and the whole map's with Kyoto. */
+const WIDTH = { mainland: 426, all: 634 };
+const shift = ([x, y]: Point): Point => [x + MARGIN[0], y + MARGIN[1]];
+/** Each region's tile, and where its troops stand: left of center, to leave room for a city. Arrows leave Ur past its name, so that's further left. */
+const REGIONS: Record<Region, { outline: Point[]; at: Point; nameX: number }> = Object.fromEntries(
+  Object.entries(TILES).map(([r, tile]) => {
+    const [x, y] = shift(hexCenter(tile, TILE));
+    return [r, { outline: hexCorners(tile, TILE).map(shift), at: [x - 8, y + 2] as Point, nameX: r === "ur" ? x - 34 : x - 8 }];
+  }),
+);
+const NEAR = hexBorders(TILES);
+/** The part of the map a scene needs: Kyoto is drawn only where it matters, so the rest can be bigger. */
+export function frame(id: SceneId, s: GameState): { regions: Record<Region, { name: string; outline: Point[]; at: Point; nameX: number }>; size: { width: number; height: number } } {
+  const all = "kyoto" in SCENES[id].at;
+  const drawn = Object.entries(REGIONS).filter(([r]) => all || r !== "kyoto");
+  return { regions: Object.fromEntries(drawn.map(([r, x]) => [r, { ...x, name: nameOf(s, r) }])), size: { width: all ? WIDTH.all : WIDTH.mainland, height: HEIGHT } };
+}
 const SEA: Record<Region, Region[]> = { elea: [], samos: [], ur: [], miletus: ["kyoto"], fez: ["kyoto"], kyoto: ["miletus", "fez"] };
 
 export const YOU: Seat = 0;
@@ -86,13 +92,13 @@ export const SCENES = {
   move: {
     at: { ur: { who: YOU, troops: 12, city: true }, elea: { who: YOU, troops: 2 }, fez: { who: null, troops: 0 } },
     orders: { [YOU]: [move("ur", "fez", 4), move("ur", "elea", 5)] },
-    caption: (x) => `One army split two ways: ${left(x, "fez")} take empty Fez, 5 join Elea, and ${left(x, "ur")} stay`,
+    caption: (x) => `One army split two ways: ${left(x, "fez")} take empty Maghreb, 5 join Lucania, and ${left(x, "ur")} stay`,
   },
   cavalry: {
     at: { ur: { who: YOU, troops: 2 }, elea: { who: YOU, troops: 8 }, fez: { who: null, troops: 0 } },
     orders: { [YOU]: [move("elea", "fez", 8)] },
     set: (s) => void (s.players[YOU]!.techs = ["Cavalry"]),
-    caption: () => "With Cavalry, the army in Elea rides through Ur to reach Fez",
+    caption: () => "With Cavalry, the army in Lucania rides through Sumer to reach Maghreb",
   },
   place: {
     at: { ur: { who: YOU, troops: 4, city: true }, samos: { who: BO, troops: 7 } },
@@ -103,7 +109,7 @@ export const SCENES = {
   battle: {
     at: { ur: { who: YOU, troops: 12, city: true }, samos: { who: BO, troops: 5 } },
     orders: { [YOU]: [move("ur", "samos", 12)] },
-    caption: (x) => `12 beats 5. You take Samos and lose 5, so ${left(x, "samos")} are left`,
+    caption: (x) => `12 beats 5. You take Ionia and lose 5, so ${left(x, "samos")} are left`,
   },
   threeWay: {
     at: { ur: { who: YOU, troops: 9 }, miletus: { who: CAL, troops: 6 }, samos: { who: BO, troops: 4 } },
@@ -113,28 +119,28 @@ export const SCENES = {
   support: {
     at: { ur: { who: YOU, troops: 8 }, elea: { who: YOU, troops: 6 }, samos: { who: BO, troops: 10 } },
     orders: { [YOU]: [move("ur", "samos", 8), back("elea", "samos", 6, YOU)] },
-    caption: (x) => `8 attack with 6 behind them, so 14 beats 10. The attackers keep 1, and the supporters lose nothing: ${left(x, "elea")} still in Elea`,
+    caption: (x) => `8 attack with 6 behind them, so 14 beats 10. The attackers keep 1, and the supporters lose nothing: ${left(x, "elea")} still in Lucania`,
   },
   cut: {
     at: { ur: { who: YOU, troops: 8 }, elea: { who: YOU, troops: 6 }, samos: { who: BO, troops: 11 } },
     orders: { [YOU]: [move("ur", "samos", 8), back("elea", "samos", 6, YOU)], [BO]: [move("samos", "elea", 1)] },
-    caption: (x) => `Bo sends 1 into Elea, which cuts its support. Now 8 attack 10 alone, and Bo holds Samos with ${left(x, "samos")}`,
+    caption: (x) => `Bo sends 1 into Lucania, which cuts its support. Now 8 attack 10 alone, and Bo holds Ionia with ${left(x, "samos")}`,
   },
   standoff: {
     at: { ur: { who: YOU, troops: 6 }, miletus: { who: CAL, troops: 6 }, samos: { who: BO, troops: 3 } },
     orders: { [YOU]: [move("ur", "samos", 6)], [CAL]: [move("miletus", "samos", 6)] },
-    caption: (x) => `You and Cal tie at 6, so both go home unharmed and Bo keeps Samos with all ${left(x, "samos")}`,
+    caption: (x) => `You and Cal tie at 6, so both go home unharmed and Bo keeps Ionia with all ${left(x, "samos")}`,
   },
   border: {
     at: { ur: { who: YOU, troops: 9 }, samos: { who: BO, troops: 4 } },
     orders: { [YOU]: [move("ur", "samos", 9)], [BO]: [move("samos", "ur", 4)] },
-    caption: (x) => `9 and 4 meet on the border. Your army carries on with ${left(x, "samos")} and takes Samos`,
+    caption: (x) => `9 and 4 meet on the border. Your army carries on with ${left(x, "samos")} and takes Ionia`,
   },
   bombard: {
     at: { ur: { who: YOU, troops: 9 }, elea: { who: YOU, troops: 9 }, samos: { who: BO, troops: 10 } },
     orders: { [YOU]: [{ kind: "bombard", from: "elea", to: "samos", troops: 9 }, move("ur", "samos", 9)] },
     set: (s) => void (s.players[YOU]!.techs = ["Cannon"]),
-    caption: (x) => `9 bombard and destroy 3. That leaves 7 against your 9, so you take Samos with ${left(x, "samos")}`,
+    caption: (x) => `9 bombard and destroy 3. That leaves 7 against your 9, so you take Ionia with ${left(x, "samos")}`,
   },
   cityState: {
     at: { ur: { who: YOU, troops: 9, city: true }, fez: { who: null, troops: 12, city: true } },
@@ -154,14 +160,14 @@ export const SCENES = {
       s.players[YOU]!.techs = ["Navigation", "Colonies"];
       s.players[YOU]!.reserve = 10;
     },
-    caption: () => "Fez touches Ur, Samos, and Miletus, and none of them has a city, so it can become one",
+    caption: () => "Maghreb touches Sumer, Ionia, and Caria, and none of them is a city, so it can become one",
   },
   sea: {
     at: { fez: { who: YOU, troops: 8 }, kyoto: { who: BO, troops: 3, city: true } },
     orders: { [YOU]: [move("fez", "kyoto", 8)] },
     set: (s) => void (s.players[YOU]!.techs = ["Navigation"]),
     sea: true,
-    caption: (x) => `With Navigation, Fez borders Kyoto across the sea, and 8 land to beat 3 with ${left(x, "kyoto")} left`,
+    caption: (x) => `With Navigation, Maghreb borders Kyoto across the sea, and 8 land to beat 3 with ${left(x, "kyoto")} left`,
   },
   threats: {
     at: { ur: { who: YOU, troops: 5, city: true }, elea: { who: YOU, troops: 9, city: true }, samos: { who: BO, troops: 7 }, fez: { who: CAL, troops: 4 } },
@@ -179,7 +185,7 @@ export const SCENES = {
     at: { ur: { who: YOU, troops: 12, city: true }, samos: { who: CAL, troops: 5 }, miletus: { who: CAL, troops: 9 }, elea: { who: BO, troops: 6 } },
     orders: { [YOU]: [move("ur", "samos", 12)] },
     still: true,
-    caption: () => "You order all 12 troops in Ur into Samos",
+    caption: () => "You order all 12 troops in Ur into Ionia",
   },
 } satisfies Record<string, Scene>;
 export type SceneId = keyof typeof SCENES;
@@ -191,7 +197,8 @@ export function play(id: SceneId): Played {
   const map: GameMap = {
     id: "manual",
     version: "1",
-    names: Object.fromEntries(regions.map((r) => [r, REGIONS[r]!.name])),
+    names: Object.fromEntries(regions.map((r) => [r, NAMED[r]![scene.at[r]?.city ? "city" : "region"]])),
+    cityNames: Object.fromEntries(regions.map((r) => [r, NAMED[r]!.city])),
     near: NEAR,
     sea: SEA,
     cities: has("city"),
@@ -233,7 +240,7 @@ export const caption = (id: SceneId, x: Played): string => (SCENES[id] as Scene)
 export function forecastLines(x: Played): [string, string][] {
   const order = x.orders[YOU]!.find((o) => o.kind === "move")!;
   const f = x.forecast(order.to);
-  const name = (r: Region) => REGIONS[r]!.name;
+  const name = (r: Region) => nameOf(x.before, r);
   const says = (o: { outcome: string; left: number; yours: boolean }, holder: string) =>
     o.yours ? `You take ${name(order.to)}, ${o.left} left` : o.outcome === "standoff" ? "Standoff" : `${holder} holds, ${o.left} left`;
   const holder = NAMES[x.before.owner[order.to]!]!;

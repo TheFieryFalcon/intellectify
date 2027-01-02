@@ -4,7 +4,7 @@ import { RULES } from "@intellectify/game";
 import { describe, expect, it } from "vitest";
 import { ARTICLES, articleById, articleParts, GROUPS, parseArticle, plainText, searchManual } from "./manual";
 import { FACTS } from "./facts";
-import { BO, CAL, caption, forecastLines, play, SCENES, YOU, type SceneId } from "./scenes";
+import { BO, CAL, caption, forecastLines, frame, play, SCENES, YOU, type SceneId } from "./scenes";
 
 const DIR = fileURLToPath(new URL("../../../../../content/change-of-state/manual/", import.meta.url));
 const source = (id: string) => readFileSync(`${DIR}${id}.md`, "utf8");
@@ -42,7 +42,7 @@ describe("the Change of State manual", () => {
   it("names every tech's cost as the rules have it", () => {
     expect(FACTS["cost.Cavalry"]).toBe("25");
     expect(FACTS["fort.hold"]).toBe("1.5");
-    expect(FACTS["science.alerts"]).toBe("60%, 75%, and 90%");
+    expect(FACTS["science.alerts"]).toBe("60% and 80%");
     expect(FACTS.lastTurn).toBe("Year 18 Spring");
     expect(Number(FACTS["pay.4"])).toBe(RULES.pay[4]);
   });
@@ -99,10 +99,20 @@ describe("the manual's diagrams", () => {
   });
   it("show the forecast the order sheet would", () => {
     expect(forecastLines(play("forecast"))).toEqual([
-      ["If nobody else acts", "You take Samos, 7 left"],
-      ["If Cal backs Samos", "Cal holds, 2 left"],
+      ["If nobody else acts", "You take Ionia, 7 left"],
+      ["If Cal backs Ionia", "Cal holds, 2 left"],
       ["Ur is left empty", "Bo can bring 6"],
     ]);
+  });
+  it("name cities as cities and other regions as regions, in the caption too", () => {
+    const pool = JSON.parse(readFileSync(`${DIR}../names.json`, "utf8")) as Record<"cities" | "regions", string[]>;
+    for (const id of Object.keys(SCENES) as SceneId[]) {
+      const x = play(id);
+      const shown = [x.before, x.after].flatMap((s) => Object.entries(frame(id, s).regions).map(([r, { name }]) => ({ name, city: s.cities.includes(r) })));
+      for (const { name, city } of shown) expect(pool[city ? "cities" : "regions"], `${id}: ${name}`).toContain(name);
+      const said = [...pool.cities, ...pool.regions].filter((n) => new RegExp(`\\b${n}\\b`).test(caption(id, x)));
+      for (const n of said) expect(shown.map((s) => s.name), `${id}'s caption`).toContain(n);
+    }
   });
   it("all have a caption with no number missing", () => {
     for (const id of Object.keys(SCENES) as SceneId[]) expect(caption(id, play(id)), id).not.toMatch(/undefined|NaN|\.$/);

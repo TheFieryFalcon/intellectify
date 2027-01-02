@@ -27,6 +27,7 @@ interface Game {
 }
 interface Fixture {
   rules: {
+    points: [number, number, number];
     pay: Record<Tier, number>;
     questions: number;
     techs: Record<Tech, [number, Tech | null]>;
@@ -87,6 +88,7 @@ function digest(s: GameState): Record<string, unknown> {
 describe("the same rules as the prototype", () => {
   it("has the same numbers", () => {
     const r = fixture.rules;
+    expect([RULES.points.city, RULES.points.region, RULES.betrayal.pointsPerTurnLeft]).toEqual(r.points);
     expect(RULES.pay).toEqual(r.pay);
     expect(RULES.questionsPerTurn).toBe(r.questions);
     expect([RULES.fort.cost, RULES.giftCap, RULES.fallenCityFalls]).toEqual([r.fort, r.gift, r.fallenFalls]);
@@ -97,6 +99,12 @@ describe("the same rules as the prototype", () => {
     expect([c.start, c.perFall, c.max, c.armUp]).toEqual(r.cityState);
     for (const t of TECHS) expect([t, techCost(t, 3), techNeeds(t)]).toEqual([t, ...r.techs[t]]);
     for (const [n, x] of Object.entries(r.science)) expect([scienceCost(Number(n)), scienceCities(Number(n))]).toEqual(x);
+  });
+
+  it("covers every kind of win but last, and every order", () => {
+    expect([...new Set(fixture.games.map((g) => g.result.how))].sort()).toEqual(["fallen", "outright", "science", "score"]);
+    const orders = new Set(fixture.games.flatMap((g) => g.turns.flatMap((t) => Object.values(t.orders).flat().map((o) => o[0]))));
+    expect([...orders].sort()).toEqual(["bombard", "break", "colony", "fort", "gift", "income", "move", "place", "support", "tech"]);
   });
 
   for (const g of fixture.games)

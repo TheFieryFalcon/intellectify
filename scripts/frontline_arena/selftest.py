@@ -1,13 +1,16 @@
-"""selftest.py [players] [seed] [turns]: play dummy turns through submit.py and gm.py, with no AI players and no tokens.
+"""selftest.py [players] [seed] [turns] [map]: play dummy turns through submit.py and gm.py, with no AI players and no tokens.
 
 Checks that a game starts, writes every view, brief and the rules, accepts checklist-valid drafts and resolves turns.
 With turns 0 (the default) it plays until the game ends and checks result.json. Runs in a temp folder it then deletes.
 """
 import sys, os, json, re, subprocess, tempfile, shutil
 A = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(A))
+import frontline_play as play
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 turns = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+chart = sys.argv[4:5]
 G = tempfile.mkdtemp(prefix="frontline_selftest_")
 
 
@@ -19,8 +22,19 @@ def run(*cmd, ok=True):
 
 
 try:
-    run("python3", f"{A}/gm.py", "new", G, str(seed), str(n))
+    run("python3", f"{A}/gm.py", "new", G, str(seed), str(n), *chart)
     letters = "ABCDEFG"[:n]
+    # starts: everyone takes the last choice left, and nobody can pick out of turn
+    for _ in range(2 * n):
+        d = json.load(open(f"{G}/draft.json")); t = play.draft_turn(d)
+        if not t:
+            break
+        other = letters[(t[0] + 1) % n]
+        assert "WAITING" in run("python3", f"{A}/start.py", G, other, "1", ok=False).stdout, "picked out of turn"
+        r = run("python3", f"{A}/start.py", G, letters[t[0]], str(t[2][-1] + 1) if t[1] == "slot" else t[2][-1], ok=False)
+        assert r.returncode in (0, 3) and "You picked" in r.stdout, f"{letters[t[0]]} couldn't pick:\n{r.stdout}{r.stderr}"
+    homes = [p["home"] for p in json.load(open(f"{G}/game.json"))["players"]]
+    assert homes == json.load(open(f"{G}/draft.json"))["homes"] and len(set(homes)) == n, f"bad starts {homes}"
     for L in letters:
         assert os.path.getsize(f"{G}/players/{L}_view.txt") > 0, f"no view for {L}"
         b = open(f"{G}/briefs/{L}.md").read()
@@ -41,7 +55,7 @@ try:
             t = re.search(r"\(turn (\d+) of", v).group(1)
             threats = {c: "selftest: hold" for c in re.findall(r"!! Threat to (\w+)", v)}
             mine = [c for c, o in g["owner"].items() if o == i]
-            json.dump({"supply": ["3 t", "3 t", "3 t"], "orders": [f"place {mine[0]} *"] if mine else [],
+            json.dump({"supply": ["3 t"], "orders": [f"place {mine[0]} *"] if mine else [],
                        "checklist": {"threats": threats}, "note": "selftest"}, open(f"{G}/players/{L}_draft.json", "w"))
             open(f"{G}/players/{L}_notes.md", "w").write(
                 f"T{t}\nGeography: selftest\nArmies: turn {t}\nDeals: none\nPlan: hold\n")
