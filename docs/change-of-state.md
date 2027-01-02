@@ -56,13 +56,14 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 | Setting | Options | Default |
 |---|---|---|
 | **Mode** | Campaign, Live (once Live is built) | Campaign |
+| **Map** | Strait (3–4 players), Crossroads (4–6), Continents (6–7) | The smallest with room for everyone |
 | **Questions** | Course, then the whole course, units, or sections. One scope for the table. Changing the course keeps the units ticked, and each course's sections are as they were left | The host's default course |
 | **Battle forecasts** | On, Off (§7.3) | On |
 
-- **The map follows the number of players** (Strait 3–4, Crossroads 5, Continents 6–7), so it's shown, not chosen. Its regions, cities, and Scientific Revolution cost are listed under it.
+- **The map** is drawn, with its players, regions, cities, and Scientific Revolution cost listed under it. The host can pick one before there are enough players for it, and the lobby says how many more it needs. Maps too small for everyone can't be picked, and when one more joins than the picked map holds, the next with room takes over.
 - **Question supply.** A full game can use 35 questions a player: 105 for three, 245 for seven. One section has 22 to 331 usable questions, a unit 184 to 887 (January 2027). The lobby shows how many the scope has at each tier (**Tier 4: 70**) and, when the total is below what a full game needs, **Too few questions for a full game**. The game can still start.
 - **Color:** each player picks one of seven, first come. Changing it is free until the start.
-- **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when 3 or more are in and all are ready.
+- **Ready:** each player presses **Ready**. Changing a setting clears everyone's Ready. Closing the page clears your own. The game starts when there are enough players for the map and all are ready.
 
 ### 4.2 Line-up
 
@@ -164,7 +165,7 @@ Two coasts, 45 regions, 14 cities (5 starts and 9 city-states), and 4 mountains.
 
 Wins are against a fair share (1.00), from 4,000 bot games at each number of players, with starts given at random rather than chosen (§4.3). Only six regions can take a colony, since no others are clear of a city: Sicily (Syracuse), Macedon (Stagira), Aragon (Zaragoza), Maghreb (Fez), Armenia (Ani), and Chaldea (Babylon). Four games between AI players are in `docs/methods-queue/games.md` (On Strait): one with three players went to points, two with four ended in outright wins, and one with four was won by holding a fallen science city. People haven't played it yet.
 
-### 5.7 Crossroads (5 players)
+### 5.7 Crossroads (4–6 players)
 
 `content/change-of-state/maps/crossroads.json`. 63 regions, 21 cities (6 starts and 15 city-states), and 10 mountains.
 

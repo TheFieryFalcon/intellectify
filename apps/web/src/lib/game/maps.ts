@@ -36,5 +36,7 @@ export function drawMap(file: MapFile): DrawnMap {
 }
 
 export const MAPS: DrawnMap[] = Object.values(files).map(drawMap).sort((a, b) => a.file.players[0] - b.file.players[0]);
-/** The map this many players get, or null when they're too few or too many. */
-export const mapFor = (players: number): DrawnMap | null => MAPS.find(({ file }) => players >= file.players[0] && players <= file.players[1]) ?? null;
+const holds = (m: DrawnMap, players: number): boolean => players <= m.file.players[1];
+/** The map for this many players: the one picked while it has room for them, else the smallest that does. It may need more players than there are yet. */
+export const mapFor = (players: number, picked: string | null = null): DrawnMap =>
+  MAPS.find((m) => m.file.id === picked && holds(m, players)) ?? MAPS.find((m) => holds(m, players)) ?? MAPS.at(-1)!;

@@ -16,6 +16,8 @@ export interface LobbyView {
   people: (Person & { ready: boolean })[];
   scope: Scope;
   forecasts: boolean;
+  /** The map the host picked, or null for the smallest with room for everyone. */
+  map: string | null;
 }
 
 /** Questions a game can use from a scope: the auto-marked practice ones of Tier 1 to 4, by tier. */

@@ -7,7 +7,7 @@ import { alliance, bordering, checkOrders, citiesOf, freeTroops, newGame, offerA
 import { mapFor } from "./maps";
 import type { GameView, Message, Person, TurnLog } from "./view";
 
-export const STRAIT = mapFor(4)!;
+export const STRAIT = mapFor(4);
 
 export const PEOPLE: Person[] = [
   { uid: "ada", name: "Ada", look: 0, level: levelProgress(46_000), title: "Twin Prime", rating: 1312, provisional: false, banner: "meridians", entrance: "slide" },
@@ -92,7 +92,7 @@ function play(s: GameState, seat: Seat, rand: () => number): Order[] {
 /** The whole sample game, turn by turn. Other tables play on the map for that many players, each from the next start. */
 export function sampleGame(seed = SEED, people = PEOPLE): TurnLog[] {
   const rand = random(seed);
-  let s = newGame(mapFor(people.length)!.map, people.map((p) => p.name), people === PEOPLE ? HOMES : mapFor(people.length)!.map.starts.slice(0, people.length));
+  let s = newGame(mapFor(people.length).map, people.map((p) => p.name), people === PEOPLE ? HOMES : mapFor(people.length).map.starts.slice(0, people.length));
   const log: TurnLog[] = [];
   const talk = (a: Seat, b: Seat, turns: number | null, stake: number, infamy: number) => {
     const offered = offerAlliance(s, a, b, { turns, stake, infamy });

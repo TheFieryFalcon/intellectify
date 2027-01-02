@@ -44,7 +44,7 @@
   );
 
   const seated = (people: Person[]) => people.map((p, i) => ({ ...p, ready: i === 2 }));
-  let lobby = $state<LobbyView>({ code: "K7Q2PX", you: 0, host: 0, people: seated(PEOPLE), scope: { course: "specialist", by: "course", picks: [] }, forecasts: true });
+  let lobby = $state<LobbyView>({ code: "K7Q2PX", you: 0, host: 0, people: seated(PEOPLE), scope: { course: "specialist", by: "course", picks: [] }, forecasts: true, map: null });
   $effect(() => void (lobby.people = seated(screen.startsWith("lobby") && big ? big : PEOPLE)));
   const unready = () => lobby.people.map((p) => ({ ...p, ready: false }));
 
@@ -90,7 +90,7 @@
     {#key screen}
       {#if screen === "games" || screen === "missed"}<div class="scroll"><GamesList games={list} onnew={() => show("lobby")} onopen={(g) => show(g.status.kind === "lobby" ? "lobby" : g.status.kind === "finished" ? "result" : "turn")} /></div>
       {:else if screen.startsWith("lobby")}
-        <Lobby {lobby} drawn={mapFor(lobby.people.length)!} games="/dev/game?screen=games" onchange={(c) => (lobby = { ...lobby, ...c, people: unready() })} oncolor={(look) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, look } : p)) })} onready={(ready) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, ready } : p)) })} onleave={() => show("games")} />
+        <Lobby {lobby} games="/dev/game?screen=games" onchange={(c) => (lobby = { ...lobby, ...c, people: unready() })} oncolor={(look) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, look } : p)) })} onready={(ready) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, ready } : p)) })} onleave={() => show("games")} />
       {:else if screen === "line-up"}<LineUp people={PEOPLE} map="Strait" ondone={() => {}} />
       {:else if screen === "line-up-7"}<LineUp people={ALL} map="Continents" ondone={() => {}} />
       {:else if screen === "line-up-top"}<LineUp people={TOP_PEOPLE} map="Strait" ondone={() => {}} />
@@ -103,7 +103,7 @@
       {:else if screen === "victory"}<Victory winners={end.result!.winners.map((q) => PEOPLE[q]!)} how={end.result!.how} onclose={() => show("result")} />
       {:else if screen === "result"}<Result {log} people={PEOPLE} you={0} {ratings} awards={awards(log, answers)} drawn={STRAIT} games="/dev/game?screen=games" onrematch={() => show("lobby")} />
       {:else}
-        <GameBoard view={table.view} actions={table} drawn={mapFor(table.view.people.length)!} {question} result={{ theta: 1412, deltaTheta: table.view.supply.step === "answered" && table.view.supply.correct ? 14 : -9, rankBefore: 3, rankAfter: 3, xp: table.view.supply.step === "answered" && table.view.supply.correct ? 24 : 0 }} games="/dev/game?screen=games" onreplay={() => show("replay")} />
+        <GameBoard view={table.view} actions={table} drawn={mapFor(table.view.people.length)} {question} result={{ theta: 1412, deltaTheta: table.view.supply.step === "answered" && table.view.supply.correct ? 14 : -9, rankBefore: 3, rankAfter: 3, xp: table.view.supply.step === "answered" && table.view.supply.correct ? 24 : 0 }} games="/dev/game?screen=games" onreplay={() => show("replay")} />
       {/if}
     {/key}
   </div>

@@ -9,7 +9,7 @@
   let { tie = false, people = PEOPLE, ondone }: { tie?: boolean; people?: Person[]; ondone: () => void } = $props();
   const YOU = 0;
   // svelte-ignore state_referenced_locally
-  const drawn = mapFor(people.length)!;
+  const drawn = mapFor(people.length);
   const set = tie ? [[64, 31], [88], [64, 77], [12]] : [[57], [88], [41], [12], [73], [35], [26]];
   // svelte-ignore state_referenced_locally
   let draft = $state.raw(newDraft(drawn.map, people.length));

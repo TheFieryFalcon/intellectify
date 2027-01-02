@@ -5,17 +5,15 @@
   import { loadCourse, loadQuestionIndex, type CourseBundle, type QuestionIndexEntry } from "$lib/content";
   import { loadCourseIndex } from "$lib/courses";
   import { fullGame, supplyOf, switchScope, type LobbyView, type Scope, type Ticked } from "$lib/game/lobby";
-  import type { DrawnMap } from "$lib/game/maps";
+  import { mapFor, MAPS } from "$lib/game/maps";
   import Avatar from "./Avatar.svelte";
   import { lookColor, markerPath, PLAYER_LOOKS } from "./mapParts";
   import StillMap from "./StillMap.svelte";
 
-  let { lobby, drawn, games = "/games", onchange, oncolor, onready, onleave }: {
+  let { lobby, games = "/games", onchange, oncolor, onready, onleave }: {
     lobby: LobbyView;
-    /** The map this many players get, or Strait until there are enough to play. */
-    drawn: DrawnMap;
     games?: string;
-    onchange: (settings: Partial<Pick<LobbyView, "scope" | "forecasts">>) => void;
+    onchange: (settings: Partial<Pick<LobbyView, "scope" | "forecasts" | "map">>) => void;
     oncolor: (look: number) => void;
     onready: (ready: boolean) => void;
     onleave: () => void;
@@ -23,6 +21,8 @@
   const hosting = $derived(lobby.you === lobby.host);
   const me = $derived(lobby.people[lobby.you]!);
   const scope = $derived(lobby.scope);
+  const drawn = $derived(mapFor(lobby.people.length, lobby.map));
+  const short = $derived(drawn.file.players[0] - lobby.people.length);
   let courses = $state.raw<{ id: string; name: string }[]>([]);
   let course = $state.raw<CourseBundle | null>(null);
   let index = $state.raw<QuestionIndexEntry[] | null>(null);
@@ -68,7 +68,7 @@
       {#each lobby.people as p, i (p.uid)}
         <li class="block" style:--c={lookColor(p.look)}><Avatar name={p.name} tier={p.level.tier.key} look={p.look} size={44} on /><div><b>{p.name}</b><span>{[i === lobby.host && "Host", p.ready && "Ready"].filter(Boolean).join(", ")}</span></div></li>
       {/each}
-      {#if lobby.people.length < RULES.minPlayers}<li class="open">{RULES.minPlayers - lobby.people.length} more to start</li>{/if}
+      {#if short > 0}<li class="open">{short} more to start</li>{/if}
     </ul>
     <div class="colors" role="radiogroup" aria-label="Your color">
       {#each PLAYER_LOOKS as l, i}{#if !taken(i) || me.look === i}<button role="radio" aria-checked={me.look === i} aria-label={l.name} title={l.name} style:--c={lookColor(i)} onclick={() => oncolor(i)}><svg viewBox="-36 -36 72 72" aria-hidden="true"><path d={markerPath(i)} /></svg></button>{/if}{/each}
@@ -115,19 +115,26 @@
       </section>
 
       <section>
-        <h2>{drawn.file.name}</h2>
+        <h2>Map</h2>
+        <div class="choice maps" role="radiogroup" aria-label="Map">
+          {#each MAPS as { file } (file.id)}
+            {@const full = lobby.people.length > file.players[1]}
+            <button role="radio" class:full aria-checked={file === drawn.file} disabled={!hosting || full} title={full ? `Up to ${file.players[1]} players` : null} onclick={() => onchange({ map: file.id })}>{file.name}</button>
+          {/each}
+        </div>
         <div class="map"><StillMap state={empty} regions={drawn.regions} mountains={drawn.mountains} size={drawn.size} homes={drawn.map.starts} names={false} sea label="The {drawn.file.name} map" /></div>
         <dl class="facts">
+          <div><dt>Players</dt><dd>{drawn.file.players[0]}–{drawn.file.players[1]}</dd></div>
           <div><dt>Regions</dt><dd>{Object.keys(drawn.regions).length}</dd></div>
           <div><dt>Cities</dt><dd>{drawn.map.cities.length}</dd></div>
-          <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(3, lobby.people.length))} Insight</dd></div>
+          <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(drawn.file.players[0], lobby.people.length))} Insight</dd></div>
         </dl>
       </section>
     </div>
 
     <footer>
       <button class="btn quiet" onclick={onleave}>Leave</button>
-      <span>{lobby.people.length < RULES.minPlayers ? `${RULES.minPlayers - lobby.people.length} more to start` : waiting ? `${waiting} not ready` : "Starting"}</span>
+      <span>{short > 0 ? `${short} more to start` : waiting ? `${waiting} not ready` : "Starting"}</span>
       <button class="btn" class:primary={!me.ready} disabled={missing} onclick={() => onready(!me.ready)}>{me.ready ? "Not ready" : "Ready"}</button>
     </footer>
   </div>
@@ -168,6 +175,8 @@
   .checks label { display: flex; align-items: center; gap: 7px; }
   .supply { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
   .warn { margin: 0; color: var(--bad); }
+  .maps { margin-bottom: 16px; }
+  .maps button.full { color: var(--muted); }
   .map { max-width: 350px; margin: 0 0 12px; }
   .facts { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .facts div { display: flex; gap: 6px; }
