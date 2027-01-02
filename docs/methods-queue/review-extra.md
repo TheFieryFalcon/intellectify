@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 14:31 UTC
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -311,9 +311,19 @@ Claim: 2027-01-02 14:31 UTC
 | `meth.logarithms.ln-calculus`, 2026-12-24 22:47 | 2027-01-02 13:34 | 4 of 4 left | 2, and no answers were wrong: `how-large-is-a-factorial` was the Section Challenge question `digits-of-a-factorial`, so `each-doubling-takes-longer` (1620) replaces it (written in this review, so nobody else has solved it); `line-cuts-a-hyperbola` was `between-a-line-and-a-hyperbola` in `meth.logarithms.ln-problems` with other numbers, so `between-a-logarithm-and-its-square` (1540) replaces it (also written in this review, so nobody else has solved it). The skill still has 10 at Tier 5. The fifth, `balloon-near-its-ceiling`, was no longer in the file |
 | `meth.proportions.confidence-intervals`, 2026-12-24 22:47 | 2027-01-02 13:34 | 5 | 1: the rubric of `count-the-cases` (a) insisted on taking p̂ inside the root. No answers were wrong |
 | `meth.further-differentiation.increments`, 2026-12-24 23:12 | 2027-01-02 13:34 | 5 | 1: the rubric of `start-below-or-above` (b) left out the proof that takes square roots of both sides. No answers were wrong |
+| ln calculus replacements (second solver) | 2027-01-02 14:39 | 2, all variants: `each-doubling-takes-longer` and `between-a-logarithm-and-its-square` | 0 |
+| `meth.functions.hyperbolas-powers`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: the rubric of `points-in-groups-of-four` left out the proof that pairs the divisors of k. No answers were wrong |
+| `meth.probability.probability-rules`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `habits-that-must-overlap` was rated 1720, but 70% + 65% − 100% = 35% proved it in one line. It now has 60%, 60%, and 55%, and asks for one quarter, so no pair is enough on its own (the new numbers were set in this review, so nobody else has solved it). Its rubric also accepts the addition rule for three events |
+| `meth.exponentials.exponential-equations`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 0 |
+| `meth.sequences.geometric`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `hidden-in-an-arithmetic-sequence` was the Section Challenge proof `geometric-inside-arithmetic` (it wasn't wrong), so `never-equally-spaced` (1710) replaces it (written in this review, so nobody else has solved it). The skill still has 3 at Tier 5 |
+| `meth.sequences.geometric-series`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `total-that-never-reaches-three` was the second half of the Section Challenge proof `never-reaches-three` (it wasn't wrong), so `robot-that-keeps-turning-left` (1580) replaces it (written in this review, so nobody else has solved it). The skill still has 5 at Tier 5 |
+| `meth.sequences.growth`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 2, and no answers were wrong: `towns-that-swap-people` was `tanks-that-trade` in `meth.sequences.geometric` with another story, so `first-years-cost-the-most` (1560) replaces it (written in this review, so nobody else has solved it); part (a) of `doubled-by-then` was the Section Challenge proof `always-at-least-doubles`, so `best-order-for-three-rates` (1620) replaces it (also written in this review, so nobody else has solved it) |
+| `meth.differentiation.derivative-meaning`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `gradient-graph-touches-the-axis` was `from-the-graph-of-the-derivative` in `meth.differentiation.curve-sketching` with one number changed (it wasn't wrong), so `three-tangents-and-a-chord` (1470) replaces it (written in this review, so nobody else has solved it) |
+| `meth.differentiation.tangents`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `gradients-at-three-zeros` was the question with the same name in `meth.differentiation.polynomial-derivatives` (it wasn't wrong), so `line-joining-parallel-tangents` (1570) replaces it (written in this review, so nobody else has solved it). The skill still has 6 at Tier 5 |
 
 ## Needs the Owner
 
 - The Methods Unit 3 quiz pool has 11 Tier 3 questions and needs 12 (a warning in the content build, not an error). Decide whether to add one.
 - Questions in every course mostly leave out the Oxford comma ("$A$, $B$ and $C$"), because they were written before it became a rule (SPEC §16.1). Decide whether to change them all in one pass. The reviews leave it alone.
 - The answer checker marks ln² x (with the power on ln) and ln x(ln x + 2) wrong when the key is (ln x)² + 2 ln x, though it accepts (ln x)² + 2 ln x. Decide whether to change how it reads them. No question from this review depends on it.
+- `meth.differentiation.derivative-meaning.swapping-the-axes` finds the derivative of an inverse function without naming it, from average rates of change. Inverse functions are out of scope for Methods. Decide whether it stays.
