@@ -1,8 +1,9 @@
 import { loadPastPaper, loadPastPapersIndex, yearSpan } from "$lib/pastPapers";
+import { PRERENDER_REFERENCE } from "$lib/backend/context";
 
 // Rendered at build time so search engines read it (SPEC §8.7, §16.5b).
 export const ssr = true;
-export const prerender = true;
+export const prerender = PRERENDER_REFERENCE;
 
 /** Every paper, and each paper's file for the signed-in results table. */
 export async function load({ fetch, parent }) {

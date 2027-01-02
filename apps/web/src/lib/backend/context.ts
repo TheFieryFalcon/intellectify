@@ -9,3 +9,10 @@ export const OWNER_UIDS: readonly string[] = ["35SYdSB2iNafu4EPkaobQ03qFJe2"];
  * Deploy previews are for testing, so they have no limit.
  */
 export const ANON_QUESTION_LIMIT = deployContext === "deploy-preview" ? Infinity : 5;
+
+/**
+ * Whether tutorials, topics, and past papers are rendered at build time (SPEC §16.5b). Branch previews leave them to
+ * the browser, to build faster. The home page and practice questions are always prerendered: their data is read at
+ * build time only, so they can't load any other way.
+ */
+export const PRERENDER_REFERENCE = deployContext !== "deploy-preview";

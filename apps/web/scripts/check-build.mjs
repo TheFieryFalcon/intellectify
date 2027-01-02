@@ -6,6 +6,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 const build = new URL("../build/", import.meta.url);
 const read = (path) => readFileSync(new URL(path, build), "utf8");
 const problems = [];
+/** Branch previews leave tutorials, topics, and past papers to the browser (PRERENDER_REFERENCE, lib/backend/context.ts). */
+const reference = !(process.env.WORKERS_CI === "1" && process.env.WORKERS_CI_BRANCH !== "main");
 
 /** The visible text of a page's body: no scripts, styles or tags. */
 const text = (html) =>
@@ -25,13 +27,13 @@ for (const { id, public: shown } of JSON.parse(read("content/index.json"))) {
   pages.push(`${id}/learn.html`, `${id}/worksheets.html`);
   // Past papers (SPEC §8.7): the index and every paper, once the course has any.
   const past = JSON.parse(read(`content/${id}/past-papers.json`));
-  if (past.papers.length) pages.push(`${id}/past-papers.html`, ...past.papers.map((p) => `${id}/past-papers/${p.year}.html`));
+  if (reference && past.papers.length) pages.push(`${id}/past-papers.html`, ...past.papers.map((p) => `${id}/past-papers/${p.year}.html`));
   const course = JSON.parse(read(`content/${id}/course.json`));
   for (const u of course.units)
     for (const s of u.sections) {
-      if (s.skills.some((k) => k.hasTutorial || k.questionCount > 0)) pages.push(`${id}/topics/${s.id}.html`);
+      if (reference && s.skills.some((k) => k.hasTutorial || k.questionCount > 0)) pages.push(`${id}/topics/${s.id}.html`);
       for (const k of s.skills) {
-        if (k.hasTutorial) pages.push(`${id}/learn/${k.id}.html`);
+        if (reference && k.hasTutorial) pages.push(`${id}/learn/${k.id}.html`);
         if (k.questionCount > 0) pages.push(`${id}/worksheets/${k.id}.html`);
       }
     }

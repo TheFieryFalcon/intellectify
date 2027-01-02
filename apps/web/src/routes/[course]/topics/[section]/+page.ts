@@ -1,10 +1,11 @@
 import { error } from "@sveltejs/kit";
 import { topics } from "$lib/topics";
 import { loadPastPapersIndex } from "$lib/pastPapers";
+import { PRERENDER_REFERENCE } from "$lib/backend/context";
 
 // Rendered at build time so search engines read it without running the app (SPEC §16.5b, §16.5d).
 export const ssr = true;
-export const prerender = true;
+export const prerender = PRERENDER_REFERENCE;
 
 /** A topic page's title and description for search results and link previews. */
 export async function load({ parent, params, fetch }) {
