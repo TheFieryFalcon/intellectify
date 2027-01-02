@@ -2,9 +2,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { emptyEquipped, equippedColors, STEP_COLORS } from "@intellectify/engine";
+import { emptyEquipped, equippedColors, STEP_COLORS, type EconomyConfig } from "@intellectify/engine";
 import type { CourseBundle } from "./content";
-import { themeCss } from "./cosmetics";
+import { PROFILE_SLOTS, profileItems, themeCss } from "./cosmetics";
 import { sampleProgress } from "./sampleProgress";
 
 const sunflower = { kind: "theme", hue: 45, sat: 0.8 } as const;
@@ -49,5 +49,24 @@ describe("theme preview (/dev/themes)", () => {
     const course = JSON.parse(readFileSync(file, "utf8")) as CourseBundle;
     const ranks = new Set(Object.values(sampleProgress(course).skills).map((s) => s.rank));
     expect([...ranks].sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+});
+
+describe("the profile editor's choices (SPEC §13.11)", () => {
+  const cfg = {
+    shop: [
+      { id: "rings", slot: "banner", name: "Rings", description: "", price: 5 },
+      { id: "waves", slot: "banner", name: "Waves", description: "", price: 9 },
+    ],
+    axioms: { list: [{ id: "pairing", name: "Pairing", at: 1000, cosmetics: [{ id: "glow", slot: "nameOrnament", name: "Glow", description: "" }] }] },
+    eras: [{ id: "antiquity", name: "Antiquity" }],
+  } as unknown as EconomyConfig;
+  it("covers every cosmetic a profile shows, name ornaments included", () => {
+    expect([...PROFILE_SLOTS].sort()).toEqual(["banner", "frame", "nameOrnament", "title"]);
+  });
+  it("lists owned items first and keeps locked ones with how to get them", () => {
+    expect(profileItems(cfg, {}, "banner", ["waves"]).map((x) => [x.item.id, x.owned])).toEqual([["waves", true], ["rings", false]]);
+    expect(profileItems(cfg, {}, "nameOrnament", [])).toMatchObject([{ owned: false, item: { id: "glow", condition: expect.stringContaining("Axiom Pairing") } }]);
+    expect(profileItems(cfg, {}, "frame", [])).toMatchObject([{ owned: false, item: { id: "frame-antiquity", condition: "Antiquity set" } }]);
   });
 });

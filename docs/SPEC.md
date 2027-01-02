@@ -1225,7 +1225,7 @@ A public profile shows:
 - leaderboard positions;
 - with the economy (§13): banner, framed name and equipped title, the 3-card showcase, the card collection (read-only) and the Axioms proven (§13.11).
 
-Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
+Phase 1: `/profile/<uid>` (**Profile** in the header, at every width, links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
 ### 12.4 Global level
 One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 670 hours of activity over an ATAR career. There is no level cap.
@@ -1278,7 +1278,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 - XP never decreases.
 
 **Display.**
-- The level and tier badge show next to the student's name in the header, on profiles, in lobbies and on leaderboards.
+- The level and tier badge show next to **Profile** in the header, and next to the student's name on profiles, in lobbies and on leaderboards.
 - A level-up shows a small toast. Reaching a new tier opens a **full-screen celebration** that stays until it's dismissed.
 - **High tiers look like rewards.** Basic to Diamond use calm gems in the rank colors. The tiers above escalate:
   - **Ruby:** faceted, with a passing shine.
@@ -1662,7 +1662,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
   - **Count-up:** when XP or Lemmas change, the header number (and the level bar) rolls from the old value to the new one over about 600 ms, ease-out. The tooltip shows the final value at once. Reduced motion swaps instantly.
   - **Pip:** a small dot on the ∴ count while an Axiom is reached but not proven (screen readers: "Axiom to prove"). Nothing else pips: packs, affordable upgrades and new cards never do.
 - **Hub** (`/lemmas`): tabs **Theorems, Research, Conjectures, Axioms, Packs, Collection, Shop**, under a summary strip. Only the hub takes the archive look (below), and on the hub the header takes it too, with the era's band under it; the result row, profile, pack overlay chrome and the rest of the site keep the standard style.
-- **Profile** (§12.3): banner, frame, title, showcase, collection and Axioms. App-wide cosmetics (keypad skin, celebration, node theme) are equipped in **Shop › Wardrobe**.
+- **Profile** (§12.3): banner, name frame, title, name ornament, showcase, collection, and Axioms, equipped in the profile editor. App-wide cosmetics (keypad skin, celebration, node theme) are equipped in **Shop › Wardrobe**.
 - **Show rewards off** (§13 rules) removes the nav link, header count, pip and hub; `/lemmas` shows "Rewards hidden (Settings)".
 
 #### Hub summary
@@ -1749,7 +1749,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 
 #### Shop
 Three sub-tabs.
-- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, frame, title, Lemma icon, name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
+- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, name frame, title, Lemma icon, and name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
 - **Shop:** buyable designs on category shelves, each with its price, **Preview** and **Buy** (**Owned** once bought).
 - **Colors:** every color with a light and a dark swatch, **Buy** or two toggles, **Light** and **Dark**, that equip it for that mode, and **Default** with the same toggles; Axiom colors show their condition.
 - **Preview** opens a sheet with a live sample, and **Buy** is available there:
@@ -1760,7 +1760,12 @@ Three sub-tabs.
 
 #### Profile hero
 - **Layout:** the banner runs across the top. The name sits in its frame, with the equipped title under it, overlapping the banner's lower edge. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
-- **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. Every editable field (display name, title, frame, banner, showcase) has an **Edit** button. Each opens a picker sheet (silhouettes for locked items, as in the Wardrobe), and a change saves at once with the next batched write.
+- **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. One **Edit profile** button, on the banner, opens the profile editor.
+- **Profile editor:** one sheet, also opened from **Settings** and by `?edit` on your own profile (so Back closes it).
+  - **Live preview** of the banner, framed name, title, and showcase stays at the top while the choices scroll.
+  - **Tabs:** Name, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
+  - **Saving:** the name saves with **Save**; everything else saves at once with the next batched write.
+  - If the economy hasn't loaded, or failed to, only the name can be edited.
 
 #### Result row
 - **+24 XP** and **+48 ∴** side by side on one line, not joined by a dot (the row breaks them apart) (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.
@@ -2212,8 +2217,8 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings**, top to bottom: **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
-  - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
+- **Settings**, top to bottom: **Profile** (the display name, and **Edit profile**); **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
+  - **Display name** (Phase 1): changed in the profile editor (§13.11), which **Settings** links to under **Profile**. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
 - **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Your courses** (§2.2), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the default course's map. All skills start Unranked.

@@ -4,6 +4,7 @@
   import { afterLogin } from "$lib/routes";
   import { firebaseConfigured } from "$lib/backend";
   import { session } from "$lib/session.svelte";
+  import { NAME_BANNED } from "$lib/names";
   import { findBanned, loadBannedWords } from "$lib/moderation";
 
   type Mode = "sign-in" | "sign-up" | "reset";
@@ -44,7 +45,7 @@
     if (mode === "sign-in") run(() => backend.signInWithEmail(email, password));
     else if (mode === "sign-up")
       run(async () => {
-        if (findBanned(name, await loadBannedWords())) throw new Error("That name has a word that isn't allowed. Choose another.");
+        if (findBanned(name, await loadBannedWords())) throw new Error(NAME_BANNED);
         await backend.signUpWithEmail(name, email, password);
       });
     else
