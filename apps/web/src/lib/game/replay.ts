@@ -9,10 +9,11 @@ export interface ReplayStep {
   state: GameState;
   arrows: boolean;
   focus: Region | null;
-  /** Shown full screen to the player it was broken with. */
-  broken?: Extract<GameEvent, { kind: "broke" }>;
+  /** Alliances broken, yours first, each a toast. */
+  broken?: Broke[];
   ms: number;
 }
+export type Broke = Extract<GameEvent, { kind: "broke" }>;
 type Battle = Extract<GameEvent, { kind: "battle" }>;
 const MOST_ALONE = 6;
 const size = (b: Battle): number => b.garrison.troops + b.garrison.support + b.attackers.reduce((n, a) => n + a.troops + a.support, 0);
@@ -34,10 +35,9 @@ export function replaySteps(t: TurnLog, you: Seat | null): ReplayStep[] {
   const pick = (kinds: GameEvent["kind"][]) => t.events.filter((e) => kinds.includes(e.kind));
   const lines = (kinds: GameEvent["kind"][]) => pick(kinds).map((e) => eventLine(s, e)).filter((l): l is string => l !== null);
 
-  const broken = pick(["broke"]) as Extract<GameEvent, { kind: "broke" }>[];
-  for (const b of broken.filter((x) => x.with === you)) out.push({ title: "Alliance broken", lines: [eventLine(s, b)!], state: t.before, arrows: false, focus: null, broken: b, ms: 3200 });
+  const broken = (pick(["broke"]) as Broke[]).sort((a, b) => Number(b.with === you) - Number(a.with === you));
   const talks = lines(["allied", "ended", "broke"]);
-  if (talks.length) out.push({ title: "Alliances", lines: talks, state: t.before, arrows: false, focus: null, ms: 2600 });
+  if (talks.length) out.push({ title: "Alliances", lines: talks, state: t.before, arrows: false, focus: null, broken, ms: 3200 });
 
   out.push({ title: "Orders", lines: [], state: t.before, arrows: true, focus: null, ms: 3500 });
 

@@ -2,7 +2,7 @@
  * A made-up game on Strait for looking at the screens (/dev/game). Four simple players play it by the real rules, so
  * every position, battle, and replay could have happened.
  */
-import { levelProgress } from "@intellectify/engine";
+import { levelProgress, xpForLevel } from "@intellectify/engine";
 import { alliance, bordering, checkOrders, citiesOf, freeTroops, newGame, offerAlliance, answerOffer, regionsOf, remaining, resolve, targets, techCost, threat, troopsIn, eventsFor, nameOf, viewFor, type GameState, type Order, type Region, type Seat, type Tech } from "@intellectify/game";
 import { MAPS } from "./maps";
 import type { GameView, Message, Person, TurnLog } from "./view";
@@ -20,6 +20,13 @@ export const MORE_PEOPLE: Person[] = [
   { uid: "eve", name: "Eve", look: 4, level: levelProgress(33_000), title: "Steady Hand", rating: 1250, provisional: false, banner: "tessellation", entrance: "slide" },
   { uid: "finn", name: "Finn", look: 5, level: levelProgress(5_200), title: null, rating: 1200, provisional: true, banner: "meridians", entrance: "fold" },
   { uid: "gia", name: "Gia", look: 6, level: levelProgress(71_000), title: null, rating: 1344, provisional: false, banner: "compass", entrance: "draw" },
+];
+/** A table of very high levels, to see what those earn. */
+export const TOP_PEOPLE: Person[] = [
+  { uid: "hana", name: "Hana", look: 6, level: levelProgress(xpForLevel(340)), title: "Night Owl", rating: 1420, provisional: false, banner: "tessellation", entrance: "slide" },
+  { uid: "ivo", name: "Ivo", look: 4, level: levelProgress(xpForLevel(455)), title: null, rating: 1465, provisional: false, banner: "coastline", entrance: "fold" },
+  { uid: "jun", name: "Jun", look: 0, level: levelProgress(xpForLevel(610)), title: "Euclid's Heir", rating: 1502, provisional: false, banner: "meridians", entrance: "slide" },
+  { uid: "kit", name: "Kit", look: 3, level: levelProgress(xpForLevel(812)), title: null, rating: 1581, provisional: false, banner: "contours", entrance: "draw" },
 ];
 export const HOMES: Region[] = ["baghdad", "florence", "alexandria", "samarkand"];
 const WANTS: Tech[][] = [

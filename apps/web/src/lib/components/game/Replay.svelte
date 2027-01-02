@@ -3,9 +3,9 @@
   /** What happened in a turn, step by step, with the same in words beside it (docs/change-of-state.md §10.1). */
   import { season, type Order, type Seat } from "@intellectify/game";
   import type { DrawnMap } from "$lib/game/maps";
-  import { replaySteps } from "$lib/game/replay";
+  import { replaySteps, type Broke } from "$lib/game/replay";
   import type { Person, TurnLog } from "$lib/game/view";
-  import Broken from "./Broken.svelte";
+  import BrokenToast from "./BrokenToast.svelte";
   import GameMap from "./GameMap.svelte";
   import { reduceMotion } from "./motion";
 
@@ -21,6 +21,20 @@
   const orders = $derived(now.arrows ? (Object.fromEntries(turn.orders.map((l, i) => [i, l])) as Record<Seat, Order[]>) : {});
   const over = $derived(last && at === turns.length - 1);
   let finished = $state(false);
+  /** Broken alliances on show, which stay up a while as the replay carries on. */
+  let broken = $state.raw<Broke[]>([]);
+  $effect(() => {
+    void at;
+    return () => (broken = []);
+  });
+  $effect(() => {
+    if (now.broken?.length) broken = now.broken;
+  });
+  $effect(() => {
+    if (!broken.length) return;
+    const t = setTimeout(() => (broken = []), 7000);
+    return () => clearTimeout(t);
+  });
 
   $effect(() => {
     if (!playing || finished) return;
@@ -81,6 +95,9 @@
       {#key `${at} ${step}`}
         <div class="caption" aria-live="polite"><b>{now.title}</b>{#if now.lines.length === 1}<span>{now.lines[0]}</span>{/if}</div>
       {/key}
+      {#each broken.slice(0, 1) as b (b)}
+        <BrokenToast breaker={people[b.seat]!} victim={people[b.with]!} yours={b.with === you} stake={turn.events.reduce((n, e) => n + (e.kind === "stake" && e.to === b.with ? e.troops : 0), 0)} infamy={b.infamy} onclose={() => (broken = broken.slice(1))} />
+      {/each}
     </main>
     <aside>
       <ol bind:this={list}>
@@ -92,7 +109,6 @@
       </ol>
     </aside>
   </div>
-  {#if now.broken}<Broken breaker={people[now.broken.seat]!} victim={people[now.broken.with]!} stake={turn.events.reduce((n, e) => n + (e.kind === "stake" && e.to === now.broken!.with ? e.troops : 0), 0)} infamy={now.broken.infamy} />{/if}
 </div>
 
 <style>

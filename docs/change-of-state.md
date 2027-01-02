@@ -66,13 +66,26 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 
 ### 4.2 Line-up
 
-Plays for everyone at once when the last player is ready, about 10 seconds.
+Plays for everyone at once when the last player is ready, about 10 seconds, or up to 15 with a full table or very high levels.
 
-- **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
+- **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, the lowest level first, each with its owner's **entrance**, then hold together.
 - **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture sits above the name.
+- **Higher levels get a grander card.** The player's color, name, and numbers stay in a block at the foot. The picture above is drawn over their banner, in flat shapes that keep moving:
+
+| Level tier | Adds |
+|---|---|
+| Basic to Silver | Nothing |
+| Gold, Platinum | A struck medal around the profile picture, kept by every tier above |
+| Diamond | A dark sky, with a cut diamond that light travels around. Their name is larger, and from here each tier's card is a little wider than the last |
+| Ruby | A cut ruby. From here, the other cards go dark as theirs comes in, and it holds on its own for longer |
+| Tanzanite | A finer cut, with sparkles |
+| Vibranium | Metal plates, with ripples running through them |
+| Solarium | A sun rising behind their picture, with turning rays |
+| Antimatter | A black hole, with light turning around it and stars falling in |
+
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
-- **Afterward** it can be opened again from Players. Reduced motion shows every card at once.
+- **Afterward** it can be opened again from Players. Reduced motion shows every card at once, still.
 
 ### 4.3 Starts
 
@@ -152,7 +165,7 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 **Look:** flat blocks of the players' colors on white (on near-black in dark mode), in the site's fonts.
 
-- **Color runs to the edges.** Players, the selected region, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
+- **Color runs to the edges.** Players, the selected region, the line-up, and the end are whole blocks of a player's color, with no frame around them. So are **Submit**, **Open question**, and **Ready**, in your color.
 - **One type scale:** 13, 15, 18, and 24, with 40 for the lobby's code and the full screens. A number is the size of the text around it, whatever it's worth, and every army on the map is the same size. A selected tab is underlined, at the same size and weight as the rest.
 - **Profile pictures** go wherever a player is listed, and with each chat message.
 - **Size follows importance:** the question, a player's score, your resources, and the troops you're setting are 18. Their labels are 13.
@@ -381,7 +394,7 @@ Opens by itself the first time you come back after a turn resolves. About 20 sec
 5. **Fall:** city income counts up (Falls only).
 6. **News:** techs, science alerts, win warnings, players out.
 
-**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: the two players' colors, with their pictures, tear apart down the middle, with **Dev broke your alliance** on one side and the stake and the breaker's Infamy on the other. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
+**A broken alliance** is a toast in the map's top corner, for everyone: the two players' colors, with their pictures, torn apart, and **Cal broke the alliance with Bo**. The player it was broken with sees **Dev broke your alliance** and the stake they get. Both say how long the breaker is Infamous. It stays 7 seconds while the replay carries on, closes with ×, and plays the breaker's **betrayal effect**.
 
 **Reduced motion** shows each step as a still frame. Everything in the replay is also a text list beside it, which screen readers use.
 

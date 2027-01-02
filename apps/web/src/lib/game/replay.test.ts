@@ -18,11 +18,10 @@ describe("a turn's replay", () => {
     const battles = turn.events.filter((e) => e.kind === "battle");
     expect(steps.filter((s) => s.focus || s.title === "Other battles").flatMap((s) => s.lines)).toHaveLength(battles.length);
   });
-  it("opens with the broken alliance for the player it was broken with, and nobody else", () => {
+  it("opens with the broken alliance, for everyone", () => {
     const broke = turn.events.find((e) => e.kind === "broke")!;
     if (broke.kind !== "broke") throw new Error("no break");
-    expect(replaySteps(turn, broke.with)[0]!.broken).toEqual(broke);
-    expect(replaySteps(turn, broke.seat).some((s) => s.broken)).toBe(false);
+    for (const you of [broke.with, broke.seat, null]) expect(replaySteps(turn, you)[0]!.broken).toEqual([broke]);
   });
   it("names no fight where nobody fought", () => {
     for (const e of turn.events) if (e.kind === "battle" && e.attackers.length === 1 && !e.garrison.troops) expect(battleLine(turn.before, e)).not.toContain(":");

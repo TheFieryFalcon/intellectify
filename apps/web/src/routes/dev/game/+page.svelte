@@ -14,13 +14,13 @@
   import { loadIndexedQuestion, loadQuestionIndex, loadWords, wordLists, type QuestionT } from "$lib/content";
   import type { LobbyView } from "$lib/game/lobby";
   import { awards } from "$lib/game/record";
-  import { MORE_PEOPLE, PEOPLE, SAMPLE_TURN, sampleGame, sampleView, STRAIT } from "$lib/game/sample";
+  import { MORE_PEOPLE, PEOPLE, SAMPLE_TURN, sampleGame, sampleView, STRAIT, TOP_PEOPLE } from "$lib/game/sample";
   import { SampleTable } from "$lib/game/sampleTable.svelte";
   import { seenTips } from "$lib/game/tips.svelte";
   import SampleStarts from "./SampleStarts.svelte";
 
   const SCREENS = [
-    ["games", "Games List"], ["lobby", "Lobby"], ["line-up", "Line-up, 4 Players"], ["line-up-7", "Line-up, 7 Players"], ["starts", "Starts"], ["tie", "Starts with a Tie"],
+    ["games", "Games List"], ["lobby", "Lobby"], ["line-up", "Line-up, 4 Players"], ["line-up-7", "Line-up, 7 Players"], ["line-up-top", "Line-up, High Levels"], ["starts", "Starts"], ["tie", "Starts with a Tie"],
     ["turn", "Your Turn"], ["orders", "Orders Given"], ["fall", "A Fall, Late On"], ["replay", "Replay"], ["broken", "Replay, Alliance Broken"], ["victory", "Victory"], ["result", "Result"], ["missed", "Missed 2 Turns"],
   ] as const;
   type Screen = (typeof SCREENS)[number][0];
@@ -80,6 +80,7 @@
         <Lobby {lobby} drawn={STRAIT} games="/dev/game?screen=games" onchange={(c) => (lobby = { ...lobby, ...c, people: unready() })} oncolor={(look) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, look } : p)) })} onready={(ready) => (lobby = { ...lobby, people: lobby.people.map((p, i) => (i === 0 ? { ...p, ready } : p)) })} onleave={() => show("games")} />
       {:else if screen === "line-up"}<LineUp people={PEOPLE} map="Strait" ondone={() => {}} />
       {:else if screen === "line-up-7"}<LineUp people={[...PEOPLE, ...MORE_PEOPLE]} map="Continent" ondone={() => {}} />
+      {:else if screen === "line-up-top"}<LineUp people={TOP_PEOPLE} map="Strait" ondone={() => {}} />
       {:else if screen === "starts"}<SampleStarts ondone={() => show("turn")} />
       {:else if screen === "tie"}<SampleStarts tie ondone={() => show("turn")} />
       {:else if screen === "replay"}<Replay turns={[log[SAMPLE_TURN - 1]!]} people={PEOPLE} you={0} drawn={STRAIT} onclose={() => show("turn")} />
