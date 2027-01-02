@@ -1,5 +1,6 @@
 <script lang="ts">
   /** A public profile (SPEC §12.3), built from the same shared read as the leaderboards. */
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { levelProgress, type RankLevel } from "@intellectify/engine";
   import type { AchievementT } from "@intellectify/content";
@@ -100,7 +101,10 @@
   });
   const proven = $derived(mine?.loaded ? mine.state.axiomsProven : (p?.economy?.axiomsProven ?? 0));
   const foils = $derived(Object.fromEntries(Object.entries(owned).map(([id, o]) => [id, o.foil])));
-  let editing = $state<"name" | "banner" | "frame" | "title" | "showcase" | null>(null);
+  // Edit profile (SPEC §13.11) is in the address (?edit), so Settings can link to it and Back closes it on a phone.
+  const editing = $derived(page.url.searchParams.has("edit"));
+  const canEdit = $derived(!!own?.loaded && !own.failed);
+  const closeEditor = () => void goto(page.url.pathname, { replaceState: true, noScroll: true, keepFocus: true });
 </script>
 
 <div class="wrap">
@@ -109,6 +113,7 @@
   {:else if !p}
     <p class="muted">No profile here</p>
   {:else}
+    {#snippet editButton()}<a class="btn" href="?edit" data-sveltekit-noscroll>Edit profile</a>{/snippet}
     <ProfileHero
       name={isMe && session.user ? session.user.displayName : p.displayName}
       banner={equipped?.banner ?? null}
@@ -118,13 +123,13 @@
       showcase={equipped?.showcase ?? []}
       {cards}
       {foils}
-      onedit={isMe && mine?.loaded ? (f) => (editing = f) : undefined}
+      action={canEdit ? editButton : undefined}
     >
       {#snippet extra()}
         {#if level}<p class="lvl"><LevelBadge progress={level} /> <span class="muted">{level.tier.name}, {p.xp.toLocaleString("en-US")} XP</span></p>{/if}
       {/snippet}
     </ProfileHero>
-    {#if editing && mine && eco}<ProfileEditor field={editing} economy={mine} profile={profileFor(session.backend, session.user)} onclose={() => (editing = null)} />{/if}
+    {#if editing && own && canEdit}<ProfileEditor economy={mine?.loaded && !mine.failed ? mine : null} profile={own} onclose={closeEditor} />{/if}
 
     <dl class="facts">
       <div><dt>Problems</dt><dd>{(p.stats?.problems ?? 0).toLocaleString("en-US")}</dd></div>

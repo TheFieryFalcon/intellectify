@@ -22,7 +22,7 @@ export const SLOT_NAME: Record<CosmeticSlot, string> = {
   celebration: "Celebration",
   banner: "Banner",
   nodeTheme: "Node theme",
-  frame: "Frame",
+  frame: "Name frame",
   title: "Title",
   lemmaIcon: "Lemma icon",
   nameOrnament: "Name ornament",
@@ -38,6 +38,16 @@ export function catalogue(cfg: EconomyConfig, titles: Record<string, TitleInfo>)
     out.push({ id: t.title, slot: "title", name: t.title, description: t.kind === "axiom" ? `Axiom ${t.source}` : t.source, condition: t.kind === "axiom" ? `Axiom ${t.source}` : `Achievement: ${t.title}` });
   }
   return out;
+}
+
+/** What a profile shows, in the order the profile editor lists it (SPEC §13.11). */
+export const PROFILE_SLOTS = ["title", "banner", "frame", "nameOrnament"] as const satisfies readonly CosmeticSlot[];
+export type ProfileSlot = (typeof PROFILE_SLOTS)[number];
+
+/** A slot's items for the profile editor: the owned ones first, each group in catalog order. */
+export function profileItems(cfg: EconomyConfig, titles: Record<string, TitleInfo>, slot: ProfileSlot, ownedIds: string[]): { item: CosmeticEntry; owned: boolean }[] {
+  const all = catalogue(cfg, titles).filter((c) => c.slot === slot).map((item) => ({ item, owned: ownedIds.includes(item.id) }));
+  return [...all.filter((x) => x.owned), ...all.filter((x) => !x.owned)];
 }
 
 /** A locked era's condition: "Build an Academy", "Build a House of Wisdom" (SPEC §13.7). */

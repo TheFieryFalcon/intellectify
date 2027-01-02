@@ -142,8 +142,7 @@
         {#if marking?.waiting}<a class="marking" href="/{markingCourse}/marked" title="Written answers waiting for a mark">Marking {marking.waiting}</a>{/if}
         <a href="/leaderboards">Leaderboards</a>
         {#if rewards}<a href="/lemmas">Lemmas</a>{/if}
-        <a class="who muted" href="/profile/{session.user.uid}">{session.user.displayName}</a>
-        {#if profile?.loaded}<a class="lvl" href="/profile/{session.user.uid}" aria-label="Your profile"><LevelBadge progress={profile.progress} xp={profile.profile.xp} bar /></a>{/if}
+        <a class="profile" href="/profile/{session.user.uid}">Profile{#if profile?.loaded}<LevelBadge progress={profile.progress} xp={profile.profile.xp} bar />{/if}</a>
         {#if rewards && economy?.loaded}
           <a class="balance" href="/lemmas" title={lemmasLong(economy.balance)} aria-label="Lemmas: {lemmasLong(economy.balance)}{economy.toProve ? ', Axiom to prove' : ''}">
             <CountUp value={economy.balance} /><LemmaIcon id={economy.state.equipped.lemmaIcon} />
@@ -226,7 +225,6 @@
   .brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600; font-size: 20px; color: var(--ink); text-decoration: none; }
   nav { display: flex; align-items: baseline; gap: 14px; }
   nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
-  nav a.who { font-size: 13px; color: var(--muted); font-weight: 400; }
   nav a.settings { font-size: 13px; color: var(--muted); font-weight: 400; }
   .local { margin: 0; padding: 6px 16px; text-align: center; font-size: 12px; color: var(--muted); background: var(--region); }
   .loading { text-align: center; padding: 64px 16px; }
@@ -237,15 +235,14 @@
   .toast.marked { bottom: calc(env(safe-area-inset-bottom, 0px) + 128px); }
   .toast.marked a { color: var(--ink); text-decoration: none; }
   nav a.marking { font-size: 13px; color: var(--accent); }
-  nav a.lvl { display: inline-flex; color: var(--ink); }
+  nav a.profile { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   nav .signout { font-size: 13px; }
-  /* Phones: the nav takes its own row under the brand; the name hides (the level badge links to the profile). */
+  /* Phones: the nav takes its own row under the brand. */
   @media (max-width: 640px) {
     .bar { flex-wrap: wrap; row-gap: 4px; padding: 8px 16px; }
     nav { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
     nav.visitor { width: auto; gap: 14px; }
-    nav a.who { display: none; }
-    nav a.lvl :global(.track) { display: none; }
+    nav a.profile :global(.track) { display: none; }
   }
   .toast .pts { color: var(--accent); font-variant-numeric: tabular-nums; }
   .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(15, 22, 35, 0.18); font-weight: 500; animation: rise 0.25s ease-out; }
