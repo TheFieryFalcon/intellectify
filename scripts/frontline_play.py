@@ -34,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PAY = {1: 3, 2: 9, 3: 18, 4: 30}          # troops or Insight per correct answer
 QUESTIONS_PER_TURN = 1
+POINTS = (15, 5, 10)  # at the end: each city, each other region, and the cost of each turn of Infamy left
 TECHS = {  # name: (Insight, needs, what it does)
     "Embassies": (5, None, "make alliances with players who also have Embassies"),
     "Navigation": (20, None, "cross seas (~): regions on either side of a sea cell border each other"),
@@ -302,9 +303,9 @@ def cities(g: dict) -> list[str]:
 def score(g: dict, p: int) -> int:
     mine = [c for c, o in g["owner"].items() if o == p]
     cs = sum(c in cities(g) for c in mine)
-    s = 3 * cs + (len(mine) - cs)
+    s = POINTS[0] * cs + POINTS[1] * (len(mine) - cs)
     left = max((i["until"] - g["turns"] for i in g["infamy"] if i["breaker"] == p), default=0)
-    return s - 2 * max(0, left)
+    return s - POINTS[2] * max(0, left)
 
 # ───────────────────────── Display ─────────────────────────
 

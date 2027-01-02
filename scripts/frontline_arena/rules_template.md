@@ -33,7 +33,7 @@ Every tech anyone researches is announced to everyone when the turn resolves.
 - Scientific Revolution {SR} on this map (needs Printing Press): you WIN at the end of the next Fall if you still hold your home city{SR_EXTRA}. If your home city falls before then, it becomes a fallen science city: whoever then holds it at the end of two Falls in a row wins (you included, if you retake it){SEAT_EXTRA}. The board shows who holds it and their count.
 
 ## Alliances
-Allies can't attack each other or support attacks on each other. Breaking one: your stake goes to the other player and you are Infamous for the agreed turns (can't ally; the betrayed player counts 1.2x against you, attacking or defending; on the turn of the break, whatever the Infamy, they count 1.5x against you; Infamy still running at the end costs 2 points a turn). When an alliance runs out, stakes come back. Allies still win alone.
+Allies can't attack each other or support attacks on each other. Breaking one: your stake goes to the other player and you are Infamous for the agreed turns (can't ally; the betrayed player counts 1.2x against you, attacking or defending; on the turn of the break, whatever the Infamy, they count 1.5x against you; Infamy still running at the end costs 10 points a turn). When an alliance runs out, stakes come back. Allies still win alone.
 
 ## What you can see
 Every region's troops and every player's reserve. Each of your cities lists its biggest threat: the most troops one rival could bring into it next turn (their troops that can reach it; reserve placed this turn can't move yet). `!!` marks a city that the threat already beats.
@@ -46,7 +46,7 @@ On the same Fall, science counts before a fallen science city, and that before a
 - **Outright**: after a Fall, hold more than half of all cities AND at least two other players' home cities (with 3 players: both rival homes).
 - **Science**: the Scientific Revolution, then hold your home city{SR_EXTRA} through the next Fall.
 - **Fallen science city**: hold a fallen science city at the end of two Falls in a row{SEAT_EXTRA}.
-- **Score** after turn 35: 3 points per city, 1 per other region.
+- **Score** after turn 35: 15 points per city, 5 per other region.
 
 ## Talking
 You can send private messages to any player, or to everyone. Messages arrive at the start of their next turn. Promises are not binding. Orders are secret; results are public.

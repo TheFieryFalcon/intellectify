@@ -519,7 +519,7 @@ class Game:
             return
         ranked = sorted(self.players, key=lambda q: -self.score(q))
         top, second = self.score(ranked[0]), self.score(ranked[1])
-        if top >= second + 4 and top >= 1.3 * second:
+        if top >= second + 20 and top >= 1.3 * second:
             self.leader = ranked[0].pid
             self.coalition = {q.pid for q in ranked[1:] if self.rng.random() < 0.75}
 
@@ -933,9 +933,9 @@ class Game:
     def score(self, p: Player) -> float:
         regions = self.owned(p.pid)
         cities = sum(1 for r in regions if r in self.city)
-        s = 3 * cities + (len(regions) - cities)
+        s = 15 * cities + 5 * (len(regions) - cities)
         if self.mode == "campaign" and p.infamous_until > self.turns:
-            s -= 2 * (p.infamous_until - self.turns)
+            s -= 10 * (p.infamous_until - self.turns)
         return s
 
 # ───────────────────────── Reports ─────────────────────────

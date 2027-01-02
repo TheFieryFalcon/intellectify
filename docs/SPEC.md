@@ -1870,7 +1870,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 | Continent | 6–7 | ~36 | 17 | A mountain range splits the map; safe corners, a crowded middle full of cities |
 
 - **Starts:** before the first turn, players pick one each, one at a time in a random order, seeing who took what (15 seconds a pick; 30 in Campaign, which everyone starts together). Each is a home city with 3 troops. Starts nobody picks become neutral.
-- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 3 points at the end.
+- **Cities:** after each Fall, every city you hold adds 2 troops to your reserve. Worth 15 points at the end.
 - **Neutral cities** start with 2 troops (in Campaign they're city-states, §15.4a). Other neutral regions start empty.
 - **Each region is one hexagon tile,** and the map's overall shape is irregular. Regions border each other where their tiles share a side. Mountains are tiles nobody can enter, and water is where there is no tile; both shape the routes.
 - Maps are data files in `content/change-of-state/maps/`: each region's tile, mountains, sea crossings, starts, and cities, with a version number (e.g. `crossroads@1.0`), edited with a small map editor. Geography is invented, and places are named after hubs of thought up to the Enlightenment: cities have city names, and other regions have region names ([`change-of-state.md`](change-of-state.md) §5.1). The map follows the number of players. Each map also has a larger Campaign edition (§15.4a).
@@ -1916,7 +1916,7 @@ A game of alliances and betrayal for 3–7 players, in the spirit of Diplomacy. 
 
 **Winning.**
 - **Outright:** hold more than half the map's cities after any Fall and you win at once. The others are placed by score.
-- **Otherwise,** after year 6: **3 points per city, 1 per other region.**
+- **Otherwise,** after year 6: **15 points per city, 5 per other region.**
 - Scores, every region's troops and every player's reserve are always visible. Orders are secret.
 - **Threats:** each of your cities shows the most troops one rival could bring into it next turn: their troops that can reach it. It's highlighted when that beats the city's troops.
 - Ties are broken by cities, then by correct answers. Players still level share the place.
@@ -1988,7 +1988,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 - An agreed alliance, or an agreed end, takes effect when the turn resolves, and then everyone sees it (not its terms, until the game ends). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it as a secret order, in time to attack the same turn, and everyone sees who did when the turn resolves. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong against them, attacking or defending. On the turn of the break, whatever the Infamy, the betrayed player counts 1.5 times as strong against them.
 - **When it runs out,** or is ended by agreement, both stakes come back, with no Infamy. Allies can renew it, on the same terms or new ones.
-- **Infamy at the end:** any Infamy still running when the game ends costs 2 points a turn, so a last-turn betrayal isn't free.
+- **Infamy at the end:** any Infamy still running when the game ends costs 10 points a turn, so a last-turn betrayal isn't free.
 - Allies still win alone.
 
 **Winning.** Three ways, whichever comes first: more than half the map's cities after a Fall, including at least two other players' home cities (colonies count, and add to the total), Scientific Revolution (or holding a fallen Scientific Revolution home city through two Falls), or the best score after the last turn, counted as in live Change of State. On the same Fall, science counts first, then a fallen science city, then the outright win. If two players meet the science win together, the one with more cities wins, then the one with more correct answers. **Win warnings:** besides the science alerts, everyone is told when a player is one capture from an outright win ("1 city from winning") or already has enough before a Fall. In 22 test games conquest won 14 and science 7, but only science had a warning; this one still needs test games. The Scientific Revolution announcement names the turn it wins ("wins at the end of Year 12 Fall"), and an order that can't work (attacking an ally, a region out of reach) is flagged before the turn is submitted. Campaign games update Change of State Elo (§15.7).
@@ -2011,7 +2011,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 | Founding colonies everywhere for income and points | Not next to another city, at most 3; they raise the outright-win total too |
 | Making every answer pay twice with the Printing Press | It pays half value in Insight, and only on answers taken as troops |
 | Opening questions and backing out of hard ones in Campaign | Opening the turn's question uses it up (§15.4a) |
-| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 2 points a turn (§15.4a) |
+| Betraying an ally on the last turn, when Infamy no longer matters | Infamy still running at the end costs 10 points a turn (§15.4a) |
 | Skipping a slower player in Campaign | A skip vote opens only after 24 hours on the turn (§15.4a) |
 | Kicking the leader to stop a win | A votekick needs everyone else to agree, and only while the player's most recent turn was skipped (§15.4a) |
 | Two people sharing a question's solution in Campaign | One game never serves the same question with the same numbers twice (§15.1) |

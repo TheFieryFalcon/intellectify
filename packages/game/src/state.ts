@@ -134,7 +134,7 @@ export function betrayalPercent(s: GameState, victim: Seat, breaker: Seat): numb
   return m;
 }
 
-/** 3 points a city, 1 another region, less 2 for each turn of Infamy left when the game ends. */
+/** 15 points a city, 5 another region, less 10 for each turn of Infamy left when the game ends. */
 export function score(s: GameState, seat: Seat): number {
   const cities = citiesOf(s, seat).length;
   const other = regionsOf(s, seat).length - cities;

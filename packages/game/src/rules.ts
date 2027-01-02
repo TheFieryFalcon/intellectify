@@ -51,8 +51,8 @@ export const RULES = {
   bombardPerKill: 3,
   alliance: { minTurns: 2, maxTurns: 10, maxInfamy: 6 },
   /** How much the betrayed player's strength counts against their betrayer, in percent. */
-  betrayal: { breakTurnPercent: 150, infamyPercent: 120, pointsPerTurnLeft: 2 },
-  points: { city: 3, region: 1 },
+  betrayal: { breakTurnPercent: 150, infamyPercent: 120, pointsPerTurnLeft: 10 },
+  points: { city: 15, region: 5 },
   outrightHomes: 2,
   scienceAlerts: [60, 75, 90],
   /** Falls in a row a fallen science city must be held to win. */

@@ -2,6 +2,8 @@
 
 Rules: `docs/methods-queue/README.md`. Opens when every item in `unit1.md` to `unit4.md` is `written` or `skipped`. 22 games, top to bottom.
 
+Scores on this page are as played, when a city was worth 3 points and another region 1. They're now worth 15 and 5, so multiply by 5 to compare.
+
 Claim: free
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |

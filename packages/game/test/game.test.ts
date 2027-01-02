@@ -294,7 +294,7 @@ describe("winning", () => {
   });
   it("charges Infamy left when the game ends", () => {
     const s = allied(game({ turn: 34 }), 4);
-    expect(play(s, [{ kind: "break", who: B }]).state.result!.scores).toEqual([3 - 6, 3, 3]);
+    expect(play(s, [{ kind: "break", who: B }]).state.result!.scores).toEqual([15 - 30, 15, 15]);
   });
 });
 

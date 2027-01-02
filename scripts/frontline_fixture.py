@@ -178,7 +178,7 @@ def result_of(g: dict) -> dict:
 
 
 def rules() -> dict:
-    return {"pay": F.PAY, "questions": F.QUESTIONS_PER_TURN, "techs": {n: [c, need] for n, (c, need, _) in F.TECHS.items()},
+    return {"points": F.POINTS, "pay": F.PAY, "questions": F.QUESTIONS_PER_TURN, "techs": {n: [c, need] for n, (c, need, _) in F.TECHS.items()},
             "fort": F.FORT_COST, "colony": [F.COLONY_COST, F.MAX_COLONIES], "gift": F.GIFT_CAP,
             "betrayal": [round(F.BETRAYAL_FIRST * 100), round(F.INFAMY_MULT * 100)],
             "science": {str(n): [c, F.SR_CITIES.get(n, 1)] for n, c in F.SR_COST.items()}, "alerts": list(F.SR_ALERTS),

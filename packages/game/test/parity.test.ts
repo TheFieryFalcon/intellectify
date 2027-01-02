@@ -27,6 +27,7 @@ interface Game {
 }
 interface Fixture {
   rules: {
+    points: [number, number, number];
     pay: Record<Tier, number>;
     questions: number;
     techs: Record<Tech, [number, Tech | null]>;
@@ -87,6 +88,7 @@ function digest(s: GameState): Record<string, unknown> {
 describe("the same rules as the prototype", () => {
   it("has the same numbers", () => {
     const r = fixture.rules;
+    expect([RULES.points.city, RULES.points.region, RULES.betrayal.pointsPerTurnLeft]).toEqual(r.points);
     expect(RULES.pay).toEqual(r.pay);
     expect(RULES.questionsPerTurn).toBe(r.questions);
     expect([RULES.fort.cost, RULES.giftCap, RULES.fallenCityFalls]).toEqual([r.fort, r.gift, r.fallenFalls]);

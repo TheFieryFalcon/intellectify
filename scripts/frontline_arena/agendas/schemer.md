@@ -15,4 +15,4 @@ ALLIANCES (take Embassies by turn 4):
 
 THE SCIENCE THREAT: at the first alert (60%), move troops toward that player's home and agree with the others to hit it together; at 75% and 90%, everything goes at it. If you can't reach it in time, help whoever can (supports, gifts of 5 troops). A fallen science city is worth taking and holding two Falls in a row: that wins too.
 
-LATE GAME: from turn 30, grab every empty or weak region (1 point each, 3 per city) while keeping home safe. Infamy still running at the end costs 2 points a turn.
+LATE GAME: from turn 30, grab every empty or weak region (5 points each, 15 per city) while keeping home safe. Infamy still running at the end costs 10 points a turn.
