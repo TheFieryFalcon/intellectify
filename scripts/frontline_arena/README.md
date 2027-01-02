@@ -6,7 +6,7 @@ Players get one agenda each, dealt round the seats: A scientist, B warmonger, C 
 
 ## Run one game
 
-1. Make a game folder and start the game (seed and players 3–7 are yours to choose; use a new folder per game):
+1. Make a game folder and start the game (seed and players 3–7 are yours to choose; use a new folder per game). For one of the game's own maps, add its name at the end, such as `23 3 strait`; without it, the map is a random square grid:
 
    ```bash
    G=$(mktemp -d /tmp/frontline_XXXXXX)
@@ -64,11 +64,11 @@ The folder is temporary: copy what you need into the repo or your report before 
 
 | File | What it does |
 |---|---|
-| `gm.py` | `new <G> <seed> <players>` sets up a game, its rules and briefs; `resolve <G>` resolves a turn |
+| `gm.py` | `new <G> <seed> <players> [map]` sets up a game, its rules and briefs; `resolve <G>` resolves a turn |
 | `run.sh <G>` | resolves turns as replies come in, until the game ends |
 | `wait.sh <G> <L>` | a player's submit-and-wait: checks the draft, submits it and prints the next view |
 | `submit.py <G> <L>` | the checklist above |
 | `query.sh <G> <L> <command>` | optional map tool for players (distances, routes, reach, battles) |
 | `brief_template.md`, `agendas/` | the player brief and the three agendas |
 | `rules_template.md` | the rules players read, filled in with the map's science cost and win conditions |
-| `selftest.py [players] [seed] [turns]` | plays dummy turns with no agents and no tokens; `python3 scripts/frontline_arena/selftest.py 7 1 1` checks a 7-player game starts and resolves a turn |
+| `selftest.py [players] [seed] [turns] [map]` | plays dummy turns with no agents and no tokens; `python3 scripts/frontline_arena/selftest.py 7 1 1` checks a 7-player game starts and resolves a turn |

@@ -11,8 +11,9 @@ Usage:
     python3 scripts/frontline_play.py new Ann Ben Cy [--seed 1] [--turns 35] [--file frontline.json]
     python3 scripts/frontline_play.py play [--file frontline.json] [--as Ann]
 
-Not here: live Frontline's timers, the map editor's hand-made maps (maps are random grids), skip votes and
-notifications. Rules follow the spec at the time of writing; see RULES below for the numbers.
+Maps are random square grids, or one of the game's own with --map strait (content/change-of-state/maps/).
+
+Not here: live Frontline's timers, skip votes and notifications. Rules follow the spec at the time of writing; see RULES below for the numbers.
 """
 
 from __future__ import annotations
@@ -175,6 +176,21 @@ def make_map(players: int, rng: random.Random) -> dict:
     return {"w": w, "h": h, "cells": cells, "near": near, "sea": sea, "starts": best[1], "cities": best[2]}
 
 
+HEX_NEXT = ((2, 0), (1, 1), (-1, 1), (-2, 0), (-1, -1), (1, -1))  # the same as packages/game/src/hex.ts
+
+
+def load_map(name: str) -> dict:
+    """One of the game's own maps, as make_map returns it, with each region's hexagon tile in place of grid cells."""
+    with open(os.path.join(ROOT, "content/change-of-state/maps", f"{name}.json")) as f:
+        m = json.load(f)
+    tiles = {r: tuple(v["tile"]) for r, v in m["regions"].items()}
+    at = {t: r for r, t in tiles.items()}
+    near = {r: [at[(x + a, y + b)] for a, b in HEX_NEXT if (x + a, y + b) in at] for r, (x, y) in tiles.items()}
+    sea = {r: [b if a == r else a for a, b in m["crossings"] if r in (a, b)] for r in tiles}
+    return {"name": m["name"], "players": m["players"], "tiles": {r: list(t) for r, t in tiles.items()}, "mountains": m["mountains"],
+            "near": near, "sea": sea, "starts": m["starts"], "cities": m["starts"] + m["cityStates"]}
+
+
 def start_imbalance(D: dict, starts: list[str], cities: list[str]) -> tuple[int, int]:
     """How unequal the starts are: spread of nearest-rival distance, of cities nearer to each start than to any
     other, and of rivals close by (boxed in); then, among equals, the closest pair of starts (closer is worse)."""
@@ -201,12 +217,14 @@ def bfs(a: str, near: dict) -> dict:
 
 # ───────────────────────── Game state ─────────────────────────
 
-def new_game(names: list[str], seed: int, turns: int) -> dict:
+def new_game(names: list[str], seed: int, turns: int, map_name: str | None = None) -> dict:
     if not 3 <= len(names) <= 7:
         sys.exit("Frontline is for 3 to 7 players")
     rng = random.Random(seed)
-    m = make_map(len(names), rng)
-    order = m["starts"][:]
+    m = load_map(map_name) if map_name else make_map(len(names), rng)
+    if map_name and not m["players"][0] <= len(names) <= m["players"][1]:
+        sys.exit(f"{m['name']} is for {m['players'][0]} to {m['players'][1]} players")
+    order = m["starts"][:]  # a map with more starts than players leaves the rest as city-states
     rng.shuffle(order)
     g = {"seed": seed, "turns": turns, "turn": 0, "map": m, "over": False, "log": [],
          "owner": {c: None for c in m["near"]}, "troops": {c: (CITY_STATE_START if c in m["cities"] else 0) for c in m["near"]},
@@ -306,13 +324,39 @@ def threat(g: dict, viewer: int, c: str) -> tuple[int, int | None]:
 PLACED_CAN_MOVE = False  # troops placed this turn hold until next turn (§15.2)
 
 
+def region_tag(g: dict, c: str) -> str:
+    o = g["owner"][c]
+    mark = ("#" if c in g["fort"] else "*") if c in cities(g) else ""
+    home = any(p["home"] == c for p in g["players"])
+    return (g["players"][o]["letter"] if o is not None else ".") + str(g["troops"][c]) + mark + ("h" if home else "")
+
+
+def show_tiles(g: dict) -> None:
+    """A hexagon map: each region's name over its owner and troops, with every other row half a tile across."""
+    m, half = g["map"], 8
+    at = {tuple(t): r for r, t in m["tiles"].items()}
+    peaks = {tuple(t) for t in m["mountains"]}
+    spots = [*at, *peaks]
+    for y in range(max(t[1] for t in spots) + 1):
+        for line in (str, lambda r: region_tag(g, r)):
+            row = " " * (half * (y % 2))
+            for x in range(y % 2, max(t[0] for t in spots) + 1, 2):
+                text = line(at[(x, y)]) if (x, y) in at else "^^^^^" if (x, y) in peaks else "~~~~~"
+                row += text.center(2 * half)
+            print(row.rstrip())
+        print()
+
+
 def show_board(g: dict, viewer: int | None = None) -> None:
     m, P = g["map"], g["players"]
     head = f"Game over after {season(g['turn'] - 1)}: {g['result']}" if g["over"] else \
         f"{season(g['turn'])}  (turn {g['turn'] + 1} of {g['turns']})"
     print(f"\n{head}\n")
-    print("     " + "".join(f"{string.ascii_lowercase[x]:^7}" for x in range(m["w"])))
-    for y in range(m["h"]):
+    if "tiles" in m:
+        show_tiles(g)
+    else:
+        print("     " + "".join(f"{string.ascii_lowercase[x]:^7}" for x in range(m["w"])))
+    for y in range(0 if "tiles" in m else m["h"]):
         row = []
         for x in range(m["w"]):
             c = rid(x, y)
@@ -320,11 +364,7 @@ def show_board(g: dict, viewer: int | None = None) -> None:
             if kind != "land":
                 row.append(("~~~~~" if kind == "sea" else "^^^^^").center(7))
                 continue
-            o = g["owner"][c]
-            mark = ("#" if c in g["fort"] else "*") if c in cities(g) else ""
-            home = any(p["home"] == c for p in P)
-            tag = (P[o]["letter"] if o is not None else ".") + str(g["troops"][c]) + mark + ("h" if home else "")
-            row.append(tag.center(7))
+            row.append(region_tag(g, c).center(7))
         print(f"{y + 1:>3}  " + "".join(row))
     print("\n  * city   # fort   h home city   . neutral (a neutral city is a city-state)   ~ sea   ^ mountain")
     for c, pid in g.get("strike", {}).items():
@@ -963,13 +1003,14 @@ def main() -> None:
     n.add_argument("names", nargs="+")
     n.add_argument("--seed", type=int, default=random.randrange(10**6))
     n.add_argument("--turns", type=int, default=35)
+    n.add_argument("--map", help="one of the game's own maps, such as strait, instead of a random grid")
     n.add_argument("--file", default="frontline.json")
     pl = sub.add_parser("play")
     pl.add_argument("--file", default="frontline.json")
     pl.add_argument("--as", dest="who", help="play only this player's turn (for passing the file around)")
     a = ap.parse_args()
     if a.cmd == "new":
-        g = new_game(a.names, a.seed, a.turns)
+        g = new_game(a.names, a.seed, a.turns, a.map)
         save(g, a.file)
         print(f"New game saved to {a.file} (seed {a.seed}). Start with: python3 scripts/frontline_play.py play "
               f"--file {a.file}")

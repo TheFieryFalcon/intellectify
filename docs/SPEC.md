@@ -2079,8 +2079,8 @@ Hard games pay their higher tiers as points, and both versions share the mode's 
   - Trusted for arithmetic: troops and Insight per turn, how soon a tech or the Scientific Revolution can land, what a tech returns, battle math, and exploits that need no talking.
   - Not trusted for social play. Bots don't negotiate, plan over several turns or read each other, and their social behaviors (ganging up, marching on a scientist, betrayal) are guesses that can swing a result on their own.
   - Alliances, betrayal, Infamy and how science gets stopped are tuned from playtests and, after release, from recorded games (orders are kept, above).
-- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, and a random grid map. No live game, hand-made maps or skip votes.
-- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
+- **Playtest prototype:** `scripts/frontline_play.py` plays Campaign in a terminal, pass and play or by passing the save file round (`--as <name>`). Real Tier 1–4 questions without figures, marked by the player on the honor system, on a random square grid or one of the game's own maps (`--map strait`). No live game or skip votes.
+- **Agent playtests:** `scripts/frontline_arena/` runs Campaign games between 3–7 AI players with the prototype's rules and maps, one agent per player, and records results, messages and each player's threat answers (its README has the steps).
 
 ### 15.7 Elo ratings
 Every player has an Elo rating **for each game mode**: Change of State, Divide, Dare and Race. Every completed game is rated.

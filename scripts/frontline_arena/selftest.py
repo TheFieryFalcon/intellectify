@@ -1,4 +1,4 @@
-"""selftest.py [players] [seed] [turns]: play dummy turns through submit.py and gm.py, with no AI players and no tokens.
+"""selftest.py [players] [seed] [turns] [map]: play dummy turns through submit.py and gm.py, with no AI players and no tokens.
 
 Checks that a game starts, writes every view, brief and the rules, accepts checklist-valid drafts and resolves turns.
 With turns 0 (the default) it plays until the game ends and checks result.json. Runs in a temp folder it then deletes.
@@ -8,6 +8,7 @@ A = os.path.dirname(os.path.abspath(__file__))
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 turns = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+chart = sys.argv[4:5]
 G = tempfile.mkdtemp(prefix="frontline_selftest_")
 
 
@@ -19,7 +20,7 @@ def run(*cmd, ok=True):
 
 
 try:
-    run("python3", f"{A}/gm.py", "new", G, str(seed), str(n))
+    run("python3", f"{A}/gm.py", "new", G, str(seed), str(n), *chart)
     letters = "ABCDEFG"[:n]
     for L in letters:
         assert os.path.getsize(f"{G}/players/{L}_view.txt") > 0, f"no view for {L}"

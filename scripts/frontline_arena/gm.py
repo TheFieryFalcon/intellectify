@@ -1,6 +1,7 @@
 """Game master for an agent Campaign game of 3-7 players (README.md has the steps).
 
-python3 gm.py new <game folder> <seed> <players 3-7>   set up the game, the rules and one brief per player
+python3 gm.py new <game folder> <seed> <players 3-7> [map]   set up the game, the rules and one brief per player
+                                        (map: one of the game's own, such as strait; a random grid without it)
 python3 gm.py resolve <game folder>                     resolve the turn once every player has replied
 """
 import sys, json, random, builtins, io, os, contextlib
@@ -112,6 +113,7 @@ def resolve():
         for o in r.get("orders") or []:
             w = str(o).split()
             if not w: continue
+            w = [x.lower() if x.lower() in g["owner"] else x for x in w]  # Paris is paris
             try:
                 if w[0] == "place" and len(w) == 3:
                     free = f.free_reserve(g, pid, pend)
@@ -162,6 +164,25 @@ def fill(text, var):
     return text
 
 
+def map_text(g):
+    """What the rules say about the map, and the regions their examples use."""
+    m = g["map"]
+    if "tiles" not in m:
+        return {"MAP_KIND": "a grid map", "R1": "c3", "R2": "d3", "R3": "e2", "BORDERS": "",
+                "MAP_RULES": "- Regions are grid cells named column+row (a1, c3...). A region borders the cells directly left, right, above and below it. Diagonals do NOT border.\n"
+                             "- `~` sea and `^` mountain cells are not regions. Mountains block. With the Navigation tech, regions on either side of a sea cell border each other."}
+    plain = [r for r in m["near"] if r not in m["cities"]]
+    site = next(r for r in plain if not any(n in m["cities"] for n in m["near"][r]))
+    r1, r2 = next((a, b) for a in plain for b in m["near"][a] if b in plain and site not in (a, b))
+    cross = sorted({tuple(sorted((a, b))) for a, l in m["sea"].items() for b in l})
+    return {"MAP_KIND": f"the {m['name']} map", "R1": r1, "R2": r2, "R3": site,
+            "MAP_RULES": "- Regions are hexagon tiles, each with a name, and border the tiles they share a side with: up to six (left, right, and two above and two below, since every other row sits half a tile across). The full list of borders is at the end.\n"
+                         "- `~` water and `^` mountains are not regions, and block. With the Navigation tech, these pairs border each other across the sea: "
+                         + ", ".join(f"{a}-{b}" for a, b in cross) + ".",
+            "BORDERS": "\n## Every region's borders (* city at the start)\n" + "\n".join(
+                f"- {r}{'*' if r in m['cities'] else ''}: " + ", ".join(n + ("*" if n in m["cities"] else "") for n in m["near"][r]) for r in m["near"]) + "\n"}
+
+
 def setup_files(game, g):
     """RULES.md for everyone and briefs/<L>.md for each player, filled in for this game."""
     P = g["players"]; n = len(P); D = os.path.abspath(game)
@@ -172,7 +193,7 @@ def setup_files(game, g):
            "SR_EXTRA": " and one other city" if two else "",
            "SR_NOTE": "; on this map a science win also needs one other city at that Fall" if two else "",
            "SEAT_EXTRA": " (on this map, also holding one other city)" if two else "",
-           "ARENA": ARENA, "GAME": D}
+           "ARENA": ARENA, "GAME": D, **map_text(g)}
     open(f"{PL}/RULES.md", "w").write(fill(open(f"{ARENA}/rules_template.md").read(), var))
     os.makedirs(f"{D}/briefs", exist_ok=True)
     tmpl = open(f"{ARENA}/brief_template.md").read()
@@ -196,7 +217,7 @@ def write_result(game, g):
     """result.json: who won, how, when, and every player's final state, for comparing many games."""
     P = g["players"]; meta = json.load(open(f"{os.path.abspath(game)}/meta.json"))
     last = json.load(open(MSGS))["log"][-1]["turn"]  # the turn just played (0-based)
-    out = {"seed": g["seed"], "players": len(P), "turns_played": last + 1, "ended": f.season(last),
+    out = {"seed": g["seed"], "map": g["map"].get("name", "random grid"), "players": len(P), "turns_played": last + 1, "ended": f.season(last),
            "result": g.get("result"),
            "standings": [{"letter": p["letter"], "name": p["name"], "agenda": meta["roles"][p["letter"]],
                           "score": f.score(g, i), "cities": sum(g["owner"][c] == i for c in f.cities(g)),
@@ -207,19 +228,19 @@ def write_result(game, g):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "new" and len(sys.argv) == 5:
+    if cmd == "new" and len(sys.argv) in (5, 6):
         game, seed, n = sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
         if n not in NUMBER:
             sys.exit("players must be 3 to 7")
         if os.path.exists(f"{game}/game.json"):
             sys.exit(f"{game} already holds a game; use a new folder")
         use(game); os.makedirs(PL, exist_ok=True)
-        g = f.new_game(NAMES[:n], seed, TURNS); f.save(g, SAVE)
+        g = f.new_game(NAMES[:n], seed, TURNS, sys.argv[5] if len(sys.argv) == 6 else None); f.save(g, SAVE)
         m = {"inbox": {}, "feedback": {}, "log": []}; json.dump(m, open(MSGS, "w"))
         roles = setup_files(game, g)
-        json.dump({"seed": seed, "players": n, "roles": roles}, open(f"{game}/meta.json", "w"), indent=1)
+        json.dump({"seed": seed, "map": g["map"].get("name", "random grid"), "players": n, "roles": roles}, open(f"{game}/meta.json", "w"), indent=1)
         write_views(g, m)
-        print(f"New game in {os.path.abspath(game)}: seed {seed}, {n} players, "
+        print(f"New game in {os.path.abspath(game)}: seed {seed}, {g['map'].get('name', 'random grid')}, {n} players, "
               + ", ".join(f"{p['letter']} {p['name']} ({roles[p['letter']]}, home {p['home']})" for p in g["players"]))
     elif cmd == "resolve" and len(sys.argv) == 3:
         use(sys.argv[2]); resolve()

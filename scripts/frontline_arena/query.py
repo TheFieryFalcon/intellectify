@@ -4,7 +4,7 @@ import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # scripts/: the rules
 import frontline_play as f
 D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "."  # the game folder
-HELP = """Commands (regions like b3, players by letter):
+HELP = """Commands (regions as the map names them, players by letter):
   near <region> [radius]        every region within radius steps (default 2): owner, troops, city/home, steps
   path <from> <to>              shortest route over land for you (Navigation counts if you have it), with owners and troops
   dist <from> <to>              steps between two regions for you
@@ -27,6 +27,7 @@ def who(g, x):
     sys.exit(f"no player {x}")
 
 def region(g, r):
+    r = r.lower()
     if r not in g["owner"]:
         sys.exit(f"{r} is not a region (sea, mountain or off the map)")
     return r

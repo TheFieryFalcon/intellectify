@@ -1,22 +1,21 @@
 # Frontline Campaign: rules for players
 
-{N_WORD} players ({ROSTER}) on a grid map. {TURNS} turns at most: Spring and Fall each year, ending in the Spring of year 18.
+{N_WORD} players ({ROSTER}) on {MAP_KIND}. {TURNS} turns at most: Spring and Fall each year, ending in the Spring of year 18.
 All players submit orders at the same time; then everything resolves at once.
 
 ## Map
-- Regions are grid cells named column+row (a1, c3...). A region borders the cells directly left, right, above and below it. Diagonals do NOT border.
-- `~` sea and `^` mountain cells are not regions. Mountains block. With the Navigation tech, regions on either side of a sea cell border each other.
+{MAP_RULES}
 - Cells show owner letter (or `.` for neutral), troops, `*` for a city, `#` fort, `h` home city. Example: `B7*h` = Bo's home city with 7 troops.
 - Every neutral city is a **city-state**: starts with 12 troops, gains 2 each Fall (max 30). Whenever one falls, every other city-state gains 3 (max 30). If you attack it and it holds, next turn it strikes back: half its troops hit your weakest region next to it; if they win, that region turns neutral.
 
 ## Each turn
 1. **Supply**: up to 3 questions. For each pick a tier 1-4 and whether it pays troops (t) or Insight (i). Pay if right: Tier 1 = 1, Tier 2 = 3, Tier 3 = 6, Tier 4 = 10. You are an average student: you get Tier 1 right 95% of the time, Tier 2 85%, Tier 3 70%, Tier 4 50%. Troops go to your reserve. (Questions are answered before your orders take effect, so `*` amounts below use what you earned.)
 2. **Orders** (all optional):
-   - `place c3 5` put 5 reserve troops on your region c3 (`place c3 *` = all free reserve). Placed troops hold there this turn: they can move, support or bombard from the next turn.
-   - `move c3 d3 4` move 4 troops from c3 into a neighboring region; an attack if it isn't yours (`*` = all free troops there). Leaving a region empty keeps it yours unless someone moves in.
-   - `support c3 d3 B 4` 4 troops in c3 add to player B's army in neighboring d3 (attacking or holding) without moving. Works for anyone, even without an alliance. Cut if c3 is attacked.
+   - `place {R1} 5` put 5 reserve troops on your region {R1} (`place {R1} *` = all free reserve). Placed troops hold there this turn: they can move, support or bombard from the next turn.
+   - `move {R1} {R2} 4` move 4 troops from {R1} into a neighboring region; an attack if it isn't yours (`*` = all free troops there). Leaving a region empty keeps it yours unless someone moves in.
+   - `support {R1} {R2} B 4` 4 troops in {R1} add to player B's army in neighboring {R2} (attacking or holding) without moving. Works for anyone, even without an alliance. Cut if {R1} is attacked.
    - `tech Cavalry` research a tech with Insight (see techs below).
-   - `fort c3`, `colony e2`, `bomb c3 d3 6`: need Star Forts, Colonies, Cannon.
+   - `fort {R1}`, `colony {R3}`, `bomb {R1} {R2} 6`: need Star Forts, Colonies, Cannon.
    - `gift B 5` give up to 5 reserve troops to B.
    - `ally B 6 3 2` propose an alliance to B: 6 turns (0 = until ended), stake 3 troops each from reserve (yours leaves your reserve when you propose; the other player puts up as much as their reserve holds when they accept), Infamy 2 turns (0-6). They answer on their next turn. `accept B`, `decline B`, `end B` (end by agreement, stakes back), `break B` (break now).
 3. **Battles**: the strongest force in a region wins (attackers plus supports vs holders plus supports). The winner loses as many troops as the next strongest force had (keeps at least 1); the others are destroyed. Equal strength: standoff, attackers go back unharmed. Two armies swapping across the same border fight on the border first.
@@ -51,3 +50,4 @@ On the same Fall, science counts before a fallen science city, and that before a
 
 ## Talking
 You can send private messages to any player, or to everyone. Messages arrive at the start of their next turn. Promises are not binding. Orders are secret; results are public.
+{BORDERS}

@@ -5,7 +5,7 @@ WHAT LOST EARLIER GAMES (don't repeat): a schemer who drifted into science with 
 EVERY TURN:
 1. DEFENSE FIRST. Read every threat line (exact for next turn, since placed troops can't move until the turn after): no city should show `!!`. For the turn after, add a rival's reserve and stacks two regions away. Use support orders: troops in a neighboring region that support your own city add to its holders without leaving their region. Place all reserve. Check the order feedback: a skipped order did nothing.
 2. READ THE TABLE. Who leads in cities? Who has the biggest stack and reserve? Who researched what (every tech is announced; an early Printing Press means a science rush), and has an alert fired (60%, 75%, 90% of the SR cost)? The leader, or anyone at an alert, is the common enemy this turn.
-3. TALK. Message every rival every turn with something concrete: a deal, a warning backed by board numbers, a request ("support my attack on d3 from d2 next turn"). Point the rivals at each other. Spread what you see about the leader.
+3. TALK. Message every rival every turn with something concrete: a deal, a warning backed by board numbers, a request ("support my attack on {R2} from {R1} next turn"). Point the rivals at each other. Spread what you see about the leader.
 4. ACT. Answers: troops (Tier 3; Tier 4 when you can absorb a miss). Take city-states near you early (turns 1-8) before they arm up; later take cities the others leave weak while fighting.
 
 ALLIANCES (take Embassies by turn 4):
