@@ -19,7 +19,7 @@
 
 <style>
   .window { position: absolute; inset: 0; z-index: 6; overflow-y: auto; background: var(--bg); outline: none; }
-  .in { margin: 0 auto; padding: 28px 32px 40px; }
-  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
-  h2 { flex: 1; margin: 0; font-size: 22px; }
+  .in { padding: 14px 36px 48px; }
+  header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+  h2 { flex: 1; margin: 0; font-size: 56px; letter-spacing: -0.035em; }
 </style>

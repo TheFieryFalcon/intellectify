@@ -17,10 +17,9 @@
 {/if}
 
 <style>
-  .banner { margin: 0; padding: 9px 20px; color: var(--bad); background: var(--bg); border-bottom: 1px solid var(--line); }
-  .full { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: var(--bg); }
-  .box { max-width: 420px; }
-  h2 { font-size: 30px; margin: 0 0 8px; color: var(--bad); }
-  p { font-size: 16px; margin: 0 0 24px; }
-  .box div { display: flex; align-items: baseline; gap: 20px; }
+  .banner { margin: 0; padding: 6px 20px 10px; font-size: 24px; color: var(--bg); background: var(--ink); }
+  .full { position: fixed; inset: 0; z-index: 60; display: grid; align-content: end; padding: 40px 48px; background: #111; color: #fff; --ink: #fff; --on-accent: #111; }
+  h2 { font-size: min(15vw, 30vh); line-height: 0.85; letter-spacing: -0.05em; margin: 0 0 28px -0.04em; }
+  p { font-size: 26px; line-height: 1.2; margin: 0 0 28px; max-width: 24em; }
+  .box div { display: flex; align-items: baseline; gap: 24px; }
 </style>

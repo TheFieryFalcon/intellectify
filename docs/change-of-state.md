@@ -68,8 +68,8 @@ The host shares a link or a 6-character code. 3 to 7 people. Settings are the ho
 
 Plays for everyone at once when the last player is ready, about 10 seconds.
 
-- **One card a player,** side by side (two rows from five players; on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
-- **On the card:** profile picture, display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional), over the player's **line-up banner**.
+- **One card a player,** side by side across the whole screen (on phones, a stack). Cards come in one at a time, each with its owner's **entrance**, then hold together.
+- **On the card:** a full-height block in the player's color, drawn over with their **line-up banner**, with their display name in its frame, **level**, equipped **title**, and **rating** (with "?" while provisional). Their profile picture fills the bottom, or a giant first letter that runs off the corner.
 - **Nothing else.** No ranks, records, or showcase cards.
 - **Styling your card:** banner, entrance, frame, title, and picture, from **Edit** on your own profile or in the Shop's Wardrobe (§11), with a live preview of the whole card.
 - **Afterward** it can be opened again from Players. Reduced motion shows every card at once.
@@ -87,7 +87,7 @@ The map appears with the starts marked.
 2. **Slots.** From the highest roll down, each player picks when they'll choose their start: **1st**, **2nd**, and so on to **Last**. 15 seconds each. Picking early gets the start you want, and picking late shows you where everyone else is.
 3. **Starts.** In slot order, each player picks a start, seeing who took what. 30 seconds each. Selecting a start shows its city-states within two regions, its neighbors, and its nearest rival start.
 
-The order runs along the top: every slot, with its player's marker and name once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
+The order runs along the top: every slot, which turns into a block of its player's color once it's taken. Anyone still to roll sees **Roll**. Whoever's pick it is sees **Pick your slot** or **Pick your start**, and the others see **Bo is picking a slot**.
 
 At zero, or if someone has left the page, the first free slot is taken, or the first free start in the map's list. When only one choice is left, it's made at once. Then turn 1 opens, and nobody has to stay. That's about 3 minutes at most for four players, and 5 for seven, plus 15 seconds for a tie.
 
@@ -99,23 +99,23 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 - **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony takes a city name from then on: Sicily becomes Syracuse. History and old messages keep the name it had at the time, and finding either name finds the region.
 - **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, colony names included, and none is longer than 14 characters, so chat can find them and labels fit. Names should be easy to say.
 - **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
-- **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
+- **Size:** every region fits its number and name inside it when the whole map fits a 1280 × 720 laptop window.
 
 ### 5.2 What a region shows
 
 | Element | How |
 |---|---|
-| Owner | A soft tint of their color, and an outline around each player's whole territory. Neutral regions are pale gray, and the sea is the background |
-| Troops | A number on a marker in the owner's color. Each color has its own fixed **marker shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles). City-states have a plain number, and an empty region shows nothing |
-| City | The owner's **city style** (§11) under the marker. City-states use the plain style |
-| Home city | The city underlined, and the owner's profile picture above it when zoomed in |
-| Fort | A wall around the city |
-| Name | Above the marker. Fades out on phones when zoomed far out |
-| Threat | A red number beside the troops on your cities, only when the threat beats them |
+| Owner | The whole tile in their color, with a white gap around each player's territory. Neutral regions are gray, and the sea is the background |
+| Troops | A white number, as big as the army. City-states have a black one, and an empty region shows nothing |
+| City | A small white shape under the troops. Each color has its own fixed **shape**: circle, square, diamond, pentagon, shield, triangle, octagon (no hexagon, which would be lost on the tiles). City-states have a black ring. A **city style** (§11) replaces the shape |
+| Home city | The city inside a ring |
+| Fort | A wall under the city |
+| Name | Above the troops, upright and bold for a city, italic for anywhere else. Fades out on phones when zoomed far out |
+| Threat | A black tag pointing at the troops on your cities, with the number coming, only when it beats them |
 | Fallen science city | A telescope mark with the holder's count (**1 of 2 Falls**) |
 
 - **Your troop numbers are live.** They show what's left as you give orders: 12 becomes 4 after ordering 8 away. Troops placed this turn show apart (**4 +5**), because they can't move yet. Other players' numbers are as the last turn left them.
-- **Colors** are the map's own, in a light and a dark set, and a color bought in the Shop never changes them. Color is never the only signal: the marker shape repeats it, and pointing at a player outlines their regions and fades the rest. A test checks that outlines have 3:1 contrast on the surface and that any two colors stay at least 8 apart (OKLab distance × 100) in normal, deuteranope, protanope, and tritanope vision. That needs the seven to differ in lightness as well as hue; a trial search found sets above 12.
+- **Colors** are the map's own, in a light and a dark set, and a color bought in the Shop never changes them. Color is never the only signal: the shape repeats it on every city and beside every name, and pointing at a player fades everyone else's regions. A test checks that the colors have 3:1 contrast on the surface and that any two colors stay at least 8 apart (OKLab distance × 100) in normal, deuteranope, protanope, and tritanope vision. That needs the seven to differ in lightness as well as hue; a trial search found sets above 12.
 
 ### 5.3 Between turns
 
@@ -151,7 +151,15 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 ## 6. Screens
 
-**Look:** black on white (white on near-black in dark mode) in one typeface. The players' colors are the only colors on a screen, apart from red for a danger, amber for a warning, and green for an ally. No cards, shadows, pills, or tinted panels: spacing and thin rules separate things. A choice is plain words with the chosen one underlined, and each screen or sheet has at most one solid button. `lib/components/game/game.css` holds the shared styles.
+**Look:** flat blocks of the players' colors on white (on near-black in dark mode), and one typeface, the site's serif. It breaks the usual rules of a tidy interface where it matters:
+
+- **Size means something.** An army's number is as big as the army, a score as the score, a roll as the roll, a tier's pay as the pay, and a tech's price as the price.
+- **Your move is the biggest thing.** **Submit**, **Open question**, and **Ready** are slabs in your color that run into the corner of the screen. The lobby's code fills its width, and a game waiting on you towers over the rest of the games list.
+- **Color runs to the edges.** Players, regions, the line-up, a broken alliance, and the end are whole blocks of a player's color, with no frame, gap, or margin around them.
+- **Nothing is gray.** What matters less is smaller. A finished step is crossed out.
+- **No** cards, rounded corners, shadows, pills, tints, dividers, or icons where a word will do.
+
+`lib/components/game/game.css` holds the shared styles.
 
 ### 6.1 Laptop (1024 px and up)
 
@@ -183,7 +191,7 @@ The site header gives way to the game's own bar, to leave the map the height.
 
 ### 6.2 Players
 
-One row each, by score: marker, name, score, cities, reserve, techs count, and **submitted** once they have. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
+One row each, by score: a block of their color, taller the higher the score, with their shape, name, score, cities, reserve, techs count, and **Submitted** once they have. Under the name, whichever apply: **Ally, 3 turns left**, **Infamous, 2 turns**, **Missed 1 of 3**, **Bot**, **Out**, and any win warning (§10.2). Selecting a row opens that player: **Message**, **Alliance**, **Gift troops**, History, Line-up card, Profile, and **Block**.
 
 ### 6.3 Phone
 
@@ -371,7 +379,7 @@ Opens by itself the first time you come back after a turn resolves. About 20 sec
 5. **Fall:** city income counts up (Falls only).
 6. **News:** techs, science alerts, win warnings, players out.
 
-**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: both pictures, the line between them breaking, the stake coming over, and the breaker's Infamy. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
+**A broken alliance.** The player it was broken with gets a full screen, about 3 seconds: the two players' colors tear apart down the middle, with **Dev broke your alliance** on one side and the stake and the breaker's Infamy on the other. Everyone else gets a banner over the map: **Cal broke the alliance with Bo**. Both play the breaker's **betrayal effect**.
 
 **Reduced motion** shows each step as a still frame. Everything in the replay is also a text list beside it, which screen readers use.
 
@@ -390,7 +398,7 @@ The outright warning is a rule change (SPEC §15.4a) that hasn't been playtested
 
 ### 10.3 The end
 
-1. **Victory:** full screen, in the winner's color, with their name, **victory effect**, and how they won.
+1. **Victory:** full screen, in the winner's color, with **Bo wins** as wide as the screen, their **victory effect**, and how they won.
 2. **Result:** places, scores, and rating changes, then:
    - **Awards:** up to one a player, from the game's record: Most Cities Taken, Longest Siege Held, Never Lost a City, Most Alliances Kept, Most Alliances Broken, Best Accuracy, Hardest Questions, Kingmaker (most troops spent backing others). A tie gives none.
    - **Territory:** a chart of cities by player over the turns, marked where a home city fell or an alliance broke.
@@ -408,7 +416,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 - **Upload:** pick an image and crop it to a square. The browser shrinks it to 256 × 256 WebP, which drops the file's location and camera data, before it's sent.
 - **Check:** the Worker sends it to **Sightengine** (nudity, violence and weapons, offensive symbols). A pass replaces the picture at once. A fail says **Picture not allowed**. If the check can't run, nothing changes: **Couldn't check the picture, try again later**. An unchecked picture is never shown to anyone else.
 - **Limits:** signed-in accounts only, 5 uploads a day each. Sightengine's free plan is 2,000 operations a month and 500 a day. These checks should take 3 a picture, so about 660 pictures a month; confirm against `request.operations` in its replies.
-- **Default:** the first letter of the name on the level tier's color, or in a game on the player's game color. Google's photo is never used.
+- **Default:** the first letter of the name on the level tier's color, or in a game the letter alone in white on their game color. Google's photo is never used.
 - **Owner:** **Remove picture** on `/admin/bans`.
 - **Privacy Policy:** name Sightengine, what it's sent, and what's stored, in the same change.
 
@@ -433,7 +441,7 @@ Free, and used across the site: header, profiles, leaderboards, discussions, and
 | Steadfast | Entrance | Winning without ever breaking an alliance |
 | Two Faces | Betrayal effect | Breaking an alliance on the turn you win |
 
-- Designs are simple geometry drawn in the player's game color, like the Shop's others. A city, a home city, and a fort stay easy to tell apart in every city style, at the smallest marker size.
+- Designs are simple geometry drawn in the player's game color, like the Shop's others. A city, a home city, and a fort stay easy to tell apart in every city style, at the smallest size.
 - Effects last 3 seconds at most. Reduced motion shows a still frame.
 - `/dev/cosmetics` previews every item, and `/dev/game` shows every screen with a sample game, whose buttons work but save nothing.
 
@@ -479,7 +487,7 @@ One phrase beside the thing it's about, the first time it matters, dismissed wit
 
 Opened from the top bar, over the map.
 
-- **Laptop: a tree** of all nine, left to right along what each needs. Each shows its cost, its effect in one phrase, and the markers of the players who have it.
+- **Laptop: a tree** of all nine, left to right along what each needs. Each shows its cost, its effect in one phrase, and the shapes of the players who have it.
 - **Phone: a list** with the same content: affordable first, then the rest, then yours.
 - **States:** yours (filled), affordable (**Research**), too dear (**Needs 15 more Insight**), and needs another tech first.
 - **Research** is an order: it's in the list, can be taken back until the turn resolves, and is announced then. Two in one turn are allowed when one needs the other.

@@ -4,7 +4,7 @@ import type { Order, Region, Seat } from "@intellectify/game";
 export type Point = [number, number];
 export const RADIUS = 24;
 
-/** Each player color has a marker shape of its own, so color is never the only signal. Seats take them in order unless players pick. */
+/** Each player color has a shape of its own, which marks their cities and their name, so color is never the only signal. Seats take them in order unless players pick. */
 export const PLAYER_LOOKS = [
   { name: "Blue", color: "--game-blue", shape: "circle" },
   { name: "Orange", color: "--game-orange", shape: "square" },
@@ -21,7 +21,7 @@ const ring = (n: number, r: number, turn: number): string =>
     return `${i ? "L" : "M"}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
   }).join("") + "Z";
 
-/** A marker's outline, centered on 0, 0. Neutral troops have a plain rounded tag. */
+/** A shape's outline, centered on 0, 0. City-states have a ring. */
 export function markerPath(look: number | null): string {
   const R = RADIUS;
   switch (look === null ? null : PLAYER_LOOKS[look]?.shape) {
@@ -40,9 +40,15 @@ export function markerPath(look: number | null): string {
     case "octagon":
       return ring(8, R + 2, Math.PI / 8);
     default:
-      return `M-14 -15H14A8 8 0 0 1 22 -7V7A8 8 0 0 1 14 15H-14A8 8 0 0 1 -22 7V-7A8 8 0 0 1 -14 -15Z`;
+      return `M${-R} 0A${R} ${R} 0 1 1 ${R} 0A${R} ${R} 0 1 1 ${-R} 0ZM${-R + 9} 0A${R - 9} ${R - 9} 0 1 0 ${R - 9} 0A${R - 9} ${R - 9} 0 1 0 ${-R + 9} 0Z`;
   }
 }
+
+/** An army's number is as big as the army. */
+export const troopSize = (n: number): number => Math.min(60, 22 + 7.5 * Math.sqrt(n));
+
+/** A fort's wall, under the city. */
+export const WALL = "M-20 20V7H-14V12H-7V9H7V12H14V7H20V20Z";
 
 export interface Arrow {
   kind: "move" | "support" | "bombard";

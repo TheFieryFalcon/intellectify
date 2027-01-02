@@ -16,7 +16,7 @@
 {#snippet node(t: Tech)}
   {@const x = board.techState(t)}
   <div class="tech {x.state}">
-    <div class="top"><h3>{t}</h3><span class="cost">{board.techPrice(t)}</span></div>
+    <div class="top"><h3>{t}</h3><span class="cost" style:font-size="{12 + 3 * Math.sqrt(board.techPrice(t))}px">{board.techPrice(t)}</span></div>
     <p>{TECH_EFFECTS[t]}</p>
     {#if t === "Scientific Revolution" && x.state !== "yours"}
       <div class="bar" role="img" aria-label="{Math.min(100, Math.floor((100 * have) / cost))}% of its cost">
@@ -42,18 +42,18 @@
 </div>
 
 <style>
-  .have { margin: -10px 0 18px; color: var(--muted); }
-  .tree { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
-  .tech { border-top: 1px solid var(--line); padding: 10px 0 12px; display: grid; align-content: start; gap: 2px; }
+  .have { margin: -16px 0 22px; font-size: 24px; }
+  .tree { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 48px; }
+  .tech { display: grid; align-content: start; gap: 2px; }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  h3 { margin: 0; font-size: 14px; }
-  .cost { font-variant-numeric: tabular-nums; }
-  .tech p { margin: 0; color: var(--muted); }
-  .no:not(:has(.bar)) :is(h3, .cost) { color: var(--muted); font-weight: 500; }
-  .foot { display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
-  .foot .btn { padding: 0; }
+  h3 { margin: 0; font-size: 24px; letter-spacing: -0.025em; }
+  /* The dearer a tech, the bigger its price. */
+  .cost { font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
+  .tech p { margin: 0; }
+  .no:not(:has(.bar)) { opacity: 0.45; }
+  .foot { display: flex; justify-content: space-between; align-items: center; min-height: 26px; }
   .who { display: flex; gap: 5px; }
-  .bar { position: relative; height: 3px; background: var(--line); margin: 8px 0 4px; }
-  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
-  .bar em { position: absolute; top: -3px; width: 1px; height: 9px; background: var(--ink); }
+  .bar { position: relative; height: 14px; background: var(--region); margin: 6px 0 2px; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--me); }
+  .bar em { position: absolute; top: 0; width: 2px; height: 14px; background: var(--ink); }
 </style>

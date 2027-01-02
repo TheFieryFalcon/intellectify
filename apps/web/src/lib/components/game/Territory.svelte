@@ -56,7 +56,7 @@
   svg { display: block; touch-action: pan-y; }
   .grid { stroke: var(--line); }
   .tick { font-size: 11.5px; fill: var(--muted); }
-  .line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .line { fill: none; stroke-width: 5; stroke-linejoin: round; }
   .end { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
   .mark { fill: var(--ink); }
   .drop { stroke: var(--edge); stroke-dasharray: 2 4; }

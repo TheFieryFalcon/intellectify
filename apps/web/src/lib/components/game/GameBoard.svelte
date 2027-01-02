@@ -8,6 +8,7 @@
   import type { GameActions, GameView, Suggested } from "$lib/game/view";
   import type { QuestionT } from "$lib/content";
   import "./game.css";
+  import { lookColor } from "./mapParts";
   import AlliancePanel from "./AlliancePanel.svelte";
   import Chat from "./Chat.svelte";
   import GameMap from "./GameMap.svelte";
@@ -126,12 +127,12 @@
     if (!p) return "";
     return p.kind === "techs" ? "Techs" : p.kind === "notes" ? "Notes" : p.kind === "manual" ? "Manual" : p.kind === "ally" ? `Alliance with ${view.people[p.seat]!.name}` : `${view.people[p.seat]!.name}'s line-up card`;
   });
-  const WIDTH = { techs: 700, notes: 560, manual: 720, ally: 420, card: 300 };
+  const WIDTH = { techs: 700, notes: 560, manual: 720, ally: 540, card: 300 };
 </script>
 
 <svelte:window onkeydown={key} />
 
-<div class="game plain">
+<div class="game plain" style:--me={lookColor(board.looks[board.you])}>
   <TopBar {board} {games} {onreplay} onleave={() => (leaving = true)} />
   <div class="cols">
     <aside class="left" aria-label="Players">
@@ -206,7 +207,7 @@
     </main>
 
     <aside class="right" aria-label="Your turn">
-      {#if board.selected}<div class="region"><RegionCard {board} /></div>{/if}
+      {#if board.selected}<div class="region" class:block={shown.owner[board.selected] != null} style:--c={shown.owner[board.selected] == null ? null : lookColor(board.look(shown.owner[board.selected]!))}><RegionCard {board} /></div>{/if}
       <Turn {board} />
     </aside>
   </div>
@@ -214,24 +215,25 @@
 
 <style>
   .game { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
-  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 264px minmax(0, 1fr) 264px; border-top: 1px solid var(--line); }
+  .cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 270px; }
   aside { min-height: 0; display: flex; flex-direction: column; }
-  .left { border-right: 1px solid var(--line); }
-  .right { border-left: 1px solid var(--line); }
-  .players { flex: 7 1 0; min-height: 0; overflow-y: auto; }
-  .talk { flex: 3 1 0; min-height: 0; border-top: 1px solid var(--line); }
-  .region { flex: 0 1 auto; max-height: 46%; overflow-y: auto; border-bottom: 1px solid var(--line); }
+  .players { flex: 7 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+  .talk { flex: 3 1 0; min-height: 0; }
+  .region { flex: 0 1 auto; max-height: 52%; overflow-y: auto; }
+  .region:not(.block) { background: var(--region); }
   main { position: relative; overflow: hidden; }
   .at { position: absolute; z-index: 4; }
   .asking[hidden] { display: none; }
   .notices { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; pointer-events: none; }
   .notices > * { pointer-events: auto; }
-  .suggesting, .find { display: flex; align-items: baseline; gap: 18px; padding: 9px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .suggesting .btn.primary { margin-left: auto; padding: 5px 12px; }
-  select { font: inherit; color: var(--ink); }
-  .find input { width: 190px; }
-  .floating { position: absolute; left: 20px; bottom: 16px; z-index: 3; max-width: 300px; background: var(--bg); }
-  .cost { margin: 0 0 18px; }
+  .suggesting, .find { display: flex; align-items: baseline; gap: 20px; padding: 6px 20px 10px; background: var(--ink); color: var(--bg); }
+  .suggesting b { font-size: 24px; }
+  .suggesting .btn.primary { margin-left: auto; padding: 4px 12px; background: var(--bg); color: var(--ink); }
+  select { font: inherit; }
+  option { color: #111; }
+  .find input { width: 260px; font-size: 24px; }
+  .floating { position: absolute; left: 20px; bottom: 16px; z-index: 3; max-width: 320px; background: var(--bg); }
+  .cost { margin: 0 0 18px; font-size: 20px; }
   .acts { display: flex; gap: 20px; }
-  @media (max-width: 1199px) { .cols { grid-template-columns: 236px minmax(0, 1fr) 236px; } }
+  @media (max-width: 1199px) { .cols { grid-template-columns: 220px minmax(0, 1fr) 236px; } }
 </style>

@@ -4,6 +4,7 @@
   import type { Board } from "$lib/game/board.svelte";
   import { seenTips } from "$lib/game/tips.svelte";
   import { listed, orderLabel } from "$lib/game/view";
+  import { troopSize } from "./mapParts";
   import Tip from "./Tip.svelte";
 
   let { board }: { board: Board } = $props();
@@ -33,8 +34,8 @@
   <div class="pad"><h2>A bot has your seat</h2><p class="muted">Map, replays, and chat stay open</p></div>
 {:else}
   <ol class="steps" aria-label="Your turn">
-    <li class:on={supply.step !== "done"} >Supply</li>
-    <li class:on={supply.step === "done" && !board.submitted}>Orders</li>
+    <li class:on={supply.step !== "done"} class:done={supply.step === "done"}>Supply</li>
+    <li class:on={supply.step === "done" && !board.submitted} class:done={board.submitted}>Orders</li>
     <li class:on={board.submitted}>Submitted</li>
   </ol>
 
@@ -43,7 +44,7 @@
       {#if showTip("supply")}<Tip id="supply" />{/if}
       <div class="tiers" role="radiogroup" aria-label="Tier">
         {#each tiers as t}
-          <button role="radio" aria-checked={tier === t} disabled={!board.view.questions[t]} onclick={() => { tier = t; warned = false; }}><span>Tier {t}</span><span>{board.view.questions[t] ? `+${RULES.pay[t]}` : "None left"}</span></button>
+          <button role="radio" aria-checked={tier === t} disabled={!board.view.questions[t]} onclick={() => { tier = t; warned = false; }}><span>Tier {t}</span><span style:font-size="{14 + RULES.pay[t] * 1.3}px">{board.view.questions[t] ? `+${RULES.pay[t]}` : "None left"}</span></button>
         {/each}
       </div>
       <div class="choice" role="radiogroup" aria-label="Paid in">
@@ -74,7 +75,7 @@
               <button class="order" onclick={() => board.edit(i)}>
                 <span class="what">{x.what}</span>
                 <span class="where">{x.where}</span>
-                {#if x.count}<b>{x.count}</b>{/if}
+                {#if x.count}<b style:font-size="{troopSize(x.count) * 0.8}px">{x.count}</b>{/if}
                 {#if mine[i]}<span class="why">{mine[i]}</span>{/if}
               </button>
               <button class="x" aria-label="Remove {x.what}, {x.where}" onclick={() => board.remove(i)}>×</button>
@@ -104,32 +105,37 @@
 {/if}
 
 <style>
-  .steps { flex: none; list-style: none; margin: 0; padding: 14px 20px 0; display: flex; gap: 16px; color: var(--muted); }
-  .steps .on { color: var(--ink); font-weight: 600; }
-  .pad { padding: 14px 20px; display: grid; gap: 14px; align-content: start; }
+  .steps { flex: none; list-style: none; margin: 0; padding: 8px 20px 0; display: flex; gap: 11px; align-items: baseline; }
+  .steps .on { font-size: 26px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+  .steps .done { text-decoration: line-through; }
+  .pad { padding: 10px 20px; display: grid; gap: 14px; align-content: start; }
   .orders { flex: 1; min-height: 90px; overflow-y: auto; gap: 8px; }
-  h2 { margin: 0; font-size: 15px; }
+  h2 { margin: 0; font-size: 28px; }
   p { margin: 0; }
-  .tiers button { width: 100%; display: flex; justify-content: space-between; padding: 7px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
-  .tiers button:disabled { opacity: 0.55; cursor: default; }
-  .tiers button:hover:not(:disabled) { color: var(--ink); }
-  .tiers button[aria-checked="true"] { color: var(--ink); font-weight: 600; box-shadow: 0 2px var(--ink); }
-  .big { width: 100%; justify-content: center; }
-  .pad > .btn:not(.primary) { justify-self: start; width: auto; }
+  /* The more a tier pays, the bigger its number. */
+  .tiers { margin: 0 -20px; }
+  .tiers button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 0 20px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .tiers button span:last-child { font-weight: 600; line-height: 1.12; letter-spacing: -0.04em; }
+  .tiers button:disabled { opacity: 0.4; cursor: default; }
+  .tiers button:hover:not(:disabled, [aria-checked="true"]) { background: var(--region); }
+  .tiers button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+  .pad .btn.big, footer .btn.big { margin: 0 -20px; width: calc(100% + 40px); min-height: 76px; padding: 12px 20px 14px; align-items: flex-end; justify-content: flex-start; font-size: 30px; line-height: 1; letter-spacing: -0.025em; font-weight: 600; background: var(--me); color: var(--bg); }
+  .pad > .btn:not(.primary) { justify-self: start; }
   .sure { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .sure span { width: 100%; }
   ul { list-style: none; margin: 0; padding: 0; }
   li.wrong .order { color: var(--bad); }
   .orders li { display: flex; align-items: baseline; }
-  .order { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; text-align: left; border: 0; background: none; color: inherit; padding: 5px 0; cursor: pointer; line-height: 1.4; }
-  .order:hover .where { text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
-  .what { order: 2; font-size: 13px; color: var(--muted); }
-  .where { font-weight: 500; }
-  .order b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .why { order: 3; grid-column: 1 / -1; font-size: 13px; }
+  .order { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; border: 0; background: none; color: inherit; font: inherit; line-height: 1.25; padding: 5px 0; cursor: pointer; }
+  .order:hover .where { text-decoration: underline; text-underline-offset: 3px; }
+  .what { order: 2; font-style: italic; }
+  .where { font-weight: 600; }
+  .order b { grid-row: span 2; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+  .why { order: 3; grid-column: 1 / -1; }
   .orders .x { margin-right: -4px; padding-left: 10px; }
   .income { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
-  footer { flex: none; margin-top: auto; display: grid; gap: 10px; padding: 10px 20px 20px; }
-  .slip { font-size: 13px; color: var(--step-4); line-height: 1.4; }
-  .bad { color: var(--bad); font-size: 13px; }
+  footer { flex: none; margin-top: auto; display: grid; gap: 10px; padding: 10px 20px 0; }
+  .slip { line-height: 1.25; }
+  .waiting { padding-bottom: 20px; font-size: 20px; }
+  .bad { color: var(--bad); }
 </style>
