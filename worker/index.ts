@@ -5,6 +5,7 @@
  * these paths here first:
  * - POST /api/mark, /api/transcribe, /api/ink: marking, photo reading and handwriting (worker/lib).
  * - POST /api/monthly/mark, /follow-up, /solution: monthly problems (worker/lib/monthly.ts).
+ * - /api/picture: profile pictures, checked before they're stored (worker/lib/picture.ts).
  * - /<course> and its shareable pages (problem, practice, skill, challenge, quiz, daily, monthly, discussions):
  *   link previews for chat-app crawlers (SPEC §16.4c); everyone else gets the app. The tutorials are
  *   prerendered with their own tags, so they're static files.
@@ -15,6 +16,7 @@ import { isAuthPath, proxyAuth } from "./lib/auth-proxy";
 import { handleInk, inkDepsFromEnv } from "./lib/ink";
 import { depsFromEnv, handleMark } from "./lib/mark";
 import { handleMonthlyFollowUp, handleMonthlyMark, handleMonthlySolution } from "./lib/monthly";
+import { handlePicture, isPicturePath, ProfilePictures, type PictureDeps, type PictureStub } from "./lib/picture";
 import { PREVIEW_BOT, SITE_PREVIEW, previewFor, withPreview } from "./lib/share-preview";
 import { seoFile } from "./lib/robots";
 import { handleTranscribe } from "./lib/transcribe";
@@ -46,6 +48,21 @@ const API: Record<string, (req: Request, env: Env) => Promise<Response>> = {
   "/api/monthly/mark": (req, env) => handleMonthlyMark(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
   "/api/monthly/follow-up": (req, env) => handleMonthlyFollowUp(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
   "/api/monthly/solution": (req, env) => handleMonthlySolution(req, depsFromEnv(envGetter(env), (p) => readAsset(env.ASSETS, p))),
+};
+
+/** The Worker's own exports (ctx.exports): the picture store needs no binding, so previews get their own. */
+interface Ctx {
+  exports: { ProfilePictures: { idFromName(name: string): unknown; get(id: unknown): PictureStub } };
+}
+const pictureDeps = (env: Env, ctx: Ctx): PictureDeps => {
+  const get = envGetter(env);
+  return {
+    apiUser: get("SIGHTENGINE_API_USER"),
+    apiSecret: get("SIGHTENGINE_API_SECRET"),
+    firebaseProject: get("MARK_SKIP_AUTH") === "1" ? null : (get("FIREBASE_PROJECT_ID") ?? "intellectify-4357c"),
+    store: (uid) => ctx.exports.ProfilePictures.get(ctx.exports.ProfilePictures.idFromName(uid)),
+    fetch: (input, init) => fetch(input, init),
+  };
 };
 
 const envGetter = (env: Env) => (k: string) => (typeof env[k] === "string" ? (env[k] as string) : undefined);
@@ -80,12 +97,15 @@ async function sharePreview(req: Request, env: Env): Promise<Response> {
   }
 }
 
+export { ProfilePictures };
+
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx?: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
     if (isAuthPath(pathname)) return proxyAuth(req);
     const seo = await seoFile(req, (p) => readAsset(env.ASSETS, p));
     if (seo) return seo;
+    if (ctx && isPicturePath(pathname)) return handlePicture(req, pictureDeps(env, ctx));
     const api = API[pathname];
     if (api) return req.method === "POST" ? api(req, env) : fail(405, "use POST", { Allow: "POST" });
     if (pathname.startsWith("/api/")) return fail(404, "no such endpoint");

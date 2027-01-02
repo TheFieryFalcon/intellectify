@@ -44,6 +44,7 @@ import {
   type EconomyConfig,
   type EconomyContext,
   type EconomyState,
+  type Equipped,
   type LemmaSource,
   type PackResult,
   type TheoremId,
@@ -631,7 +632,7 @@ export class EconomyStore {
     if (!this.loaded || this.failed) return null;
     const e = this.state.equipped;
     return {
-      equipped: { title: e.title, frame: e.frame, banner: e.banner, nameOrnament: e.nameOrnament, showcase: e.showcase },
+      equipped: publicEquipped(e),
       cards: Object.fromEntries(Object.entries(this.state.cards).filter(([, c]) => c.n > 0).map(([id, c]) => [id, c.foil ? 1 : 0])),
       lemmasEarned: this.state.lemmasEarned,
       axiomsProven: this.state.axiomsProven,
@@ -654,6 +655,9 @@ export class EconomyStore {
     this.stopWatching?.();
   }
 }
+
+/** What others see equipped. Firestore refuses undefined, so a slot an older copy lacks is null. */
+export const publicEquipped = (e: Equipped): PublicEconomy["equipped"] => ({ title: e.title, frame: e.frame, pictureFrame: e.pictureFrame ?? null, banner: e.banner, nameOrnament: e.nameOrnament, showcase: e.showcase });
 
 /** Hidden for this long, the page coming back is a new visit (a quick tab switch isn't). */
 const VISIT_GAP_MS = 30 * 60_000;

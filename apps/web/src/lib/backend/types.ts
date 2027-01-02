@@ -88,6 +88,8 @@ export interface Profile {
   effort?: Partial<Record<MarkProvider, number>>;
   /** Settings › Handwriting pad (SPEC §7.2); missing means on. */
   handwriting?: boolean;
+  /** When the profile picture was last saved or removed, so an open page on another device loads it again. */
+  pictureAt?: number;
   /** When the student last cleared their answer history, per course (SPEC §16.4b): older answers stay hidden. */
   historyClearedAt?: Record<string, number>;
   /** Phone keyboard Shift keys the student changed from the defaults (SPEC §7.2); null = Shift types the key. */
@@ -219,7 +221,7 @@ export interface PublicStreak {
 }
 
 export interface PublicEconomy {
-  equipped: Pick<Equipped, "title" | "frame" | "banner" | "nameOrnament" | "showcase">;
+  equipped: Pick<Equipped, "title" | "frame" | "pictureFrame" | "banner" | "nameOrnament" | "showcase">;
   /** Collected card ids: 1 for a foil, 0 otherwise. */
   cards: Record<string, 0 | 1>;
   lemmasEarned: number;

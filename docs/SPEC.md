@@ -117,6 +117,7 @@
   - [17.1 Stack](#171-stack)
   - [17.1a Hosting (implemented)](#171a-hosting-implemented)
   - [17.2 Client-side logic](#172-client-side-logic)
+  - [17.2a Several devices](#172a-several-devices)
   - [17.3 Firestore data model (sketch)](#173-firestore-data-model-sketch)
   - [17.4 Repository layout](#174-repository-layout)
   - [17.5 Free-tier budget notes](#175-free-tier-budget-notes)
@@ -589,7 +590,7 @@ In maths, graphical answers such as "sketch y = 1/f(x)" or "shade the locus" are
 - **Handwriting (implemented).** **Handwrite** under any answer opens a pad: write with a stylus (or a finger or mouse; once a pen is used, touches are ignored), then **Read**. The typeset result is shown to check, then **Use this** puts it in the answer box last used (as maths in a written answer). Undo and Clear work on strokes.
   - **MyScript iink** reads the strokes, through the Worker route **`/api/ink`**: it holds the owner's application and HMAC keys (`MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`), signs each request (HMAC-SHA512 of the body, keyed by both keys), and calls the Cloud REST batch API for LaTeX. Signed-in students only; at most 400 strokes and 20,000 points; nothing is stored.
   - **AI fallback:** when MyScript's shared monthly quota (2,000 requests on the free tier) runs out, the function answers 429 and that browser skips MyScript until next month; a picture of the ink goes to the vision reader instead (the student's own key, else the free photo reader, §10.5), marked "Read by AI: check it". Any other MyScript failure falls back the same way for that one request.
-  - **Settings › General › Handwriting pad** turns the pad on or off (on by default).
+  - **Settings › General › Handwriting pad** turns the pad on or off (on by default), saved to the account.
 - **Structure editor (implemented).** A `structure` part shows a grid under a row of atoms and, outside Lewis structures, groups (CH₃, CH₂, CH, OH, NH₂, COOH). Tap to place, drag from an atom to bond a new one, tap a bond to make it double, triple and single again. **Move**, **Erase**, Undo and Clear. A Lewis structure has a **lone pair** tool and a charge under the grid, for the whole ion; any other structure has **+** and **−** tools for one atom. A repeating unit has an **open bond** for each end. It works by touch, mouse and keyboard (arrows move, Enter places, Shift and an arrow bond, Delete erases).
 - **Sketch pad (implemented).** A written part whose question asks for a drawing (`drawing`) has a **Draw** button. The pad has a pen, straight lines, arrows, typed labels and an eraser that takes whole marks, and starts with labeled axes when the question gives them. **Use this** sends the picture to the photo reader (§10.5), which describes it in words as `[Drawing: …]`. The student checks the description in the answer ("From drawing: check it"), and the marker marks it with the rest. A drawing on paper works the same way through a photo. The sketch is kept while the question is open, and never stored.
 - **Paste detector (implemented, every answer).** Answers are the student's own writing, in every mode (practice, quizzes, Challenges, daily, revision, shared problems, and monthly problems when they arrive):
@@ -637,7 +638,7 @@ An endless adaptive stream for one skill (§5.7).
 
   Each Challenge ends on **exactly one black problem**. The build enforces the length, the rising order and the single black finale, and warns if a grade is missing or fewer than a third of the problems are cross-skill.
 - **Later-unit content.** Any question may draw on a later unit of the **same year**, declared by `requires` (section IDs, e.g. `requires: [matrices]`). It shows "Uses Unit 2: Matrices", and practice leaves it until last while the student has answered nothing in that section. A question that defines everything it uses still counts if the topic belongs to the later unit. The build requires the mark when a secondary skill is in a later unit. In a Section Challenge the problem can be **skipped**: a skipped problem changes no θ and is left out of the average, though it rules out a first-try sweep. The build rejects `requires` on a section that isn't in a later unit, and **any Year 11 question that requires Year 12 content**.
-- **Untimed**, and progress is saved across sessions. "Try again" restarts the same sequence; the best average is kept.
+- **Untimed**, and progress is saved across sessions. "Try again" restarts the same sequence; the best average is kept. Started on one device, it carries on from the furthest point on any other (§17.2a), and finishing it pays XP and packs once.
 - **Soft gate:** always available. If any skill in the section is below Gold, a "Recommended at Gold" warning appears before starting.
 - Each problem has one **primary skill** (full update) and secondary skills (0.5× update).
 
@@ -783,7 +784,7 @@ Every ATAR Mathematics Specialist written exam **from 2020**, transcribed with S
 - **Past exam questions** at the foot of each tutorial and practice questions page: one row per tagged part, in descending order: newest paper first, and within a paper the last question first (2020 Question 19(b), 19(a), …, 1(a), then 2019) (year, "Question 12(b)" linking the part, Calculator-free or Calculator-assumed, difficulty, points). Topic pages (§16.5d) show "3 past exam questions" per skill, linking that list (or, for a skill with neither page, its newest part on the paper). Not on the signed-in skill page.
 - **Search:** titles like "2024 WACE Mathematics Specialist Exam and Marking Key", `LearningResource` structured data with SCSA as copyright holder, plain visible copy (§16.5b), listed in the sitemap.
 
-**Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document.
+**Storage:** `users/{uid}/pastPapers/{course}`: `papers.<year>.parts` maps `"<question>.<part>"` to points, only for parts entered, with `updated`. Results are computed in the browser. Saving one paper updates only that paper's field, and a failed read never saves over the document. Points entered on another device appear on an open paper without replacing a part just entered here (§17.2a).
 
 **Not included:** timed sittings on screen, automatic checking, Methods papers, papers before 2020, school trial exams.
 
@@ -900,7 +901,7 @@ Word problems change their story each time, not just their numbers, so they don'
 - **As built:**
   - The function loads the question, rubric and model solution from the deploy's own content files (never from the request), and needs a Firebase ID token.
   - **Free marking is Groq only** (`openai/gpt-oss-120b`, medium reasoning effort). Gemini's free tier is kept for reading photos, since a consensus mark used 3 of its ~20 requests a day per model. In testing, Groq gave a correct but messy handwritten proof 0% while Gemini 3.8 Flash gave it 100%; that's the accepted trade-off for free marking (an own key fixes it).
-  - **Marking effort** (Settings slider, stored per marker in the browser): the free marker offers 1 (one Groq run) and 2 (three runs by consensus; the default). With an own key, 1–10 (default 3) pick the model, reasoning effort and number of runs, from `EFFORT_LEVELS` in `packages/content/src/marking.ts`. Settings shows only the number. The slider always shows 1–10; without an own key, 3–10 are shown hatched and the thumb stops at 2.
+  - **Marking effort** (Settings slider, saved to the account per marker): the free marker offers 1 (one Groq run) and 2 (three runs by consensus; the default). With an own key, 1–10 (default 3) pick the model, reasoning effort and number of runs, from `EFFORT_LEVELS` in `packages/content/src/marking.ts`. Settings shows only the number. The slider always shows 1–10; without an own key, 3–10 are shown hatched and the thumb stops at 2.
   - A step that sorts a transcription into "Answer" and "Rough work" was tried and dropped: on one run it moved steps the proof relied on into rough work. Groq's vision model (Qwen) was also tried as a reader and looped on rough work.
   - Own-key Gemini marking uses Gemini 3.8 Flash, then 3.5 Flash. Flash-Lite is **not** used for marking: in testing it gave the same proof 100% one time and 20% the next. When the marker is busy, the reply is 429 or 503, and the answer waits in the queue and retries. A late mark beats a wrong one.
   - **Consensus:** every answer is marked three times in parallel. Each criterion takes the median award, completeness needs a majority, and the feedback comes from the run closest to the median total. If some runs fail, the rest still count.
@@ -908,6 +909,7 @@ Word problems change their story each time, not just their numbers, so they don'
   - Points come from the rubric, not the model: awards are clamped to each criterion's maximum and rounded to halves, and missing criteria score 0.
   - Content skills get `freeResponseOutcome(s)`. Each rubric dimension updates its response skill using that dimension's own score.
   - Jobs live in `users/{uid}/markingJobs`. The open app marks one at a time and retries with backoff (15 s, doubling, up to 30 min; Retry-After wins if longer).
+  - **Several devices:** every change to a job is a transaction on its saved copy, so an old copy never overwrites a newer one (an answer kept on one device can't be resubmitted from another). A device claims a job (`lease`: tab id and end time, 5 minutes to mark and 2 to apply) before marking it or applying its mark, so open devices never do either twice. Decisions made offline are saved on reconnecting; a mark is only applied online.
   - Every written answer is listed at `/{course}/marked`.
   - An appeal moves θ by K·w·(new − old), which is exact because the expected score is unchanged, and corrects the gate count. XP isn't clawed back.
   - The key is the Worker secret `GEMINI_API_KEY`.
@@ -1217,15 +1219,15 @@ The owner can ban a student who cheats or abuses the site from **monthly problem
 
 ### 12.3 Profile page
 A public profile shows:
-- profile picture (with Phase 3: uploaded, and checked by Sightengine before anyone sees it, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
+- profile picture (uploaded, and checked by Sightengine before anyone sees it, or else the first letter of the name on the level tier's color, [`change-of-state.md`](change-of-state.md) §11.1), display name, global level and tier badge (§12.4);
 - course ranks, plus the tech tree as a read-only view;
 - response-skill ranks;
 - achievements, earned and secret;
 - Elo per game mode, current and peak (§15.7);
 - leaderboard positions;
-- with the economy (§13): banner, framed name and equipped title, the 3-card showcase, the card collection (read-only) and the Axioms proven (§13.11).
+- with the economy (§13): banner, framed picture, framed name, equipped title, the 3-card showcase, the card collection (read-only), and the Axioms proven (§13.11).
 
-Phase 1: `/profile/<uid>` (the name in the header links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
+Phase 1: `/profile/<uid>` (**Profile** in the header, at every width, links to your own) shows name, level, tier and XP; problems, daily streak in each course, and achievement points; position on every board; per course the course rank, response-skill ranks and the tech tree read-only (under **Tech tree**); and earned achievements, secret ones marked. Elo arrives in Phase 3.
 
 ### 12.4 Global level
 One account-wide **level**, earned with **XP** from almost everything a student does. It scales slowly: an hour gets a new student a few levels, while **level 500+ is reachable by determined students**, roughly 670 hours of activity over an ATAR career. There is no level cap.
@@ -1278,7 +1280,7 @@ One account-wide **level**, earned with **XP** from almost everything a student 
 - XP never decreases.
 
 **Display.**
-- The level and tier badge show next to the student's name in the header, on profiles, in lobbies and on leaderboards.
+- The level and tier badge show next to **Profile** in the header, and next to the student's name on profiles, in lobbies and on leaderboards.
 - A level-up shows a small toast. Reaching a new tier opens a **full-screen celebration** that stays until it's dismissed.
 - **High tiers look like rewards.** Basic to Diamond use calm gems in the rank colors. The tiers above escalate:
   - **Ruby:** faceted, with a passing shine.
@@ -1543,6 +1545,17 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 - **Keypad skins** for the on-screen keypad (§7.2).
 - **Answer celebrations** for correct answers and rank-ups.
 - **Profile banners.**
+- **Picture frames**, around the round profile picture on profiles. The picture is the student's own, or the first letter of their name on the level tier's color ([`change-of-state.md`](change-of-state.md) §11.1).
+
+  | Picture frame | Design | Price |
+  |---|---|---|
+  | **Ring** | Two plain rings | 6 k∴ |
+  | **Protractor** | Sixty ticks around the edge | 30 k∴ |
+  | **Hexagon** | A hexagon around the circle | 120 k∴ |
+  | **Scallop** | A rippling edge of twelve lobes | 500 k∴ |
+  | **Star** | Sixteen points | 1.5 M∴ |
+  | **Satellites** | Three dots in a slow orbit, still with reduced motion | 4 M∴ |
+
 - **Tech-tree node themes.**
 - **For Change of State** (with Phase 3): line-up banners, entrances, city styles, victory effects, and betrayal effects ([`change-of-state.md`](change-of-state.md) §11.2).
 
@@ -1550,7 +1563,7 @@ Bought at fixed prices, and cosmetic only. Every item can be previewed live befo
 
 **Colors are a separate option from cosmetics.** Each recolors the whole site, light and dark (accent, surfaces, lines and text), and is bought in the Shop's **Colors** tab or unlocked by an Axiom. Colors aren't maths-themed: Forest, Ocean, Rose, Lavender, Sunflower, Teal, Coral, Plum, Slate, Copper, Mint, Crimson, Midnight Blue, and the Axiom colors (Spring, Harbor, Orchid, Glacier, Sunset, Noir, Sakura, Royal, Eclipse). Each is built from a hue, and the build checks every one passes WCAG AA in both modes. Each mode of a color is Light or Dark (Eclipse and Midnight Blue are Dark in both), and difficulty and tier colors (§16.1) use the matching set. **Light mode and dark mode each have their own pick** (Default or any owned color), made in **Shop › Colors** or **Settings › General**; each applies only in its mode, so picking Eclipse for light mode keeps the site dark. Equipping an Axiom's color from its celebration sets it for both. Accounts saved before the split use their one color for both until either pick changes. The hub keeps its archive look whatever the color.
 
-Frames come only from era sets, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
+Name frames come only from era sets and picture frames only from the Shop, Axiom cosmetics only from Axioms, and titles only from achievements and Axioms. A few Change of State items come only from playing it.
 
 ### 13.9 Titles
 - **Every Tanzanite, Vibranium, Solarium and Antimatter achievement unlocks one unique title, and so do six Axioms** (Infinity, Choice, Inaccessible, Measurable, Huge, Rank-into-Rank). Titles can't be bought or dropped, so a title always means its feat.
@@ -1637,17 +1650,17 @@ Frames come only from era sets, Axiom cosmetics only from Axioms, and titles onl
   - theorem levels, institutes built and Conjectures proven;
   - unopened packs per era, packs opened per era and Diamond and Platinum pity counters per era;
   - cards (id → count, foil) and staff slots per institute (slot → card id);
-  - owned cosmetics, unlocked titles and the equipped title, frame, banner, keypad skin, celebration, node theme, showcase and colors (`theme` for light mode, `themeDark` for dark mode);
+  - owned cosmetics, unlocked titles and the equipped title, name frame, picture frame, banner, keypad skin, celebration, node theme, showcase and colors (`theme` for light mode, `themeDark` for dark mode);
   - `lastVisit`: the balance, lifetime Lemmas and Research credited at the end of the last visit to the site, for the hub's **Since last visit** line (§13.11). It is written whenever the page is hidden or closed.
 - **Balance** = `lemmasEarned − lemmasSpent`.
 - **Firestore rules** refuse any write that lowers `lemmasEarned`, `lemmasSpent`, `axiomsProven` or a packs-opened count, or that makes `lemmasSpent` exceed `lemmasEarned`. This is the same guard as XP (§17.2). A purchase raises `lemmasSpent`, so every counter only goes up.
 - **Saving:** changes are saved in the same batched write as XP and the public mirror (§12.2).
-- **Public mirror:** `publicProfiles/{uid}` gains the equipped title, frame, banner and showcase; the collection (card ids, with a foil flag; about 170 ids at most, well within a document); `lemmasEarned`; and `axiomsProven`. These feed the profile's collection and the **Cards collected**, **Lifetime Lemmas** and **Axioms** boards (§12.2). Theorems, institutes, staff and the balance stay private.
+- **Public mirror:** `publicProfiles/{uid}` gains the equipped title, name frame, picture frame, banner, and showcase; the collection (card ids, with a foil flag; about 170 ids at most, well within a document); `lemmasEarned`; and `axiomsProven`. These feed the profile's collection and the **Cards collected**, **Lifetime Lemmas** and **Axioms** boards (§12.2). Theorems, institutes, staff and the balance stay private.
 - **Logic:** formulas (earn rates, Research, Conjectures, theorem costs and effects, corollaries, Axioms, pack rolls) are pure functions in `packages/engine/src/economy.ts`, unit-tested like `level.ts`. Theorem, institute, Conjecture, Axiom (thresholds, cosmetics, titles), pack and shop values live in `content/economy.yaml`.
 - **Implementation notes:**
   - The store is `apps/web/src/lib/economy.svelte.ts`, created with the profile. Every XP grant names its source (question, quiz, daily, rank-up, achievement, other) and pays its Lemmas there; awards that arrive before the economy loads wait for it.
-  - `lemmasEarned` and `lemmasSpent` are saved as **increments**, so two tabs never overwrite each other's earnings or purchases; everything else is merged with the latest saved copy before each save (counters take the larger value, collections the union).
-  - **Local-first:** every change is written at once to a browser copy (`localStorage`: the state, the increments not yet sent, and the saves sent but not yet confirmed); the batched save reaches Firestore within 15 seconds. On load the browser copy is combined with the saved one (never lowering either), so a reload inside the save window loses nothing. Choices (equipped items, showcase, staff) come from whichever copy changed them last, so a pick made on another device isn't undone. Each save carries an id, and the saved copy keeps the last 20 (`saveIds`): a send the server never confirmed is sent again unless its id is there, so it's never lost or counted twice. The profile keeps the same kind of copy of XP, the activity counters, the daily record and question XP times; XP the server missed is granted again on the next load.
+  - `lemmasEarned` and `lemmasSpent` are saved as **increments**, so two tabs never overwrite each other's earnings or purchases, and spending is capped at what was earned (two devices can spend the same Lemmas; the rules would refuse that save, and every later one with it); everything else is merged with the latest saved copy before each save (counters take the larger value, collections the union).
+  - **Local-first:** every change is written at once to a browser copy (`localStorage`: the state, the increments not yet sent, and the saves sent but not yet confirmed); the batched save reaches Firestore within 15 seconds, or 2 for a purchase or pick on the Lemmas page or profile. If the load fails it is tried again, and until it works nothing can be bought or equipped (**Couldn't load your Lemmas, so this can't be changed**), since the change could not be saved. On load the browser copy is combined with the saved one (never lowering either), so a reload inside the save window loses nothing. Choices (equipped items, showcase, staff) come from whichever copy changed them last, so a pick made on another device isn't undone. Each save carries an id, and the saved copy keeps the last 20 (`saveIds`): a send the server never confirmed is sent again unless its id is there, so it's never lost or counted twice. The profile keeps the same kind of copy of XP, the activity counters, the daily record and question XP times; XP the server missed is granted again on the next load.
   - **Attempts** used on a question are kept in the browser until it's resolved, so a reload doesn't give tries back.
   - **Research** is credited in a Firestore transaction: the app stamps a server timestamp on the document, reads it back, and moves `researchCreditedAt` forward by whole hours, keeping the remainder. The rules refuse a `researchCreditedAt` after `request.time` or before the saved one. Crediting runs on load and every 10 minutes while the app is open.
   - **Retroactive grants:** level tiers and achievements reached before the economy existed pay their packs once, the first time the economy loads.
@@ -1662,7 +1675,7 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
   - **Count-up:** when XP or Lemmas change, the header number (and the level bar) rolls from the old value to the new one over about 600 ms, ease-out. The tooltip shows the final value at once. Reduced motion swaps instantly.
   - **Pip:** a small dot on the ∴ count while an Axiom is reached but not proven (screen readers: "Axiom to prove"). Nothing else pips: packs, affordable upgrades and new cards never do.
 - **Hub** (`/lemmas`): tabs **Theorems, Research, Conjectures, Axioms, Packs, Collection, Shop**, under a summary strip. Only the hub takes the archive look (below), and on the hub the header takes it too, with the era's band under it; the result row, profile, pack overlay chrome and the rest of the site keep the standard style.
-- **Profile** (§12.3): banner, frame, title, showcase, collection and Axioms. App-wide cosmetics (keypad skin, celebration, node theme) are equipped in **Shop › Wardrobe**.
+- **Profile** (§12.3): banner, name frame, title, name ornament, showcase, collection, and Axioms, equipped in the profile editor. App-wide cosmetics (keypad skin, celebration, node theme) are equipped in **Shop › Wardrobe**.
 - **Show rewards off** (§13 rules) removes the nav link, header count, pip and hub; `/lemmas` shows "Rewards hidden (Settings)".
 
 #### Hub summary
@@ -1749,18 +1762,24 @@ Copy follows §16.1: bare labels, chips and numbers. Full sentences only in lear
 
 #### Shop
 Three sub-tabs.
-- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, frame, title, Lemma icon, name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
+- **Wardrobe:** what the student owns, by slot (keypad skin, celebration, banner, node theme, picture frame, name frame, title, Lemma icon, and name ornament), each with **Equip** / **Equipped** and a **Default** option. Items that can't be bought show as a silhouette with their condition: **Axiom Union, 700 k∴**, **Machine Age set**, **Achievement: Keystone** (secret criteria stay hidden, §12.1).
 - **Shop:** buyable designs on category shelves, each with its price, **Preview** and **Buy** (**Owned** once bought).
 - **Colors:** every color with a light and a dark swatch, **Buy** or two toggles, **Light** and **Dark**, that equip it for that mode, and **Default** with the same toggles; Axiom colors show their condition.
 - **Preview** opens a sheet with a live sample, and **Buy** is available there:
   - a keypad skin as a working mini keypad;
   - a celebration played on a sample answer, with **Replay**;
+  - a picture frame on the student's own picture;
   - a banner as a profile hero with the student's own name;
   - a node theme on one section of the student's real map.
 
 #### Profile hero
-- **Layout:** the banner runs across the top. The name sits in its frame, with the equipped title under it, overlapping the banner's lower edge. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
-- **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. Every editable field (display name, title, frame, banner, showcase) has an **Edit** button. Each opens a picker sheet (silhouettes for locked items, as in the Wardrobe), and a change saves at once with the next batched write.
+- **Layout:** the banner runs across the top. The picture and the name, each in its frame, overlap the banner's lower edge, with the equipped title under the name. The three showcase cards sit on the right (below on phones). Collection and Axioms proven follow further down.
+- **Your own profile:** shows in full from sign-up, before the first answer: until the public copy exists (it is written by the first answer) the page is built from your account, with zeros and "None yet" where nothing is earned. One **Edit profile** button, on the banner, opens the profile editor.
+- **Profile editor:** one sheet, also opened from **Settings** and by `?edit` on your own profile (so Back closes it).
+  - **Live preview** of the banner, framed picture, framed name, title, and showcase stays at the top while the choices scroll.
+  - **Tabs:** Name, Picture, Picture frame, Title, Banner, Name frame, Name ornament, and Showcase. Each slot lists its default, then what the student owns, each drawn as it looks, then locked items as silhouettes with their condition.
+  - **Saving:** the name and picture save with **Save**; everything else saves at once with the next batched write.
+  - If the economy hasn't loaded, or failed to, only the name and picture can be edited.
 
 #### Result row
 - **+24 XP** and **+48 ∴** side by side on one line, not joined by a dot (the row breaks them apart) (§16.4). The answer that fires the Time Warp adds **Time Warp +12 h, +5.4 k∴** under it.
@@ -2150,7 +2169,7 @@ Every player has an Elo rating **for each game mode**: Change of State, Divide, 
 - The daily problem (tier, streak, solved), the monthly problem (its rating and the month) and Revision, Questions and leaderboard links are tiles above the map, in rows of six (three on narrower screens, two on phones) so no tile sits alone on a row.
 
 ### 16.3 Skill page
-- Shows rank, score, θ, what the next rank needs, **every rank's floor and gate progress** (e.g. "Gold, θ 1400, 2/3 at Tier 3+", earned ranks ticked), size, dot points covered, suggested prerequisites (with their ranks, for information only), leads to, and the **last five answers** in the skill from this browser's history (date, question, score), linking to History.
+- Shows rank, score, θ, what the next rank needs, **every rank's floor and gate progress** (e.g. "Gold, θ 1400, 2/3 at Tier 3+", earned ranks ticked), size, dot points covered, suggested prerequisites (with their ranks, for information only), leads to, and the **last five answers** in the skill from the answer history (§16.4b) (date, question, score), linking to History.
 - **Learn** opens the skill's tutorial (§3.1): a clean reading view with glossary hovers and links to prerequisite tutorials. On a student's first visit to a skill (never practiced) it is the main button, ahead of Practice, but never required.
 - **Practice** is the main action otherwise. There is no tier chooser: the starting tier comes from onboarding (§5.3). **Drop a tier** is the "Easier questions" switch.
 - No quiz or Challenge links here: the section quiz, unit quiz and Section Challenge are reached from their nodes on the map.
@@ -2176,9 +2195,10 @@ Every player has an Elo rating **for each game mode**: Change of State, Divide, 
 The app says **points** (and **score**) wherever a student sees how an answer was scored: "Written, 5 points", "Score 80%", "Appeal this score". Our rubrics and milestones are not the WACE marking scheme, so the app never calls them marks. The LLM marker writes "points" in its feedback too. ("Marking" for the process, and a student's school "maths mark" in onboarding, keep their usual meaning.)
 
 ### 16.4b Answer history and Back
-- Every answer a student gives (practice, quizzes, Challenges, daily, revision) is logged **in the browser only** (localStorage, newest 500 per course): question id, variant and word picks, the answer per part, the attempt each part was solved on, the outcome, and for written answers the marking job. Nothing is read from or written to Firestore for it, so it doesn't follow a student to another device.
+- Every answer a student gives (practice, quizzes, Challenges, daily, revision) is logged in the browser as it's given (localStorage, newest 500 per course): question id, variant and word picks, the answer per part, the attempt each part was solved on, the outcome, and for written answers the marking job.
+- **The history follows the account.** Opening History, a skill page or **Previous** adds the answers given on other devices, read from the saved attempts and marking jobs: the newest 200 the first time, then only those since the last read (at most once a minute). Attempts saved before January 2027 have no word picks or mode, so those show the question's default names and count as Practice.
 - **Previous**, under the question on the practice screen, steps through earlier answers in that skill (showing when each was answered; **Next** and **Current question** return); the current question stays as it was, half-typed answers included. (**← Back** at the top returns to the map.)
-- **History** (`/<course>/history`) lists every logged answer by day, filterable by skill, subsection, mode and result (60% or more, under 60%, still marking). A row expands to the question as it was served, the answers given (marked right or wrong per part, or with the written score and feedback) and the worked solution. **Clear history** empties it.
+- **History** (`/<course>/history`) lists every logged answer by day, filterable by skill, subsection, mode and result (60% or more, under 60%, still marking). A row expands to the question as it was served, the answers given (marked right or wrong per part, or with the written score and feedback) and the worked solution. **Clear history** hides every answer so far on all the student's devices (`historyClearedAt`); ratings and marks are unaffected.
 
 ### 16.4c Share a problem
 - **Share** on every question screen (practice, revision, daily, quizzes, Challenges, a shared problem) and on each question in the Questions lists sends a link to **that exact problem**: `/<course>/problem/<question id>?v=<variant>&w=<slot>.<index>,…`. The link carries the numeric variant and word picks, so the person opening it sees the same numbers and names. Nothing is stored; no reads or writes.
@@ -2212,15 +2232,15 @@ The app says **points** (and **score**) wherever a student sees how an answer wa
 
 ### 16.5 Other screens
 - **Profile, Leaderboards, Discussions** (daily/monthly; searchable, never linked from problem screens).
-- **Settings**, top to bottom: **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
-  - **Display name** (Phase 1): changed with **Edit** beside the name on your own profile page, not in Settings. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
-- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
+- **Settings**, top to bottom: **Profile** (the display name, and **Edit profile**); **Courses** (§2.2); **General** (checkboxes for **Handwriting pad** (§7.2), **Iterate Mode** with one per course signed up to (§6.4), and **Show rewards** (§13), each with a (?) beside it that says on hover, tap or focus what checking it does; no On/Off rows; then **Light mode color** and **Dark mode color**, menus of Default and the colors owned (§13.8)); **Marking key**: BYO key per provider (stored locally) with **Test key**, which lists the provider's models (nothing marked or charged) and says "Key works", "refused this key" or "Couldn't reach"; **Marking effort**; **Shift keys** ("Mobile only", editable on any device, §7.2).
+  - **Display name** (Phase 1): changed in the profile editor (§13.11), which **Settings** links to under **Profile**. 2–30 characters, no banned words (§14.2). Saving updates the account, the profile and the public mirror at once; leaderboards show it within five minutes (their cache). Email sign-ups choose it on the sign-up form. **Google sign-ups** get Google's name by default, so onboarding asks them to choose one (prefilled with Google's name) as its own first step, before the maths mark; existing Google accounts are asked once.
+- **Privacy Policy** (`/privacy`): opens without signing in, like the home page (§16.5b) (Google's sign-in screen links to it), and is linked under the login card and at the foot of Settings. It lists what's stored (account, profile picture, placement, progress, written answers with their paste signals, posts, reports, bans, last seen), what stays in the browser, what other students see, each outside service and what it receives (Firebase, Cloudflare, Sightengine, Groq, Gemini, MyScript, and the student's own provider with an own key), and how to ask for data to be seen or deleted (privacy@intellectify.net, within 30 days). **Update it with any change to what's stored or sent**, with its date.
 - **Students' own writing** (written answers, previews, history, discussion posts) keeps the line breaks they typed; authored content (questions, tutorials, solutions) uses normal Markdown paragraphs.
 - **Onboarding:** the display name (Google sign-ups), then the most recent maths mark, where it's from and the student's year (the starting tier, §5.3, and year group, §5.3a), then **Your courses** (§2.2), then **Iterate Mode** (a switch, default off, §6.4), then a **four-step tour**: the map (colors and shapes), tiers (bands), ranks (floors and gates) and the 0–100 score; **Skip** goes straight to the default course's map. All skills start Unranked.
 
 ### 16.5a Paper first
 - Questions at **Tier 3 and above**, and **every written question**, show a **"Paper first"** label: they are meant to be worked out on paper, then answered on the site.
-- The first time a student meets one, a one-time tip says so (and, for written questions, that the answer can be photographed). "Got it" dismisses it for good in that browser.
+- The first time a student meets one, a one-time tip says so (and, for written questions, that the answer can be photographed). "Got it" dismisses it for good, on every device.
 
 ### 16.5b Home page and search
 - **Home page** (`/`): signed in, it goes straight to the course map. A preview of the visitors' page that opens while signed in is at `/dev/home`. Signed out, it leads with what the site stands for: it was built out of a love for mathematics, philosophy, and problem solving, against the drift to definitions, recall and rote learning, worksheet tutoring and studying just to pass the test. It's in the site's own style, varied section by section so it doesn't read as a template, with plain sentences where something needs explaining (§16.1) and real content and live counts from the content files:
@@ -2284,28 +2304,42 @@ One public page per syllabus section (`/<course>/topics/<section>`), for searche
 ### 17.1a Hosting (implemented)
 - **One Worker** (`wrangler.jsonc`, `worker/index.ts`) serves `apps/web/build` as static files, the prerendered public pages included (§16.5b). `index.html` is the prerendered home page, so static assets run in `"none"` not-found mode: a path that isn't a file runs the Worker, which serves the app shell (`200.html`) with status 200, or a 404 under `/content/`, `/_app/` and `/mathlive/` and for anything but GET and HEAD. `/api/*`, the pages with link previews (§16.4c), `robots.txt` and `sitemap.xml` (§16.5b) and Firebase Auth's paths run Worker code first; every file, the tutorials included, is served without it.
 - **Sign-in domain:** the Firebase `authDomain` is **intellectify.net**, so Google's sign-in screen names our site. The Worker passes `/__/auth/*` and `/__/firebase/*` through unchanged to `intellectify-4357c.firebaseapp.com`, where Firebase's sign-in handler lives. This needs intellectify.net in Firebase Auth's authorized domains, and on the Google OAuth web client `https://intellectify.net` as a JavaScript origin and `https://intellectify.net/__/auth/handler` as a redirect URI. Previews and local dev sign in through intellectify.net too.
-- **API routes** take POST only (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
-- **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
-- **Builds:** Cloudflare Workers Builds, connected to the GitHub repository; Node 22 (`.node-version`). `main` deploys production (`npx wrangler deploy`). Other branches build a Worker Preview (`npx wrangler preview`) at `<preview name>.preview.intellectify.net`, built with `deploy-preview` context (no anonymous limit, §2.1a). Previews don't inherit production secrets: the same four are set once as the **Previews Base** (Worker settings, Variables and secrets), which each new Preview copies.
+- **API routes** take POST only, except `/api/picture` (others get 405; unknown `/api/*` paths 404). Marking reads question files from the Worker's own static files, never from the request or over HTTP.
+- **Secrets** (Worker settings): `GROQ_API_KEY`, `GEMINI_API_KEY`, `MYSCRIPT_APPLICATION_KEY`, `MYSCRIPT_HMAC_KEY`, `SIGHTENGINE_API_USER`, `SIGHTENGINE_API_SECRET`. Optional variables: `GROQ_MODELS`, `TRANSCRIBE_MODELS`, `FIREBASE_PROJECT_ID`. `MARK_SKIP_AUTH=1` is for local testing only.
+- **Builds:** Cloudflare Workers Builds, connected to the GitHub repository; Node 22 (`.node-version`). `main` deploys production (`npx wrangler deploy`). Other branches build a Worker Preview (`npx wrangler preview`) at `<preview name>.preview.intellectify.net`, built with `deploy-preview` context (no anonymous limit, §2.1a). Previews don't inherit production secrets: the same six are set once as the **Previews Base** (Worker settings, Variables and secrets), which each new Preview copies.
+- **Profile pictures** are kept in Durable Objects, one per student (`worker/lib/picture.ts`, [`change-of-state.md`](change-of-state.md) §11.1). The class is declared in `wrangler.jsonc` under `migrations` and reached through `ctx.exports`, so there is no binding or storage to set up, and each Preview gets its own empty store.
 - **Old address:** `intellectify-klkn.netlify.app` answers every path with a 301 to the same path on intellectify.net (`netlify.toml`). Browser storage and sign-ins belong to each address, so people sign in again once on the new one; an anonymous trial left on the old address isn't carried over.
 
 ### 17.2 Client-side logic
-- **Saved progress is never overwritten by a failed or stale load (implemented).** Progress that is later saved back (profile, course progress, achievements, Challenge progress, marking jobs) is read **from the server only**, never Firestore's local cache: at sign-in the app writes the "last seen" fields, which leaves a partial copy of the profile in the cache, and a cached read on a slow connection once returned that partial copy as the whole profile, resetting a student. Loading retries twice (after 0.6 s and 1.8 s; a read straight after switching from an anonymous session to a real account can go out with the old sign-in and be refused). If it still fails, that session saves nothing (no XP, daily record, public mirror, counters, skill states or achievements), skips onboarding, and a banner says so with the error code and a Reload button. XP is saved by increment; the daily record, the activity counters and the public mirror are saved whole, so before saving them the app reads the latest saved profile and keeps the newer daily record, the higher XP and, per period, the newer or larger counters: an out-of-date tab or device never lowers them. **Sign-in writes nothing until the profile has loaded:** the "last seen" name and email are saved only after the load, because written at sign-in, at the same moment, they let Firestore answer the load with just those few fields (it reran onboarding and granted a second visit bonus). The app also waits for Firebase to restore the session before deciding whether anyone is signed in, and a profile that looks new (no maths mark, never visited) is read once more, 1.5 s later, before it is believed. Two more guards: **Firestore rules refuse any write that lowers XP** on `users/{uid}` or `publicProfiles/{uid}` (the whole batch fails, so the counters saved with it are kept too), and the app **checks for a new deploy every minute** and loads it at the next page change, so a tab never keeps running an old version.
+- **Saved progress is never overwritten by a failed or stale load (implemented).** Progress that is later saved back (profile, course progress, achievements, Challenge progress, marking jobs) is read **from the server only**, never Firestore's local cache: at sign-in the app writes the "last seen" fields, which leaves a partial copy of the profile in the cache, and a cached read on a slow connection once returned that partial copy as the whole profile, resetting a student. Loading retries twice (after 0.6 s and 1.8 s; a read straight after switching from an anonymous session to a real account can go out with the old sign-in and be refused). If it still fails, that session saves nothing (no XP, daily record, public mirror, counters, skill states or achievements), skips onboarding, and a banner says so with the error code and a Reload button. XP is saved by increment; the daily record, the activity counters and the public mirror are saved whole, so before saving them the app reads the latest saved profile, keeps the newer daily record and the higher XP, and adds what was done here since the last save to the saved counters: an out-of-date tab or device never lowers them, and work on two devices is counted in full. XP that couldn't be saved is sent again. **Sign-in writes nothing until the profile has loaded:** the "last seen" name and email are saved only after the load, because written at sign-in, at the same moment, they let Firestore answer the load with just those few fields (it reran onboarding and granted a second visit bonus). The app also waits for Firebase to restore the session before deciding whether anyone is signed in, and a profile that looks new (no maths mark, never visited) is read once more, 1.5 s later, before it is believed. Two more guards: **Firestore rules refuse any write that lowers XP** on `users/{uid}` or `publicProfiles/{uid}` (the whole batch fails, so the counters saved with it are kept too), and the app **checks for a new deploy every minute** and loads it at the next page change, so a tab never keeps running an old version.
 Answer checking, θ updates, rank, gate and roll-up computation, question selection and achievement evaluation all run **on the client**. Results are then synced to Firestore. Firestore security rules ensure a user can only write their own documents.
+
+### 17.2a Several devices
+What a student does on one device shows on the others, and no device undoes another's work.
+
+- **Change mark:** every save of progress also stamps `changedAt` and `changedBy` (the tab's id) on `users/{uid}`. Each open page listens to that one document (server copies only). When another tab or device stamps it, each store reads just what it needs: skill states and marking jobs changed since the last read, the economy, achievements, an open Challenge and entered past papers. A hidden page waits until it's shown.
+- **Coming back** to a page (at most once a minute) or online reads the latest and sends whatever couldn't be saved.
+- **Timing:** settings show on other open devices within a second, purchases and picks within three, and answers, XP and ranks within about 15 (the batched save, §12.2).
+- **Changes show at once** and are held over the saved copy until the server confirms them; a failed one is sent again. Settings with an entry per course or marker save only the entry changed.
+- **Before an answer is scored,** the latest saved states of its skills are read (3-second limit), so it builds on answers given elsewhere.
+- **Display name:** the saved profile's name wins over the sign-in account's copy, so a save that fails halfway can't leave two names.
+- **Profile picture:** `pictureAt` changes with each save or removal, so an open profile page loads the new one.
+- **Kept per device on purpose:** the student's own marking key (§10.4), the question practice is showing and half-typed answers (§16.4d–e; syncing them would cost a write per question), attempts used on an unresolved question, the map or table view, the last Lemmas tab, and the keypad's open state and tab.
+- **Known limit:** two devices earning packs of the same era within the same few seconds can count one fewer, since pack counts keep the larger value.
 
 ### 17.3 Firestore data model (sketch)
 ```
-users/{uid}                                              profile, settings (incl. Iterate Mode per course), courses signed up to and the default course (§2.2), total XP (§12.4), year group and WACE Rewind (§5.3a)
+users/{uid}                                              profile, settings (incl. Iterate Mode per course), courses signed up to and the default course (§2.2), total XP (§12.4), year group and WACE Rewind (§5.3a), marking effort, handwriting pad, historyClearedAt, pictureAt, change mark (§17.2a)
 users/{uid}/ratings/{mode}                               Elo per game mode, written by functions only (§15.7)
 users/{uid}/courses/{course}                             rolled-up ranks (for the hidden buffer)
 users/{uid}/courses/{course}/skillStates/{skillId}       θ, rank, gateCounts[1..6], seen ids, counts
 users/{uid}/courses/{course}/responseSkillStates/{rsId}  θ, rank, gateCounts
-users/{uid}/courses/{course}/attempts/{attemptId}        question id/version/variant, answers, outcome, Δθ, ts
+users/{uid}/courses/{course}/attempts/{attemptId}        question id/version/variant, word picks, mode, answers, outcome, Δθ, ts
 users/{uid}/courses/{course}/challenges/{sectionId}      Section Challenge progress
 users/{uid}/courses/{course}/meta/achievements           achievement counters and earned dates (§12.1)
 users/{uid}/meta/economy                                 Lemmas earned/spent, theorems, institutes, Conjectures, packs, cards, cosmetics, titles (§13.10)
 users/{uid}/pastPapers/{course}                          self-marked past paper points per year and part (§8.7)
-users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3)
+users/{uid}/markingJobs/{jobId}          pending/complete, provider, result, effect, appeal, paste signals; submission, credit, keep/resubmit decision, next/previous job (§6.3), updatedAt, lease (§10.2)
 publicProfiles/{uid}                     display name, ranks, achievement points, leaderboard aggregates
 bans/{uid}                               at, until (null: no end), by; monthly problems and leaderboards (§12.2a)
 monthly/{course}-{yyyy-mm}-y{year}/students/{uid}   name, best milestones, points, submission counts, follow-up check, review (moderators only write it)
@@ -2334,7 +2368,7 @@ content/calendar/      <year>.yaml: term dates, semesters, exam periods (§8.6)
 content/cards/          <era>.yaml: collectible cards by era (§13.7)
 content/economy.yaml, achievements.yaml, response-skills.yaml, words.yaml, banned-words.txt
 scripts/               Change of State prototype (frontline_play.py) and the games the rules package is checked against (frontline_fixture.py); SymPy verification (verify_questions.py, verify_geometry.py); Lemma economy simulation (economy_sim.py, §13.3); archive look tokens (archive_tokens.py, §13.11); table of contents (spec_toc.py); targeted checks for `pnpm check` and CI (checks.mjs, checks-plan.mjs)
-worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, share-preview, robots)
+worker/                Cloudflare Worker: index.ts (routes), lib/ (mark, transcribe, ink, picture, share-preview, robots)
 netlify/               redirect page for the old Netlify address
 ```
 

@@ -2,7 +2,7 @@
 import type { Profile } from "./backend/types";
 
 export type Settings = Partial<
-  Pick<Profile, "showRewards" | "iterate" | "courses" | "defaultCourse" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews" | "effort" | "handwriting" | "historyClearedAt">
+  Pick<Profile, "showRewards" | "iterate" | "courses" | "defaultCourse" | "monthlyPledge" | "yearGroup" | "hideYear12" | "yearReviewDue" | "yearReviews" | "effort" | "handwriting" | "historyClearedAt" | "pictureAt">
 >;
 
 /** Settings that are maps: a change holds only the entries it touches, so it never undoes another device's. */

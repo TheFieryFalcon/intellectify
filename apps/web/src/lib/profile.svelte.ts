@@ -464,6 +464,11 @@ export class ProfileStore {
     await this.saveSettings(next);
   }
 
+  /** The picture was saved or removed: open pages on other devices load it again. */
+  async pictureChanged() {
+    await this.saveSettings({ pictureAt: Date.now() });
+  }
+
   /** The monthly problems' honor pledge (SPEC §8.6), agreed once before the first submission. */
   async pledgeMonthly() {
     await this.saveSettings({ monthlyPledge: Date.now() });

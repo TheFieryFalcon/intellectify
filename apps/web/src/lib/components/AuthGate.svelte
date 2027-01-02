@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { ANON_QUESTION_LIMIT } from "$lib/backend";
   import { session } from "$lib/session.svelte";
+  import { NAME_BANNED } from "$lib/names";
   import { findBanned, loadBannedWords } from "$lib/moderation";
 
   type Mode = "sign-up" | "sign-in";
@@ -36,7 +37,7 @@
     e.preventDefault();
     const backend = session.backend!;
     run(async () => {
-      if (mode === "sign-up" && findBanned(name, await loadBannedWords())) throw new Error("That name has a word that isn't allowed. Choose another.");
+      if (mode === "sign-up" && findBanned(name, await loadBannedWords())) throw new Error(NAME_BANNED);
       return backend.upgradeWithEmail(mode, name, email, password);
     });
   }

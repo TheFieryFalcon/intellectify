@@ -107,6 +107,12 @@
 <div class="wrap narrow">
   <h1>Settings</h1>
   {#if admin}<p class="admin"><a href="/admin/reports">Error reports</a> <a href="/admin/monthly">Monthly moderation</a> <a href="/admin/bans">Bans</a></p>{/if}
+  {#if session.user}
+    <section class="card row">
+      <div><h2>Profile</h2><span class="muted">{session.user.displayName}</span></div>
+      <a class="btn" href="/profile/{session.user.uid}?edit">Edit profile</a>
+    </section>
+  {/if}
   {#if session.user && profile?.loaded && courseList.length}
     <section class="card">
       <h2>Courses</h2>
@@ -265,6 +271,9 @@
 <style>
   h1 { margin: 0 0 14px; font-size: 26px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+  .card.row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .card.row div { min-width: 0; overflow-wrap: anywhere; }
+  .card.row .btn { flex: none; }
   h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 600; }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 14px; }
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }

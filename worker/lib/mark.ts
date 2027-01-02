@@ -65,13 +65,15 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 export const fail = (status: number, error: string, headers?: Record<string, string>) => json({ error }, status, headers);
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | null = null;
-/** Verify a Firebase ID token; returns the uid. */
-export async function verifyFirebaseToken(token: string, project: string): Promise<string> {
+/** Verify a Firebase ID token; returns what it says about the account. */
+export async function firebaseClaims(token: string, project: string) {
   jwks ??= createRemoteJWKSet(new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"));
   const { payload } = await jwtVerify(token, jwks, { issuer: `https://securetoken.google.com/${project}`, audience: project });
   if (!payload.sub) throw new Error("token has no subject");
-  return payload.sub;
+  return payload;
 }
+/** Verify a Firebase ID token; returns the uid. */
+export const verifyFirebaseToken = async (token: string, project: string): Promise<string> => (await firebaseClaims(token, project)).sub!;
 
 /** Only signed-in students (a valid Firebase ID token) may use the owner's key. Returns a 401, or null if allowed. */
 export async function authorize(req: Request, deps: Pick<Deps, "firebaseProject" | "verify">): Promise<Response | null> {
