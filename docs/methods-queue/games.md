@@ -65,6 +65,19 @@ All 22 games finished and none is blocked. Players are copies of one model, and 
 
 Changes 1, 2 and 6 only make the rules and orders clearer. Changes 3, 4 and 5 affect balance, so test them with more games first.
 
+## On Strait
+
+The games above were on random square grids. This one was on the game's own Strait map, with the three questions a turn that were the rule then.
+
+| Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
+|---|---|---|---|---|---|---|---|
+| 23 | 3 | 2027-01-02 03:15 | Bo (warmonger), points | 35 | Bo 36, Cal 21, Ada 7 | 708k | Ada sat on 3 cities behind a pact with Cal and banked Insight while Bo and Cal fought over the west. Cal led with 28 points on turn 17, then broke the pact on turn 20, the turn after the 75% alert, and took Ada's home with 144 troops. That stopped the science win but left the west open, and Bo went from 10 points to 30 by turn 22. On turn 27 Bo held 8 of 14 cities and both rival homes, enough for an outright win that Fall. Cal saw it and took Constantinople and Baghdad on turn 28. |
+
+- **Constantinople was worth fighting over:** it changed hands 8 times, more than any other city.
+- **The sea crossings and colonies went unused:** nobody researched Navigation or Colonies.
+- **The far east stayed neutral:** Hangzhou, Krakow, and Luoyang were never taken, and Samarkand, a start nobody had, fell only on turn 33. Ada started next to it all and stopped at 3 cities.
+- **Small raids decided most of the land:** 106 of 182 captures were by armies of 5 or fewer, 49 of them by a single troop.
+
 ## Needs the Owner
 
 None.
