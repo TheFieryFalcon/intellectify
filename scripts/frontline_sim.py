@@ -65,10 +65,10 @@ HOLD_BONUS = 1.0      # strength of each troop that holds its region (neither mo
 CAMPAIGN_PAY = {1: 3, 2: 9, 3: 18, 4: 30}
 CAMPAIGN_QUESTIONS = 1  # a turn (§15.4a)
 # Real students don't miss at random: Campaign bots drop to a tier they're sure of when a miss would hurt (careful_tier),
-# and an answer's luck is rolled twice, right if either roll is, so nobody has an extreme run of misses.
-LUCK_ROLLS = 2
+# and an answer's luck is rolled twice for half the pay each, so the average is the same but a blank turn is rarer.
+HALVES = True         # False: one roll for all of it
 CAREFUL = True
-SURE = 0.85           # how likely a careful answer has to be right
+SURE = 0.85           # how likely pay has to be for a careful student to count on it
 
 # ───────────────────────── Live Supply (§15.3) ─────────────────────────
 
@@ -276,6 +276,17 @@ TECHS = {  # cost, needs (§15.4a)
 
 # ───────────────────────── Game ─────────────────────────
 
+def rolls_of(pay: int) -> list[int]:
+    """What each roll of an answer's luck pays: half each, with the odd one on the first."""
+    return [pay - pay // 2, pay // 2] if HALVES else [pay]
+
+
+def sure_pay(pay: int, acc: float) -> int:
+    """The pay a careful student can count on: all of it, half, or none."""
+    rolls = rolls_of(pay)
+    return pay if acc ** len(rolls) >= SURE else min(rolls) if 1 - (1 - acc) ** len(rolls) >= SURE else 0
+
+
 @dataclass
 class Player:
     pid: int
@@ -359,7 +370,6 @@ class Game:
                 p.reserve += got
             return
         pay = CAMPAIGN_PAY
-        chance = {t: 1 - (1 - acc[t]) ** LUCK_ROLLS for t in pay}
         want_insight = any(t not in p.techs for t in p.strat.techs)
         share = p.strat.insight
         if p.strat.press_rush:
@@ -368,16 +378,17 @@ class Game:
             share = 0.0
         for _ in range(CAMPAIGN_QUESTIONS):
             as_insight = want_insight and self.rng.random() < share
-            tier = self.careful_tier(p, chance, as_insight) or max(pay, key=lambda t: pay[t] * chance[t])
-            p.missed = self.rng.random() >= chance[tier]
-            if not p.missed:
-                p.correct += 1
-                if as_insight:
-                    p.insight += pay[tier]
-                else:
-                    p.reserve += pay[tier]
-                    if "Printing Press" in p.techs:
-                        p.insight += pay[tier] // 2
+            tier = self.careful_tier(p, acc, as_insight) or max(pay, key=lambda t: pay[t] * acc[t])
+            rolls = rolls_of(pay[tier])
+            right = [n for n in rolls if self.rng.random() < acc[tier]]
+            p.missed = not right
+            p.correct += len(right) / len(rolls)
+            if as_insight:
+                p.insight += sum(right)
+            else:
+                p.reserve += sum(right)
+                if "Printing Press" in p.techs:
+                    p.insight += sum(right) // 2
         name, cost = self.next_tech(p)
         if name and p.insight >= cost:
             p.insight -= cost
@@ -394,17 +405,17 @@ class Game:
                 return t, SR_COST[len(self.players)] if t == "Scientific Revolution" else cost
         return None, 0
 
-    def careful_tier(self, p: Player, chance: dict[int, float], as_insight: bool) -> int | None:
+    def careful_tier(self, p: Player, acc: dict[int, float], as_insight: bool) -> int | None:
         """The tier a careful student takes when avoiding a miss matters more than the pay, or None when it doesn't."""
         if not CAREFUL:
             return None
-        sure = [t for t in CAMPAIGN_PAY if chance[t] >= SURE] or [1]
+        sure = {t: sure_pay(n, acc[t]) for t, n in CAMPAIGN_PAY.items()}  # what each tier can be counted on for
         if as_insight:  # one sure answer buys the next tech
             name, cost = self.next_tech(p)
-            enough = [t for t in sure if name and p.insight + CAMPAIGN_PAY[t] >= cost]
+            enough = [t for t in sure if name and p.insight + sure[t] >= cost]
             if enough:
                 return min(enough)
-        return max(sure) if p.missed or self.in_danger(p) else None
+        return max(sure, key=lambda t: sure[t]) if p.missed or self.in_danger(p) else None
 
     def in_danger(self, p: Player) -> bool:
         """An army next door could take one of the player's cities."""

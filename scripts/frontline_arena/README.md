@@ -29,7 +29,7 @@ Players get one agenda each, dealt round the seats: A scientist, B warmonger, C 
 
 4. Wait for the notifications. The game is finished when `run.sh` exits and `<G>/log.txt` ends with `DONE`. Each player then replies `done`.
 
-**Answers:** the script marks them. Each one's luck is rolled twice and it's right if either roll is, so an average student gets Tiers 1 to 4 right 99%, 98%, 91%, and 75% of the time. The rules ask players to take a lower tier when a miss would hurt.
+**Answers:** the script marks them. Each one's luck is rolled twice, and each roll that's right pays half: 95%, 85%, 70%, and 50% of the time for Tiers 1 to 4, an average student. The rules ask players to take a lower tier when a miss would hurt.
 
 ## Results
 
