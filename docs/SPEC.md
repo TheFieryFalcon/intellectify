@@ -2003,7 +2003,7 @@ Change of State's main mode, played at its own pace like an online game of Civil
 - **Who:** both players need Embassies, wherever they are on the map.
 - **Terms:** the proposal sets how long the alliance lasts and how punishing a betrayal is, and the other player accepts, declines or changes the terms and sends them back:
   - **Length:** 2–10 turns, or until ended;
-  - **Stake:** troops each ally puts up from their reserve, held aside while the alliance lasts (the proposer's when they propose, back to them if it's declined or changed; the other's when they accept, as much as their reserve holds);
+  - **Stake:** troops each ally puts up from their reserve, held aside while the alliance lasts (the proposer's when they propose, back to them if it's declined or changed; the other's when they accept, and nobody can offer or accept a stake bigger than their free reserve);
   - **Infamy:** 0–6 turns.
 - An agreed alliance, or an agreed end, takes effect when the turn resolves, and then everyone sees it (not its terms, until the game ends). Allies can't attack each other, or support an attack on each other.
 - **Breaking it:** either ally can break it as a secret order, in time to attack the same turn, and everyone sees who did when the turn resolves. The breaker's stake goes to the betrayed player, and the breaker is **Infamous** for the agreed turns: they can't make alliances, and the player they betrayed counts 1.2 times as strong against them, attacking or defending. On the turn of the break, whatever the Infamy, the betrayed player counts 1.5 times as strong against them.

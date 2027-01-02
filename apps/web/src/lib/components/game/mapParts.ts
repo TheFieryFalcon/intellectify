@@ -95,6 +95,10 @@ const HEAD = 20;
 export const SHAFT = 6;
 /** How far a line stays from what's written. */
 const CLEAR = 7;
+/** A point this much nearer one tile than the next is clear of the border between them. */
+const BESIDE = 24;
+/** From a tile's center to its corners, past which a point is in a mountain or the sea. */
+const CORNER = 96;
 /** How long one next door gets, and the space between points worked out along a line. */
 const LONG = 84;
 const STEP = 3;
@@ -122,6 +126,7 @@ export function arrows(sets: Partial<Record<Seat, Order[]>>[], at: Record<Region
       const [xs, ys] = [l.map((p) => p[0]), l.map((p) => p[1])];
       return { box: [Math.min(...xs) - 24, Math.min(...ys) - 24, Math.max(...xs) + 24, Math.max(...ys) + 24] as Box, points: l.filter((_, k) => k % 3 === 0) };
     });
+    const tiles = spots.map(([, c]) => c).filter((c) => far(c, center) < d / 2 + 150);
     const across: Point = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
     const off = (p: Point, by: number): Point => [p[0] + across[0] * by, p[1] + across[1] * by];
     const next = d < 200;
@@ -150,7 +155,9 @@ export function arrows(sets: Partial<Record<Seat, Order[]>>[], at: Record<Region
       if (best && score <= best.score) continue;
       const hit = points.filter((x) => over(x, CLEAR - 1)).length;
       const crowd = points.filter((x) => others.some((l) => x[0] > l.box[0] && x[0] < l.box[2] && x[1] > l.box[1] && x[1] < l.box[3] && l.points.some((y) => (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 < 576))).length;
-      score -= (hit * 3 + crowd * 2) * STEP;
+      // Further away, the straight line can run along a border, where it can't be told from the gap.
+      const edge = next ? 0 : points.filter((x) => onBorder(x, tiles)).length;
+      score -= (hit * 8 + crowd * 2 + edge) * STEP;
       if (!best || score > best.score) best = { points, score };
     }
     const points = best!.points;
@@ -179,6 +186,17 @@ export function arrows(sets: Partial<Record<Seat, Order[]>>[], at: Record<Region
     const whole = `${path([...side(SHAFT / 2), wing(HEAD / 2), tip, wing(-HEAD / 2), ...side(-SHAFT / 2).reverse()])}Z`;
     return { kind: o.kind, set, seat, troops: o.troops, line: path(shaft), head: `${path([tip, wing(HEAD / 2), wing(-HEAD / 2)])}Z`, whole, points: shown };
   });
+}
+
+/** Whether a point is on the border between two tiles, or too near to tell it from one. */
+export function onBorder(p: Point, centers: Point[]): boolean {
+  let [first, second] = [Infinity, Infinity];
+  for (const c of centers) {
+    const d = far(c, p);
+    if (d < first) [first, second] = [d, first];
+    else if (d < second) second = d;
+  }
+  return first < CORNER && second - first < BESIDE;
 }
 
 /** The arrow under the pointer, if there is one, so it can say how many troops it is. */

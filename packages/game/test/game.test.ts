@@ -183,12 +183,12 @@ describe("alliances", () => {
   const both = { techs: { [A]: ["Embassies"], [B]: ["Embassies"] } as Partial<Record<Seat, Tech[]>> };
   const terms = { turns: 2, stake: 5, infamy: 2 };
   it("starts when the turn resolves, and lasts the turns agreed", () => {
-    let s = must(offerAlliance(game({ ...both, reserve: [8, 3, 0] }), A, B, terms));
+    let s = must(offerAlliance(game({ ...both, reserve: [8, 6, 0] }), A, B, terms));
     expect(s.players[A]!.reserve).toBe(3);
     s = must(answerOffer(s, B, A, "ally", true));
     expect(alliance(s, A, B)).toBeUndefined();
     s = play(s).state;
-    expect(alliance(s, A, B)).toMatchObject({ stakes: [5, 3], ends: 2 });
+    expect(alliance(s, A, B)).toMatchObject({ stakes: [5, 5], ends: 2 });
     s = play(play(s).state).state;
     expect(s.alliances).toEqual([]);
     expect(s.players[A]!.reserve).toBe(8 + 2); // and the home's first Fall
@@ -197,6 +197,14 @@ describe("alliances", () => {
     expect(offerAlliance(game(), A, B, terms)).toEqual({ ok: false, why: "Ann needs Embassies" });
     const s = game({ ...both, reserve: [8, 0, 0] });
     expect(offerAlliance(s, A, B, terms, [{ kind: "place", at: "ur", troops: 6 }])).toEqual({ ok: false, why: "Only 2 in reserve" });
+  });
+  it("can't be accepted with a smaller reserve than the stake, or with troops already ordered", () => {
+    const short = must(offerAlliance(game({ ...both, reserve: [8, 3, 0] }), A, B, terms));
+    expect(answerOffer(short, B, A, "ally", true)).toEqual({ ok: false, why: "Only 3 in reserve" });
+    const s = must(offerAlliance(game({ ...both, reserve: [8, 6, 0] }), A, B, terms));
+    const at = Object.keys(s.owner).find((r) => s.owner[r] === B)!;
+    expect(answerOffer(s, B, A, "ally", true, [{ kind: "place", at, troops: 2 }])).toEqual({ ok: false, why: "Only 4 in reserve" });
+    expect(must(answerOffer(s, B, A, "ally", true)).players[B]!.reserve).toBe(1);
   });
   it("gives the stake back when an offer is declined, replaced, or taken back", () => {
     const s = must(offerAlliance(game({ ...both, reserve: [8, 8, 0] }), A, B, terms));

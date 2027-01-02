@@ -20,7 +20,7 @@ Everyone rolls a number from 1 to 100, and ties roll again. From the highest rol
    - `tech Cavalry` research a tech with Insight (see techs below).
    - `fort {R1}`, `colony {R3}`, `bomb {R1} {R2} 6`: need Star Forts, Colonies, Cannon.
    - `gift B 5` give up to 5 reserve troops to B.
-   - `ally B 6 3 2` propose an alliance to B: 6 turns (0 = until ended), stake 3 troops each from reserve (yours leaves your reserve when you propose; the other player puts up as much as their reserve holds when they accept), Infamy 2 turns (0-6). They answer on their next turn. `accept B`, `decline B`, `end B` (end by agreement, stakes back), `break B` (break now).
+   - `ally B 6 3 2` propose an alliance to B: 6 turns (0 = until ended), stake 3 troops each from reserve (yours leaves your reserve when you propose; the other player puts up the same when they accept, and can't accept with less free), Infamy 2 turns (0-6). They answer on their next turn. `accept B`, `decline B`, `end B` (end by agreement, stakes back), `break B` (break now).
 3. **Battles**: the strongest force in a region wins (attackers plus supports vs holders plus supports). The winner loses as many troops as the next strongest force had (keeps at least 1); the others are destroyed. Equal strength: standoff, attackers go back unharmed. Two armies swapping across the same border fight on the border first.
 4. **Fall** (every second turn): each city you hold pays 2 a year, +1 for every year held without a break, up to 5. It pays troops, or Insight if you've ordered `income insight` (switch back with `income troops`).
 

@@ -134,7 +134,7 @@ At zero, or if someone has left the page, the first free slot is taken, or the f
 
 ### 5.3 Between turns
 
-- **Last turn's arrows:** a toggle (**L**) that draws every move, support, and bombardment from last turn, faintly, while you plan. Off by default, and remembered.
+- **Last turn's arrows:** a toggle (**L**) that draws every move, support, and bombardment from last turn, in a paler color, while you plan. Off by default, and remembered.
 
 ### 5.4 Selecting
 
@@ -269,7 +269,7 @@ Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, 
 | Gift | Listed only |
 
 - **Pointing at an arrow** shows how many troops it is, **8 troops**.
-- **Arrows keep clear** of the names, numbers, and cities in the regions they join, and of each other. Next door, they run side by side over the border. Further, they bend around what's on the way.
+- **Arrows keep clear** of the names, numbers, and cities in the regions they join, and of each other. Next door, they run side by side over the border. Further, they bend around what's on the way, and never run along a border between two tiles.
 - **Support** asks who it backs, naming each army that could be there: **Bo, attacking**, **Cal, holding**. Backing your own move is the first choice.
 - **The list** in the right bar shows every order. Pointing at one highlights its arrow. Each can be changed or removed, and **Undo** (Ctrl+Z) steps back.
 - Troops without an order hold, and the list says so once: **The rest hold**.
@@ -342,7 +342,7 @@ Bo   Hit Ionia together?
 Opened from a player's row, in a panel over the map. Both players need Embassies, and without it the panel says who's missing it.
 
 - **Offer:** length (2 to 10 turns, or **Until ended**), stake, Infamy (0 to 6 turns), then **Offer alliance**. The stake leaves your reserve at once.
-- **Answer:** **Accept**, **Change terms**, or **Decline**, at any time.
+- **Answer:** **Accept**, **Change terms**, or **Decline**, at any time. Accepting takes the same stake, so **Accept** is off without that many troops free in your reserve: **Needs 5 troops, 3 in your reserve**.
 - **Current:** turns left, both stakes, Infamy, **Offer to end**, and **Break**.
 - **When it counts:** an accepted alliance, or an agreed end, takes effect when the turn resolves, so it never undoes orders already given.
 - **Break** is a secret order for this turn, and can be taken back until the turn resolves. Its sheet lists the price before you confirm: **Bo gets your stake, 12 troops**, **Infamous for 4 turns**, **Bo fights you at 1.5 times this turn**. Once it's in, attacks on them are allowed in the same turn.

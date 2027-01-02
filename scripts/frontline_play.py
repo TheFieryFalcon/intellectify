@@ -754,10 +754,12 @@ def order(g: dict, pid: int, pend: dict, line: str) -> str:
             if why:
                 g["proposals"].append(pr)  # still open
                 return why
-            mine = min(pr["stake"], free_reserve(g, pid, pend))  # as much as the reserve holds; theirs was taken on proposing
-            P[pid]["reserve"] -= mine
+            if free_reserve(g, pid, pend) < pr["stake"]:
+                g["proposals"].append(pr)  # still open
+                return f"the stake comes from your reserve; you have {free_reserve(g, pid, pend)} free"
+            P[pid]["reserve"] -= pr["stake"]  # theirs was taken on proposing
             ends = g["turn"] + pr["len"] - 1 if pr["len"] else None
-            g["alliances"].append({"a": who, "b": pid, "ends": ends, "stakes": [pr["stake"], mine], "infamy": pr["infamy"]})
+            g["alliances"].append({"a": who, "b": pid, "ends": ends, "stakes": [pr["stake"], pr["stake"]], "infamy": pr["infamy"]})
             g["log"].append(f"{season(g['turn'])}: {P[who]['name']} and {P[pid]['name']} are now allies")
             return "allied"
         elif cmd == "break":

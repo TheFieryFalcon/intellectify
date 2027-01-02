@@ -16,7 +16,7 @@ Anyone can make a promise in chat. An alliance is a promise with troops behind i
 | [Infamy](infamy) | Up to {{ally.maxInfamy}} turns, for whoever breaks it |
 
 - **Offering** takes your stake at once. It comes back if the offer is turned down or changed.
-- **Accepting** takes the same stake from the other player, or as much as their reserve has.
+- **Accepting** takes the same stake from the other player. You can't accept with less than that in your reserve.
 - **It starts when the turn resolves,** so it never undoes orders already given.
 - **Everyone sees who is allied.** The terms stay between the two of you until the game ends.
 

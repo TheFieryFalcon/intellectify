@@ -128,9 +128,11 @@ export function answerOffer(s: GameState, seat: Seat, other: Seat, kind: "ally" 
   }
   const blocked = allianceBlocked(state, seat, other);
   if (blocked) return no(blocked);
-  const mine = Math.min(offer.terms.stake, Math.max(0, remaining(state, seat, orders).reserve));
-  player(state, seat).reserve -= mine;
-  state.agreed.push({ seats: [other, seat], stakes: [offer.terms.stake, mine], terms: offer.terms });
+  const { stake } = offer.terms;
+  const free = Math.max(0, remaining(state, seat, orders).reserve);
+  if (stake > free) return no(`Only ${free} in reserve`);
+  player(state, seat).reserve -= stake;
+  state.agreed.push({ seats: [other, seat], stakes: [stake, stake], terms: offer.terms });
   state.proposals = state.proposals.filter((x) => x !== offer);
   return { ok: true, state };
 }

@@ -6,7 +6,7 @@
   let { arrow, color, faint = false }: { arrow: Arrow; color: string; /** Last turn's. */ faint?: boolean } = $props();
 </script>
 
-<g class="arrow {arrow.kind}" class:faint style:--c={color} style:--shaft="{SHAFT}px">
+<g class="arrow {arrow.kind}" class:faint style:--c={color} style:--pale="color-mix(in srgb, {color} 50%, var(--bg))" style:--shaft="{SHAFT}px">
   <path class="edge" d={arrow.whole} />
   <path class="line" d={arrow.line} /><path class="head" d={arrow.head} />
 </g>
@@ -18,5 +18,6 @@
   .support .line { stroke-dasharray: 10 5; }
   .bombard .line { stroke-dasharray: 3 5; }
   .head { fill: var(--c); }
-  .faint { opacity: 0.55; }
+  /* Paler but solid, so gaps and other arrows never show through. */
+  .faint :is(.line, .head) { --c: var(--pale); }
 </style>

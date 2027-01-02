@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAPS } from "$lib/game/maps";
-import { arrowAt, arrows, tile, type Point, written } from "./mapParts";
+import { readFileSync } from "node:fs";
+import { arrowAt, arrows, onBorder, tile, type Point, written } from "./mapParts";
 
 const drawn = MAPS[0]!;
 const at = Object.fromEntries(Object.entries(drawn.regions).map(([r, x]) => [r, x.at]));
@@ -40,5 +41,21 @@ describe("the map's drawing", () => {
       const nearest = Math.min(...points(a!.line).flatMap((p) => points(b!.line).map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))));
       expect(nearest, `${from} and ${to}`).toBeGreaterThan(13);
     }
+  });
+  it("never runs a long arrow along the border between two other tiles", () => {
+    const centers = Object.values(at);
+    for (const from of Object.keys(at))
+      for (const to of Object.keys(at)) {
+        const d = Math.hypot(at[from]![0] - at[to]![0], at[from]![1] - at[to]![1]);
+        if (d < 270 || d > 285) continue;
+        const [arrow] = arrows([{ 0: [{ kind: "move", from, to, troops: 3 }] }], at, boxes);
+        const on = arrow!.points.map((p) => (onBorder(p, centers) ? 1 : 0));
+        const longest = on.reduce<[number, number]>(([most, run], x) => [Math.max(most, x ? run + 1 : 0), x ? run + 1 : 0], [0, 0])[0];
+        // Points are 3 apart, and a side is 92.
+        expect(longest * 3, `${from} to ${to}`).toBeLessThan(70);
+      }
+  });
+  it("draws last turn's arrows solid, so nothing shows through them", () => {
+    expect(readFileSync(new URL("./MapArrow.svelte", import.meta.url), "utf8")).not.toMatch(/opacity/);
   });
 });

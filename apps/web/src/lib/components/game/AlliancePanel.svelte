@@ -13,7 +13,9 @@
   const sent = $derived(s.proposals.find((p) => p.from === board.you && p.to === seat));
   const agreed = $derived(s.agreed.find((a) => a.seats.includes(seat) && a.seats.includes(board.you)));
   const blocked = $derived(allianceBlocked(s, board.you, seat));
-  const free = $derived(Math.max(0, remaining(s, board.you, board.orders).reserve));
+  /** What you can stake, with what's already in an offer to them, which comes back when you change it. */
+  const reserve = $derived(Math.max(0, remaining(s, board.you, board.orders).reserve));
+  const free = $derived(reserve + (sent?.kind === "ally" ? sent.terms.stake : 0));
   const { minTurns, maxTurns, maxInfamy } = RULES.alliance;
   let ends = $state(true);
   let turns = $state(6);
@@ -77,9 +79,9 @@
   {#if blocked.includes("Embassies")}<div class="acts"><button class="btn" onclick={() => (board.panel = { kind: "techs" })}>Techs</button></div>{/if}
 {:else if offer?.kind === "ally" && !changing}
   <div data-tip="offer">{@render terms([["Lasts", length(offer.terms)], ["Stake each", plural(offer.terms.stake, "troop")], ["Infamy for breaking it", plural(offer.terms.infamy, "turn")]])}</div>
-  {#if free < offer.terms.stake}<p class="muted">You'd put up the {free} you have</p>{/if}
+  {#if reserve < offer.terms.stake}<p class="bad">Needs {plural(offer.terms.stake, "troop")}, {reserve} in your reserve</p>{/if}
   <div class="acts">
-    <button class="btn primary" onclick={() => (why = board.do.reply(seat, "ally", true, board.orders))}>Accept</button>
+    <button class="btn primary" disabled={reserve < offer.terms.stake} onclick={() => (why = board.do.reply(seat, "ally", true, board.orders))}>Accept</button>
     <button class="btn" onclick={() => change(offer.terms)}>Change terms</button>
     <button class="btn quiet" onclick={() => (why = board.do.reply(seat, "ally", false, board.orders))}>Decline</button>
   </div>

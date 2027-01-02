@@ -26,7 +26,7 @@ F.yes = lambda _prompt: True  # breaking an alliance asks first
 OUT = os.path.join(F.ROOT, "packages", "game", "test", "parity.json")
 # players, seed, and the game's own map if not a random grid: between them, every kind of win but last. Grids never
 # have room for a colony, so one game is on Strait.
-GAMES = [(3, 4), (4, 3), (4, 9, "strait"), (5, 24), (6, 3), (7, 16)]
+GAMES = [(3, 4), (4, 3), (4, 21, "strait"), (5, 24), (6, 3), (7, 16)]
 WANTS = ["Embassies", "Navigation", "Cavalry", "Printing Press", "Cannon", "Star Forts", "Colonies", "Post Roads"]
 
 
@@ -95,7 +95,7 @@ def one_turn(g: dict, rng: random.Random, scholar: list[bool]) -> dict:
         for b in diplomats:
             if a < b and not {a, b} & broke and not F.ally_blocked(g, a, b) and rng.random() < 0.3:
                 ln, stake, inf = rng.choice([0, 2, 3, 5]), rng.randint(0, 4), rng.randint(0, 6)
-                if F.order(g, a, pend[a], f"ally {P[b]['letter']} {ln} {stake} {inf}").startswith("proposed"):
+                if F.free_reserve(g, b, pend[b]) >= stake and F.order(g, a, pend[a], f"ally {P[b]['letter']} {ln} {stake} {inf}").startswith("proposed"):
                     assert F.order(g, b, pend[b], f"accept {P[a]['letter']}") == "allied"
                     if ln:
                         g["alliances"][-1]["ends"] += 1
