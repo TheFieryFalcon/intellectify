@@ -1674,10 +1674,10 @@
   rating: 1480
   responseSkills: { calculation: 1430, reasoning: 1470, reading: 1440 }
   variants:
-    - { V: 20, d: 1, T: 4, t: '2.5', b: '1.5', h: '18.75', w: second }
-    - { V: 30, d: 2, T: 6, t: '4', b: '2', h: '40', w: seconds }
-    - { V: 25, d: 1, T: 5, t: '3', b: '2', h: '30', w: second }
-    - { V: 30, d: 1, T: 6, t: '3.5', b: '2.5', h: '43.75', w: second }
+    - { V: 20, d: 1, T: 4, t: '2.5', w: second }
+    - { V: 30, d: 2, T: 6, t: '4', w: seconds }
+    - { V: 25, d: 1, T: 5, t: '3', w: second }
+    - { V: 30, d: 1, T: 6, t: '3.5', w: second }
   stem: |
     A machine throws balls straight up from the ground. Each ball is $h = {{V}}t - 5t^2$ meters above the ground, $t$ seconds after it is thrown, until it lands. A second ball is thrown {{d}} {{w}} after the first.
   parts:
@@ -1686,27 +1686,20 @@
         How many seconds after the *first* ball is thrown are the two balls at the same height above the ground, while both are in the air?
       rating: 1480
       answer: { type: numeric, key: '{{t}}' }
-    - id: b
-      prompt: |
-        How high are they then, in meters?
-      rating: 1400
-      answer: { type: numeric, key: '{{h}}' }
   solution: |
-    **(a)** Factorize: $h = 5t({{T}} - t)$. So each ball is in the air for {{T}} seconds, and its height is the same at two times that are equally far from the middle of its flight. These two times add to {{T}}.
+    Factorize: $h = 5t({{T}} - t)$. So each ball is in the air for {{T}} seconds, and its height is the same at two times that are equally far from the middle of its flight. These two times add to {{T}}.
 
     Suppose that the first ball has been in the air for $t$ seconds. Then the second has been in the air for $t - {{d}}$ seconds. The heights are equal, and the times are different, so the times add to {{T}}:
     $$t + (t - {{d}}) = {{T}} \quad\Rightarrow\quad t = {{t}}.$$
 
     (Solving ${{V}}t - 5t^2 = {{V}}(t - {{d}}) - 5(t - {{d}})^2$ gives the same answer, because the $t^2$ terms cancel.)
-
-    **(b)** The first ball is at $5 \times {{t}} \times ({{T}} - {{t}}) = {{h}}$ meters. The second has been in the air for {{b}} seconds, and is at the same height.
   verify: |
     def answers(V, d, **rest):
         t = symbols("t", real=True)
         h = lambda s: V*s - 5*s**2
         s = solve(h(t) - h(t - d), t)
         assert len(s) == 1 and d < s[0] < Rational(V, 5)
-        return {"a": s[0], "b": h(s[0])}
+        return {"a": s[0]}
 
 # Rating: factorizes the difference of two graphs with letters and reads its sign; nearest anchor: a lemma proved on the way (Tier 4, near 1560).
 - id: meth.functions.quadratic-graphs.meetings-that-never-move
@@ -1735,7 +1728,7 @@
       rubric:
         criteria:
           - { id: equate, description: "Sets the two expressions equal and collects terms, to get (a − c)x² = a − c or an equal equation", points: 1, dimension: reasoning }
-          - { id: divide, description: "Divides by a − c, saying that it isn't 0, and concludes that x = 1 or x = −1 only", points: 1, dimension: proof }
+          - { id: divide, description: "Divides by a − c, saying that it isn't 0 (or factorizes), and concludes that x = 1 or x = −1 only", points: 1, dimension: proof }
     - id: c
       prompt: |
         Suppose also that $a > c$. For which values of $x$ is the graph of $y = ax^2 + bx + c$ below the graph of $y = cx^2 + bx + a$? Prove your answer.
@@ -1765,13 +1758,13 @@
         assert factor(first - second - (a - c)*(x**2 - 1)) == 0
         return {"a": solve(first - second, x)}
 
-# Rating: one idea, that parallel chords have midpoints in one vertical line, with parts leading to it; nearest: Specialist questions near 1660.
+# Rating: one idea, that each pair of parallel sides gives an equation between the corners, with the gradient given by part (a); nearest: Specialist questions near 1650.
 - id: meth.functions.quadratic-graphs.no-parallelogram-on-a-parabola
   title: "No Parallelogram on a Parabola"
   skills: { primary: meth.functions.quadratic-graphs }
   subsection: "General form"
-  rating: 1740
-  responseSkills: { reasoning: 1730, proof: 1730 }
+  rating: 1710
+  responseSkills: { reasoning: 1700, proof: 1700 }
   stem: |
     The straight line segment between two points of a parabola is called a *chord*. This question is about the parabola $y = ax^2 + bx + c$, where $a \ne 0$.
   parts:
@@ -1786,36 +1779,28 @@
           - { id: factor, description: "Factorizes q² − p² and divides by q − p to reach the result", points: 1, dimension: reasoning }
     - id: b
       prompt: |
-        Prove that if two chords are parallel, the line through their midpoints is vertical, or the midpoints are the same point.
-      marks: 2
-      rating: 1580
-      rubric:
-        criteria:
-          - { id: equal, description: "Sets the gradients equal and deduces p + q = r + s, because a isn't 0", points: 1, dimension: reasoning }
-          - { id: midpoint, description: "Says that the midpoints have the x-coordinates (p + q)/2 and (r + s)/2, which are equal", points: 1, dimension: proof }
-    - id: c
-      prompt: |
         Prove that there is no parallelogram with all four of its corners on the parabola.
-      marks: 3
-      rating: 1740
+      marks: 4
+      rating: 1710
       rubric:
         criteria:
-          - { id: suppose, description: "Supposes there is one, and uses a pair of opposite sides that are parallel and equal in length", points: 1, dimension: proof }
-          - { id: width, description: "Deduces that the two chords cover the same horizontal distance, as well as having the same middle", points: 1, dimension: reasoning }
-          - { id: same, description: "Concludes that they would be the same chord, which is impossible", points: 1, dimension: proof }
+          - { id: suppose, description: "Supposes there is one, and names the x-coordinates of its four corners", points: 1, dimension: proof }
+          - { id: parallel, description: "Uses part (a) for two parallel sides to get an equation such as p + q = r + s, because a isn't 0", points: 1, dimension: reasoning }
+          - { id: second, description: "Gets a second equation from the other two sides being parallel, from opposite sides having equal length, or from the diagonals having the same midpoint", points: 1, dimension: reasoning }
+          - { id: contradiction, description: "Deduces that two of the corners would be the same point, which is impossible, and concludes", points: 1, dimension: proof }
   solution: |
     **(a)** The difference of the heights is $(aq^2 + bq + c) - (ap^2 + bp + c) = a(q^2 - p^2) + b(q - p)$. So the gradient is
     $$\frac{a(q - p)(q + p) + b(q - p)}{q - p} = a(p + q) + b.$$
 
-    **(b)** Let one chord go from $x = p$ to $x = q$, and the other from $x = r$ to $x = s$. If they are parallel, their gradients are equal:
+    **(b)** Suppose that there is such a parallelogram. Go around it, and let the $x$-coordinates of its corners be $p$, $q$, $r$ and $s$, in this order. The parabola has only one point for each value of $x$, so these are four different numbers.
+
+    The side from $p$ to $q$ is parallel to the side from $r$ to $s$. Both are chords, so by part (a),
     $$a(p + q) + b = a(r + s) + b \quad\Rightarrow\quad p + q = r + s,$$
-    because $a \ne 0$. The midpoints of the chords have the $x$-coordinates $\dfrac{p + q}{2}$ and $\dfrac{r + s}{2}$, and these are equal. So the midpoints are on the same vertical line, or they are the same point.
-
-    **(c)** Suppose that there is such a parallelogram. Take two opposite sides. They are chords of the parabola, and they are parallel and equal in length. Let them go from $x = p$ to $x = q$ and from $x = r$ to $x = s$, with $p < q$ and $r < s$. (No side is vertical, because the parabola has only one point for each value of $x$.)
-
-    Two segments with the same gradient and the same length cover the same horizontal distance, so $q - p = s - r$. By part (b), also $q + p = s + r$. Add the two equations: $2q = 2s$, so $q = s$. Then $p = r$ too.
-
-    So the two sides are the same chord. But opposite sides of a parallelogram are different. This is a contradiction, so there is no such parallelogram.
+    because $a \ne 0$. The side from $q$ to $r$ is parallel to the side from $s$ to $p$, so in the same way
+    $$q + r = s + p.$$
+    Take the second equation away from the first:
+    $$p - r = r - p \quad\Rightarrow\quad 2p = 2r \quad\Rightarrow\quad p = r.$$
+    But $p$ and $r$ are different. This is a contradiction, so there is no such parallelogram.
 
 # Rating: writes the side of a square in two ways and rejects a negative solution; nearest anchor: tape vowels together (1450).
 - id: meth.functions.quadratic-graphs.square-under-a-parabola
