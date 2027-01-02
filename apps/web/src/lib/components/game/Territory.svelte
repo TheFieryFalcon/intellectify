@@ -72,7 +72,7 @@
   .drop { stroke: var(--edge); stroke-dasharray: 2 4; }
   .now { stroke: var(--ink); stroke-width: 2; }
   .cross { stroke: var(--ink); stroke-opacity: 0.5; }
-  .tip { position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; font-size: 13px; pointer-events: none; }
+  .tip { outline-width: 1px !important; position: absolute; top: 18px; display: grid; gap: 2px; padding: 8px 11px; min-width: 110px; max-width: 220px; font-size: 13px; pointer-events: none; }
   .tip span { display: flex; align-items: center; gap: 5px; }
   .tip i { margin-left: auto; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
   .tip em { font-style: normal; color: var(--muted); }

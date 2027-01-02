@@ -17,6 +17,6 @@
 
 <style>
   .tip { pointer-events: none; }
-  rect { fill: var(--region, var(--surface)); stroke: var(--bg); stroke-width: 4; }
+  rect { fill: var(--region, var(--surface)); stroke: var(--bg); stroke-width: 1; }
   text { font-size: 15px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; fill: var(--ink); }
 </style>
