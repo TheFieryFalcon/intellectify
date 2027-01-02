@@ -82,8 +82,9 @@ The map appears with the starts marked. Players pick in a random order, **30 sec
 
 ### 5.1 Geography
 
-- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. A region is named after a place that was a hub of thought by the Enlightenment (Ur, Baghdad, Vienna). Where it lies on the map says nothing about where it was.
-- **Names** come from the pool in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
+- **Invented geography with real names.** Each region is one **hexagon tile**, and the map's shape is irregular: ragged coasts, bays, islands, and narrow crossings, never a full grid. Mountains are tiles nobody can enter, and seas and lakes are where there are no tiles. Flat color throughout. Where a place lies on the map says nothing about where it was.
+- **Cities have city names, and other regions have region names:** Ur, Baghdad, and Florence are cities, and Sumer, Persia, and Tuscany aren't. All were hubs of thought by the Enlightenment. A region that becomes a colony keeps its name, so orders, chat, and history still match the map.
+- **Names** come from the lists in Appendix A. On one map, no two names share their first three letters, and none is longer than 14 characters, so chat can find them and labels fit.
 - **Borders show who touches whom.** Two regions border each other when their tiles share a side, so a region has at most six neighbors. Hexagons never meet only at a point, so adjacency is never in doubt. Sea crossings (Navigation) are dotted lines, drawn once you have the tech or when you turn them on. None lands on a start, so a home is never taken by sea without a turn's warning.
 - **Size:** every region fits its marker and name inside it when the whole map fits a 1280 × 720 laptop window.
 
@@ -123,17 +124,17 @@ Laptop: scroll to zoom, drag empty map to pan, **F** to fit, **H** for your home
 
 `content/change-of-state/maps/strait.json`, previewed at `/dev/maps`.
 
-Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Edessa** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Merv, Croton and Ujjain, Memphis and Damascus.
+Two coasts, 45 regions, 15 cities (5 starts and 10 city-states), and 4 mountains. By land, only two single regions join the coasts: **Armenia** in the north, which is open, and **Constantinople** in the south, a city-state. Three sea crossings join them too, one in each stretch of water: Leiden and Khorasan, Sicily and Sogdia, Cyrenaica and Syria.
 
 | Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 3 players | With 4 |
 |---|---|---|---|---|---|
 | Paris | Northwest corner | 2, 2 | Florence, 4 | 0.90 | 1.06 |
 | Florence | West coast | 2, 4 | Paris, 4 | 0.96 | 0.86 |
-| Samarkand | East, by Edessa: rich, with five borders | 3, 4 | Baghdad, 4 | 1.02 | 0.87 |
+| Samarkand | East, by Armenia: rich, with five borders | 3, 4 | Baghdad, 4 | 1.02 | 0.87 |
 | Alexandria | Southwest corner: quiet and poor | 0, 2 | Baghdad, 5 | 1.03 | 1.12 |
 | Baghdad | Southeast, near Constantinople | 3, 3 | Samarkand, 4 | 1.09 | 1.09 |
 
-Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Four regions can take a colony from the start: Croton, Rhodes, Edessa, and Babylon. People haven't played it yet.
+Wins are against a fair share (1.00), from 6,000 bot games at each number of players, with starts given at random. Four regions can take a colony from the start: Sicily, Macedon, Armenia, and Chaldea. People haven't played it yet.
 
 ## 6. Screens
 
@@ -150,7 +151,7 @@ The site header gives way to the game's own bar, to leave the map the height.
 | (Bo)  21  |                                          | 1 Supply  |
 |  ally, 3  |                                          | 2 Orders  |
 | (Cal) 24 ✓|                                          |           |
-| (Dev)  9  |                  MAP                     | Ur → Samos|
+| (Dev)  9  |                  MAP                     | Ur → Ionia|
 |           |                                          |  Move 8   |
 |-----------|                                          | Place 5   |
 | CHAT, 30% |                                          |  Elea     |
@@ -179,7 +180,7 @@ One row each, by score: picture, name, score, cities, reserve, techs count, and 
 |         MAP          |
 |                      |
 |----------------------|
-| Ur → Samos   Move 8  |
+| Ur → Ionia   Move 8  |
 | Place 5      Elea    |
 |       [Submit]       |
 |----------------------|
@@ -234,12 +235,12 @@ Selecting your own region twice opens **Place**, and also **Fort**, **Colony**, 
 
 A lobby setting for the whole table, fixed once the game starts.
 
-**On.** The order sheet and the list show what an order does against what's visible. Ur has 12 troops, and Cal has 5 in Samos and 9 next door in Miletus:
+**On.** The order sheet and the list show what an order does against what's visible. Ur has 12 troops, and Cal has 5 in Ionia and 9 next door in Caria:
 
 ```
-Ur → Samos            Move 12
-If nobody else acts   You take Samos, 7 left
-If Cal backs Samos    Cal holds, 2 left
+Ur → Ionia            Move 12
+If nobody else acts   You take Ionia, 7 left
+If Cal backs Ionia    Cal holds, 2 left
 Ur is left empty      Bo can bring 6
 ```
 
@@ -283,9 +284,9 @@ Ur is left empty      Bo can bring 6
 The **Order** button in the message box attaches up to four orders, made on the map in the usual way, for the other player or as a statement of your own:
 
 ```
-Bo   Hit Samos together?
-     You   Move 8     Elea → Samos
-     Me    Support 6  Ur → Samos
+Bo   Hit Ionia together?
+     You   Move 8     Lucania → Ionia
+     Me    Support 6  Ur → Ionia
      [Show on map]  [Add to my orders]
 ```
 
@@ -472,7 +473,7 @@ Opened from the top bar, over the map.
 ## 14. How it's built
 
 - **Rendering:** the map is one SVG, with regions as paths, and arrows and markers in layers above. 54 regions and some 60 arrows need no canvas.
-- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1.
+- **Map files:** `content/change-of-state/maps/`: each region's tile (column and row), mountains, sea crossings, starts, and city-states. Borders are worked out from the tiles (`packages/game/src/hex.ts`), so they can't disagree with the picture. Tests check that every region is reachable, no crossing lands on a start, and names follow §5.1, each from the right list in Appendix A.
 - **Rules in one place:** `packages/game`, pure TypeScript: legal orders, threats, forecasts, and turn resolution. The client uses it for forecasts and checks, and the Worker for the real result, so the two can't disagree. Its numbers sit in `src/rules.ts`, which the manual also reads. Its tests replay whole games from the Python prototype (`scripts/frontline_fixture.py`) and compare every turn.
 - **Live connection:** one Cloudflare **Durable Object** per game, over a hibernating WebSocket. It carries typing, Ready, the line-up, and start picks with their timer, and tells open pages when something changed. It also takes submissions one at a time, so two last players submitting together resolve the turn once. Within the free plan's limits (100,000 requests a day, incoming messages counted 20 to 1).
 - **Stored in Firestore** (SPEC §15.6): game state, orders, messages, and notes. Orders, notes, and alliance terms are readable only by those they belong to until the game ends, enforced in the rules, not hidden by the interface.
@@ -483,7 +484,7 @@ Opened from the top bar, over the map.
 ## 15. Accessibility
 
 - **Keyboard:** every region, order, and panel can be reached. Arrow keys move between neighbors, **/** finds a region by name, Enter selects, and Escape closes.
-- **Screen readers:** a region reads as "Samos, Cal, city, 5 troops, threatened by 12, borders Ur, Elea, and Miletus". Orders are a real list, and results are announced as text.
+- **Screen readers:** a region reads as "Samos, Cal, city, 5 troops, threatened by 12, borders Sumer, Lucania, and Caria". Orders are a real list, and results are announced as text.
 - **Contrast** is AA for all text on the map, over every tint, light and dark.
 - **Reduced motion** is covered for the line-up, replay, and every effect.
 
@@ -524,18 +525,6 @@ Chosen here without being asked about:
 - **Narrow scopes run out of questions** in long games (§4.1).
 - **Win warnings may make outright wins too rare.** Run more test games with them before release.
 
-## Appendix A: Region names
+## Appendix A: Names
 
-| Area | Names |
-|---|---|
-| Mesopotamia and Persia | Ur, Babylon, Nineveh, Nippur, Baghdad, Basra, Isfahan, Nishapur, Maragheh, Gundeshapur |
-| Central Asia | Samarkand, Bukhara, Merv, Balkh |
-| South Asia | Taxila, Nalanda, Ujjain, Varanasi, Vikramashila |
-| East Asia | Luoyang, Hangzhou, Kaifeng, Qufu, Linzi, Kyoto |
-| Egypt and Africa | Alexandria, Memphis, Heliopolis, Cairo, Fez, Kairouan, Timbuktu |
-| Greek world | Athens, Miletus, Samos, Elea, Croton, Syracuse, Ephesus, Rhodes, Pergamon |
-| Levant and Anatolia | Damascus, Harran, Edessa, Constantinople |
-| Iberia and Italy | Cordoba, Toledo, Salamanca, Coimbra, Bologna, Padua, Florence, Salerno, Venice |
-| Western and northern Europe | Paris, Chartres, Oxford, Leiden, Edinburgh, York, Uppsala, Basel |
-| Central Europe | Vienna, Prague, Krakow, Heidelberg, Göttingen, Königsberg |
-| Americas | Texcoco, Tikal, Copán |
+`content/change-of-state/names.json` lists the city names (Ur, Baghdad, Florence) and the region names (Sumer, Persia, Tuscany) that maps may use.
