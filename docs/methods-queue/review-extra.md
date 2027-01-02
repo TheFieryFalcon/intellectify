@@ -2,7 +2,7 @@
 
 Rules: `docs/methods-queue/README.md`.
 
-Claim: 2027-01-02 15:32
+Claim: free
 
 | Skill and batch time | Reviewed (UTC) | Questions checked | Fixes made |
 |---|---|---|---|
@@ -320,6 +320,15 @@ Claim: 2027-01-02 15:32
 | `meth.sequences.growth`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 2, and no answers were wrong: `towns-that-swap-people` was `tanks-that-trade` in `meth.sequences.geometric` with another story, so `first-years-cost-the-most` (1560) replaces it (written in this review, so nobody else has solved it); part (a) of `doubled-by-then` was the Section Challenge proof `always-at-least-doubles`, so `best-order-for-three-rates` (1620) replaces it (also written in this review, so nobody else has solved it) |
 | `meth.differentiation.derivative-meaning`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `gradient-graph-touches-the-axis` was `from-the-graph-of-the-derivative` in `meth.differentiation.curve-sketching` with one number changed (it wasn't wrong), so `three-tangents-and-a-chord` (1470) replaces it (written in this review, so nobody else has solved it) |
 | `meth.differentiation.tangents`, 2026-12-24 23:12 | 2027-01-02 14:39 | 5 | 1: `gradients-at-three-zeros` was the question with the same name in `meth.differentiation.polynomial-derivatives` (it wasn't wrong), so `line-joining-parallel-tangents` (1570) replaces it (written in this review, so nobody else has solved it). The skill still has 6 at Tier 5 |
+| Probability rules, geometric, growth, derivative meaning and tangents replacements (second solver) | 2027-01-02 15:35 | 7, all variants: `habits-that-must-overlap`, `never-equally-spaced`, `robot-that-keeps-turning-left`, `first-years-cost-the-most`, `best-order-for-three-rates`, `three-tangents-and-a-chord` and `line-joining-parallel-tangents` | 0 |
+| `meth.further-differentiation.second-derivative`, 2026-12-24 23:12 | 2027-01-02 15:35 | 5 | 3, and no answers were wrong: `polynomial-from-its-gradient-squared` had the equation of `square-of-the-derivative` in `meth.differentiation.polynomial-derivatives`, so `known-only-by-its-equation` (1530) replaces it (written in this review, so nobody else has solved it); the rubric of `pinned-at-both-ends` (b) left out the proof with the integral of p′; the rubric of `one-ball-seen-from-another` (a) left out writing out both velocities |
+| `meth.integrals.total-change`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 1: the rubric of `a-rate-with-a-partner` (b) left out the proof that adds two areas. No answers were wrong |
+| `meth.logarithms.log-models`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 0 |
+| `meth.continuous.expectation`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 1: the rubric of `every-uniform-is-the-same` (a) left out the proof from the mean and standard deviation of Z. No answers were wrong |
+| `meth.differentiation.first-principles`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 2, and no answers were wrong: the solution of `step-of-one-over-n` ended with "6 = 6" in one variant; the rubric of `ratio-of-percentage-changes` (b) left out the proof that expands (1 + δx/x)ⁿ |
+| `meth.discrete.binomial-problems`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 2, and no answers were wrong: `a-probability-you-dont-need` was `split-does-not-depend-on-p` in `meth.discrete.binomial` with other numbers, so `every-test-was-clear` (1590) replaces it (written in this review, so nobody else has solved it); part (a) of `no-more-than-the-mean` was part (a) of `mean-limits-the-chance` in `meth.discrete.binomial`, so `how-good-is-the-estimate` (1720) replaces it (also written in this review, so nobody else has solved it) |
+| `meth.discrete.expectation`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 2, and no answers were wrong: `three-facts-three-unknowns` was the section quiz question `three-probabilities-from-two-facts` with a 3 in place of the 2, so `one-prize-gets-bigger` (1440) replaces it (written in this review, so nobody else has solved it); the rubric of `someone-reaches-the-average` (b) left out the proof that leaves out the 1 and splits the other nine numbers into three groups |
+| `meth.further-differentiation.product-quotient`, 2026-12-24 23:47 | 2027-01-02 15:35 | 5 | 1: `keeping-a-photo-sharp` was `image-in-a-lens` in `meth.further-differentiation.combined-rules` (it wasn't wrong), so `two-fractions-one-rule` (1530) replaces it (written in this review, so nobody else has solved it) |
 
 ## Needs the Owner
 
