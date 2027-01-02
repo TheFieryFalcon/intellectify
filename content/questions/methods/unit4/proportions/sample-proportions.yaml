@@ -1682,126 +1682,135 @@
         return {"a": N(r[p], 15), "b": N(r[p]*(1 - r[p])/r[s]**2, 15)}
 
 # Rating: a two-stage probability, run backward from a sample, then the spread of a changed variable compared with the usual one; nearest anchor: Specialist questions near 1640.
-- id: meth.proportions.sample-proportions.a-coin-that-keeps-secrets
-  title: "A Coin That Keeps Everyone's Secret"
+- id: meth.proportions.sample-proportions.a-test-with-false-alarms
+  title: "A Plant Test With False Alarms"
   skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.linear-changes] }
   subsection: "Mean and standard deviation of p̂"
   rating: 1640
   responseSkills: { calculation: 1590, reasoning: 1630, reading: 1600, synthesis: 1630 }
   variants:
-    - { n: 400, x: 248, h: '0.62', e: '0.24', p: '0.2', r: '6', k: '\sqrt{6}' }
-    - { n: 500, x: 320, h: '0.64', e: '0.28', p: '0.25', r: '5', k: '\sqrt{5}' }
-    - { n: 300, x: 171, h: '0.57', e: '0.14', p: '0.1', r: '11', k: '\sqrt{11}' }
-    - { n: 600, x: 438, h: '0.73', e: '0.46', p: '0.5', r: '3', k: '\sqrt{3}' }
+    - { n: 400, x: 112, h: '0.28', e: '0.1', p: '0.05', r: '6', k: '\sqrt{6}' }
+    - { n: 500, x: 150, h: '0.3', e: '0.125', p: '0.25', r: '2', k: '\sqrt{2}' }
+    - { n: 300, x: 72, h: '0.24', e: '0.05', p: '0.125', r: '3', k: '\sqrt{3}' }
+    - { n: 250, x: 80, h: '0.32', e: '0.15', p: '0.025', r: '11', k: '\sqrt{11}' }
   stem: |
-    A researcher wants to know what proportion $p$ of a large population has ever stolen something from a store. People may not want to admit it. So each person in a random sample of $n$ people tosses a fair coin in secret.
+    A cheap test for a plant disease is always positive for a plant that has the disease. But it is also positive for 20% of the plants that *don't* have it.
 
-    - If it lands heads, the person says "yes", whatever the truth is.
-    - If it lands tails, the person answers truthfully.
-
-    Nobody can tell why a person said "yes", so suppose that everyone follows the rules. Let $\hat{y}$ be the proportion of the sample who say "yes".
+    A proportion $p$ of the plants on a very large farm have the disease. The farmer tests a random sample of $n$ plants. Let $\hat{y}$ be the proportion of the sample that test positive.
   parts:
     - id: a
       prompt: |
-        Find the probability that a person in the sample says "yes", in terms of $p$.
-      rating: 1500
-      answer: { type: expression, key: '\frac{1 + p}{2}', vars: { p: { domain: [0.05, 0.95] } } }
+        Find the probability that a plant in the sample tests positive, in terms of $p$.
+      rating: 1480
+      answer: { type: expression, key: '0.2 + 0.8p', vars: { p: { domain: [0.05, 0.95] } } }
     - id: b
       prompt: |
-        In a sample of {{n}} people, {{x}} say "yes". Estimate $p$.
+        In a sample of {{n}} plants, {{x}} test positive. Estimate $p$.
       rating: 1530
       answer: { type: numeric, key: '{{e}}' }
     - id: c
       prompt: |
-        The researcher's estimate of $p$ is a linear change of $\hat{y}$. Suppose that really $p = {{p}}$. The standard deviation of this estimate is $k$ times the standard deviation of an ordinary sample proportion, from $n$ people who all answer truthfully without a coin. Find the exact value of $k$.
+        The farmer's estimate of $p$ is a linear change of $\hat{y}$. Suppose that really $p = {{p}}$. The standard deviation of this estimate is $k$ times the standard deviation of an ordinary sample proportion, from $n$ plants and a test that is never wrong. Find the exact value of $k$.
       rating: 1640
       answer: { type: numeric, key: '{{k}}', form: [exact] }
   solution: |
-    **(a)** A person says "yes" after heads, with probability $\dfrac{1}{2}$. After tails, also with probability $\dfrac{1}{2}$, a person says "yes" if it is true, with probability $p$. So
-    $$P(\text{yes}) = \frac{1}{2} + \frac{1}{2}p = \frac{1 + p}{2}.$$
+    **(a)** A plant has the disease with probability $p$, and then it always tests positive. It doesn't have the disease with probability $1 - p$, and then it tests positive with probability $0.2$. So
+    $$P(\text{positive}) = p + 0.2(1 - p) = 0.2 + 0.8p.$$
 
-    **(b)** The sample gives $\hat{y} = \dfrac{ {{x}} }{ {{n}} } = {{h}}$ as an estimate of $\dfrac{1 + p}{2}$. So $1 + p \approx 2 \times {{h}}$, and the estimate of $p$ is $2 \times {{h}} - 1 = {{e}}$.
+    **(b)** The sample gives $\hat{y} = \dfrac{ {{x}} }{ {{n}} } = {{h}}$ as an estimate of $0.2 + 0.8p$. So the estimate of $p$ is
+    $$\frac{ {{h}} - 0.2}{0.8} = {{e}}.$$
 
-    **(c)** The estimate is $2\hat{y} - 1$, so its standard deviation is twice that of $\hat{y}$. The probability of a "yes" is $\dfrac{1 + p}{2}$, and of a "no" it is $\dfrac{1 - p}{2}$. So the variance of the estimate is
-    $$4 \times \frac{\frac{1 + p}{2} \times \frac{1 - p}{2} }{n} = \frac{(1 + p)(1 - p)}{n}.$$
+    **(c)** The estimate is $\dfrac{\hat{y} - 0.2}{0.8}$, so its standard deviation is that of $\hat{y}$ divided by $0.8$. The probability of a positive test is $0.2 + 0.8p$, and the probability of a negative one is $0.8 - 0.8p = 0.8(1 - p)$. So the variance of the estimate is
+    $$\frac{1}{0.8^2} \times \frac{(0.2 + 0.8p) \times 0.8(1 - p)}{n} = \frac{(0.2 + 0.8p)(1 - p)}{0.8n}.$$
 
     For an ordinary sample proportion the variance is $\dfrac{p(1 - p)}{n}$. Divide the first by the second. Both $n$ and $1 - p$ cancel:
-    $$k^2 = \frac{1 + p}{p} = \frac{1 + {{p}} }{ {{p}} } = {{r}}, \qquad k = {{k}}.$$
+    $$k^2 = \frac{0.2 + 0.8p}{0.8p} = \frac{0.2 + 0.8 \times {{p}} }{0.8 \times {{p}} } = {{r}}, \qquad k = {{k}}.$$
 
-    Keeping the secret has a price: the estimate is less precise, so more people must be asked.
+    The cheap test can still give a good estimate, but it needs {{r}} times as many plants as a perfect test.
   verify: |
     def answers(n, x, p, **rest):
         t, m = symbols("p m", positive=True)
-        yes = Rational(1, 2)*1 + Rational(1, 2)*t
+        yes = t + Rational(1, 5)*(1 - t)
         guess = solve(yes - Rational(x, n), t)[0]
         # the estimate a*y + b that undoes "yes" as a function of p
         a = 1/diff(yes, t)
         ratio = (a**2*yes*(1 - yes)/m)/(t*(1 - t)/m)
         return {"a": yes, "b": guess, "c": sqrt(simplify(ratio.subs(t, Rational(str(p)))))}
 
-# Rating: one idea, splitting an average by the first answer, for a rule that isn't an ordinary sample; nearest anchor: Specialist questions near 1620.
-- id: meth.proportions.sample-proportions.stopping-at-a-good-answer
-  title: "Stopping as Soon as the Answer Is Yes"
-  skills: { primary: meth.proportions.sample-proportions }
+# Rating: compares a changed estimate with p and with 1/2 through the sign of a difference, then its spread; nearest anchor: Specialist questions near 1560.
+- id: meth.proportions.sample-proportions.four-people-who-were-never-asked
+  title: "Four People Who Were Never Asked"
+  skills: { primary: meth.proportions.sample-proportions, secondary: [meth.discrete.linear-changes] }
   subsection: "The sample proportion as a random variable"
-  rating: 1710
-  responseSkills: { calculation: 1650, reasoning: 1700, proof: 1690 }
+  rating: 1640
+  responseSkills: { calculation: 1560, reasoning: 1630, proof: 1630, synthesis: 1630 }
+  variants:
+    - { n: 16, p: '0.3', q: '4.8', s: '6.8', N: 20, k: '0.34' }
+    - { n: 21, p: '0.2', q: '4.2', s: '6.2', N: 25, k: '0.248' }
+    - { n: 36, p: '0.1', q: '3.6', s: '5.6', N: 40, k: '0.14' }
+    - { n: 46, p: '0.7', q: '32.2', s: '34.2', N: 50, k: '0.684' }
   stem: |
-    A company says that it will ask $n$ people, chosen at random one after another from a large population, whether they like its new soap, where $n \ge 2$. A proportion $p$ of the population likes it, with $0 < p < 1$. But the company cheats.
+    In a large population, a proportion $p$ of the people would say yes to a question, where $0 < p < 1$. In a random sample of $n$ people, $X$ say yes.
 
-    - If the *first* person says yes, the company stops, and reports that 100% of the people it asked like the soap.
-    - If the first person says no, the company asks all $n$ people, and reports the proportion of the $n$ who said yes.
-
-    Let $R$ be the proportion that the company reports.
+    When $n$ is small, some researchers don't use $\hat{p} = \dfrac{X}{n}$ as their estimate of $p$. They pretend that 4 more people were asked, and that 2 of them said yes and 2 said no. So their estimate is
+    $$W = \frac{X + 2}{n + 4}.$$
   parts:
     - id: a
       prompt: |
-        Suppose that $n = 5$ and $p = 0.5$. Find the mean of $R$.
-      rating: 1600
-      answer: { type: numeric, key: '0.7' }
+        Let $n = {{n}}$ and $p = {{p}}$. Find the mean of $W$.
+      rating: 1470
+      answer: { type: numeric, key: '{{k}}' }
     - id: b
       prompt: |
-        An honest sample proportion has mean $p$. Prove that the mean of $R$ is always more than $p$, whatever $n$ and $p$ are.
-      marks: 4
-      rating: 1710
+        Prove that if $p \ne \dfrac{1}{2}$, the mean of $W$ is always between $p$ and $\dfrac{1}{2}$, whatever $n$ is.
+      marks: 3
+      rating: 1640
       rubric:
         criteria:
-          - { id: split, description: "Splits into the two cases for the first person, with probabilities p and 1 − p", points: 1, dimension: proof }
-          - { id: second, description: "Finds the mean of the reported proportion when the first person says no: (n − 1)p/n, because only the other n − 1 people can say yes", points: 1, dimension: reasoning }
-          - { id: total, description: "Combines the cases into a correct expression for the mean of R", points: 1, dimension: reasoning }
-          - { id: compare, description: "Shows that this is more than p, because the extra part is positive for 0 < p < 1 and n ≥ 2", points: 1, dimension: proof }
+          - { id: mean, description: "Finds the mean of W, (np + 2)/(n + 4)", points: 1, dimension: reasoning }
+          - { id: compare, description: "Compares it with both p and 1/2 (e.g. finds the two differences, or writes it as an average of p and 1/2 with weights n and 4)", points: 1, dimension: reasoning }
+          - { id: conclude, description: "Explains why it is between them, both for p less than 1/2 and for p greater than 1/2", points: 1, dimension: proof }
     - id: c
       prompt: |
-        Asking more people doesn't fix this. As $n$ increases without limit, what does the mean of $R$ approach? Give your answer in terms of $p$.
-      rating: 1660
-      answer: { type: expression, key: '2p - p^2', vars: { p: { domain: [0.05, 0.95] } } }
+        Prove that the standard deviation of $W$ is always less than the standard deviation of $\hat{p}$. Use this and part (b) to describe one advantage and one disadvantage of $W$.
+      marks: 3
+      rating: 1610
+      rubric:
+        criteria:
+          - { id: spread, description: "Finds the standard deviation of W, √(np(1 − p))/(n + 4), or shows that W is a linear change of p̂ with the multiplier n/(n + 4)", points: 1, dimension: reasoning }
+          - { id: less, description: "Shows that this is less than the standard deviation of p̂, because n/(n + 4) is less than 1", points: 1, dimension: proof }
+          - { id: both, description: "Says that W varies less from sample to sample, but that its mean isn't p (it is pulled toward 1/2)", points: 1, dimension: reasoning }
   solution: |
-    **(a)** With probability $0.5$ the first person says yes, and $R = 1$.
+    $X$ is binomial, with mean $np$ and standard deviation $\sqrt{np(1 - p)}$. $W$ is a linear change of $X$: add 2, then divide by $n + 4$.
 
-    With probability $0.5$ the first person says no. Then the other 4 people are asked. On average $4 \times 0.5 = 2$ of them say yes, so the mean of the reported proportion is $\dfrac{2}{5} = 0.4$. Together,
-    $$E(R) = 0.5 \times 1 + 0.5 \times 0.4 = 0.7.$$
+    **(a)** The mean of $X$ is ${{n}} \times {{p}} = {{q}}$. So the mean of $W$ is $\dfrac{ {{q}} + 2}{ {{n}} + 4} = \dfrac{ {{s}} }{ {{N}} } = {{k}}$.
 
-    **(b)** In general, the first person says yes with probability $p$, and then $R = 1$. The first person says no with probability $1 - p$. Then the number of yeses among the other $n - 1$ people is binomial with mean $(n - 1)p$. So the mean of the reported proportion in this case is $\dfrac{(n - 1)p}{n}$. Together,
-    $$E(R) = p \times 1 + (1 - p) \times \frac{(n - 1)p}{n} = p + \frac{(n - 1)p(1 - p)}{n}.$$
+    **(b)** In general, the mean of $W$ is $\dfrac{np + 2}{n + 4}$. Find how far it is above $p$, and how far $\dfrac{1}{2}$ is above it:
+    $$\frac{np + 2}{n + 4} - p = \frac{2 - 4p}{n + 4} = \frac{4}{n + 4}\left(\frac{1}{2} - p\right),$$
+    $$\frac{1}{2} - \frac{np + 2}{n + 4} = \frac{\frac{n}{2} - np}{n + 4} = \frac{n}{n + 4}\left(\frac{1}{2} - p\right).$$
 
-    Since $n \ge 2$ and $0 < p < 1$, all of $n - 1$, $p$ and $1 - p$ are positive. So the second part is positive, and $E(R) > p$.
+    Both differences are a positive number times $\dfrac{1}{2} - p$.
 
-    **(c)** As $n$ increases, $\dfrac{n - 1}{n} = 1 - \dfrac{1}{n}$ approaches 1. So the mean of $R$ approaches
-    $$p + p(1 - p) = 2p - p^2.$$
+    - If $p < \dfrac{1}{2}$, both are positive, so the mean of $W$ is greater than $p$ and less than $\dfrac{1}{2}$.
+    - If $p > \dfrac{1}{2}$, both are negative, so the mean of $W$ is less than $p$ and greater than $\dfrac{1}{2}$.
 
-    For $p = 0.5$ this is $0.75$. A large sample doesn't help if the company chooses when to stop by looking at the answers.
+    Either way, it is between the two.
+
+    **(c)** Adding 2 doesn't change the spread, and dividing by $n + 4$ divides the standard deviation. So the standard deviation of $W$ is
+    $$\frac{\sqrt{np(1 - p)} }{n + 4} < \frac{\sqrt{np(1 - p)} }{n},$$
+    and the right side is the standard deviation of $\hat{p}$. The top isn't 0, because $0 < p < 1$.
+
+    An advantage of $W$ is that it varies less from sample to sample. A disadvantage is that on average it isn't $p$: it is pulled toward $\dfrac{1}{2}$. When $n$ is large, both effects are tiny.
   verify: |
-    def answers():
-        p = symbols("p", positive=True)
-        n, k = symbols("n k", positive=True)
-        def mean(size):
-            total = p
-            for x in range(size):
-                total += (1 - p)*binomial(size - 1, x)*p**x*(1 - p)**(size - 1 - x)*Rational(x, size)
-            return expand(simplify(total))
-        for size in (2, 3, 6):
-            assert expand(mean(size) - (p + (size - 1)*p*(1 - p)/Integer(size))) == 0
-        return {"a": mean(5).subs(p, Rational(1, 2)), "c": limit(p + (n - 1)*p*(1 - p)/n, n, oo)}
+    def answers(n, p, **rest):
+        p = Rational(str(p))
+        chance = lambda x: binomial(n, x)*p**x*(1 - p)**(n - x)
+        value = lambda x: Rational(x + 2, n + 4)
+        mean = sum(chance(x)*value(x) for x in range(n + 1))
+        var = sum(chance(x)*value(x)**2 for x in range(n + 1)) - mean**2
+        assert min(p, Rational(1, 2)) < mean < max(p, Rational(1, 2))
+        assert var < p*(1 - p)/n
+        return {"a": mean}
 
 # Rating: finds the most likely count and turns it into a proportion, then uses a fraction in lowest terms; nearest anchor: a three-set Venn count (1420).
 - id: meth.proportions.sample-proportions.can-it-equal-p

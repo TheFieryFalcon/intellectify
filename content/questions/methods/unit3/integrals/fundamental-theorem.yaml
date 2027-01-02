@@ -2559,8 +2559,8 @@
       rating: 1600
       rubric:
         criteria:
-          - { id: positive, description: "Says that the integrand in part (a) is now positive, because the exponential is always positive", points: 1, dimension: reasoning }
-          - { id: integral, description: "Deduces that the integral, written with f at the two ends, is positive", points: 1, dimension: proof }
+          - { id: positive, description: "Says that the integrand in part (a), which is the derivative of the exponential times f, is now positive, because the exponential is always positive", points: 1, dimension: reasoning }
+          - { id: integral, description: "Deduces that the integral, written with f at the two ends, is positive (or that the exponential times f increases, so it is greater at the right end than at 0)", points: 1, dimension: proof }
           - { id: divide, description: "Rearranges and divides by the positive exponential to get the inequality", points: 1, dimension: proof }
   solution: |
     **(a)** Expand the integrand: ${{e}}f'(x) + {{ne}}f(x)$. This is exactly what the product rule gives for the derivative of ${{e}}f(x)$. So
@@ -2583,7 +2583,7 @@
         assert simplify(vals[0] - vals[1]) == 0
         return {"a": vals[0]}
 
-# Rating: one idea, choosing the constant in a square that can't be negative, then carrying it to a new case; nearest anchor: Specialist questions near 1660.
+# Rating: one idea, choosing the constant in a square that can't be negative, when the square has kx in it; nearest anchor: Specialist questions near 1660.
 - id: meth.integrals.fundamental-theorem.the-integral-of-a-square
   title: "The Least Possible Integral of a Square"
   skills: { primary: meth.integrals.fundamental-theorem }
@@ -2591,61 +2591,61 @@
   rating: 1730
   responseSkills: { calculation: 1660, reasoning: 1720, proof: 1720 }
   stem: |
-    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. Let
-    $$A = \int_0^1 f(x)\,dx \qquad \text{and} \qquad B = \int_0^1 \left(f(x)\right)^2dx.$$
+    The graph of $y = f(x)$ has no breaks for $0 \le x \le 1$. All that we know about $f$ is that
+    $$\int_0^1 xf(x)\,dx = 5.$$
+
+    This question finds how small the number $B = \displaystyle\int_0^1 \left(f(x)\right)^2dx$ can be.
   parts:
     - id: a
       prompt: |
-        Let $k$ be any constant. Show that $\displaystyle\int_0^1 \left(f(x) - k\right)^2dx = B - 2kA + k^2$.
+        Let $k$ be any constant. Show that $\displaystyle\int_0^1 \left(f(x) - kx\right)^2dx = B - 10k + \frac{k^2}{3}$.
       marks: 2
-      rating: 1530
+      rating: 1550
       rubric:
         criteria:
           - { id: expand, description: "Expands the square and splits the integral into three parts", points: 1, dimension: reasoning }
-          - { id: evaluate, description: "Takes out the constants and evaluates the integral of k² from 0 to 1", points: 1, dimension: reasoning }
+          - { id: evaluate, description: "Takes out the constants, and uses the given integral and the integral of x² from 0 to 1", points: 1, dimension: reasoning }
     - id: b
       prompt: |
-        Prove that $B \ge A^2$, whatever the function $f$ is.
-      marks: 2
-      rating: 1660
+        Prove that $B \ge 75$, whatever the function $f$ is.
+      marks: 3
+      rating: 1730
       rubric:
         criteria:
           - { id: never, description: "Says that the integral in part (a) can't be negative, because a square is never negative", points: 1, dimension: proof }
-          - { id: choose, description: "Chooses k = A (or finds the k that makes the expression least) and reaches B ≥ A²", points: 1, dimension: proof }
+          - { id: choose, description: "Chooses k = 15 (e.g. finds the k that makes the bound greatest, or uses a discriminant)", points: 1, dimension: reasoning }
+          - { id: reach, description: "Reaches B ≥ 75", points: 1, dimension: proof }
     - id: c
       prompt: |
-        Now suppose that all we know about $f$ is $\displaystyle\int_0^1 xf(x)\,dx = 5$. Use $kx$ in place of $k$ to find the least possible value of $B$.
-      rating: 1730
-      answer: { type: numeric, key: '75' }
+        Find a function $f$ for which $B$ is exactly 75. $f(x) =$
+      rating: 1680
+      answer: { type: expression, key: '15x', vars: { x: { domain: [0, 1] } } }
   solution: |
     **(a)** Expand the square and integrate each part. $k$ is a constant, so it comes outside:
-    $$\int_0^1 \left(f(x)\right)^2dx - 2k\int_0^1 f(x)\,dx + \int_0^1 k^2\,dx = B - 2kA + k^2.$$
+    $$\int_0^1 \left(f(x)\right)^2dx - 2k\int_0^1 xf(x)\,dx + k^2\int_0^1 x^2\,dx = B - 2k \times 5 + k^2 \times \frac{1}{3} = B - 10k + \frac{k^2}{3}.$$
 
-    **(b)** $\left(f(x) - k\right)^2$ is never negative, so its graph is never below the $x$-axis, and its integral from 0 to 1 can't be negative. So
-    $$B - 2kA + k^2 \ge 0 \qquad \text{for every constant } k.$$
+    **(b)** $\left(f(x) - kx\right)^2$ is never negative, so its graph is never below the $x$-axis, and its integral from 0 to 1 can't be negative. So by part (a),
+    $$B \ge 10k - \frac{k^2}{3} \qquad \text{for every constant } k.$$
 
-    This is most useful when the left side is as small as possible, which is at $k = A$. Then $B - 2A^2 + A^2 \ge 0$, so $B \ge A^2$.
+    This says the most when the right side is as large as possible. Its derivative is $10 - \dfrac{2k}{3}$, which is 0 at $k = 15$. Put $k = 15$:
+    $$B \ge 150 - 75 = 75.$$
 
-    **(c)** In the same way, for every constant $k$,
-    $$0 \le \int_0^1 \left(f(x) - kx\right)^2dx = B - 2k\int_0^1 xf(x)\,dx + k^2\int_0^1 x^2\,dx = B - 10k + \frac{k^2}{3}.$$
-
-    So $B \ge 10k - \dfrac{k^2}{3}$ for every $k$. The derivative of the right side is $10 - \dfrac{2k}{3}$, so it is greatest at $k = 15$, where it is $150 - 75 = 75$. So $B \ge 75$.
-
-    To see that 75 is possible, make the square 0 everywhere: $f(x) = 15x$. Then
+    **(c)** With $k = 15$, part (a) says that $\displaystyle\int_0^1 \left(f(x) - 15x\right)^2dx = B - 75$. To make this 0, make the square 0 everywhere: $f(x) = 15x$. Check both facts:
     $$\int_0^1 xf(x)\,dx = \int_0^1 15x^2\,dx = 5 \qquad \text{and} \qquad B = \int_0^1 225x^2\,dx = 75.$$
-    So the least possible value of $B$ is 75.
+
+    So 75 is the least possible value of $B$.
   verify: |
     def answers():
-        x, k, B = symbols("x k B", real=True)
+        x, k = symbols("x k", real=True)
         lower = 2*k*5 - k**2*integrate(x**2, (x, 0, 1))
         best = solve(diff(lower, k), k)[0]
+        assert lower.subs(k, best) == 75
         f = best*x
-        assert integrate(x*f, (x, 0, 1)) == 5
-        assert integrate(f**2, (x, 0, 1)) == lower.subs(k, best)
+        assert integrate(x*f, (x, 0, 1)) == 5 and integrate(f**2, (x, 0, 1)) == 75
         # another function that fits the same condition does worse
         g = 20*x**2
-        assert integrate(x*g, (x, 0, 1)) == 5 and integrate(g**2, (x, 0, 1)) > lower.subs(k, best)
-        return {"c": lower.subs(k, best)}
+        assert integrate(x*g, (x, 0, 1)) == 5 and integrate(g**2, (x, 0, 1)) > 75
+        return {"c": f}
 
 # Rating: sees that the odd powers cancel, so two unknown constants don't matter; nearest anchor: sec²x = 2 tan x (1420).
 - id: meth.integrals.fundamental-theorem.two-constants-you-never-need
