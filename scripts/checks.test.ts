@@ -49,7 +49,7 @@ describe("planChecks", () => {
   });
 
   it("checks the game and the web app when a map changes", () => {
-    expect(ids(["content/change-of-state/maps/strait.json"])).toEqual(["sync", "typecheck:game", "typecheck:web", "tests", "content", "build"]);
+    for (const f of ["maps/strait.json", "names.json"]) expect(ids([`content/change-of-state/${f}`]), f).toEqual(["sync", "typecheck:game", "typecheck:web", "tests", "content", "build"]);
   });
 
   it("re-runs SymPy when the code that checks answers changes", () => {

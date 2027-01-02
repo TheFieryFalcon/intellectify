@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A manual diagram: the orders given, then the turn they make, worked out by the game's rules (docs/change-of-state.md §12.1). */
   import type { GameState } from "@intellectify/game";
-  import { caption, frame, NAMES, play, REGIONS, SCENES, type SceneId } from "$lib/manual/scenes";
+  import { caption, frame, NAMES, play, SCENES, type SceneId } from "$lib/manual/scenes";
   import StillMap from "./StillMap.svelte";
 
   let { id }: { id: SceneId } = $props();
@@ -9,7 +9,7 @@
   const at = $derived(SCENES[id].at as Record<string, { home?: boolean }>);
   const homes = $derived(Object.keys(at).filter((r) => at[r]!.home));
   const describe = (s: GameState) =>
-    Object.entries(REGIONS)
+    Object.entries(frame(id).regions)
       .filter(([r]) => s.owner[r] !== null || s.troops[r])
       .map(([r, { name }]) => {
         const seat = s.owner[r];
