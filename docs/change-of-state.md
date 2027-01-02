@@ -167,24 +167,25 @@ Wins are against a fair share (1.00), from 4,000 bot games at each number of pla
 
 ### 5.7 Crossroads (4–6 players)
 
-`content/change-of-state/maps/crossroads.json`. 63 regions, 21 cities (6 starts and 15 city-states), and 10 mountains.
+`content/change-of-state/maps/crossroads.json`. 63 regions, 21 cities (7 starts and 14 city-states), and 10 mountains.
 
-**The heartland** is seven regions around Lydia, four of them cities (Croton, Constantinople, Athens, and Miletus), walled in by mountains and water. Only five passes lead into it: **Bohemia** in the northwest, **Hungary** in the north, **Umbria** in the west, **Edessa** in the east, and **Rhodes** in the south, the last two city-states. Whoever holds it has all five to guard. Two sea crossings slip past the passes: Coimbra to Athens, and Anatolia to Thrace.
+**The heartland** is seven regions around Pergamon, four of them cities (Pergamon, Delphi, Athens, and Ephesus), walled in by mountains and water. Only five passes lead into it: **Vienna** in the northwest, **Hungary** in the north, **Umbria** in the west, **Cappadocia** in the east, and **Caria** in the south. Whoever holds it has all five to guard. Two sea crossings slip past the passes: Coimbra to Athens, and Lydia to Thrace.
 
-**Six lands** lie around it, one for each start, 3 or 4 steps from the heartland. Narrow coast roads join each to the next, so there's always a way around, and two more crossings shorten it: Prussia to Poland, and Nubia to Ethiopia.
+**Vienna is a start** on its pass, next to the heartland and everyone else's way in. The other six starts lie around the edge, 3 or 4 steps from the heartland. Narrow coast roads join each to the next, so there's always a way around, and two more crossings shorten it: Silesia to Poland, and Nubia to Ethiopia.
 
-**Room for colonies:** cities stand in clusters, with open country between them. Sixteen regions can take a colony at the start, at least ten of them at once, and every start has room for two or more within 3 regions. Two of the passes, Bohemia and Hungary, are among them.
+**Room for colonies:** cities stand in clusters, with open country between them. Fifteen regions can take a colony at the start, at least ten of them at once, and every start has room for two or more within 3 regions.
 
-| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 5 players |
-|---|---|---|---|---|
-| Edinburgh | Northwest highlands, above the Bohemia pass | 1, 2 | Toledo, 5 | 1.04 |
-| Samarkand | Northeast, with the most borders | 2, 2 | Kaifeng, 6 | 1.00 |
-| Toledo | West, between two bays | 3, 3 | Alexandria, 5 | 1.29 |
-| Kaifeng | East | 2, 3 | Isfahan, 5 | 0.98 |
-| Alexandria | South coast, two borders | 1, 4 | Isfahan, 4 | 0.79 |
-| Isfahan | Southeast | 1, 2 | Alexandria, 4 | 0.89 |
+| Start | Where | City-states within 2 and 3 regions | Nearest rival start | Wins with 4 players | With 5 | With 6 |
+|---|---|---|---|---|---|---|
+| Samarkand | Northeast | 1, 3 | Luoyang, 5 | 0.96 | 1.03 | 0.96 |
+| Paris | Northwest | 1, 2 | Toledo, 4 | 1.13 | 1.08 | 1.15 |
+| Vienna | On the northwest pass | 2, 4 | Paris, 5 | 0.89 | 0.91 | 0.96 |
+| Toledo | West, between two bays | 2, 2 | Alexandria, 4 | 1.05 | 1.10 | 1.01 |
+| Luoyang | East | 2, 2 | Isfahan, 5 | 0.99 | 1.01 | 1.00 |
+| Alexandria | South coast, two borders | 2, 5 | Isfahan, 4 | 0.92 | 0.90 | 0.87 |
+| Isfahan | Southeast | 2, 3 | Alexandria, 4 | 1.07 | 0.99 | 1.07 |
 
-Wins are as in §5.6, from 1,600 bot games, and the starts are still being evened out. Players found 4.7 colonies a game between them. The bots win 60% of games on points, 26% by science, and 12% outright. Defensive science wins 1.35 times its fair share. Only bots have played it.
+Wins are as in §5.6, from 4,000 bot games at each number of players. Players found 4 to 5 colonies a game between them. With five players, a bot that expands through colonies wins 0.97 of its fair share, and 0.69 if it never founds one. Defensive science wins 1.26 times its fair share with four players, 1.48 with five, and 0.67 with six, who need a second city. At Strait's 260 Insight it would be 1.9 with four, so the Scientific Revolution costs 360 here. Only bots have played it.
 
 ### 5.8 Continents (6–7 players)
 

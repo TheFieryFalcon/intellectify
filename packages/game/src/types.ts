@@ -19,6 +19,8 @@ export interface GameMap {
   sea: Record<Region, Region[]>;
   cities: Region[];
   starts: Region[];
+  /** What the Scientific Revolution costs here, in Insight: more where there are more cities to pay for it. */
+  scienceCost: number;
 }
 
 /** One order. `who` and `to` in gifts and breaks are seats. */

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  answerOffer, answerQuestion, checkOrders, isPlaying, newGame, offerAlliance, offerEnd, openQuestion, resolve, RULES, scienceCities, scienceCost, score, seats,
+  answerOffer, answerQuestion, checkOrders, isPlaying, newGame, offerAlliance, offerEnd, openQuestion, resolve, RULES, scienceCities, score, seats,
   TECHS, techCost, techNeeds, type GameState, type Order, type Outcome, type Pays, type Region, type Seat, type Tech, type Tier,
 } from "../src/index.js";
 
@@ -97,8 +97,8 @@ describe("the same rules as the prototype", () => {
     expect([...RULES.scienceAlerts]).toEqual(r.alerts);
     const c = RULES.cityState;
     expect([c.start, c.perFall, c.max, c.armUp]).toEqual(r.cityState);
-    for (const t of TECHS) expect([t, techCost(t, 3), techNeeds(t)]).toEqual([t, ...r.techs[t]]);
-    for (const [n, x] of Object.entries(r.science)) expect([scienceCost(Number(n)), scienceCities(Number(n))]).toEqual(x);
+    for (const t of TECHS) expect([t, techCost(t, { scienceCost: r.techs[t][0] }), techNeeds(t)]).toEqual([t, ...r.techs[t]]);
+    for (const [n, x] of Object.entries(r.science)) expect(scienceCities(Number(n))).toBe(x[1]);
   });
 
   it("covers every kind of win but last, and every order", () => {
@@ -110,7 +110,7 @@ describe("the same rules as the prototype", () => {
   for (const g of fixture.games)
     it(`plays ${g.players} players, seed ${g.seed} (${g.result.how}) the same way`, () => {
       const names = Object.fromEntries(Object.keys(g.near).map((r) => [r, r]));
-      const map = { id: "grid", version: "1", names, near: g.near, sea: g.sea, cities: g.cities, starts: g.homes };
+      const map = { id: "grid", version: "1", names, near: g.near, sea: g.sea, cities: g.cities, starts: g.homes, scienceCost: fixture.rules.science[g.players]![0] };
       let s = newGame(map, [..."ABCDEFG".slice(0, g.players)], g.homes);
       g.turns.forEach((t, n) => {
         for (const [i, answers] of Object.entries(t.answers))

@@ -13,6 +13,8 @@ export interface MapFile {
   version: string;
   /** The fewest and most players it's for. */
   players: [number, number];
+  /** What the Scientific Revolution costs on it, in Insight. */
+  scienceCost: number;
   /** `city`: its name once it's a colony, for regions that can become one. */
   regions: Record<Region, { name: string; city?: string; tile: Tile }>;
   /** Tiles nobody can enter. */
@@ -36,6 +38,7 @@ export function readMap(file: MapFile): GameMap {
     sea: Object.fromEntries(regions.map((r) => [r, file.crossings.flatMap(([a, b]) => (a === r ? [b] : b === r ? [a] : []))])),
     cities: [...file.starts, ...file.cityStates],
     starts: [...file.starts],
+    scienceCost: file.scienceCost,
   };
 }
 
@@ -52,6 +55,7 @@ export function mapFileProblems(file: MapFile): string[] {
   for (const r of file.crossings.flat()) if (file.starts.includes(r)) out.push(`${r}: a sea crossing into a home city`);
   const [least, most] = file.players;
   if (least < RULES.minPlayers || most > RULES.maxPlayers || least > most) out.push("Players out of range");
+  if (!(Number.isInteger(file.scienceCost) && file.scienceCost > 0)) out.push("No cost for the Scientific Revolution");
   if (file.starts.length < most) out.push("Too few starts for its players");
   try {
     const map = readMap(file);

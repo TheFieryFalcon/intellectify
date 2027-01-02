@@ -19,7 +19,7 @@ export const TECHS = [
 ] as const;
 export type Tech = (typeof TECHS)[number];
 
-/** Cost in Insight and the tech it needs. The Scientific Revolution's cost depends on the players: use techCost. */
+/** Cost in Insight and the tech it needs. The Scientific Revolution's depends on the map: use techCost. */
 export const TECH_RULES: Record<Exclude<Tech, "Scientific Revolution">, { cost: number; needs: Tech | null }> = {
   Embassies: { cost: 5, needs: null },
   Navigation: { cost: 20, needs: null },
@@ -65,12 +65,10 @@ export const RULES = {
   skipAfterHours: 24,
 } as const;
 
-/** The Scientific Revolution's cost: 260 Insight for 3 or 4 players, 360 for more. */
-export const scienceCost = (players: number): number => (players <= 4 ? 260 : 360);
 /** Cities a science win needs at the Fall: the home, and a second one with 6 or 7 players. */
 export const scienceCities = (players: number): number => (players >= 6 ? 2 : 1);
 
-export const techCost = (tech: Tech, players: number): number =>
-  tech === "Scientific Revolution" ? scienceCost(players) : TECH_RULES[tech].cost;
+export const techCost = (tech: Tech, map: { scienceCost: number }): number =>
+  tech === "Scientific Revolution" ? map.scienceCost : TECH_RULES[tech].cost;
 export const techNeeds = (tech: Tech): Tech | null =>
   tech === "Scientific Revolution" ? "Printing Press" : TECH_RULES[tech].needs;

@@ -1,7 +1,7 @@
 <script lang="ts">
   import "./game.css";
   /** Before the game: who's in, their colors, and the host's settings (docs/change-of-state.md §4.1). */
-  import { newGame, RULES, scienceCost, type Tier } from "@intellectify/game";
+  import { newGame, RULES, type Tier } from "@intellectify/game";
   import { loadCourse, loadQuestionIndex, type CourseBundle, type QuestionIndexEntry } from "$lib/content";
   import { loadCourseIndex } from "$lib/courses";
   import { fullGame, supplyOf, switchScope, type LobbyView, type Scope, type Ticked } from "$lib/game/lobby";
@@ -127,7 +127,7 @@
           <div><dt>Players</dt><dd>{drawn.file.players[0]}–{drawn.file.players[1]}</dd></div>
           <div><dt>Regions</dt><dd>{Object.keys(drawn.regions).length}</dd></div>
           <div><dt>Cities</dt><dd>{drawn.map.cities.length}</dd></div>
-          <div><dt>Scientific Revolution</dt><dd>{scienceCost(Math.max(drawn.file.players[0], lobby.people.length))} Insight</dd></div>
+          <div><dt>Scientific Revolution</dt><dd>{drawn.file.scienceCost} Insight</dd></div>
         </dl>
       </section>
     </div>

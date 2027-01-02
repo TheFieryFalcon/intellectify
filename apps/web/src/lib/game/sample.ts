@@ -58,7 +58,7 @@ function play(s: GameState, seat: Seat, rand: () => number): Order[] {
   // On Continents, everyone takes to the sea first.
   const wants = [...(s.map.id === "continents" ? ["Navigation" as const] : []), ...WANTS[seat % WANTS.length]!];
   const next = wants.find((t) => !s.players[seat]!.techs.includes(t));
-  if (next && techCost(next, s.players.length) <= s.players[seat]!.insight) add({ kind: "tech", tech: next });
+  if (next && techCost(next, s.map) <= s.players[seat]!.insight) add({ kind: "tech", tech: next });
   const goal = (r: Region): number => (s.cities.includes(r) ? 3 : 1) + (s.owner[r] !== null ? 1 : 0);
   for (const from of regionsOf(s, seat).sort((a, b) => troopsIn(s, b) - troopsIn(s, a))) {
     const free = freeTroops(s, seat, orders, from);
