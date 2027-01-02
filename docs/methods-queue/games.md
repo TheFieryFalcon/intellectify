@@ -67,16 +67,26 @@ Changes 1, 2 and 6 only make the rules and orders clearer. Changes 3, 4 and 5 af
 
 ## On Strait
 
-The games above were on random square grids. This one was on the game's own Strait map, with the three questions a turn that were the rule then.
+The games above were on random square grids. These were on the game's own Strait map. Seed 23 had three questions a turn, which was the rule then, and seed 24 had one.
 
 | Seed | Players | Finished (UTC) | Winner and how | Last turn | Final scores | Tokens | What it showed |
 |---|---|---|---|---|---|---|---|
 | 23 | 3 | 2027-01-02 03:15 | Bo (warmonger), points | 35 | Bo 36, Cal 21, Ada 7 | 708k | Ada sat on 3 cities behind a pact with Cal and banked Insight while Bo and Cal fought over the west. Cal led with 28 points on turn 17, then broke the pact on turn 20, the turn after the 75% alert, and took Ada's home with 144 troops. That stopped the science win but left the west open, and Bo went from 10 points to 30 by turn 22. On turn 27 Bo held 8 of 14 cities and both rival homes, enough for an outright win that Fall. Cal saw it and took Constantinople and Baghdad on turn 28. |
+| 24 | 4 | 2027-01-02 03:36 | Cal (schemer), outright | 18 | Cal 30, Bo 15, Dev 12, Ada 5 | 591k | One question a turn. Dev got four questions in a row wrong, on turns 8 to 11, and earned nothing. Cal broke their pact on turn 11 and took Dev's home on turn 12 with an army of 66. Ada banked science and passed 75% on turn 14, and Bo walked 192 troops to Ada's border to stop it, leaving their own cities empty. Cal researched Navigation, sent 80 troops from Leiden across the sea to Khorasan on turn 16, and took Samarkand, Krakow, and Hangzhou together on turn 18. Ada had urged Cal to do it, and no message said it could win outright. |
+
+**Seed 23 (three players)**
 
 - **Constantinople was worth fighting over:** it changed hands 8 times, more than any other city.
 - **The sea crossings and colonies went unused:** nobody researched Navigation or Colonies.
 - **The far east stayed neutral:** Hangzhou, Krakow, and Luoyang were never taken, and Samarkand, a start nobody had, fell only on turn 33. Ada started closest to them and stopped at 3 cities.
 - **Small raids decided most of the land:** 106 of 182 captures were by armies of 5 or fewer, 49 of them by a single troop.
+
+**Seed 24 (four players)**
+
+- **The northern crossing decided the game:** it let Cal's army reach the east while Bo's was in the south.
+- **Nobody crossed by land:** Constantinople and Armenia, the two land routes between the coasts, were never taken.
+- **Luck was uneven with one question a turn:** Dev got 8 of 18 right, Bo 11, Ada 13, and Cal 14. Dev had two runs of four turns with nothing earned, and lost their home right after the first. That isn't rare: an average student who always picks Tier 4 has a 70% chance of such a run in a full game, against 9% with two questions a turn. Luck didn't settle the order, though: Ada earned the most, 330 against Cal's 228, and came last.
+- **The win warning wouldn't have helped:** it shows when a player is one capture away, and Cal took the last three cities in one turn. The prototype doesn't have the warning.
 
 ## Needs the Owner
 
