@@ -30,7 +30,7 @@ describe("map files", () => {
   it("has no name for both a city and a region", () => expect(pool.cities.filter((n) => pool.regions.includes(n))).toEqual([]));
 
   it("finds mountains on regions, crossings into homes, and too few starts", () => {
-    const bad: MapFile = { ...strait, mountains: [[6, 0], [1, 0]], crossings: [["paris", "krakow"]], starts: ["paris", "florence", "baghdad"] };
+    const bad: MapFile = { ...strait, mountains: [[6, 0], [1, 0]], crossings: [["paris", "krakow"]], starts: ["paris", "florence", "baghdad"], cityStates: [...strait.cityStates, "samarkand", "alexandria"] };
     expect(mapFileProblems(bad)).toEqual(["Mountain 6,0 is on another tile", "Mountain 1,0 isn't on the grid", "paris: a sea crossing into a home city", "Too few starts for its players"]);
   });
 });
@@ -38,7 +38,7 @@ describe("map files", () => {
 describe("colony names", () => {
   it("must be there for every region that can become a colony, and no other", () => {
     const { sicily, tuscany } = strait.regions;
-    const bad: MapFile = { ...strait, regions: { ...strait.regions, sicily: { name: sicily!.name, tile: sicily!.tile }, tuscany: { ...tuscany!, city: "Pergamon" } } };
+    const bad: MapFile = { ...strait, regions: { ...strait.regions, sicily: { name: sicily!.name, tile: sicily!.tile }, tuscany: { ...tuscany!, city: "Vienna" } } };
     expect(mapFileProblems(bad).sort()).toEqual(["sicily: no city name for when it's a colony", "tuscany: a city name, but it can't become a colony"]);
   });
   it("can't start like another name on the map", () => {
